@@ -103,13 +103,14 @@ Never start the game. Every new behavior remains **built, not played** until Kar
 | Step | Current state | Completion evidence required |
 |---|---|---|
 | 1 Full selector | Data implementation and folder write proved:24 synthetic +4 native tests; built, not played | Menu-open boot and actual all-token focus/assignment/show checks; option-off seed equality at final integration |
-| 2 Independent hand-ins | Read-only trace in parallel; implementation follows step1 proof or a documented independent path | Every exchange refusal/acceptance/repeat/failed grant and exact input/once state; synthetic + native graph readbacks |
+| 2 Independent hand-ins | Caller transactions:7 synthetic +11 native tests pass; availability/presence/hatch/journal still in progress | Every exchange refusal/acceptance/repeat/failed grant and exact input/once state; synthetic + native graph readbacks |
 | 3 Timed items | Read-only trace in parallel; not implemented | Remote receipt, overlapping deadlines, native expiry/retry/save/load/age behavior; synthetic + native readbacks |
 | 4 Claim wait | Read-only trace in parallel; not implemented | First successful receipt once, saved native time, no later reset and independent final check; synthetic + native readbacks |
 | 5 Complete option integration | Provisional name/default/label approved; not implemented | Full supported pool/logic/tracker/spoiler, default-off validation and unchanged off path |
 
 Step1's data implementation/readbacks are complete; actual runtime behavior remains built,
-not played. No runtime dependency is claimed. Steps2–5 remain unimplemented.
+not played. No runtime dependency is claimed. Step2 caller primitives are proved, not its full
+availability contract; steps3–5 remain unimplemented.
 
 ## Native selector trace and first implementation
 
@@ -198,3 +199,40 @@ wall clock or delayed-until-next-Banc expiry is accepted.
   not merely reach the title. Selection, assignment, actual shown actor and allocation safety
   remain unplayed. Explicit `adult_trade_shuffle=False` seed equality is a final integration
   condition before FROZEN, not a claim from these private data oracles.
+
+## Step2 caller transactions and gate hold
+
+`trade_checks.toml` names all11 source identities, their real inputs, native grant/take
+sites, every accept/refusal variant and all24 native caller-stage writes. `trade_handins.py`
+builds **only caller/once-state edits**; it is not public option integration or complete
+independent NPC availability.
+
+- Accepted paths preflight the actual assigned native actor with `EventQueryCanAddToPorch`
+  (native chest oracle:0/1 admit,2 rejects), require current real input and not-done state,
+  then retain native hand-over ordering. Direct grant/take entry edges are guarded too.
+- Completion is written immediately after the real input take, or after a successful
+  non-consuming grant (Egg offer/final sword). Claim Check is kept; shipped knife-take
+  skips stay. Output ownership/IsGet is **not** used as grant acknowledgement.
+- All native scalar progress writes in these nine callers are explicitly enumerated and
+  bypassed, including wrong-show/refusal/retry writes. Their compatibility readers,
+  schedules, hatch, delivery services and journal still need the separate adapter.
+- `handin-callers01.json`: **18 passed in5.03s** (7 synthetic execution regressions +
+  9 canonical caller oracles + saved-state metadata + isolated folder write). Native
+  grants/takes are guarded, presentation parameters/callees remain native apart from the
+  actual assigned reward, and no enumerated stage write remains reachable.
+- No claimed general success callback: source/destination capability restrictions remain;
+  native admission evidence is for the supported static assigned actor. Runtime behavior
+  remains built, not played.
+
+Claude posted **GATE START**, `r25/batch-4` `84a7a370`, during that last in-flight run.
+It finished; **no new pytest, seed/cargo build, timing run or boot** starts until explicit
+`LOCK RELEASED`. Reading, tracing and writing continue. Held measurements: availability/
+hatch verification, native clock/presentation/save-load probes, explicit option-off/base
+seed comparison, private packets and menu-open boot.
+
+Gate-safe canonical metadata reading corrected an earlier scout assumption: **76 Float
+fields are saved in file0**, including `MiniGame_TimerValue` and `MiniGame_TimerValueLimit`.
+`NonStruct` is scalar versus Struct, **not** synonymous with unsaved. The native shortcut
+counter is unsaved, but that says nothing about newly added saved Float fields. A lossy Int
+checkpoint is not justified. Whether timer rendering/update directly reads these saved
+floats versus separate restored native state remains unproved.
