@@ -16,6 +16,8 @@ files = [
     "Pack/Actor/Item_Bomb.pack.zs", # R22: opt-in bag-bomb lift requirement
     "Event/EventFlow/EventFlowFileEntry.Product.110.byml.zs",
     "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs",
+    "UI/Pouch/PouchTable/PouchTable.game__ui__PouchTable.bgyml", # R26: full trade selector, native cells
+    "UI/Layout2Archive/Common.Product.100.Nin_Ounce_NVN2.blarc.zs", # R26: native UIL item parts/template
     "Component/AIScheduleParam/Npc_Kokiri_Mido_Child.game__component__AIScheduleParam.bgyml", # R18: kept-Mido schedule guard
     "Logic/Market_Common_f252.logic.module.ainb", # Round10 Door of Time open mode (cs10b)
     "Logic/HyruleField_Child_Prefab_0ce5.logic.module.ainb", # R16: late escape area
