@@ -19,6 +19,10 @@ files = [
     "UI/Pouch/PouchTable/PouchTable.game__ui__PouchTable.bgyml", # R26: full trade selector, native cells
     "UI/Layout2Archive/Common.Product.100.Nin_Ounce_NVN2.blarc.zs", # R26: native UIL item parts/template
     "Component/AIScheduleParam/Npc_Kokiri_Mido_Child.game__component__AIScheduleParam.bgyml", # R18: kept-Mido schedule guard
+    "Component/AIScheduleParam/Npc_Hylia_049_Adult.game__component__AIScheduleParam.bgyml", # R26: independent Anju checks
+    "Logic/LostWood_Adult_Prefab_b5e7.logic.module.ainb", # R26: provisional trade NPC presence
+    "Phive/NavMesh/LostWood_Adult.Nin_Ounce_NVN2.bphnm.zs", # R26: native same-polygon target
+    "Phive/StaticCompoundBody/LostWood/LostWood_Adult_X0_Z0.Nin_Ounce_NVN2.bphsc.zs", # R26: native terrain floor
     "Logic/Market_Common_f252.logic.module.ainb", # Round10 Door of Time open mode (cs10b)
     "Logic/HyruleField_Child_Prefab_0ce5.logic.module.ainb", # R16: late escape area
     "Logic/HyruleField_Child_Prefab_9e35.logic.module.ainb", # R16: escape storm

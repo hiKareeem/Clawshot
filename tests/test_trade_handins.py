@@ -6,7 +6,7 @@ import pytest
 
 from clawshot.formats import evfl
 from clawshot.patch.plan import PatchError
-from clawshot.patch.trade_handins import QUEST, Check, caller_transform
+from clawshot.patch.trade_handins import ALL_CHECKS_DONE, QUEST, Check, caller_transform
 
 
 def fixture():
@@ -52,7 +52,7 @@ def patched():
     return evfl.read(encoded).flowchart, check
 
 
-def execute(chart, stocks, flags, *, choice=0, capacity=0, entry="Show"):
+def execute(chart, stocks, flags, *, choice=0, capacity=0, entry="Show", journal_flags=()):
     effects = []
     current = chart.entry_point(entry).main_event
     for _ in range(100):
@@ -73,6 +73,10 @@ def execute(chart, stocks, flags, *, choice=0, capacity=0, entry="Show"):
                 result = choice
             elif command == "EventQueryIsGameDataBool":
                 result = 0 if flags.get(node.params["GameDataName"], False) else 1
+            elif command == "EventQueryIsGameDataBoolExp":
+                assert node.params == {"GameDataName": ALL_CHECKS_DONE}
+                # Unspecified other source Bools have their native default false.
+                result = 0 if journal_flags and all(flags.get(flag, False) for flag in journal_flags) else 1
             elif command == "EventQueryIsExistInPouch":
                 result = 0 if stocks[node.params["Actor"]] >= node.params["Num"] else 1
             elif command == "EventQueryCanAddToPorch":
@@ -91,6 +95,10 @@ def execute(chart, stocks, flags, *, choice=0, capacity=0, entry="Show"):
                 assert stocks[token] >= 1
                 stocks[token] += node.params["Num"]
                 effects.append(("take", token))
+            elif command == "EventExecuteProgressChallengeStep":
+                assert node.params["ChallengeName"] == QUEST
+                assert node.params["StepName"] == "Complete"
+                effects.append(("journal", "Complete"))
             else:
                 raise AssertionError(f"obsolete scalar action reached: {command}")
             current = node.next
@@ -153,3 +161,22 @@ def test_native_kept_input_is_not_consumed_by_a_successful_check():
     stocks, flags = Counter(ActualInput=1, OtherToken=1), {}
     assert execute(chart, stocks, flags) == [("grant", "AssignedReward"), ("flag", check.flag)]
     assert stocks == Counter(ActualInput=1, AssignedReward=1, OtherToken=1)
+
+
+@pytest.mark.parametrize("unfinished", [None, 0, 9])
+def test_journal_completes_only_after_the_last_of_eleven_accepted_sources(unfinished):
+    chart, check = patched()
+    others = tuple(f"SyntheticOtherSource{index}" for index in range(10))
+    all_checks = (check.flag, *others)
+    flags = dict.fromkeys(others, True)
+    if unfinished is not None:
+        flags[others[unfinished]] = False
+    stocks = Counter(ActualInput=1, OtherToken=1)
+    effects = execute(chart, stocks, flags, journal_flags=all_checks)
+    assert flags[check.flag] is True
+    assert stocks == Counter(AssignedReward=1, OtherToken=1)
+    assert (("journal", "Complete") in effects) == (unfinished is None)
+    if unfinished is None:
+        assert effects[-2:] == [("flag", check.flag), ("journal", "Complete")]
+        stocks["ActualInput"] = 1
+        assert execute(chart, stocks, flags, journal_flags=all_checks) == [("flag", "NativeCancel")]

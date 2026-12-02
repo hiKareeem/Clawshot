@@ -154,3 +154,30 @@ Event184 = "Step09_01"
 Event185 = "Step10"
 [stage_writes.Dm_DeathMtTrail_0050]
 Event57 = "Step11"
+
+# Local conversation routing: no acquired output or abandoned scalar substitutes for a check.
+[route.Npc_Hylia_012_Adult.Event80]
+native = "SubEvent_GetSwordBigGoron_IsAfter_Step06_03_Exp"
+check = "GV Trade Poachers Saw"
+
+[route.Npc_Hylia_053_Adult.Event29]
+native = "SubEvent_GetSwordBigGoron_IsAfter_Step03_03_Exp"
+check = "Kak Granny Trade Odd Mushroom"
+true_target = "Event31" # Native Buy_BluePotion entry: unlock on Mushroom hand-in, not Fado.
+false_target = "Event67" # Preserve native greeting/first-talk handling before that check.
+
+[route.Npc_Hylia_049_Adult.Event29]
+native = "SubEvent_GetSwordBigGoron_IsAfter_Ready_Exp"
+check = "Kak Anju as Adult"
+
+[route.Npc_Hylia_049_Adult.Event31]
+native = "SubEvent_GetSwordBigGoron_IsAfter_Step01_01_Exp"
+expression = "Clawshot.Trade.AnjuTalonReady"
+
+[route.Npc_Hylia_049_Adult.Event53]
+native = "SubEvent_GetSwordBigGoron_IsAfter_Step01_01_Exp"
+expression = "Clawshot.Trade.AnjuTalonReady"
+
+[route.Npc_Hylia_049_Adult.Event182]
+native = "SubEvent_GetSwordBigGoron_IsAfter_Step02_Exp"
+check = "Kak Anju Trade Pocket Cucco"

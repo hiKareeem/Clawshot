@@ -88,8 +88,10 @@ def test_once_fields_are_saved_without_repurposing_any_native_field(romfs, compi
     original = before["Data"]["Bool"]
     assert after["Data"]["Bool"][: len(original)] == original
     for kind in before["Data"]:
-        if kind != "Bool":
+        if kind not in ("Bool", "BoolExp"):
             assert after["Data"][kind] == before["Data"][kind]
+    native_expressions = before["Data"]["BoolExp"]
+    assert after["Data"]["BoolExp"][: len(native_expressions)] == native_expressions
     fields = {int(row["Hash"]): row for row in after["Data"]["Bool"][len(original) :]}
     assert fields.keys() == {murmur3_32(check.flag.encode("utf-8")) for check in checks.values()}
     assert all(
@@ -101,6 +103,28 @@ def test_once_fields_are_saved_without_repurposing_any_native_field(romfs, compi
         assert after["MetaData"][key] == [int(before["MetaData"][key][0]) + grow, *before["MetaData"][key][1:]]
     for key in ("AllDataSaveOffset", "AllDataSaveSize"):
         assert int(after["MetaData"][key]) == int(before["MetaData"][key]) + grow
+    journal = next(
+        row for row in after["Data"]["BoolExp"] if row["Hash"] == murmur3_32(handins.ALL_CHECKS_DONE.encode("utf-8"))
+    )
+    assert journal["SaveFileIndex"] == -1
+
+    def complete(values):
+        stack = []
+        for command in journal["Values"]:
+            if command[0] == 0:
+                stack.append(values.get(int(command[1]), False))
+            elif command[0] == 3:
+                right, left = stack.pop(), stack.pop()
+                stack.append(left and right)
+            else:
+                raise AssertionError(command)
+        assert len(stack) == 1
+        return stack[0]
+
+    all_done = dict.fromkeys(fields, True)
+    assert complete(all_done) is True
+    for source in fields:
+        assert complete({**all_done, source: False}) is False
 
 
 def test_caller_and_once_state_files_fit_an_isolated_mod_folder(romfs, compiled, tmp_path):

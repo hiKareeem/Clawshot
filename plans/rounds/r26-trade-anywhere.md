@@ -81,7 +81,8 @@ of focus unless explicitly required. Dump inputs are command-local:
 - `OOT_NUP=E:/Games/Hookshot/The Legend of Zelda Ocarina of Time [0400486024DEC000][v131072].nup`
 - `OOT_DUMP=E:/OOTRemake/work/rounds/r25/layered-dump`
 
-Claude holds the batch3 gate lock. No track gate, sweep, generation batch, timing run or boot.
+Claude released the lock at20:54 after publishing0.3.2. Focused checks may resume under
+the limits above; no gate, sweep, generation batch, timing run or boot without his GO.
 At `GATE START`, finish the run in hand and start only reading/writing until `LOCK RELEASED`.
 No `r15-play` or personal Documents seed reads. Game dump is read-only; no game-derived
 fixtures/code/assets in the repository; synthetic fixtures are constructed in tests.
@@ -103,14 +104,15 @@ Never start the game. Every new behavior remains **built, not played** until Kar
 | Step | Current state | Completion evidence required |
 |---|---|---|
 | 1 Full selector | Data implementation and folder write proved:24 synthetic +4 native tests; built, not played | Menu-open boot and actual all-token focus/assignment/show checks; option-off seed equality at final integration |
-| 2 Independent hand-ins | Caller transactions:7 synthetic +11 native tests pass; availability/presence/hatch/journal still in progress | Every exchange refusal/acceptance/repeat/failed grant and exact input/once state; synthetic + native graph readbacks |
+| 2 Independent hand-ins | Data adapters proved:39 synthetic +23 native cases across focused runs; built, not played | Kareem's exchange/presence/hatch/journal play; setting-off seed/native-byte proof at final integration |
 | 3 Timed items | Read-only trace in parallel; not implemented | Remote receipt, overlapping deadlines, native expiry/retry/save/load/age behavior; synthetic + native readbacks |
 | 4 Claim wait | Read-only trace in parallel; not implemented | First successful receipt once, saved native time, no later reset and independent final check; synthetic + native readbacks |
 | 5 Complete option integration | Provisional name/default/label approved; not implemented | Full supported pool/logic/tracker/spoiler, default-off validation and unchanged off path |
 
-Step1's data implementation/readbacks are complete; actual runtime behavior remains built,
-not played. No runtime dependency is claimed. Step2 caller primitives are proved, not its full
-availability contract; steps3–5 remain unimplemented.
+Steps1–2 have data implementation/readback proof; actual runtime behavior remains built,
+not played. No runtime dependency is claimed. Step2 includes independent callers, Anju's
+prerequisites/preload/schedule, native hatch receipt, provisional presence and derived journal.
+Timed retry/delivery services belong to step3; steps3–5 remain unimplemented.
 
 ## Native selector trace and first implementation
 
@@ -234,5 +236,225 @@ Gate-safe canonical metadata reading corrected an earlier scout assumption: **76
 fields are saved in file0**, including `MiniGame_TimerValue` and `MiniGame_TimerValueLimit`.
 `NonStruct` is scalar versus Struct, **not** synonymous with unsaved. The native shortcut
 counter is unsaved, but that says nothing about newly added saved Float fields. A lossy Int
-checkpoint is not justified. Whether timer rendering/update directly reads these saved
-floats versus separate restored native state remains unproved.
+checkpoint is not justified. Subsequent bounded reading below confirms native update and
+presentation use those saved floats; a complete parallel controller remains unproved.
+
+## Gate-safe interface findings and pending spatial proposal
+
+- Canonical `GameDataActor` actor-pack event root matches retained cache SHA
+  `805a1e1125405d827bbe7c3ebe9c17b3ebd1829e8948d1be20859310c6f8c3a8`.
+  It provides name/index/value-keyed Bool and Float getters/setters, named Float copy,
+  named Float comparison, and addition from another Float field. The named-add branch
+  does **not** multiply by the supplied literal; dynamic subtraction cannot be assumed.
+  These are interface facts, not a complete clock.
+- Bounded native reading located the actual timer updater: it reads and writes saved
+  `MiniGame_TimerValue`, subtracts its native step rate in countdown mode, clamps at zero,
+  derives the digit fields and clears counting on the limit. The presentation actions
+  refresh `Timer_00` from GameData, not an unavailable opaque setter. Full pause/interruption
+  equivalence and a safe parallel controller remain unproved. No runtime dependency claimed.
+- Canonical `Dm_SY_GetInEvent` closes two old route unknowns:
+  `GetInEvent_NotTurn` reaches `GetPouchContentByActorName_ForGetInEvent`;
+  `GetInEvent_DemoNotLookAtTurnOff` reaches `GetPouchContentByActorName`.
+  Direct adds elsewhere in that file still require two-file receipt coverage.
+- Exact receipt proposal: capture each non-stacking token's current-stock Bool immediately
+  before a commit and initialize only a **0→1 acquisition delta** immediately after.
+  An unrelated grant with an already-held uninitialized token is **not** a receipt.
+  Scope/reentrancy and every commit-family hook still require implementation/proof.
+- Native assignment fields are **age-specific**:
+  `PlayerStatus.AssignableItem.Adult` and `.Child`. The native setter's selector labels
+  are Adult/Child; the old inference that these were unnamed X/Y/R buttons is not evidence.
+  Assignment-only Grog creation is insufficient by itself: an expired remotely licensed
+  Mushroom must remain recoverable without owning Cojiro.
+
+**Proposed by cs25h; provisionally approved by Claude, not Kareem:** spatially separate Fado and her own
+`AnchorAction1`, preserving both stable Hashes, on a grounded interior point of the same
+native navigation polygon that already contains Fado. Read-only BPHNM interpretation reuses
+the private audit's documented face/edge/vertex layout, not game code. Candidate interior
+is about5.35m from Grog and3.08m from the navigation boundary; no static/dynamic placement
+lies within1.5m/2m respectively. No native anchor exists locally to provide this separation.
+The navmesh alone is **not full collision proof**. Subsequent native compound reading
+below resolves the floor offset and static body clearance. Directly reachable Fado-get warp
+nodes use actor-relative offsets, not a fixed Lost Woods world coordinate; approach,
+camera and external helper/runtime behavior still require play.
+No relocation has been applied yet; see the provisional acceptance boundary below.
+
+The native hostile Skull Kid's creation complements the original NPC window. Leaving that
+reader on an abandoned scalar would create a new overlap; availability work must account for
+its real presence as well, not merely enable both NPCs.
+
+## Gate-safe availability and hatch drafts (not verified)
+
+`trade_availability.py` and its synthetic/native oracles are written but **not run**.
+The first two conversation adapters use independent source-check state: Granny's completed
+Mushroom exchange opens her native Blue Potion shop without requiring Fado; Carpenter's
+post-Saw talk no longer reads aggregate trade progress. This is not all NPC availability.
+
+`trade_hatch.py` and its synthetic/native oracles are also written but **not run**.
+The candidate wraps the four native pouch commits in `GetPouchContent` and
+`Dm_SY_GetInEvent`. A control-flow branch captures whether Pocket Egg was owned before
+that commit, with no shared scratch Bool. Only a new current-stock 0→1 transition may
+start the native hatch challenge, and only while its real native stage is not past Ready.
+It does not infer any source-check completion or open another get window. The original
+commit parameters and continuation remain native. Source coverage, composition and runtime
+timer activation still need proof; these drafts are not a completed receipt controller.
+
+Anju/Talon trace correction: the Cucco exchange really requires Talon's wake/departure
+story, including Epona. Preserve the native saved wake and departure Bools; do not replace
+that prerequisite with possession or source-check completion. The native scalar must retain
+its hatch compatibility role; bypassing caller-stage writes does not justify deleting the
+engine's hatch transitions. Pocket Cucco is produced by native Egg conversion, distinct from
+the child Alarm Cucco.
+
+Bounded canonical Player event-root reading also resolves the hatch selection query:
+`EventQueryPlayerCheckSelectedItem` compares the current age's selected item. Codes31/34
+(the two Eggs) return0, Claim Check44 returns1, and other items return2. Thus the native
+hatch's case0 reassignment does not replace a co-owned selected Cojiro or another adult
+trade token. This is interface evidence, not played proof of the full selector.
+The retained decoded root was qualified against canonical SHA256
+`4634073f626e4968d5d1ff901b98005c605c4a9de7784df352c964951c8cbe4e`.
+No native code or disassembly is stored here.
+
+All new checks, folder/seed builds and menu-open boots remain held for `LOCK RELEASED`.
+Fado relocation has Claude's provisional engineering approval, not Kareem's acceptance.
+
+Native collision follow-up for the pending spatial decision: the canonical Lost Woods adult
+compound has no unknown decoded shape types. Its embedded terrain has622 sections, each
+independently checked against its native BVH envelope by the private audit's own decoder.
+All player-hitting static layers, including both Smooth and Rough variants, give a single
+terrain floor and no ceiling at the original two NPC positions and the candidate interior.
+Preserving Fado's original origin-to-collision-floor offset gives the new placement height;
+using the navigation polygon's average height would not preserve that offset.
+Conservative surface-AABB checks find no player-hitting static surface in a1.5m horizontal
+half-width box from0.25m to2.5m above the candidate floor. Dynamic actors and actual camera/
+hand-over execution remain unplayed.
+
+Format interpretation was cross-checked with the
+[public collision reference](https://github.com/PracticeROM/sloperina/blob/master/docs/COLLISION.md).
+Its decoder was used unmodified only under the external research directory; no third-party
+decoder or native geometry was copied into this repository. No relocation has been applied.
+
+Anju availability draft now also replaces offer/Cojiro schedule conditions and four flow
+gates with source-check or Talon-story conditions. Native hatch expressions remain untouched.
+Its three new conditions are unsaved BoolExp rows over the actual saved source/wake/departure
+Bools; no duplicate Talon progress state is introduced. The additive pre-approved shared
+input at `pack/resources.toml:22` names Anju's loose AIScheduleParam and was posted exactly.
+This third new input is not in the held batch4 fixture. All these drafts still await QA.
+
+The Anju draft also replaces only her NPC-specific Pocket Cucco preload range with
+not-Cojiro-check-done; its old Ready..Step02 window would otherwise exclude a valid shown
+Cucco. The native global hatch-stage expressions are still preserved. Other source NPC
+packs have no conditional preload on their actual hand-in input; Grog's Mushroom preload
+is a separate retry/flavour reader for the later delivery controller.
+
+Common-flow composition constraint found during gate-safe reading: `bags.patch_flow`
+wraps original `GetPouchContent/Event0`, while its hand-over adapter wraps compiled direct
+grants. Cloning that original commit before bag compilation would bypass first-bag effects.
+The hatch draft therefore requires composition **after** bag/source compilation, keeps
+literal non-Egg capacity grants untouched, and also wraps potentially Egg-granting compiled
+commits. Regressions for both capacity and compiled-Egg paths plus native bag-composition
+oracles are written, not run. No shared writer-order edit has been made.
+
+Presence implementation lead: the same canonical Lost Woods module already has an
+unconditional AnchorAction1 creation input and an empty query slice. Reusing that native
+default-input form for Grog/Fado, clearing only their old query dependencies, and disabling
+the one colocated hostile Skull Kid would avoid comparator-class/string/output surgery.
+This is proposed by cs25h and provisionally approved by Claude, not applied or verified.
+The child gift and other two adult Skull Kids remain untouched.
+
+## Provisional, awaiting Kareem
+
+Claude's form answers and subsequent clarification are **his provisional engineering calls
+for the private r26 branch, not Kareem's approval**:
+
+- Only with `adult_trade_shuffle` on: relocate Fado and her own anchor to the grounded
+  same-polygon interior; keep Grog and Fado both present; suppress only the colocated hostile
+  adult Skull Kid. Preserve the child gift and the other two adult Skull Kids.
+- With the setting off, these adapters make no Lost Woods edits; the affected Lost Woods
+  files must be byte-identical to native. This requires an explicit off-path oracle.
+- Moving an NPC and removing an enemy are visible world changes. **Kareem must accept them
+  after seeing them in play**. A data readback, boot or Claude's call does not establish that.
+- Retain-positions fallback: keep both native anchors and investigate mutually exclusive,
+  player-selected creation. It must preserve remote-expiry retry without requiring Cojiro
+  ownership, avoid forced exchange order, and keep NPCs alive through hand-over scenes.
+  That alternative is written up, not an implemented or certified fallback.
+- Native journal completion requires **all eleven independent source-check flags**.
+  No check completion is inferred from journal state.
+
+The gate remains held after batch4 passed; no pytest, seed build or boot until Claude posts
+`LOCK RELEASED`. Presence/journal implementation and every new oracle remain unverified.
+
+## Provisional implementation written during hold
+
+`trade_presence.py` is now written, not executed. Its disabled path returns no changes
+before reading any sources. Enabled output touches only the Lost Woods static Banc
+(Fado and her own anchor translations) and its qualified creation module (persistent
+Grog/Fado, only the colocated hostile disabled). Stable actor Hashes, rotations, links,
+the other actors and the module's node classes/indices remain unchanged.
+
+Coordinates are not copied into code: a closed reader takes the interior centroid of the
+qualified native polygon, then preserves Fado's native origin-to-terrain-floor offset at
+that new point. Unknown sources, unsupported terrain or ambiguous/missing floors fail;
+navigation height is not a guessed fallback. Synthetic fixtures construct geometry by
+code. Native actor/byte-isolation and enabled/disabled folder oracles are written, not run.
+
+`pack/resources.toml:23-25` adds the qualified creation module, native navigation and native
+collision inputs; exact lines were posted. With UI19-20 and Anju22, there are **six new
+working-set inputs**. The held release fixture remains untouched.
+
+The caller draft now commits the saved source Bool, evaluates a derived unsaved AND of
+all eleven source Bools, and only then completes the native journal when all are true.
+It cannot complete a source from journal/stock/history. Native branch-execution and saved
+metadata oracles were updated for this contract; they have not run since this change.
+The earlier18-pass receipt belongs to the pre-journal checkpoint, not these current edits.
+
+No public option has been exposed. Final setting-to-writer gating, full off-seed size-table
+equality and the setting-off native Lost Woods oracle remain integration requirements,
+not claims from a disabled helper or an unrun folder test. Kareem's visible-world acceptance
+and every new verification/build/boot remain outstanding under the held lock.
+
+## Further gate-safe clock interfaces (not a controller)
+
+A new read-only lifetime trace finds the global FormalSequence → Main → MainUpdate chain,
+and the sibling `UpdateShortCutOpenHoldFrameCounter.module.ainb` supplies a native per-frame
+Float update: `SeqQueryGetGameFrameStepRate` feeds `SeqExecuteAddNonStructGameDataFloat`.
+The parent qualified all five reported canonical Sequence resources against their SHA-named
+retained decodes, and read the actual FormalScene SequenceRef. The global hook is no longer
+an unlocated vocabulary lead.
+
+MainUpdate is only Main's None-request branch; menus, events, game-over and Banc transitions
+have distinct branches. Native GamePause requests are reference-counted. Their equivalence
+to the native timer updater's pause gate, cross-system update order, exact expiry and HUD
+ownership remain unproved. This is not a working parallel controller or a runtime blocker.
+Arithmetic/root-ABI tracing continues read-only; no step3 implementation or probe has run.
+
+The arithmetic trace finds a native EXB-bound integer negate between a named getter and
+adder, and native Float arithmetic feeding action inputs. Per-parameter expressions and
+graph-only action roots are existing mechanisms; lack of a convenience Float-subtract EVFL
+command is not evidence of a runtime requirement. GameDataActor and Player root sources
+were already qualified against their canonical SHA-named decodes.
+
+EXB/AINB serialization, new root dispatch across callers, frame-order/pause matching and
+countdown HUD ownership still require implementation/proof. The research read the external
+decoder's format facts; no GPL decoder or native instruction stream was copied into this
+repository. No clock candidate was executed during the hold.
+
+## Post-release focused adapter proof
+
+After Claude's explicit20:54 `LOCK RELEASED`, `handin-adapters-synthetic01.json` records
+**39 passed**. `handin-adapters-native01.json` records19 passes plus four presence setup
+errors: a plain `.ainb` was incorrectly sent to the `.zs` decompressor. Source/test reads
+were corrected; `handin-presence-native02.json` passed geometry, creation-byte isolation
+and disabled-folder readback, while its enabled folder exposed the missing AINB size formula.
+
+No formula was invented and no shared writer was changed. The presence builder now returns
+the same-size creation module through the existing qualified `BuiltFile` path, preserving
+its measured native allocation just like the Door of Time modules. Only the Banc uses an
+ordinary transform. `handin-presence-folder03.json` then passed both enabled and disabled
+folder cases. Across the focused runs, **23 distinct native cases passed**. Passing cases
+were not replayed wholesale; changed folder consumers alone were rechecked.
+
+Every run had a fresh successful Win32 query with `players=[]`, `-n2`,
+`CLAWSHOT_WORKERS=1`, BelowNormal`0x4000` and a windowless child. Scoped Ruff format/check
+passed after fixing its printed loop-variable shadowing diagnostic. The source allocations,
+graph/metadata readbacks and folder outputs are proved, not actual game behavior.
+Kareem's acceptance of the provisional visible world change remains outstanding.

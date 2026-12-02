@@ -12,12 +12,14 @@ from pathlib import Path
 
 from clawshot.census.gifts import FLOW_VERSIONS, flow_files
 from clawshot.formats import byml, evfl, zsdic
-from clawshot.patch import gifts
+from clawshot.patch import door_stage, gifts
 from clawshot.patch.gamedata import GAME_DATA_LIST
 from clawshot.patch.plan import PatchError
 from clawshot.patch.write import FileChanges
+from clawshot.save import key
 
 QUEST = "SubEvent_GetSwordBigGoron"
+ALL_CHECKS_DONE = "Clawshot.Trade.AllChecksDone"
 
 
 @dataclass(frozen=True)
@@ -122,6 +124,31 @@ def _admission(chart: evfl.Flowchart, check: Check, reward: str, accepted: int, 
 
 
 def _complete_after(chart: evfl.Flowchart, event: evfl.ActionEvent | evfl.SubFlowEvent, flag: str) -> None:
+    continuation = event.next
+    challenge = _actor(chart, "ChallengeSystemActor")
+    completed = len(chart.events)
+    chart.events.append(
+        evfl.ActionEvent(
+            f"ClawshotTrade{completed}",
+            challenge,
+            _slot(chart.actors[challenge].actions, "EventExecuteProgressChallengeStep"),
+            continuation,
+            {
+                "ChallengeName": QUEST,
+                "StepName": "Complete",
+                "IsIgnoreCompletedChallenge": True,
+                "IsWaitEnd": True,
+                "IsIgnoreChallengeProgressUI": False,
+            },
+        )
+    )
+    journal = _query(
+        chart,
+        "GameDataActor",
+        "EventQueryIsGameDataBoolExp",
+        {"GameDataName": ALL_CHECKS_DONE},
+        [(0, completed), (1, continuation)],
+    )
     actor = _actor(chart, "GameDataActor")
     target = len(chart.events)
     chart.events.append(
@@ -129,7 +156,7 @@ def _complete_after(chart: evfl.Flowchart, event: evfl.ActionEvent | evfl.SubFlo
             f"ClawshotTrade{target}",
             actor,
             _slot(chart.actors[actor].actions, "EventTriggerSetGameDataBool"),
-            event.next,
+            journal,
             {"GameDataName": flag, "Index": -1, "Value": True},
         )
     )
@@ -240,5 +267,29 @@ def build_transactions(romfs: str | Path, rewards: Mapping[str, str]) -> FileCha
     for flow, writes in stages.items():
         group = tuple(check for check in checks.values() if check.flow == flow)
         changes[paths[flow]] = caller_transform(group, rewards, writes)
-    changes[GAME_DATA_LIST] = gifts.game_data_transform(tuple(check.flag for check in checks.values()))
+    changes[GAME_DATA_LIST] = check_data_transform(tuple(check.flag for check in checks.values()))
     return changes
+
+
+def check_data_transform(flags: Sequence[str]) -> Callable[[bytes], bytes]:
+    add_saved = gifts.game_data_transform(flags)
+
+    def transform(data: bytes) -> bytes:
+        document = byml.load(add_saved(data))
+        tree = document.root["Data"]
+        if any(row.get("Hash") == key(ALL_CHECKS_DONE) for rows in tree.values() for row in rows):
+            raise PatchError("trade checks: journal expression already exists")
+        tree["BoolExp"].append(
+            {
+                "Hash": byml.U32(key(ALL_CHECKS_DONE)),
+                "ResetTypeValue": byml.I32(0),
+                "SaveFileIndex": byml.I32(-1),
+                "Values": door_stage._postfix(tuple((0, flag, False) for flag in flags)),
+            }
+        )
+        encoded = byml.dump(document)
+        if not byml.same(byml.read(encoded), document.root):
+            raise PatchError("trade checks: journal expression does not round-trip")
+        return encoded
+
+    return transform
