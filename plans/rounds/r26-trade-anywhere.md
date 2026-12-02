@@ -107,13 +107,14 @@ Never start the game. Every new behavior remains **built, not played** until Kar
 | 1 Full selector | Data implementation and folder write proved:24 synthetic +4 native tests; built, not played | Menu-open boot and actual all-token focus/assignment/show checks; option-off seed equality at final integration |
 | 2 Independent hand-ins | Data adapters proved:39 synthetic +23 native cases across focused runs; built, not played | Kareem's exchange/presence/hatch/journal play; setting-off seed/native-byte proof at final integration |
 | 3 Timed items | Receipt state proved:22 synthetic +7 native; exact tick/pause interface unresolved; no controller | Native-equivalent per-frame delta/gate/order, per-item expiry/retry/save/load/age behavior and HUD arbitration |
-| 4 Claim wait | Internal adapter and synthetic/native oracles written; verification held by player-game check | First successful receipt once, saved native time, no later reset and independent final check; synthetic + native readbacks |
+| 4 Claim wait | Internal adapter proved:14 synthetic +5 native cases; built, not played; commit isolation pending | Played first receipt/wait/reload/final reward; clean component commit without held Float-helper dependency |
 | 5 Complete option integration | Provisional name/default/label approved; not implemented | Full supported pool/logic/tracker/spoiler, default-off validation and unchanged off path |
 
 Steps1–2 have data implementation/readback proof; actual runtime behavior remains built,
 not played. No runtime dependency is claimed. Step2 includes independent callers, Anju's
 prerequisites/preload/schedule, native hatch receipt, provisional presence and derived journal.
-Timed retry/delivery services belong to step3; steps3–5 remain unimplemented.
+Timed retry/delivery services belong to held step3. Step4's internal Claim adapter now has
+synthetic/native proof; step5 remains unimplemented. No incomplete option is exposed.
 
 ## Native selector trace and first implementation
 
@@ -784,3 +785,63 @@ a drop-in implementation of the required parallel native clocks. No unchanged-be
 RomFS alternative has been established. Claude can take these concrete differences to Kareem;
 this is not a claim that every possible RomFS mechanism is impossible. Keep step3, its HUD
 and packet staging held until a policy is chosen or a qualifying interface is supplied.
+
+## Claim proof completed before the23:45 gate
+
+A later fresh player preflight returned `players=[]`, permitting the queued focused runs:
+
+- `claim-wait-synthetic02.json`: **14 passed in1.03s**. Receipt failure/unrelated output,
+  first receipt at timestamp0, duplicate/reacquisition, current stock/start/72-hour guards,
+  assigned final reward once without Eyedrops, retained Claim, native waiting/done talk,
+  and the later Eyedrops-scene non-reset path.
+- `claim-wait-native01.json`: **5 passed in2.77s**. Canonical bag→hatch→timed→Claim
+  composition for both common flows, native Biggoron scenes/elapsed readers, unreachable
+  Eyedrops timestamp writer, and saved Bool metadata/native UInt preservation.
+
+Each run independently obtained a successful empty player query and used `-n2`, workers1,
+BelowNormal`0x4000` and a windowless child. Both finished before Claude's gate notice.
+The earlier player-game hold is historical, not a failed or skipped test counted as passing.
+No new game run, seed or boot was performed; actual behavior remains built, not played.
+
+Claim production code uses the existing Bool flag API, not the private Float helper.
+That proof included tests composing with the uncommitted timed-receipt component. During
+the gate, the standalone Claim tests were isolated from that dependency; mixed-component
+coverage moved to `test_trade_receipt_composition.py`, retained with the private timing draft.
+Those test edits await verification. Do not commit the held Float helper to satisfy a test
+dependency; its actual option-off output/layout proof remains owed in the same commit.
+
+## Gate hold23:45 — r26/batch-1
+
+Claude announced `GATE START / LOCK HELD` on `r26/batch-1` `800a4598`, followed by his
+headless shop probe. Until his explicit `LOCK RELEASED`, start **no pytest, seed build,
+compiled build, timing run or boot**. There was no verification run in flight at the notice.
+Reading, tracing and writing continue; no clock experiments are authorized.
+
+Waiting: remaining focused verification after clean Claim test-dependency isolation,
+the actual option-off saved-layout proof, private packet builds and all boots.
+Step3/HUD/expiry implementation additionally waits on the separate timer-policy/interface
+decision; ending this gate alone does not release that hold. Full option integration and
+FROZEN/BOOT REQUEST delivery remain dependent on that missing behavior.
+
+### Gate-safe Claim commit isolation
+
+Production code is unchanged after the14+5 proof. The Claim test fixture now exposes its
+synthetic input graph for reuse, while standalone tests compose only hatch→Claim and check
+that the existing native timer values are not reset. The separate composition file retains
+the bag→hatch→timed→Claim native cases and adds a real co-owned-running-delivery receipt
+regression. No coverage is dropped to hide the uncommitted Float-helper dependency.
+No pytest, formatter/lint, build, timing run or boot ran for these gate-time edits.
+
+After explicit release and fresh player checks, the narrow pending verification is:
+
+- Scoped Ruff for the changed Claim tests and new composition file.
+- The three standalone receipt test functions (first success, failed/unrelated, duplicate/
+  reacquisition), plus the new co-owned delivery composition regression.
+- The two native common-flow cases without timing and the two moved mixed-component cases.
+  The unchanged native scene, timestamp-cutover and saved-metadata cases retain their
+  pre-gate results; do not replay them merely for a new receipt label.
+
+Then a clean Claim commit can contain `trade_claim.py`, shared `trade_receipts.py`, the
+already-proved hatch extraction, and standalone Claim tests. Keep the timing component,
+mixed-component tests and saved-Float helper uncommitted until their separate integration/
+same-commit approval conditions are met. No public setting or play packet is exposed here.
