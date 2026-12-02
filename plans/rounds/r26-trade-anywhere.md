@@ -845,3 +845,66 @@ Then a clean Claim commit can contain `trade_claim.py`, shared `trade_receipts.p
 already-proved hatch extraction, and standalone Claim tests. Keep the timing component,
 mixed-component tests and saved-Float helper uncommitted until their separate integration/
 same-commit approval conditions are met. No public setting or play packet is exposed here.
+
+## Remaining play proposals — not staged
+
+Together with existing rowT, these are the only three proposed rows: **S10min, C10min,
+T10min; maximum30 minutes total**. They certify built surfaces only once the required
+integrated seed and natural checkpoints exist. None is a packet or BOOT REQUEST.
+The timer-policy hold may change or prevent staging; do not manufacture a checkpoint to
+make a row appear ready.
+
+### Row S — actual selector and independent hand-in (10 minutes)
+
+Prerequisites for staging: one pinned private seed; a naturally acquired, same-seed adult
+checkpoint with all eleven tokens co-owned, the Saw check still open and its assigned reward
+admissible. Preparing this checkpoint depends on a supported delivery policy; the current
+unimplemented clocks cannot be presented as working. Preserve the ordinary child trade
+cell, bottle/equipment/mask slots and every old pane in the packet's native readback.
+
+1. Open the item menu, not merely the title. Focus and assign each of the eleven actual
+   tokens, checking icon/name and the resulting assigned actor. Check the retained native
+   cells as well. Record any focus trap, overlap or wrong-actor substitution.
+2. At the Valley carpenter, show Broken Sword: no Saw consumption, reward or check completion.
+   Select Saw, decline the native offer: still no consumption or award.
+3. Accept with Saw selected: exactly Saw is consumed and the pinned assigned reward is given.
+   Broken Sword and every other token remain independently selectable. Show Saw again if
+   still selectable; otherwise talk/re-enter normally: no second source reward.
+4. Save and Continue; verify the independent check stays done and retained stock/selection
+   is coherent. Record the changed-file loading evidence plus the inventory/result.
+
+The setup must provide the real accepted/refused paths and finish within10 minutes.
+If all eleven co-owned tokens cannot be naturally staged under the chosen policy, this
+row is not ready; do not substitute edited inventory or call the two-token r25 proof full.
+
+### Row C — first Claim receipt, independent wait and final reward (10 minutes)
+
+Prerequisites for staging: a pinned private seed with a reachable remote Claim source,
+no Claim/start state yet, final check open, and a later uncompleted Eyedrops source check
+whose assigned reward is admissible and **not Claim**. The natural checkpoint must have
+the required access/items without editing source flags, started state or the native stamp.
+Qualify an allowed native clock control that can advance the real72-game-hour wait within
+this budget before staging; changing Claim's stamp directly is not a clock control.
+If that control cannot be qualified, do not stage a pretend shortened wait.
+
+1. Collect the actual remote Claim. Save; retained same-seed evidence must show the first
+   native timestamp and explicit started Bool, not merely Claim stock. Show Claim to
+   Biggoron before maturity: native waiting dialogue, no final reward.
+2. Advance part of the native wait using only the qualified clock control. Accept the
+   later Eyedrops hand-in and its assigned non-Claim reward. Save; the original Claim
+   timestamp must be unchanged and no fresh72-hour wait introduced.
+3. Reach72 elapsed game hours from the first Claim receipt, without editing that stamp.
+   Show Claim: get the pinned final reward once while keeping Claim. The final check
+   must not require other adult-trade source checks to be complete.
+4. Save and Continue, show/talk again: no second final reward. Retain loading-log and
+   actual reward evidence, plus the read-only before/after timestamp comparison.
+
+RowC's later Eyedrops interaction cannot be staged with an unimplemented delivery policy.
+Receipt/no-reset/eligibility is the assertion; this row does not certify parallel clocks,
+and no delay, missing timer or untouched expiry is silently accepted as native behavior.
+
+All launches retain the existing staging contract: hash-check the pinned natural baseline,
+copy into a new run/profile each time, clear read-only, preserve earlier evidence, and take
+follow-on checkpoints from the played run. No game or personal seed folder is touched by
+these proposals. Exact seed/source labels and paths are pinned only when implementation,
+gate release and staging prerequisites are actually satisfied.
