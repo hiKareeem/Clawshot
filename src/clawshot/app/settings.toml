@@ -19,7 +19,7 @@ label = "Fortress jail keys (experimental)"
 kind = "boolean"
 group = "Items"
 # Played evidence: plans/rounds/r20-cows.md, four-rescue check (2026-11-21, Longshot 3.0.0 stable).
-help = "Off by default; needs shuffled chests. Move the four guards' floor keys into chests, leaving red-rupee replacements with a key-shaped model. Answer Yes to the Valley carpenter boss before the jail encounters. One guard/rescue and its once-only 20-rupee drop passed, including return and Continue. On Longshot 3.0.0, four keys from four chests, all four rescues, the captain's card once and Training Ground entry with its 30-rupee fee also passed; this is not a full playthrough."
+help = "Off by default; needs shuffled chests. Normally four jail keys take part; Rescue one has one. A key can move to a shuffled chest or stay at its guard. A replacement on the floor is a red rupee that still looks like a key. The four-fight logic applies only in normal Fortress. Answer Yes to the Valley carpenter boss before the jail encounters; four chest keys, all four rescues, the Card and Training Ground entry with its 30-rupee fee passed on Longshot 3.0.0, not a full playthrough."
 enabled_when = [{ key = "shuffle", contains = "Chest", reason = "Shuffle chests to move Fortress jail keys." }]
 [shuffle_100_token_reward]
 label = "100-token reward (experimental)"
@@ -38,7 +38,7 @@ label = "Master Sword shuffle (experimental)"
 kind = "boolean"
 group = "Items"
 # Played evidence: plans/rounds/r19-sword.md, final v4 acceptance (2026-11-20, Longshot 3.0.0 stable).
-help = "Off by default; needs shuffled chests and Free time travel on for now. The pedestal's first pull gives a shuffled item instead of the Master Sword, which can then be found only in a shuffled chest. The pedestal still moves Link between ages, and adult Link has no Master Sword until he finds it. Played on Longshot 3.0.0: pulls without the sword, finding and using it in a chest, and pulls with it."
+help = "Off by default; needs shuffled chests and Free time travel on for now. The pedestal's first pull gives a shuffled item instead of the Master Sword. Unless you choose the Master Sword as a starting item, adult Link must find it in a shuffled chest. The pedestal still moves Link between ages. Played on Longshot 3.0.0: pulls without the sword, finding and using it in a chest, and pulls with it."
 enabled_when = [{ key = "shuffle", contains = "Chest", reason = "Shuffle chests to move the Master Sword." }]
 [excluded_locations]
 label = "Excluded locations"
@@ -85,20 +85,20 @@ label = "Dungeon entrances (experimental)"
 kind = "choice"
 choices = ["off", "paired"]
 group = "World"
-help = "Experimental, off by default. Only Forest Temple and Fire Temple front mouths can swap, with reciprocal front returns. Adult front routes and Save/Continue passed on Longshot 3.2.0; not a full shuffled playthrough. All other entrances, including Shadow/Spirit, stay native; boss doors, blue warps, songs and owls stay native. Complete worlds only; no new age gates or free time travel."
+help = "Experimental, off by default: only Forest and Fire front mouths can swap, with reciprocal returns. Adult front routes and Save/Continue passed on Longshot 3.2.0, not a full shuffled playthrough; other mouths, boss doors and warps stay native; complete worlds only, with no new age gates or free time travel. Paired logic and its spoiler use Outside the Deku Tree; entrances-off logic uses Kokiri Forest, and adult Link can walk between them; the game's warp is unchanged and the exact landing remains unplayed. Use a complete, unmodified game dump. With changed or missing game data, Clawshot may finish generating a swap even though a dungeon entrance won't work in game."
 [dungeon_entrances.labels]
 off = "Off (native entrances)"
 paired = "Forest / Fire only"
 [dungeon_entrances.choice_help]
 off = "Keep every native entrance and the released seed topology."
-paired = "Experimental, Forest/Fire only. The two front mouths may swap or remain native; their returns stay reciprocal and blue warps stay native."
+paired = "Experimental, Forest/Fire only: front mouths may swap or stay native with reciprocal returns. Paired logic and its spoiler use Outside the Deku Tree; entrances-off logic uses Kokiri Forest, and adult Link can walk between them; the game's warp is unchanged. Use a complete, unmodified game dump. With changed or missing game data, Clawshot may finish generating a swap even though a dungeon entrance won't work in game."
 
 [songs]
 label = "Song placement"
 kind = "choice"
 choices = ["song", "anywhere"]
 group = "Items"
-help = "Find songs at the usual song rewards, or mix them into the other places you shuffle. Automatic lessons can still freeze without a usable ocarina. Logic requires one before the lesson, but cannot protect a player who walks into the scene without it."
+help = "Find songs at the usual song rewards, or mix them into the other places you shuffle. Logic waits for either ocarina before counting a lesson. If Link reaches a guarded lesson with neither, the game skips the performance and gives the reward."
 [forest]
 label = "Kokiri Forest"
 kind = "choice"
@@ -191,7 +191,7 @@ label = "Shop prices"
 kind = "choice"
 choices = ["vanilla", "affordable"]
 group = "Prices"
-help = "Make the shop shelves you shuffle cost 10 rupees each."
+help = "Keep the usual shelf prices, or choose Affordable to charge 10 rupees on each shuffled shelf. The Kokiri shield discount is separate."
 enabled_when = [{ key = "shuffle", contains = "Shop", reason = "Shuffle shop shelves to change their prices." }, { key = "shop_slots", greater_than = 0, reason = "Select at least one shuffled shelf per shop to change its price." }]
 [shop_slots]
 label = "Shuffled shelves per shop"
@@ -220,7 +220,7 @@ enabled_when = [{ key = "shuffle", contains = "Scrub", reason = "Shuffle one-tim
 label = "Affordable Deku Shield"
 kind = "boolean"
 group = "Prices"
-help = "Buy the Deku Shield at Kokiri Shop for 10 rupees, even if you leave shop items unchanged."
+help = "If Kokiri Shop stocks a Deku Shield, it costs 10 rupees, even with shop shuffle off. This option does not place a shield there."
 [hints]
 label = "Gossip Stones"
 kind = "choice"
@@ -320,7 +320,7 @@ Shop = "Shelves in ordinary shops, using items the shop can display properly. Re
 Gift = "Gifts from characters and song rewards, including Great Fairies, frogs, minigames and the adult Rolling Goron's and King Zora's tunic gifts. Fairy rewards that can be collected only once, the supported frog rewards, the shuffled 40-token House reward and both tunic gifts have been tried in game. With chests shuffled, eight played gift items, such as Light Arrows and Biggoron's Sword, can also be found in chests, never at scrub sales. Not every gift or replacement item has been played; held checks stay unchanged."
 Scrub = "One-time Deku Scrub purchases. Repeat vendors do not change. The adult Mirror Shield purchase that previously froze now finishes in game; not every reward or age combination has been played."
 BossHeart = "Heart containers after bosses can become hearts, heart pieces, shields, a red rupee, either ocarina or (with songs anywhere) a song. King Dodongo's replacement shield was collected without adding a heart and did not return in Kareem's test. Both ocarinas were played at Queen Gohma's heart. Prelude of Light was picked up there, then played to warp and again after Continue; Zelda's Lullaby has pickup/no-respawn evidence, not a separately demonstrated use. Other source/reward combinations are not all played."
-Freestanding = "Heart pieces lying around the world can become the same items as boss hearts. The ranch tower's replacement shield was collected and equipped without adding a heart piece in Kareem's test."
+Freestanding = "Heart pieces lying around the world can become hearts, heart pieces, shields, a red rupee, the Ocarina of Time or (with songs anywhere) a song, never the Fairy Ocarina. The ranch tower's replacement shield was collected and equipped without adding a heart piece in Kareem's test; not every source/reward pair is played."
 Token = "Gold Skulltulas can give other rewards, and tokens can be found in shuffled chests; needs Chest shuffle, off in both presets. All 100 native sources take part. Played families allow tokens, fixed majors/equipment, new bottles, all rupee colours, hearts/capacity, ordinary ammo/Bombchus, magic jars/spells/arrows, Lens, Echo Gem, Double Defense, Scrub Business Seed, both ocarinas and, with songs anywhere, the twelve songs. Each member still needs its own native structural check. Ammo needs an existing container; Bombs/Bombchus need a Bomb Bag (D25), never a free bag or weapon. Progressive copies/tiers, keys/maps/compasses, Buy*/shop stock, trade items and Gerudo Pass stay excluded at Skulltulas. Field/ranch trees work by day; tower needs night/retrieval; wetlands needs child kill then adult crate. Seed use without buying does not consume it."
 # Round 24: kind, label and off-in-every-preset per Claude's GO; evidence in plans/rounds/r24-rupees.md.
 Rupee = "Experimental, off in both presets. Ordinary green, blue, red and purple rupees lying in the world can hold other rewards; rupees from pots, crates, enemies and scrubs, and silver rupees, stay as usual. Each spot is saved on its own and stays collected, as child and as adult. Every spot, in water and in Zora's River's current too, can hold hearts, heart pieces, Deku and Hylian Shields, rupees, the Ocarina of Time and (with songs anywhere) songs; never the Fairy Ocarina or other major items. Kareem tried each kind of spot, but not every spot or reward. In the river his rewards stayed put in the current. Counter the current, then press the pick-up button (A with Switch-style layout; on an Xbox-style controller that's the B position by default). These are controller defaults; use your configured pick-up action if you changed the bindings."

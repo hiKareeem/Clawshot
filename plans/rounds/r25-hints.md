@@ -296,8 +296,14 @@ Changed-name/positional-step grep across `tests/`, the hint writer and hint cens
 
 **BATCH hints: READY yes** for Claude's combined night gate against main `6d19b058`; adds the selected diary, Malon, frog and standalone Door altar text. cs25e runs no boot, gate, sweep or generation batch.
 
+## Batch-3 review S5 — area-slice diary correction, 1 December 2026
 
+Claude requested this isolated gate fix after cs25j's S5 finding, on branch `r25/hint-slice-fix` from `4c4d92dc931541dd3e87bb6f5dd0473cd5ec2bd7`. No test-speed changes were committed, stashed or copied into this worktree.
 
+When neither starting inventory nor modeled placements contains a Hookshot-family tool, a nonempty `settings.areas` now says **“No Hookshot upgrade is placed in the shuffled areas.”** The former whole-seed negative could falsely deny native chests outside the slice. Full-world wording and both positive branches remain unchanged. Scoped wording proposed by cs25e within Claude's approved alternatives; no location, pool, logic, flow, option/default or resource-list change.
 
+Verification: `tests/test_giver_hints.py` **11 passed**, including the actual prepared Kokiri/Lost Woods/Deku Tree slice and both diary labels; pytest 1.97s, command wall 2.87s. `-n 2`, `CLAWSHOT_WORKERS=1`, BelowNormal/windowless; successful player query found zero games, all dump variables unset. Scoped Ruff format/lint both passed. Six synthetic complete message archives (negative, three starting tool names, placed family and Longshot) were byte-identical against the unchanged gate-base writer; this is not a native generated-seed-folder comparison. Receipts: `E:/OOTRemake/work/r25-hint-slice-fix/`.
 
+**N1 clarification:** present-archive enumeration was intentional reuse of `text.languages()` and the existing text writers' convention, not a new missing-locale fallback or a completeness check. The “all 16” evidence above describes the complete canonical dump tested, not enforcement of a fixed archive set. A missing selected diary/member/label inside a present archive must raise; a wholly absent non-English archive is not checked by this step. No incomplete-dump support guarantee was intended, and this S5 fix does not change locale policy.
 
+No gate, dump-tier rerun, seed generation or game boot for this fix. New slice wording is not played; full-world byte proof is synthetic only.

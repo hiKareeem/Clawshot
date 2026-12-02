@@ -96,6 +96,11 @@ settings and generator; a missing/mismatched map disables in-logic, not ordinary
 The Checks tab shows connections only after **Show locations and entrances (spoilers)** is confirmed.
 OBS never receives this map. [Implementation and pending play](../plans/rounds/r25-entrances.md).
 
+Use a complete, unmodified game dump. With changed or missing game data, Clawshot may finish generating
+a swap even though a dungeon entrance won't work in game.
+Paired logic and its spoiler use Outside the Deku Tree; entrances-off logic uses Kokiri Forest.
+Adult Link can walk between them. The game's warp is unchanged; the exact landing hasn't been checked in play.
+
 ## Excluded locations
 
 In the app, **Excluded locations** groups checks by area and supports search. Permanently held
@@ -122,7 +127,7 @@ in chests only; see [Progressive items](#progressive-items).
 
 | Kind | Scope and acceptance |
 |---|---|
-| `Chest` | 178 of 184 ordinary chests; changed chest grants work in game. Includes the played bridge bean, ranch Hookshot, late windmill Longshot, Field/Lake, four-torch Lake grotto, Valley grottos, Fortress underground, Fountain scarecrow and Well hidden-hole routes. Goron City's sign-puzzle attack methods are played, but its entrance remains held pending GC-HS1; puzzle play is not access proof. The Well requires the Lens conservatively. Duplicate/failure copies and repeat chests stay unchanged. Treasure Chest Game reward swap is built but untested and held; its 11 game boxes stay unchanged. |
+| `Chest` | 178 of 184 ordinary chests; changed chest grants work in game. Includes the played bridge bean, ranch Hookshot, late windmill Longshot, Field/Lake, four-torch Lake grotto, Valley grottos, Fortress underground, Fountain scarecrow and Well hidden-hole routes. Goron City's sign-puzzle platform is reached and left with the adult's short Hookshot (Kareem, Longshot 3.2.0); its Time Block is absent. The Well requires the Lens conservatively. Duplicate/failure copies and repeat chests stay unchanged. Treasure Chest Game reward swap is built but untested and held; its 11 game boxes stay unchanged. |
 | `Shop` | Ordinary shop shelves, native-display items only; slot swaps, restock and Castle Town purchases have in-game evidence. Bought goods (refills, ammo, Bombchus, bottle contents, hearts and magic jars) go only to shop shelves in every seed; no setting moves one to a chest, gift, scrub, floor pickup or Skulltula. Mask loans stay unchanged. |
 | `Gift` | Eligible NPC and song gifts, including Great Fairies, Kokiri shopkeeper, the adult Rolling Goron's and King Zora's tunic gifts, all seven frog checks, and the first paid item from Medigoron, Granny and the Wasteland carpet seller. These families have in-game evidence, not every individual swap. The shopkeeper's late window passed. See the remaining held checks below. |
 | `Scrub` | Four kinds of one-time Deku Scrub sale; repeat vendors unchanged. The adult Mirror Shield purchase that previously froze now finishes; other item/age combinations are not all played. |
@@ -187,7 +192,7 @@ then the native repeating 200-rupee gold payout. This does not certify every pos
 
 Cows, pots, crates, recovery hearts, Treasure Chest Game keys and
 silver-rupee puzzles stay unchanged; loose rupees change only with `Rupee` above. Dungeon rewards have
-their own default-off option below. Round 10's pot and ground-rupee
+their own default-off option below. Earlier pot and ground-rupee
 experiments are not seed options: grants were observed, but a thrown pot stranded and lost its
 reward. Completion and recovery are not solved by a destruction flag.
 Cow work remains research only: no cow locations, option or production patch shipped
@@ -207,18 +212,19 @@ a Gift kind plus an admitted destination for that instrument (`Token`/`BossHeart
 The native moat `Obj_Ocarina_Time` is not their world donor. Pickups float above the original spot;
 ocarinas glow warm white, songs use their own effect, and every non-token Skulltula reward spins.
 BBender's H1/H2/TG2/TB3/TB4/SP1 records span Longshot 3.1.1 and 3.2.0, not every source/reward pair.
-The ten unplayed songs are accepted by analogy, not individually played.
+Not every song/source pair was individually played; other admitted songs are accepted by analogy.
 **Known issue:** after a Time Skulltula pickup while Fairy is active, Fairy's model/sound may remain
 until Save/Continue. Time is owned/selected; Kareem confirmed both instruments function identically and
-accepted this as cosmetic. The five remaining floor/GrottoScrub/song-use/spin checks are planned separately,
-not claimed played: [integration record](../plans/rounds/r22-pr42-integration.md).
+accepted this as cosmetic. Individual historical observations and remaining checks are recorded in the
+[integration evidence](../plans/rounds/r22-pr42-integration.md); they are not a pass of every floor pickup,
+song, source or collection order.
 
 Fairy's final world-pickup kinds are **Token and BossHeart, not Freestanding**; supported chest/NPC
 delivery is unchanged. Kareem's daylight Market GS gave a spinning Fairy, full item-get animation, playable
 instrument and updated D-pad. The same child's shed roof gave Bolero with a Time-ocarina model/red VFX;
 Bolero was playable and Fairy stayed selected. These passes were on7968343, before the ineffective
 generated-Fairy Large override was reverted. Final-head Token artifact comparison/replay is tracked in the
-integration record; this play does not prove the reverted classification. No claim that c's empty Fairy roof is fixed.
+integration record; this play does not prove the reverted classification. Fairy at a freestanding roof remains excluded.
 
 Both floor kinds keep **Heart Container, Piece of Heart, Deku Shield, Hylian Shield and red rupee**,
 **Ocarina of Time** and, with `--songs anywhere`, **the twelve songs**. **Fairy Ocarina is BossHeart-only
@@ -396,10 +402,11 @@ adult trade hand-in shows the item the previous native trade gave, as the logic 
 final sword reward is still shuffled behind the native Claim Check.
 
 The Gerudo Membership Card stays at the captain under every preset and setting, never in the
-shuffled pool (D39). Free all four carpenters and receive it from her: the native hand-over advances
-Spirit Step02, which the guards and desert gate, Training Ground and horseback archery entry NPCs
-check. The logic's card rules stay unchanged. Evidence is the [static game-data trace](../plans/rounds/r13-gerudo-card.md),
-not a played D39 acceptance test.
+shuffled pool. Rescue four carpenters normally, or one with [Fast Fortress](#gerudo-fortress-carpenters),
+then receive it from her: the native hand-over advances the quest checked by the guards, desert gate,
+Training Ground and horseback archery entry NPCs. The one-rescue Card and Save/Continue were played on
+Longshot 3.2.0; that report does not qualify patrols, the bridge or Training Ground entry.
+See the [native trace](../plans/rounds/r13-gerudo-card.md) and [played scope](#gerudo-fortress-carpenters).
 
 Older Gift seeds could move the card without clearing the guards. Finishing their carpenter/captain
 sequence still advances the quest even if its reward differs (same static trace). Existing seed
@@ -447,6 +454,13 @@ BBender's H1/H2 on Longshot 3.1.1 (2026-11-24) also played both ocarinas at the 
 Lost Woods scrub, in both orders. Other hand-overs were not each played. Gift destinations require an
 audited native receipt. Chests and direct story grants remain allowed under the same settings rule.
 Shops never sell an ocarina or a song. See the [played scope and limits](../plans/rounds/r22-lifts.md).
+
+On Longshot 3.2.0 (2026-12-01), Kareem also received both instruments from Saria's lesson, the moat,
+Skull Kid, the frogs and the adult Lost Woods scrub. The lesson and moat gave text-only grants, without
+an item-get model or pose; Skull Kid, frogs and the scrub showed the full item-get. Both instruments
+were usable, and Fairy after Time kept Time usable. Only the two Saria-lesson rows explicitly report
+no repeat after reload. Adult Shooting Gallery, Windmill and skip-farewell hand-overs remain unplayed;
+these checks do not qualify them ([hand-over audit](../plans/rounds/r25-audit.md)).
 
 Ocarinas remain separate fixed items, **not progressive copies**. Newly generated seeds still give the
 Fairy Ocarina when found, but keep the Ocarina of Time selected if it is already owned, at either age.
@@ -782,7 +796,7 @@ setting. A raw `--logic gerudo_fortress=fast` stays refused, so only the top-lev
 `normal` that contradicts `--gerudo-fortress fast` is refused by app validation and generation; like other
 conflicts, `--print-settings` only encodes it.
 `open` is not offered. Played scope and the provisional locked-cell decision are recorded in the
-[round 25 qol record](../plans/rounds/r25-qol.md).
+[Fortress evidence](../plans/rounds/r25-qol.md).
 
 ## Big Poe count (experimental)
 
@@ -804,7 +818,7 @@ unless it agrees with `--big-poe-count`.
 sale gave the bottle reward at 100 points; decline worked, the sale paid the native 30 rupees, and
 repeat talk gave no additional reward. Its 1000-point golden-reward line remains accurate.
 **Save → Continue: Kareem confirmed everything stayed as is and nothing repeated.** Other counts have no new play claim.
-Evidence: [round 25 qol record](../plans/rounds/r25-qol.md).
+Evidence: [Big Poe evidence](../plans/rounds/r25-qol.md).
 
 
 ## Master Sword shuffle
@@ -892,11 +906,14 @@ skip or quest-precompletion patch is offered. The native-data trace is
 [section 46](../plans/03-game-data.md#46-round-14-child-story-and-field-music).
 Kareem passed the staged Longshot story controls on 2026-11-13, including Saria before Darunia and escape/reload.
 
-With the return guarantee enabled, this generator cannot build Chest-only seeds with
-`song_only` or `open`: its return-kit bound needs movable ocarinas and Saria's Song, but those
-remain at child gifts. Validation names the fixed checks and offers a closed door or Gift
-shuffle. This is a construction limitation, not proof that no physical route exists;
-in particular, the logic for the unshuffled Time-song gift already requires all three stones.
+With the return guarantee enabled, native-entrance Chest-only seeds with `song_only` or
+`open` are refused: the return-kit bound needs movable ocarinas and Saria's Song, but those
+remain at child gifts. Paired entrances check this bound on the **requested seed's map**;
+a different map can have a valid kit. Settings-only paired previews defer that check until
+a seed number is supplied. App generation, shared-seed import and tracker rebuilding use
+the same numbered map. A refusal names fixed checks and offers a closed door or Gift shuffle.
+This is a construction limitation, not proof that no physical route exists; the unshuffled
+Time-song gift's logic already requires all three stones.
 Free time travel replaces that return proof, so with it on all three door modes are accepted
 with Chest only. Early open-mode return, preserved moat rewards and the immediate-child-return
 clock clear passed on rc.7.
@@ -943,11 +960,11 @@ returning and Continue. This proves the checked Well pickup, not every scripted 
 Own-dungeon mode leaves it untouched. The Shadow Temple floor key stays in its usual place
 under every setting ([floor-key record](../plans/rounds/r19-keys.md)).
 
-`--shuffle-hideout-keys` (UI: **Fortress jail keys (experimental)**) separately releases the four
-Fortress guard floor keys into supported shuffled chests. Default **off** in both presets;
-`--no-shuffle-hideout-keys` overrides a settings string. Chest shuffle is required. Each guard's
-drop, staged event pickup and resting pickup remain one check. Replacement rewards are red rupees
-with the native key-shaped floor display and the key's get-event/window, not silent rupee collection.
+`--shuffle-hideout-keys` (UI: **Fortress jail keys (experimental)**) is off by default in both presets;
+`--no-shuffle-hideout-keys` overrides a settings string. Chest shuffle is required.
+Normally four jail keys take part; Rescue one has one. A key can move to a shuffled chest or stay at its guard.
+A replacement on the floor is a red rupee that still looks like a key and keeps the key's get-event/window,
+not silent rupee collection. Each guard's drop, staged event pickup and resting pickup remain one check.
 That completion writes the source's native once-only Bool; the initial silent candidate repeated
 after re-entry and is superseded. Kareem passed one guard/rescue and the repaired 20-rupee drop,
 including leaving/returning and Continue, on Longshot rc.7 on 2026-11-19. Chest keys credit only
@@ -958,9 +975,9 @@ four chests, the guards' 20-rupee drops, all four rescues, the captain's unchang
 Training Ground entry with its 30-rupee fee ([Fortress play record](../plans/rounds/r20-cows.md)).
 That is a bounded check, not a full playthrough, so it stays experimental. The card alone does not clear guards.
 
-The four jail sources use stable native actor/Hash identities, not a guessed torch-room match.
-Until that correspondence is verified, logic conservatively requires access to all four guard
-fights before relying on any shuffled jail-floor reward. Native jail-door spending remains unchanged.
+The jail sources use stable native actor/Hash identities. The four-fight logic applies only in normal
+Fortress; Rescue one needs only its one-torch guard fight before relying on that shuffled jail-floor reward.
+Native jail-door spending remains unchanged.
 
 The experimental `--dungeon-items all_anywhere` (UI: **All dungeon items anywhere**) also
 releases maps, compasses and boss keys, including Ganon's Castle's boss key, into supported
@@ -1044,15 +1061,19 @@ the Door of Time as one sentence and the Rainbow Bridge line. Ganondorf's subtit
 his skippable voiced line ([hints play record](../plans/rounds/r20-hints.md)). Other Door and
 bridge modes and languages are not each played.
 
-**Additional static hints (built, not played):** Dampé's adult diary points to an area
+**Additional static hints (partially played):** Dampé's adult diary points to an area
 holding a Hookshot upgrade, or says when you start with one. With the respective checks
 shuffled, child ranch Malon's invitation and pre-lesson repeats name her seed reward,
 and the frogs' first-game offer names its first prize. Like the House previews, these
 source-bound previews may name junk; D29 still filters location hints. Malon keeps the
-play-along cue and PR43's frog explanation/repeat-prize text stays with its existing writer.
+play-along cue and the separate frog explanation/repeat-prize text stays unchanged.
 The altar also explains standalone `song_only`/`open` Door settings without requiring
 reward shuffle or a count bridge. All use English in every language archive; native
 access, choices, grants and timing stay unchanged. Saria and warp confirmations are unchanged.
+Kareem read Malon's invitation and one repeat, the diary's placed-tool area, the Open Door altar and
+the frogs' junk-prize offer on Longshot 3.2.0 (2026-12-01), with no clipping reported.
+The Song-only altar, starting-tool and no-tool diary branches, every repeat/reward branch and other
+languages were not separately played ([reading evidence](../plans/rounds/r25-hints.md)).
 
 **Wrong-age pickups:** the note lists shuffled age-locked rewards reachable by the wrong age at their
 first search frontier, including ties. Optional later pickups can differ from that order. Progressive

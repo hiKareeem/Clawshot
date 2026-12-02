@@ -242,6 +242,10 @@ connections and is always location-spoiler-free, even while the app tab's spoile
 A paired seed needs its actual seed number and complete versioned map to reconstruct in-logic.
 Missing, incompatible or altered map metadata disables in-logic with a reason; inventory tracking
 continues. [Experimental setting and play boundary](settings.md#dungeon-entrances-experimental).
+Paired logic and its spoiler use Outside the Deku Tree; entrances-off logic uses Kokiri Forest.
+Adult Link can walk between them. The game's warp is unchanged; the exact landing hasn't been checked in play.
+Use a complete, unmodified game dump. With changed or missing game data, Clawshot may finish generating
+a swap even though a dungeon entrance won't work in game.
 
 ## OBS Browser Source
 

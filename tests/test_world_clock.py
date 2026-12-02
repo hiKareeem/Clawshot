@@ -12,7 +12,7 @@ import pytest
 from clawshot.generate import Settings, prepare
 from clawshot.generate.fill import return_guarantee_conflict
 from clawshot.patch import gifts
-from clawshot.world import ADULT, CHILD, Search, build_world, load_spec
+from clawshot.world import ADULT, CHILD, DAY, NIGHT, Search, build_world, load_spec
 from clawshot.world.rules import ALL_TIMES
 
 ARRIVAL = "Field Owl Arrival"
@@ -80,3 +80,45 @@ def test_an_early_pull_before_the_field_arrival_cannot_be_returned_from(mode):
     before_arrival = {name: count for name, count in kit.items() if name != ARRIVAL}
     pre_arrival = replace(world, settings={**world.settings, "age_return_fill_inventory": before_arrival})
     assert return_guarantee_conflict(pre_arrival, settings), {"mode": mode, "kit": before_arrival}
+
+
+@pytest.fixture(scope="module")
+def song_clock():
+    spec = load_spec()
+    return build_world(
+        {
+            **spec,
+            "start": "Clock",
+            "goal": "True",
+            "locations": {},
+            "regions": [
+                {
+                    "name": "Clock",
+                    "locations": {
+                        name: {"rule": name, "type": "Chest"} for name in ("at_day", "at_night", "at_dampe_time")
+                    },
+                }
+            ],
+        },
+        {"ensure_tod_access": True},
+    )
+
+
+@pytest.mark.parametrize("age", [CHILD, ADULT])
+@pytest.mark.parametrize(
+    "name, matching, opposite",
+    [
+        ("at_day", DAY, NIGHT),
+        ("at_night", NIGHT, DAY),
+        ("at_dampe_time", NIGHT, DAY),
+    ],
+)
+def test_clock_shortcuts_obey_native_age_playable_song_policy(song_clock, age, name, matching, opposite):
+    rule = song_clock.locations[name].rule
+    assert rule({}, age, matching)
+    assert not rule({}, age, opposite)
+    fairy = {"Ocarina": 1, "Suns Song": 1}
+    time = {"Ocarina": 2, "Suns Song": 1}
+    assert rule(fairy, age, opposite) is (age == CHILD and name != "at_dampe_time"), (age, name, fairy)
+    assert rule(time, age, opposite) is (name != "at_dampe_time"), (age, name, time)
+    assert not rule({"Ocarina": 2}, age, opposite)

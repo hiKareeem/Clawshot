@@ -196,6 +196,9 @@ not every collection order or pickup combination has been played.
 Experimental [paired dungeon mouths](docs/settings.md#dungeon-entrances-experimental) are off by default:
 **only Forest and Fire can swap**. Their adult front routes, spawns and Save/Continue passed on Longshot 3.2.0;
 this is not a full shuffled playthrough. Other entrance shuffle and Archipelago are unsupported.
+Use a complete, unmodified game dump. With changed or missing game data, Clawshot may finish generating
+a swap even though a dungeon entrance won't work in game. Paired logic and its spoiler use Outside the
+Deku Tree; entrances-off logic uses Kokiri Forest. Adult Link can walk between them. The game's warp is unchanged.
 See [settings and restrictions](https://github.com/hiKareeem/Clawshot/blob/main/docs/settings.md) for the detailed reference.
 Evidence: [the roadmap index](https://github.com/hiKareeem/Clawshot/blob/main/plans/00-roadmap.md)
 plus the linked play records, and [playtest answers](https://github.com/hiKareeem/Clawshot/blob/main/plans/playtest/answers.md).
@@ -291,6 +294,31 @@ Kareem reported these played checks:
   adult save that owned the Longshot but had never opened that chest, the Longshot latched onto the vines and Link
   climbed (Longshot 3.2.0).
 
+**Longshot 3.2.0 (2026-11-29 to 2026-12-01):**
+
+- **Saria's farewell:** she held a single ocarina with shuffled event models on and off. The fix is already
+  in 0.3.1; the unmodified game's pre-Gohma double is not a current Clawshot issue
+  ([played record](plans/rounds/r24-pr43.md#kareems-tier1-play-report--2026-11-29-longshot320)).
+- **Goron City's sign-puzzle grotto:** the short Hookshot reached its platform from the middle platform
+  and returned by the posts. New seeds count that adult route; the Time Block is still absent
+  ([played crossing](plans/rounds/r25-audit.md)).
+- **Training Ground entrance eye:** the short Hookshot triggered the eye and dropped its chest.
+  Logic retains the Lens requirement; no other eye is qualified by this check
+  ([played scope](plans/rounds/r25-audit.md#gtg-lobby-eye-hs-played-pass-and-dc-closed--2026-12-01)).
+- **Ocarina hand-overs:** both instruments worked from Saria's lesson, the moat, Skull Kid, the frogs and
+  the adult Lost Woods scrub. The lesson and moat gave text-only grants; the other three showed the
+  item-get animation. Finding Fairy after Time kept Time usable
+  ([hand-over evidence](plans/rounds/r25-world-pickups.md)).
+- **Fast Fortress:** one guard, key and rescue gave the Card; the other cells stayed empty and locked.
+  The result survived Save/Continue. Shuffled jail keys, other arrivals and patrol/bridge continuations
+  were not separately played ([Fortress scope](docs/settings.md#gerudo-fortress-carpenters)).
+- **Big Poe count 1:** declining, selling one caught Poe and talking again worked; the bottle reward
+  did not repeat after Save/Continue. Counts 2–9 have no new play claim
+  ([Poe scope](docs/settings.md#big-poe-count-experimental)).
+- **Extra hints:** Malon's invitation and one repeat, Dampé's diary, the Open Door altar and the frogs'
+  first-prize offer were read without reported clipping. This does not qualify every branch or language
+  ([reading receipt](plans/rounds/r25-hints.md)).
+
 Story-dialogue skipping is not available yet; it is withdrawn for 0.2.3.
 
 ### Known issues
@@ -299,10 +327,6 @@ Story-dialogue skipping is not available yet; it is withdrawn for 0.2.3.
   race with a Hookshot/Longshot owned. New seeds repair this, but do not rewrite an older seed's overlay.
   Seeds from 0.2.3 to 0.2.6 can need that missing item: look up `Graveyard Dampe Race Hookshot Chest` in their
   `spoiler.json`. 0.2.7 and 0.2.8 limited it to minor items instead; new repaired seeds remove that hold.
-- **Goron City's sign-puzzle grotto is out of logic.** The remake has no Time Block there, and no other way in
-  has been played yet, so from 0.2.8 the grotto only ever holds minor items; skip it on the tracker. The solution
-  chest also needs a sword, Bombs or the Hookshot to finish the puzzle. Seeds up to 0.2.7 can need an item placed
-  there and may not be finishable: look up `Goron City Chest (TBox_Rupee_Purple) #2` in that seed's `spoiler.json`.
 - **Malon may not teach Epona's Song.** A bug in the game itself (Nintendo fixed it in 1.1.2, which Longshot
   doesn't support yet); to be safe, learn the song as a child before your first trip to adult.
 - **A shuffled shield on a potion-shop shelf may not sell;** buy it at another shop.
@@ -313,19 +337,12 @@ Story-dialogue skipping is not available yet; it is withdrawn for 0.2.3.
 - **Trading items share one displayed slot.** An adult trade item can hide the child's Cucco; Save and Continue
   does not fix that. Wake Talon and show Zelda's Letter before taking Anju's adult Pocket Egg. Newly generated
   seeds keep trading items vanilla; older Gift seeds may contain shuffled adult trade items.
-- **The Gerudo Pass stays at the captain in every newly generated seed.** Free all four carpenters and
-  receive it from her; that native hand-over clears the fortress, not merely finding the card.
-  Older Gift seeds could move it without clearing the guards; existing seeds and saves are not repaired.
-  This follows the [static game-data trace](plans/rounds/r13-gerudo-card.md), not a played D39 acceptance test.
+- **Older Gift seeds could move the Gerudo Pass without clearing the guards.** Existing seeds and saves
+  are not repaired. New seeds keep it at the captain after four rescues, or one with
+  [Fast Fortress](docs/settings.md#gerudo-fortress-carpenters).
 - With Gift shuffle, song pickups show an ocarina and their own effect, not a green rupee.
   After a Time Skulltula pickup while Fairy is active, Fairy's model/sound may remain until Save/Continue;
   Time is owned/selected and song gameplay is unaffected. Not every floor placement is played.
-- **Saria can hold two ocarinas before Gohma.** Her carried ocarina overlaps the farewell's props; a red ocarina
-  can be pinned to her right hand while she presents the Fairy Ocarina. The same pre-Gohma save showed the double
-  with no Clawshot mod on **Longshot 3.0.0**; it persisted in Kareem's **Longshot 3.2.0** checks. The attempted
-  stow fix had no visible effect and is withdrawn, not shipped as a fix. Defaults (`forest = closed`) keep Gohma first;
-  `closed_deku`/`open` can reach this cosmetic issue. `skip_saria_farewell` skips the movie.
-  [Played no-mod control and limits](plans/rounds/r21-pr40.md#research-why-a-fresh-new-game-shows-the-doubled-ocarina-and-the-natural-save-doesnt).
 - Previously generated seeds can lose boss keys, maps and compasses placed in small chests,
   despite showing their pickup text. Repaired map/compass saves and menus, boss-key credit,
   pickup indicator and normal boss-door opening passed in-game. Rebuilding cannot re-award opened chests.

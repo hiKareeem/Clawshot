@@ -301,7 +301,7 @@ def main(argv: list[str] | None = None) -> int:
         if settings.excluded_locations:
             from clawshot.app.schema import validate
 
-            validate(settings.as_dict())
+            validate(settings.as_dict(), seed=args.seed)
     except ValueError as e:
         parser.error(str(e))
     if args.print_settings:

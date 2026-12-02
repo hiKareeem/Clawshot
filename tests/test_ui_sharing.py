@@ -12,6 +12,7 @@ from test_ui import request, running_server
 
 from clawshot.app import Jobs
 from clawshot.app.sharing import share_settings
+from clawshot.generate import Settings
 from clawshot.ui.server import Application
 
 
@@ -65,3 +66,39 @@ def test_old_story_skip_share_strings_cannot_reenable_the_withdrawn_option(enabl
             assert result["values"]["fast_start"] == ["kaepora"]
             assert "skippable_story" not in result["values"]
         assert request(server, "job")[2]["status"] == "idle"
+
+
+@pytest.mark.parametrize("number, refused", [(0, True), (6, False)])
+def test_paired_shared_recipe_and_generation_validate_the_numbered_map(tmp_path, number, refused):
+    settings = Settings(door_of_time="open", dungeon_entrances="paired")
+    app = Application(Jobs())
+    source = tmp_path / "empty-source"
+    source.mkdir()
+    try:
+        with running_server(app) as server:
+            text = settings.to_string()
+            preview = request(server, "import-settings", {"settings_string": share_settings(text)})
+            assert preview[0] == 200, preview
+            shared = request(server, "shared-seed", {"seed": number, "settings_string": share_settings(text)})
+            assert shared[0] == (400 if refused else 200), shared
+            started = request(
+                server,
+                "generate",
+                {"seed": number, "settings": text, "dump": str(source), "output": str(tmp_path / "output")},
+            )
+            assert started[0] == (400 if refused else 200), started
+            if refused:
+                assert "age_return_guarantee" in shared[2]["error"], shared
+                assert "age_return_guarantee" in started[2]["error"], started
+                assert app.jobs.snapshot()["status"] == "idle"
+            else:
+                assert shared[2]["seed"] == number
+                assert Settings.from_string(shared[2]["settings_string"]) == settings
+                state = wait_job(app.jobs)
+                # The real worker must get past settings validation. This deliberately empty
+                # source fails dump validation, never builds a seed or substitutes a fake worker.
+                assert state["status"] == "failed", state
+                assert "age_return_guarantee" not in str(state["error"]), state
+                assert not (tmp_path / "output").exists()
+    finally:
+        app.jobs.close()

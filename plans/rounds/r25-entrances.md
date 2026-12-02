@@ -1381,3 +1381,81 @@ Claude owns the actual sweep and full gate; none is run here.
 - **FROZEN for Claude's review/sweep**; this is an intentional native/OFF logic/output
   tightening, not a continued OFF-equality claim. Expected ON equality is against `6dca38b2`.
 
+
+## 0.3.2 review fixes S3/S4 — Claude's 2026-12-01 triage
+
+Separate `r25/entrance-review-fixes`, exact base `4c4d92dc931541dd3e87bb6f5dd0473cd5ec2bd7`.
+Frozen r26 head `dc7c357472` and its seed/save packet remain untouched. Claude approved
+S3/S4 now; S1/S2 stay deferred to a distinct r26 hardening slice, not this release fix.
+
+- **S3:** time-of-day shortcut compiles `can_play(Suns_Song)` once using the world's
+  ordinary policy and tracked item dependencies, not raw song/instrument possession.
+  Child Fairy and either age's Time instrument retain their shortcut; adult Fairy-only
+  does not supply the opposite time. Existing reached time bits still work without a
+  song; Dampé time still has no song shortcut. No instrument policy or world data changed.
+- **S4:** schema accepts an optional seed number and prepares that actual map before
+  return validation. Paired settings-only previews defer the map-dependent veto; native
+  previews keep their existing refusal. Generation HTTP preflight, real app worker,
+  numbered share import, CLI exclusion validation and tracker rebuild pass their number.
+  Gift/exclusion recompilations keep it too. Missing/tampered tracker maps remain refused.
+  `docs/settings.md`'s early-Door paragraph now describes numbered-map admission.
+
+### Sweep interpretation — supersedes the earlier unconditional ON-equality expectation
+
+Fresh no-fill probes: supported native OFF/closed and OFF/open both have
+`ensure_tod_access=False`; paired has True. Native override policy rejects
+`logic={"ensure_tod_access": True}`. A direct/custom logic world can set that flag even
+with entrances OFF, but this is **not an admitted native public recipe**.
+Thus **no supported public OFF setting enables S3's helper**, and S3 adds no ordinary
+OFF sweep delta. This is not an OFF-equality claim against old main: batch-3's existing
+native Bolero/giver changes are separate and retain their earlier expected deltas.
+
+ON may change spheres, assumed-fill choices, placements and return witnesses when a
+frontier previously borrowed adult Fairy-only Sun's Song. Existing night/day access or
+an age-playable instrument need not move. Map RNG, age classes, native route/preload
+transforms and resource bytes **for equal placements/settings** are unchanged by this
+slice; no old-candidate byte sweep is claimed here. S4 changes recipe admission/replay,
+not the generator's map selection or fill algorithm. Claude owns the updated sweep/gate.
+
+### Release-note known limits and merge prerequisites
+
+Release-note text for the experimental option (S1/S2, intentionally **not fixed here**):
+the writer recognizes supported actor/field shapes but does not yet fully validate
+arrival-event and preload-resource identities; do not treat a modified/unfamiliar dump
+as certified. Paired logic reports Forest's native boss-warp landing as KF Outside Deku
+Tree rather than Kokiri Forest. Those adult regions are connected; no lost check was
+proved. Runtime boss-warp resources remain native. Both limits need the separate
+hardening slice, not suppression or an equality waiver.
+
+**Merge prerequisite for r26:** after `r26/test-speed` merges, rebase as Claude directs,
+then add the `paired_shadow_spirit` matrix row. **Do not edit `tests/test_pack_nup_dump.py`
+today**; cs25e owns it. New-value folder/cache equivalence remains unclaimed until that
+row passes. EN-02 adult10min and EN-03 child10min BOOT REQUEST is queued with Claude;
+the immutable natural baselines/fresh-run policy stay unchanged. No agent boot/play.
+
+### Focused verification and handoff
+
+- Successful player-process queries returned **0** before each pytest attempt; failed/
+  blank queries were not treated as permission. BelowNormal, windowless, fill workers1.
+- Scoped Ruff format/check passed on all ten touched Python files. First formatting
+  failure printed the private helper signature's wrapping; first lint failure printed
+  SIM102. Fixed those exact causes before pytest ran.
+- First pytest:89 passed/1 failed; the new refusal test expected incidental word “fixed”.
+  Printed payload correctly named `age_return_guarantee`. Corrected that diagnostic
+  assertion, not product behavior; rechecked that file's style.
+- Final: **132 passed,74.79s** with
+  `CLAWSHOT_WORKERS=1 uv run --frozen --with pytest-xdist==3.8.0 pytest -n 2 --dist loadfile
+  tests/test_world_rules.py tests/test_world_clock.py tests/test_dungeon_entrances.py
+  tests/test_ui_sharing.py tests/test_app_schema.py -q -x --tb=short`.
+- Eleven added cases: day/night/Dampé × both ages; paired preview; actual return conflict/
+  tracker maps0 and6; real HTTP shared-import/generation paths0 and6. The real worker's
+  deliberately empty source fails dump validation **after** numbered settings validation;
+  this proves no seed0 false veto, not successful native generation. No fake worker.
+- Actual managed Chromium: Chest-only/open-Door/paired **seed6 imported successfully**;
+  same recipe **seed0 showed its return refusal**. No generation button pressed.
+  Private screenshots `work/r26-entrances/review-seed{6-accepted,0-refused}.webp`;
+  proof server/tab closed. Logs `review-fixes-check{,-2,-3,-4}.log` retain printed failures.
+- No additional native seed packet, dump-tier run, sweep, gate, runtime start, save edit,
+  merge, push or version bump. No new play row for these model/validation fixes; existing
+  EN-02/EN-03 remain queued/unplayed. Ready for Claude's release gate, not a new game proof.
+

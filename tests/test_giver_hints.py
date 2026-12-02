@@ -59,6 +59,16 @@ def test_diary_without_a_tool_source_never_preserves_a_vanilla_grave_claim(tmp_p
         assert "No Hookshot upgrade is placed" in shown(files, text.DIARY_MESSAGES, label)
 
 
+def test_diary_without_a_tool_source_only_describes_the_shuffled_areas_in_a_slice(tmp_path):
+    settings, world = prepare(
+        load_spec(),
+        Settings(areas=("KokiriForest", "LostWood", "InsideTheDekuTree"), goal="'Defeat Queen Gohma'"),
+    )
+    files = sarc.read(transform(tmp_path, world, {}, settings=settings)(archive()))
+    for label in text.DIARY_LABELS:
+        assert shown(files, text.DIARY_MESSAGES, label) == "No Hookshot upgrade is placed in the shuffled areas."
+
+
 def test_unshuffled_previews_and_already_covered_altar_stay_native(tmp_path, world):
     before = sarc.read(archive())
     settings = Settings(dungeon_rewards=True, door_of_time="open", logic={"free_time_travel": True})

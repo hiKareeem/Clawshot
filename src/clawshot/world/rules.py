@@ -398,9 +398,11 @@ class Compiler:
         bit = DAY if name == "at_day" else NIGHT
         if name == "at_dampe_time" or "Suns Song" not in self.items.names or "Ocarina" not in self.items.names:
             return lambda c, a, t, bit=bit: bool(t & bit)
-        # Sun's Song turns day to night and back (RuleParser.at_day: Ocarina and Suns_Song).
-        self._reads.update(("Ocarina", "Suns Song"))
-        return lambda c, a, t, bit=bit: bool(t & bit) or (c.get("Ocarina", 0) > 0 and c.get("Suns Song", 0) > 0)
+        # Use the world's ordinary song policy, including age-valid instruments and notes.
+        play = self._visit(self._parse("can_play(Suns_Song)"))
+        if isinstance(play, bool):
+            return True if play else lambda c, a, t, bit=bit: bool(t & bit)
+        return lambda c, a, t, bit=bit, play=play: bool(t & bit) or play(c, a, t)
 
     def _call(self, name: str, args: list[ast.expr], keywords: list[ast.keyword], node: ast.AST) -> Test | bool:
         if name == "here":

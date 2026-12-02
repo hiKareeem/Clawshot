@@ -14,7 +14,7 @@ def player_settings(settings) -> dict:
     return payload | {"share_string": share_settings(payload["settings_string"])}
 
 
-def import_settings(text: str, *, spec=None):
+def import_settings(text: str, *, spec=None, seed: int | None = None):
     if not isinstance(text, str):
         raise ValueError("Paste the whole settings string copied from Clawshot.")
     prefix, separator, canonical = text.strip().partition(":")
@@ -23,4 +23,4 @@ def import_settings(text: str, *, spec=None):
         raise ValueError("Paste the whole settings string copied from Clawshot, including its version.")
     if prefix != expected:
         raise ValueError(f"This string needs {prefix}. Open that version of Clawshot to make the same seed.")
-    return validate(text=canonical, spec=spec)
+    return validate(text=canonical, spec=spec, seed=seed)

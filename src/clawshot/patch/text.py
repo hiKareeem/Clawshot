@@ -607,6 +607,8 @@ def giver_hint_changes(romfs: str | Path, seed: "Seed", table: ItemActors) -> Fi
             if area is None:
                 raise PatchError(f"{sources[0]}: no region-level hint area for the diary")
             clue = f"A Hookshot upgrade rests in {FIELD_START}{stone_hints.area_name(area)}{FIELD_END}."
+        elif seed.settings.areas:
+            clue = "No Hookshot upgrade is placed in the shuffled areas."
         else:
             clue = "No Hookshot upgrade is placed in this seed."
     lines[DIARY_MESSAGES] = dict.fromkeys(DIARY_LABELS, clue)

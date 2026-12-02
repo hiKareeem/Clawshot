@@ -57,7 +57,7 @@ def generate_seed(request: GenerationRequest, stage: Path, report) -> dict:
 
     report("validate")
     source, _ = request.paths()
-    settings = validate(text=request.settings)
+    settings = validate(text=request.settings, seed=request.seed)
     update = request.update_path()
     detect_dump(str(source), str(update) if update is not None else None)
     report("source")

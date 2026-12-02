@@ -151,13 +151,16 @@ def schema() -> list[dict]:
     return [row for row in _rows() if not row.get("hidden")]
 
 
-def validate(values: dict | None = None, *, text: str | None = None, spec: dict | None = None) -> Settings:
+def validate(
+    values: dict | None = None, *, text: str | None = None, spec: dict | None = None, seed: int | None = None
+) -> Settings:
     """Decode or construct, enforce presentation types, then compile with the actual logic oracle.
 
     No dump needed. ``spec`` permits a caller's synthetic/custom world without introducing a UI-only world.
     Held modes are refused here; the seed pipeline independently enforces its own physical restrictions.
     A ``logic_override`` switch supplies an override only when ``logic`` does not already name it.
     Existing explicit overrides survive replay; editing the switch clears its old override in the form.
+    A numbered request checks its actual map; a paired settings-only preview defers the return conflict.
     """
     if text is not None:
         if not isinstance(text, str) or len(text) > 32768:
@@ -210,17 +213,19 @@ def validate(values: dict | None = None, *, text: str | None = None, spec: dict 
     try:
         selected_spec = load_spec() if spec is None else spec
         validate_logic_overrides(selected_spec, settings.logic)
-        effective, world = prepare(selected_spec, settings)
-        if conflict := return_guarantee_conflict(world, effective):
+        effective, world = prepare(selected_spec, settings, seed=seed if seed is not None else 0)
+        if (seed is not None or settings.dungeon_entrances == "off") and (
+            conflict := return_guarantee_conflict(world, effective)
+        ):
             raise FillError(conflict)
         if settings.excluded_locations:
-            _validate_exclusions(selected_spec, settings, effective, world)
+            _validate_exclusions(selected_spec, settings, effective, world, seed=seed if seed is not None else 0)
     except (FillError, WorldError) as error:
         raise ValueError(str(error)) from error
     return settings
 
 
-def _validate_exclusions(spec: dict, settings: Settings, effective: Settings, world: World) -> None:
+def _validate_exclusions(spec: dict, settings: Settings, effective: Settings, world: World, *, seed: int = 0) -> None:
     """Refuse exclusions the seed could not honour, under the generator's own capacity check.
 
     ``Gift`` is a meta-kind that the dump-backed ``gifts.seed_setup`` expands. Without a dump, every gift type stands
@@ -232,8 +237,10 @@ def _validate_exclusions(spec: dict, settings: Settings, effective: Settings, wo
         kinds = (kind for name in settings.shuffle for kind in (gifts.GIFT_TYPES if name == gifts.SHUFFLE else (name,)))
         settings = replace(settings, shuffle=tuple(kinds))
         spec = gifts.logic_spec({"locations": {}, **spec}, settings)  # a spec's [locations] table is optional
-        _, world = prepare(spec, settings)
-        effective, world = prepare(gifts.restrict_spec(spec, gifts.movable_checks(world, gifts.load())), settings)
+        _, world = prepare(spec, settings, seed=seed)
+        effective, world = prepare(
+            gifts.restrict_spec(spec, gifts.movable_checks(world, gifts.load())), settings, seed=seed
+        )
         if settings.songs == "song":
             songs = {name: (gifts.SONG_TYPE,) for name, item in world.items.items() if item.type == gifts.SONG_TYPE}
             effective = replace(

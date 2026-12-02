@@ -204,8 +204,8 @@ def load_world(seed: Seed) -> LogicWorld:
         return _unavailable("The spoiler has no settings string to rebuild the seed's logic from.")
     spec = world_spec()
     try:
-        settings = validate(text=seed.settings_string, spec=spec)
         number = seed.metadata.get("seed")
+        settings = validate(text=seed.settings_string, spec=spec, seed=number if type(number) is int else None)
         if settings.trials_count != 6 and type(number) is not int:
             raise ValueError("A partial-trials seed needs its seed number to rebuild the selected trials.")
         if settings.dungeon_entrances != "off" and type(number) is not int:

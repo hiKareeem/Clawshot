@@ -159,13 +159,19 @@ class Application:
                 self.editing = False
             return self.job_view()
         if method == "POST" and route == "settings":
-            return player_settings(validate(body.get("values"), text=body.get("settings_string"), spec=self.spec))
+            return player_settings(
+                validate(body.get("values"), text=body.get("settings_string"), spec=self.spec, seed=body.get("seed"))
+            )
         if method == "POST" and route in ("import-settings", "shared-seed"):
             if route == "shared-seed":
                 number = body.get("seed")
                 if type(number) is not int or not -(2**53 - 1) <= number <= 2**53 - 1:
                     raise ValueError("Enter an exact whole seed number.")
-            payload = player_settings(import_settings(body.get("settings_string"), spec=self.spec))
+            payload = player_settings(
+                import_settings(
+                    body.get("settings_string"), spec=self.spec, seed=number if route == "shared-seed" else None
+                )
+            )
             return payload | ({"seed": number} if route == "shared-seed" else {})
         if method == "POST" and route == "normalize-path":
             kind = body.get("kind", "output")
@@ -230,7 +236,7 @@ class Application:
             return result
         if method == "POST" and route == "generate":
             request = GenerationRequest(**body)
-            validate(text=request.settings, spec=self.spec)
+            validate(text=request.settings, spec=self.spec, seed=request.seed)
             state = self.jobs.start(request)
             self.selected = None
             self.editing = False

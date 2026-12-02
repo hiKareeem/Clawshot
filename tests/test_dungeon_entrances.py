@@ -6,7 +6,7 @@ from dataclasses import replace
 import pytest
 
 from clawshot.generate import Seed, Settings, entrances, play_note, prepare, spoiler
-from clawshot.generate.fill import FillError
+from clawshot.generate.fill import FillError, return_guarantee_conflict
 from clawshot.tracker.logic import Inventory, SeedLogic, load_world
 from clawshot.tracker.seeds import Seed as TrackedSeed
 from clawshot.tracker.seeds import installed_version
@@ -268,3 +268,29 @@ def test_tracker_does_not_open_crater_or_fire_checks_from_bolero_alone(tmp_path,
     assert after.can_reach("DMC Central Local", ADULT)
     for name in checks:
         assert after.can_access(loaded.world.locations[name], ADULT), (mode, name)
+
+
+def test_settings_only_paired_preview_defers_seed_specific_return_conflict():
+    from clawshot.app.schema import validate
+
+    settings = Settings(door_of_time="open", dungeon_entrances="paired")
+    assert validate(text=settings.to_string()) == settings
+
+
+@pytest.mark.parametrize("number, refused", [(0, True), (6, False)])
+def test_numbered_validation_and_tracker_use_the_actual_return_map(tmp_path, number, refused):
+    from clawshot.app.schema import validate
+
+    settings = Settings(door_of_time="open", dungeon_entrances="paired")
+    effective, world = prepare(load_spec(), settings, seed=number)
+    conflict = return_guarantee_conflict(world, effective)
+    assert bool(conflict) is refused, (number, entrances.metadata(world), conflict)
+    if refused:
+        with pytest.raises(ValueError, match="age_return_guarantee"):
+            validate(text=settings.to_string(), seed=number)
+    else:
+        assert validate(text=settings.to_string(), seed=number) == settings
+    loaded = load_world(tracked(tmp_path, number, effective, world))
+    assert loaded.available is not refused, (number, loaded.reason)
+    if not refused:
+        assert entrances.metadata(loaded.world) == entrances.metadata(world)
