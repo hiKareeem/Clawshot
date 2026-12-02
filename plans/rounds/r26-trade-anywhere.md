@@ -707,3 +707,80 @@ Step3 remains held on the exact tick/pause interface. Complete option/pool/logic
 spoiler integration cannot be exposed while that behavior is missing. Shared saved-scalar
 helper commit approval still requires the actual option-off output/layout proof in the
 same commit. No incomplete option or unproved private seed is substituted for that proof.
+
+## Two cheaper clock alternatives requested by Claude
+
+Claude's reply to the23:18 QUESTION: he knows of no RomFS interface for the exact native
+elapsed-frame delta plus complete pause gate, and none is recorded in the maintainers'
+notes. **Step3 stays held; do not pursue clock experiments. Continue independent step4.**
+He requested the two cheapest designs avoiding that interface and their visible differences.
+The following are cs25h's proposals, not Claude's selection or Kareem's approval. Neither is
+implemented. The existing provisional earliest-deadline/no-queue policy is not silently changed.
+
+### A. Saved game-time deadlines, checked at safe event boundaries
+
+Use the same native day/time stamp and elapsed-time query as Claim, with a **separate**
+saved start stamp for each timed item and its existing explicit receipt/license/expiry
+state. Never share or overwrite Claim's UInt. Receipt stamps once per new delivery;
+hand-in/retry and existing safe interruption hooks check the elapsed game-time threshold.
+Named actor removal and native spoilage feedback replace the aggregate trade lookup.
+No per-frame delta or TimerMgr pause query is needed. This is cheaper than a new frame
+controller because it reuses demonstrated native timestamp/query operations and receipt hooks.
+
+What the player sees differ:
+
+- Deliveries follow the world clock, not240/150/210 seconds of native timer progression.
+  Where game time freezes, their deadlines freeze; clock advances/skips count toward them.
+  Sleep, Sun's Song or other clock changes could therefore exhaust a delivery immediately.
+- Menus, scenes and time-rate changes follow the day/time clock's rules, not the complete
+  native delivery pause gate. No fixed conversion preserves native durations in every context;
+  game-time allowances need a maintainer decision, not an invented seconds-to-hours constant.
+- The cheapest version has **no live seconds countdown**: pickup/item text states the
+  game-time allowance and the existing world clock is the reference. It does not claim the
+  provisional earliest-deadline native HUD. All three deadlines can nevertheless coexist.
+- A token can remain visibly carried after its deadline until the next safe check; the
+  hand-in guard rejects it before accepting/consuming it as a valid delivery. Spoilage
+  cleanup/feedback is deferred, unlike immediate native timer expiry while standing idle.
+
+Costs/limits: new saved timestamp fields require separate approval; the approved Bool/Float
+helper does not support UInt. Native warp/child/dungeon/sleep invalidations still need explicit
+per-item cutover. A time jump can expire several items together; the existing one-slot deferred
+popup is insufficient to guarantee feedback for each. This is a behavioral redesign, not a
+native-equivalent clock or a certified implementation.
+
+### B. One native countdown, serialized deliveries
+
+Keep exactly one delivery active on the native TimerMgr; other co-owned timed items are
+explicitly **waiting, not counting down**. A receipt never preempts/restarts the active item.
+After its accepted hand-in or expiry, activate the first waiting item in fixed
+Mushroom/Frog/Eyedrops order and give it its full native duration. Saved per-item state
+distinguishes waiting, active and expired. This avoids deriving a parallel elapsed-frame
+delta or reconstructing the native pause gate: the one active countdown uses them directly.
+
+What the player sees differ:
+
+- The active item's240/150/210-second duration and timer pauses can remain native. Waiting
+  items get extra carrying time: with Mushroom active, a newly collected Frog waits and
+  later starts a fresh150 seconds rather than running unseen from its receipt.
+- The HUD shows the active delivery, **not** the earliest deadline among parallel clocks.
+  This deliberately replaces the provisional no-queue policy with serialized service.
+  It does not restrict ownership or consume another token to make room.
+- Unrelated minigames need the same singleton: the proposed ownership rule cancels/spoils
+  the active delivery before handing them the timer and defers waiting deliveries until
+  it is free. That cancellation is a visible policy change, not a claimed native guarantee.
+- Native warp/child/dungeon/sleep invalidations must still be applied per item; waiting
+  must not silently make carried ingredients immune to those losses.
+
+Costs/limits: the native type0 expiry **cannot** be left armed against the split selector's
+aggregate lookup. A qualified data-only suppression/cutover to the named expiry service is
+still required, as is singleton ownership across native minigames. Existing traces identify
+conditional expiry processing, but no safe change to that gate is certified; merely queueing
+items does not fix it. Expiry notification/service and queue handoff may wait for a safe data
+callback rather than occur on the exact native update frame. These are implementation risks
+to qualify after a product decision, not permission to experiment during the hold.
+
+**Decision boundary:** both cheap alternatives visibly change delivery behavior; neither is
+a drop-in implementation of the required parallel native clocks. No unchanged-behavior
+RomFS alternative has been established. Claude can take these concrete differences to Kareem;
+this is not a claim that every possible RomFS mechanism is impossible. Keep step3, its HUD
+and packet staging held until a policy is chosen or a qualifying interface is supplied.
