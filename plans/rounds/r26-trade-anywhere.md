@@ -3,7 +3,8 @@
 Branch `r26/trade-anywhere`, pinned early base
 `4c4d92dc931541dd3e87bb6f5dd0473cd5ec2bd7` (`r25/batch-3`).
 Round authority: `E:/OOTRemake/work/rounds/r26/_early.txt`, then round25 `_common.txt` and
-[orchestration](../02-orchestration.md). No version bump, merge, rebase or push.
+[orchestration](../02-orchestration.md). No version bump, rebase or push. Claude subsequently
+authorized merging published main before a gate; `109d8cbc` has been merged without conflicts.
 
 ## Request and inherited evidence
 
@@ -105,8 +106,8 @@ Never start the game. Every new behavior remains **built, not played** until Kar
 |---|---|---|
 | 1 Full selector | Data implementation and folder write proved:24 synthetic +4 native tests; built, not played | Menu-open boot and actual all-token focus/assignment/show checks; option-off seed equality at final integration |
 | 2 Independent hand-ins | Data adapters proved:39 synthetic +23 native cases across focused runs; built, not played | Kareem's exchange/presence/hatch/journal play; setting-off seed/native-byte proof at final integration |
-| 3 Timed items | Float expression/binding format probe proved; controller not implemented | Remote receipt, overlapping deadlines, native expiry/retry/save/load/age behavior; synthetic + native readbacks |
-| 4 Claim wait | Read-only trace in parallel; not implemented | First successful receipt once, saved native time, no later reset and independent final check; synthetic + native readbacks |
+| 3 Timed items | Receipt state proved:22 synthetic +7 native; exact tick/pause interface unresolved; no controller | Native-equivalent per-frame delta/gate/order, per-item expiry/retry/save/load/age behavior and HUD arbitration |
+| 4 Claim wait | Internal adapter and synthetic/native oracles written; verification held by player-game check | First successful receipt once, saved native time, no later reset and independent final check; synthetic + native readbacks |
 | 5 Complete option integration | Provisional name/default/label approved; not implemented | Full supported pool/logic/tracker/spoiler, default-off validation and unchanged off path |
 
 Steps1–2 have data implementation/readback proof; actual runtime behavior remains built,
@@ -380,8 +381,43 @@ for the private r26 branch, not Kareem's approval**:
 - Native journal completion requires **all eleven independent source-check flags**.
   No check completion is inferred from journal state.
 
-The gate remains held after batch4 passed; no pytest, seed build or boot until Claude posts
-`LOCK RELEASED`. Presence/journal implementation and every new oracle remain unverified.
+These decisions were made during the batch4 hold; the later release and focused proof are
+recorded below.
+
+### Single delivery countdown — provisional, awaiting Kareem
+
+Claude's subsequent engineering call for this private branch is **not Kareem's approval**:
+the one native HUD countdown shows the earliest remaining active delivery deadline; ties
+use Mushroom, then Frog, then Eyedrops. Other active clocks continue unseen, without
+restarting or queueing their time. Each expiry must retain that item's native consequence
+and affect that item alone.
+
+Name the shown item only through existing UI data, if supported, without new layout work.
+Do not research a three-timer layout now. The retained alternative is all three clocks
+visible simultaneously; it is not implemented, researched further or accepted.
+This visible arbitration policy needs Kareem's played acceptance.
+
+### Proposed row T — two timed items (10 minutes; not staged)
+
+This is one of at most three eventual play rows. Stage it only after the clock code and
+readbacks pass and a private seed/save made under that seed are ready; no unimplemented
+behavior is presented as a playable packet.
+
+1. As adult, collect the row's remote Mushroom: its240-second countdown shows.
+2. Within60 seconds of active play, collect the remote Frog. Open the real selector to
+   show both items owned. Frog's150-second deadline is now earlier, so its clock shows;
+   Mushroom's original deadline must not restart.
+3. Let Frog run out first without warping or turning child. Frog gets its own native
+   expiry consequence and cannot be handed in; Mushroom stays held and unaffected.
+   The HUD switches to Mushroom's remaining original time, not a fresh240 seconds.
+4. Verify Mushroom remains separately selectable while its remaining clock continues.
+   Let it expire too and confirm its own expiry, with no second shuffled source reward.
+
+Record which timer is shown, both inventory states, the first item's expiry feedback and
+the second clock's remaining time. Existing native pause behavior still applies; opening
+the selector must not refresh either deadline. Kareem decides whether unseen later
+deadlines are acceptable. Exact checks/baseline are pinned only when the implemented
+private packet is built; this proposal is not a BOOT REQUEST.
 
 ## Provisional implementation written during hold
 
@@ -479,3 +515,195 @@ This closes arithmetic serialization and typed-input binding **at the format lev
 It does not prove execution, pause equivalence, frame ordering, receipt initialization,
 expiry, save/load/age handling or HUD ownership. No clock implementation, seed, timing run
 or boot was produced. Those remaining interfaces are being traced independently.
+
+## Approved saved-scalar helper and compatibility
+
+Claude's private-branch engineering approval covers one private helper beside `add_flags`,
+supporting only Bool and Float. `gifts.py:1022-1059` now shares the existing collision checks,
+reset8/save0 metadata and save-table growth; `add_flags` retains its signature and delegates
+with Bool. Float defaults use `byml.F32(0.0)`. No UInt support or additional UInt is introduced.
+
+Before editing, canonical `MiniGame_TimerValue` confirmed the saved Float shape: F32 default,
+U32 hash, I32 reset8 and save-file0. Both save tables use one eight-byte key/value pair for
+that entry, matching `save.py`'s physical `<II` reader. Native computed/recorded entry-table
+ends agree at95704 for progress.sav and106216 for AllData; removing that Float from the
+in-memory count changes each by exactly8. These are read-only metadata checks, not played
+proof of a new field.
+
+The helper remains **uncommitted pending the same-commit option-off proof Claude required**.
+`saved-scalars-synthetic01.json` passed12 cases; `saved-scalars-maincallers01.json` passed the
+additional pinned-main batch of nine real gift-flag inputs. Seven binary baselines cover
+main109d8cbc's Bool output; Float typing/layout, cross-type collisions and UInt rejection
+also passed. Each run had a fresh successful player query, `-n2`, workers1, BelowNormal and
+a windowless child. Scoped Ruff format/check passed.
+No public option or default output change is enabled by this helper. The explicit
+setting-to-writer GameDataList/save-layout off-path proof is still owed; an unchanged
+disabled helper alone does not prove it.
+
+**Save compatibility:** the eventual option-on seed adds saved entries and therefore changes
+its save layout. Start a new game or use a save made under that seed, as with existing added
+flags. No migration of native/other-seed saves is promised. The option-off layout must remain
+byte-identical to main.
+
+## Native Claim timestamp references and overlapping waits
+
+Reuse the existing saved UInt `GetSwordBigGoron_ElapsedTime` (default0, reset8, save0), plus
+the separately saved first-receipt-started Bool; do not add a redundant UInt.
+All literal references in the901 indexed native event-flow resources were accounted for:
+640 retained parsed charts, plus direct canonical reads of the261 previously uncached files
+(no additional references). The two matching charts independently equal canonical parses:
+`Dm_DeathMtTrail_0050` SHA256`b7520c9c5a52c77c8c9ce8da3eec8505f61659febfcb0c206a4555d4e7f59d55`;
+Biggoron SHA256`d613f721b248ed8912247b974648a99ea28da782c50e258b9b0b5108262fe46f`.
+
+| Native flow | Access | Nodes | Condition |
+|---|---|---|---|
+| `Dm_DeathMtTrail_0050` | Sole explicit timestamp writer, `EventTriggerSetDayTimeStruct` | Event63 | Native C09, after Eyedrops hand-over |
+| `Npc_Goron_Biggoron_Adult` | `EventQueryCheckElapsedTime` readers | Event82, Event71, Event115, Event116 | 72 game hours |
+| `Npc_Goron_Biggoron_Adult` | Same reader | Event120, Event136 | 60 game hours, dialogue |
+| `Npc_Goron_Biggoron_Adult` | Same reader | Event121, Event140 | 36 game hours, dialogue |
+| `Npc_Goron_Biggoron_Adult` | Same reader | Event114, Event141 | 12 game hours, dialogue |
+
+The canonical GameDataActor graph implements the writer at command-root71→
+`OneShotGameDataSetDayTimeStruct` node72, and the readers at root73→
+`QueryGameDataCheckElapsedTime` node74. These are generic name-bound operations, not extra
+Claim-specific writes.
+
+**Required option-on cutover, not yet implemented or played:** first successful Claim
+receipt stamps this native UInt once and sets the saved started Bool. Bypass native Event63
+with the option on so a later Eyedrops hand-over cannot start or reset a second wait; leave
+it native with the option off. Guard Claim availability with current Claim stock, started
+state, the native72-hour query and the independent final-check state.
+If Claim was found remotely before Eyedrops, the player sees the same remaining native
+Biggoron wait and its12/36/60-hour dialogue, counted from that first Claim receipt. A later
+Eyedrops hand-over neither adds another72 hours nor restarts the clock. If that hand-over
+does not award Claim, it does not begin a wait; the later real Claim receipt does.
+
+## Timed receipt component proof (not the complete controller)
+
+`trade_receipts.py` centralizes the existing stock-transition capture; hatch now uses the
+same primitive, preserving its native actions and continuations. `trade_timing.py` adds
+three independent saved remaining Floats and Licensed/Active/Expired Bools, initialized
+only by a real0→1 stock transition after the compiled native grant. Active is written last.
+Native durations are14400/9000/12600 frame units, respectively240/150/210 seconds.
+Duplicates, failed grants and unrelated grants cannot initialize or restart a deadline.
+
+`timed-receipts-synthetic01.json`: **22 passed**, including all existing hatch regressions
+plus timed/co-owned/failed/duplicate/compiled-continuation cases. `timed-receipts-native01.json`:
+**7 passed**, proving canonical bag→hatch→timed composition preserves native grant params,
+actor bindings and return paths; the three Float rows match the native saved Float schema.
+Nine Bools plus three Floats add96 bytes to each save table. Existing UInt rows and every
+other GameData group remain unchanged. Both runs had fresh `players=[]`, `-n2`, workers1,
+BelowNormal and windowless children. Scoped Ruff passed after removing its printed unused
+Mapping import.
+
+These adapters are internal and uncommitted with the saved-scalar helper pending its
+required actual option-off proof. No clock ticker, per-item expiry/retry, HUD arbitration,
+complete option, private seed or boot is claimed by this component.
+
+## Native producer retry routing (research, not implemented)
+
+The retained native producer charts have separate retry entry points and literal replacement
+grants; they do not need to reuse a shuffled source reward:
+
+| Producer flow | Native retry entry | Reachable nodes | Replacement grant |
+|---|---|---:|---|
+| `Npc_Hylia_017_Adult` | `SubEvent_GetSwordBigGoron_Step04Retry` | 51 | `Event116`, Mushroom |
+| `Npc_Zora_KingZora_adult` | `SubEvent_GetSwordBigGoron_Step09Retry` | 23 | `Event87`, Frog |
+| `Npc_Hylia_045_Adult` | `SubEvent_GetSwordBigGoron_Step09Retry` | 30 | `Event45`, Eyedrops |
+
+Read-only graph traversal found singleton timer calls and legacy challenge-stage writes in
+these bodies. King Zora also removes Frog at `Event47`; the laboratory removes Eyedrops at
+`Event137`. A replacement adapter must account for those operations, not merely redirect
+normal talk into the old body. Whether expiry retains or removes each actor is still being
+traced; no stock-zero assumption or completed retry behavior is claimed.
+
+The three actual AIScheduleParam references resolve through the 2380-row native
+`RSDB/EventSetting.Product.111.rstbl.byml.zs`, not loose EventSetting files. Their manual
+OnPlayerTalk settings select the same producer flow's `Talk` entry; King Zora's conditional
+setting selects `IrregularTalk`. All use `NPCTalkNoPause`. These are routing facts, not proof
+that a Main.None-only clock ticks during every native unpaused conversation.
+
+Proposed by cs25h: gate a separate replacement service on that item's saved license and
+expiry state while retaining real NPC prerequisites and leaving source-check completion
+untouched. Do not expose this route until per-item expiry, native timer-call cutover, refusal
+and co-owned-item preservation are proved. No new registry row, retry implementation,
+playable packet or runtime dependency is asserted by this research.
+
+## Clock candidate rejection and missing interface
+
+Static traces against qualified ELF SHA256
+`f90faf1719258ccc51b9f992d8f95beebcf9753799a5a36de76b2aa866d36ab1`
+reject a Sequence-only pause gate: `Custom_Sequence` covers four pause columns,
+`Custom_TimerMgr` eighteen. Copying the former would keep delivery clocks running through
+fourteen conditions in which native delivery time is paused. TimerMgr additionally has an
+alternate event-state-3 pause path. `NPCTalkNoPause` alone does not certify that path.
+
+The native step comes from TimeMgr's base rate and Default-group slow-down rate; pause does
+not zero that rate. The Sequence frame-step query publishes a supplied Float, but the
+producer of that argument, dispatcher system0's identity and Sequence/TimerMgr update order
+remain unresolved. No exposed query reading the complete TimerMgr pause gate was found.
+This rejects the proposed gate; it does **not** prove every RomFS-only mechanism impossible.
+
+Using the singleton timer's changing value as a metronome also remains uncertified:
+zero-clamping loses part of the expiry tick, receipt/update ordering is unknown, native
+minigames share the timer, and its trade expiry performs the wrong shared-cell lookup.
+No one-second checkpoints, wall clock or countdown restart substitute is accepted.
+
+Missing interface: a proven exact native elapsed-frame delta together with the complete
+TimerMgr pause gate and receipt/update ordering, callable from the global data controller.
+Step3 is held on that interface, not marked implemented or declared runtime-only.
+A QUESTION is posted; D14 remains unchanged. Step4's first-receipt native day-time stamp
+and wait are independent of this per-frame delivery-clock blocker and can proceed.
+
+## Per-item expiry interface evidence (not a controller)
+
+Native trade expiry removes one actor, after challenge rollback and popup request; it does
+not retain spoiled stock. Its actor-name lookup searches the first pouch cell marked
+`SwordBigGoronChallenge`. After the selector split that is the retained child cell, so the
+old lookup could remove a child trade item instead. Marking every new cell would still
+choose by cell order rather than the expired deadline.
+
+The named EVFL pouch removal uses the same native remove function and affects only that
+actor. Native assignment fallback runs only if the removed actor is the current age's
+assigned item. Setting unsaved String64 `UI_SimpleInfoActorName` and requesting
+`EventTriggerRequestOpenVanishExchangeItemSimpleInfo` bypasses the lookup for the existing
+spoilage popup. Actual display remains unplayed; busy-window dropping is possible.
+
+All old lookup callers require cutover: native timer expiry, Banc loads that disallow timer
+counting, trade TimerCheck variants, and bed sleep. Warp/demo/child transitions also use
+these helpers. Native stage rollback cannot represent independent item expiry. A Sequence
+module's ability to invoke the AI removal node is unproved; an EVFL bridge is needed unless
+that ABI is established. No controller or silent narrowing of native interruption behavior
+is claimed. External `rate-proof-*` and `expiry-target-*` artifacts retain the static traces;
+no native instruction stream or decoded game tree is copied into the repository.
+
+## Independent Claim wait draft and verification hold
+
+Proposed implementation by cs25h, following the approved first-receipt policy:
+`trade_claim.py` wraps the compiled common pouch commits after bag/hatch/timed receipt
+composition. A current-stock0→1 Claim transition reaches an explicit saved-started guard;
+only its false branch calls native `EventTriggerSetDayTimeStruct` for the existing UInt
+and then marks started. Timestamp zero is valid; neither stock nor that value substitutes
+for the started Bool. Duplicate or later reacquisition must not reset it.
+
+The draft bypasses the old Eyedrops-scene `Event63` writer. Biggoron's own final-check Bool
+replaces his two journal-completion conversation predicates; receipt-started waiting talk enters
+the existing native subtree without requiring Eyedrops or old trade-stage progression.
+The shown-Claim entry requires current stock and started state. Direct final-grant edges
+also require stock, started, native72-hour eligibility and not-done state. The native
+12/36/60/72-hour readers, scene actions and reward wrapper remain in place; the caller
+transaction retains Claim and owns source completion. No additional UInt is introduced.
+
+`tests/test_trade_claim.py` and `tests/test_trade_claim_dump.py` are authored, **not run**.
+These are uncommitted internal drafts, not an enabled generator feature.
+Scoped Ruff format/check passed. The attempted synthetic run did not launch pytest:
+its fresh successful Win32 query returned two `longshot.exe` processes, PIDs46420 and15260,
+with null command lines. The conservative player-game rule therefore held all execution.
+No pass count, native readback, save/load result, seed, packet or boot is claimed for this
+draft. Verify it only after a fresh permitted player check; do not bypass the hold with a
+standalone execution oracle.
+
+Step3 remains held on the exact tick/pause interface. Complete option/pool/logic/tracker/
+spoiler integration cannot be exposed while that behavior is missing. Shared saved-scalar
+helper commit approval still requires the actual option-off output/layout proof in the
+same commit. No incomplete option or unproved private seed is substituted for that proof.
