@@ -558,8 +558,9 @@ Shadow, Spirit and all other mouths remain native. No physical age blocker, boss
 
 Source access rules remain at the outer mouth; dungeon traversal, locations and key ownership remain
 inside. Native Spirit hand routes remain separate. Blue warps do not use the inverse shuffled returns.
-Paired logic and its spoiler use Outside the Deku Tree; entrances-off logic uses Kokiri Forest.
-Adult Link can walk between them. The game's warp is unchanged; the exact landing hasn't been checked in play.
+Paired and entrances-off logic retain Forest's native **Kokiri Forest** landing, including
+its rule/clock metadata; unexpected native warp targets are refused, not replaced.
+The game's warp is unchanged; the exact landing hasn't been checked in play.
 Existing first-clear clock metadata is retained; it is not a claim that repeat warps reset the clock.
 
 On mode enables actual time-access predicates without enabling inherited OoTR entrance shortcuts.
@@ -582,8 +583,10 @@ whole compatible arrival bundles in both directions. It changes front prefetch r
 preserving source bounds/radii/gates and native boss/side preloads. Resource-size support for loose
 GameBancParam files was checked against all 80 native allocations; shapes, not guessed padding, determine
 their size. Pack inputs include the destination/start registries and those parameter files.
-Use a complete, unmodified game dump. With changed or missing game data, Clawshot may finish generating
-a swap even though a dungeon entrance won't work in game.
+Before producing a swapped front, the writer checks exact supported starts, arrivals and
+first-intro pairs. Front preload scene paths must match their physical Banc references and
+GameBancInfo entries, with the native MQ role. Altered contracts fail with a game-dump error.
+Use a complete, unmodified supported dump; unrelated game resources are not certified here.
 [Contracts, evidence and pending play](../plans/rounds/r25-entrances.md).
 
 ## Spoiler contract
