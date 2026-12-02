@@ -105,7 +105,7 @@ Never start the game. Every new behavior remains **built, not played** until Kar
 |---|---|---|
 | 1 Full selector | Data implementation and folder write proved:24 synthetic +4 native tests; built, not played | Menu-open boot and actual all-token focus/assignment/show checks; option-off seed equality at final integration |
 | 2 Independent hand-ins | Data adapters proved:39 synthetic +23 native cases across focused runs; built, not played | Kareem's exchange/presence/hatch/journal play; setting-off seed/native-byte proof at final integration |
-| 3 Timed items | Read-only trace in parallel; not implemented | Remote receipt, overlapping deadlines, native expiry/retry/save/load/age behavior; synthetic + native readbacks |
+| 3 Timed items | Float expression/binding format probe proved; controller not implemented | Remote receipt, overlapping deadlines, native expiry/retry/save/load/age behavior; synthetic + native readbacks |
 | 4 Claim wait | Read-only trace in parallel; not implemented | First successful receipt once, saved native time, no later reset and independent final check; synthetic + native readbacks |
 | 5 Complete option integration | Provisional name/default/label approved; not implemented | Full supported pool/logic/tracker/spoiler, default-off validation and unchanged off path |
 
@@ -458,3 +458,24 @@ Every run had a fresh successful Win32 query with `players=[]`, `-n2`,
 passed after fixing its printed loop-variable shadowing diagnostic. The source allocations,
 graph/metadata readbacks and folder outputs are proved, not actual game behavior.
 Kareem's acceptance of the provisional visible world change remains outstanding.
+
+## Post-release arithmetic format probe (not a clock)
+
+The external `expression_float_proof.py` constructs a wholly synthetic116-byte EXB v3
+Float-negation expression from the [documented format](https://epd.zeldamods.org/wiki/AINB).
+The existing, unmodified research-only decoder reads it as Float input→negate→Float output;
+its independent writer reproduces the bytes exactly. The first comparison printed an
+empty-table offset/trailing-NUL difference; the corrected layout places the empty parameter
+region after the signature count and has no unnecessary string-pool byte.
+
+An in-memory canonical shortcut-counter probe then inserts that expression and binds node25's
+`SeqExecuteAddNonStructGameDataFloat.Value` to it. Independent decoding shows34 nodes and one
+Float expression. The entire decoded tree equals the retained native tree after accounting
+for precisely that input binding and the new expression. The native GameDataActor Int-negate
+program separately confirms the same four-instruction shape and four-byte scratch/output
+sizes; no native instruction stream or external decoder code is copied into the repository.
+
+This closes arithmetic serialization and typed-input binding **at the format level only**.
+It does not prove execution, pause equivalence, frame ordering, receipt initialization,
+expiry, save/load/age handling or HUD ownership. No clock implementation, seed, timing run
+or boot was produced. Those remaining interfaces are being traced independently.
