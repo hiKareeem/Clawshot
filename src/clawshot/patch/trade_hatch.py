@@ -7,12 +7,11 @@ These transforms are not public option integration.
 """
 
 from collections.abc import Callable
-from dataclasses import replace
 from pathlib import Path
 
 from clawshot.census.gifts import FLOW_VERSIONS, flow_files
 from clawshot.formats import byml, evfl, zsdic
-from clawshot.patch import trade_handins
+from clawshot.patch import trade_handins, trade_receipts
 from clawshot.patch.plan import PatchError
 from clawshot.patch.write import FileChanges
 
@@ -30,48 +29,23 @@ def receipt_transform(flow: str, commits: tuple[str, ...]) -> Callable[[bytes], 
         chart = document.flowchart
         if chart is None or chart.name != flow:
             raise PatchError(f"{flow}: unexpected hatch receipt flowchart")
-        sites = []
-        canonical = set(commits)
-        seen = set()
-        for index, event in enumerate(chart.events):
-            if event.name.startswith("ClawshotHatch"):
-                raise PatchError(f"{flow}: hatch receipt adapter already applied")
-            if not isinstance(event, evfl.ActionEvent):
-                continue
-            actor = chart.actors[event.actor]
-            if actor.name != "PouchSystemActor" or actor.actions[event.action] != "EventTriggerAddOrRemovePouchContent":
-                continue
-            params = event.params or {}
-            if event.name in canonical:
-                if params.get("Num") != 1 or params.get("Actor") != evfl.Argument("ActorName"):
-                    raise PatchError(f"{flow}/{event.name}: unsupported native pouch commit: {event}")
-                seen.add(event.name)
-            elif not event.name.startswith("Clawshot"):
-                raise PatchError(f"{flow}/{event.name}: unexpected native pouch commit: {event}")
-            content, amount = params.get("Actor"), params.get("Num")
-            if content != EGG and not isinstance(content, evfl.Argument):
-                continue
-            if isinstance(amount, int) and amount <= 0:
-                continue
-            if not isinstance(amount, (int, evfl.Argument)):
-                raise PatchError(f"{flow}/{event.name}: unsupported compiled grant quantity: {amount!r}")
-            sites.append((index, event))
-        if seen != canonical:
-            raise PatchError(f"{flow}: native hatch commit sites differ: {sorted(seen)}")
+        if any(event.name.startswith("ClawshotHatch") for event in chart.events):
+            raise PatchError(f"{flow}: hatch receipt adapter already applied")
+        sites = trade_receipts.grant_sites(chart, commits, EGG)
         for name in ("GameDataActor", "ChallengeSystemActor"):
             if not any(actor.name == name and not actor.secondary_name for actor in chart.actors):
                 chart.actors.append(evfl.Actor(name))
         challenge = trade_handins._actor(chart, "ChallengeSystemActor")
         start_action = trade_handins._slot(chart.actors[challenge].actions, "EventExecuteProgressChallengeStep")
-        for index, event in sites:
-            before = len(chart.events)
+
+        def initialize(continuation: int) -> int:
             start = len(chart.events)
             chart.events.append(
                 evfl.ActionEvent(
                     f"ClawshotHatch{start}",
                     challenge,
                     start_action,
-                    event.next,
+                    continuation,
                     {
                         "ChallengeName": trade_handins.QUEST,
                         "StepName": "StartSubEvent",
@@ -81,20 +55,16 @@ def receipt_transform(flow: str, commits: tuple[str, ...]) -> Callable[[bytes], 
                     },
                 )
             )
-            initialize = trade_handins._query(
+            return trade_handins._query(
                 chart,
                 "GameDataActor",
                 "EventQueryIsGameDataBoolExp",
                 {"GameDataName": NATIVE_STARTED},
-                [(0, event.next), (1, start)],
+                [(0, continuation), (1, start)],
             )
-            acquired = trade_handins._stock(chart, EGG, initialize, event.next)
-            clone = len(chart.events)
-            chart.events.append(replace(event, name=f"ClawshotHatch{clone}", next=acquired))
-            capture = trade_handins._stock(chart, EGG, index, clone)
-            # Include earlier insertions: a previous commit's continuation may reach this site.
-            # Exclude the new capture's true edge, which must still reach the original commit.
-            trade_handins._redirect(chart, index, capture, limit=before)
+
+        for index in sites:
+            trade_receipts.capture(chart, index, EGG, initialize, prefix="ClawshotHatch")
         encoded = evfl.write(document)
         if evfl.read(encoded) != document:
             raise PatchError(f"{flow}: hatch receipt flow does not round-trip")
