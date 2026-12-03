@@ -32,7 +32,7 @@ ROUTE_FIELDS = frozenset(
 
 def _dump_error(detail: str) -> PatchError:
     return PatchError(
-        f"Unsupported game dump for paired dungeon entrances: {detail}. Use an unmodified supported dump."
+        f"Unsupported game dump for paired dungeon entrances: {detail}. Use a complete, unmodified supported game dump."
     )
 
 
@@ -124,7 +124,10 @@ def changes(romfs: str | Path, world: World) -> dict[str, Callable[[bytes], byte
 
     def read(path: str) -> Any:
         if path not in trees:
-            data = (root / path).read_bytes()
+            try:
+                data = (root / path).read_bytes()
+            except FileNotFoundError as error:
+                raise _dump_error(f"missing required file {path}") from error
             trees[path] = byml.read(dictionaries.decompress(path, data) if path.endswith(".zs") else data)
         return trees[path]
 

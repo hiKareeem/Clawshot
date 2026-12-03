@@ -10,9 +10,10 @@ from test_app import app_source as app_source
 from test_app import synthetic_spec
 from test_dungeon_entrances import swapped as swapped
 
+from clawshot.census.scan import FREESTANDING
 from clawshot.formats import byml, zsdic
 from clawshot.generate import Seed, Settings, prepare
-from clawshot.patch import SeedOutput, entrances, write_seed
+from clawshot.patch import SeedOutput, entrances, freestanding, write_seed
 from clawshot.patch.plan import ChestChange, Links, PatchError, Plan
 
 
@@ -259,6 +260,53 @@ def test_preload_and_registry_cannot_agree_on_a_foreign_scene(native):
     (root / entrances.BANC_INFO).write_bytes(byml.write(rows))
     with pytest.raises(PatchError, match="game dump"):
         entrances.changes(root, world)
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        entrances.STARTS,
+        entrances.BANC_INFO,
+        "Banc/ForestTemple/ForestTemple_Static.bcett.byml.zs",
+        f"{entrances.PARAM_DIR}/ForestTemple{entrances.PARAM_SUFFIX}",
+    ],
+)
+def test_missing_required_input_gives_player_dump_recovery(native, path):
+    root, world, _ = native
+    (root / path).unlink()
+    with pytest.raises(PatchError, match="Use a complete, unmodified supported game dump") as refused:
+        entrances.changes(root, world)
+    assert path in str(refused.value)
+
+
+def test_world_pickup_and_entrance_edits_preserve_each_other_on_a_shared_banc(native):
+    root, world, original = native
+    mouth = next(mouth for mouth in entrances.mouths() if mouth.id == "forest")
+    path = mouth.inner.file
+    tree = deepcopy(original[path])
+    tree["Actors"].append(
+        {
+            "Hash": byml.U64(77),
+            "Gyaml": "Obj_Heart_Piece",
+            "Translate": [1.0, 2.0, 3.0],
+            "Phive": {"Placement": {"ID": byml.U64(77)}},
+        }
+    )
+    data = byml.write(tree)
+    (root / path).write_bytes(data)
+    source = SimpleNamespace(id=77, kind=FREESTANDING, actor="Obj_Heart_Piece", has_save_flag=True, files=(path,))
+    pickup = freestanding.changes({77: "Obj_Clawshot_Item_Hammer"}, [source])[path]
+    route = entrances.changes(root, world)[path]
+    # make_seed registers floor placements before entrances; the reverse order must also preserve them.
+    written = byml.read(route(pickup(data)))
+    assert byml.same(written, byml.read(pickup(route(data))))
+    expected = deepcopy(tree)
+    donor = next(mouth for mouth in entrances.mouths() if mouth.id == "fire")
+    expected["Actors"][0]["Dynamic"] = original[donor.inner.file]["Actors"][0]["Dynamic"]
+    expected["Actors"][-1]["Gyaml"] = "Obj_Clawshot_Item_Hammer"
+    expected["Actors"][-1]["Translate"][1] = 2.3
+    expected = byml.read(byml.write(expected))
+    assert byml.same(written, expected), byml.difference(written, expected)
 
 
 def test_off_output_matches_main_no_entrance_step_byte_for_byte(app_source, tmp_path):

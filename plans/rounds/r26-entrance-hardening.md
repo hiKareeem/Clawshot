@@ -64,3 +64,40 @@ Its pack matrix remains a separate merge prerequisite owned/coordinated with cs2
 `tests/test_pack_nup_dump.py` edit was made. Owner chooses the next release version; original played
 outputs/recipes must not be rewritten. Older paired map metadata naming the old Forest subregion
 is not silently accepted as the newly rebuilt map.
+
+## Round 27
+
+Carried into the round-27 gate candidate by cs27f at the orchestrator's request. The
+hardening merged cleanly; both documentation sections retain the current base's facts.
+Static comparison against the round-26 base found no intervening changes to entrance
+definitions, starts/arrival contracts, scene paths or the entrance compiler/writer.
+The native world still gives Forest's blue warp its Kokiri Forest landing.
+
+World-pickup placement writers can share a dungeon Banc with front routing. They edit
+their own actor Hash, not entrance Dynamic bundles; generated pickup packs, ActorInfo
+and receipt flows do not touch the pinned StartPos/GameBancInfo/GameBancParam inputs.
+A new synthetic shared-Banc case composes a generated Hammer floor pickup and the
+front inverse, checking both actor edits and unchanged unrelated fields in both orders.
+Missing required entrance inputs now report the same player-actionable refusal as
+altered inputs: **use a complete, unmodified supported game dump**. Four missing-input
+cases cover StartPos, GameBancInfo, an actor Banc and a GameBancParam.
+
+Focused pytest is held by the orchestrator's early-start gate; **zero round-27 tests
+have run**. Planned focus: `test_dungeon_entrances.py`,
+`test_dungeon_entrances_patch.py`, `test_dungeon_entrances_ui.py`, and the floor-pickup
+writer tests, using two pytest workers and one generator worker after permission and
+the player-game process check. The selected dump node is
+`test_supported_dump_front_routes_pass_closed_contracts_and_retarget_in_memory`;
+it reads dictionary packs, StartPos, GameBancInfo, Forest/Fire and their two exterior-era
+Bancs, plus their GameBancParams and inherited parents. No new pack resource is needed.
+No provisional dungeon or new play row is included on this branch.
+
+The release-owned README remains untouched until the orchestrator posts MAIN MOVED
+after publication. Then merge main without rebasing and align its entrance warning
+and Forest landing description before final delivery; the orchestrator assigned
+those entrance lines to this track. Current proof is static only, not a new native
+build, played landing or packet-byte comparison.
+
+Round-27 scoped `uv run --frozen ruff format --check` and `uv run --frozen ruff
+check` both passed on the four changed Python files. Five new synthetic cases are
+written, not executed. No seed build, pytest, boot or compiled build was run.
