@@ -1,4 +1,5 @@
 import copy
+import hashlib
 
 import pytest
 
@@ -397,6 +398,93 @@ def test_game_data_transform_keeps_the_byte_order():
     out = gifts.game_data_transform(["N"])(data)
     assert byml.byte_order(out) == "big"
     assert len(byml.read(out)["Data"]["Bool"]) == 5
+
+
+@pytest.mark.parametrize(
+    "names,order,expected",
+    [
+        ((), "little", "ff622f3bd8a1e90c999fb7446f9b4d577cc2f57689fc41bba38ae694080db3c1"),
+        ((), "big", "9999014cd9beca45cc9f8accecdc183af41128beb342059379543bae343d55aa"),
+        (
+            ("Clawshot.Gift.X.Event1", "Clawshot.Gift.Y.Event2"),
+            "little",
+            "e4a21b1d78b77e74680b6c84994b592b825214d05f31c16354d000357836d539",
+        ),
+        (
+            ("Clawshot.Gift.X.Event1", "Clawshot.Gift.Y.Event2"),
+            "big",
+            "342a12262413b00dc114b3160bec679cc04f4330ec6509fc56a386d57c611cb4",
+        ),
+        (("Clawshot.Gift.Z.Event3",), "little", "e32bbe4f54affa01f6abf4a7b01d40013f2dcf20045cc045b215aa34917ec831"),
+        (("Clawshot.Gift.Z.Event3",), "big", "78614abaa3749f236b4b6bdcd11f604615f6afa96be062df859e849bfde71243"),
+        pytest.param(
+            (
+                "Clawshot.Gift.Dm_FairyFountain_Courage.Event144",
+                "Clawshot.Gift.Dm_FairyFountain_Din.Event212",
+                "Clawshot.Gift.Dm_FairyFountain_Frore.Event174",
+                "Clawshot.Gift.Dm_FairyFountain_Nayru.Event163",
+                "Clawshot.Gift.Dm_FairyFountain_Power.Event141",
+                "Clawshot.Gift.Dm_FairyFountain_Wisdom.Event144",
+                "Clawshot.Gift.Npc_Goron_Medigoron_Adult.Event11",
+                "Clawshot.Gift.Npc_Hylia_044_Adult.Event3",
+                "Clawshot.Gift.Npc_Hylia_053_Adult.Event12",
+            ),
+            "little",
+            "b85eab8310d5d54a25de69272a36a25514b4d9467f46a5ea0c82baa95f29fd64",
+            id="main-production-gifts",
+        ),
+    ],
+)
+def test_add_flags_binary_matches_main_109d8cbc(names, order, expected):
+    # Captured with main109d8cbc's actual add_flags and this authored fixture;
+    # no historical checkout or game-derived fixture is needed when the test runs.
+    tree = game_data_list()
+    gifts.add_flags(tree, names)
+    assert hashlib.sha256(byml.write(tree, order)).hexdigest() == expected
+
+
+def test_saved_float_rows_keep_fractional_type_and_share_bool_save_layout():
+    tree = game_data_list()
+    tree["Data"]["Float"] = []
+    old = copy.deepcopy(tree)
+    names = ("Test.Clock.Mushroom", "Test.Clock.Frog", "Test.Clock.Eyedrops")
+    gifts._add_saved_scalars(tree, names, "Float")
+    gifts.add_flags(tree, ["Test.Claim.Started"])
+    written = byml.read(byml.write(tree))
+    assert written["Data"]["Float"] == [
+        {
+            "DefaultValue": byml.F32(0.0),
+            "Hash": U32(murmur3_32(name.encode())),
+            "ResetTypeValue": I32(8),
+            "SaveFileIndex": I32(0),
+        }
+        for name in names
+    ]
+    assert all(type(row["DefaultValue"]) is byml.F32 for row in written["Data"]["Float"])
+    assert written["Data"]["Bool"][:-1] == old["Data"]["Bool"]
+    assert written["MetaData"] == {
+        "AllDataSaveOffset": old["MetaData"]["AllDataSaveOffset"] + 32,
+        "AllDataSaveSize": old["MetaData"]["AllDataSaveSize"] + 32,
+        "SaveDataOffsetPos": [old["MetaData"]["SaveDataOffsetPos"][0] + 32, I32(40)],
+        "SaveDataSize": [old["MetaData"]["SaveDataSize"][0] + 32, I32(80)],
+    }
+
+
+def test_saved_scalar_rejects_cross_type_collision_without_changing_layout():
+    tree = game_data_list()
+    tree["Data"]["Float"] = []
+    before = copy.deepcopy(tree)
+    with pytest.raises(GiftPatchError, match="already has an entry"):
+        gifts._add_saved_scalars(tree, ["A"], "Float")
+    assert tree == before
+
+
+def test_saved_scalar_does_not_admit_unapproved_uint():
+    tree = game_data_list()
+    before = copy.deepcopy(tree)
+    with pytest.raises(GiftPatchError, match="unsupported saved scalar type"):
+        gifts._add_saved_scalars(tree, ["Test.Claim.Stamp"], "UInt")
+    assert tree == before
 
 
 def test_every_linked_gift_check_has_a_rule():
