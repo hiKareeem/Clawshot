@@ -101,3 +101,8 @@ build, played landing or packet-byte comparison.
 Round-27 scoped `uv run --frozen ruff format --check` and `uv run --frozen ruff
 check` both passed on the four changed Python files. Five new synthetic cases are
 written, not executed. No seed build, pytest, boot or compiled build was run.
+
+The orchestrator also assigned the tracker entrance sentence to this branch: it now
+reports the native Kokiri Forest landing in both modes, with no new played claim.
+No other tracker text changed. App help and README alignment remain held for the
+released-main merge; neither expands the public entrance pool.
