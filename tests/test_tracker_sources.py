@@ -1,11 +1,12 @@
 """Derived supply annotations use counterfactual searches, not extra inventory or placed rewards."""
 
+import pytest
 from test_tracker_logic_inventory import seed
 from test_tracker_state import parse
 
 from clawshot.generate import Settings
 from clawshot.tracker.logic import LogicWorld, SeedLogic
-from clawshot.world import Search, build_world
+from clawshot.world import Search, build_world, load_spec
 
 
 def source_world():
@@ -52,10 +53,10 @@ def source_world():
     )
 
 
-def annotate(logic, ints=None, **finished):
+def annotate(logic, ints=None, *, bools=None, **finished):
     entries = [{"id": name, "collected": finished.get(name, False)} for name in logic.loaded.world.locations]
     state = {"areas": [{"checks": entries}]}
-    logic.annotate(state, seed(), parse({}, ints or {}))
+    logic.annotate(state, seed(), parse(bools or {}, ints or {}))
     return {entry["id"]: entry for entry in entries}
 
 
@@ -114,3 +115,90 @@ def test_held_stock_needs_no_source_and_a_new_save_invalidates_the_explanation()
     assert "assumed_sources" not in held["Past stick gate"]
     assert "assumed_sources" not in held["Sticks"]
     assert "assumed_sources" not in annotate(logic, sword, Sticks=True)["Sticks"]
+
+
+@pytest.fixture
+def bracelet_world():
+    # Invented checks, but the production strength helper: no second copy of its source restriction.
+    helpers = load_spec()["helpers"]
+    return build_world(
+        {
+            "start": "Root",
+            "goal": "True",
+            "items": {
+                "Goron Bracelet": {},
+                "Progressive Strength": {"alias": ["Progressive Strength Upgrade", 1]},
+                "Progressive Strength Upgrade": {},
+            },
+            "native_progressive": {"chains": ["Progressive Strength"], "destinations": ["Chest"], "copies_only": True},
+            "helpers": {name: helpers[name] for name in ("is_child", "Progressive_Strength_Upgrade")},
+            "regions": [
+                {
+                    "name": "Root",
+                    "events": {"Time Travel": "True"},
+                    "locations": {
+                        "Lift chest": {"type": "Chest", "rule": "is_child and Progressive_Strength_Upgrade"},
+                        "Either route": {"type": "Chest", "rule": "age == 'adult' or Progressive_Strength_Upgrade"},
+                        "Unrelated": {"type": "Chest", "rule": "True"},
+                        "GC Darunias Joy": {"type": "NPC", "rule": "True", "vanilla": "Goron Bracelet"},
+                    },
+                }
+            ],
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    ("child", "adult", "gift", "reachable", "adjusted"),
+    [
+        (1, 0, False, True, True),
+        (1, 0, True, True, False),
+        (0, 2, False, False, False),
+        (0, 3, False, False, False),
+        (1, 3, False, True, True),
+        (0, 0, False, False, False),
+    ],
+)
+def test_saved_child_bracelet_opens_lift_checks_without_inventing_one_from_adult_gauntlets(
+    bracelet_world, child, adult, gift, reachable, adjusted
+):
+    stocks = {
+        "PouchData.Armor_Child_Gauntlet_Goron.StockNum": child,
+        "PouchData.Armor_Adult_Gauntlet_Silver.StockNum": int(adult == 2),
+        "PouchData.Armor_Adult_Gauntlet_Gold.StockNum": int(adult == 3),
+    }
+    rows = annotate(tracker(bracelet_world), stocks, bools={"HavePlayedEvent.Dm_Goron_0030": gift})
+    lift = rows["Lift chest"]
+    assert lift["in_logic"] == {"child": reachable, "adult": False, "either": reachable}
+    assert ("tracker_adjustments" in lift) is adjusted
+    if adjusted:
+        assert lift["tracker_adjustments"] == {"child": ["Goron Bracelet"], "either": ["Goron Bracelet"]}
+        assert "assumed_sources" not in lift  # actually held, not a resource the player still needs
+        assert rows["Either route"]["tracker_adjustments"] == {"child": ["Goron Bracelet"], "adult": [], "either": []}
+    assert "tracker_adjustments" not in rows["Unrelated"]
+    # The unmodified seed helper still refuses child strength from progressive copies alone.
+    assert not Search(bracelet_world, ["Progressive Strength"]).can_access(
+        bracelet_world.locations["Lift chest"], "child"
+    )
+
+
+def test_gift_completion_invalidates_adjustments_even_when_item_counts_stay_the_same(bracelet_world):
+    logic = tracker(bracelet_world)
+    held = stock("Armor_Child_Gauntlet_Goron")
+    before = annotate(logic, held, bools={"HavePlayedEvent.Dm_Goron_0030": False})
+    assert before["Lift chest"]["tracker_adjustments"]["child"] == ["Goron Bracelet"]
+    after = annotate(logic, held, bools={"HavePlayedEvent.Dm_Goron_0030": True})
+    assert after["Lift chest"]["in_logic"]["child"]
+    assert "tracker_adjustments" not in after["Lift chest"]
+
+
+@pytest.mark.parametrize("gift", [False, True, None])
+def test_held_copy_keeps_darunias_vanilla_bonus_empty_not_falsely_collected(bracelet_world, gift):
+    logic = tracker(bracelet_world)
+    snapshot = {"areas": []}
+    saved = parse({} if gift is None else {"HavePlayedEvent.Dm_Goron_0030": gift}, stock("Armor_Child_Gauntlet_Goron"))
+    logic.annotate(snapshot, seed(), saved)
+    [row] = [c for a in snapshot["vanilla_areas"] for c in a["checks"] if c["id"] == "GC Darunias Joy"]
+    assert row["collected"] is True
+    assert row.get("empty", False) is (gift is not True)
+    assert row["basis"] == ("inventory" if gift else "empty_bonus")

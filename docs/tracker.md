@@ -65,9 +65,8 @@ more). A filled green dot is collected (your save shows it), a filled amber dot 
 a ring is open: green and highlighted when in logic, dimmed when out of logic. A square instead of a ring
 means your save can't show that check, so you mark it yourself (below). A struck-through name is a check
 you chose to skip. Every open check (not collected, not marked done and not skipped) is shown **in logic**
-when the seed's own logic says you can reach it with what
-your save holds, or **out of logic** otherwise. Each area heading counts its finished checks and "N in
-logic".
+when it is reachable with what your save holds, using the seed's rules and the held-Bracelet adjustment
+below, or **out of logic** otherwise. Each area heading counts its finished checks and "N in logic".
 Within each area, open in-logic checks come first, then other open checks, then finished checks.
 **All in logic** marks an area with at least one remaining listed check and every remaining listed check
 in logic for the selected age. It includes visible vanilla rows, but is not a promise of one-trip clearance.
@@ -119,17 +118,19 @@ can be marked.
   saved Gohma completion; Keaton Mask access waits for the saved letter-show event, not merely the letter.
   An area blocked solely by one undone event can show an **After:** hint. Other story steps are worked
   out from the logic itself; the generator's reachability is unchanged.
-- **Goron's Bracelet.** The seed's logic counts the child's Bracelet only from Darunia's gift, so the
-  tracker counts it once the save records the cutscene in which Darunia hands it over, not from a
-  Bracelet found in a chest or from the adult gauntlets. Confirmed on real saves: Kareem's Longshot saves
-  from just before and just after Darunia's dance (2026-11-13) read the Bracelet as not held, then held, and
-  the vanilla **Darunia's Dance** row as open, then collected ([check record](../plans/rounds/r21-checks.md)).
-  The adult physical Bracelet still enables Dodongo's Cavern's Bomb Flower routes; the higher route needs
-  its separate combat/projectile equipment. A child copy-only Bracelet retains the generator's existing
-  Darunia-source restriction. While the child Bracelet is already owned, the anchored vanilla Darunia
-  bonus is shown as **Empty bonus**, not an open reward. This is inferred from current child-Bracelet
-  stock, not adult gauntlets or a permanent mark; if that ownership disappears or becomes unreadable,
-  the inference disappears. A saved completed gift still shows as collected.
+- **Goron's Bracelet.** A child's Bracelet your save shows you own counts for child strength wherever
+  you found it, including a chest. Adult Silver or Golden Gauntlets alone do not count as the child's
+  Bracelet. This is a tracker-only adjustment: the seed's own logic still relies only on Darunia's gift.
+  When a check needs that adjustment, its side panel says **Tracker adjustment** and explains the
+  difference; it does not say you still need to obtain a Bracelet you already hold. The note follows
+  the selected age and is absent when that age has another route or Darunia's gift is already recorded.
+  This display change is built, not played.
+  The adult physical Bracelet still enables Dodongo's Cavern's Bomb Flower routes; the higher route
+  needs its separate combat/projectile equipment. While the child Bracelet is already owned,
+  Darunia's vanilla bonus is shown as **Empty bonus**, not falsely recorded as a collected gift.
+  This is inferred from current child-Bracelet stock, not adult gauntlets or a permanent mark; if that
+  ownership disappears or becomes unreadable, the inference disappears. A saved completed gift still
+  shows as collected.
 - **Unknown fields.** Anything the save cannot show counts as not held, and the side panel's **In logic**
   row names it for the check you point at: in-logic may then be more cautious than the game.
 
@@ -143,6 +144,11 @@ In-logic needs a seed made by this same Clawshot version, whose settings rebuild
 and whose every location is in this version's world. Otherwise the age control and filter are greyed
 out with the reason, and the rest of the tracker works as before. A save, not live play, is read: pick
 something up and save before it counts.
+
+The shuffled **Temple of Time Pedestal** appears under **Temple of Time**, not **Other**. Its former
+missing-area warning was a tracker catalogue omission, not a seed/world mismatch. This grouping fix
+does not add a saved collection record: mark that check by hand. Genuine unknown checks still appear
+under **Other** with the version warning; in-logic is unavailable if the seed's logic cannot be rebuilt.
 
 **Marking checks done.** Some checks the save cannot show (a square): shop items, a few gifts, some
 floor pickups. Click such a check once you have it, so it leaves the open list; click it again to undo.

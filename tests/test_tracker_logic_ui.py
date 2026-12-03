@@ -795,3 +795,23 @@ def test_a_purchase_source_names_the_shop_price_and_budget_and_no_reward(tmp_pat
     assert "KF Shop" in words and "40 rupees" in words and budget in words and "Deku Babas" not in words
     assert ", as child" in words and "(True)" not in words
     assert not {"Item", "Usual item"} & set(rows)  # the check's own reward stays hidden
+
+
+def test_held_bracelet_adjustment_explains_the_seed_difference_only_for_the_affected_age(tmp_path):
+    snap = snapshot()
+    child = snap["state"]["areas"][0]["checks"][0]
+    child["in_logic"] = {"child": True, "adult": True, "either": True}
+    child["tracker_adjustments"] = {"child": ["Goron Bracelet"], "adult": [], "either": []}
+    point = {"check": "Child Chest", "event": "pointerover"}
+    shown = tab(tmp_path, snap, storage={AGE_KEY: "child"}, actions=[point])
+    assert "tracker-check-needs-source" not in classes(shown)["Child Chest"]["className"]
+    words = shown["details"]["rows"]["Tracker adjustment"]
+    assert "your save holds" in words.lower() and "wherever you found it" in words
+    assert "seed's own logic" in words and "Darunia's gift" in words and "early chest copy" in words
+    assert not {"Item", "Usual item"} & set(shown["details"]["rows"])
+    for age in ("adult", "either"):
+        other = tab(tmp_path, snap, storage={AGE_KEY: age}, actions=[point])
+        assert "Tracker adjustment" not in other["details"]["rows"]
+    child["collected"] = True
+    done = tab(tmp_path, snap, storage={AGE_KEY: "child"}, actions=[point])
+    assert "Tracker adjustment" not in done["details"]["rows"]

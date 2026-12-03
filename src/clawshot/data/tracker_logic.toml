@@ -302,9 +302,9 @@ source = "Overnight r22 tracker-2, Claude/Bender 2026-11-25: possession of Zelda
 
 # A gift the save records only as its cutscene's saved Bool: the flag counts as the item. `vanilla_at`: only while that
 # location keeps its vanilla item; shuffled, the flag would mean the check was done, not that the item is held.
-# Seed child logic reads 'Goron Bracelet' from Darunia's gift only, never from a strength copy (world.toml
-# [helpers.Progressive_Strength_Upgrade]; rounds/r14-progressive.md), so the strength cell, whose copies and adult
-# gauntlets are Progressive Strength, never grants it.
+# Seed child logic still relies only on Darunia's gift (world.toml [helpers.Progressive_Strength_Upgrade]).
+# The tracker also credits the actual child Bracelet stock below, whatever gave it (Kareem, 2026-12-03).
+# Adult gauntlets never substitute for that stock. Details distinguish this tracker-only credit from seed logic.
 [story."Goron Bracelet"]
 flag = "HavePlayedEvent.Dm_Goron_0030"
 vanilla_at = "GC Darunias Joy"
@@ -322,6 +322,11 @@ label = "Deku Sticks"
 [stock.Item_DekuNut]
 item = "Buy Deku Nut (5)"
 label = "Deku Nuts"
+
+# Held child strength, separate from the highest strength tier: Silver/Golden Gauntlets do not imply this actor.
+[stock.Armor_Child_Gauntlet_Goron]
+item = "Goron Bracelet"
+label = "Goron's Bracelet"
 
 # Silver rupee puzzles (round 22, cs22b). The remake places 85 Obj_RupeeToken_Silver in 17 puzzles of five
 # (plans/03-game-data.md section 5); each puzzle's Banc AiGroup binds its five rupees, an Obj_silverRupeeCounter whose

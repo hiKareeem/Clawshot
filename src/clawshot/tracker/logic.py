@@ -1,4 +1,4 @@
-"""Which open checks are in logic: reachable, by the seed's own logic, with what the save holds.
+"""Which open checks are reachable with saved holdings, including explicitly explained tracker-only credit.
 
     loaded = load_world(seed)                     # once per loaded seed; never reads the dump
     logic = SeedLogic(loaded)
@@ -17,6 +17,8 @@ State fields:
 - each open check (not collected, or unknown and not marked done by hand) gains ``in_logic``: ``{child, adult,
   either}``, the first two from ``Search.can_access(location, age)``, ``either`` from ``can_access(location)`` with
   no age. Collected and marked checks have none.
+  ``tracker_adjustments`` names held-item exceptions by age only where the check needs them; unlike
+  ``assumed_sources``, these are actual saved stock, not resources to obtain.
 - each area gains ``in_logic``: ``{child, adult, either}``, the number of its open checks in logic for each.
 - ``state["vanilla_areas"]`` (spec D19, section 8): the fixed vanilla pick-ups, grouped by area like ``areas``
   (``name``, ``total``, ``collected``, ``unknown``, ``marked``, ``in_logic``, ``checks``). These are locations the
@@ -235,16 +237,23 @@ def load_world(seed: Seed) -> LogicWorld:
 
 @dataclass(frozen=True)
 class Inventory:
-    """The save's holdings as logic counts (``counts``, sorted by name) and the ids of the cells the save could not
-    read (``unknown``, sorted; they contribute nothing, D4)."""
+    """The save's holdings as logic counts and unread cells. ``source_exceptions`` records items credited from
+    held stock without their seed-required fixed source, mapped to that source's saved completion (False/None)."""
 
     counts: Mapping[str, int]
     unknown: tuple[str, ...]
     rupees: int | None = None
+    source_exceptions: Mapping[str, bool | None] = field(default_factory=dict)
 
     def as_json(self) -> str:
         return json.dumps(
-            {"counts": dict(self.counts), "unknown": list(self.unknown), "rupees": self.rupees}, sort_keys=True
+            {
+                "counts": dict(self.counts),
+                "unknown": list(self.unknown),
+                "rupees": self.rupees,
+                "source_exceptions": dict(self.source_exceptions),
+            },
+            sort_keys=True,
         )
 
 
@@ -266,6 +275,7 @@ def inventory(seed: Seed, save: save_format.Save | None, world: World, mapping: 
     tier_actors = _tier_actors()
     counts: dict[str, int] = {}
     unknown: set[str] = set()
+    source_exceptions: dict[str, bool | None] = {}
 
     def grant(grants: Mapping[str, int]) -> None:
         for name, copies in grants.items():
@@ -347,10 +357,11 @@ def inventory(seed: Seed, save: save_format.Save | None, world: World, mapping: 
 
     shuffled = {check.location for check in seed.checks}
     for name, step in mapping.story.items():
-        if step.vanilla_at in shuffled:
-            continue
-        value = reader.flag(step.flag)
-        if value is None:
+        value = False if step.vanilla_at in shuffled else reader.flag(step.flag)
+        if step.vanilla_at is not None and counts.get(name) and value is not True:
+            # Held stock is usable, but not proof that its fixed vanilla source was collected.
+            source_exceptions[name] = value
+        elif value is None:
             unknown.add(f"story: {name}")
         elif value:
             grant({name: 1})
@@ -364,7 +375,7 @@ def inventory(seed: Seed, save: save_format.Save | None, world: World, mapping: 
 
     known = set(world.items) | {event.name for event in world.events}
     kept = {name: n for name, n in sorted(counts.items()) if n > 0 and name in known}
-    return Inventory(kept, tuple(sorted(unknown)), cells["wallet"]["count"])
+    return Inventory(kept, tuple(sorted(unknown)), cells["wallet"]["count"], source_exceptions)
 
 
 def search_items(inv: Inventory, world: World) -> list[str]:
@@ -550,6 +561,12 @@ def _reading(item: str, world: World, known: set[str], sources: Mapping[str, set
 def _collected(row: VanillaRow, inv: Inventory, reading: _Reading) -> tuple[bool | None, str | None]:
     if row.shared:
         return None, f"A shuffled check of this seed can also give {row.item_label}."
+    if row.item in inv.source_exceptions:
+        collected = inv.source_exceptions[row.item]
+        return (
+            collected,
+            None if collected is not None else f"The save could not be read for {row.item_label}'s source.",
+        )
     if not reading.levels:
         return None, f"The tracker does not read {row.item_label} from the save."
     if reading.level(inv.counts) >= reading.need:
@@ -609,6 +626,8 @@ class _SourceLogic:
         )
         self.searches = {frozenset(self.names): full}
         self.explanations: dict[tuple[str, str], list[dict[str, Any]]] = {}
+        self.adjusted = frozenset(inv.source_exceptions)
+        self._unadjusted: Search | None = None
 
     def _search(self, allowed: frozenset[str]) -> Search:
         if allowed not in self.searches:
@@ -647,6 +666,14 @@ class _SourceLogic:
                 result.append({"item": name, "sources": sources})
         self.explanations[cached] = result
         return result
+
+    def adjustments(self, location: Location, key: str) -> list[str]:
+        """Held credit that makes this route possible but the seed's own source policy would not count."""
+        if not self.adjusted:
+            return []
+        if self._unadjusted is None:
+            self._unadjusted = Search(self.world, [name for name in self.items if name not in self.adjusted])
+        return [] if self._unadjusted.can_access(location, None if key == "either" else key) else sorted(self.adjusted)
 
 
 class SeedLogic:
@@ -868,6 +895,9 @@ def _flag_open(
             assumed = {key: sources.explain(location, key) for key, value in flags.items() if value}
             if any(assumed.values()):
                 entry["assumed_sources"] = assumed
+            adjusted = {key: sources.adjustments(location, key) for key, value in flags.items() if value}
+            if any(adjusted.values()):
+                entry["tracker_adjustments"] = adjusted
         for key, value in flags.items():
             totals[key] += value
     return totals

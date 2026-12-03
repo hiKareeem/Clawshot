@@ -1,0 +1,194 @@
+# Round 27: saved-inventory tracker corrections
+
+## Scope and decisions
+
+Base: `34596dde8046f2d0c4e4912d879a41a03d2378b0` (gate candidate).
+Tracker only: no generator, world definitions, fill, patch output, resource list or seed contents change.
+The supplied round brief is the scope authority; the round overview was absent at this base.
+
+**Kareem, 2026-12-03:** the tracker should count a child's Goron's Bracelet actually held, wherever
+it came from. The generator deliberately keeps its Darunia-source rule
+([progressive exception](r14-progressive.md#approved-child-strength-exception-and-e-dependency)).
+
+cs27b's engineering choice: read the child actor's stock separately from the highest strength tier.
+Adult Silver/Golden Gauntlets cannot supply a missing child Bracelet. Keep source provenance separate
+from usable inventory, so owning a copy does not falsely complete Darunia's gift. The existing
+**Empty bonus** inference remains reversible; the saved gift flag still proves actual completion.
+
+The check details show **Tracker adjustment** only for an age whose reachable route needs this
+held-item exception. Proposed and implemented wording:
+
+> Your save holds the child's Goron's Bracelet, so the tracker counts child strength wherever you
+> found it. The seed's own logic relies only on Darunia's gift, not an early chest copy.
+
+No setting and no **Needs a source** marker for an item already held. A counterfactual search without
+that extra credit determines which routes need the note; the normal search still uses the unchanged
+seed-world helper. Explanation caching includes provenance, so recording the native gift removes the
+note even when the held inventory has not otherwise changed. Built, not played.
+
+### Strength mirrors audited
+
+- [Tracker mapping](../../src/clawshot/data/tracker_logic.toml): highest-tier progressive strength,
+  exact child stock, and the separate Darunia cutscene story grant.
+- [Inventory/search and vanilla rows](../../src/clawshot/tracker/logic.py): all rules consume the same
+  credited inventory; the vanilla source row keeps its source completion instead of equating a copy
+  with the gift. This covers the strength helper's dependent bomb/bomb-flower routes as well.
+- [Saved equipment display](../../src/clawshot/tracker/state.py): highest held tier is presentation,
+  not evidence that every lower actor is owned. Its existing reader is unchanged.
+- [Details renderer](../../src/clawshot/ui/static/tracker.js) and
+  [player guide](../../docs/tracker.md): remove the old tracker-only Darunia restriction; distinguish
+  the new adjustment from assumed resource sources. Updated inventory/mapping assertions and added
+  reachability, provenance-cache, vanilla-bonus and renderer edge cases.
+- [World helper](../../src/clawshot/data/world/world.toml) and
+  [progressive source policy](r14-progressive.md): read only, not changed or copied into a second rule.
+
+## Temple of Time pedestal
+
+The name catalogue already identifies **Master Sword Pedestal** as **Temple of Time Pedestal**
+([catalogue](../../src/clawshot/data/location_names.toml)). This is not a renamed or unknown check.
+[The existing sword transform](../../src/clawshot/generate/swords.py) injects the location only when
+Master Sword shuffle is enabled. The tracker's former display index built the raw world without that
+transform, so **every seed shuffling this check** got the false missing-world warning and **Other** area.
+
+The tracker index now uses that existing transform to obtain the real region, area and type. It
+prepares no seed and changes no generator definitions. The pedestal groups under **Temple of Time**;
+no collection adapter is added. Genuine unknown checks still use **Other** and its warning. Genuine
+version/world mismatches still disable in-logic while inventory tracking continues. A different
+installed generator version still produces its separate, valid compatibility warning.
+
+## Checks moving out of logic
+
+### Six-slot comparison (private input; public aggregates only)
+
+A single-process, read-only analysis read only the authorized copied seed and its six saves, never
+the player's original folders. It reconstructed `SeedLogic` and the saved inventories, without seed
+generation, placed-item collection, manual marks from other folders, or timing runs. Private scripts,
+check identifiers, state details and comparison output stay outside this repository.
+
+| Snapshot | Open shuffled checks | Child in logic | Adult in logic | Either in logic |
+|---|---:|---:|---:|---:|
+| A | 428 | 52 | 39 | 70 |
+| B | 429 | 52 | 40 | 71 |
+| C | 429 | 52 | 40 | 71 |
+| D | 428 | 52 | 39 | 70 |
+| E | 430 | 52 | 41 | 72 |
+| F | 429 | 52 | 40 | 71 |
+
+All 15 pairwise comparisons: **zero reachability flips among checks open in both snapshots**, for
+child, adult and either age. Differences in displayed open/in-logic totals are completed checks
+leaving the open set, not another open check becoming unreachable. Replacing the zero-rupee budget
+with 200 rupees alone changed **zero** open checks in this seed. This is not evidence against the
+reported unsaved observations; these six snapshots simply do not capture them. They cannot establish
+which unsaved input changed. No placed rewards or check identities are published.
+
+### Restock proposal — not implemented
+
+**PROPOSAL cs27b for Kareem; approval required.** Recommend three displays: **reachable now**,
+**reachable once you restock**, **not reachable**. Reuse audited repeatable supply routes; a separate
+restock-only search budgets purchases by wallet capacity, while the current-stock search remains
+honest about saved rupees. Details name the supply, its reachable source and any rupee shortfall.
+Never invent progression, use historical maxima, or turn unreadable stock into assumed ownership.
+Ordinary bottle contents are not currently a tracker logic input. No restock code or setting is built.
+
+### Inputs that can remove reachability without permanent progression loss
+
+These are code paths, not a reconstruction of an unsaved play session. A check closes only when
+the depleted input was necessary and no other route or derived supply covers it.
+
+| Input | How normal use can remove credit | Exact read / rule |
+|---|---|---|
+| Saved rupees | Spending removes synthesized **vanilla** shop purchases above the current balance, which can close downstream checks needing their stock. Earning rupees restores affordability. | `tracker/state.py:95-99`; `tracker/logic.py:697-741,745-760`. The maximum native price across physical copies is used, not the cheapest copy. |
+| Deku Sticks | Last stick consumed/broken removes the held `Buy Deku Stick (1)` grant unless a reachable drop/purchase supplies it. Acquisition history is deliberately insufficient. | `data/tracker_logic.toml:313-320`; `tracker/logic.py:307-312`; `data/world/helpers.toml:29`. |
+| Deku Nuts | Last nut used removes the held `Buy Deku Nut (5)` grant unless a reachable drop/purchase supplies it. | `data/tracker_logic.toml:322-324`; `tracker/logic.py:307-312`; `data/world/helpers.toml:28`. |
+| Magic Beans | Planting lowers held stock; crossing below the modeled count of 10 removes `can_plant_bean`, even though an already planted patch remains in the game. Tracker inventory does not read planted-patch history. | `data/tracker_logic.toml:133-136`; `tracker/logic.py:302-305`; `data/world/helpers.toml:55`; `tracker/state.py:163`. A finite seller is not a guaranteed repeatable restock; do not simply latch the former count. |
+| Giant's Knife | Breaking it removes the intact-knife grant; the broken-knife tile grants no equivalent capability. A replacement restores it. The normal sign-solution attack rule can depend on it if no alternative weapon is held; an enabled glitch helper also reads it. | `data/tracker_logic.toml:147-148`; `tracker/state.py:166-167`; `data/world/remake/extra_goron_city.toml:25`; `data/world/helpers.toml:182`. |
+| Goron/Zora Tunic stock — conditional inference | Both are held-only, unlike shields. **If** the remake permits tunic theft/recovery that lowers this saved stock, a check relying on its tunic can close and reopen. No remake theft/recovery receipt was found; this is a sensitivity, not a claimed observed normal-play cause. | `data/tracker_logic.toml:165-169`; `tracker/state.py:175-176`; `data/world/helpers.toml:19-20`. |
+
+All source paths in this table are relative to `src/clawshot/`. Ordinary permanent equipment,
+upgrade tiers, songs, rewards, token count and heart/magic **capacity** have no identified
+normal-play decrease path in the audited mapping. A hypothetical lost stock could matter, but no
+unobserved equipment-loss mechanic is asserted.
+
+Important non-causes and limits:
+
+- **Ordinary bottle contents:** not mapped to held logic resources. Every owned non-letter slot is
+  one `Bottle`; drinking/releasing/catching ordinary contents does not change that. Ruto's Letter
+  keeps acquired-once credit and delivery frees the slot, increasing bottle credit, not decreasing it:
+  `tracker/logic.py:314-323`, `data/tracker_logic.toml:252-258,492-503`.
+- **Ammo, current MP, current life:** ammo count badges do not determine weapon/bag ownership;
+  current MP/life are not logic inputs. Magic capacity and maximum hearts count:
+  `tracker/state.py:101-119,367-383,426-436`, `data/tracker_logic.toml:32-52,260-266`.
+- **Shields, trades, masks, Bombchus:** acquired-once credit survives consumption/loss or hand-in;
+  Bombchus still need the Bomb Bag: `data/tracker_logic.toml:57-96,126-131,153-163`,
+  `tracker/logic.py:284-305`. Spent dungeon keys use the found total, not held keys:
+  `tracker/state.py:453-455`, `tracker/logic.py:343-356`.
+- **Shop money versus wallet:** the current-rupee filter applies only to the tracker's synthesized
+  unshuffled-shop sources. Shuffled shelves and ordinary paid-check rules still use their modeled
+  wallet-capacity requirements, not current rupees (`world/shops.py:55-59,75-91`). Missing saved rupees
+  retain the existing capacity-only fallback; they are not interpreted as a zero balance.
+- **Age and completion:** Follow save changes which already-computed age column is displayed, not
+  the search inventory (`tracker/logic.py:590-595,806-810,887-892`;
+  `ui/static/tracker.js:450-467`). A natural age change can therefore change the visible verdict
+  under Follow save without any resource loss. Saved story/silver clears are persistent progress;
+  marks/skips/collection remove rows from the open set rather than changing a remaining row's logic.
+
+
+## Save-unreadable collection kinds — note only
+
+`tracker/seeds.py:351-396` classifies records; `tracker/state.py:503-526` reads them.
+An unknown check is not proof the save has no useful field: some fields exist but lack a
+source-grant equivalence audit. No collection adapter or save/seed patch is added here.
+
+| Kind | Why the tracker cannot establish collection | Does a candidate saved record exist? |
+|---|---|---|
+| Shop shelves / mask loans | Native shelves restock; current adapters have no permanent purchase receipt. Selection and item-ownership fields are not per-source proof. | No audited native receipt. Shop UI fields are unsaved; the saved shield-selection Bool also records refusals ([shop evidence](r25-shops.md#stock-and-permanent-collection)). A new receipt would change seed output and is out of scope. |
+| Eight boss dungeon rewards (not boss hearts) | Class `more` gifts have no audited flag adapter; the gift loader also rejects `track` on this class. Defeat, heart, warp and reward grant are separate operations. | Yes: all eight `HavePlayedEvent.<grant flow>` Bools are present in all six copied saves. Grant identities: `data/dungeon_rewards.toml:9-60` ([source](../../src/clawshot/data/dungeon_rewards.toml)). Their equivalence to successful delivery, including skipped scenes, has not been audited or played. |
+| Rauru's reward | Same missing audit/adapter; owning a shuffled medallion is not evidence of this source. | Yes: `HavePlayedEvent.Dm_SageRoom_0005` and `Step_DoorOfTime` are present in every copied save. `Complete` follows the first-pull chain at DoorOfTime/Event93; neither candidate has a reward-specific before/after acceptance audit ([field evidence](r18-master-sword-design.md)). |
+| Trade hand-ins and other no-record gifts | No accepted source-only once-flag; some quest steps also advance along other paths or repeat a grant. | Some candidate flags/enums exist, but an item acquired elsewhere or an advanced quest is not a receipt. The [existing audit](../tracker-auto-checks-audit.md) documents rejected predicates. |
+| Missing-identity / other checks; unconfirmed pickups | No audited adapter or no source Hash in available metadata. Boss hearts/floor pickups with a Hash can prove collected when set, but an unset Hash is unknown, not proof of an uncollected pickup. | Source-specific. Do not infer collection from current reward ownership or an absent record. Metadata absence, not a newly discovered save limitation, can also cause unknown. |
+
+The other seven investigated boss-out/awakening history fields are present in every copied save too.
+Only **presence**, not any player's flag values, is reported. Saved histories are candidates, not newly
+certified receipt flags. Native field/save metadata and separate grant/completion chains are recorded
+in [game-data research](../03-game-data.md), section **Nine boss rewards: research only**; adapter
+acceptance requires both directions of the [source/grant audit](../tracker-auto-checks-audit.md)
+plus a maintainer's played check.
+
+## Verification and remaining acceptance
+
+Synthetic tests use invented saves/placements only. New coverage: held chest copy with native gift
+still open; native gift; adult Silver and Golden Gauntlets without child stock; both adult and child
+stock; no Bracelet; unknown native gift flag; provenance-only cache invalidation; source row versus
+empty bonus; age-specific details without reward spoilers; pedestal grouping with and without spoiler
+name metadata. **13 new parametrized cases** across five new test functions; two existing
+inventory/mapping tests updated, not re-pinned to a second helper.
+
+Static verification on the seven touched Python files:
+
+- `uv run ruff format --check`: **7 files already formatted**.
+- `uv run ruff check`: **all checks passed**.
+- `uv run python -m py_compile`: **exit 0**.
+
+The first scoped style check printed one 121-column return and its exact formatter diff. Wrapping
+that return fixed the reported cause; both style checks and compilation passed after that last code edit.
+No runtime/test behavior has been verified by these static checks.
+
+Pytest: **0 run**. Headless visual checks: **0 run**. The round's `TESTS MAY RUN` permission is pending;
+after permission and a successful player-process check, run every `tests/test_tracker*.py` file together,
+with two pytest workers and one generator worker, BelowNormal and windowless.
+No seed build, sweep, dump test, runtime build or game launch is authorized for this track.
+
+### Maintainer play rows — Longshot 3.2.0
+
+Use an isolated maintainer-selected test profile/output; never edit the player's originals. This
+tracker-only patch needs no new mod files and no new runtime-loading proof; confirm the existing
+seed's normal loading evidence separately. Do not regenerate or replace its output for this check.
+
+| Row | Starting state and action | Expected tracker result | Minutes |
+|---|---|---|---:|
+| Held copy | Child with a chest-granted Bracelet; native gift incomplete. Save, open Checks, choose Child, point at a strength-dependent check. | Reachable if its other requirements are met; **Tracker adjustment** explains seed-policy difference; Darunia remains an inferred **Empty bonus**, not a falsely recorded gift. | 3 |
+| Native source | Complete Darunia's gift in an isolated appropriate profile, save and reload tracker. | Strength remains credited; adjustment note absent; the source reads collected. | 3 |
+| Adult-only / absent | Inspect prepared isolated profiles with adult gauntlets but no child Bracelet, then no strength equipment. | No child strength credited in either; no adjustment note. | 2 |
+| Area | Load a test seed with Master Sword shuffle; inspect the check list. | Pedestal under **Temple of Time**, no false missing-world warning; collection still manual. | 1 |
+
+All rows remain **built, not played**. No launcher or generated seed packet is created by this track.

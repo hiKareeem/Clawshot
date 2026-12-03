@@ -627,6 +627,10 @@ function parseDungeonNames(fragment) {
     add("In logic", logicWords(entry));
     if (state.sources.length) add("Needs a source", sourceWords(state.sources) +
       "\nNot saved stock: the logic assumes you obtain it at a reachable source. One sufficient route is shown; other routes may exist.");
+    const adjustments = state.inLogic === true ? check.tracker_adjustments?.[view.key] || [] : [];
+    if (adjustments.includes("Goron Bracelet")) add("Tracker adjustment",
+      "Your save holds the child's Goron's Bracelet, so the tracker counts child strength wherever you found it. " +
+      "The seed's own logic relies only on Darunia's gift, not an early chest copy.");
     add("Save", howWords(check));
     add("Area", area + (check.dungeon && check.dungeon !== area ? " · " + check.dungeon : ""));
     add("Kind", KIND_WORDS[check.kind] || check.kind);
