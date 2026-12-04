@@ -468,3 +468,22 @@ are separate findings. A person must judge cursor movement, icons and rendered m
 from the paired shots. The arm does not show an actor held up to an NPC or prove any
 quest behavior. Estimated warm-run time is five to seven minutes; the maintainer reviews
 and runs it. No runtime result or screenshot acceptance is claimed here.
+
+## Maintainer headless observation and pause-safe revision
+
+The maintainer's first selector run loaded the edited diagnostic fixture in 78 seconds.
+PLUS opened Items. The overview showed all eleven adult items in their own cells, four
+on the penultimate row and seven on the bottom row, with Fairy Bow initially focused.
+The maintainer viewed that shot; this agent did not run the game. No trade-cell focus/name
+or assignment observation was reached. The run stopped cleanly after the driver's paused
+`oot` watch timed out: **driver limitation, not a selector failure**.
+
+The separate second driver revision leaves the first frozen bundle unchanged. It samples
+stocks/assignment before PLUS and after closing Items only. Inside Items it uses screenshots,
+OCR and status; the eleven-cell serpentine and guarded optional assignment are unchanged.
+The expected Fairy Bow-to-Pocket Egg prefix is right, right, down, down from the written
+bindings. No keyboard-to-controller mapping is invented for the observed Select prompt.
+Before any world-only watch, paired status reads must show the native game frame advancing;
+the renderer's top-level play state/frame continues during pause and is not that oracle.
+If Back leaves a paused submenu, the arm ends unclear without watching or retrying.
+Menu focus/movement, assignment and rendered-model acceptance remain unproven.
