@@ -114,8 +114,8 @@ that proves the model, not that every route has been verified in the game.
 | Shops | Shuffled native shop items and purchases work in game. Arbitrary major items cannot use a stand-in shelf display. |
 | NPC gifts and songs | Gift swaps and Great Fairy once-only rewards work in game, as does the Kokiri shopkeeper's extended gift window. All seven frog checks have passed their in-game experiment. The adult Rolling Goron's and King Zora's tunic gifts are shuffled too; each gave its shuffled item once in game. Not every gift or item combination has been played. |
 | One-time Business Scrubs | Four kinds of one-time Deku Scrub sale are enabled; repeat vendors stay unchanged. The adult Mirror Shield purchase that previously froze now finishes. Not every shuffled sale or item/age combination has been played. |
-| Boss hearts and floor Heart Pieces | Optional, off by default. The five native floor pickups, the Boomerang, the Megaton Hammer, both ocarinas and, with songs anywhere, the twelve songs are admitted. Other source/reward pairs remain subject to the [integration play record](plans/rounds/r22-pr42-integration.md). |
-| Freestanding rupees | Experimental `--shuffle ... Rupee`, off in every preset. All 109 sources / 167 copies have individual remake route bindings; no partial subset. Routes combine played observations and cited native data; the Crater ridge is explicitly evaluated + data under a stricter Longshot/song rule. Every source admits the full floor palette on every surface (native hearts, both shields, rupee colours, Boomerang, Megaton Hammer, both ocarinas and, with songs anywhere, songs), authorized after Kareem's five body-family sessions; not every source/reward pair was played. [Qualification and limits](plans/rounds/r24-rupees.md#selected-admission--all-109). |
+| Boss hearts and floor Heart Pieces | Optional, off by default. The five native floor pickups, the Boomerang, the Megaton Hammer, both ocarinas and, with songs anywhere, the twelve songs are admitted. See the [current pickup plays and limits](plans/world-pickups.md#played-rows) alongside the [earlier integration record](plans/rounds/r22-pr42-integration.md). |
+| Freestanding rupees | Experimental `--shuffle ... Rupee`, off in every preset. All 109 sources / 167 copies have individual remake route bindings; no partial subset. Routes combine played observations and cited native data; the Crater ridge is explicitly evaluated + data under a stricter Longshot/song rule. Every source admits the full floor palette on every surface (native hearts, both shields, rupee colours, Boomerang, Megaton Hammer, both ocarinas and, with songs anywhere, songs); not every source/reward pair was played. [Route qualification](plans/rounds/r24-rupees.md#selected-admission--all-109) and [current pickup plays](plans/world-pickups.md#played-rows). |
 | Gold Skulltulas | Optional, off in both presets; requires Chest shuffle. All 100 native sources are admitted, each with its structural check. Generated donors add Fairy Ocarina and songs with songs anywhere; ten songs are accepted by analogy, not individually played. All non-token rewards spin. Other [destination restrictions](docs/settings.md#what-enters-the-shuffle) remain. |
 | 100-token House reward | Separate experimental, default-off option; requires Gift shuffle. Allows progression at the first reward without changing the native repeating payout. [Settings and played evidence](docs/settings.md#what-enters-the-shuffle). |
 | Hints and convenience options | Gossip Stones speak hints without the Mask of Truth by default; this, fast start, the forest option that opens only the exit bridge (`--forest closed_deku`) and 10-rupee Kokiri prices have in-game evidence. |
@@ -210,7 +210,7 @@ plus the linked play records, and [playtest answers](https://github.com/hiKareee
 
 ### Recent in-game checks
 
-Kareem reported these played checks:
+In-game checks are credited to the people who reported them.
 
 **Longshot rc.7 (2026-11-19):**
 
@@ -324,7 +324,7 @@ Kareem reported these played checks:
   first-prize offer were read without reported clipping. This does not qualify every branch or language
   ([reading receipt](plans/rounds/r25-hints.md)).
 
-**Longshot 3.2.0 (2026-12-01/02):**
+**Longshot 3.2.0 (2026-12-01 to 03):**
 
 - **Adult Fairy Ocarina:** on the unmodified game with a private edited save, Kareem took out the
   preselected Fairy without owning Time. Sun's Song was recognized; Epona's Song, Song of Storms at an
@@ -332,22 +332,27 @@ Kareem reported these played checks:
   the Prelude and Minuet destinations; these were not human play checks. Other song responses and
   choosing a newly acquired Fairy from an empty instrument slot remain unplayed
   ([song evidence](plans/rounds/r26-adult-fairy-ocarina.md#policy-nine-response-switches)).
-- **Crater paths:** Hover Boots reached Goron City from the Bolero island. The summit route worked with
-  its rocks already broken. A later check passed the left grey rock with Hover Boots in both directions;
-  the separate Great Fairy rock needed the Hammer. New-seed logic now counts adult usable Hover Boots
-  past the left rock both ways; the summit-side Hammer descent also needs the Goron Tunic and the
-  damage-survival check
-  ([logic and limits](docs/logic.md)).
+- **Crater paths:** Hover Boots reached Goron City from the Bolero island. With restored rocks, Hover
+  passed the left grey boulder both ways; a jumping Hammer hit broke it with a void-out to the takeoff side.
+  Kareem later confirmed crossing after the break. New-seed logic counts adult usable Hover Boots both ways;
+  the summit-side Hammer descent also requires the Goron Tunic.
+  The separate Great Fairy rock still needs the Hammer ([logic and limits](docs/logic.md)).
+- **World pickups:** on Longshot 3.2.0, BBender tested these pickups during development. Kareem separately
+  checked Hammer use and reload at one rupee spot and Boomerang use at one boss heart; he did not verify
+  the Boomerang reload or blue warp. Full fanfare was seen at the listed Fairy/song source pairs, not every
+  combination. Saria's tested farewell had no standard full get; Impa's tested unshuffled lesson looked
+  unchanged. Existing farewell-skip and instrument-stock rules still apply
+  ([played rows](plans/world-pickups.md)).
 
 Story-dialogue skipping is not available yet; it is withdrawn for 0.2.3.
 
 ### Known issues
 
-- **Crater safety limits:** new-seed logic counts adult usable Hover Boots past the left rock both ways;
-  the Great Fairy still needs the Hammer. The summit-side Hammer descent (a jumping hit, a void-out, then
-  the way down) is counted only with the Goron Tunic and modeled survival of the void-out damage; OHKO
-  protection and bean exits remain unplayed. Bolero's separate arrival guard is unchanged
-  ([logic and limits](docs/logic.md)).
+- **Crater safety limits:** the summit-side Hammer descent is counted only with the Goron Tunic.
+  The Tunic condition is a conservative logic decision after Kareem's no-Tunic heat report.
+  The descent wearing the Tunic in a seed and the bean exits remain unplayed.
+  Adult Hover Boots pass the left rock both ways, but the Great Fairy still needs the Hammer.
+  Bolero's separate arrival guard is unchanged ([logic and limits](docs/logic.md)).
 - **Older seed outputs can skip Dampé's first prize.** The former item-based selector always chose the second
   race with a Hookshot/Longshot owned. New seeds repair this, but do not rewrite an older seed's overlay.
   Seeds from 0.2.3 to 0.2.6 can need that missing item: look up `Graveyard Dampe Race Hookshot Chest` in their
