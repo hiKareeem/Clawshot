@@ -487,3 +487,23 @@ Before any world-only watch, paired status reads must show the native game frame
 the renderer's top-level play state/frame continues during pause and is not that oracle.
 If Back leaves a paused submenu, the arm ends unclear without watching or retrying.
 Menu focus/movement, assignment and rendered-model acceptance remain unproven.
+
+## Exploratory selector follow-up
+
+The maintainer's corrected second driver read pre-menu flags successfully, then stopped
+on a vertical path/name mismatch. Viewed OCR/shots showed Fairy Bow, right to an unread
+name, right to Hammer, then down to Fire Arrow. The runtime's native top and arrow groups
+therefore do not follow the previously assumed rectangular cursor path. This is a cursor
+model finding; no selector product code or quest behavior was changed to hide it.
+
+The third driver starts from the maintainer's fixed copy, retaining nested `game.flags`
+payload reads and replacement decoding of the malformed OCR prompt byte. It is strictly
+exploratory: down five, left seven, up once, right seven. Every press records screenshot,
+raw name-panel OCR and status, with no expected cells, name mismatch stop, route replanning
+or assignment press. Repeated, missing and arbitrary names remain readings; changed
+prompts/dialogs or a closed menu end the exploration. World-only flags follow menu closure.
+The output includes a press-to-name-read table, including partial traces.
+
+The maintainer schedules the new frozen driver for the next evening. No driver or game
+was run by this agent. Reachability of every cell, assignment and visual/model acceptance
+remain pending; the approved no-spoil component is still not a staged play packet.
