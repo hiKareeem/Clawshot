@@ -1347,9 +1347,14 @@ def seed_step(
     files: Mapping[str, str],
     *,
     dungeon_grants: Mapping[tuple[str, str], DungeonGrant] | None = None,
+    foreign_actors: Mapping[str, str] | None = None,
 ) -> Callable[[Mapping[str, str]], dict[str, Callable[[bytes], bytes]]]:
     """The seed's patch step for gifts: placements (location -> logic item) in, the flow and GameDataList
-    transforms out, for moved gifts and once-gate normalization (``vanilla``: check -> its logic item)."""
+    transforms out, for moved gifts and once-gate normalization (``vanilla``: check -> its logic item).
+    A gift holding Nothing or another player's item gives that custom actor (``foreign_actors``:
+    ``custom_items.foreign_actors`` of the seed's ``foreign``), as a chest does."""
+    from clawshot.patch import custom_items
+
     gifts, definitions = list(gifts), list(definitions)
     steps = check_steps(gifts, definitions)
 
@@ -1358,7 +1363,8 @@ def seed_step(
             name: (
                 steps[name][0].vanilla_item
                 if name == GRANNY_CHECK and placements[name] == "Blue Potion"
-                else actors.actor(placements[name])
+                else custom_items.location_actor(name, placements[name], foreign_actors or {})
+                or actors.actor(placements[name])
             )
             for name in shuffled
             if placements[name] != vanilla[name]
@@ -1380,11 +1386,16 @@ def seed_step(
 
 
 def seed_setup(
-    romfs: str | Path, spec: Mapping[str, Any], settings: Settings
+    romfs: str | Path,
+    spec: Mapping[str, Any],
+    settings: Settings,
+    *,
+    foreign: Mapping[str, Any] | None = None,
 ) -> tuple[dict[str, Any], Settings, Callable[[Mapping[str, str]], dict[str, Callable[[bytes], bytes]]]]:
     """For ``--shuffle Gift``: the spec with the gifts that cannot move held vanilla, the settings shuffling the
     gift types in place of ``Gift`` and a placement policy from ``settings.songs`` plus the verified chest
-    actor list in ``data/settings.toml``), and the patch step to pass to ``make_seed``."""
+    actor list in ``data/settings.toml``), and the patch step to pass to ``make_seed``. ``foreign`` is
+    ``make_seed``'s (location -> another player's item): a gift holding one gives that location's actor."""
     spec = logic_spec(spec, settings)
     if SHUFFLE in settings.shuffle or "NPC" in settings.shuffle:
         locations = dict(spec["locations"])
@@ -1413,6 +1424,7 @@ def seed_setup(
         chest_actors,
         songs=settings.songs,
         token_shuffle=token_policy.SHUFFLE in settings.shuffle,
+        floor_kinds=floor_kinds(),
     )
     songs = (SONG_TYPE,) if settings.songs == "song" else ()
     settings = replace(
@@ -1437,7 +1449,19 @@ def seed_setup(
         and info.dungeon in DUNGEON_TARGETS
         and info.dungeon == world.regions[world.locations[name].region].dungeon
     }
-    gift_step = seed_step(shuffled, census, definitions, rules, actors, vanilla, files, dungeon_grants=dungeon_grants)
+    from clawshot.patch import custom_items
+
+    gift_step = seed_step(
+        shuffled,
+        census,
+        definitions,
+        rules,
+        actors,
+        vanilla,
+        files,
+        dungeon_grants=dungeon_grants,
+        foreign_actors=custom_items.foreign_actors(foreign or {}),
+    )
 
     def step(placements: Mapping[str, str]) -> dict[str, Callable[[bytes], bytes]]:
         hints = skulltula_hint_changes(
@@ -1448,6 +1472,17 @@ def seed_setup(
     return restrict_spec(spec, shuffled, check_steps(census, definitions)), settings, step
 
 
+def floor_kinds() -> dict[str, tuple[str, ...]]:
+    """Logic item -> the floor location types the compatibility table admits it at (never the table's ``Gift``,
+    which is no location type)."""
+    from clawshot.patch import custom_items, pickup_table
+
+    return {
+        item: tuple(kind for kind in entry.kinds() if kind != custom_items.GIFT_KIND)
+        for item, entry in pickup_table.table().items.items()
+    }
+
+
 def held_items(
     world: World,
     items: Iterable[str],
@@ -1456,6 +1491,7 @@ def held_items(
     *,
     songs: str = DEFAULTS["songs"],
     token_shuffle: bool = False,
+    floor_kinds: Mapping[str, Sequence[str]] | None = None,
 ) -> dict[str, tuple[str, ...]]:
     """Songs-on-songs by default; anywhere releases the whole song family (reviewer, Round 6).
 
@@ -1464,6 +1500,8 @@ def held_items(
     Scoped records add only their named destination kinds to existing Gift/Token eligibility.
     Unscoped records retain the existing item-type hold release.
     Independently played Token rewards may also use Skulltulas; this does not certify their chest path.
+    A held item may also go to the floor location types the compatibility table admits it at
+    (``floor_kinds``: :func:`floor_kinds`): each is a played row of its world pickup (world-pickups, plan 10.6).
     """
     out = {}
     for item in items:
@@ -1484,4 +1522,5 @@ def held_items(
                 out[item] += (token_policy.SHUFFLE,)
             if destinations is not None:
                 out[item] += tuple(destinations)
+            out[item] += tuple(kind for kind in (floor_kinds or {}).get(item, ()) if kind not in out[item])
     return dict(sorted(out.items()))

@@ -46,6 +46,8 @@ FOREIGN = "Item_Clawshot_AP_{index:03d}"
 NOTHING_ITEM = "Nothing"
 FOREIGN_ITEM = "Archipelago Item"
 CUSTOM_ITEMS = (NOTHING_ITEM, FOREIGN_ITEM)
+GIFT_KIND = "Gift"  # the compatibility table's location type for every gift type
+GIFT_KINDS = ("NPC", "Song", "Cutscene", "Boss")  # gifts.GIFT_TYPES (gifts imports this module's users)
 
 ACTOR_INFO = "RSDB/ActorInfo.Product.111.rstbl.byml.zs"
 GAME_ACTOR_INFO = "RSDB/GameActorInfo.Product.111.rstbl.byml.zs"
@@ -87,6 +89,19 @@ def foreign_actors(foreign: Mapping[str, Foreign]) -> dict[str, str]:
     if len(foreign) > 1000:
         raise PatchError(f"{len(foreign)} locations hold other players' items; at most 1000 are named")
     return {location: FOREIGN.format(index=i) for i, location in enumerate(sorted(foreign))}
+
+
+def location_actor(location: str, item: str, actors: Mapping[str, str]) -> str | None:
+    """The custom actor ``location`` gives when it holds ``item``: :data:`NOTHING`, another player's item's own actor
+    (``actors``: :func:`foreign_actors`), or None for any other item. :class:`PatchError` for another player's item
+    nobody named."""
+    if item == NOTHING_ITEM:
+        return NOTHING
+    if item != FOREIGN_ITEM:
+        return None
+    if location not in actors:
+        raise PatchError(f"{location}: another player's item with no player and item named for this location")
+    return actors[location]
 
 
 def _rounded(n: int) -> int:

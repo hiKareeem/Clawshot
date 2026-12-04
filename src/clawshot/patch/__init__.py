@@ -34,6 +34,7 @@ from clawshot.patch import (
     freestanding,
     gamedata,
     gifts,
+    pickup_table,
     rupees,
     scrubs,
     shops,
@@ -189,11 +190,19 @@ def make_seed(
     token_sources = tokens.link_sources(token_locations, definitions, census) if token_locations else {}
     vanilla = remake_vanilla(world, links, table)
     spec = restrict_event_openings(spec, world, links, chest_events.load())
+    from clawshot.patch import pickup_builder
+
+    # Another player's item has one actor, and so one pickup, per location (plan task 11).
+    foreign_pickups = pickup_builder.location_pickups(foreign or {})
     if freestanding.SHUFFLE in settings.shuffle:
-        settings, step = freestanding.seed_setup(world, settings, census, definitions, vanilla)
+        settings, step = freestanding.seed_setup(
+            world, settings, census, definitions, vanilla, location_pickups=foreign_pickups
+        )
         extra_steps = (*extra_steps, step)
     if drops.SHUFFLE in settings.shuffle:
-        settings, step = drops.seed_setup(world, settings, census, definitions, vanilla)
+        settings, step = drops.seed_setup(
+            world, settings, census, definitions, vanilla, location_pickups=foreign_pickups
+        )
         extra_steps = (*extra_steps, step)
     if rupees.SHUFFLE in settings.shuffle and any(world.locations[name].type == rupees.SHUFFLE for name in shuffled):
         dicts = zsdic.Dictionaries.from_romfs(romfs)
@@ -201,7 +210,14 @@ def make_seed(
         rupee_banc = {path: read_romfs_byml(Path(romfs), dicts, path) for path in rupee_files}
         rupee_data = read_romfs_byml(Path(romfs), dicts, GAME_DATA_LIST)
         settings, step = rupees.seed_setup(
-            world, settings, census, definitions, vanilla, banc=rupee_banc, game_data=rupee_data
+            world,
+            settings,
+            census,
+            definitions,
+            vanilla,
+            banc=rupee_banc,
+            game_data=rupee_data,
+            location_pickups=foreign_pickups,
         )
         extra_steps = (*extra_steps, step)
     if placements is None:
@@ -218,7 +234,7 @@ def make_seed(
     flags = list(custom.flags)
     new_files = dict(custom.new_files)
     token_rows: tuple[tokens.SourceChange, ...] = ()
-    from clawshot.patch import ocarina_pickup, pickup_builder, songs
+    from clawshot.patch import ocarina_pickup, songs
 
     # Built here, composed at their usual place below: a Skulltula pickup may take one of their actors as its donor.
     # Both run when the settings could produce what they show (PR #41's rule, the maintainers' option 2); a placement
@@ -238,8 +254,23 @@ def make_seed(
         raise PatchError(f"{ocarinas} sit at world pickups, but the settings do not run the ocarina pickups")
     # Every other generated item the table admits at a shuffled kind (W18).
     world_items = pickup_builder.items_for(settings.shuffle)
+    # The custom items at a floor source: the seed's own actors, built from the packs it has just made.
+    floor_kinds = pickup_table.table().location_types
+    custom_packs = {
+        actor: new_files[custom_items.PACK.format(actor=actor)].data
+        for name, actor in sorted(custom.actors.items())
+        if name not in links.chests
+        and out.world.locations[name].type in floor_kinds
+        and out.world.locations[name].type not in custom_items.GIFT_KINDS
+    }
+    world_items = [*world_items, *custom_packs]
     world_delivery = (
-        pickup_builder.build(romfs, world_items, with_static=song_delivery is None and ocarina_delivery is None)
+        pickup_builder.build(
+            romfs,
+            world_items,
+            with_static=song_delivery is None and ocarina_delivery is None,
+            item_packs=custom_packs,
+        )
         if world_items
         else None
     )
@@ -349,7 +380,7 @@ def make_seed(
 
         prop_checks = {prop.check for prop in props_data.load().props}
         moved_props = {
-            name: table.actor(item)
+            name: custom.actors.get(name) or table.actor(item)  # a custom item shows the letter (model_actor)
             for name, item in shuffled_placements.items()
             if name in prop_checks and item != out.world.locations[name].vanilla
         }
@@ -463,10 +494,23 @@ def custom_step(
     for name in seed.shuffled:
         if seed.placements.get(name) in by_item:
             by_item[seed.placements[name]].append(name)
-    placed = [name for names in by_item.values() for name in names]
-    not_chests = sorted(name for name in placed if name not in links.chests)
-    if not_chests:
-        raise PatchError(f"Nothing and other players' items go only to chests so far, not {not_chests[:5]}")
+    # Outside chests: only where the compatibility table admits the custom item (a played row, spec 6.6).
+    table_kinds = pickup_table.table()
+    refused = []
+    for item, names in by_item.items():
+        for name in sorted(names):
+            if name in links.chests:
+                continue
+            kind = seed.world.locations[name].type
+            try:
+                table_kinds.require(item, custom_items.GIFT_KIND if kind in custom_items.GIFT_KINDS else kind)
+            except PatchError as reason:
+                refused.append(f"{name}: {reason}")
+    if refused:
+        raise PatchError(
+            "Nothing and other players' items go only to chests and to location types the compatibility table "
+            f"admits: {refused[:5]}"
+        )
     unnamed = sorted(set(by_item[custom_items.FOREIGN_ITEM]) - set(foreign))
     if unnamed:
         raise PatchError(f"no player and item named for the Archipelago items at {unnamed[:5]}")
