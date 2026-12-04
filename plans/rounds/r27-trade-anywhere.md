@@ -2,8 +2,11 @@
 
 ## Status and scope
 
-Work in progress; internal adapters only, **built, not played**. The round-26 branch was
-merged with `--no-ff` into the round-27 base `34596dde8046f2d0c4e4912d879a41a03d2378b0`;
+Work in progress; internal C/hand-in adapters remain **built, file-tested, not played**.
+The edited selector diagnostic has **10/11 adult cells focused and named headless**;
+Claim Check focus, assignment and the held-up actor remain unplayed. See the latest
+result and wording finding below. The round-26 branch was merged with `--no-ff` into
+the round-27 base `34596dde8046f2d0c4e4912d879a41a03d2378b0`;
 there were no conflicts. The prior head was `3927fbb20bb04a9b5b3d3bb1157bdfa125c7e4e0`.
 The [round-26 record](r26-trade-anywhere.md) remains unchanged. This round follows the
 maintainers' supplied early-start brief; its overview file was absent at start.
@@ -507,3 +510,198 @@ The output includes a press-to-name-read table, including partial traces.
 The maintainer schedules the new frozen driver for the next evening. No driver or game
 was run by this agent. Reachability of every cell, assignment and visual/model acceptance
 remain pending; the approved no-spoil component is still not a staged play packet.
+
+## Selector exploration result — ten adult cells read headless
+
+The maintainer reports **PASS on the second exploratory run** of his read-only copy.
+His first run stopped on OCR reading Back with an extra trailing letter; his copy then
+recognized known control-word prefixes. This agent changed no driver and ran no game.
+The fixture was the **edited all-eleven save**, not items acquired through generation.
+
+Ten adult items were focused and named headless: Specialty Eye Drops, Eyeball Frog,
+Prescription, Broken Goron Sword, Poacher's Saw, Odd Poultice, Pocket Egg, Pocket Cucco,
+Cojiro and Odd Mushroom. The viewed trace also shows clamping rather than wrapping at
+the left end of the bottom row and the right end of the preceding trade row. Back closed
+Items and the after-menu flags were read; no additional flag/persistence conclusion is
+inferred here.
+
+**Limits:** the Claim Check cell at row five, column seven was drawn but **not visited**.
+No assign press occurred; assignment and the actual actor held up to an NPC remain
+unplayed. Menu previews/names do not establish that held-up actor. No acquisition,
+hatch, hand-in, C-loss-path or Claim-wait play proof is added. Full selector acceptance
+and the C play packet remain held.
+
+## FINDING — native delivery wording contradicts option C
+
+The maintainer's focused Specialty Eye Drops screenshot still contains a spoilage
+deadline in its description. This is native text in a UI-only selector packet, not a
+failed runtime test of C: the no-spoil component is not in that packet. Under the
+approved C policy, the following freshness deadlines and expiry-driven instructions
+would mislead the player. **No game text, driver, mod, option or gameplay code changed.**
+
+### Evidence scope and interpretation
+
+Read-only census: each English archive has **540 MSBT members and 21,138 messages**.
+All three items' twelve name/get/description keys were inspected; six description/get-
+caption keys contain deadline language. Full reads of the seven relevant trader NPC
+files, adult-trade Navi/subflow text, quest narration and global expiry/deadline sweeps
+produced the inventory below. USen and EUen wording is identical for all listed keys.
+The twelve relevant member key sets (1,579 keys) exist in all sixteen installed language
+archives; this is **key coverage, not a translation-content audit**. Drafts below are
+English only, not approved translations. Original decoded text stays outside the repo.
+
+All source members below are inside `Mals/USen.Product.110.sarc.zs`, with the same
+keys/wording in `Mals/EUen.Product.110.sarc.zs`. Member plus exact key identifies a line;
+comma-separated keys are distinct messages, grouped only when the proposed clause is
+the same. There are **58 item/NPC/Navi timing, urgency or recovery candidates**, plus
+**11 adjacent quest/shared-UI keys**; not every candidate is a literal expiry promise.
+
+This is a source inventory, **not per-message C reachability proof**. Legacy means the
+wording concerns expiry, replacement, reclaim or interruption; it does not mean its
+C dispatch was traced here. C must keep loss/refill/reclaim paths unreachable. Do not
+use neutral wording to conceal a reachable loss or duplicate-grant bug, and do not
+re-enable a branch to use these drafts. Pure urgency/context rows are called out so
+Kareem can distinguish them from explicit false spoilage claims.
+
+### Proposed wording — approval required
+
+**QUESTION FOR KAREEM:** approve deadline-free descriptions that explicitly say the
+three items will not spoil, with neutral delivery directions instead of expiry-driven
+NPC/Navi/quest instructions? Recommendation: apply only C-reachable wording after
+route qualification; leave proved-unreachable legacy strings native. Do not alter the
+Claim Check wait or minigame prose. All drafts below remain unimplemented.
+
+Drafts replace only the affected clause/line, not unrelated dialogue, choices, control
+tags or gameplay branches. Legacy drafts are review alternatives, not a request to
+patch dead strings or add replacement grants.
+
+#### Item text
+
+Member: `ActorMsg/PouchContent.msbt`.
+
+| Message key(s) | Finding / context | Proposed C wording or disposition |
+|---|---|---|
+| `Item_OddMushroom_Caption`, `Item_OddMushroom_GetCaption` | Delivery/freshness claim or instruction: Freshness, speed and spoilage warning. | “A mushroom from the Lost Woods. Take it to Granny in Kakariko Village. It won't spoil.” |
+| `Item_EyeballFrog_Caption`, `Item_EyeballFrog_GetCaption` | Delivery/freshness claim or instruction: Cold-storage deadline and rush delivery. | “An ingredient for eye drops. Take it to the Lakeside Laboratory at Lake Hylia. It won't spoil.” |
+| `Item_EyeDrop_Caption`, `Item_EyeDrop_GetCaption` | Delivery/freshness claim or instruction: Freshness deadline and explicit spoilage warning. | “Eye drops for Biggoron's irritated eyes. Take them to him on Death Mountain. They won't spoil.” |
+
+#### Grog
+
+Member: `EventFlowMsg/Npc_Hylia_017_Adult.msbt`.
+
+| Message key(s) | Finding / context | Proposed C wording or disposition |
+|---|---|---|
+| `Talk_02`, `Talk_27`, `Talk_110` | Delivery/freshness claim or instruction: Mushroom will rot unless delivered quickly. | “Take the mushroom to Granny in Kakariko Village.” |
+| `Talk_28` | Delivery/freshness claim or instruction: A horse helps meet the implied delivery deadline. | “A horse can make the trip easier.” |
+| `Talk_19` | Delivery/freshness claim or instruction: Return for replacement if it rots. | “It won't spoil on the way.” |
+| `Talk_15`, `Talk_16`, `Talk_20`, `Talk_21`, `Talk_22` | Legacy expiry/replacement/interruption wording: Expired-delivery complaint/blame in retry context. | “Did you need anything else?” |
+| `Talk_18`, `Talk_23` | Legacy expiry/replacement/interruption wording: Replacement supply with an order to travel faster. | “Granny in Kakariko Village is the one to ask.” |
+
+#### King Zora
+
+Member: `EventFlowMsg/Npc_Zora_KingZora_adult.msbt`.
+
+| Message key(s) | Finding / context | Proposed C wording or disposition |
+|---|---|---|
+| `Talk_103`, `Talk_107`, `Talk_118`, `Talk_111`, `Talk_116`, `Talk_128`, `Talk_120`, `Talk_121` | Delivery/freshness claim or instruction: Freshness, rot or spoiled-frog deadline; repeated reminders. | “Take the eyeball frog to the scientist at the Lakeside Laboratory.” |
+| `Talk_117` | Delivery/freshness claim or instruction: Spoilage used as a reason to defer collection. | “Come see me when you're ready.” |
+| `Talk_127` | Delivery/freshness claim or instruction: Dawdling means missing a delivery deadline. | “Lake Hylia is a long way away. Plan your route.” |
+| `Talk_129` | Context-only urgency/freshness: Delivery hurry instruction. | “The lakeside scientist can help.” |
+| `Talk_106`, `Talk_126`, `Talk_109` | Legacy expiry/replacement/interruption wording: Spoiled-frog reaction or blame. | “Did you need something else?” |
+| `Talk_110` | Legacy expiry/replacement/interruption wording: Replacement frog plus freshness deadline. | “The scientist at the Lakeside Laboratory is the one to ask.” |
+| `Talk_112` | Legacy expiry/replacement/interruption wording: Rot warning coupled to taking the frog back. | “You can keep the frog until you're ready to deliver it.” |
+
+#### Lakeside scientist
+
+Member: `EventFlowMsg/Npc_Hylia_045_Adult.msbt`.
+
+| Message key(s) | Finding / context | Proposed C wording or disposition |
+|---|---|---|
+| `Talk_115`, `Talk_132` | Delivery/freshness claim or instruction: Freshness urgency and increasing spoilage while waiting. | “Bring me the eyeball frog when you're ready to make the eye drops.” |
+| `Talk_118` | Context-only urgency/freshness: Dawdling complaint while awaiting the frog. | “Show me the eyeball frog when you're ready.” |
+| `Talk_108`, `Talk_114`, `Talk_135` | Delivery/freshness claim or instruction: Natural ingredients/no preservatives imply short shelf life. | “Take the specialty eye drops to Biggoron on Death Mountain.” |
+| `Talk_122`, `Talk_131` | Delivery/freshness claim or instruction: Eye drops are going stale/spoiling during conversation. | “Biggoron needs those eye drops at the summit of Death Mountain.” |
+| `Talk_130` | Delivery/freshness claim or instruction: Wrong-recipient instruction includes spoil deadline. | “Biggoron is the one who needs the eye drops. Take them to the summit of Death Mountain.” |
+| `Talk_123` | Context-only urgency/freshness: Holding them back is presented as keeping them fresh. | “I'll keep the eye drops until you're ready.” |
+| `Talk_113`, `Talk_136`, `Talk_137`, `Talk_126` | Context-only urgency/freshness: Mad dash, running/speed and get-moving delivery instructions. | “Take the eye drops to Biggoron on Death Mountain.” |
+| `Talk_109`, `Talk_129`, `Talk_124` | Legacy expiry/replacement/interruption wording: Spoiled/late-delivery replacement-batch dialogue. | “Did you need something else?” |
+
+#### Biggoron
+
+Member: `EventFlowMsg/Npc_Goron_Biggoron_Adult.msbt`.
+
+| Message key(s) | Finding / context | Proposed C wording or disposition |
+|---|---|---|
+| `Talk_209` | Delivery/freshness claim or instruction: Explicit expiry deadline, with stretched spelling. | “Please let me use those eye drops. My eyes are still itching!” |
+
+#### Navi
+
+Member: `EventFlowMsg/NaviChat.msbt`.
+
+| Message key(s) | Finding / context | Proposed C wording or disposition |
+|---|---|---|
+| `Near_GetSwordBigGoron_006` | Delivery/freshness claim or instruction: Delivery hurry instruction. | “We can take our time with this delivery.” |
+| `Near_GetSwordBigGoron_016` | Delivery/freshness claim or instruction: Quick-delivery instruction. | “Let's get this to the person who needs it.” |
+
+#### Navi interruption
+
+Member: `EventFlowMsg/SubEvent_GetSwordBigGoron.msbt`.
+
+| Message key(s) | Finding / context | Proposed C wording or disposition |
+|---|---|---|
+| `Talk_62`, `Talk_68`, `Talk_64`, `Talk_67` | Legacy expiry/replacement/interruption wording: Urgent delivery / ruin from other activities, sleep, warp or age change. | “You can make this delivery later.” |
+
+#### Quest log
+
+Member: `ChallengeMsg/Info_SubEvent_GetSwordBigGoron.msbt`.
+
+| Message key(s) | Finding / context | Proposed C wording or disposition |
+|---|---|---|
+| `Step04_NextAction` | Adjacent quest wording: Urgent next objective. | “Take the mushroom to Granny.” |
+| `Step08_01`, `Step09` | Adjacent quest wording: Frog spoils quickly; hurry to Lake Hylia. | “Take the eyeball frog to the scientist at the Lakeside Laboratory.” |
+| `Step09_NextAction` | Adjacent quest wording: Urgent next objective. | “Visit the lakeside scientist.” |
+| `Step09_01`, `Step10` | Adjacent quest wording: Eye drops spoil quickly; hurry to Biggoron. | “Take the specialty eye drops to Biggoron.” |
+| `Step10_NextAction` | Adjacent quest wording: Urgent next objective. | “Visit Biggoron.” |
+
+#### Quest recovery
+
+Member: `ChallengeMsg/Info_SubEvent_GetSwordBigGoron.msbt`.
+
+| Message key(s) | Finding / context | Proposed C wording or disposition |
+|---|---|---|
+| `Step03_03_NextAction` | Adjacent recovery state: Request another mushroom after loss. | “Find an odd mushroom.” |
+| `Step08_01_NextAction` | Adjacent recovery state: Request another frog after loss. | “Find an eyeball frog.” |
+| `Step09_01_NextAction` | Adjacent recovery state: Request more eye drops after loss. | “Find the specialty eye drops.” |
+
+#### Shared loss popup
+
+Member: `LayoutMsg/SimpleInfo_00.msbt`.
+
+| Message key(s) | Finding / context | Proposed C wording or disposition |
+|---|---|---|
+| `VanishExchangeItem` | Shared loss message: preserve: Generic spoiled-item notification; no rewrite recommended. | Keep native; C must not dispatch the shared expiry popup. |
+
+### Deliberate exclusions and implementation boundary
+
+- Item names and the three `_GetMessage` acquisition lines contain no timer claim.
+  Prescription/poultice descriptions do not add a delivery deadline. No edits proposed.
+- Granny (`EventFlowMsg/Npc_Hylia_053_Adult.msbt`) has no mushroom deadline statement.
+  `Talk_1024` is concern about her son, not item expiry; `Talk_08`, `Talk_1007` and
+  `Talk_1004` concern brewing. `Talk_1003` does not mention spoilage; its trigger must
+  not be guessed from its wording. The master craftsman and Medigoron add no delivery
+  expiry promise. Grog's unrelated refusal/reclaim choices are not fresh timing text.
+- The scientist's `Talk_117` merely calls a frog fresh-looking; `Talk_128` is an eager
+  hand-in request, not a spoilage promise. Biggoron's burning-eye pleas and Navi's
+  `Near_GetSwordBigGoron_015` are need/concern, not an item expiry rule. Retain these
+  unless Kareem separately wants broader dialogue changes.
+- Biggoron's `Talk_205`, `Talk_310`, `Talk_311`, `Talk_319`, `Talk_300`, `Talk_304` and
+  receipt `Talk_210`, plus quest `Step11` / `Step11_NextAction`, belong to the preserved
+  Claim Check repair wait. No shortened or removed wait is proposed.
+- `EventFlowMsg/SubEvent_GetSwordBigGoron.msbt` race messages `Talk_63`, `Talk_65`,
+  `Talk_69` and their forfeit choices remain native; minigames retain their timers.
+  The generic spoiled-item popup is inventoried above, not repurposed globally.
+
+Any subsequently approved overrides must be gated by the existing adult-trade option,
+leave option-off Mals bytes native, handle every supported locale and preserve message
+control tags. No such transform, localization edit, new resource, packet, test run or
+boot was made for this finding. Approval and all unplayed selector/quest rows remain open.
