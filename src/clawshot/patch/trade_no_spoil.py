@@ -11,7 +11,7 @@ from pathlib import Path
 
 from clawshot.census.gifts import FLOW_VERSIONS, flow_files
 from clawshot.formats import byml, evfl, zsdic
-from clawshot.patch import door_stage, trade_handins
+from clawshot.patch import door_stage, trade_handins, trade_text
 from clawshot.patch.gamedata import GAME_DATA_LIST
 from clawshot.patch.plan import PatchError
 from clawshot.patch.write import FileChanges
@@ -215,4 +215,5 @@ def build(romfs: str | Path, *, enabled: bool = False) -> FileChanges:
         paths[COMMON]: common_transform,
         paths[SLEEP]: sleep_transform,
         **{paths[giver.flow]: giver_transform(giver) for giver in GIVERS},
+        **trade_text.changes(),
     }

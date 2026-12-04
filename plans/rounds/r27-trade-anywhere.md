@@ -3,9 +3,9 @@
 ## Status and scope
 
 Work in progress; internal C/hand-in adapters remain **built, file-tested, not played**.
-The edited selector diagnostic has **10/11 adult cells focused and named headless**;
-Claim Check focus, assignment and the held-up actor remain unplayed. See the latest
-result and wording finding below. The round-26 branch was merged with `--no-ff` into
+The expanded item-screen diagnostic has **10/11 adult cells focused and named headless**,
+but Kareem rejected that presentation; **further expanded-menu work is held**. Claim Check
+focus, assignment and the held-up actor remain unplayed. The round-26 branch was merged with `--no-ff` into
 the round-27 base `34596dde8046f2d0c4e4912d879a41a03d2378b0`;
 there were no conflicts. The prior head was `3927fbb20bb04a9b5b3d3bb1157bdfa125c7e4e0`.
 The [round-26 record](r26-trade-anywhere.md) remains unchanged. This round follows the
@@ -19,8 +19,8 @@ The parallel controller, earliest-deadline HUD, delivery licenses and old row T 
 from the current plan. The historical round-26 record is not rewritten.
 
 The provisional option name/default/wording remain unchanged and unexposed. No pool, logic
-or tracker admission is made by the selector diagnostic. The first game-facing gate is
-the full selector, not C. No C packet may be staged before that selector row passes.
+or tracker admission is made by the selector diagnostic. Kareem's quick-select-strip
+request now needs its own approved presentation design and proof before any C packet.
 
 ## Decision for Kareem
 
@@ -705,3 +705,204 @@ Any subsequently approved overrides must be gated by the existing adult-trade op
 leave option-off Mals bytes native, handle every supported locale and preserve message
 control tags. No such transform, localization edit, new resource, packet, test run or
 boot was made for this finding. Approval and all unplayed selector/quest rows remain open.
+
+## Quick-select strip — read-only answer, 2026-12-04
+
+Kareem clarified that the requested surface is the native **quick-select strip**, not a
+radial wheel. His November 9 picture shows the horizontal item cards, By Type heading,
+two sort indicators and Select/Sort controls. It is not the pause Items tab.
+**No driver, game, save, selector layout or selection behavior was changed for this research.**
+
+### List source, sorting and bounds
+
+- `UI/Pouch/PouchTable/PouchTable.game__ui__PouchTable.bgyml#ItemArray` has **24 native
+  groups**, bound to the pause menu by `BtnName` / `Pa_ItemIcon_*`. Group 22 is the
+  fourteen-variant child/adult trade group; its adult variants are not eleven strip slots.
+- In the canonical `main`, build `E0F3CCFAF50065AE4EA01EB5AEB13B1A45DA3348`, list builder
+  `0x00a6e0d0` obtains that same ItemArray through `0x00a6f730`. The By Type branch
+  iterates its row count, resolves one variant through `0x00a6ef20`, filters it through
+  `0x00596af0`, and stores a **row/variant pair**. This is automatic population, not a
+  second list of slots individually filled by the player.
+- The other branch uses per-item ordering records from
+  `GameData/GameDataList.Product.110.byml.zs#Data.Struct[Hash=0xf5ab6461]`, then matches
+  candidates back to the same ItemArray and applies variant/ownership filtering. It
+  does not admit actors absent from the table. Separate recent-order bookkeeping is
+  not an independent inventory declaration.
+- `Mals/USen.Product.110.sarc.zs#LayoutMsg/ShortCut_01.msbt` has `ItemType` = By Type,
+  `UseOrder` = By Recently Selected, and guide keys `Pa_Guide_00-T_Guide_00` = Select,
+  `Pa_Guide_01-T_Guide_00` = Sort. EUen has the same keys. Native `0x032ea730`
+  toggles the saved sort Bool `0xc6daea0e` through `0x033abdf0` / `0x033abf80`,
+  then rebuilds the list. **[INFERENCE]** The two indicators represent these two sort
+  modes, not another page of separately assigned items. Sorting is not a fix for
+  missing trade groups.
+- `UI/Layout2Archive/Common.Product.100.Nin_Ounce_NVN2.blarc.zs` contains
+  `ShortCut_01.buil#Pa_SlideListB_00`, `PaShortCutSlideList_00.buil#N_SlideList_00`
+  and `PaShortCutScrollBar_00.buil`; the cards are a scrolling list, not the three
+  fixed slots suggested by the cropped picture. Its builder compares live count at
+  object offset `0x498` against capacity at `0x49c`. **The exact initialized runtime
+  capacity has not been pinned.** Native By Type has at most the table's 24 groups
+  before filtering; the expanded diagnostic's 35 table rows are not proof that 35
+  strip entries can be used. The ten-element saved EnumArray `0xb783ce4c` is not
+  evidence of a ten-slot strip limit.
+
+### Selection is separate; eligibility is not
+
+The strip's list resolver uses table rows, variants and pouch metadata, not the pause
+pane's drawn square. `GameData/GameDataList.Product.110.byml.zs#Data.Enum` includes
+`PlayerStatus.AssignableItem.Adult` (`0xbc32ce24`) and `.Child` (`0xa0029837`);
+their choices independently include every adult trade token. PouchActorInfo provides
+each actor's `AssignableItem`; native selected-item handling is `0x01211c00` and
+age-specific selection reading is `0x0017b6e0`. The existing NPC presentation route
+uses `ShowItemReplaceEventParam.ShowItemType`, not an item-screen coordinate.
+
+**[INFERENCE]** Once a valid trade token is selected, showing it does not intrinsically
+require its pause square to be visible. This is not proof of a working no-square
+configuration: remove its ItemArray row and the ordinary strip loses the entry too;
+leave the row but remove its bound widget and the pause-menu builder still needs to
+be made safe. Merely editing a saved selection value is not a selectable strip layout
+or proof of the held-up actor. No new co-owned strip selection/show test was run.
+
+Facts-only sloperina `docs/FINDINGS.md` §5.6 describes an open strip keeping a live copy
+of selected-button state and writing it back on close. Its §1/§2 identify enum hashes
+and PouchTable; see the existing [section 37 source note](../03-game-data.md#37-round-9-item-bar-assignment-and-age-locked-pickups-cs9a).
+Fresh dump reads confirm the separate age-specific enums, native table and row/variant
+list storage. The source's observed close-time overwrite is **attributed external
+runtime evidence**, not a fresh play result or proof that the strip has its own item
+declaration. No GPL implementation was copied.
+
+TR-A2's evidence is explicitly [the played item-screen proof](r25-trade-anywhere.md#tr-a2--native-carpenter-exchange-and-reload--pass):
+Kareem reported “saw in Amiibo slot gone” after giving the Saw, with Broken Sword
+remaining in the trade slot. Neither that quote nor the TR-A1 receipt establishes
+that either item was visited in the quick-select strip.
+
+### Design note — strip-only presentation, not yet approved
+
+Recommendation: investigate a **presentation-only split**, retaining one eligible
+table record per trade item for the native strip while leaving the normal Items tab
+unexpanded visually. This is a design direction, **not a claim that hiding panes works**.
+It needs a checked way to omit those pause widgets from rendering **and navigation**
+without missing-widget binding failures, duplicate buttons, invisible focus stops or
+changing the child/Amiibo/mask/bottle cells. Both sort modes must retain all co-owned
+tokens; actual input selection, NPC shown actor, consumption, reload and the strip's
+capacity must then be proved. Keep the existing age restrictions and no-spoil policy.
+
+Simply deleting the added ItemArray rows defeats strip eligibility; adding actors to
+`NoDisplayArray` does not make this ItemArray consumer enumerate them. Do not silently
+replace the shared cell with selection-state writes or assume the tracker makes an
+unselectable item usable. If safe independent presentation requires native code, stop
+for the Longshot-side decision rather than shipping a runtime patch here.
+**Expanded-menu work remains held pending Kareem's presentation decision.**
+
+## Superseding wording decision — 2026-12-04
+
+Kareem approved the deadline-free wording in the finding above: English only.
+The maintainer selected **USen and EUen**; the other fourteen language archives stay
+native. This supersedes the earlier approval question and all-locale implementation
+boundary, not the reachability requirement. Apply only C-reachable item, dialogue and
+quest clauses behind the existing internal adult-trade option; preserve every control
+tag, Claim Check wait line, minigame line and option-off archive byte. Legacy dead
+expiry/replacement prose is not a reason to reopen its branch.
+
+## Approved C English implementation — written; checks held by player gate
+
+The English override component is now written: **34 messages / 44 text-part spans**
+in seven MSBT members, applied to USen and EUen only. `trade_no_spoil.build` composes
+the two archive transforms **after its existing enabled guard**; disabled output still
+returns before reading sources or marks. No option, name, default, seed admission,
+runtime behavior, driver or packet changed. No resource-list entry was added:
+the existing `Mals/*.Product.110.sarc.zs` working-set pattern already includes both.
+
+`trade_text.toml` contains source fingerprints and part-local code-point spans plus
+the newly authored English, **not native message bodies**. Each fingerprint covers the
+encoded text **and every control tag**. Replacements touch only string parts, retaining
+voice/animation, pauses, highlights, font size, page breaks, choices and dynamic-field
+tags. Unrelated dialogue remains outside the marks. This does not use `keep_style`,
+which would retain only the leading tags and lose the internal controls.
+
+### C reachability qualification
+
+The read-only event trace composes the existing independent caller transactions,
+availability routes, Claim wait and C adapters. Declared entries are roots; a witness
+through a game-data branch is not a claim that the entry was played. Native subflow
+switch cases were separately read from the binary after an initial text rendering
+omitted them; no missing edge was guessed into the final qualification.
+
+All event resources in this table are RomFS-relative under `Event/EventFlow/` with
+suffix `.bfevfl.zs`. Message members are within the two English Mals archives above.
+
+| MSBT member | Keys changed | Entry/node witness under C |
+|---|---|---|
+| `ActorMsg/PouchContent.msbt` | `Item_OddMushroom_{Caption,GetCaption}`, `Item_EyeballFrog_{Caption,GetCaption}`, `Item_EyeDrop_{Caption,GetCaption}` | The ordinary owned-item and acquisition-caption readers remain; these six are not obsolete retry dialogue. |
+| `EventFlowMsg/Npc_Hylia_017_Adult.msbt` | `Talk_02`, `Talk_27`, `Talk_110` | `SubEvent_GetSwordBigGoron_Step03` reaches Event5 and, after the first accepted grant/fork, Event83; `ShowOddMushroom_Npc_Hylia_017_Adult` reaches Event111. |
+| `EventFlowMsg/Npc_Zora_KingZora_adult.msbt` | `Talk_107`, `Talk_103`, `Talk_118`, `Talk_129`, `Talk_120`, `Talk_121`, `Talk_127` | `SubEvent_GetSwordBigGoron_Step08` reaches Event95/74, then accepted-grant fork Event18 and Event137. `ShowEyeballFrog_KingZora_Adult` reaches Event66/68; the Water-complete branch also reaches Event90. |
+| `EventFlowMsg/Npc_Hylia_045_Adult.msbt` | `Talk_115`, `Talk_118`, `Talk_132`, `Talk_135`, `Talk_136`, `Talk_137`, `Talk_130`, `Talk_131` | `BiggoronChallenge` reaches Event304/307/110. `SubEvent_GetSwordBigGoron_Step09` Event69 returns to Event22 or Event135, then the first hand-in reaches Event130 and grant/fork Event1/42. `ShowEyeDrop_Hakase_Adult` Event143 returns to Event179 or Event148, then reaches Event176/178. |
+| `EventFlowMsg/Npc_Goron_Biggoron_Adult.msbt` | `Talk_209` | Biggoron's Step10 scene transition reaches `Dm_DeathMtTrail_0050`; its preserved `Choice_No` entry Event56 forks to Event18, which speaks this key. Refusal is not an expired-item replacement. |
+| `EventFlowMsg/NaviChat.msbt` | `Near_GetSwordBigGoron_006`, `Near_GetSwordBigGoron_016` | `Pack/NaviBallonMess.pack.zs` members `Game/NaviBalloonMessageParam/GetSwordBigGoron012.game__navi__NaviBalloonMessageParam.bgyml` / `GetSwordBigGoron016...` select these labels. Both require `SubEvent_GetSwordBigGoron_IsAfter_WaitEggHatch_Exp`; 016 also requires Frog possession. C preserves hatch/completion progress and held stock, so these are not cut off by the false delivery-counting predicate. |
+| `ChallengeMsg/Info_SubEvent_GetSwordBigGoron.msbt` | `Step04_NextAction`, `Step08_01`, `Step09`, `Step09_NextAction`, `Step09_01`, `Step10`, `Step10_NextAction` | These are journal readers of the preserved native challenge scalar, not a removed EventTalk subtree. C does not reset a loaded save's scalar or remove its possible values; an existing delivery-stage journal can therefore still show them. Only timing clauses/objective urgency change, not the unrelated recap or the stage itself. |
+
+The two Lab front-check return pairs above are the actual native case targets:
+return hash `1358716831` / `1341939212`; neither target is redirected by C. This closes
+the initial Lab trace's missing-case uncertainty. `Talk_209` was absent from the NPC's
+own graph because the scene, not the NPC flow, owns that dialogue action.
+
+### Deliberate native exclusions and composition
+
+**35 inventoried keys remain native.** Grog's nine excluded keys lose their only roots
+when Giveup/retry point to Event31 and replacement Event116's incoming edges do too.
+King Zora's nine excluded keys sit under old retry/failure roots or replacement Event87;
+C sends those to Event22. The Lab's nine excluded keys sit under Step09Retry Event41,
+CarryMedicine Event122 or replacement Event27/45; C directs those roots/boundaries to
+Event154. No legacy refill/give-up path is re-enabled to use a neutral string.
+
+Shared delivery interruption `Talk_62/64/67/68` remains native: the common flow's
+Event12/55/6/145 tests the now-false trade-counting predicate before those lines.
+Quest recovery objectives and the shared loss popup are not newly worded. Race prose,
+the entire Claim Check repair wait and receipt text remain native.
+
+The edits avoid the legacy gift-name mark collisions: King `Talk_110` and Lab
+`Talk_123` / `Talk_126` stay native and unreachable in C. Reachable pre/post-reward
+clauses retain pronouns rather than adding a vanilla reward name after a shuffled grant.
+Show-item replies can still refer to their actual shown Frog/Eyedrops. Existing
+recipient/distance, research, reactions, Ruto remarks and unrelated scene prose are
+not rewritten merely to match the shorter inventory drafts.
+
+### Verification queue and limits
+
+New synthetic cases cover clause-only replacement with all internal controls intact,
+multiple Unicode spans, changed text/tag fingerprints, missing surfaces, invalid marks,
+both English transforms and native bytes in the other fourteen languages / disabled
+mode. The production mark file also needs a load/parse check.
+
+**NOT RUN for this edit:** Ruff, focused synthetic tests, dump tests, generation or game.
+The maintainer's player/stream gate now permits reading, writing and git only.
+Queue the focused `test_trade_text.py`, `test_trade_no_spoil.py` and
+`test_trade_claim.py` files after **GAME CLOSED**, with the required clear process
+query, two workers, one Clawshot worker, BelowNormal and windowless execution.
+Native archive execution/readback and in-game typography/dialogue remain unproved.
+No C packet has been staged. The strip-only probe starts only after this wording work
+has passed its allowed checks and received its scoped FROZEN handoff.
+
+### Scoped wording freeze — focused proof, 2026-12-04
+
+After the synthetic-only GAME CLOSED ruling and a successful empty player-process
+query, the final code passed:
+
+- Scoped Ruff format check and Ruff check: **3 files clean**.
+- `py_compile`: **3 files passed**.
+- Production mark parsing: **34 messages, 44 spans, 7 members loaded**.
+- Focused synthetic `tests/test_trade_text.py`, `tests/test_trade_no_spoil.py` and
+  `tests/test_trade_claim.py`: **40 passed in 1.05 seconds**. This includes **11 new**
+  wording cases, 14 C timer/loss cases and 15 Claim cases. Execution used `-n 2`,
+  `CLAWSHOT_WORKERS=1`, BelowNormal/windowless, with dump variables unset.
+
+**FROZEN scope: the English wording component only**, not the full adult-trade option.
+The other fourteen languages and disabled-mode bytes are covered by the synthetic
+archive cases. Native Mals transformation/readback, live typography/dialogue and the
+rest of adult-trade integration are not proved by this run. No dump-tier tests, seed
+generation, driver, boot or C packet ran. The earlier verification-queue paragraph
+records the gate hold; these results supersede its queued synthetic/static checks.
+
+Next is the separately requested private strip-only presentation probe. It must not
+include C gameplay/text adapters or turn the rejected expanded Items-tab presentation
+into an accepted layout by assumption. Driver execution and boots remain the
+maintainer's, under the separate GO.
