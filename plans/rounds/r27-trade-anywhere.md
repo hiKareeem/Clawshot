@@ -442,3 +442,29 @@ These are data/graph proofs, **not in-game timer, menu, hand-in or save/reload o
 No seed build or boot was performed. The maintainer accepted the selector headless request
 for after the last serialized turn; item-screen captures and player acceptance remain
 pending. C has no staged play packet, and full option/seed integration remains held.
+
+## Selector headless driver — written for maintainer review
+
+The selector-first diagnostic now has a single scripted `SELECTOR-ALL11` arm. Its existing
+UI-only mod and edited private baseline are copied into a dedicated, frozen driver bundle;
+it does not build a seed, stage C, start a game or change any product source.
+The prescribed loader owns the save/slot and test profile. Each invocation verifies pinned
+hashes, makes a never-existing writable baseline copy, and keeps its arm/matrix and game
+run inside the probe folder. Foreign-game/ABORT checks and owned-run exit cleanup cover
+the scripted path; the explicit hold switch leaves the first co-owned pair for inspection.
+
+The actual written layout gives a 7-by-5 grid. After anchoring on an OCR-read native item
+name, the expected adult-cell path is right, right, right, down, then six left taps:
+first four cells left-to-right on row three, followed by the seven bottom-row cells
+right-to-left (zero-based). Every press retains a screenshot, full name/description OCR,
+status and two flag samples. Path/name disagreement ends the arm as unclear, without
+retrying. Only a read-confirmed assignment control permits one assignment from the first
+co-owned pair, with named/hashed Enum readbacks and ten seconds of subsequent readings.
+
+**Decision limit:** focus names can be read headless, but the existing pixel helper's menu
+algorithm is qualified for the load-list border, not this item grid. Its raw output is not
+a certified cursor position. A retained name, an unreadable name and a visually empty icon
+are separate findings. A person must judge cursor movement, icons and rendered models
+from the paired shots. The arm does not show an actor held up to an NPC or prove any
+quest behavior. Estimated warm-run time is five to seven minutes; the maintainer reviews
+and runs it. No runtime result or screenshot acceptance is claimed here.
