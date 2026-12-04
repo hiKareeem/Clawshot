@@ -83,19 +83,16 @@ with 200 rupees alone changed **zero** open checks in this seed. This is not evi
 reported unsaved observations; these six snapshots simply do not capture them. They cannot establish
 which unsaved input changed. No placed rewards or check identities are published.
 
-### Restock proposal — not implemented
+### Initial restock proposal — approved and superseded below
 
-**PROPOSAL cs27b for Kareem; approval required.** Recommend three displays: **reachable now**,
-**reachable once you restock**, **not reachable**. Reuse audited repeatable supply routes; a separate
-restock-only search budgets purchases by wallet capacity, while the current-stock search remains
-honest about saved rupees. Details name the supply, its reachable source and any rupee shortfall.
-Never invent progression, use historical maxima, or turn unreadable stock into assumed ownership.
-Ordinary bottle contents are not currently a tracker logic input. No restock code or setting is built.
+cs27b proposed separating reachable saved stock, reachable replenishment and missing progression.
+Kareem subsequently approved supplies tracking and the single-diamond design recorded below.
+The following sensitivity audit records the original gate-base behaviour, before the supplies follow-up.
 
 ### Inputs that can remove reachability without permanent progression loss
 
-These are code paths, not a reconstruction of an unsaved play session. A check closes only when
-the depleted input was necessary and no other route or derived supply covers it.
+These are gate-base code paths, not a reconstruction of an unsaved play session. At that base a check closed
+when the depleted input was necessary and no other route or derived supply covered it.
 
 | Input | How normal use can remove credit | Exact read / rule |
 |---|---|---|
@@ -216,3 +213,78 @@ seed's normal loading evidence separately. Do not regenerate or replace its outp
 | Area | Load a test seed with Master Sword shuffle; inspect the check list. | Pedestal under **Temple of Time**, no false missing-world warning; collection still manual. | 1 |
 
 All rows remain **built, not played**. No launcher or generated seed packet is created by this track.
+
+## Approved supplies and per-spot bean follow-up
+
+Starting point: `787ec0d8e099c794436a0cd08ad1c045f0ea5266`. No further merge.
+Kareem approved supplies tracking, then approved **Needs supplies** (hollow amber diamond) and
+**Supplies on hand** (filled amber diamond), relayed by the orchestrator. One diamond family,
+not a third ring: the circle retains in/out-of-logic; shape/fill and text do not rely on colour alone.
+Existing reachable drop, bug and vanilla-shelf assumptions use the same hollow diamond.
+Hollow takes precedence when a route also has stock on hand. Legend, accessible labels, side-panel
+quantities/sources and the [player guide](../../docs/tracker.md) describe the same distinction.
+
+The tracker compares current saved quantities with reachable replenishment for sticks, nuts, rupees
+and beans only. It never uses a historical maximum, treats unreadable quantities as zero, collects
+shuffled rewards or invents progression. Source searches cannot bootstrap a drop or seller behind
+its own resource gate. Cash below a shelf price is a shortage; wallet capacity remains a permanent
+requirement. One sufficient route is explained, not every alternative. Counts, the existing in-logic
+filter and **All in logic** include routes needing supplies; the separate diamond/count says so.
+Giant's Knife and the unverified tunic-loss sensitivity remain outside this feature.
+
+### Native beans: finding and tracker-only correction
+
+Read-only native data establishes:
+
+- `Npc_Hylia_047_Child` branches on saved Int `Get_MagicBeans`: counts 0–9 choose prices
+  10, 20, …, 100; count 10 goes to the sold-out branch. `SimpleShop/Event40` increments that
+  counter after the one-bean grant. Ten cost 550 total: first five 150, remaining five 400.
+  The remake starts with a 200-rupee wallet: every individual price fits without an upgrade,
+  earning cash between visits. The earlier 99-rupee-wallet suggestion was incorrect.
+- `Field_PlantMagicBean/Event15` and `Event73` remove **one** `Item_MagicBean`;
+  `EventSmallFarmPlantedBeans` records planting on the soil actor.
+- `GameDataList.Product.110` Struct Hash `2181851998` has decimal soil-actor-Hash members
+  referencing permanent Bool leaves, default false, reset 24, save file 0. These are distinct from
+  temporary `DiveInsectGameData` / `Gimmick_MagicBeanSoil_*` insect flags and raw Bool64 actor keys.
+  [Tracker mapping](../../src/clawshot/data/tracker_logic.toml) binds the relevant local regions to
+  those permanent leaves and native soil identities. The two Lost Woods plots stay separate;
+  the extra Kokiri bridge-side copy cannot complete the village plot.
+
+An unplanted spot needs one held bean, with child access to plant it. A permanently planted spot
+no longer needs bean stock or another child visit. With zero beans, an unshuffled reachable seller
+can supply one only while his saved sale count is below ten; details name his next price and any
+cash shortfall. Sold out plus zero beans cannot open an unplanted spot. Missing seller/soil fields
+do not grant stock or permanent planting. Changing saves does not latch either state.
+
+**Generator finding only:** its seller check is `is_child`; vanilla **Buy Magic Bean** aliases ten
+beans and `can_plant_bean` asks for ten, without cash or purchase-price requirements. No generator
+rule is changed. Native bean prices create no wallet-capacity impossibility with the 200 starting
+wallet; the tracker corrects per-spot saved-state presentation rather than redefining seed guarantees.
+
+The [tracker-local rule copy](../../src/clawshot/tracker/beans.py) changes the bean helper only for
+tracker searches and preserves existing `here()`/`at()` event identities. The original seed world
+retains its ten-bean rule. No file under generation, world, world-data or patch directories changes;
+no resource-list entry, seed output, mod packet or version change is needed. Seeds stay byte-identical.
+
+### Follow-up verification
+
+Synthetic coverage adds current/refill/blocked routes, source cycles, per-age sources, joint and
+alternative supplies, current cash, maximum physical-copy price, wallet capacity, unknown fields,
+finished rows, reversibility, both diamond fills, a finite bean seller, one-bean planting, distinct
+permanent soil receipts and an unchanged generator-world counterfactual.
+
+The player-process query succeeded with **0** non-bootcheck game processes before the follow-up checks.
+Scoped verification after the final printed-cause fixes:
+
+- Ruff format/check: **10 touched Python files clean**.
+- `py_compile` on those files and `node --check` on the shipped tracker renderer: **exit 0**.
+- All **18** `tests/test_tracker*.py` files together: **400 passed, 1 skipped in 47.20 seconds; exit 0**.
+  BelowNormal, windowless, `-n 2`, `CLAWSHOT_WORKERS=1`; all dump variables unset.
+  This is 60 more passing cases than the accepted earlier head.
+
+The first follow-up run printed four failures: OBS leaked the new area supply count, two direct
+private-helper callers still used its former signature, and a metadata-only assertion pinned the
+whole mutable row. The OBS projection now removes the count; callers migrate cleanly; the metadata
+assertion checks its actual contract. No unchanged failing rerun was used. All four pass in the
+complete focused run above. The implementation remains built, not played; native planting writes
+still require a human in-game acceptance check, distinct from prepared-save tracker readings.

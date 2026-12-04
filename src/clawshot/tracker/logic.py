@@ -1,4 +1,4 @@
-"""Which open checks are reachable with saved holdings, including explicitly explained tracker-only credit.
+"""Which open checks are reachable now, conditional on approved resources, or not reachable.
 
     loaded = load_world(seed)                     # once per loaded seed; never reads the dump
     logic = SeedLogic(loaded)
@@ -14,11 +14,14 @@ State fields:
 - ``state["logic"]``: ``available`` (bool); ``reason`` (why not, or None); ``unknown_items`` (ids of the save cells
   that could not be read, which count as not held, D4: the result may be conservative); ``save_age`` (``child``,
   ``adult`` or None, from ``Sequence_IsChildhood``, :func:`save_age`).
-- each open check (not collected, or unknown and not marked done by hand) gains ``in_logic``: ``{child, adult,
-  either}``, the first two from ``Search.can_access(location, age)``, ``either`` from ``can_access(location)`` with
-  no age. Collected and marked checks have none.
-  ``tracker_adjustments`` names held-item exceptions by age only where the check needs them; unlike
-  ``assumed_sources``, these are actual saved stock, not resources to obtain.
+- each open check gains ``in_logic``: ``{child, adult, either}``, the union of the saved-quantity search and
+  reachable replenishment. Collected, marked and skipped checks have none. ``reachable_now`` distinguishes the
+  saved-quantity search; older assumed sources (bugs, vanilla shelves) are still shown as hollow diamonds.
+  ``tracker_adjustments`` names held-item exceptions by age only where the check needs them.
+- ``restock`` on open checks gives per-age known-shortage flags; on areas it counts hollow-diamond routes,
+  including legacy assumed sources. ``restock_requirements`` names one sufficient set of approved shortages,
+  source routes and price thresholds. ``supplies_on_hand`` names one sufficient set of held consumables.
+  Conditional searches never collect shuffled placements or modify the seed's world.
 - each area gains ``in_logic``: ``{child, adult, either}``, the number of its open checks in logic for each.
 - ``state["vanilla_areas"]`` (spec D19, section 8): the fixed vanilla pick-ups, grouped by area like ``areas``
   (``name``, ``total``, ``collected``, ``unknown``, ``marked``, ``in_logic``, ``checks``). These are locations the
@@ -47,7 +50,7 @@ from clawshot.generate.entrances import metadata as entrance_metadata
 from clawshot.patch import shops
 from clawshot.patch.logic_world import logic_world
 from clawshot.settings import shop_price
-from clawshot.tracker import seeds, state
+from clawshot.tracker import beans, seeds, state
 from clawshot.tracker.seeds import DUNGEON_INFO, OTHER_AREA, Seed, installed_version
 from clawshot.tracker.state import _Reader, skip_fields
 from clawshot.world.model import Event, Location, World
@@ -126,6 +129,8 @@ class Mapping_:
     unmapped: Mapping[str, str] = field(default_factory=dict)
     stock: Mapping[str, Mapping[str, str]] = field(default_factory=dict)  # actor -> {item, label}
     silver_rupees: Mapping[str, SilverPuzzle] = field(default_factory=dict)
+    restock: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
+    bean_spots: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
 
     def logic_names(self) -> set[str]:
         """Every logic name a save can grant, dungeon items named for each of ``seeds.DUNGEON_INFO``'s dungeons."""
@@ -170,6 +175,8 @@ def load_mapping() -> Mapping_:
             name: SilverPuzzle(info["flag"], int(info["count"]), info["source"])
             for name, info in data.get("silver_rupees", {}).items()
         },
+        restock={name: dict(entry) for name, entry in data.get("restock", {}).items()},
+        bean_spots={name: dict(entry) for name, entry in data.get("bean_spots", {}).items()},
     )
 
 
@@ -244,6 +251,9 @@ class Inventory:
     unknown: tuple[str, ...]
     rupees: int | None = None
     source_exceptions: Mapping[str, bool | None] = field(default_factory=dict)
+    planted_beans: frozenset[str] = frozenset()
+    bean_sales: int | None = None
+    bean_seller_vanilla: bool = True
 
     def as_json(self) -> str:
         return json.dumps(
@@ -252,6 +262,9 @@ class Inventory:
                 "unknown": list(self.unknown),
                 "rupees": self.rupees,
                 "source_exceptions": dict(self.source_exceptions),
+                "planted_beans": sorted(self.planted_beans),
+                "bean_sales": self.bean_sales,
+                "bean_seller_vanilla": self.bean_seller_vanilla,
             },
             sort_keys=True,
         )
@@ -375,7 +388,23 @@ def inventory(seed: Seed, save: save_format.Save | None, world: World, mapping: 
 
     known = set(world.items) | {event.name for event in world.events}
     kept = {name: n for name, n in sorted(counts.items()) if n > 0 and name in known}
-    return Inventory(kept, tuple(sorted(unknown)), cells["wallet"]["count"], source_exceptions)
+    planted = frozenset(
+        region
+        for region, entry in mapping.bean_spots.items()
+        if region in world.regions and reader.flag(entry["flag"]) is True
+    )
+    sales = None if save is None else save.int_value("Get_MagicBeans")
+    if "ZR Magic Bean Salesman" in world.locations and sales is None:
+        unknown.add("bean seller stock")
+    return Inventory(
+        kept,
+        tuple(sorted(unknown)),
+        cells["wallet"]["count"],
+        source_exceptions,
+        planted,
+        sales,
+        "ZR Magic Bean Salesman" not in shuffled,
+    )
 
 
 def search_items(inv: Inventory, world: World) -> list[str]:
@@ -676,6 +705,218 @@ class _SourceLogic:
         return [] if self._unadjusted.can_access(location, None if key == "either" else key) else sorted(self.adjusted)
 
 
+class _RestockLogic:
+    """Saved quantities versus reachable replenishment; never collect shuffled placements or invent stock."""
+
+    def __init__(self, world: World, inv: Inventory, purchases: Mapping, prices: Mapping) -> None:
+        self.inv, self.purchases, self.prices = inv, dict(purchases), dict(prices)
+        self.refills = load_mapping().restock
+        self.events = {event for entry in self.refills.values() for event in entry["events"]}
+        seller = world.locations.get("ZR Magic Bean Salesman")
+        if (
+            seller is not None
+            and inv.bean_seller_vanilla
+            and seller.vanilla == "Buy Magic Bean"
+            and inv.bean_sales is not None
+            and 0 <= inv.bean_sales < 10
+        ):
+            event = Event("Magic Bean", seller.region, seller.rule, seller.source)
+            purchase = {"location": seller.name, "shop": "Magic Bean seller", "price": 10 * (inv.bean_sales + 1)}
+            self.purchases[id(event)] = purchase
+            self.prices[seller.name] = purchase
+            world = replace(world, events=[*world.events, event])
+        resource_items = self.events | {entry["item"] for entry in self.refills.values()}
+        # Starting consumables are not immortal: actual saved quantities replace the starting grant.
+        start = tuple(
+            name
+            for name in world.start_items
+            if name not in resource_items
+            and not (world.items.get(name) and world.items[name].alias and world.items[name].alias[0] in resource_items)
+        )
+        self.world = replace(world, start_items=start) if start != world.start_items else world
+        event_names = {event.name for event in world.events}
+        self.available = frozenset(
+            name
+            for name, entry in self.refills.items()
+            if entry["unknown"] not in inv.unknown
+            and inv.counts.get(entry["item"], 0) < entry["count"]
+            and event_names.intersection(entry["events"])
+        )
+        self.thresholds = sorted({entry["price"] for entry in self.prices.values()})
+        if inv.rupees is not None and any(price > inv.rupees for price in self.thresholds):
+            self.available |= {"rupees"}
+        self.searches: dict[tuple[frozenset[str], int | None], Search] = {}
+        self.source_logics: dict[frozenset[str], _SourceLogic] = {}
+        self.routes: dict[tuple[str, str], frozenset[str]] = {}
+        self.explanations: dict[tuple[str, str], list[dict[str, Any]]] = {}
+        self.held = frozenset(
+            name
+            for name, entry in self.refills.items()
+            if entry["unknown"] not in inv.unknown and inv.counts.get(entry["item"], 0) >= entry["count"]
+        )
+        if inv.rupees is not None and inv.rupees > 0:
+            self.held |= {"rupees"}
+        self.held_searches: dict[tuple[frozenset[str], int | None], Search] = {}
+
+    def search(self, allowed: frozenset[str], *, budget: int | None = None) -> Search:
+        if budget is None and "rupees" not in allowed:
+            budget = self.inv.rupees
+        key = allowed, budget
+        if key not in self.searches:
+            supplies = {event for name in allowed if name in self.refills for event in self.refills[name]["events"]}
+            events = [
+                event
+                for event in self.world.events
+                if (event.name not in self.events or event.name in supplies)
+                and (budget is None or id(event) not in self.purchases or self.purchases[id(event)]["price"] <= budget)
+            ]
+            world = replace(self.world, events=events) if events != self.world.events else self.world
+            self.searches[key] = Search(world, search_items(self.inv, world))
+        return self.searches[key]
+
+    def access(self, search: Search, location: Location, age: str, *, budget: int | None) -> bool:
+        price = self.prices.get(location.name)
+        return (price is None or budget is None or price["price"] <= budget) and search.can_access(
+            location, None if age == "either" else age
+        )
+
+    def sources(self, allowed: frozenset[str]) -> _SourceLogic:
+        if allowed not in self.source_logics:
+            search = self.search(allowed)
+            inv = replace(self.inv, rupees=None) if "rupees" in allowed else self.inv
+            self.source_logics[allowed] = _SourceLogic(search.world, inv, search, self.purchases)
+        return self.source_logics[allowed]
+
+    def route(self, location: Location, age: str) -> frozenset[str]:
+        key = location.name, age
+        if key not in self.routes:
+            needed = self.available
+            for name in (*self.refills, "rupees"):
+                if name in needed:
+                    without = needed - {name}
+                    budget = None if "rupees" in without else self.inv.rupees
+                    if self.access(self.search(without), location, age, budget=budget):
+                        needed = without
+            self.routes[key] = needed
+        return self.routes[key]
+
+    def minimum_price(
+        self, allowed: frozenset[str], location: Location, age: str, prices: list[int], *, held: bool = False
+    ) -> int:
+        low, high = 0, len(prices) - 1
+        while low < high:
+            mid = (low + high) // 2
+            search = self.with_held(allowed, budget=prices[mid]) if held else self.search(allowed, budget=prices[mid])
+            if self.access(search, location, age, budget=prices[mid]):
+                high = mid
+            else:
+                low = mid + 1
+        return prices[low]
+
+    def explain(self, location: Location, age: str) -> list[dict[str, Any]]:
+        key = location.name, age
+        if key in self.explanations:
+            return self.explanations[key]
+        needed = self.route(location, age)
+        result = []
+        for name in (*self.refills, "rupees"):
+            if name not in needed:
+                continue
+            if name == "rupees":
+                prices = [price for price in self.thresholds if price > self.inv.rupees]
+                result.append(
+                    {
+                        "item": "Rupees",
+                        "held": self.inv.rupees,
+                        "required": self.minimum_price(needed, location, age, prices),
+                        "sources": [],
+                    }
+                )
+                continue
+            entry = self.refills[name]
+            before = self.search(needed - {name})
+            sources = []
+            for event in self.world.events:
+                if event.name not in entry["events"]:
+                    continue
+                source = Location(event.name, event.region, event.rule, "Event", None, event.source)
+                ages = [a for a in (CHILD, ADULT) if before.can_access(source, a)]
+                if ages:
+                    detail = {"region": event.region, "ages": ages, "rule": event.rule.text}
+                    if purchase := self.purchases.get(id(event)):
+                        budget = None if "rupees" in needed else self.inv.rupees
+                        if budget is not None and purchase["price"] > budget:
+                            continue
+                        detail["purchase"] = {
+                            **purchase,
+                            "budget": "wallet capacity" if budget is None else "saved rupees",
+                        }
+                    sources.append(detail)
+            result.append(
+                {
+                    "item": entry["label"],
+                    "held": self.inv.counts.get(entry["item"], 0),
+                    "required": entry["count"],
+                    "sources": sources,
+                }
+            )
+        self.explanations[key] = result
+        return result
+
+    def with_held(self, allowed: frozenset[str], *, budget: int | None = None) -> Search:
+        if budget is None:
+            budget = self.inv.rupees if self.inv.rupees is None or "rupees" in allowed else 0
+        key = allowed, budget
+        if key not in self.held_searches:
+            removed = {
+                item
+                for name, entry in self.refills.items()
+                if name not in allowed
+                for item in (entry["item"], *entry["events"])
+            }
+            counts = {item: count for item, count in self.inv.counts.items() if item not in removed}
+            inv = replace(self.inv, counts=counts)
+            world = self.search(frozenset(), budget=budget).world
+            self.held_searches[key] = Search(world, search_items(inv, world))
+        return self.held_searches[key]
+
+    def on_hand(self, location: Location, age: str) -> list[dict[str, Any]]:
+        """One sufficient held-supply route; alternatives do not hide a dependency on consumables altogether."""
+        needed = self.held
+        for name in (*self.refills, "rupees"):
+            if name not in needed:
+                continue
+            without = needed - {name}
+            budget = self.inv.rupees if self.inv.rupees is None or "rupees" in without else 0
+            if self.access(self.with_held(without), location, age, budget=budget):
+                needed = without
+        result = []
+        for name in (*self.refills, "rupees"):
+            if name not in needed:
+                continue
+            if name == "rupees":
+                prices = [price for price in self.thresholds if 0 < price <= self.inv.rupees]
+                result.append(
+                    {
+                        "item": "Rupees",
+                        "held": self.inv.rupees,
+                        "required": self.minimum_price(needed, location, age, prices, held=True),
+                        "sources": [],
+                    }
+                )
+            else:
+                entry = self.refills[name]
+                result.append(
+                    {
+                        "item": entry["label"],
+                        "held": self.inv.counts[entry["item"]],
+                        "required": entry["count"],
+                        "sources": [],
+                    }
+                )
+        return result
+
+
 class SeedLogic:
     """One loaded seed's logic, kept by the tracker session for as long as the seed stays loaded. The search is
     rebuilt only when the inventory changes (3.5)."""
@@ -685,7 +926,9 @@ class SeedLogic:
         self._key: str | None = None
         self._search: Search | None = None
         self._vanilla: tuple[tuple[VanillaRow, _Reading], ...] | None = None
-        self._sources: _SourceLogic | None = None
+        self._restock: _RestockLogic | None = None
+        self._bean_key: frozenset[str] | None = None
+        self._bean_world: World | None = None
         world = loaded.world
         self._gates = {
             name: step.after or name
@@ -693,8 +936,9 @@ class SeedLogic:
             if step.saved_only and world is not None and any(event.name == name for event in world.events)
         }
         self._purchases: dict[int, dict[str, Any]] = {}
+        self._prices: dict[str, dict[str, Any]] = {}
         events = [event for event in world.events if event.name not in self._gates] if world is not None else []
-        if world is not None and loaded.settings is not None and "Shop" not in loaded.settings.shuffle:
+        if world is not None and loaded.settings is not None:
             # Use the same native copies and pricing function as world.shops; never inspect shuffled placements.
             slots: dict[str, shops.Slot] = {}
             for slot in shops.load():
@@ -703,23 +947,24 @@ class SeedLogic:
             reads = logic_reads(world)
             for name, slot in slots.items():
                 location = world.locations.get(name)
-                if (
-                    location is None
-                    or location.n64_only
-                    or location.type != "Shop"
-                    or location.vanilla not in world.items
-                    or reads is not None
-                    and location.vanilla not in reads
-                ):
+                if location is None or location.n64_only or location.type != "Shop":
                     continue
                 price = shop_price(
                     slot.shop,
                     slot.vanilla_item,
                     slot.price,
-                    shuffled=False,
+                    shuffled="Shop" in loaded.settings.shuffle and not location.keep_vanilla,
                     policy=loaded.settings.shop_prices,
                     cheap_shield=loaded.settings.cheap_deku_shield,
                 )
+                self._prices[name] = {"location": name, "shop": slot.shop, "price": price}
+                if (
+                    "Shop" in loaded.settings.shuffle
+                    or location.vanilla not in world.items
+                    or reads is not None
+                    and location.vanilla not in reads
+                ):
+                    continue
                 event = Event(location.vanilla, location.region, location.rule, location.source)
                 events.append(event)
                 # Identity joins local provenance only; the exposed location ID is still its stable world name.
@@ -746,18 +991,14 @@ class SeedLogic:
         """The search for this inventory, fed as the generator feeds assumed items (D16)."""
         key = inv.as_json()
         if self._search is None or key != self._key:
-            world = self._world
-            if inv.rupees is not None and self._purchases:
-                world = replace(
-                    world,
-                    events=[
-                        event
-                        for event in world.events
-                        if id(event) not in self._purchases or self._purchases[id(event)]["price"] <= inv.rupees
-                    ],
+            if inv.planted_beans != self._bean_key:
+                spec = world_spec()
+                self._bean_world = beans.held_world(
+                    self._world, inv.planted_beans, None if spec is None else spec.get("helpers", {})
                 )
-            self._key, self._search = key, Search(world, search_items(inv, world))
-            self._sources = None
+                self._bean_key = inv.planted_beans
+            self._restock = _RestockLogic(self._bean_world, inv, self._purchases, self._prices)
+            self._key, self._search = key, self._restock.search(frozenset())
             self._after_searches = None
         return self._search
 
@@ -785,7 +1026,7 @@ class SeedLogic:
                 for name, search in self._after_searches.items()
                 if not totals[key]
                 and any(
-                    search.can_access(search.world.locations[entry["id"]], None if key == "either" else key)
+                    self._restock.access(search, search.world.locations[entry["id"]], key, budget=inv.rupees)
                     for entry in open_checks
                 )
             ]
@@ -818,10 +1059,8 @@ class SeedLogic:
         inv = inventory(seed, save, world)
         logic["unknown_items"] = list(inv.unknown)
         search = self.search(inv)
-        if self._sources is None:
-            self._sources = _SourceLogic(search.world, inv, search, self._purchases)
         for area in state["areas"]:
-            area["in_logic"] = _flag_open(area["checks"], world, search, self._sources)
+            area["in_logic"], area["restock"] = _flag_open(area["checks"], search, self._restock)
         grouped: dict[str, list[dict[str, Any]]] = {}
         bracelet_owned = (_Reader(save).stock("Armor_Child_Gauntlet_Goron") or 0) > 0
         for row, reading in self._vanilla_readings(seed):
@@ -856,19 +1095,22 @@ class SeedLogic:
                     entry["marked"] = True
             skip_fields(entry, skipped)
             grouped.setdefault(row.area, []).append(entry)
-        state["vanilla_areas"] = [
-            {
-                "name": name,
-                "collected": sum(c["collected"] is True for c in checks),
-                "total": len(checks),
-                "unknown": sum(c["collected"] is None for c in checks),
-                "marked": sum(c.get("marked", False) for c in checks),
-                "skipped": sum(c.get("skipped", False) for c in checks),
-                "in_logic": _flag_open(checks, world, search, self._sources),
-                "checks": checks,
-            }
-            for name, checks in grouped.items()
-        ]
+        state["vanilla_areas"] = []
+        for name, checks in grouped.items():
+            now, restock = _flag_open(checks, search, self._restock)
+            state["vanilla_areas"].append(
+                {
+                    "name": name,
+                    "collected": sum(c["collected"] is True for c in checks),
+                    "total": len(checks),
+                    "unknown": sum(c["collected"] is None for c in checks),
+                    "marked": sum(c.get("marked", False) for c in checks),
+                    "skipped": sum(c.get("skipped", False) for c in checks),
+                    "in_logic": now,
+                    "restock": restock,
+                    "checks": checks,
+                }
+            )
         for area in (*state["areas"], *state["vanilla_areas"]):
             after = self._after_events(area["checks"], inv, area["in_logic"])
             if any(after.values()):
@@ -876,28 +1118,45 @@ class SeedLogic:
 
 
 def _flag_open(
-    checks: list[dict[str, Any]], world: World, search: Search, sources: _SourceLogic | None = None
-) -> dict[str, int]:
-    """Give each open check ``in_logic`` (3.1, 3.2) and return how many are in logic per age (3.4)."""
-    totals = dict.fromkeys(AGE_KEYS, 0)
+    checks: list[dict[str, Any]], search: Search, restock: _RestockLogic
+) -> tuple[dict[str, int], dict[str, int]]:
+    """Classify open checks per age using current stock and the approved resource counterfactual."""
+    totals, conditional = dict.fromkeys(AGE_KEYS, 0), dict.fromkeys(AGE_KEYS, 0)
+    potential = None
     for entry in checks:
         # Entries carry marked only where markable and skipped only where skippable.
         if entry["collected"] is True or entry.get("marked", False) or entry.get("skipped", False):
             continue
-        location: Location = world.locations[entry["id"]]
-        flags = {
-            "child": search.can_access(location, CHILD),
-            "adult": search.can_access(location, ADULT),
-            "either": search.can_access(location),
-        }
-        entry["in_logic"] = flags
-        if sources is not None:
-            assumed = {key: sources.explain(location, key) for key, value in flags.items() if value}
-            if any(assumed.values()):
-                entry["assumed_sources"] = assumed
-            adjusted = {key: sources.adjustments(location, key) for key, value in flags.items() if value}
-            if any(adjusted.values()):
-                entry["tracker_adjustments"] = adjusted
+        if potential is None:
+            potential = restock.search(restock.available) if restock.available else search
+        location: Location = restock.world.locations[entry["id"]]
+        now = {key: restock.access(search, location, key, budget=restock.inv.rupees) for key in AGE_KEYS}
+        budget = None if "rupees" in restock.available else restock.inv.rupees
+        middle = {key: not now[key] and restock.access(potential, location, key, budget=budget) for key in AGE_KEYS}
+        flags = {key: now[key] or middle[key] for key in AGE_KEYS}
+        entry["in_logic"], entry["reachable_now"], entry["restock"] = flags, now, middle
+        assumed, adjusted, requirements, held = {}, {}, {}, {}
+        for key in AGE_KEYS:
+            if not flags[key]:
+                continue
+            allowed = restock.route(location, key) if middle[key] else frozenset()
+            sources = restock.sources(allowed)
+            assumed[key] = sources.explain(location, key)
+            adjusted[key] = sources.adjustments(location, key)
+            if middle[key]:
+                requirements[key] = restock.explain(location, key)
+            else:
+                held[key] = restock.on_hand(location, key)
+        if any(assumed.values()):
+            entry["assumed_sources"] = assumed
+        if any(adjusted.values()):
+            entry["tracker_adjustments"] = adjusted
+        if requirements:
+            entry["restock_requirements"] = requirements
+        if any(held.values()):
+            entry["supplies_on_hand"] = held
         for key, value in flags.items():
             totals[key] += value
-    return totals
+        for key in AGE_KEYS:
+            conditional[key] += middle[key] or bool(assumed.get(key))
+    return totals, conditional

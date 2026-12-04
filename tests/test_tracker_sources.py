@@ -1,5 +1,7 @@
 """Derived supply annotations use counterfactual searches, not extra inventory or placed rewards."""
 
+from dataclasses import replace
+
 import pytest
 from test_tracker_logic_inventory import seed
 from test_tracker_state import parse
@@ -18,13 +20,14 @@ def source_world():
                 "Kokiri Sword": {},
                 "Boomerang": {},
                 "Buy Deku Stick (1)": {"type": "Shop"},
+                "Buy Deku Nut (5)": {"type": "Shop"},
                 "Deku Stick Drop": {"type": "Drop"},
                 "Deku Nut Drop": {"type": "Drop"},
                 "Story Open": {"type": "Event"},
             },
             "helpers": {
                 "Sticks": "Buy_Deku_Stick_1 or Deku_Stick_Drop",
-                "Nuts": "Deku_Nut_Drop",
+                "Nuts": "Buy_Deku_Nut_5 or Deku_Nut_Drop",
             },
             "regions": [
                 {
@@ -56,7 +59,8 @@ def source_world():
 def annotate(logic, ints=None, *, bools=None, **finished):
     entries = [{"id": name, "collected": finished.get(name, False)} for name in logic.loaded.world.locations]
     state = {"areas": [{"checks": entries}]}
-    logic.annotate(state, seed(), parse(bools or {}, ints or {}))
+    stocks = {"PouchData.Item_DekuStick.StockNum": 0, "PouchData.Item_DekuNut.StockNum": 0, **(ints or {})}
+    logic.annotate(state, seed(), parse(bools or {}, stocks))
     return {entry["id"]: entry for entry in entries}
 
 
@@ -73,11 +77,21 @@ def test_derived_supply_names_reachable_regions_and_the_source_age_without_chang
     logic = tracker(world)
     rows = annotate(logic, stock("Item_Boomerang"))
     expected = Search(world, ["Boomerang"])
+    current = Search(
+        replace(world, events=[e for e in world.events if e.name not in ("Deku Stick Drop", "Deku Nut Drop")]),
+        ["Boomerang"],
+    )
     for name, row in rows.items():
-        assert row["in_logic"] == {
+        expected_flags = {
             age: expected.can_access(world.locations[name], None if age == "either" else age)
             for age in ("child", "adult", "either")
         }
+        assert row["in_logic"] == expected_flags
+        assert row["reachable_now"] == {
+            age: current.can_access(world.locations[name], None if age == "either" else age)
+            for age in ("child", "adult", "either")
+        }
+        assert row["restock"] == {age: value and not row["reachable_now"][age] for age, value in expected_flags.items()}
     [resource] = rows["Child nut check"]["assumed_sources"]["child"]
     assert resource == {
         "item": "Deku Nut Drop",
@@ -115,6 +129,13 @@ def test_held_stock_needs_no_source_and_a_new_save_invalidates_the_explanation()
     assert "assumed_sources" not in held["Past stick gate"]
     assert "assumed_sources" not in held["Sticks"]
     assert "assumed_sources" not in annotate(logic, sword, Sticks=True)["Sticks"]
+
+
+def test_alternative_held_supplies_still_name_one_sufficient_consumable_route():
+    rows = annotate(tracker(source_world()), stock("Item_DekuStick") | stock("Item_DekuNut"))
+    held = rows["Either supply"]["supplies_on_hand"]["child"]
+    assert [(entry["item"], entry["held"], entry["required"]) for entry in held] == [("Deku Nuts", 1, 1)]
+    assert "assumed_sources" not in rows["Either supply"]
 
 
 @pytest.fixture

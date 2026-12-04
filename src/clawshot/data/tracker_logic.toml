@@ -130,7 +130,7 @@ item = "Bombchus"
 acquired = true
 requires = "bomb_bag"
 
-# can_plant_bean asks for (Magic_Bean, 10): the beans held now (planted ones are gone; D4: conservative).
+# Tracker bean routes need one held bean, or that specific soil's permanent saved planted flag below.
 [cells.magic_beans]
 item = "Magic Bean"
 count = true
@@ -327,6 +327,78 @@ label = "Deku Nuts"
 [stock.Armor_Child_Gauntlet_Goron]
 item = "Goron Bracelet"
 label = "Goron's Bracelet"
+
+# Tracker-only conditional resource searches; never generator inventory or historical maxima.
+# Events here are replenishment, not stock already held. Unknown stock is not a known shortage.
+[restock.sticks]
+item = "Buy Deku Stick (1)"
+label = "Deku Sticks"
+unknown = "Deku Sticks"
+count = 1
+events = ["Deku Stick Drop", "Buy Deku Stick (1)", "Buy Deku Stick (5)"]
+
+[restock.nuts]
+item = "Buy Deku Nut (5)"
+label = "Deku Nuts"
+unknown = "Deku Nuts"
+count = 1
+events = ["Deku Nut Drop", "Buy Deku Nut (5)", "Buy Deku Nut (10)"]
+
+[restock.beans]
+item = "Magic Bean"
+label = "Magic Beans"
+unknown = "magic_beans"
+count = 1
+events = ["Magic Bean"]
+
+# Native Field_PlantMagicBean consumes one bean; Npc_Hylia_047_Child and SimpleShop sell ten at 10..100.
+# Get_MagicBeans is the permanent sale counter. Per-soil Struct 2181851998 has decimal actor-Hash members;
+# the Bool leaf keys below are default false/reset24/save0 in GameDataList.Product.110. These are NOT the
+# temporary DiveInsectGameData / Gimmick_MagicBeanSoil flags. Actor identities are the native soil, not its leaf.
+# Regions sharing a soil share its receipt; different Lost Woods plots and the unused KF bridge-side copy do not.
+[bean_spots."Kokiri Forest"]
+flag = 3887824687
+source = "Banc/KokiriForest/KokiriForest_Child_Static.bcett.byml.zs, Obj_SmallFarm_A_01 Hash6092667454768667954"
+
+[bean_spots."Lost Woods"]
+flag = 1589607563
+source = "Banc/LostWood/LostWood_Child_Static.bcett.byml.zs, Obj_SmallFarm_A_01 Hash5234955674857122897; canonical bridge soil (r17-chests-tokens)"
+
+[bean_spots."LW Beyond Mido"]
+flag = 1628352828
+source = "Banc/LostWood/LostWood_Child_Static.bcett.byml.zs, Obj_SmallFarm_A_01 Hash176409868210268833"
+
+[bean_spots."Death Mountain"]
+flag = 4073634450
+source = "Banc/DeathMountainTrail/DeathMountainTrail_Child_Static.bcett.byml.zs, Obj_SmallFarm_A_01 Hash18350441421271687772"
+
+[bean_spots."DMC Central Nearby"]
+flag = 1445964662
+source = "Banc/DeathMountainCrater/DeathMountainCrater_Child_Static.bcett.byml.zs, Obj_SmallFarm_A_01 Hash12044463103654268862"
+
+[bean_spots."DMC Central Local"]
+flag = 1445964662
+source = "Same native crater soil as DMC Central Nearby"
+
+[bean_spots.Graveyard]
+flag = 659258941
+source = "Banc/Graveyard/Graveyard_Child_Static.bcett.byml.zs, Obj_SmallFarm_A_01 Hash17500344509500247365"
+
+[bean_spots."GV Upper Stream"]
+flag = 1352759134
+source = "Banc/GerudoValley/GerudoValley_Child_Static.bcett.byml.zs, Obj_SmallFarm_A_01 Hash10857724324414230743"
+
+[bean_spots."Desert Colossus"]
+flag = 706500814
+source = "Banc/DesertColossus/DesertColossus_Child_Static.bcett.byml.zs, Obj_SmallFarm_A_01 Hash14429198438059673734"
+
+[bean_spots."Lake Hylia"]
+flag = 2956424759
+source = "Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs, Obj_SmallFarm_A_01 Hash6833516270248855649, DiveInsectGameData LakeHylia"
+
+[bean_spots."Zora River"]
+flag = 1592410278
+source = "Banc/ZoraRiver/ZoraRiver_Child_Static.bcett.byml.zs, Obj_SmallFarm_A_02 Hash17092212646454540992"
 
 # Silver rupee puzzles (round 22, cs22b). The remake places 85 Obj_RupeeToken_Silver in 17 puzzles of five
 # (plans/03-game-data.md section 5); each puzzle's Banc AiGroup binds its five rupees, an Obj_silverRupeeCounter whose

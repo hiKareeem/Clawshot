@@ -136,9 +136,11 @@ body.tracker-transparent, body.tracker-transparent .tracker-cell { background: t
 .tracker-state-skipped { border-color: var(--muted); background: linear-gradient(135deg, transparent 40%, var(--muted) 40% 60%, transparent 60%); }
 .tracker-state-empty { border-color: var(--muted); background: linear-gradient(transparent 40%, var(--muted) 40% 60%, transparent 60%); }
 /* Mark by hand: a square, not a ring, so it stays distinct from out-of-logic rings in a 1080p stream capture. */
-.tracker-state-manual, .tracker-check-manual .tracker-state:not(.tracker-state-source) { width: 12px; height: 12px; border-radius: 0; }
-/* A separate diamond: this check is reachable, but its resource supply is derived rather than saved stock. */
-.tracker-state-source { width: 8px; height: 8px; border: 1px solid var(--amber); border-radius: 0; transform: rotate(45deg); margin: 0 3px; }
+.tracker-state-manual, .tracker-check-manual .tracker-state:not(.tracker-diamond) { width: 12px; height: 12px; border-radius: 0; }
+/* One amber diamond family beside an in-logic ring, told apart by fill as well as colour: hollow, the route needs
+   supplies the save does not hold (a source the logic assumes, or a restock); filled, it uses consumables held now. */
+.tracker-diamond { width: 9px; height: 9px; border-color: var(--amber); border-radius: 0; transform: rotate(45deg); margin: 0 3px; }
+.tracker-state-on-hand { background: var(--amber); }
 .tracker-check-in-logic { color: var(--success); font-weight: 600; }
 .tracker-check-out-of-logic { color: var(--muted); opacity: .75; }
 .tracker-check-collected, .tracker-check-marked, .tracker-check-skipped, .tracker-check-empty { color: var(--muted); }

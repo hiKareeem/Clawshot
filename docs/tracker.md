@@ -57,30 +57,67 @@ on. Under an area's heading a check's name drops the area part ("Lake Hylia: ", 
 "Skulltula: "). Areas flow in two or three columns, depending on the window's width. Click an area's
 name to fold it away; **Collapse all** and **Expand all** do every area, and the folded areas are
 remembered in this browser. Point at a check (or move to it with ↑ ↓) and the right-hand panel shows its
-full name, our own directions to it, how your save tracks it, and whether it is in logic and why
-(including any items the save could not read, which count as not held).
+full name, our own directions to it, how your save tracks it, and whether it is in logic, what supplies its
+route needs, and why (including any items the save could not read, which count as not held).
 
 Each check's look shows its state; the one-line legend above the list repeats it (hover a word for
 more). A filled green dot is collected (your save shows it), a filled amber dot is marked done by you,
 a ring is open: green and highlighted when in logic, dimmed when out of logic. A square instead of a ring
 means your save can't show that check, so you mark it yourself (below). A struck-through name is a check
 you chose to skip. Every open check (not collected, not marked done and not skipped) is shown **in logic**
-when it is reachable with what your save holds, using the seed's rules and the held-Bracelet adjustment
-below, or **out of logic** otherwise. Each area heading counts its finished checks and "N in logic".
-Within each area, open in-logic checks come first, then other open checks, then finished checks.
+when it is reachable with what your save holds, or once you fetch the supplies its amber diamond names
+(below). This uses the seed's rules with the held-Bracelet and per-spot bean adjustments below.
+Otherwise it is **out of logic**.
+Each area heading counts its finished checks, "N in logic" and, when there are any, how many of those
+need supplies. Within each area, in-logic checks with nothing to fetch come first, then in-logic checks
+that need supplies, then other open checks, then finished checks.
 **All in logic** marks an area with at least one remaining listed check and every remaining listed check
-in logic for the selected age. It includes visible vanilla rows, but is not a promise of one-trip clearance.
-Filtering to **Open and in logic** does not make a partially reachable area fully clearable.
+in logic for the selected age. Like the "in logic" count, it includes checks that need supplies first, so it
+does not mean every supply is already on hand: the diamonds and the side panel say what is missing. It
+includes visible vanilla rows, but is not a promise of one-trip clearance. Filtering to **Open and in logic**
+keeps checks that need supplies, and does not make a partially reachable area fully clearable.
 
-An amber diamond, **Needs a source**, means the check is in logic only after obtaining a resource
-the logic derives from a reachable source, rather than stock your save holds. Point at the check:
-the side panel names the event (for example `Deku Stick Drop`), its reachable region(s), the age
-that supplies it and its rule. It shows one sufficient route; alternatives may exist.
-With shop shuffle off, a source may instead be a vanilla purchase: its shop and price are shown,
-using saved rupees when readable, otherwise wallet capacity. This matches the generator's assumption
-that reachable vanilla stock can be obtained; it does not mark the shelf bought or add a shuffled reward.
-Other fixed progression pickups still need actual saved ownership. The source marker follows the age
-selector and disappears when saved stock already suffices.
+**Supplies.** An amber diamond beside an in-logic ring means that, for the selected age, the route depends
+on supplies. Hollow and filled diamonds distinguish supplies to fetch from stock already on hand.
+
+- A hollow diamond, **Needs supplies**: the route needs something your save does not hold now. That is
+  either too few Deku Sticks, Deku Nuts, Magic Beans or rupees, or a resource the logic expects you to get
+  from a reachable source (a drop, bugs or a vanilla purchase) rather than stock your save holds. Point at
+  the check: the side panel's **Needs supplies** row lists each shortfall, with how many you hold, how many
+  the route needs and how many you are short, and where you can restock. It also names each assumed source:
+  its event (for example `Deku Stick Drop`), its reachable region(s), the age that can get it and its rule.
+  It shows one sufficient route; alternatives may exist.
+- A filled diamond, **Supplies on hand**: the route uses Deku Sticks, Deku Nuts, Magic Beans or rupees your
+  save holds enough of now. Using them up (your last stick, nut or bean, or spending below a price) closes
+  that route until you restock. The side panel's **Supplies on hand** row names them, with what you hold and
+  what the route needs. When the route is also missing a supply, only the hollow diamond shows.
+
+Deku Sticks, Deku Nuts, Magic Beans and rupees are the only supplies counted this way. Empty sticks and nuts
+need a reachable drop or vanilla purchase; held stock needs no source.
+
+**Magic Beans.** A bean spot your save shows planted stays planted, so the checks it opens no longer need a
+bean. Any other bean route needs one bean you hold. With none, it needs supplies while the bean seller in
+Zora's River still has beans and you can reach him: the side panel shows his next price (he sells ten, one at
+a time, from 10 to 100 rupees) and any rupees you are short. Once he has sold all ten, a route still needing a
+bean is out of logic. Beans are never assumed beyond what your save holds or the seller still has.
+His ten beans cost 550 rupees total (150 for the first five, 400 for the last five); the starting
+200-rupee wallet can pay every individual price, with rupees earned between visits.
+Unreadable seller stock is not assumed to be available. A planted receipt opens only its own spot, not every
+bean route; an unplanted spot still needs child access to plant. These tracker adjustments do not change seeds.
+
+Rupees count against a price. With shop shuffle off, a source may be a vanilla purchase, shown with its shop
+and price, using saved rupees when readable, otherwise wallet capacity. A shop check is also short of supplies
+while your saved rupees are below its price; it keeps its square (below) with the diamond beside it. A price
+above your wallet's capacity still needs the bigger wallet, so no restock helps and that check stays out of
+logic. Like the generator, the tracker assumes reachable vanilla stock can be bought; it does not mark the
+shelf bought or add a shuffled reward.
+
+Only what your save holds now counts, never the most you ever held: once a save shows your last stick, nut or
+bean used, or rupees spent below a price, the diamond turns hollow (or the check goes out of logic), until a
+save shows the stock again. A count the save cannot read never becomes a shortfall of zero: like any unknown
+field, it counts as not held. Other fixed progression pickups still need saved ownership. The diamond follows
+the age selector, and it never asks you to fetch an item you already hold (see **Goron's Bracelet**). There is
+no setting for supplies. Supplies are built, not played.
 
 **Show** chooses the rows: **All checks** (the default), **Open checks** (collected, marked and skipped checks
 leave the list) or **Open and in logic**. Areas with nothing left to show fold away, and **Hide finished
@@ -102,7 +139,7 @@ can be marked.
 - **Used-up items.** A trade item, Ruto's Letter or a shield counts once the save shows you got it,
   even after you traded it on, delivered it, or lost the shield. Bombchus count once found, even when
   used, but only with a held Bomb Bag. Bought Bombchus without the bag are not explosives.
-  Other items count only while you hold them.
+  Other items count only while you hold them; for Deku Sticks, Deku Nuts and rupees see **Supplies**.
 - **Small keys** count every key you found in that dungeon, spent ones included. Boss keys, maps and
   compasses count once you have them.
 - **Silver rupees.** All sixteen live puzzle groups count as five rupees once their saved completion flag is set,
@@ -124,6 +161,7 @@ can be marked.
   When a check needs that adjustment, its side panel says **Tracker adjustment** and explains the
   difference; it does not say you still need to obtain a Bracelet you already hold. The note follows
   the selected age and is absent when that age has another route or Darunia's gift is already recorded.
+  It can also appear on a check that needs supplies.
   This display change is built, not played.
   The adult physical Bracelet still enables Dodongo's Cavern's Bomb Flower routes; the higher route
   needs its separate combat/projectile equipment. While the child Bracelet is already owned,

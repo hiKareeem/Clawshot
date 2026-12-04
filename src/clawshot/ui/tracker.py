@@ -88,6 +88,7 @@ class TrackerController:
                     area.pop("marked", None)
                     area.pop("skipped", None)
                     area.pop("in_logic", None)
+                    area.pop("restock", None)
                 data.pop("save_folder", None)
                 data.pop("slots", None)
                 data.pop("save_path", None)

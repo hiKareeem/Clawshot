@@ -303,5 +303,6 @@ def test_logic_counts_a_marked_check_as_done_whatever_its_read():
         {"id": "B", "collected": None, "marked": True},
         {"id": "C", "collected": True},
     ]
-    assert tracker_logic._flag_open(done, None, None) == dict.fromkeys(tracker_logic.AGE_KEYS, 0)
+    totals, needs_supplies = tracker_logic._flag_open(done, None, None)
+    assert not any(totals.values()) and not any(needs_supplies.values())
     assert all("in_logic" not in check for check in done)
