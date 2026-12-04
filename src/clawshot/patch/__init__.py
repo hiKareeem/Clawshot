@@ -292,6 +292,7 @@ def make_seed(
         if overlap := sorted(new_files.keys() & delivery.new_files.keys()):
             raise PatchError(f"custom items and Skulltula pickups both create {overlap}")
         new_files.update(delivery.new_files)
+    # Marked prize names read these seed-local pouch labels later; keep custom text before event_lines.
     if custom.changes:
         changes += (custom.changes,)
     from clawshot.patch import floor_keys, jail_keys
@@ -354,14 +355,21 @@ def make_seed(
         dampe_first_race.changes(),
         text.dampe_refusal_changes(romfs),
         talon.changes(romfs, out.placements),
-        scene_gifts.changes(out.placements, table),
+        scene_gifts.changes(out.placements, table, location_actors=custom.actors),
     )
     changes += (reward_bridge.changes(mode=settings.bridge, count=settings.bridge_count),)
     changes += (big_poes.changes(romfs, count=settings.big_poe_count),)
     scrub_previews = {name: out.placements[name] for name in out.shuffled if name in scrubs.SALES}
     changes += (text.scrub_hint_changes(romfs, scrub_previews, table, scrubs.sale_prices(settings)),)
     changes += (text.static_hint_changes(romfs, out, table),)
-    changes += (text.giver_hint_changes(romfs, out, table),)
+    giver_actors = {
+        name: custom.actors[name] for name in ("Song from Malon", "ZR Frogs Ocarina Game") if name in custom.actors
+    }
+    changes += (
+        text.giver_hint_changes(
+            romfs, out, table, custom_names=custom_items.location_names(text.NAME_LANGUAGE, giver_actors, foreign or {})
+        ),
+    )
     # Prize lines name a moved gift's item (event-items 1.4), whatever event_item_models says (1.5).
     from clawshot.patch import event_lines
 
@@ -370,6 +378,7 @@ def make_seed(
         shuffled_placements,
         {name: out.world.locations[name].vanilla for name in out.shuffled},
         table.actor,
+        location_actors=custom.actors,
     )
     changes += (event_lines.changes(romfs, moved_lines, big_poe_count=settings.big_poe_count),)
     if settings.event_item_models or event_models is not None:

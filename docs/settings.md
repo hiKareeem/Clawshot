@@ -131,10 +131,10 @@ in chests only; see [Progressive items](#progressive-items).
 | `Shop` | Ordinary shop shelves, native-display items only; slot swaps, restock and Castle Town purchases have in-game evidence. Bought goods (refills, ammo, Bombchus, bottle contents, hearts and magic jars) go only to shop shelves in every seed; no setting moves one to a chest, gift, scrub, floor pickup or Skulltula. Mask loans stay unchanged. |
 | `Gift` | Eligible NPC and song gifts, including Great Fairies, Kokiri shopkeeper, the adult Rolling Goron's and King Zora's tunic gifts, all seven frog checks, and the first paid item from Medigoron, Granny and the Wasteland carpet seller. These families have in-game evidence, not every individual swap. The shopkeeper's late window passed. See the remaining held checks below. |
 | `Scrub` | Four kinds of one-time Deku Scrub sale; repeat vendors unchanged. The adult Mirror Shield purchase that previously froze now finishes; other item/age combinations are not all played. |
-| `BossHeart` | Eight boss-heart checks, off by default. Limited to the floor palette below (five native pickups, Boomerang, Megaton Hammer, both ocarinas, songs with `--songs anywhere`). King Dodongo's Hylian Shield grant/no-respawn was observed; not every combination. |
-| `Freestanding` | Fourteen anchored floor Heart Pieces, off by default; the native five, Boomerang, Megaton Hammer, both ocarinas and songs with `--songs anywhere`. The Fairy Ocarina is admitted again: the Kakariko Impa's-house Heart Piece spot that gave an empty roof as original child in an earlier build passed on 2026-12-02. Ranch tower Hylian Shield collected/equipped with its saved Hash set; other surfaces, underwater pickup and complete reload coverage are not all verified. |
+| `BossHeart` | Eight boss-heart checks, off by default. Limited to the floor palette below. King Dodongo's Hylian Shield grant/no-respawn was observed; not every combination. |
+| `Freestanding` | Fourteen anchored floor Heart Pieces, off by default; the same floor palette below. The Fairy Ocarina is admitted again: the Kakariko Impa's-house Heart Piece spot that gave an empty roof as original child in an earlier build passed on 2026-12-02. Ranch tower Hylian Shield collected/equipped with its saved Hash set; other surfaces, underwater pickup and complete reload coverage are not all verified. |
 | `Token` | All 100 native Gold Skulltulas, off in both presets; needs `Chest` (Token alone is refused). Admitted rewards: native tokens, fixed Boomerang/Hammer, shields/swords/boots/tunics, new empty/Milk bottles, all rupee colours, Heart Pieces/Containers, fixed Nut/Stick capacity, ordinary arrow/bomb/nut/stick bundles, Bombchus, magic jars/spells/arrows, Lens, Echo Gem, Double Defense, Scrub Business Seed, both ocarinas and (with `--songs anywhere`) the twelve songs. Core, packets 1–3 and the separate first-Time-ocarina part passed on rc.3; each catalogue member still needs its own native structural check, not every member/boundary was played. See `src/clawshot/data/token_rewards.toml`. Tokens spill only into shuffled chests; non-token grants add no token. The Field tree works by day, the ranch tower needs night/retrieval, and wetlands needs the child wall kill before the adult crate. |
-| `Rupee` | **Freestanding rupees (experimental)**: off by default and in both presets. All 109 ordinary green/blue/red/purple sources keep their saved `Hash` across all 167 child/adult/Alternative copies; completion is the source, never `IsGet.<reward>`. Pots, crates, enemy/scrub drops and silver rupees stay unchanged. The full delivery palette is native hearts, both shields and rupee colours, Boomerang, Megaton Hammer, both ocarinas and (with `--songs anywhere`) song pickups; **not raw major items such as Hookshot**. Every source admits that whole palette on every surface class (dry, shallow and deep water, river current, Dampé's race, the scripted Lake letter pair) after Kareem's five body-family sessions; this is not a played pass of every source/reward pair. “Native rupee colours only” means rupee rewards only, not a rupee model secretly granting another item. Missing/held/uncatalogued sources block global admission before native I/O; area slices may contain fewer checks only after global admission. [Evidence and session limits](../plans/rounds/r24-rupees.md). |
+| `Rupee` | **Freestanding rupees (experimental)**: off by default and in both presets. All 109 ordinary green/blue/red/purple sources keep their saved `Hash` across all 167 child/adult/Alternative copies; completion is the source, never `IsGet.<reward>`. Pots, crates, enemy/scrub drops and silver rupees stay unchanged. The full delivery palette is the floor palette below, plus all rupee colours; **not arbitrary raw major-item actors such as Hookshot**. Every source admits that palette on every surface class (dry, shallow and deep water, river current, Dampé's race, the scripted Lake letter pair). Kareem's five source/body-family sessions and BBender's phase-2 item plays are not a played pass of every source/reward pair. “Native rupee colours only” means rupee rewards only, not a rupee model secretly granting another item. Missing/held/uncatalogued sources block global admission before native I/O; area slices may contain fewer checks only after global admission. [Source-family evidence and session limits](../plans/rounds/r24-rupees.md), [phase-2 pickup plays](../plans/world-pickups.md#first-phase-2-run-wp13-2026-12-03). |
 
 **Dampé's race:** rupees you take stay gone, so you can rerun the race to collect the rest.
 
@@ -230,13 +230,21 @@ showed the Fairy Ocarina with the full get, and it was gone after save, title an
 
 All three floor kinds (`BossHeart`, `Freestanding`, `Rupee`) hold **Heart Container, Piece of Heart, Deku Shield,
 Hylian Shield and red rupee**, the **Boomerang**, the **Megaton Hammer**, **both ocarinas** and, with
-`--songs anywhere`, **the twelve songs**. No separate Boomerang or Hammer option is needed.
-Shuffle chests to put those items in the pool, and enable the floor kind where they may appear.
-Recommended already does this for boss hearts; Defaults shuffles chests only.
-Floor Heart Pieces and rupee spots remain off in both presets. BBender and Kareem played these
-generated Boomerang and Hammer pickups on Longshot 3.2.0; not every source/pair was played
-([played rows](../plans/world-pickups.md)). Other raw major-item
-actors are not supported on the floor and can crash.
+`--songs anywhere`, **the twelve songs**. They also admit fifteen fixed rewards: **Iron Boots, Hover Boots,
+Mirror Shield, Kokiri Sword, Biggoron Sword, Lens of Truth, Stone of Agony (Echo Gem), Din's Fire, Farore's Wind,
+Nayru's Love, Double Defense, Ice Arrows, Light Arrows, Goron Tunic and Zora Tunic**. The thirteen additional
+generated bodies use the pick-up button; the two tunics keep the game's own touch actors. No separate Boomerang,
+Hammer or additional-item option is needed. Shuffle the items' source kinds to put them in the pool, and enable the
+floor kind where they may appear. Recommended already enables boss hearts; Defaults shuffles chests only.
+Floor Heart Pieces and rupee spots remain off in both presets. BBender played each of the fifteen additional rewards
+at a Rupee spot; at Heart Pieces and boss hearts, one ordinary reward per build type was played and the others are
+explicitly inferred, not individually played ([played rows and limits](../plans/world-pickups.md#played-rows)).
+Arbitrary raw major-item actors remain unsupported on the floor and can crash.
+
+Supplied placements may also use **Nothing** and **another player's item** at admitted floor kinds and gifts.
+These use the letter model and their own text without granting local inventory; foreign text is location-specific.
+The solo fill never places either, and this is not a built-in multiworld option. The played gift examples are the
+Lost Woods target, not every gift/source combination; other custom gift combinations are built, not played.
 Heart Containers from chests have no recorded in-game acceptance.
 
 **Item-get fanfare.** Every seed gives the Fairy Ocarina and the twelve songs the Large get type

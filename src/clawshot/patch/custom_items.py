@@ -200,6 +200,20 @@ def pouch_texts(
     return msbt.Msbt(messages, pouch.buckets)
 
 
+def location_names(language: str, actors: Mapping[str, str], foreign: Mapping[str, Foreign]) -> dict[str, str]:
+    """Custom preview names by location, from the same labels the seed's pouch writer installs."""
+    if not actors:
+        return {}
+    pouch = pouch_texts(
+        language,
+        msbt.Msbt({}, 1),
+        nothing=NOTHING in actors.values(),
+        foreign={name: foreign[name] for name in actors if name in foreign},
+        actors=actors,
+    )
+    return {name: msbt.plain(pouch.messages[actor + "_Name"]) for name, actor in actors.items()}
+
+
 def text_transform(language: str, **kwargs) -> Callable[[bytes], bytes]:
     def transform(data: bytes) -> bytes:
         files = sarc.read(data)

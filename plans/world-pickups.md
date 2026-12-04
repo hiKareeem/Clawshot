@@ -914,8 +914,10 @@ Decisions below are Claude's unless marked, and are pending until BBender confir
   admits the item at (`gifts.floor_kinds`, the table's `Gift` left out: it is no location type). The QA build's
   `--release-holds` did the same for the played seeds by hand.
 - **Consequence for seeds with Rupee shuffle:** thirteen more pickup packs are built (as the Boomerang's and the
-  Hammer's are, W18), and the Rupee palette grows from 24 to 39 items plus the two custom items. The order of the
-  palette reaches the effective settings string, so such seeds differ from the previous version's.
+  Hammer's are, W18). With songs anywhere the Rupee ceiling grows from 24 to 39 ordinary items plus the two
+  custom items; with songs on lessons it is 29 including customs. The wider effective palette changes the
+  settings string; settings sort palette entries, so table iteration order is not the cause. Placements can change
+  when a newly eligible reward is in the shuffled pool.
 - **The tunics are collected by touch**, the generated pickups with the pick-up button (BBender, WP13). Left as it
   is: they are the game's own floor actors (W6).
 - **Plan 10.4 and 10.5 (BBender, 2026-12-03: "tick them"):** equip and unequip of the equipment, and no unrelated
@@ -976,10 +978,11 @@ The pass criteria Claude gave for each boss row: the model in place of the heart
 button and held up with its text (the tunic: by touch), the item in the inventory (the custom items: nothing
 received, the text naming the player and item), and the blue warp still working. For the gift: the scene as usual,
 the letter held up, the text "Nothing", no bigger seed bag, no second gift. Runs `wp18b` to `wp18f`, each log with
-its `mods: ... <- runs/wp18?-mods` lines. **Save, title and load** was played at one of these rows (run `wp18g`,
-2026-12-04, King Dodongo's room again: Ice Arrows picked up, save, title, load; the arrows kept, the pickup gone;
-BBender: "12 passes") and at no other row of WP17 and WP18 (it was played at every Rupee row of WP13 and at the
-rows of WP14).
+its `mods: ... <- runs/wp18?-mods` lines. **Collected-item persistence (save, title and load)** was played at one
+of these rows (run `wp18g`, 2026-12-04, King Dodongo's room again: Ice Arrows picked up, save, title, load;
+the arrows kept, the pickup gone; BBender: "12 passes") and at no other row of WP17 and WP18. It was played
+at every Rupee row of WP13. All five WP14 grants passed; save/title/load confirmed the four floor spots stayed
+empty, not the gift's persistence. WP17's save beside the uncollected waterfall item is a separate observation.
 
 **Looked into the GV waterfall finding (Claude, read-only from the 1.1.1 dump, 2026-12-03; nothing changed yet).**
 
@@ -1029,9 +1032,10 @@ Claude's, on BBender's choice of 2026-12-03 (one played row per build type); pen
   Impa's house) and `Gift` (WP18, Lost Woods target) in addition to WP14's `BossHeart` and `Rupee`; another
   player's item at `BossHeart` (WP18, Volvagia) in addition to WP14's `Freestanding`, `Rupee` and `Gift`.
 - **Consequences:** seeds with Freestanding or BossHeart shuffle now build the thirteen phase 2 packs as seeds with
-  Rupee shuffle do (W18), and both palettes grow by the fifteen items (38 entries each with the custom items); the
-  order reaches the effective settings string, so such seeds differ from the previous version's. Through W46 the
-  held gift items may now also go to heart pieces and boss hearts.
+  Rupee shuffle do (W18). With songs anywhere both ceilings are 38 entries including customs; with songs on lessons
+  they are 26. Wider effective palettes change the settings string and can move placements when new entrants are
+  in the pool, not because of palette iteration order. Through W46 the held gift items may now also go to heart
+  pieces and boss hearts. Gift-only settings can also change effective hold metadata without moving solo placements.
 - **The light arrows' heart-piece row is the GV waterfall's**, where the finding was made. The build type `item` is
   admitted at `Freestanding` all the same: the Megaton Hammer, of the same build type, passed at Impa's house
   (Kareem, WP-H), and the finding is about the place, not the item (see "Looked into the GV waterfall finding").

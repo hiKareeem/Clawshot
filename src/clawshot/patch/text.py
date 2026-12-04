@@ -588,7 +588,9 @@ def _giver_line(original: Sequence[Part], line: str) -> list[Part]:
     return _paged_line(_giver_style(original), ["\n".join(rows[i : i + 2]) for i in range(0, len(rows), 2)], 40)
 
 
-def giver_hint_changes(romfs: str | Path, seed: "Seed", table: ItemActors) -> FileChanges:
+def giver_hint_changes(
+    romfs: str | Path, seed: "Seed", table: ItemActors, *, custom_names: Mapping[str, str] | None = None
+) -> FileChanges:
     """Diary, ranch invitation and first frog-game preview; only the uncovered Door-only altar case.
 
     Round 25's native paths/envelopes and Claude's provisional picks are in r25-hints.md.
@@ -618,11 +620,11 @@ def giver_hint_changes(romfs: str | Path, seed: "Seed", table: ItemActors) -> Fi
     }
     names = item_names(romfs, selected.values(), table)
     if "Song from Malon" in selected:
-        reward = names[selected["Song from Malon"]]
+        reward = (custom_names or {}).get("Song from Malon", names[selected["Song from Malon"]])
         invitation = f"Play along with me on your ocarina. My reward is {FIELD_START}{reward}{FIELD_END}."
         lines[MALON_MESSAGES] = dict.fromkeys(MALON_LABELS, invitation)
     if "ZR Frogs Ocarina Game" in selected:
-        reward = names[selected["ZR Frogs Ocarina Game"]]
+        reward = (custom_names or {}).get("ZR Frogs Ocarina Game", names[selected["ZR Frogs Ocarina Game"]])
         lines[FROG_MESSAGES] = {FROG_LABEL: f"Our first game prize is {FIELD_START}{reward}{FIELD_END}."}
 
     door_only = (
