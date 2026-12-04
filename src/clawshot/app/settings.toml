@@ -85,13 +85,13 @@ label = "Dungeon entrances (experimental)"
 kind = "choice"
 choices = ["off", "paired"]
 group = "World"
-help = "Experimental, off by default: only Forest and Fire front mouths can swap, with reciprocal returns. Adult front routes and Save/Continue passed on Longshot 3.2.0, not a full shuffled playthrough; other mouths, boss doors and warps stay native; complete worlds only, with no new age gates or free time travel. Paired logic and its spoiler use Outside the Deku Tree; entrances-off logic uses Kokiri Forest, and adult Link can walk between them; the game's warp is unchanged and the exact landing remains unplayed. Use a complete, unmodified game dump. With changed or missing game data, Clawshot may finish generating a swap even though a dungeon entrance won't work in game."
+help = "Experimental, off by default: only Forest and Fire front mouths can swap, with reciprocal returns. Adult front routes and Save/Continue passed on Longshot 3.2.0, not a full shuffled playthrough; other mouths, boss doors and warps stay native; complete worlds only, with no new age gates or free time travel. Forest's native blue warp stays in Kokiri Forest in paired and entrances-off logic; the game's warp is unchanged and the exact landing remains unplayed. Use a complete, unmodified supported game dump. Altered or missing front-route inputs are refused; other game resources are not certified."
 [dungeon_entrances.labels]
 off = "Off (native entrances)"
 paired = "Forest / Fire only"
 [dungeon_entrances.choice_help]
 off = "Keep every native entrance and the released seed topology."
-paired = "Experimental, Forest/Fire only: front mouths may swap or stay native with reciprocal returns. Paired logic and its spoiler use Outside the Deku Tree; entrances-off logic uses Kokiri Forest, and adult Link can walk between them; the game's warp is unchanged. Use a complete, unmodified game dump. With changed or missing game data, Clawshot may finish generating a swap even though a dungeon entrance won't work in game."
+paired = "Experimental, Forest/Fire only: front mouths may swap or stay native with reciprocal returns. Forest's native blue warp stays in Kokiri Forest in paired and entrances-off logic; the game's warp is unchanged. Use a complete, unmodified supported game dump. Altered or missing front-route inputs are refused; other game resources are not certified."
 
 [songs]
 label = "Song placement"

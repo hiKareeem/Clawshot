@@ -67,42 +67,29 @@ is not silently accepted as the newly rebuilt map.
 
 ## Round 27
 
-Carried into the round-27 gate candidate by cs27f at the orchestrator's request. The
-hardening merged cleanly; both documentation sections retain the current base's facts.
-Static comparison against the round-26 base found no intervening changes to entrance
-definitions, starts/arrival contracts, scene paths or the entrance compiler/writer.
-The native world still gives Forest's blue warp its Kokiri Forest landing.
+Carried by cs27f into the round-27 gate candidate, then merged released main
+`f8daa66a8eebd94af4c15965925e7d49a35ed747` (0.3.4) without rebasing. Both merges
+were clean. No intervening change to pinned routes, starts, arrivals, scene identities
+or preloads was found. The native Forest warp still lands in Kokiri Forest.
 
-World-pickup placement writers can share a dungeon Banc with front routing. They edit
-their own actor Hash, not entrance Dynamic bundles; generated pickup packs, ActorInfo
-and receipt flows do not touch the pinned StartPos/GameBancInfo/GameBancParam inputs.
-A new synthetic shared-Banc case composes a generated Hammer floor pickup and the
-front inverse, checking both actor edits and unchanged unrelated fields in both orders.
-Missing required entrance inputs now report the same player-actionable refusal as
-altered inputs: **use a complete, unmodified supported game dump**. Four missing-input
-cases cover StartPos, GameBancInfo, an actor Banc and a GameBancParam.
+Missing required inputs now give the same recovery instruction as altered contracts:
+**use a complete, unmodified supported game dump**. Four synthetic missing-file cases
+cover an actor Banc, StartPos, GameBancInfo and GameBancParam. A fifth case composes a
+generated Hammer floor pickup and a front inverse on one Banc, checking both actor
+edits and unrelated fields in both orders. Pickup writers edit their own actor Hash;
+generated pickup packs/receipt flows do not edit the pinned route registries.
 
-Focused pytest is held by the orchestrator's early-start gate; **zero round-27 tests
-have run**. Planned focus: `test_dungeon_entrances.py`,
-`test_dungeon_entrances_patch.py`, `test_dungeon_entrances_ui.py`, and the floor-pickup
-writer tests, using two pytest workers and one generator worker after permission and
-the player-game process check. The selected dump node is
-`test_supported_dump_front_routes_pass_closed_contracts_and_retarget_in_memory`;
-it reads dictionary packs, StartPos, GameBancInfo, Forest/Fire and their two exterior-era
-Bancs, plus their GameBancParams and inherited parents. No new pack resource is needed.
-No provisional dungeon or new play row is included on this branch.
+README, app entrance help and the assigned tracker sentence now match the hardening
+and native Forest landing. No public option, default, preset, provisional dungeon,
+pack resource or play row is added on this branch. The separate Shadow/Spirit and
+Water work stays off this branch.
 
-The release-owned README remains untouched until the orchestrator posts MAIN MOVED
-after publication. Then merge main without rebasing and align its entrance warning
-and Forest landing description before final delivery; the orchestrator assigned
-those entrance lines to this track. Current proof is static only, not a new native
-build, played landing or packet-byte comparison.
-
-Round-27 scoped `uv run --frozen ruff format --check` and `uv run --frozen ruff
-check` both passed on the four changed Python files. Five new synthetic cases are
-written, not executed. No seed build, pytest, boot or compiled build was run.
-
-The orchestrator also assigned the tracker entrance sentence to this branch: it now
-reports the native Kokiri Forest landing in both modes, with no new played claim.
-No other tracker text changed. App help and README alignment remain held for the
-released-main merge; neither expands the public entrance pool.
+Scoped `uv run --frozen ruff format --check` and `uv run --frozen ruff check` passed
+on the four changed Python files. Focused synthetic
+`test_dungeon_entrances{,_patch,_ui}.py` plus `test_floor_ocarinas_songs.py`:
+**152 passed, 65.53s**. Selected dump node
+`test_supported_dump_front_routes_pass_closed_contracts_and_retarget_in_memory`:
+**1 passed, 2.79s**. Its inputs are dictionaries, StartPos, GameBancInfo, Forest/Fire
+plus SFM/DMC era Bancs/params and inherited parents. Both player queries succeeded
+with count zero; two pytest workers, one generator worker, BelowNormal/windowless,
+serial under the authorized hardening turn. No new seed, sweep, boot or played proof.
