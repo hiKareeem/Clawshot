@@ -231,17 +231,22 @@ showed the Fairy Ocarina with the full get, and it was gone after save, title an
 
 All three floor kinds (`BossHeart`, `Freestanding`, `Rupee`) hold **Heart Container, Piece of Heart, Deku Shield,
 Hylian Shield and red rupee**, the **Boomerang**, the **Megaton Hammer**, **both ocarinas** and, with
-`--songs anywhere`, **the twelve songs**. No setting turns the Boomerang or Hammer on separately: each
-shuffle's own switch decides. They are generated floor pickups, played on Longshot 3.2.0 from 2026-11-30 to
-2026-12-02 (for example the Hammer at Phantom Ganon's heart, the Boomerang at a freestanding rupee spot); not
-every source/pair was played ([played rows](../plans/world-pickups.md)). Other major items on the floor can crash.
+`--songs anywhere`, **the twelve songs**. No separate Boomerang or Hammer option is needed.
+Shuffle chests to put those items in the pool, and enable the floor kind where they may appear.
+Recommended already does this for boss hearts; Defaults shuffles chests only.
+Floor Heart Pieces and rupee spots remain off in both presets. BBender and Kareem played these
+generated Boomerang and Hammer pickups on Longshot 3.2.0; not every source/pair was played
+([played rows](../plans/world-pickups.md)). Other raw major-item
+actors are not supported on the floor and can crash.
 Heart Containers from chests have no recorded in-game acceptance.
 
 **Item-get fanfare.** Every seed gives the Fairy Ocarina and the twelve songs the Large get type
 the Ocarina of Time always had. Full fanfare was seen at the played item/source pairs: boss hearts, a
 freestanding Heart Piece spot, freestanding rupee spots, a Gold Skulltula drop, chests and three gifts (the Lost
-Woods target prize, Anju's prize, the Hyrule Castle Great Fairy). Saria's farewell gift and unshuffled song
-lessons keep their own scenes; the checked unshuffled lesson was unchanged. Not every source was played
+Woods target prize, Anju's prize, the Hyrule Castle Great Fairy). In BBender's Saria farewell check there
+was no standard full item get; Impa's checked unshuffled lesson looked unchanged. These are individual
+observations, not a promise about every scene: the existing farewell-skip and instrument-stock rules
+still apply ([scene handoffs](#scene-handoffs-experimental)). Not every source was played
 ([played rows](../plans/world-pickups.md)).
 
 ### Starting inventory (experimental)
@@ -820,7 +825,7 @@ conflicts, `--print-settings` only encodes it.
 ## Big Poe count (experimental)
 
 `--big-poe-count N` (app: **Big Poe count (experimental)**, under World) accepts 1–9. **Five is the native
-count** and the default; at five the collector is unchanged and existing settings strings keep their bytes.
+count** and the default; at five this option leaves the native sale threshold unchanged.
 The adult Poe Collector gives his bottle reward on the Nth sale. The location keeps its N64 name,
 **Market 10 Big Poes**, and holds the shuffled item there when gifts are shuffled. Every sale keeps its native
 effects: the sold bottle is emptied and he pays the usual rupees and adds his usual 100 points. His lines that
@@ -838,6 +843,14 @@ sale gave the bottle reward at 100 points; decline worked, the sale paid the nat
 repeat talk gave no additional reward. Its 1000-point golden-reward line remains accurate.
 **Save → Continue: Kareem confirmed everything stayed as is and nothing repeated.** Other counts have no new play claim.
 Evidence: [Big Poe evidence](../plans/rounds/r25-qol.md).
+
+**Fixed in 0.3.4:** in 0.3.2 and 0.3.3, with **Gifts and songs** on and **Big Poe count (experimental)**
+set to 1–4 or 6–9, writing stopped if the collector's **Market 10 Big Poes** check was set to give
+something other than Bottle. **Write and verify the mod** stopped with “the line is not the one marked”.
+No seed was written, so this could not produce a broken seed. Found by Kareem.
+The fix needs no new settings: tested on the game files in every language, not yet played.
+On 0.3.3, set **Big Poe count (experimental)** to 5 to avoid this failure
+([fix record](../plans/rounds/r27-big-poe-lines.md)).
 
 
 ## Master Sword shuffle

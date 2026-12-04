@@ -279,8 +279,9 @@ the [route evidence](../plans/rounds/r24-rupees.md#final-native-route-observatio
 
 Reward choice does not change these routes. Every source admits the full floor/Time/song palette
 (songs only with `--songs anywhere`; the palette also holds the Boomerang, the Megaton Hammer and both ocarinas) on every surface class, including shallow
-and deep water, the river current, Dampé's race and the Lake letter pair. This was admitted
-after Kareem's five body-family sessions; it is not a played pass of every source/reward pair.
+and deep water, the river current, Dampé's race and the Lake letter pair. Kareem's five sessions
+supported the earlier rupee palette. The later world-pickup checks added the Fairy Ocarina, Boomerang
+and Megaton Hammer. Neither set of checks covers every source/reward pair.
 
 ## Rule language
 
@@ -435,10 +436,10 @@ hit followed by a nonfatal void-out to the takeoff side, and reported that the F
 On 2026-12-03 he confirmed crossing after the break ("I jumped across and could access the other side
 fine"), then met the route in his own seed with the Hammer and no Goron Tunic: the void-out "wasn't a
 problem", but breaking the rock and reaching the lower grotto before the heat ran out was.
-**Claude, 2026-12-03, Kareem informed:** the Hammer alternative therefore also requires a usable Goron Tunic.
-**INFERENCE (Claude):** it keeps the existing `can_take_damage` survival precaution for one unavoidable hit.
-That helper is `damage_multiplier != 'ohko' or Fairy or can_use(Nayrus_Love)`: bare Hammer fails at
-one-hit-KO; Fairy or usable Nayru passes the existing abstraction, not a played void-out protection test.
+The Goron Tunic requirement is a conservative logic decision prompted by that heat report, not Kareem
+ruling that the Tunic is physically mandatory. A Tunic-worn descent in a seed remains unplayed.
+The Hammer descent uses the model's damage-survival check. Released seeds use normal damage, so it
+imposes no extra item requirement. The standalone model's one-hit-KO branch is not a supported seed option.
 The Hover alternatives credit neither child possession nor a trick. Bridge, heat, direct Longshot and
 bean clauses are unchanged; bean exits remain unplayed.
 
@@ -783,9 +784,14 @@ All 109 native sources have catalog labels and source-Hash metadata. Kareem sele
 data-backed subset. Per-spot route and delivery qualification still blocks admission.
 Selecting the option without admitted sources refuses output, never silently shuffles zero checks.
 
-Setup supplies the allowed native floor items to the existing ordered fill and external-assignment
-checks before placement. The writer preserves the source Hash and every other actor field when
-changing its native reward actor; it does not certify engine persistence, lift, water physics or
-generated own-AI rewards. Untraced instance parameters allow native rupee colours only; script-bound
-sources stay refused. Tracker completion uses the source Hash, never owning the replacement item;
-an unset Hash remains unknown until the replacement's saved-state behavior is certified.
+Setup supplies the full admitted palette before placement: native floor hearts, shields and rupee colours,
+the Boomerang, Megaton Hammer, both ocarinas and, with songs anywhere, songs. This is the same
+[family-level admission](#freestanding-rupee-routes-experimental) described above, not every-pair play proof.
+The writer preserves the source Hash, instance parameters, audited group wiring and every age copy;
+generated replacements use the existing floor lift. Untraced instance parameters or unaudited script
+bindings refuse output, rather than falling back to rupee colours. The Lake letter pair has audited
+bindings and is supported. A seed's explicit palette and exclusions can only narrow delivery.
+These file checks preserve the source and apply the shared lift. They do not establish persistence,
+visible pickup height, water behaviour or the generated actor's own behaviour for every reward at every spot.
+A set source Hash means collected. An unset Hash or a missing placement list means unknown, not
+uncollected. Owning the replacement doesn't settle it.
