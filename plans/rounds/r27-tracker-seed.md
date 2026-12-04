@@ -64,6 +64,8 @@ A single-process, read-only analysis read only the authorized copied seed and it
 the player's original folders. It reconstructed `SeedLogic` and the saved inventories, without seed
 generation, placed-item collection, manual marks from other folders, or timing runs. Private scripts,
 check identifiers, state details and comparison output stay outside this repository.
+These are **pre-fix gate-base tracker** counts, captured before the held-Bracelet correction, not
+post-fix totals. They isolate the available save-to-save evidence for the reported fluctuations.
 
 | Snapshot | Open shuffled checks | Child in logic | Adult in logic | Either in logic |
 |---|---:|---:|---:|---:|
@@ -173,10 +175,32 @@ The first scoped style check printed one 121-column return and its exact formatt
 that return fixed the reported cause; both style checks and compilation passed after that last code edit.
 No runtime/test behavior has been verified by these static checks.
 
-Pytest: **0 run**. Headless visual checks: **0 run**. The round's `TESTS MAY RUN` permission is pending;
-after permission and a successful player-process check, run every `tests/test_tracker*.py` file together,
-with two pytest workers and one generator worker, BelowNormal and windowless.
-No seed build, sweep, dump test, runtime build or game launch is authorized for this track.
+After explicit permission, merged release main `f8daa66a8eebd94af4c15965925e7d49a35ed747`
+(0.3.4) without conflict; it adds no generator/world/patch code change relative to this track's base.
+The separate Forest landing documentation correction remains with its entrance-hardening branch.
+
+The player-process query succeeded with **0** non-bootcheck Longshot/Hookshot processes before pytest.
+All **16** `tests/test_tracker*.py` files ran together:
+
+```sh
+CLAWSHOT_WORKERS=1 uv run --with pytest-xdist pytest -n 2 -q tests/test_tracker*.py
+```
+
+**340 passed, 1 skipped in 22.55 seconds; exit 0.** Launched BelowNormal with `CreateNoWindow`;
+`OOT_ROMFS`, `OOT_NUP` and `OOT_DUMP` unset. The skip is the optional compressed-texture pixel
+test requiring `texture2ddecoder`; the Node renderer cases ran, including the new age-specific note.
+All requested Bracelet ownership/source cases and pedestal metadata variants passed in that run.
+
+Headless Chromium also exercised the shipped Checks renderer/CSS with an invented tiny-world
+backend, not player data or live preferences. Selected Child, pointed at the lift check, scrolled
+the details panel to inspect the adjustment text; selected Adult and pointed at its alternate route:
+the child note was absent and the child-only check dimmed. No browser exceptions were reported.
+Viewed the external screenshot artifacts `checks-child.png`, `checks-child-adjustment.png` and
+`checks-adult.png` (artifact filenames only here, to keep machine-local paths out of the public record).
+This covers the changed renderer, not the full generator app or an in-game session.
+
+**NO DUMP RUN:** no native dump-tier node is needed for these tracker-only changes.
+No seed build, sweep, runtime build or game launch was performed. Human play acceptance remains pending.
 
 ### Maintainer play rows — Longshot 3.2.0
 
