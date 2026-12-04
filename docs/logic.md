@@ -120,6 +120,9 @@ game: the Skulltula pops out of the tree or crate and must be killed), `ZF GS Tr
 night tokens (`remake/child_gs_kills.toml`, `remake/child_kakariko.toml`) were the OoT Randomizer rules
 without one. [Audit](../plans/rounds/r21-sticks.md).
 
+Inside the Graveyard's Shield Grave, child Link can open the chest from the side past the living
+ReDead without a weapon.
+
 **Megaton Hammer as explosives and as an adult weapon (0.2.6):** every cracked wall, cracked floor
 and boulder actor inherits `WallCrack`, whose damage table gives the Hammer the same rate as bombs
 (100; arrows, the Hookshot, fire and most other attacks 0); bomb-grotto covers share that table.
