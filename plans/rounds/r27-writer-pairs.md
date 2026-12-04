@@ -1,7 +1,7 @@
 # Round 27 — writer composition coverage
 
-The first commit is tests and this report only, against candidate
-`34596dde8046f2d0c4e4912d879a41a03d2378b0`; the authorized pedestal fix is a separate follow-up.
+Inventory baseline: `34596dde8046f2d0c4e4912d879a41a03d2378b0`. Released main was merged before verification.
+Tests and the guard precede the separately authorized pedestal fix; no option or placement policy changes.
 Design proposed by openai-codex/gpt-6.1-sol for the maintainer's writer-pairs track.
 
 ## Inventory method
@@ -56,11 +56,11 @@ M04/M09's Talon label overlap is unreachable because the marked writer excludes 
 still coexist with moved marks elsewhere in the archive. All remaining message pairs are listed in the
 expanded aggregate table below.
 
-## Verification status
+## Coverage status
 
-No pytest (including collection), generation, timing run, compiled build or boot has run. Read-only,
-single-process native census reads resolved Banc file membership. Test execution remains held for the
-maintainer's `TESTS MAY RUN` authorization and player-game check.
+The new native compositions and synthetic guard pass. COVERED/UNCOVERED in the inventory describes evidence
+available **before this track**; the N-series witnesses below close those gaps. Native files are read-only
+inputs, transformations remain in memory, and no in-game receipt is claimed.
 
 ## Aggregate inventory
 
@@ -111,7 +111,9 @@ With Master Sword shuffle, Chest shuffle and free time travel, a pedestal reward
 on `DoorOfTime/Event115`. The bag writer visits only `GetPouchContent`, `Dm_SY_GetInEvent` and gift-flow grants;
 no standard gift step edits this Door event. The pedestal therefore bypasses that guard.
 **[INFERENCE]** Based on the documented first-bag failure for unguarded pouch grants, first sticks/nuts here
-may be unusable. No game result or failing runtime test is claimed. No production change was made.
+may be unusable when the relevant bag is absent. Native new games already own an empty Nut Bag, so the
+missing-nut-bag case is a counterfactual guard control, not a claimed normal-new-game failure. No game result
+is claimed; implementation and acceptance limits follow below.
 
 ### Test-node key
 
@@ -142,14 +144,14 @@ may be unusable. No game result or failing runtime test is claimed. No productio
 - **E25**: `tests/test_t1a_receipt.py::test_fairy_after_time_keeps_saved_and_live_time_through_cleanup_and_autosave`.
 - **E26**: `tests/test_talon_dump.py::test_flow_after_the_gift_swap_drops_only_the_prop_beat_and_recap_line`.
 - **E27**: `tests/test_tokens_dump.py::test_custom_chest_items_and_token_pickups_write_one_valid_set_of_tables`.
-- **N1** (new, written; not yet executed): `tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits`.
-- **N2** (new, written; not yet executed): `tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit`.
-- **N3** (new, written; not yet executed): `tests/test_writer_pairs_dump.py::test_event_song_and_both_pickup_effect_users_survive_in_one_native_table`.
-- **N4** (new, written; not yet executed): `tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units`.
-- **N5** (new, written; not yet executed): `tests/test_writer_pairs_dump.py::test_legacy_darunia_gift_and_prop_keep_the_source_once_guards`.
-- **N6** (new, written; not yet executed): `tests/test_writer_pairs_dump.py::test_public_generation_passes_nondefault_poe_count_to_the_moved_reward_writer`.
-- **N7** (new, written; not yet executed): `tests/test_writer_pairs_dump.py::test_public_handoff_preserves_darunias_once_tail_and_the_started_storm_song`.
-- **N8** (new, written; not yet executed): `tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows`.
+- **N1** (new, passed): `tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits`.
+- **N2** (new, passed): `tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit`.
+- **N3** (new, passed): `tests/test_writer_pairs_dump.py::test_event_song_and_both_pickup_effect_users_survive_in_one_native_table`.
+- **N4** (new, passed): `tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units`.
+- **N5** (new, passed): `tests/test_writer_pairs_dump.py::test_legacy_darunia_gift_and_prop_keep_the_source_once_guards`.
+- **N6** (new, passed): `tests/test_writer_pairs_dump.py::test_public_generation_passes_nondefault_poe_count_to_the_moved_reward_writer`.
+- **N7** (new, passed): `tests/test_writer_pairs_dump.py::test_public_handoff_preserves_darunias_once_tail_and_the_started_storm_song`.
+- **N8** (new, passed): `tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows`.
 
 ### Every shared-file writer pair
 
@@ -443,7 +445,7 @@ M01–M13 refer to the message-unit table above, including their enclosing physi
 | `keys` | Source-bound chest dungeon-item credit/cleanup, including named off-dungeon grants | Chest wrapper/pouch/Navi/source-flow clones, EventSetting/analyzed rows and M13 named text; updates chest plan bindings |
 | `large_get` | Every seed | PouchActorInfo native song/ocarina rows: PouchGetType only |
 | `longshot_vines` | Every seed | Field child/adult wall Hash 6295005719083773433 / 9829790505452123995 Presence.FlagName |
-| `master_sword` | shuffle_master_sword=True; requires Chest and free time travel | DoorOfTime/Event115 Actor/IsEquipDIrect; era equipment branches; three Temple pose/arrival flows; finale, AllSage and Banc-arrival owned-sword guards |
+| `master_sword` | shuffle_master_sword=True; requires Chest and free time travel | DoorOfTime/Event115 Actor/IsEquipDIrect and incoming missing-bag guards; era equipment branches; three Temple pose/arrival flows; finale, AllSage and Banc-arrival owned-sword guards |
 | `mido_schedule` | forest differs from open | New Clawshot.Mido.AfterClear BoolExp and separate loose native schedule |
 | `ocarina` | Every seed; any prior-touched flow with a positive Fairy/argument grant | GetPouchContent helper and positive Fairy/argument grant next pointers; retain original grant parameters and cleanup tail |
 | `ocarina_pickups` | Gift/expanded kind plus Token/BossHeart/Freestanding/Rupee | Three registries/new ocarina pickup packs and glow users; static only when no song owner |
@@ -523,13 +525,22 @@ The cheapest cover is a small number of native compositions, not a seed sweep:
 | Legacy Darunia | Real gift transform plus prop and source-once guards, native movie; separate from the mutually exclusive unshuffled bonus. | No |
 | Production handoffs | Force Boomerang onto the collector at count 1 through public generation; apply only returned writers to the native archive and independently assert all four count lines and marked reward. Also check returned Darunia/Windmill/pouch writers preserve source tail, started-song flags, first-bag and keep-Time ordering. | **Yes:** argument/order handoff cannot be proved by reconstructing the calls under test |
 
-One initial public fill plus one externally forced public generation are shared by both handoff probes
-per worker (at most four public calls with two workers). No whole mod folder is needed for these composition
-failures.
-Existing common-writer and pack-provenance tests
-remain the allocation/disk-output oracles. The new English matrix does not replace the existing every-language
-Poe/frog regressions. Source-based estimate: **two to four minutes added to the dump tier**, targeting less than
-five minutes at two workers; no timing run was performed before test authorization.
+An initial public fill uses native chest links and the remake pool, without registering unused writers.
+One externally forced `make_seed` call per worker then supplies the actual writers for both handoff probes.
+No whole mod folder is needed. Existing common-writer and pack-provenance tests remain the allocation/disk
+oracles. The English matrix supplements, rather than replaces, the existing every-language Poe/frog tests.
+The complete new dump file's measured cost is below the requested five-minute budget; see verification.
+
+The public probe keeps unrelated Granny stock native and moves a different song onto the started-Storms
+source. Direct recipes separately move Granny and Zelda's Letter, exercising analyzed-table and shared
+handover-model edits; they also retain the non-song lesson case. Token donor extraction requests only the
+generated song family actually used; both other pickup producers still participate in the registry matrix.
+
+Direct recipes memoize real transforms on immutable input bytes (one cached input per transform), avoiding
+repeated serialization when preparation and final composition consume identical bytes. Every distinct input
+still executes the real writer and its readback checks. Public returned-writer probes are not memoized.
+Branch-exclusive pairs are required by their other recipe; the synthetic guard rejects any pair waived by
+both profiles. Neither a comparator nor a codec is replaced.
 
 The synthetic guard is entirely under `tests/`. It discovers imported patch/local factory calls in
 `make_seed`, checks their explicit read/producer classification and registration counts, and audits standard
@@ -556,15 +567,77 @@ cases, is authorized for the next batch **in a separate production commit after 
 Tests-only work requires no new Longshot 3.2.0 play row (zero minutes). It does not certify runtime grants,
 reloads, floor physics, scene presentation or story progression. `resources.toml` is unchanged.
 
-## Static verification before runtime authorization
+## Verification
 
-After the last Python edit:
+Default Python codec; two pytest workers, `CLAWSHOT_WORKERS=1`, BelowNormal/windowless processes and a fresh
+successful player-process query before each run. Dump variables were supplied only on native commands.
 
-- Scoped `uv run ruff format --check`: four files passed.
-- Scoped `uv run ruff check`: passed.
-- `py_compile`: four files passed; temporary bytecode removed.
-- Source-only count: six synthetic test functions and eight dump test functions, with eleven declared dump
-  cases. No pytest collection, test, public generation or timing run has been performed.
+| Focus | Result | Pytest seconds |
+|---|---|---:|
+| Broader existing caller and new synthetic focus | 89 passed | 1.32 |
+| Final changed guard and pedestal synthetic cases | 9 passed | 1.01 |
+| Complete new native composition file | 11 passed | 214.98 |
+| Final native pedestal cases and producer caller | 13 passed | 0.99 |
 
-Runtime acceptance remains pending the maintainer's test authorization and player-process check. The
-synthetic tier must run first, then the new dump file at two workers with the prescribed dump inputs.
+The final new-file launcher elapsed time was 216.09 seconds. This is a focused-file measurement, not a new
+whole-suite benchmark. Earlier over-budget recipes were replaced without dropping pairs or assertions.
+All declared pairs have a passing native witness.
+
+Checks after the final Python edits:
+
+- Scoped `uv run ruff format --check` and `uv run ruff check`: all seven Python files passed.
+- Synthetic: `uv run --with pytest-xdist pytest -n 2 -m 'not dump' tests/test_writer_pairs.py tests/test_master_sword_bags.py`.
+- Native: `uv run --with pytest-xdist pytest -n 2 -m dump tests/test_writer_pairs_dump.py`.
+- Native pedestal/caller: the first-pull node in `test_master_sword.py` and repeat-draw boot node in
+  `test_master_sword_cuts.py`.
+
+The pedestal node covers stick, nuts and an unchanged non-family result, both ownership states and both
+GameData visibility models. Synthetic cases also retain every already-owned bag tier. The public native
+probe applies the actual `make_seed` writers to one archive and independently checks Poe count and reward.
+No full gate, sweep, game launch or gameplay acceptance was performed by this track.
+
+## Authorized pedestal follow-up
+
+The maintainer authorized the fix for the next batch, after the tests-only commit. `pedestal_transform`
+now calls the existing `bags.patch_grants(..., literal_only=True)` after choosing its literal reward.
+There is no second guard implementation. The added path uses only immediate pouch queries and a silent
+small-bag addition, then reaches the original reward and equipment/age/Rauru continuation. The reward remains
+nonblocking, does not force-equip, and does not introduce a get-window or dialogue wait.
+
+`test_master_sword_bags.py` supplies synthetic stick, nut and non-family cases; each family also keeps every
+already-owned bag tier without adding or downgrading one. The existing native first-pull test now covers those
+three rewards with both ownership and GameData-visibility models (twelve declared cases). It checks the bag
+exists before ammo arrives, the adult/Rauru handoff completes, repeat pulls grant neither item nor bag twice,
+and the non-family result is byte-identical to the former actor/equip-only transform.
+
+### Other ammunition admitted by the pedestal palette
+
+`swords.pedestal_items` is only the source palette. `fill.with_screens` applies the separate placement screen
+before palette fill and before externally supplied assignments are accepted. These policies are unchanged:
+
+| Admitted ammunition | Missing-container conclusion | Existing fill restriction |
+|---|---|---|
+| Arrows | **[INFERENCE]** A first arrow bundle without Bow/quiver can be lost: ammo alone brings no quiver, and the pedestal does not create one. This is the existing general ammo-refill policy, not changed by this fix. | D25's arrow-container screen applies to Skulltula checks, not the pedestal. Bought `Buy ...` stock is separately shop-only and excluded by the pedestal palette. |
+| Bombs | The bag module records that native bombs bring their Bomb Bag. The missing-stick-bag failure is therefore not evidence of a bomb failure. No new gameplay claim is made. | D25 screens bomb packs at **every** location, including the pedestal: reject any destination still reachable in the maximal counterfactual with Bomb Bag providers, bomb/Bombchu packs and shop refills withheld. |
+| Bombchus | No first-Bombchu runtime receipt is claimed. The fill prevents the same no-Bomb-Bag admission under its existing bomb-family contract; this fix neither adds a Bombchu bag nor relaxes that contract. | The same all-location D25 screen as Bombs, in normal fill and external assignments; there is no starting-container exemption. |
+
+Evidence: [palette](../../src/clawshot/generate/swords.py),
+[container families and screens](../../src/clawshot/generate/fill.py) (`_AMMO_CONTAINERS`,
+`_without_ammo_container`, `_container_forbidden`, `with_screens`), and
+[first-bag behavior](../../src/clawshot/patch/bags.py). The source screen requires an independent provider;
+an ammo refill never proves its own container. No new ammunition-admission policy was decided here.
+
+### Required game receipts, not performed
+
+Longshot 3.2.0; maintainer-owned private first-pull controls, no game started by this track:
+
+| Row | Check | Minutes |
+|---|---|---:|
+| Pedestal stick | Bag absent before pull; afterward small Stick Bag and stick held; no input wait during the white fade; normal adult/Rauru handoff and no repeat reward. | 10 |
+| Pedestal nuts | Nut held and existing Nut Bag preserved; an explicitly recorded missing-bag control, if used, also receives the small bag. Same handoff/repeat checks. | 10 |
+| Non-family control | Non-family reward once, no companion bag or unexpected equip, unchanged first-pull and repeat-travel handoff. | 5 |
+
+These are required receipts, not staged packets or played results. Missing-nut-bag state is not evidence of
+ordinary new-game behavior. No resource inputs were added.
+
+
