@@ -259,8 +259,8 @@ All109 identities have remake file/Hash bindings, not imported N64 rupee ordinal
 observations were reported by Kareem on Longshot3.2.0; the conservative rules and their limits are in
 the [route evidence](../plans/rounds/r24-rupees.md#final-native-route-observations-and-implementation-authorization--2026-11-30).
 
-- Field's waterfall pool keeps child + Silver Scale: its origins are about3.10m down, beyond
-  the nominal3m no-Scale limit. Kokiri's six singles, including its two shallower pools, need
+- Field's nine waterfall-pool rupees need only child access, without a Scale.
+  Kokiri's six singles, including its two shallower pools, need
   only child access. The adult Kokiri ring uses child-planted bean history, no Forest-clear term.
 - The Lake letter pair uses child + Silver Scale: native depths5.397888/5.807098m leave
   0.602112/0.192902m inside Silver's6m limit. The played fixture owned Gold; Silver is a
