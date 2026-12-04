@@ -3,37 +3,43 @@
 Maintainer follow-up, 2026-12-03. Baseline: main `f1a4a5adc5f6c67ddc4c609670a423797d5b1343`.
 This is a separate fix from PR #44 and changes no world rules, defaults, admission policy or version.
 
-Fix design proposed by openai-codex/gpt-6.1-sol for Claude's scoped follow-up; execution remains held for GO.
+Fix design proposed by openai-codex/gpt-6.1-sol for Claude's scoped follow-up.
 
 ## Reported released failure
 
-Kareem reported generation failing at **Write and verify the mod** when the collector's bottle reward,
-`Market 10 Big Poes`, moved with Gift shuffle and `big_poe_count` was not the native 5. The orchestrator
-identified the same code in releases 0.3.2 and 0.3.3; no reproduction was run during this follow-up.
+Kareem reported generation failing at **Write and verify the mod** when the collector's
+`Market 10 Big Poes` check gave something other than Bottle with Gift shuffle and `big_poe_count` was
+not the native 5. The same code was present in 0.3.2 and 0.3.3. The original audit did not rerun the release
+tags. Claude later reproduced the refusal on main and wrote the same count-1 Gift-shuffle test case on
+the candidate.
 
 The native `Talk_63` line in `EventFlowMsg/Npc_Hylia_048_BottleShop.msbt` has hand-read item-name marks.
 `big_poes.messages` first replaces its point target `500` with `100 * count`; the later marked-name editor
 then compares the edited line with the native fingerprint and refuses it. The reported CNzh fingerprints
 were `fe4c855f1fb0010b` after count 1 versus native `5ccf3c17050c14c0`.
 
-Sources: `src/clawshot/patch/__init__.py:334,348`, `big_poes.py:86–112`, and
-`event_marks.toml:2346–2366`. The original count contract, including refusal of 0/10 and preservation of the
+Sources: `patch.make_seed` in `src/clawshot/patch/__init__.py`, `big_poes.messages`, and the collector
+entries in `event_marks.toml`. The original count contract, including refusal of 0/10 and preservation of the
 later tenth-sale milestone, is in [round 25's QoL record](r25-qol.md#p--big-poe-count-needs-a-flow-not-starting-credit).
 
 ## Fix and guard contract
 
 1. Keep count editing **before** reward naming; no registration lines are reordered. Pass the existing
    `Settings.big_poe_count` to `event_lines.changes`.
-2. For a moved collector line and a non-native count only, validate the **original native fingerprint**,
-   then derive the one expected post-count fingerprint by applying the existing count transform to those
-   validated native bytes. The stored marks stay native and are not reread, regenerated or relaxed.
-3. At write time, the existing marked-line guard still requires an exact fingerprint. Only the configured
-   preceding edit is accepted; a changed native line or an unexpected preceding edit still refuses.
+2. For a moved collector line and a non-native count only, validate the fingerprint of the original
+   marked line's **raw text**, then derive the expected post-count raw-text fingerprint with the existing
+   count transform. Stored marks stay native and are not reread, regenerated or relaxed.
+3. At write time, the marked-line guard requires that expected raw-text fingerprint. An unexpected
+   preceding count or wording edit that changes this raw text refuses. This is not byte or control-tag
+   integrity: `raw_text` includes text parts and the first form of declined-word tags, omitting other
+   controls. A control parameter can change without changing the fingerprint. Other labels and archive
+   members are outside this line guard.
 
-Implementation: `src/clawshot/patch/event_lines.py`, `_validated_marks`, `_after_big_poe_count` and `changes`;
-call site `patch/__init__.py:348`. Original mark positions remain valid because 100 through 900 have the same
-three-character width as 500; a length-change guard protects that assumption. Compilation changes only the
-in-memory expected fingerprint, after native validation, not `event_marks.toml`.
+Implementation: `src/clawshot/patch/event_lines.py`, `raw_text`, `fingerprint`, `_validated_marks`,
+`_after_big_poe_count` and `changes`; registration is in `patch.make_seed`. Original mark positions remain
+valid because 100 through 900 have the same three-character width as 500; a raw-text length guard checks
+that assumption. Compilation changes the in-memory expected raw-text fingerprint after native validation,
+not `event_marks.toml`.
 
 The count transform never sees the inserted item name. No language-wide assertion that item names cannot
 contain `500` is needed: a synthetic reward named `Sword 500` explicitly checks that it survives unchanged.
@@ -172,21 +178,24 @@ This is a source-collision audit, not a played or executed all-settings guarante
 was found beyond the reported collector. The two Talon overlaps remain safe only while their explicit exclusion
 and native repeat-prize policy stay in force.
 
-## Regression cases and current verification limit
+## Verification — 3 December 2026
 
-New synthetic tests in `tests/test_big_poe_lines.py` cover counts 1–9 with the point target both before and after
-the native item-name mark, a reward containing `500`, changed native marked text, and an unplanned preceding
-count edit. Count 5 compares byte-for-byte with the old name-only transform. New dump coverage in
-`tests/test_big_poe_lines_dump.py` uses a moved Boomerang reward, all languages, and counts 1/4/5/6/9; it checks the
-localized name at its marks, the point text, preservation of every other message/member, and native-default
+Synthetic cases in `tests/test_big_poe_lines.py` cover counts 1–9 with the point target both before and
+after the native item-name mark, a reward containing `500`, changed native marked raw text, and an
+unplanned preceding count edit. Count 5 compares byte-for-byte with the old name-only transform.
+`tests/test_big_poe_lines_dump.py` uses a moved reward, all languages, and counts 1/4/5/6/9; it checks the
+localized name at its marks, point text, preservation of every other message/member, and native-default
 byte identity.
 
-At the written stage, only allowed source/static checks are performed; pytest, collection, seed building, game
-launches and native dump processing remain held for the orchestrator's GO. A written test is not a passing test,
-and this source fix is not a new in-game acceptance row.
+Claude reported **57 synthetic tests passed** and **5 every-language dump tests passed** on fix head
+`e253f49f46c71bb86715165eba9f19ddafb78250` before integration. These are focused results, not the batch
+release gate.
 
-Allowed checks at the written stage: Ruff formatted the four touched Python files (two reformatted), and Ruff
-check passed after correcting one assertion-order lint finding. `py_compile` passed for all four, with bytecode
-written to a temporary directory and removed. A standalone standard-library check compared the forward inventory
-with the TOML: **no missing or extra sites**, 166 entries / 159 unique sites / 44 files, and no machine-local
-paths in this report. No project or test module was imported by those checks.
+Claude also checked the production path on gate head
+`34596dde8046f2d0c4e4912d879a41a03d2378b0`: the real CLI wrote a count-1 Gift-shuffle test case with
+the collector's check giving something other than Bottle. The four collector lines showed 100 in place
+of 500 in USen, CNzh, JPja and EUde; only the reward line changed beyond the number. Main
+`f1a4a5adc5f6c67ddc4c609670a423797d5b1343` refused the same case with the released “the line is not the
+one marked” error. This is a generated-file check, not a played sale, reward or reload.
+
+**Tested on the game files in every language; not played.** In-game acceptance remains outstanding.

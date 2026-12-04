@@ -682,9 +682,10 @@ worktree of `feature/world-pickups` (Claude, on BBender's "go ahead, do the fixe
 - **The W35 claim went further than what was played.** Covered by the second and third runs above (chests, gifts
   with a get pose, an unshuffled lesson, the Fairy Ocarina at a rupee) and the wording of `docs/settings.md`, both
   from after the reviewed head. No further change.
-  **Maintainer note, 2026-12-03:** the additional plays do not justify the universal presentation promise.
-  The settings paragraph now distinguishes the every-seed Large get type from the fanfare observed in the
-  listed rows, retaining Saria's and native lessons' own scenes. The historical answer above is preserved.
+  **Maintainer note, 2026-12-03:** the additional plays do not justify a universal presentation promise.
+  WP-G1 showed no standard Large get; Impa's unshuffled WP-L1 lesson looked unchanged. These are
+  individual observations, not a general promise attributed to BBender. The existing farewell-skip and
+  instrument-stock rules still apply; see [scene handoffs](../docs/settings.md#scene-handoffs-experimental).
 - **The evidence record:** WP-R2 and WP-R3 are relabelled (pickup and ownership passed, Large get not demonstrated
   there; shown by WP-R7 and WP-R5). The size-table claim is corrected: W35 changes 13 of the 395 `PouchActorInfo`
   rows, `PouchGetType` only, the decompressed file stays 49380 bytes and its required size 49672 (printed from the
