@@ -1,18 +1,19 @@
 """Native writer compositions, including the public registration handoff rather than rebuilt calls."""
 
+from functools import lru_cache
 from itertools import combinations
 
 import pytest
 from test_songs import users_snapshot
-from writer_pair_registry import EXCLUSIVE_FILE_PAIRS, FILES
-from writer_pair_support import preserve_edits, snapshot
+from writer_pair_registry import EXCLUSIVE_FILE_PAIRS, FILES, FLOW_PROFILE_OTHER_WITNESSES
+from writer_pair_support import preserve_edits, reaches, snapshot
 
 from clawshot.census import definitions
 from clawshot.census.gifts import FLOW_VERSIONS, flow_files, scan_gifts
 from clawshot.census.hints import stone_labels
 from clawshot.census.scan import CHEST, FREESTANDING, GOLD_SKULLTULA, HEART_CONTAINER, RUPEE, scan
 from clawshot.formats import byml, elink, evfl, msbt, sarc, zsdic
-from clawshot.generate import Seed, Settings, prepare
+from clawshot.generate import Seed, Settings, generate, prepare
 from clawshot.generate import entrances as entrance_policy
 from clawshot.generate.fill import shuffled_locations
 from clawshot.generate.key_families import HIDEOUT_SOURCES
@@ -66,7 +67,7 @@ from clawshot.patch import (
 )
 from clawshot.patch import events as chest_events
 from clawshot.patch._goggles import longshot_vines
-from clawshot.patch.plan import ChestChange, Plan, make_plan
+from clawshot.patch.plan import ChestChange, Plan, link, make_plan, remake_vanilla, restrict_event_openings
 from clawshot.patch.write import patch_tree
 from clawshot.world.load import load_spec
 
@@ -223,7 +224,7 @@ def registry_writers(romfs, native_census):
     song = songs.build(romfs, pickups=True)
     ocarinas = pickup_builder.build(romfs, ocarina_pickup.PICKUPS, with_static=False)
     world = pickup_builder.build(romfs, pickup_builder.items_for(("Freestanding",)), with_static=False)
-    generated = tokens.generated_donors(romfs, [(song.changes, song.new_files), (ocarinas.changes, ocarinas.new_files)])
+    generated = tokens.generated_donors(romfs, [(song.changes, song.new_files)])
     census = native_census
     sources = [loc for loc in census if loc.kind == GOLD_SKULLTULA and loc.has_save_flag and loc.files]
     donor = songs.pickup_name(next(iter(getitem.SONG_MODELS)))
@@ -355,21 +356,37 @@ def test_event_song_and_both_pickup_effect_users_survive_in_one_native_table(rom
 
 
 @pytest.fixture(scope="module")
-def public_handoff(romfs):
+def public_handoff(romfs, native_census):
     settings = Settings(
         shuffle=("Chest", "Gift"),
-        songs="anywhere",
+        songs="song",
         big_poe_count=1,
         starting_items=("Song of Storms",),
         event_item_models=False,
     )
-    spec, settings, gift_step = gifts.seed_setup(romfs, load_spec(), settings)
-    initial = make_seed(romfs, 27030001, settings, spec, extra_steps=(gift_step,))
-    placements = {name: initial.seed.placements[name] for name in initial.seed.shuffled}
+    spec = load_spec()
+    spec = {
+        **spec,
+        "locations": {
+            **spec["locations"],
+            gifts.GRANNY_CHECK: {
+                **spec["locations"][gifts.GRANNY_CHECK],
+                "keep_vanilla": "Unrelated merchant preload is exercised separately by the native pair recipe",
+            },
+        },
+    }
+    spec, settings, gift_step = gifts.seed_setup(romfs, spec, settings)
+    _, world = prepare(spec, settings, seed=27030001)
+    chests = [name for name in shuffled_locations(world, settings) if world.locations[name].type == "Chest"]
+    links = link(world, chests, definitions.load(), native_census)
+    vanilla = remake_vanilla(world, links, items.load())
+    fill_spec = restrict_event_openings(spec, world, links, chest_events.load())
+    initial = generate(fill_spec, 27030001, settings, vanilla=vanilla)
+    placements = {name: initial.placements[name] for name in initial.shuffled}
     assert {"Market 10 Big Poes", "Song from Windmill"} <= placements.keys()
-    placements.update({"Market 10 Big Poes": "Boomerang", "Song from Windmill": "Boomerang"})
+    placements.update({"Market 10 Big Poes": "Boomerang", "Song from Windmill": "Song of Time"})
     output = make_seed(romfs, 27030001, settings, spec, extra_steps=(gift_step,), placements=placements)
-    return initial, output
+    return (initial, links), output
 
 
 def apply_returned(romfs, path, changes):
@@ -387,28 +404,39 @@ def test_public_handoff_preserves_darunias_once_tail_and_the_started_storm_song(
     events = {event.name: event for event in chart.events}
     grant = events["Event127"]
     assert isinstance(grant, evfl.SubFlowEvent)
-    assert grant.flowchart == "GetPouchContent" and grant.entry_point.startswith("Clawshot_Bonus_")
-    assert chart.events[grant.next].name == "ClawshotDaruniaSourceOnce"
-    assert chart.events[events["Event130"].next].name == "ClawshotDaruniaBeforeCavern"
+    assert grant.flowchart == "GetPouchContent" and grant.entry_point.startswith("Clawshot_Bonus_"), grant
+    assert chart.events[grant.next].name == "ClawshotDaruniaSourceOnce", chart.events[grant.next]
+    assert chart.events[events["Event130"].next].name == "ClawshotDaruniaBeforeCavern", chart.events[
+        events["Event130"].next
+    ]
     windmill = evfl.read(
         apply_returned(romfs, "Event/EventFlow/Npc_Hylia_009_Adult.bfevfl.zs", output.extra_changes)
     ).flowchart
     names = {event.name: event for event in windmill.events}
     for name in ("Event9", "Event17", "Event31", "Event69"):
         assert names[name].params["GameDataName"] == "HavePlayedEvent.Dm_MelodyGet_Storm"
-    assert output.seed.placements["Song from Windmill"] == "Boomerang"
-    pouch = evfl.read(apply_returned(romfs, keys.flow_path(keys.POUCH), output.extra_changes)).flowchart
+    assert output.seed.placements["Song from Windmill"] == "Song of Time"
+    pouch_data = apply_returned(romfs, keys.flow_path(keys.POUCH), output.extra_changes)
+    pouch = evfl.read(pouch_data).flowchart
     source = pouch.events[0]
     assert isinstance(source, evfl.ActionEvent)
-    assert pouch.events[source.next].name.startswith("ClawshotOcarina_")
+    assert pouch.events[source.next].name.startswith("ClawshotOcarina_"), pouch.events[source.next]
     entry = pouch.entry_point("GetPouchContentByActorName")
-    assert pouch.events[entry.main_event].name.startswith(bags.PREFIX)
+    _, graph = snapshot(keys.flow_path(keys.POUCH), pouch_data)
+    for event in pouch.events:
+        if isinstance(event, (evfl.SubFlowEvent, evfl.SubFlowSwitchEvent)) and event.flowchart in ("", pouch.name):
+            target = pouch.entry_point(event.entry_point).main_event
+            graph[event.name].append(None if target == evfl.NONE else pouch.events[target].name)
+    start = pouch.events[entry.main_event].name
+    assert reaches(graph, start, source.name), ("Native item entry cannot reach its grant", start)
+    without_bag = {name: [] if name.startswith(bags.PREFIX) else targets for name, targets in graph.items()}
+    assert not reaches(without_bag, start, source.name), "A path to the grant bypasses the bag guard"
 
 
 @pytest.fixture(scope="module", params=["heart-scenes", "fairy-receipts"])
 def flow_writers(request, romfs, public_handoff):
     """The native transform families, with forced branch witnesses and no extra fill."""
-    initial, _ = public_handoff
+    (initial, links), _ = public_handoff
     table = items.load()
     dictionaries = zsdic.Dictionaries.from_romfs(romfs)
 
@@ -418,7 +446,7 @@ def flow_writers(request, romfs, public_handoff):
     versions = byml.read(read(FLOW_VERSIONS))["Versions"]
     files = flow_files(romfs, {str(key): str(value) for key, value in versions.items()})
     rules, native_gifts, defined = gifts.load(), scan_gifts(romfs), definitions.load()
-    selected = gifts.seed_checks(initial.seed.world, native_gifts, defined, rules, table)
+    selected = gifts.seed_checks(initial.world, native_gifts, defined, rules, table)
     placements = dict.fromkeys(selected, "Boomerang")
     placements.pop("GC Darunias Joy", None)
     heart = request.param == "heart-scenes"
@@ -431,9 +459,11 @@ def flow_writers(request, romfs, public_handoff):
         {
             "Song from Windmill": "Boomerang",
             "HC Malon Egg": "Boomerang",
+            "HC Zeldas Letter": "Boomerang",
             "LW Ocarina Memory Game": "Megaton Hammer",
             talon.CHECK: "Boomerang",
             master_sword.PEDESTAL: "Rupees (20)",
+            gifts.GRANNY_CHECK: "Boomerang",
         }
     )
     reward_slots = rewards.catalog()["slots"]
@@ -490,14 +520,23 @@ def flow_writers(request, romfs, public_handoff):
         ]
     )
 
+    memoized = {}
+
+    def cached_changes(changes):
+        # Preparation reads the same immutable inputs several times; never reserialize them needlessly.
+        key = id(changes)
+        if key not in memoized:
+            memoized[key] = {path: lru_cache(maxsize=1)(transform) for path, transform in changes.items()}
+        return memoized[key]
+
     def prior():
-        return tuple(changes for _, changes in steps)
+        return tuple(cached_changes(changes) for _, changes in steps)
 
     handoff = scene_handoff.build(romfs, skip_saria_farewell=True, prior_changes=prior())
     steps.extend([("scene_handoff", handoff.changes), ("darunia", darunia.changes())])
-    source_seed = Seed(initial.seed.world, initial.seed.seed, initial.seed.settings, placements, list(placements), [])
+    source_seed = Seed(initial.world, initial.seed, initial.settings, placements, list(placements), [])
     steps.append(("progressive_bonus", progressive_bonus.changes(romfs, source_seed, prior_changes=prior())))
-    plan = make_plan(initial.seed, initial.links, table, chest_events.load())
+    plan = make_plan(initial, links, table, chest_events.load())
     plan, changes = keys.changes(romfs, plan, prior_changes=prior())
     steps.append(("keys", changes))
     _, changes = progressive.changes(romfs, plan, prior_changes=prior())
@@ -505,7 +544,7 @@ def flow_writers(request, romfs, public_handoff):
     steps.append(("ocarina_receipt", ocarina_pickup.receipt_changes(romfs)))
     steps.append(("ocarina", ocarina.changes(romfs, prior_changes=prior())))
     steps.append(("fortress", fortress.changes(romfs, mode="fast")))
-    return request.param, steps
+    return request.param, [(owner, cached_changes(changes)) for owner, changes in steps]
 
 
 def test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units(romfs, flow_writers):
@@ -557,13 +596,7 @@ def test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units(ro
         if (path, tuple(sorted(pair))) not in EXCLUSIVE_FILE_PAIRS
     }
     required -= {tuple(sorted(pair)) for pair in (("gifts", "darunia"), ("event_models", "darunia"))}
-    if profile == "heart-scenes":
-        required -= {tuple(sorted(pair)) for pair in (("gifts", "ocarina"), ("saria_farewell", "ocarina"))}
-    else:
-        required -= {
-            tuple(sorted(("scene_gifts", writer)))
-            for writer in ("custom_items", "progressive_bonus", "bags", "saria_farewell")
-        }
+    required -= set(FLOW_PROFILE_OTHER_WITNESSES[profile])
     assert required <= seen, ("unexercised writer pairs", sorted(required - seen), "observed", sorted(seen))
 
 

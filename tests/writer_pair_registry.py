@@ -1479,3 +1479,20 @@ CALLER_PRODUCERS = {
 }
 
 EXTERNAL_FACTORY_WRITERS = {"gifts.seed_setup": ("gifts",)}
+
+# Every excluded branch witness is required by the other native recipe, never waived globally.
+FLOW_PROFILE_OTHER_WITNESSES = {
+    "heart-scenes": (
+        ("gifts", "ocarina"),
+        ("ocarina", "saria_farewell"),
+        ("event_models", "ocarina"),
+        ("receive_event", "scene_gifts"),
+    ),
+    "fairy-receipts": (
+        ("custom_items", "scene_gifts"),
+        ("progressive_bonus", "scene_gifts"),
+        ("bags", "scene_gifts"),
+        ("saria_farewell", "scene_gifts"),
+        ("event_models", "saria_farewell"),
+    ),
+}

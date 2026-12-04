@@ -14,6 +14,7 @@ from writer_pair_registry import (
     EXTERNAL_FACTORY_WRITERS,
     EXTERNAL_WRITERS,
     FILES,
+    FLOW_PROFILE_OTHER_WITNESSES,
     NON_WRITING_CALLS,
     PRODUCER_CALLS,
     PRODUCER_WRITERS,
@@ -89,6 +90,9 @@ def test_every_shared_file_pair_names_an_existing_composition_test():
         pairs - COMPOSITION_TESTS.keys(),
         COMPOSITION_TESTS.keys() - pairs,
     )
+    branches = [set(values) for values in FLOW_PROFILE_OTHER_WITNESSES.values()]
+    assert not set.intersection(*branches), "No pair may be waived by every native recipe"
+    assert set.union(*branches) <= pairs, "Every branch witness must name a real shared pair"
     for node in sorted(set(COMPOSITION_TESTS.values()) | set(BASELINE_TESTS.values())):
         path, function = node.split("::")
         function = function.split("[", 1)[0]
