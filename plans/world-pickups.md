@@ -65,6 +65,7 @@ maintainer and a failed or unplayed row leaves its pairing unadmitted (6.6).
 | W32 | **The Fairy Ocarina's roof replay (6.4) changes one builder option**, since the byte-identical move (2.2) would replay the files that already failed (AGENTS.md rule 9). First the Boomerang's heap reservation (`heaps = "summed"` instead of `"body"`); if that fails, the animation (native instead of code-built). The Large get was tried and reverted (`179600d`) and is not retried. The replay is a test seed; an option that passes becomes a listed 2.2 difference. Heaps are a lead, not a diagnosis: the Ocarina of Time uses the arrow's heaps and works. | Claude, accepted by BBender 2026-12-01 |
 | W33 | **Ocarinas at gifts (W23, plan task 21) move out of this work**, to after Kareem's hand-over change (Saria's lesson, Zelda's throw) is merged; both touch the ocarina gift flows. R20 stays a remaining limit here; the 21.1 research below is kept for that later work. | Claude, accepted by BBender 2026-12-01 |
 | W47 | **Proposal for Kareem: four pull requests for the six phases, in a new order** (changes the grouping of W30, which was his request, so it holds only if he agrees; until then W30 stands). (1) P2 as it is. (2) P3 and P4 together: each adds one grant type to the builder and plays the same kind of rows at Freestanding, Rupee and BossHeart, so one run list covers both. (3) P6 with the pot interface (plan task 18), moved before P5: both make adapters read the table, with byte identity as the main proof, and P5's tier picking at tokens is then built once on the unified Token adapter. (4) P5 alone: it rewrites the shared get flows and has the largest play list. Tasks 20 and 22 keep their own pull requests, and the close (task 19) runs last. Phase names and task numbers stay. No played row is saved: each pairing is still admitted only by its own row (6.6). That P6 does not depend on P5 is read from the plan, not checked in the code. | Claude, accepted by BBender 2026-12-03; not yet put to Kareem |
+| W48 | **The location type decides how a floor pickup is collected; the item decides only its model, effects, get pose and grant.** What each location type's behaviour is stays open until phase 3: first the game's own behaviour is looked into for every kind of check (plan task 23), then it is decided. BBender leans to keeping the game's own behaviour at each location type. An earlier "touch everywhere" (Kareem, 2026-12-04) rested on Claude's wrong statement that the game's heart pieces are collected by touch, and is withdrawn. Nothing in phase 2 changes. Evidence: "Who decides how a floor pickup is collected" below. | BBender (idea and the approach), Claude (wording); Kareem agreed to the principle and to this approach, 2026-12-04 (the second passed on by BBender) |
 
 ## Disagreements between the code and the spec
 
@@ -919,7 +920,7 @@ Decisions below are Claude's unless marked, and are pending until BBender confir
   settings string; settings sort palette entries, so table iteration order is not the cause. Placements can change
   when a newly eligible reward is in the shuffled pool.
 - **The tunics are collected by touch**, the generated pickups with the pick-up button (BBender, WP13). Left as it
-  is: they are the game's own floor actors (W6).
+  is: they are the game's own floor actors (W6). (Reopened by W48, 2026-12-04: decided in phase 3.)
 - **Plan 10.4 and 10.5 (BBender, 2026-12-03: "tick them"):** equip and unequip of the equipment, and no unrelated
   capacity or meter change for the spells and Double Defense, are confirmed by BBender for the rows of WP13.
 - **BBender's answers, 2026-12-03:** the phase 2 pull request targets the phase 1 branch until pull request 44 is
@@ -1065,3 +1066,84 @@ the admissions at heart pieces and boss hearts.
 phase 2 targets `main`, not the phase 1 branch. The three phase 2 commits were rebased onto it; one conflict, in
 this file (the maintainer note at its end and the phase 2 section: both kept). On the rebased head: ruff format and
 lint clean, `uv run pytest -q`: **6563 passed, 1054 skipped**. The dump suite was not run on it.
+
+### Who decides how a floor pickup is collected: principle agreed, behaviour open for phase 3 (2026-12-04)
+
+Asked by BBender; looked into by Claude, read-only (code, world data and this record; nothing run in game, nothing
+changed). The state is at the end of this section; two statements of the first version were wrong and are
+corrected in place.
+
+- **What is so today.** At heart pieces, boss hearts and rupees the item decides. Played: both tunics are
+  collected by walking into them, the generated pickups (Boomerang, Hammer, ocarinas, songs, the phase 2 items)
+  with the pick-up button (WP13, WP17, WP18). (Corrected 2026-12-04: the first version said all of the game's own
+  floor actors, heart pieces and heart containers included, are collected by touch. That was assumed, not looked
+  up, and the data says otherwise; see "First read of the data" below.) At Gold
+  Skulltulas and the floor small keys the location decides: every reward keeps the source's mechanism. The token
+  writer sets touch collection on each reward's pouch (`patch/tokens.py`, `POLICY`: `DefaultAutoGet`), and Kareem
+  played a Boomerang fetch from a high source (ranch tower, Hylian Shield, 2026-11-14).
+- **Why.** No decision chose the difference. It follows from W6 (Claude, accepted by BBender) and W38 (Claude); the
+  phase 2 close left it as it is ("they are the game's own floor actors"). No decision of Kareem's on the tunics'
+  collection was found.
+- **Where logic may depend on it: no shuffled check today (corrected 2026-12-04, Claude).** The first version of
+  this point, and the comment on pull request 45, named four rules that count on a Boomerang fetch. That was read
+  from the ported base rules without the remake's overrides, and it is wrong for the seeds we build:
+  `Kak Windmill Freestanding PoH` and `Graveyard Freestanding PoH` have had no Boomerang branch since round 20
+  (`world/remake/ranged_pickups.toml`: the game's heart piece cannot be carried by the Boomerang); the Ice Cavern
+  ledge rupees are not in the remake (`n64_only`, `world/remake/child_ice_cavern.toml`); the Lost Woods underwater
+  rupees have no census location (Kareem pointed this out). None of the 109 rupee rules names the Boomerang or the
+  Hookshot as a fetch (`world/remake/rupee_routes.toml`; the three Longshot rules use a post to get there). What
+  stays true: the game's own rupees can be carried by the Boomerang and its heart pieces cannot (round 20 audit),
+  and whether a generated pickup can be fetched has not been played. A related record: in river current the player
+  holds position and presses the button (r24-rupees, B3).
+- **Proposal (BBender's idea, Claude's wording).** The location type decides collection everywhere: touch and fetch
+  as the game's own pickup at that spot. The item decides only its model, effects, get pose and grant. Not checked:
+  whether the pouch field the token writer sets is enough on the arrow body. It would need one played row per floor
+  type and one Boomerang fetch of a generated pickup at a rupee spot. The body question of the GV waterfall finding (option b: a body that
+  hits only the player) points the same way and could be decided with it.
+- **Questions put to Kareem (pull request 45):**
+  1. Should the location type decide collection everywhere, the item only model, effects and grant?
+  2. If yes: touch for every item, major items with the full hold-up included, or the button kept somewhere on
+     purpose?
+  3. Until it is built and played: keep generated pickups out of the spots whose rule needs a Boomerang fetch, or
+     first play one to see whether the fetch already works?
+  4. Its own pull request after phase 2, together with the GV waterfall body question?
+- **Kareem's answers (Discord, 2026-12-04, passed on by BBender; their meaning, not his words):**
+  1. Yes: the location type decides how a pickup is collected.
+  2. Touch everywhere, and major items keep the full hold-up. He also asked whether it can be set per location:
+     the underwater rupee spots should be touch whatever item lies there. Claude's reading: with touch at every
+     floor type that wish is already met, and per location would only matter if touch everywhere turns out not to
+     work. To confirm with him if it comes to that.
+  3. No direct answer to "hold back or play first". He noted that the Lost Woods underwater rupees are not in the
+     remake, or not shuffled yet; with the correction above no shuffled check needs a fetch, so nothing is held
+     back.
+  4. Yes: its own pull request after phase 2, together with the GV waterfall body question.
+- **First read of the data (Claude, 2026-12-04; 1.1.1 dump, read-only, script outside the repository; nothing
+  played for it).** Each pickup actor's attention sender, pouch component, lift reference and body, with their
+  parent chains:
+
+  | Actor | Attention sender | Pouch `DefaultAutoGet` | Lift reference (Boomerang, Hookshot) | Body collides with |
+  |---|---|---|---|---|
+  | `Obj_Heart_Piece`, `Obj_GerudoValley_Heart_Piece` | `PickUpItem` | not set | empty | player only |
+  | `Obj_Heart_Container` | `PickUpItem_Heart_Container` | not set | empty | player only |
+  | `Obj_Rupee_Green` to `_Purple` | `AutoPickUpItem` | true | set, with a hook position | ground and objects |
+  | `Obj_Token_Gold` | `AutoPickUpItemLockOn_Token_Gold` | true | set, with a hook position | no mask given |
+  | `Obj_Dungeon_SmallKey`, Fortress keys | `AutoPickUpItem` | true | set, with a hook position | ground and objects |
+  | `Obj_Shield_Deku`, `Obj_Shield_Hylian`, `Obj_Armor_Goron` | `AutoPickUpItem` | true | set, with a hook position | ground and objects |
+  | `Obj_Arrow_Fire` (the generated pickups' body) | `PickUpItem` | not set | set, with a hook position | no mask given |
+
+  The two played cases fit it: the tunics (`AutoPickUpItem`, `DefaultAutoGet`) are touch, the arrow body
+  (`PickUpItem`, no `DefaultAutoGet`) needs the button. So, as an inference from the data, **the game's own heart
+  pieces and heart containers are taken with the pick-up button, its rupees, tokens and keys by touch.** If so, a
+  generated pickup already behaves as the game does at a heart piece and a boss heart and differs at a rupee
+  spot, and the game's own shields, tunics and rupees differ when they lie at a heart piece or a boss heart. Not
+  looked at yet: chests, shop slots, scrubs and gifts (no pickup actor), `Obj_Armor_Zora`, and whether the
+  generated pack keeps the arrow's lift reference. Phase 3 completes this and has it played.
+- **State (BBender, 2026-12-04; Kareem agrees with this approach, passed on by BBender):** the principle stands
+  (W48). What each location type's behaviour is stays open. Phase 3 first looks into the game's own behaviour for
+  every kind of check (plan task 23), then it is decided there; BBender leans to keeping the game's own behaviour
+  at each location type. Kareem's "touch everywhere" (answer 2) was given on the wrong statement above and is
+  withdrawn; his wish for touch at underwater rupee spots is what the game does at rupees by this data. Answer 4
+  (a pull request of its own) is replaced: the work is part of phase 3. Nothing in phase 2 changes for it.
+- **What it touches later (plan):** the behaviour is decided before the bundle and bottle rows are played (12,
+  13); the tier-picking step must run however the location type collects (15, 16); the token's own contract moves
+  into the table unchanged (17); a pot adapter declares its own (18); newly linked floor rows declare theirs (22).
