@@ -129,6 +129,8 @@ class Application:
                 self.updates.dismiss(body.get("version"))
             return self.updates.snapshot() | {"warning": self.preferences.warning}
         if method == "GET" and route == "schema":
+            from clawshot.app.preset_words import WORDS
+
             choices = presets(spec=self.spec)
             recommended = next(p for p in choices if p["id"] == "recommended")
             return {
@@ -149,6 +151,9 @@ class Application:
                     else "Play is disabled in --no-open. Open Clawshot normally to play."
                 ),
                 "presets": [p | {"share_string": share_settings(p["settings_string"])} for p in choices],
+                "saved_presets": self.preferences.presets.entries(),
+                "preset_warning": self.preferences.presets.warning,
+                "preset_words": WORDS,
                 "inputs": input_schema(),
                 "stages": [{"key": key, "label": label, "status": "pending", "seconds": 0} for key, label in STAGES],
                 **player_settings(validate(text=recommended["settings_string"], spec=self.spec)),
@@ -190,6 +195,42 @@ class Application:
                 )
             )
             return payload | ({"seed": number} if route == "shared-seed" else {})
+        if method == "POST" and route in ("save-preset", "delete-preset", "load-preset", "carry-settings"):
+            from clawshot.app import carryover
+            from clawshot.app.preset_store import PresetExists
+            from clawshot.app.preset_words import text as preset_text
+
+            if self.jobs.snapshot()["status"] in ("running", "cancelling"):
+                raise ValueError("Wait for the current seed to finish, or Cancel it before choosing another.")
+            store = self.preferences.presets
+            if route == "carry-settings":
+                payload = carryover.carry_string(body.get("settings_string"), spec=self.spec)
+                return payload | {"message": preset_text("carried", version=payload["source_version"])}
+            if route == "load-preset":
+                record = store.get(body.get("name"))
+                return carryover.carry_values(
+                    record["values"],
+                    source_version=record["generator_version"],
+                    known_options=record["known_options"],
+                    logic_defaults=record.get("logic_defaults"),
+                    spec=self.spec,
+                ) | {"message": preset_text("loaded", name=record["name"])}
+            if route == "save-preset":
+                record = carryover.preset_record(body.get("values"), spec=self.spec)
+                try:
+                    saved = store.save(body.get("name"), record, overwrite=body.get("overwrite") is True)
+                except PresetExists as error:
+                    return {"exists": error.name}
+                message = preset_text("updated" if body.get("overwrite") is True else "saved", name=saved["name"])
+            else:
+                record = store.get(body.get("name"))
+                store.delete(record["name"])
+                message = preset_text("deleted", name=record["name"])
+            return {
+                "saved_presets": store.entries(),
+                "preset_warning": store.warning,
+                "message": message,
+            }
         if method == "POST" and route == "normalize-path":
             kind = body.get("kind", "output")
             if kind not in ("dump", "update", "game", "output"):

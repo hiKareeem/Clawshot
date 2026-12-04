@@ -1,11 +1,14 @@
 """Source releases have a positive file boundary and never require a game dump."""
 
 import hashlib
+import json
 import zipfile
 from pathlib import Path
 
 import pytest
+from test_app import synthetic_spec
 
+from clawshot.app import carryover
 from clawshot.pack import ROOT
 from clawshot.ui.release import EXTRA, build
 
@@ -77,3 +80,26 @@ def test_release_ships_the_complete_apache_license_with_the_adaptation(tmp_path)
         assert f"{folder}/src/clawshot/patch/_goggles/longshot_vines.py" in archive.namelist()
         attribution = "src/clawshot/patch/_goggles/THIRD_PARTY.md"
         assert archive.read(f"{folder}/{attribution}") == (ROOT / attribution).read_bytes()
+
+
+def test_released_app_can_carry_settings_using_its_shipped_release_defaults(tmp_path, monkeypatch):
+    fixture = json.loads(Path(__file__).with_name("settings_carry_release.json").read_text(encoding="utf-8"))
+    release = build(tmp_path / "release")
+    with zipfile.ZipFile(release) as archive:
+        data = archive.read(f"{release.stem}/src/clawshot/app/settings_releases.json")
+    bundled = json.loads(data)
+    provenance = bundled["versions"]["0.3.3"]
+    assert (provenance["tag"], provenance["commit"]) == (fixture["tag"], fixture["commit"])
+    shipped = tmp_path / "shipped-settings.json"
+    shipped.write_bytes(data)
+    with monkeypatch.context() as patch:
+        patch.setattr(carryover, "RELEASES_PATH", shipped)
+        carryover.release_snapshots.cache_clear()
+        try:
+            loaded = carryover.carry_string(fixture["share_string"], spec=synthetic_spec())
+        finally:
+            carryover.release_snapshots.cache_clear()
+    assert loaded["valid"], loaded
+    assert loaded["values"]["shop_slots"] == 3
+    assert loaded["values"]["cheap_deku_shield"] is False
+    assert not loaded["values"]["fast_start"]

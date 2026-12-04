@@ -2,19 +2,19 @@
 
 ## Status and decision
 
-Design proposal by cs27h, 4 December 2026, for maintainer approval. No product implementation is included.
+Built and focused-file verified on 4 December 2026. Claude approved the design and the storage/ownership rulings below. Kareem approved the wording and chose a button click rather than automatic last-used restoration. The private headless UI driver remains unrun for Claude; no in-game result is claimed.
 
 Kareem's request, verbatim:
 
 > We might want to look into saving presets, think that's something we can do? I keep needing to re-select everything with each update since the settings strings don't carry over.
 
-**Approval requested: named user presets, explicit older-string carry-over, and the complete wording below. Recommendation: retain Recommended on startup; do not add automatic last-used restore in this change.**
+Claude approved named user presets, explicit older-string carry-over, the conflict policy and release snapshots. Kareem's wording answer, verbatim: “1. Yes, perfect.” His automatic-last-used answer, verbatim: “2. No, a button click is fine.” Keep Recommended on startup; do not implement automatic last-used restore.
 
-This proposal changes application preferences and form loading only. It adds no generator setting, changes no default, and does not change seed logic, placement, resources, output metadata, the CS1 encoding or the share-string format. Cross-version reuse of choices is not exact seed reproduction.
+This change affects application preferences and form loading only. It adds no generator setting, changes no default, and does not change seed logic, placement, resources, output metadata, the CS1 encoding or the share-string format. Cross-version reuse of choices is not exact seed reproduction.
 
 Claude confirmed that the supplied task brief is the whole round specification; there is no round overview. Assigned ownership covers app sharing/preferences, settings/preset schema and built-ins, the settings panel and its HTML/CSS, their tests, and one new settings-reference section. Existing entrance/pickup documentation, app setting-help metadata and all tracker files are outside this track.
 
-## Confirmed current behavior
+## Confirmed baseline behavior
 
 | Fact | Source |
 | --- | --- |
@@ -26,9 +26,9 @@ Claude confirmed that the supplied task brief is the whole round specification; 
 | Unknown top-level form keys are rejected; values, held choices, logic overrides, dependencies and exclusions receive further validation. | [schema.py](../../src/clawshot/app/schema.py), `validate`; [settings.py](../../src/clawshot/settings.py), `validate_logic_overrides` |
 | CS1 contains only overrides against the originating release's defaults. `CS1` alone contains no option values. Instantiating today's Settings from an old payload cannot recover old omitted defaults. | [fill.py](../../src/clawshot/generate/fill.py), `Settings.to_string`, `Settings.from_string` |
 
-The local `v0.3.3` tag has the same sparse-CS1 design, confirmed by source inspection. Its code has not been executed. The supplied 0.3.4 string has not been decoded or imported during this proposal stage; it will be a regression input, not a source of seed information.
+The tagged source confirms sparse CS1 behavior. Its defaults and the earlier-release fixture have now been checked with the tag's own code, as recorded below. The supplied 0.3.4 string is used only as a settings regression input; no seed information is inferred from it.
 
-## Proposed player behavior
+## Approved player behavior
 
 ### Named presets
 
@@ -40,7 +40,7 @@ The local `v0.3.3` tag has the same sparse-CS1 design, confirmed by source inspe
 - Save and Overwrite are disabled while validation is pending, while the form is invalid, or while generation is running. Loading remains subject to the existing generation/editing safeguards.
 - Deleting an entry does not reset the displayed form, delete a seed or change another entry. Cancel changes nothing. A failed persistent write must not display a success message.
 - Loading/migrating never rewrites the stored original. Overwrite is the player's explicit acceptance of the current values and version.
-- Retain today's Recommended startup. No automatic last-used setting, checkbox, implicit autosave, or startup preference is proposed. Named presets address repeat selection without silently restoring experimental choices.
+- Retain Recommended startup. No automatic last-used setting, checkbox, implicit autosave or startup preference is implemented. Named presets address repeat selection without silently restoring experimental choices.
 
 ### Updating and loading a saved entry
 
@@ -66,7 +66,7 @@ The local `v0.3.3` tag has the same sparse-CS1 design, confirmed by source inspe
 - For an older development version without a known release snapshot, allow its explicit CS1 values to carry, but explicitly identify missing source defaults as unknown. Use today's Defaults for omitted fields and label these “Not recorded in the source,” never falsely “Added since.” No network or runtime download is required.
 - Malformed strings and unsupported encodings are refused without changing the form. Newer-version strings retain today's refusal; the new action is for older versions, not a downgrade promise.
 
-## Exact new public wording proposed
+## Approved public wording
 
 Placeholders in braces are substituted, not displayed literally. Setting/choice/default names use existing presentation labels where available; unknown fields use their literal key. Values are displayed as text. Existing validation errors and existing exact-version refusal text stay unchanged.
 
@@ -96,7 +96,6 @@ Placeholders in braces are substituted, not displayed literally. Setting/choice/
 | Missing entry after another edit | `This preset is no longer saved. Choose another preset or save these settings again.` |
 | Failed preset write | `Your preset change could not be saved. Your saved presets have not changed. Try again.` |
 | Unreadable preset entry, readable preferences | `Some saved presets could not be read. Your other presets and saved folders are still available.` |
-| Entire preferences unreadable | `Saved preferences could not be read. Choose your folders again; saved presets are unavailable.` |
 | Older-string action | `Use these settings in this version` |
 | Warning before that action | `The same seed number will make a different seed than the old version did.` |
 | Shared-seed mismatch guidance | `To reuse only these settings, open Settings and choose “Use these settings in this version”.` |
@@ -127,47 +126,88 @@ No new tooltips, placeholder text, automatic-last-used messages, or setting labe
 
 ## Persistence and migration design
 
-Proposed preference key: `settings_presets`. Its versioned container holds a list of records with `name`, `generator_version`, complete canonical Settings `values`, and `known_options` (the visible source control identifiers). Store JSON-native arrays, booleans and numbers; no CS1/share string or seed number. Saving captures canonical validated Settings, not UI-projected switches or effective generation output.
+Claude's storage ruling: use a separate `presets.json` beside `paths.json`, under the same lock and atomic replacement pattern. Old releases never read this file. Its versioned container holds a list of records with `name`, `generator_version`, complete canonical Settings `values`, and `known_options` (the visible source control identifiers). Store JSON-native arrays, booleans and numbers; no CS1/share string or seed number. Saving captures canonical validated Settings, not UI-projected switches or effective generation output.
 
-The complete values preserve choices that happened to equal an older default. `known_options` distinguishes a new UI switch backed by an existing logic object from one the player already had. The container version is independent of generator version and CS1.
+The complete values preserve choices that happened to equal an older default. `known_options` distinguishes a new UI switch backed by an existing logic object from one the player already had. Optional `logic_defaults` metadata records the originating defaults of those switches, without duplicating selected values: unchanged defaults never materialize extra overrides or change CS1, while a changed default can preserve the old supported choice during explicit carry-over. Release snapshots include the same metadata. The container version is independent of generator version and CS1.
 
-Preference reading must validate the container structurally, not against today's option schema. Stale-but-well-formed values must remain loadable for reporting. Isolate a malformed saved entry rather than losing all paths/consent/presets; do not silently rewrite or delete unreadable originals during startup. Modify presets under the existing preference lock and atomic replacement, preserving unrelated preferences. Stage mutations so a failed write leaves both the prior saved collection and its success state unchanged. Never put preset data in an installation, game folder, seed output or pack.
+Preset reading validates the container structurally, not against today's option schema. Stale-but-well-formed values remain loadable for reporting. Isolate a malformed saved entry rather than losing other presets; preserve unreadable originals during startup and later edits. Modify presets under the preferences lock and atomic replacement, leaving `paths.json` unchanged. Stage mutations so a failed write leaves both the prior saved collection and its success state unchanged. Never put preset data in an installation, game folder, seed output or pack.
 
-Forward-update support only: existing releases reject unknown preference keys. Opening an older Clawshot against a newer `paths.json` can reject that file and a later save can replace it. This change cannot make already-released applications understand the new key. Document the downgrade limitation; do not claim bidirectional compatibility or move storage to a second convention without approval.
+The separate-file ruling supersedes the initial preference-key proposal: older Clawshot releases can still read and write their existing paths/preferences without touching new presets. The format permits a later automatic entry without a format revision, but none is created now.
 
-Declare actual renames in one small application-only `RENAMES` table in a new carry-over module. Each row contains the source-version range, old dotted setting path, new dotted path and optional explicit old/new value pairs. No fuzzy matching, guessed equivalence or implicit boolean/number conversion. A destination already explicitly present wins, and the old key is reported. Rules are applied once, in declared order, before current-schema filtering; reject ambiguous/cyclic declarations in tests. Nested `logic` names use the same table, not a second migration mechanism. Ship no invented production rename: begin with an empty table if historical review finds none needed.
+Actual renames belong to one small application-only `RENAMES` table in [carryover.py](../../src/clawshot/app/carryover.py). Each row contains the source-version range, old dotted setting path, new dotted path and optional explicit old/new value pairs. No fuzzy matching, guessed equivalence or implicit boolean/number conversion. An explicitly present destination wins and the old key is reported. Rules apply once in declared order; ambiguous/cyclic declarations are rejected. Nested `logic` names use the same table. No released rename was identified, so the production table is empty; synthetic mappings exercise the mechanism and version boundaries.
 
 Every real mapping requires a tagged source fixture demonstrating the old contract and a test of the destination value, source-version boundary, destination collision and report. Synthetic mappings test the mechanism without pretending an option was actually renamed. Existing preference-path rename handling is separate and unchanged.
 
-## Intended implementation boundary after approval
+## Implementation boundary
 
 - New app-only carry-over module: raw compatibility reading, snapshot lookup, the one rename table, field filtering, structured reports and unchanged final `validate` call.
 - [preferences.py](../../src/clawshot/app/preferences.py): structurally checked preset persistence and atomic CRUD. Retain the existing file/location and unrelated values.
 - [schema.py](../../src/clawshot/app/schema.py): reuse its current defaults, metadata, types and override validation; extract helpers only where necessary to avoid a second policy. Do not weaken strict `validate` for ordinary callers.
 - [sharing.py](../../src/clawshot/app/sharing.py): retain current functions' exact strict behavior. Compatibility lives behind a separate explicit operation.
-- [server.py](../../src/clawshot/ui/server.py): authenticated preset save/load/overwrite/delete and older-string carry-over operations; schema lists user presets without making a stale entry block startup. This file was not included in assigned ownership: request the import gap after line 31, the GET schema block at lines 131–155, and new route insertion after line 192 before implementation. Existing strict import/shared-seed handling at lines 182–192 stays behavior-identical.
+- [server.py](../../src/clawshot/ui/server.py): Claude granted the import gap after line 31, GET schema lines 131–155, and new routes after line 192 for authenticated preset actions and compatibility loading. Existing strict import/shared-seed handling at lines 182–192 stays behavior-identical.
 - [app.js](../../src/clawshot/ui/static/app.js), [index.html](../../src/clawshot/ui/static/index.html), and narrowly scoped existing CSS: preset actions, confirmations, explicit import action, plain accessible report. Use the existing request-revision guard to prevent a late response overwriting later edits.
-- [settings reference](../../docs/settings.md): add exactly one new section for saved presets, update reports, exact replay versus reuse, startup behavior and downgrade limitation. Leave existing entrance and world-pickup sections unchanged. Do not edit app setting-help metadata or tracker files. No player documentation changes before wording approval.
+- [settings reference](../../docs/settings.md): add exactly one new section for saved presets, update reports, exact replay versus reuse, startup behavior and the separate storage file. Leave existing entrance and world-pickup sections unchanged. Do not edit app setting-help metadata or tracker files. Kareem approved the proposed wording before implementation.
+- Claude additionally granted one application-only [release.py](../../src/clawshot/ui/release.py) `EXTRA` entry for `settings_releases.json` and its archive regression. The released archive's actual snapshot bytes are loaded to carry the tagged fixture in that test. The seed-pack source whitelist and `resources.toml` are unchanged.
 - Focused app/schema/sharing/persistence/UI tests; historical string and snapshot provenance. No generator, world, patch, pack, resource-list or version changes.
 
-## Verification plan and unchanged-seed proof
+## Verification and unchanged-seed proof
 
-These are planned checks, not reported passes. Do not execute application imports, pytest, generation, browsers or boots while the player's game/stream gate is active.
+The automated results below were obtained after the synthetic-only GAME CLOSED authorization and successful player-process queries. No full suite, real-dump generation, dump-tier test, headless driver or boot was run.
 
 1. App/persistence cases: save all settings (including defaults, Advanced values and explicit-false overrides); independent Preferences/Application restart; overwrite/delete/cancel; duplicate/reserved/Unicode names; corrupt entry isolation; unrelated paths/consent/roots preserved; failed atomic write; deleting does not change the form or seed library. Startup remains Recommended and no auto-write occurs.
 2. Carry-over cases: one removed key beside valid settings; invalid enum/integer/type with bool distinct from int; partially stale multi-selection; supported and unsupported nested logic siblings; retired setting; new control at default; changed historical default; renamed key/value and collision; dependency conflict without order-dependent resets; repeated loads do not mutate the source. Preserve existing disabled-option, exclusion and numbered-map restrictions.
 3. Sharing cases: exact-version import and shared-seed behavior/error text unchanged; other-version strict routes still refuse and leave jobs idle; explicit older import succeeds and reports; malformed/bounded/unknown-source cases; no number/output/job mutation; the supplied literal 0.3.4 string stays accepted on its exact version and yields the same canonical CS1. Do not print decoded player choices in public records.
-4. Historical oracle: create a separate worktree at `v0.3.3`; use that tag's own decoder/defaults on an actual release-format string. Keep the decoded oracle and extraction script private. Commit only the allowed settings-string fixture, provenance and purpose-written assertions, not a decoded dump. Also exercise bare `CS1`, because it catches the missing-default problem that a dense example can hide. Validate snapshots against each tagged source contract after execution is allowed.
-5. Byte proof: preserve encoder/decoder/share code, generator/version/defaults and generation inputs. Use golden CS1/share strings captured from the unchanged baseline. At the same version, compare a direct Settings request with save/restart/load and with the equivalent carried-over validated request: identical canonical CS1, complete synthetic output file sets/bytes, spoiler, play note and output digest. Compare baseline versus changed worktree on the same tiny synthetic world and private seed number, not merely two runs of new code. Reuse [sharing output tests](../../tests/test_ui_sharing.py) and [settings behavior tests](../../tests/test_settings.py). Preference names, reports and CRUD must never enter GenerationRequest or output. This proves application transparency, not identical seeds across generator versions.
-6. After the last implementation edit, run scoped Ruff format/check and the affected app/schema/sharing tests plus directly affected preference and transport callers. After GAME CLOSED and a successful player-process query, use one windowless BelowNormal focused run with pytest-xdist `-n 2`, `CLAWSHOT_WORKERS=1`, and dump variables unset. No full suite, native/dump test, seed batch or gate is authorized by this proposal. Any required real-dump parity check needs a separate GO and ordered lock turn.
-7. After the same gate opens, use an isolated headless Chromium session with temporary preferences to exercise the actual preset UI, report, keyboard focus, cancellation and older-string action. View the resulting screenshots and record their paths outside this public document. No game launch or game-folder write.
+4. Historical oracle: 17 detached release-tag worktrees supplied their own Settings defaults and visible-control/boolean-default metadata, deduplicated into 8 snapshots. Tag/commit provenance is bundled with each version. The `v0.3.3` tag's own encoder and decoder produced and checked the committed earlier-release string fixture. Only the string and provenance are committed; its decoded oracle and collection script stay private. Tests also exercise bare `CS1` from `v0.1.1` and the supplied 0.3.4 string, including save/restart/load without changing its canonical bytes.
+5. Byte proof: encoder/decoder/share code, generator/version/defaults and generation inputs are unchanged. Permanent tests compare direct Settings with save/restart/load and equivalent carried-over requests: identical canonical/share strings, complete synthetic output file sets/bytes, spoiler, play note and output digest. A separate two-case harness compares the unchanged baseline with this worktree on the same tiny synthetic world and private seed number, including every written file and the returned canonical settings. Existing [sharing output tests](../../tests/test_ui_sharing.py) and [settings behavior tests](../../tests/test_settings.py) also pass. Preference names, reports and CRUD never enter GenerationRequest or output. This proves application transparency, not identical seeds across generator versions.
+6. Scoped checks and focused app/schema/sharing/persistence/transport callers ran with pytest-xdist `-n 2`, `CLAWSHOT_WORKERS=1`, BelowNormal, windowless, one run at a time, with dump variables unset. The source-only release extraction constructed Settings and encoded/decoded the fixture; it did not generate a seed or read a game dump.
+7. The private headless-v1 driver uses the real no-open UI with temporary preferences and a temporary seed-library root in both process modes. It never discovers the player's seed library. Claude will run its actual-surface, focus, cancellation, request-ordering and screenshot checks separately; it has not been executed by this track.
 
 A native seed remains governed by the unchanged [architecture contract](../01-architecture.md). Nothing here changes what logic counts or how any resource is written. Existing settings strings, share strings and already-built seeds remain untouched; choosing different settings is always an explicit player action.
 
-## Acceptance and current evidence
+## Acceptance and handoff
 
-- Product code changed: **0 files**. Tests written: **0**. Tests run: **0**. No pytest collection, clawshot imports, seed generation, dump processing, browser, boot or game execution.
-- Evidence obtained: source inspection of the linked implementation/tests and local release-tag source. No compatibility/import/output-equality pass is claimed yet.
-- All wording, automatic-last-used policy, persistence behavior and conflict handling above are proposed by cs27h, not attributed to Kareem as decisions. **Implementation waits for approval.**
-- UI acceptance after implementation: save, relaunch/update, load/report, overwrite and delete, about 5 minutes; older-string warning/import and strict replay refusal, about 3 minutes. Kareem reviews the words before shipping.
-- In-game play rows: none required by this application-only design; no new game resource or runtime behavior is introduced. This is not a claim of game validation. Any later requested game parity check belongs to the maintainer on Longshot 3.2.0 and requires separate authorization.
+### Changed files
+
+- `src/clawshot/app/`: `carryover.py`, `preset_store.py`, `preset_words.py`, `preferences.py`, `schema.py`, `settings_releases.json`.
+- `src/clawshot/ui/`: `server.py`, `release.py`, `static/app.js`, `static/index.html`, `static/style.css`.
+- `tests/`: `test_app_presets.py`, `test_app_carryover.py`, `test_ui_presets.py`, `test_ui_release.py`, `settings_carry_release.json`.
+- [Settings reference](../../docs/settings.md): one new section only; this round record.
+
+The original sharing functions, built-in presets, app setting-help metadata, tracker, generator, world, patchers, pack source whitelist, resource list and version are unchanged.
+
+### Checks run
+
+52 new test functions cover persistence, compatibility, transport and archive delivery, including parameterized edge cases. Final selected results:
+
+| Check | Result |
+| --- | --- |
+| `uv run ruff format --check` and `uv run ruff check`, 11 changed Python files | Pass |
+| `py_compile`, 11 changed Python files and 4 private harness files | Pass |
+| `node --check src/clawshot/ui/static/app.js` | Pass |
+| Front-end version ordering: stable, pre-release, shortened, newer and malformed prefixes | 14 passed |
+| PowerShell focused-launcher syntax | Pass |
+| Focused app/schema/sharing/preferences/transport callers, 13 files | 456 passed, 79.81 s |
+| App release archive caller, including actual shipped snapshot import | 3 passed, 3.41 s |
+| Unchanged baseline versus this worktree, all synthetic seed file bytes, Defaults and custom settings | 2 passed, 6.01 s |
+
+The 13-file command was:
+
+```sh
+uv run --with pytest-xdist pytest -n 2 -q tests/test_app_presets.py tests/test_app_carryover.py tests/test_ui_presets.py tests/test_app_schema.py tests/test_settings.py tests/test_app.py tests/test_ui_sharing.py tests/test_ui.py tests/test_ui_first_run.py tests/test_ui_games.py tests/test_app_updates.py tests/test_ui_updates.py tests/test_app_library.py
+```
+
+The archive caller ran with `uv run --with pytest-xdist pytest -n 2 -q tests/test_ui_release.py`.
+The private two-case parity harness used the same caps. Its unchanged baseline is `v0.3.4`,
+`f8daa66a8eebd94af4c15965925e7d49a35ed747`; the complete synthetic file-name/byte dictionaries,
+including spoiler and play note, matched. Permanent transport tests also compare direct, saved/restarted
+and carried settings, canonical/share strings, output digest and every written synthetic file.
+
+No assertion was weakened in the strict validator. Synthetic fixtures explicitly declare the logic flags
+they exercise; malformed-byte coverage uses genuinely invalid UTF-8 rather than a runtime-specific nesting assumption.
+
+### Unproven and remaining acceptance
+
+- **Not run:** full suites, dump-tier files, real-dump seeds, sweeps, native parity, browser/headless driver, game or boot. No resource-list entry was added.
+- **Actual UI remains unproven:** the private headless-v1 driver is written and syntax-checked, never run. It requires Claude's separate execution and viewed screenshots; no screenshot or visual-fit pass is claimed.
+- Human UI acceptance: save, relaunch/update, load/report, overwrite and delete, about **5 minutes**; older-string warning/import and strict replay refusal, about **3 minutes**.
+- In-game play rows: **none, 0 minutes** for this application-only change. No new runtime/resource behavior is introduced. This does not certify any game result; any later game check belongs to the maintainer on Longshot 3.2.0.

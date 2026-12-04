@@ -950,3 +950,111 @@ dialog p {
   text-align: left;
   vertical-align: top;
 }
+.preset-area {
+  margin: 0 0 18px;
+}
+.preset-area > .help:first-of-type {
+  margin: 0 0 12px;
+}
+.preset-area .settings-toolbar {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0 0 10px;
+}
+#preset-heading:focus-visible,
+.carry-report:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.saved-presets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.saved-preset {
+  display: flex;
+  gap: 6px;
+}
+.saved-preset button {
+  padding: 5px 13px;
+  font-size: 13px;
+}
+.saved-preset .saved-preset-load {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.carry-report,
+.carry-row {
+  border-left: 3px solid var(--amber);
+  background: var(--description);
+  padding: 10px 13px;
+  font-size: 13px;
+}
+.carry-report {
+  margin: 12px 0 0;
+}
+.carry-report h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: var(--amber);
+}
+.carry-report h4 {
+  margin: 10px 0 4px;
+  font-size: 13px;
+}
+.carry-report p {
+  margin: 0 0 6px;
+}
+.carry-report ul {
+  margin: 0;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
+.carry-report button {
+  margin-top: 10px;
+  font-size: 12px;
+  padding: 6px 12px;
+}
+.carry-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+.carry-row p {
+  margin: 0;
+}
+.carry-row button {
+  font-size: 12px;
+  padding: 6px 12px;
+}
+.dialog-error {
+  color: var(--error);
+}
+#preset-save-dialog,
+#preset-confirm-dialog {
+  max-width: 560px;
+}
+#preset-save-dialog label {
+  display: block;
+  margin-top: 14px;
+}
+#preset-save-dialog input {
+  display: block;
+  width: 100%;
+  margin: 6px 0 0;
+  color: var(--fg);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  font: inherit;
+  padding: 7px;
+}
+#preset-save-dialog input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}

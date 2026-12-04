@@ -151,6 +151,27 @@ def schema() -> list[dict]:
     return [row for row in _rows() if not row.get("hidden")]
 
 
+def validate_value(info: dict, value) -> None:
+    """The presentation checks shared by strict validation and explicit compatibility loading."""
+    kind = info["kind"]
+    if kind == "boolean" and type(value) is not bool:
+        raise ValueError(f"{info['label']} must be a boolean")
+    if kind == "integer" and (type(value) is not int or not info["min"] <= value <= info["max"]):
+        raise ValueError(f"{info['label']} must be an integer from {info['min']} to {info['max']}")
+    if kind == "choice" and value not in info["choices"]:
+        raise ValueError(f"{info['label']} must be one of {info['choices']}")
+    if kind == "multi" and info.get("display") == "locations":
+        # Names belong to the selected world, possibly a caller's own: prepare refuses unknown ones.
+        if not isinstance(value, (list, tuple)) or not all(isinstance(v, str) for v in value):
+            raise ValueError(f"{info['label']} must be a list of location names")
+    elif kind == "multi" and (not isinstance(value, (list, tuple)) or any(v not in info["choices"] for v in value)):
+        raise ValueError(f"{info['label']} must select from {info['choices']}")
+    selected = value if kind == "multi" else [value] if kind == "choice" else []
+    for option in info["options"]:
+        if option["disabled"] and option["value"] in selected:
+            raise ValueError(f"{option['label']}: {option['reason']}")
+
+
 def validate(
     values: dict | None = None, *, text: str | None = None, spec: dict | None = None, seed: int | None = None
 ) -> Settings:
@@ -184,23 +205,7 @@ def validate(
         merged["shuffle"] = [kind for kind in shuffle if kind not in gifts.GIFT_TYPES] + [gifts.SHUFFLE]
     for key, info in known.items():
         value = values.get(key, info["default"]) if key in switches else merged[key]
-        kind = info["kind"]
-        if kind == "boolean" and type(value) is not bool:
-            raise ValueError(f"{info['label']} must be a boolean")
-        if kind == "integer" and (type(value) is not int or not info["min"] <= value <= info["max"]):
-            raise ValueError(f"{info['label']} must be an integer from {info['min']} to {info['max']}")
-        if kind == "choice" and value not in info["choices"]:
-            raise ValueError(f"{info['label']} must be one of {info['choices']}")
-        if kind == "multi" and info.get("display") == "locations":
-            # Names belong to the selected world, possibly a caller's own: ``prepare`` refuses unknown ones.
-            if not isinstance(value, (list, tuple)) or not all(isinstance(v, str) for v in value):
-                raise ValueError(f"{info['label']} must be a list of location names")
-        elif kind == "multi" and (not isinstance(value, (list, tuple)) or any(v not in info["choices"] for v in value)):
-            raise ValueError(f"{info['label']} must select from {info['choices']}")
-        selected = value if kind == "multi" else [value] if kind == "choice" else []
-        for option in info["options"]:
-            if option["disabled"] and option["value"] in selected:
-                raise ValueError(f"{option['label']}: {option['reason']}")
+        validate_value(info, value)
     settings = Settings(**merged)
     for key, info in switches.items():
         if key not in values:
@@ -252,9 +257,12 @@ def _validate_exclusions(spec: dict, settings: Settings, effective: Settings, wo
 
 
 def settings_payload(settings: Settings) -> dict:
-    """Form values include derived logic switches and preserve explicit overrides in ``logic``.
-    Editing a switch clears its old override through the metadata's existing ``clears`` convention."""
-    values = asdict(settings)
+    """Form values preserve explicit logic overrides; editing a switch clears its own override."""
+    return form_payload(asdict(settings)) | {"settings_string": settings.to_string()}
+
+
+def form_payload(values: dict) -> dict:
+    """Project an owned canonical values dictionary, including a combination needing correction."""
     rows = _rows()
     for info in rows:
         if info.get("hidden"):
@@ -277,7 +285,7 @@ def settings_payload(settings: Settings) -> dict:
             if not enabled:
                 inactive[info["key"]] = condition["reason"]
                 break
-    return {"values": values, "settings_string": settings.to_string(), "inactive": inactive}
+    return {"values": values, "inactive": inactive}
 
 
 def presets(*, spec: dict | None = None) -> list[dict]:
