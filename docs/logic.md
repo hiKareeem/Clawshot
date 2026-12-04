@@ -232,6 +232,8 @@ Ice end-chest state enables entry; which of the two values matters was not separ
 played save-edit control, not a normal-progression or modded Clawshot certification. See
 [the Water gate evidence](../plans/rounds/r16-water-gate.md).
 
+Adult Link's route between Zora's Domain and Zora's Fountain no longer requires Ruto's Letter; the child's route and each check's own requirements are unchanged.
+
 **Zora's River entrance wall:** both directions between `ZR Front` and `Zora River` require
 `can_blast_or_smash` or the native `Zora River Domain Arrival` event. Entering from the Lost Woods
 does not bypass the downstream wall. Kareem met it going downstream on Longshot 3.2.0 (0.2.6);
