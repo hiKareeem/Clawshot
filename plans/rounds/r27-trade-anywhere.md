@@ -103,7 +103,7 @@ The independent adapters already bypass legacy caller stage writes. Reusing thes
 unchanged is therefore not an independent retry service. Any chosen policy must preserve
 No/wrong-item/failed-admission behavior and never grant the shuffled source reward twice.
 
-## C implementation — written, not executed or played
+## C implementation — focused file tests pass; not played
 
 `patch/trade_no_spoil.py` builds six resource transforms only when `enabled=True`;
 disabled output returns before reading the dump. This is an internal composition boundary,
@@ -222,9 +222,9 @@ adapter convention. Both existing native callers explicitly opt in. One syntheti
 requires the disabled adapter to work without a dump; one native folder case compares
 effective GameDataList (including saved table layout/native UInt) and resource size table
 bytes with native output when disabled. The Claim adapter still uses only saved Bool state
-and the existing UInt. These two new tests are authored, not run; the isolated disabled
-folder is not the complete generator option-off identity proof. The held Float helper is
-now obsolete under C and removed, rather than committed as an unused dependency.
+and the existing UInt. Both new disabled-boundary cases now pass in the post-release
+focus below; the isolated folder still is not a complete generator option-off identity
+proof. The unused Float helper was removed under C, not retained as a dependency.
 Enabled receipt, native wait and timestamp-cutover assertions remain intact.
 
 ## Answers: selecting several items and the child/mask scope
@@ -276,10 +276,10 @@ return/reborrow rules, NPC reactions or their access logic. **Recommendation: a 
 child/mask track after adult selector acceptance**, not a silent expansion of this option.
 This paragraph is research only; no child/mask code or policy is changed.
 
-## First permitted test run
+## First permitted test run — now completed
 
-The preservation commit's last edits were not run. Queue these before calling the carryover
-verified, after explicit test permission and a successful fresh player-process query:
+The preservation commit's last receipt-isolation edits needed verification. The following
+coverage was queued before permission and is included in the post-release passing focus:
 
 - `tests/test_trade_claim.py`: first successful receipt with co-owned ingredients and an
   unchanged minigame timer, failed/unrelated receipt, duplicate/reacquisition and disabled
@@ -298,8 +298,8 @@ verified, after explicit test permission and a successful fresh player-process q
 
 The preservation commit's mixed timed/Claim tests are superseded by C, not silently
 certified as passing. Their timing module is removed, and co-owned stock/minigame
-preservation remains in the standalone Claim test. All new/modified pytest remains unrun
-until explicit test permission and a fresh successful player-game query.
+preservation remains in the standalone Claim test. The active C/Claim cases and gift-flag/
+hand-in/hatch callers have now passed; obsolete timed-policy assertions were not replayed.
 
 ## Lost Woods acceptance — not staged
 
@@ -377,13 +377,14 @@ After the last C product/test edit, the scoped commands covered **30 Python file
 - `uv run --frozen python -m py_compile`: **pass**.
 
 New authored coverage totals **23 cases** (14 synthetic C, seven native C, two Claim
-disabled-boundary edges), with the existing co-owned Claim receipt case updated. None
-was executed as pytest. Final selector launcher receipts separately show both safe dry
+disabled-boundary edges), with the existing co-owned Claim receipt case updated. At that
+first WIP checkpoint none had executed as pytest. Final selector launcher receipts show both safe dry
 runs returned zero, source/baseline identity retained, and `game_started=false`.
 
-Pytest run: **0**, not even collection; permission remains held. No seed generation,
-compiled build, timing run, clock experiment or game launch. The explicitly requested
-selector-only UI diagnostic was staged and dry-run, not booted. C has no play packet.
+At the first WIP checkpoint pytest count was **0**, not even collection, because permission
+was held. No seed generation, compiled build, timing run, clock experiment or game launch.
+The explicitly requested selector-only UI diagnostic was staged and dry-run, not booted.
+C has no play packet.
 
 No new resource-list entry is added by round-27 edits; the merge carries six earlier pack
 inputs (selector table/layout, Anju schedule, Lost Woods creation/navigation/collision).
@@ -391,5 +392,53 @@ The shared dump fixture is not changed. These six added working-set inputs still
 the later complete pack/NUP integration check; no generation batch is authorized here.
 
 Held: selector menu/focus/assignment/show acceptance; complete option/pool/logic/tracker/
-spoiler integration; complete option-off seed/save-layout/size-table equality; focused
-execution after permission/player check; all C/Claim/Lost Woods play. **WIP, not merge-ready.**
+spoiler integration; complete option-off seed/save-layout/size-table equality; all C/Claim/
+Lost Woods play. Focused C/Claim execution is green below. **WIP, not merge-ready.**
+
+## Post-release focused verification
+
+Published main `f8daa66a8eebd94af4c15965925e7d49a35ed747` (0.3.4) was merged without
+conflicts, never rebased. The release changes docs/version only relative to this track's
+base. The resulting merge head is `bbaf9b235efc4eff951864f32502c9eec4ceff25`.
+The maintainers released focused tests and supplied a serialized dump-turn ruling.
+
+Synthetic focus: **114 passed in 2.62 seconds** (`synthetic-01` receipt):
+
+```sh
+uv run --frozen --with pytest-xdist==3.8.0 pytest -n 2 -vv --tb=long \
+  tests/test_trade_no_spoil.py tests/test_trade_claim.py tests/test_gifts.py \
+  tests/test_trade_handins.py tests/test_trade_hatch.py
+```
+
+The windowless runner cleared all dump variables and inherited pytest options, set
+`CLAWSHOT_WORKERS=1`, and verified child priority `0x4000` (BelowNormal). Its fresh
+`Get-CimInstance Win32_Process` query succeeded with an empty player list. This includes
+all 14 C synthetic cases, standalone Claim receipt/wait cases, the seven Bool byte
+baselines and the hand-in/hatch callers. No failing or skipped case is counted as a pass.
+
+Native focus: **13 passed in 3.03 seconds** (`dump-01` receipt): all seven C cases plus
+all six Claim cases, with no failures or skips.
+
+```sh
+uv run --frozen --with pytest-xdist==3.8.0 pytest -n 2 -vv --tb=long \
+  tests/test_trade_no_spoil_dump.py tests/test_trade_claim_dump.py
+```
+
+Only that command's environment supplied `OOT_ROMFS`, `OOT_NUP` and the approved
+layered `OOT_DUMP`; `CLAWSHOT_WORKERS=1`, priority `0x4000`, windowless child and a
+new successful empty-player query were independently recorded. The ordered shared lock
+was acquired with this branch/head in `owner.txt` after the preceding release; it was
+released immediately after the passing result, inside the 15-minute cap. The next track
+was explicitly handed the turn. Only the two named focused files ran; no unrelated dump
+tests or generation batch ran.
+
+The native readbacks prove C's saved-row/race-predicate isolation, closed delivery starts
+and shared trade-loss routes, separate dream-loss closure, all three givers' first-versus-
+retry boundaries, and option-off native resource/size-table bytes. Claim proves native
+bag/hatch receipt composition, waiting-scene and 72-hour query preservation, unreachable
+Eyedrops timestamp reset, unchanged native UInt, and disabled save-layout/size-table bytes.
+These are data/graph proofs, **not in-game timer, menu, hand-in or save/reload observations**.
+
+No seed build or boot was performed. The maintainer accepted the selector headless request
+for after the last serialized turn; item-screen captures and player acceptance remain
+pending. C has no staged play packet, and full option/seed integration remains held.
