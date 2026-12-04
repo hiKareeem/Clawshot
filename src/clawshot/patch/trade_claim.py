@@ -85,7 +85,7 @@ def _initialize(chart: evfl.Flowchart, continuation: int) -> int:
 
 
 def receipt_transform(flow: str, commits: tuple[str, ...]) -> Callable[[bytes], bytes]:
-    """Compose after compiled grants/hatch/timed captures; stock alone cannot start a wait."""
+    """Compose after compiled grants/hatch captures; stock alone cannot start a wait."""
 
     def transform(data: bytes) -> bytes:
         document = _read(data, flow)
@@ -189,8 +189,10 @@ def wait_transform(data: bytes) -> bytes:
     return _write(document, first)
 
 
-def build(romfs: str | Path) -> FileChanges:
-    """Internal composition only; does not expose a partial trade-shuffle setting."""
+def build(romfs: str | Path, *, enabled: bool = False) -> FileChanges:
+    """Internal opt-in composition; disabled output does not read or alter native save data."""
+    if not enabled:
+        return {}
     root = Path(romfs)
     dictionaries = zsdic.Dictionaries.from_romfs(root)
     versions = byml.read(dictionaries.decompress(FLOW_VERSIONS, (root / FLOW_VERSIONS).read_bytes()))["Versions"]

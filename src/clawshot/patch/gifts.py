@@ -1019,10 +1019,8 @@ def _table_end(data: Mapping, keep: Callable[[str, Mapping], bool]) -> int:
     return SAVE_HEADER + ENTRY_SIZE * (pairs + 1 + len(TYPES))
 
 
-def _add_saved_scalars(tree: Mapping, names: Sequence[str], kind: str) -> None:
-    """Add permanent saved Bool or Float rows and their eight-byte pairs in both save tables."""
-    if kind not in ("Bool", "Float"):
-        raise GiftPatchError(f"unsupported saved scalar type {kind!r}: expected Bool or Float")
+def add_flags(tree: Mapping, names: Sequence[str]) -> None:
+    """Add saved Bools, growing progress.sav's entry table and the table of every saved entry."""
     data, meta = tree["Data"], tree["MetaData"]
     file_end = _table_end(data, lambda t, e: int(e["SaveFileIndex"]) == SAVE_FILE)
     all_end = _table_end(data, lambda t, e: t not in UNSAVED_TYPES)
@@ -1040,23 +1038,18 @@ def _add_saved_scalars(tree: Mapping, names: Sequence[str], kind: str) -> None:
         taken.add(key)
         new.append(
             {
-                "DefaultValue": False if kind == "Bool" else byml.F32(0.0),
+                "DefaultValue": False,
                 "Hash": U32(key),
                 "ResetTypeValue": I32(FLAG_RESET_TYPE),
                 "SaveFileIndex": I32(0),
             }
         )
-    data[kind].extend(new)
+    data["Bool"].extend(new)
     grow = ENTRY_SIZE * len(new)
     for key in ("SaveDataOffsetPos", "SaveDataSize"):
         meta[key][SAVE_FILE] = I32(int(meta[key][SAVE_FILE]) + grow)
     for key in ("AllDataSaveOffset", "AllDataSaveSize"):
         meta[key] = I32(int(meta[key]) + grow)
-
-
-def add_flags(tree: Mapping, names: Sequence[str]) -> None:
-    """Add saved Bools, growing progress.sav's entry table and the table of every saved entry."""
-    _add_saved_scalars(tree, names, "Bool")
 
 
 def game_data_transform(names: Sequence[str]) -> Callable[[bytes], bytes]:

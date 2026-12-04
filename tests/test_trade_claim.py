@@ -3,10 +3,14 @@
 import pytest
 
 from clawshot.formats import evfl
-from clawshot.patch import trade_claim, trade_handins, trade_hatch
+from clawshot.patch import trade_claim, trade_handins, trade_hatch, trade_no_spoil
 
 CHECKS, _ = trade_handins.load()
 FINAL = CHECKS["DMT Biggoron"]
+
+
+def test_disabled_claim_adapter_needs_no_dump_and_returns_no_changes(tmp_path):
+    assert trade_claim.build(tmp_path / "absent-dump", enabled=False) == {}
 
 
 def receipt_graph(count=1):
@@ -101,10 +105,11 @@ def run(document, *, entry="Give", reward=trade_claim.CLAIM, stock=None, fields=
     raise AssertionError("Claim flow lost its continuation or cycles")
 
 
-def test_first_successful_claim_receipt_stamps_before_marking_started_and_preserves_other_clocks():
+def test_first_successful_claim_receipt_preserves_coowned_items_and_minigame_clock():
     fields = {"MiniGame_TimerValue": 8012.125, "MiniGame_TimerValueLimit": 0.0}
-    stock, actual, effects = run(receipt(2), fields=fields, now=0, succeeds=(False, True))
-    assert stock == {trade_claim.CLAIM: 1}
+    held = dict.fromkeys(trade_no_spoil.ITEMS, 1)
+    stock, actual, effects = run(receipt(2), stock=held, fields=fields, now=0, succeeds=(False, True))
+    assert stock == held | {trade_claim.CLAIM: 1}
     assert actual == fields | {trade_claim.TIMESTAMP: 0, trade_claim.STARTED: True}
     assert effects == ["stamp", trade_claim.STARTED, "Continue"]
 

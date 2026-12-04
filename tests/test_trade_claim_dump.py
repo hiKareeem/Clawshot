@@ -5,6 +5,8 @@ import pytest
 from clawshot.formats import byml, evfl, zsdic
 from clawshot.patch import bags, gifts, trade_claim, trade_handins, trade_hatch
 from clawshot.patch.gamedata import GAME_DATA_LIST
+from clawshot.patch.plan import Plan
+from clawshot.patch.write import write
 from clawshot.save import key
 
 pytestmark = pytest.mark.dump
@@ -13,7 +15,7 @@ pytestmark = pytest.mark.dump
 @pytest.fixture(scope="module")
 def sources(romfs):
     dictionaries = zsdic.Dictionaries.from_romfs(romfs)
-    changes = trade_claim.build(romfs)
+    changes = trade_claim.build(romfs, enabled=True)
     raw = {path: dictionaries.decompress(path, (romfs / path).read_bytes()) for path in changes}
     return changes, raw
 
@@ -151,3 +153,14 @@ def test_claim_state_adds_only_one_saved_bool_and_preserves_native_timestamp_uin
         assert meta[name] == old[name] + 8
     for name in ("SaveDataOffsetPos", "SaveDataSize"):
         assert meta[name] == [old[name][0] + 8, *old[name][1:]]
+
+
+def test_disabled_claim_folder_keeps_native_save_layout_timestamp_and_size_table(romfs, tmp_path):
+    from clawshot.formats import rstb
+
+    changes = trade_claim.build(romfs, enabled=False)
+    write(Plan([], [], []), romfs, tmp_path, extra_changes=(changes,))
+    for path in (GAME_DATA_LIST, rstb.TABLE_PATH):
+        original = (romfs / path).read_bytes()
+        output = tmp_path / "romfs" / path
+        assert (output.read_bytes() if output.exists() else original) == original

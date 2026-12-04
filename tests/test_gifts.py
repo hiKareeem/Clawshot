@@ -443,50 +443,6 @@ def test_add_flags_binary_matches_main_109d8cbc(names, order, expected):
     assert hashlib.sha256(byml.write(tree, order)).hexdigest() == expected
 
 
-def test_saved_float_rows_keep_fractional_type_and_share_bool_save_layout():
-    tree = game_data_list()
-    tree["Data"]["Float"] = []
-    old = copy.deepcopy(tree)
-    names = ("Test.Clock.Mushroom", "Test.Clock.Frog", "Test.Clock.Eyedrops")
-    gifts._add_saved_scalars(tree, names, "Float")
-    gifts.add_flags(tree, ["Test.Claim.Started"])
-    written = byml.read(byml.write(tree))
-    assert written["Data"]["Float"] == [
-        {
-            "DefaultValue": byml.F32(0.0),
-            "Hash": U32(murmur3_32(name.encode())),
-            "ResetTypeValue": I32(8),
-            "SaveFileIndex": I32(0),
-        }
-        for name in names
-    ]
-    assert all(type(row["DefaultValue"]) is byml.F32 for row in written["Data"]["Float"])
-    assert written["Data"]["Bool"][:-1] == old["Data"]["Bool"]
-    assert written["MetaData"] == {
-        "AllDataSaveOffset": old["MetaData"]["AllDataSaveOffset"] + 32,
-        "AllDataSaveSize": old["MetaData"]["AllDataSaveSize"] + 32,
-        "SaveDataOffsetPos": [old["MetaData"]["SaveDataOffsetPos"][0] + 32, I32(40)],
-        "SaveDataSize": [old["MetaData"]["SaveDataSize"][0] + 32, I32(80)],
-    }
-
-
-def test_saved_scalar_rejects_cross_type_collision_without_changing_layout():
-    tree = game_data_list()
-    tree["Data"]["Float"] = []
-    before = copy.deepcopy(tree)
-    with pytest.raises(GiftPatchError, match="already has an entry"):
-        gifts._add_saved_scalars(tree, ["A"], "Float")
-    assert tree == before
-
-
-def test_saved_scalar_does_not_admit_unapproved_uint():
-    tree = game_data_list()
-    before = copy.deepcopy(tree)
-    with pytest.raises(GiftPatchError, match="unsupported saved scalar type"):
-        gifts._add_saved_scalars(tree, ["Test.Claim.Stamp"], "UInt")
-    assert tree == before
-
-
 def test_every_linked_gift_check_has_a_rule():
     linked = {d.oot_randomizer_name for d in definitions.load() if isinstance(d.id, str) and d.oot_randomizer_name}
     rules = gifts.load()
