@@ -45,6 +45,10 @@ WORDS = {
     "collision": "{old_setting}: not carried over because {new_setting} is already recorded.",
     "added_heading": "Added since Clawshot {version}",
     "added": "{setting}: {default} (default).",
+    "detail": "{setting}: {value}.",
+    "on": "On",
+    "off": "Off",
+    "none": "None",
     "missing_heading": "Not recorded in the source",
     "unknown_defaults": (
         "The original defaults for Clawshot {version} are unknown. Settings not recorded in this string "

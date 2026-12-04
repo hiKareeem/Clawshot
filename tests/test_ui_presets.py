@@ -54,7 +54,14 @@ def test_named_settings_restart_and_startup_recommended_are_independent(tmp_path
         assert loaded[0] == 200 and loaded[2]["valid"], loaded
         assert loaded[2]["settings_string"] == validate(values, spec=synthetic_spec()).to_string()
         assert loaded[2]["message"] == text("loaded", name="My choices")
-        assert not any(loaded[2]["report"].values())
+        assert loaded[2]["report"] == {
+            "lost": [],
+            "renamed": [],
+            "added": [],
+            "missing": [],
+            "notice": "",
+            "details": ["Logic overrides: Free time travel (experimental): Off."],
+        }
         assert request(server, "job")[2]["status"] == "idle"
     assert config.read_bytes() == paths_before
 

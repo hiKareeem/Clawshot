@@ -21,6 +21,9 @@ from clawshot.world.load import build_world, load_spec
 
 MAX_TEXT = 32768
 MAX_DECODED = 256 * 1024
+INTERNAL_FIELDS = frozenset(
+    ("logic", "areas", "goal", "item_location_types", "exclusive_location_types", "location_type_items")
+)
 RELEASES_PATH = Path(__file__).with_name("settings_releases.json")
 
 
@@ -71,7 +74,7 @@ def _parent(values: dict, path: str):
     return node, parts[-1]
 
 
-def _migrate(values: dict, source_version: str, report: dict, rules: tuple[Rename, ...]) -> dict:
+def _migrate(values: dict, source_version: str, report: dict, rules: tuple[Rename, ...], known: dict) -> dict:
     check_renames(rules)
     result = dict(values)
     source = parse_version(source_version)
@@ -97,11 +100,23 @@ def _migrate(values: dict, source_version: str, report: dict, rules: tuple[Renam
             if _json(old_value) == _json(old):
                 value = deepcopy(new)
                 report["renamed"].append(
-                    text("translated", setting=rule.new, old_value=_json(old), new_value=_json(new))
+                    text(
+                        "translated",
+                        setting=rule.new,
+                        old_value=_display(known.get(rule.new, {}), old, known),
+                        new_value=_display(known.get(rule.new, {}), new, known),
+                    )
                 )
                 break
         target[target_key] = value
-        report["renamed"].append(text("renamed", old_setting=rule.old, new_setting=rule.new, value=_json(value)))
+        report["renamed"].append(
+            text(
+                "renamed",
+                old_setting=rule.old,
+                new_setting=rule.new,
+                value=_display(known.get(rule.new, {}), value, known),
+            )
+        )
     return result
 
 
@@ -144,13 +159,27 @@ def _read_string(value: str) -> tuple[str, dict]:
     return source, decoded
 
 
-def _display(info: dict, value) -> str:
-    if info["kind"] in ("boolean", "integer"):
-        return _json(value)
-    labels = {str(option["value"]): option["label"] for option in info["options"]}
+def _plain_label(info: dict) -> str:
+    return info["label"].removesuffix(" (JSON object)").removesuffix(" (JSON array)")
+
+
+def _display(info: dict, value, known: dict | None = None) -> str:
+    """Use the control's labels, never serialized JSON, in player-facing reports."""
+    if type(value) is bool:
+        return text("on" if value else "off")
+    if value is None or (isinstance(value, (str, tuple, list, dict)) and not value):
+        return text("none")
+    if isinstance(value, dict):
+        metadata = known or {}
+        return "; ".join(
+            f"{_plain_label(metadata[key]) if key in metadata else key}: "
+            f"{_display(metadata.get(key, {}), member, known)}"
+            for key, member in value.items()
+        )
+    labels = {str(option["value"]): option["label"] for option in info.get("options", ())}
     if isinstance(value, (tuple, list)):
-        return ", ".join(labels.get(str(part), str(part)) for part in value) or "[]"
-    return labels.get(str(value), _json(value))
+        return ", ".join(labels.get(str(part)) or _display({}, part, known) for part in value)
+    return labels.get(str(value), str(value))
 
 
 def _structural(key: str, value) -> bool:
@@ -178,9 +207,9 @@ def carry_values(
     known = {row["key"]: row for row in rows}
     defaults = asdict(Settings())
     merged = deepcopy(defaults)
-    report = {"lost": [], "renamed": [], "added": [], "missing": [], "notice": ""}
+    report = {"lost": [], "renamed": [], "added": [], "missing": [], "notice": "", "details": []}
     selected_spec = load_spec() if spec is None else spec
-    migrated = _migrate(values, source_version, report, RENAMES if rules is None else rules)
+    migrated = _migrate(values, source_version, report, RENAMES if rules is None else rules, known)
     raw_logic = migrated.get("logic")
     raw_logic = raw_logic if isinstance(raw_logic, dict) else {}
     implicit_logic = {}
@@ -205,7 +234,9 @@ def carry_values(
             continue
         if info.get("hidden"):
             if value != defaults.get(key):
-                report["lost"].append(text("retired", setting=info["label"], default=_display(info, defaults[key])))
+                report["lost"].append(
+                    text("retired", setting=_plain_label(info), default=_display(info, defaults[key], known))
+                )
             continue
         if "logic_override" in info:
             # Saved canonical entries never contain projections; tolerate old presentation records too.
@@ -215,9 +246,9 @@ def carry_values(
                 report["lost"].append(
                     text(
                         "invalid",
-                        setting=info["label"],
-                        old_value=_display(info, value),
-                        default=_display(info, info["default"]),
+                        setting=_plain_label(info),
+                        old_value=_display(info, value, known),
+                        default=_display(info, info["default"], known),
                     )
                 )
                 continue
@@ -242,7 +273,9 @@ def carry_values(
                     if allowed is not None and member not in allowed:
                         raise ValueError("removed location")
                 except (ValueError, TypeError):
-                    report["lost"].append(text("invalid_member", setting=info["label"], old_value=_json(member)))
+                    report["lost"].append(
+                        text("invalid_member", setting=_plain_label(info), old_value=_display(info, member, known))
+                    )
                 else:
                     accepted.append(member)
             merged[key] = accepted
@@ -255,9 +288,9 @@ def carry_values(
             report["lost"].append(
                 text(
                     "invalid",
-                    setting=info["label"],
-                    old_value=_display(info, value),
-                    default=_display(info, defaults[key]),
+                    setting=_plain_label(info),
+                    old_value=_display(info, value, known),
+                    default=_display(info, defaults[key], known),
                 )
             )
             continue
@@ -266,7 +299,13 @@ def carry_values(
                 try:
                     validate_logic_overrides(selected_spec, {override: chosen})
                 except (ValueError, TypeError):
-                    report["lost"].append(text("invalid_logic", setting=f"logic.{override}", old_value=_json(chosen)))
+                    report["lost"].append(
+                        text(
+                            "invalid_logic",
+                            setting=f"logic.{override}",
+                            old_value=_display(known.get(override, {}), chosen, known),
+                        )
+                    )
                 else:
                     merged[key][override] = deepcopy(chosen)
         elif key in ("item_location_types", "location_type_items"):
@@ -274,14 +313,22 @@ def carry_values(
             for name, members in value.items():
                 if not isinstance(name, str) or not isinstance(members, (tuple, list)):
                     report["lost"].append(
-                        text("invalid_member", setting=info["label"], old_value=_json({name: members}))
+                        text(
+                            "invalid_member",
+                            setting=_plain_label(info),
+                            old_value=_display(info, {name: members}, known),
+                        )
                     )
                     continue
                 accepted[name] = [member for member in members if isinstance(member, str)]
                 for member in members:
                     if not isinstance(member, str):
                         report["lost"].append(
-                            text("invalid_member", setting=f"{info['label']}.{name}", old_value=_json(member))
+                            text(
+                                "invalid_member",
+                                setting=f"{_plain_label(info)}.{name}",
+                                old_value=_display(info, member, known),
+                            )
                         )
             merged[key] = accepted
         else:
@@ -296,11 +343,6 @@ def carry_values(
             and parse_version(rule.since) <= parse_version(source_version) <= parse_version(rule.through)
         ):
             source_keys.add(rule.new)
-    for info in rows:
-        if not info.get("hidden") and info["key"] not in source_keys:
-            # Unknown source schemas cannot distinguish absent defaults from newly introduced controls.
-            section = "added" if known_options is not None else "missing"
-            report[section].append(text("added", setting=info["label"], default=_display(info, info["default"])))
     if known_options is None:
         report["notice"] = text("unknown_defaults", version=source_version)
     try:
@@ -314,6 +356,23 @@ def carry_values(
         }
     else:
         payload = player_settings(settings) | {"valid": True, "error": ""}
+    for info in rows:
+        key = info["key"]
+        if info.get("hidden"):
+            continue
+        value = payload["values"][key]
+        default = defaults.get(key, info["default"])
+        if key in INTERNAL_FIELDS:
+            if _json(value) != _json(default):
+                report["details"].append(text("detail", setting=_plain_label(info), value=_display(info, value, known)))
+        elif key not in source_keys:
+            # Unknown sources cannot distinguish omitted defaults from newly introduced controls.
+            section = "added" if known_options is not None else "missing"
+            if _json(value) == _json(info["default"]):
+                row = text("added", setting=_plain_label(info), default=_display(info, value, known))
+            else:
+                row = text("detail", setting=_plain_label(info), value=_display(info, value, known))
+            report[section].append(row)
     return payload | {"source_version": source_version, "report": report}
 
 
@@ -326,7 +385,7 @@ def carry_string(value: str, *, spec: dict | None = None) -> dict:
         payload = player_settings(settings) | {"valid": True, "error": ""}
         return payload | {
             "source_version": source,
-            "report": {"lost": [], "renamed": [], "added": [], "missing": [], "notice": ""},
+            "report": {"lost": [], "renamed": [], "added": [], "missing": [], "notice": "", "details": []},
         }
     releases = release_snapshots()
     release = releases["versions"].get(source)

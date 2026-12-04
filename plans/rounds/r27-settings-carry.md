@@ -2,7 +2,7 @@
 
 ## Status and decision
 
-Built and focused-file verified on 4 December 2026. Claude approved the design and the storage/ownership rulings below. Kareem approved the wording and chose a button click rather than automatic last-used restoration. The private headless UI driver remains unrun for Claude; no in-game result is claimed.
+The base feature is built and focused-file verified on 4 December 2026; Claude reports a 22/22 headless pass on `e26bab8f`. Kareem approved the wording and chose a button click rather than automatic last-used restoration. Claude requested report-value polish afterward; this revision uses control labels and readable values and has a separate headless-v2 driver. No in-game result is claimed.
 
 Kareem's request, verbatim:
 
@@ -101,6 +101,8 @@ Placeholders in braces are substituted, not displayed literally. Setting/choice/
 | Shared-seed mismatch guidance | `To reuse only these settings, open Settings and choose “Use these settings in this version”.` |
 | Successful compatibility import | `Settings carried over from Clawshot {version}.` |
 | Carry-over report heading | `Settings carried over` |
+| Switch and empty-value display words | `On` · `Off` · `None` |
+| Nondefault internal value row | `{setting}: {value}.` |
 | Report loss subsection | `Not carried over` |
 | Removed/unknown option row | `{setting}: no longer available; ignored.` |
 | Unsupported scalar row | `{setting}: {old value} is no longer allowed; using {default}.` |
@@ -152,7 +154,7 @@ Every real mapping requires a tagged source fixture demonstrating the old contra
 
 ## Verification and unchanged-seed proof
 
-The automated results below were obtained after the synthetic-only GAME CLOSED authorization and successful player-process queries. No full suite, real-dump generation, dump-tier test, headless driver or boot was run.
+The automated results below were obtained after the synthetic-only GAME CLOSED authorization and successful player-process queries. This track ran no full suite, real-dump generation, dump-tier test, headless driver or boot; Claude's separately reported headless result is credited below.
 
 1. App/persistence cases: save all settings (including defaults, Advanced values and explicit-false overrides); independent Preferences/Application restart; overwrite/delete/cancel; duplicate/reserved/Unicode names; corrupt entry isolation; unrelated paths/consent/roots preserved; failed atomic write; deleting does not change the form or seed library. Startup remains Recommended and no auto-write occurs.
 2. Carry-over cases: one removed key beside valid settings; invalid enum/integer/type with bool distinct from int; partially stale multi-selection; supported and unsupported nested logic siblings; retired setting; new control at default; changed historical default; renamed key/value and collision; dependency conflict without order-dependent resets; repeated loads do not mutate the source. Preserve existing disabled-option, exclusion and numbered-map restrictions.
@@ -160,7 +162,7 @@ The automated results below were obtained after the synthetic-only GAME CLOSED a
 4. Historical oracle: 17 detached release-tag worktrees supplied their own Settings defaults and visible-control/boolean-default metadata, deduplicated into 8 snapshots. Tag/commit provenance is bundled with each version. The `v0.3.3` tag's own encoder and decoder produced and checked the committed earlier-release string fixture. Only the string and provenance are committed; its decoded oracle and collection script stay private. Tests also exercise bare `CS1` from `v0.1.1` and the supplied 0.3.4 string, including save/restart/load without changing its canonical bytes.
 5. Byte proof: encoder/decoder/share code, generator/version/defaults and generation inputs are unchanged. Permanent tests compare direct Settings with save/restart/load and equivalent carried-over requests: identical canonical/share strings, complete synthetic output file sets/bytes, spoiler, play note and output digest. A separate two-case harness compares the unchanged baseline with this worktree on the same tiny synthetic world and private seed number, including every written file and the returned canonical settings. Existing [sharing output tests](../../tests/test_ui_sharing.py) and [settings behavior tests](../../tests/test_settings.py) also pass. Preference names, reports and CRUD never enter GenerationRequest or output. This proves application transparency, not identical seeds across generator versions.
 6. Scoped checks and focused app/schema/sharing/persistence/transport callers ran with pytest-xdist `-n 2`, `CLAWSHOT_WORKERS=1`, BelowNormal, windowless, one run at a time, with dump variables unset. The source-only release extraction constructed Settings and encoded/decoded the fixture; it did not generate a seed or read a game dump.
-7. The private headless-v1 driver uses the real no-open UI with temporary preferences and a temporary seed-library root in both process modes. It never discovers the player's seed library. Claude will run its actual-surface, focus, cancellation, request-ordering and screenshot checks separately; it has not been executed by this track.
+7. The private headless-v2 driver uses the real no-open UI with temporary preferences and a temporary seed-library root in both process modes. It never discovers the player's seed library. It includes Claude's proven locator-options fix and checks readable report values in B4/B9, default internal omissions and retained nondefault internal detail rows. It has not been executed by this track.
 
 A native seed remains governed by the unchanged [architecture contract](../01-architecture.md). Nothing here changes what logic counts or how any resource is written. Existing settings strings, share strings and already-built seeds remain untouched; choosing different settings is always an explicit player action.
 
@@ -177,7 +179,7 @@ The original sharing functions, built-in presets, app setting-help metadata, tra
 
 ### Checks run
 
-52 new test functions cover persistence, compatibility, transport and archive delivery, including parameterized edge cases. Final selected results:
+59 new test functions cover persistence, compatibility, transport, archive delivery and readable report values, including parameterized edge cases. Final selected results after report polish:
 
 | Check | Result |
 | --- | --- |
@@ -186,17 +188,15 @@ The original sharing functions, built-in presets, app setting-help metadata, tra
 | `node --check src/clawshot/ui/static/app.js` | Pass |
 | Front-end version ordering: stable, pre-release, shortened, newer and malformed prefixes | 14 passed |
 | PowerShell focused-launcher syntax | Pass |
-| Focused app/schema/sharing/preferences/transport callers, 13 files | 456 passed, 79.81 s |
-| App release archive caller, including actual shipped snapshot import | 3 passed, 3.41 s |
-| Unchanged baseline versus this worktree, all synthetic seed file bytes, Defaults and custom settings | 2 passed, 6.01 s |
+| Focused app/schema/sharing/preferences/transport/archive callers, 14 files | 471 passed, 83.92 s |
+| Unchanged baseline versus this worktree, all synthetic seed file bytes, Defaults and custom settings | 2 passed, 7.70 s |
 
-The 13-file command was:
+The 14-file command was:
 
 ```sh
-uv run --with pytest-xdist pytest -n 2 -q tests/test_app_presets.py tests/test_app_carryover.py tests/test_ui_presets.py tests/test_app_schema.py tests/test_settings.py tests/test_app.py tests/test_ui_sharing.py tests/test_ui.py tests/test_ui_first_run.py tests/test_ui_games.py tests/test_app_updates.py tests/test_ui_updates.py tests/test_app_library.py
+uv run --with pytest-xdist pytest -n 2 -q tests/test_app_presets.py tests/test_app_carryover.py tests/test_ui_presets.py tests/test_app_schema.py tests/test_settings.py tests/test_app.py tests/test_ui_sharing.py tests/test_ui.py tests/test_ui_first_run.py tests/test_ui_games.py tests/test_app_updates.py tests/test_ui_updates.py tests/test_app_library.py tests/test_ui_release.py
 ```
 
-The archive caller ran with `uv run --with pytest-xdist pytest -n 2 -q tests/test_ui_release.py`.
 The private two-case parity harness used the same caps. Its unchanged baseline is `v0.3.4`,
 `f8daa66a8eebd94af4c15965925e7d49a35ed747`; the complete synthetic file-name/byte dictionaries,
 including spoiler and play note, matched. Permanent transport tests also compare direct, saved/restarted
@@ -207,7 +207,21 @@ they exercise; malformed-byte coverage uses genuinely invalid UTF-8 rather than 
 
 ### Unproven and remaining acceptance
 
-- **Not run:** full suites, dump-tier files, real-dump seeds, sweeps, native parity, browser/headless driver, game or boot. No resource-list entry was added.
-- **Actual UI remains unproven:** the private headless-v1 driver is written and syntax-checked, never run. It requires Claude's separate execution and viewed screenshots; no screenshot or visual-fit pass is claimed.
+- **Not run by this track:** full suites, dump-tier files, real-dump seeds, sweeps, native parity, browser/headless driver, game or boot. No resource-list entry was added.
+- **Headless evidence:** Claude reports 22/22 passed on `e26bab8f`, using a private copy that forwards locator keyword options; the first run stopped at that driver-only issue. That is base-feature evidence, not a pass for this later report polish. Headless-v2 includes the fix and new B4/B9 expectations and remains unrun.
 - Human UI acceptance: save, relaunch/update, load/report, overwrite and delete, about **5 minutes**; older-string warning/import and strict replay refusal, about **3 minutes**.
 - In-game play rows: **none, 0 minutes** for this application-only change. No new runtime/resource behavior is introduced. This does not certify any game result; any later game check belongs to the maintainer on Longshot 3.2.0.
+
+### Report-value polish decision
+
+Claude requested this presentation-only follow-up after reviewing the base feature. Values now use the
+control's own labels, On/Off for switches, None for empty selections, and item names for lists. The six
+default-valued internal fields are omitted from report lists; nondefault internal values appear as plain
+rows under the existing heading, without JSON-object/array suffixes or serialized notation. The approved
+headings and loss/default message templates are unchanged. Settings, strings and generation inputs are untouched.
+
+Seven new regression functions (12 cases) cover switch and choice labels, None for empty selections,
+item names, omission of all six default internal fields, each retained nondefault internal field's
+plain label, and readable loss reports. Headless-v2 B4/B9 assert the same values; B5 retains the
+nondefault source detail after the conflict is corrected, while hiding the resolved conflict notice.
+The driver is never run by this track; its locator-options fix comes from Claude's reported v1 pass.

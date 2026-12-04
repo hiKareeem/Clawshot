@@ -42,7 +42,7 @@ def test_one_stale_option_or_scalar_does_not_lose_supported_choices():
     assert result["values"]["shop_slots"] == 3 and result["values"]["songs"] == "song"
     assert result["report"]["lost"] == [
         text("removed", setting="removed_option"),
-        text("invalid", setting="Song placement", old_value='"removed_mode"', default="Song checks only"),
+        text("invalid", setting="Song placement", old_value="removed_mode", default="Song checks only"),
     ]
     assert validate(text=result["settings_string"], spec=synthetic_spec()).shop_slots == 3
 
@@ -127,7 +127,7 @@ def test_added_control_gets_defaults_not_the_recommended_or_previous_form():
     result = carry({"shop_slots": 2}, known_options=keys)
     assert result["valid"] and result["values"]["starting_full_wallet"] is False
     assert result["values"]["shuffle"] == ["Chest"]
-    assert result["report"]["added"] == [text("added", setting="Start with a full wallet", default="false")]
+    assert result["report"]["added"] == [text("added", setting="Start with a full wallet", default="Off")]
 
 
 def test_preexisting_logic_choice_is_not_falsely_reported_as_a_new_default():
@@ -291,7 +291,7 @@ def test_real_earlier_release_string_and_omitted_defaults_use_the_tagged_oracle(
     oldest = carry_string("Clawshot-0.1.1:CS1", spec=synthetic_spec())
     assert oldest["valid"], oldest
     assert oldest["values"]["starting_full_wallet"] is False
-    assert text("added", setting="Start with a full wallet", default="false") in oldest["report"]["added"]
+    assert text("added", setting="Start with a full wallet", default="Off") in oldest["report"]["added"]
     assert not oldest["report"]["notice"] and not oldest["report"]["missing"]
 
 
@@ -346,3 +346,87 @@ def test_invalid_utf8_json_is_a_read_error_not_a_dropped_connection():
     value = "Clawshot-0.0.1:CS1." + base64.urlsafe_b64encode(zlib.compress(raw)).decode().rstrip("=")
     with pytest.raises(ValueError, match="These settings could not be read"):
         carry_string(value, spec=synthetic_spec())
+
+
+def test_report_defaults_use_control_labels_switch_words_and_none():
+    keys = [
+        row["key"]
+        for row in schema()
+        if row["key"] not in {"shuffle_hideout_keys", "excluded_locations", "bridge", "cheap_deku_shield"}
+    ]
+    result = carry({}, known_options=keys)
+    assert result["valid"], result
+    assert set(result["report"]["added"]) == {
+        "Fortress jail keys (experimental): Off (default).",
+        "Excluded locations: None (default).",
+        "Ganon's Castle bridge (experimental): Vanilla story (default).",
+        "Affordable Deku Shield: On (default).",
+    }
+
+
+def test_report_preserves_control_option_labels_for_a_nondefault_selection():
+    keys = [row["key"] for row in schema() if row["key"] != "shuffle"]
+    result = carry({"shuffle": ["Shop", "Chest"]}, known_options=keys)
+    assert result["valid"], result
+    assert result["report"]["added"] == ["What to shuffle: Chests, Shop shelves."]
+
+
+def test_report_lists_starting_item_names_not_array_notation():
+    result = carry_values(
+        {"starting_items": ["Kokiri Sword", "Boomerang"]},
+        source_version="0.3.3",
+        known_options=[row["key"] for row in schema() if row["key"] != "starting_items"],
+    )
+    assert result["valid"], result
+    assert result["report"]["added"] == ["Starting items (experimental): Boomerang, Kokiri Sword."]
+
+
+def test_default_internal_controls_are_absent_from_the_unknown_source_report():
+    result = carry({}, known_options=None, source_version="0.0.1")
+    assert result["valid"], result
+    rows = result["report"]["missing"]
+    assert "Excluded locations: None (default)." in rows
+    assert result["report"]["details"] == []
+    for label in (
+        "Logic overrides",
+        "Playtest areas",
+        "Playtest goal",
+        "Item destination restrictions",
+        "Exclusive check types",
+        "Pickup replacements",
+    ):
+        assert not any(row.startswith(label + ":") for row in rows)
+    assert not any(raw in "\n".join(rows) for raw in ("false", "true", "[]", "{}", "null", "(JSON"))
+
+
+@pytest.mark.parametrize(
+    "key,value,expected",
+    [
+        ("logic", {"free_time_travel": False}, "Logic overrides: Free time travel (experimental): Off."),
+        ("areas", ["Test"], "Playtest areas: Test."),
+        ("goal", "Sword", "Playtest goal: Sword."),
+        ("item_location_types", {"Sword": ["Chest"]}, "Item destination restrictions: Sword: Chest."),
+        ("exclusive_location_types", ["Chest"], "Exclusive check types: Chest."),
+        ("location_type_items", {"Chest": ["Sword"]}, "Pickup replacements: Chest: Sword."),
+    ],
+)
+def test_nondefault_internal_controls_use_plain_labels_and_human_values(key, value, expected):
+    result = carry({key: value})
+    assert result["report"]["details"] == [expected]
+    assert not any(raw in expected for raw in ("false", "true", "[]", "{}", "null", "(JSON"))
+
+
+def test_invalid_values_are_human_readable_without_changing_loss_messages():
+    result = carry({"shop_slots": True, "cheap_deku_shield": "retired"})
+    assert result["valid"], result
+    assert result["report"]["lost"] == [
+        "Shuffled shelves per shop: On is no longer allowed; using 8.",
+        "Affordable Deku Shield: retired is no longer allowed; using On.",
+    ]
+
+
+def test_invalid_internal_control_keeps_its_plain_label_in_the_loss_report():
+    result = carry({"logic": []})
+    assert result["valid"], result
+    assert result["report"]["lost"] == ["Logic overrides: None is no longer allowed; using None."]
+    assert result["report"]["details"] == []

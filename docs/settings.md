@@ -88,6 +88,9 @@ at their current Defaults. Supported members of a partly outdated selection stay
 Loading never overwrites the saved original; use **Overwrite** only when you want to keep the
 updated choices. If supported choices now conflict with each other, they remain visible for you
 to correct, and generating or saving stays disabled until the error is fixed.
+The report uses the same choice names as the controls, **On/Off** for switches and **None** for
+empty selections. Default-valued internal options are left out; nondefault Advanced values use
+plain labels and readable values, without JSON notation.
 
 Settings strings still include their generator version. **Apply** and **Enter a shared seed**
 keep exact-version checks; they do not silently translate an old seed recipe.

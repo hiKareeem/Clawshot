@@ -831,8 +831,10 @@ function renderReport(data) {
     if (!rows.length) return;
     const list = element("ul");
     for (const row of rows) list.append(element("li", "", row));
-    body.append(element("h4", "", heading), list);
+    if (heading) body.append(element("h4", "", heading));
+    body.append(list);
   };
+  section(null, report.details || []);
   section(words.lost_heading, report.lost);
   section(words.renamed_heading, report.renamed);
   section(
