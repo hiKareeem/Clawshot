@@ -340,7 +340,7 @@ SUPPLIED_STRING = (
 def test_supplied_release_settings_remain_strict_and_survive_preset_restart(tmp_path):
     from clawshot.app.preferences import Preferences
 
-    # Settings identify no seed; neither the assertions nor reports print a player's choices.
+    # Settings identify no seed; pin the visible carry-over report, not seed contents.
     canonical = SUPPLIED_STRING.partition(":")[2]
     restored = Settings.from_string(canonical)
     assert restored.to_string() == canonical
@@ -350,6 +350,11 @@ def test_supplied_release_settings_remain_strict_and_survive_preset_restart(tmp_
     assert import_settings(current_share).to_string() == canonical
     payload = carry_string(SUPPLIED_STRING)
     assert payload["valid"] and payload["share_string"] == current_share
+    report = payload["report"]
+    for key in ("lost", "renamed", "added", "missing"):
+        assert report[key] == []
+    assert report["notice"] == ""
+    assert report["details"] == ["Logic overrides: Free time travel (experimental): On."]
     path = tmp_path / "preferences/paths.json"
     Preferences(path).presets.save("Release choices", preset_record(asdict(restored)))
     record = Preferences(path).presets.get("Release choices")
