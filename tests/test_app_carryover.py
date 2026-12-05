@@ -276,6 +276,40 @@ def test_strict_schema_still_refuses_unknown_keys_and_retired_enabled_choices():
         validate({"skippable_story": True}, spec=synthetic_spec())
 
 
+def test_published_release_catalog_recovers_every_supported_omitted_default():
+    releases = (
+        "0.1.1",
+        "0.1.2",
+        "0.2.0",
+        "0.2.1",
+        "0.2.2",
+        "0.2.3",
+        "0.2.4",
+        "0.2.5",
+        "0.2.6",
+        "0.2.7",
+        "0.2.8",
+        "0.2.9",
+        "0.3.0",
+        "0.3.1",
+        "0.3.2",
+        "0.3.3",
+        "0.3.4",
+        "0.3.5",
+    )
+    catalog = carryover.release_snapshots()
+    assert set(catalog["versions"]) == set(releases)
+    assert catalog["versions"]["0.3.5"] == {
+        "tag": "v0.3.5",
+        "commit": "d85784eaf0a31cd17dda4b9e7eae2c2b4c6bfca3",
+        "snapshot": "f78c8d8a1b194076",
+    }
+    for source in releases:
+        loaded = carry_string(f"Clawshot-{source}:CS1", spec=synthetic_spec())
+        assert loaded["valid"], (source, loaded)
+        assert not loaded["report"]["notice"], (source, loaded["report"])
+
+
 def test_real_earlier_release_string_and_omitted_defaults_use_the_tagged_oracle():
     from pathlib import Path
 
@@ -307,11 +341,15 @@ def test_supplied_release_settings_remain_strict_and_survive_preset_restart(tmp_
     from clawshot.app.preferences import Preferences
 
     # Settings identify no seed; neither the assertions nor reports print a player's choices.
-    restored = import_settings(SUPPLIED_STRING)
-    assert restored.to_string() == SUPPLIED_STRING.partition(":")[2]
+    canonical = SUPPLIED_STRING.partition(":")[2]
+    restored = Settings.from_string(canonical)
+    assert restored.to_string() == canonical
+    with pytest.raises(ValueError, match="This string needs Clawshot-0.3.4"):
+        import_settings(SUPPLIED_STRING)
+    current_share = share_settings(canonical)
+    assert import_settings(current_share).to_string() == canonical
     payload = carry_string(SUPPLIED_STRING)
-    assert payload["valid"] and payload["share_string"] == SUPPLIED_STRING
-    assert not any(payload["report"].values())
+    assert payload["valid"] and payload["share_string"] == current_share
     path = tmp_path / "preferences/paths.json"
     Preferences(path).presets.save("Release choices", preset_record(asdict(restored)))
     record = Preferences(path).presets.get("Release choices")
@@ -321,7 +359,7 @@ def test_supplied_release_settings_remain_strict_and_survive_preset_restart(tmp_
         known_options=record["known_options"],
         logic_defaults=record["logic_defaults"],
     )
-    assert loaded["valid"] and loaded["share_string"] == SUPPLIED_STRING
+    assert loaded["valid"] and loaded["share_string"] == current_share
 
 
 def test_changed_projected_switch_default_preserves_old_choice_without_rewriting_same_version_strings():

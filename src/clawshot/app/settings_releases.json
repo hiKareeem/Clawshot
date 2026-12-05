@@ -640,6 +640,11 @@
       "commit": "f8daa66a8eebd94af4c15965925e7d49a35ed747",
       "snapshot": "f78c8d8a1b194076",
       "tag": "v0.3.4"
+    },
+    "0.3.5": {
+      "commit": "d85784eaf0a31cd17dda4b9e7eae2c2b4c6bfca3",
+      "snapshot": "f78c8d8a1b194076",
+      "tag": "v0.3.5"
     }
   }
 }
