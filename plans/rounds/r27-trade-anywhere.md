@@ -3,9 +3,10 @@
 ## Status and scope
 
 Work in progress; internal C/hand-in adapters remain **built, file-tested, not played**.
-The expanded item-screen diagnostic has **10/11 adult cells focused and named headless**,
-but Kareem rejected that presentation; **further expanded-menu work is held**. Claim Check
-focus, assignment and the held-up actor remain unplayed. The round-26 branch was merged with `--no-ff` into
+The private strip-only check now has maintainer **headless PASS and human shot-review PASS**:
+native Items grid, no trade squares, all eleven strip labels/art and one real selection.
+Reopen focus, global capacity, held-up models/NPC hand-in and the combined C packet remain
+unplayed; the rejected expanded grid stays held. The round-26 branch was merged with `--no-ff` into
 the round-27 base `34596dde8046f2d0c4e4912d879a41a03d2378b0`;
 there were no conflicts. The prior head was `3927fbb20bb04a9b5b3d3bb1157bdfa125c7e4e0`.
 The [round-26 record](r26-trade-anywhere.md) remains unchanged. This round follows the
@@ -19,8 +20,8 @@ The parallel controller, earliest-deadline HUD, delivery licenses and old row T 
 from the current plan. The historical round-26 record is not rewritten.
 
 The provisional option name/default/wording remain unchanged and unexposed. No pool, logic
-or tracker admission is made by the selector diagnostic. Kareem's quick-select-strip
-request now needs its own approved presentation design and proof before any C packet.
+or tracker admission is made by the selector diagnostic. The accepted quick-select-strip
+proof now permits the requested private C handover, not full feature/seed admission.
 
 ## Decision for Kareem
 
@@ -1032,4 +1033,96 @@ no C packet is staged by this probe.
 - Native UI-only serialization/readback and file-scope checks above PASS.
   No pytest dump file, seed generation, driver, boot or game was run for this
   probe. No visual/runtime acceptance is claimed.
+
+
+## 2026-12-05: accepted strip result and private C play handover
+
+The maintainer reports **STRIP-ONLY-ALL11 PASS**, followed by **human shot-review PASS**.
+Items opened/closed on the native grid with no trade squares. All eleven trade labels
+were read, art/names looked correct, and releasing Biggoron Receipt selected its real
+adult enum in the world while all eleven stocks remained intact. This is the
+maintainer's run/review, not a game run by cs27e. The trace contains twenty distinct
+strip labels including the ordinary kit; it is **not a global capacity ceiling**.
+
+The maintainer then authorized a private fifteen-minute C handover. This supersedes
+the older no-C-packet hold **for this bounded diagnostic only**. It does not substitute
+for the complete natural-acquisition/loss-path matrix in Row C-delivery or waive its
+full-integration prerequisites.
+
+### Prepared private packet — Longshot 3.2.0 stable; waits for Kareem
+
+`c-play-v1` contains twenty RomFS files and one merged size table, counted within
+those twenty. Its Common archive and PouchTable are byte-identical to the accepted
+strip-only packet. The remaining composition is the existing independent caller/
+availability adapters, native bag compilation, Egg/Claim receipt capture and native
+Claim wait, C loss-path closure, and the approved USen/EUen wording. Other rewards
+remain native except the previously approved carpenter diagnostic's five rupees.
+No seed, new public option, pool/logic change, Lost Woods presence change, exefs or
+resource-list addition is made.
+
+The Anju schedule preserves its measured native allocation rather than borrowing
+an unsupported generic formula: the existing condition edit serializes from 3,764
+to 3,736 bytes with unchanged schedule shape, retaining the native 14,856-byte
+entry. The Common allocation remains native. The merged table has no new keys,
+and unrelated entries/other table fields are unchanged.
+
+The baseline is the exact accepted four-file all-eleven copy, hashes unchanged.
+No new save/inventory/story edit is made. It is deliberately edited-in inventory,
+not acquisition proof or an all-ordinary-items capacity fixture. Its carpenter
+completion field is absent in the old save and defaults false in the added native
+Bool definition; the established introduction prerequisite is already satisfied.
+
+Nothing is staged into a game folder or live profile. The template-derived human
+launcher is dry by default and requires **both** explicit live/playing arguments.
+It refuses a running game or ABORT, checks mod/baseline/runtime hashes, creates a
+never-existing private run, clears save read-only recursively and rechecks the four
+fresh-copy hashes. Save/Quit/Continue must stay within that same run; a new launcher
+invocation intentionally starts fresh. **Neither launcher nor preflight was run,
+even dry. Kareem's explicit playing GO remains required.**
+
+### Numbered player row — fifteen minutes after loading
+
+The private PLAY sheet supplies the short actions, expected native strip names and
+a blank result sheet:
+
+1. Select Saw, then Eyedrops, through the strip; reopen Items, reach normal visible
+   focus and Back out. Ordinary Hammer use works. Sweep both sort modes for all
+   eleven trade tokens plus the existing ordinary kit, without cutoff/duplicates.
+2. Run ordinary safe gameplay unpaused for four minutes fifteen seconds; no delivery
+   HUD/spoil notice, all three ingredients still selectable. Menu/dialog time does
+   not count.
+3. Travel-only Debug teleport to outdoor Gerudo Valley, Longshot the gap if needed,
+   approach the carpenter boss. Show Broken Sword, then Saw: each real held model
+   matches the strip choice; sword gets the native Biggoron referral without loss.
+4. Saw offer No preserves stock/rupees; Yes consumes only Saw and pays five once.
+   Revisit after leaving/returning: no duplicate offer/payment.
+5. Save, Quit to title, Continue in the same private run: Saw absent, other tokens
+   retained, thirty-five rupees, no second reward; reopen Items and use an ordinary
+   item without a jam.
+6. Sweep both sorts again: ten remaining trade tokens, no unrelated loss. Record
+   actual screenshots/loading receipts and PASS/FAIL/UNCLEAR; stop on a failure.
+
+This row covers the requested reopen/fixture-capacity/model/one-hand-in review and
+edited-stock retention through delay, travel and reload. It cannot establish a
+global strip ceiling, actual new ingredient acquisition, warp-song/sleep/age/Farore/dungeon
+loss, minigame takeover, hatching, producer repeats, Claim's first receipt/native
+72-hour wait or Lost Woods acceptance. Those remain separate owed rows, not passes.
+The combined C resources have **not** been booted or played.
+
+### Static-only handover verification
+
+- Private data recipe: scoped Ruff format/check and Python source compilation PASS.
+- PowerShell preflight AST PASS without invocation. Launcher static control-flow/
+  template checks PASS: one game-launch site inside the dry/live block, both explicit
+  arguments, fail-closed preflight and fresh writable/hash-checked private copies.
+  BAT is CRLF; PowerShell/JSON/player sheets are LF.
+- All twenty composed resource outputs read back to the ordered transforms.
+  Accepted UI byte identity, twenty mod hashes, four unchanged baseline hashes and
+  merged size-table isolation PASS; no human run/profile was prepared.
+- **Zero pytest, seed generation, launcher/driver execution, boot or game run for
+  this handover.** There are no prefilled player results and no new runtime claim.
+
+The stock/count expectations above allow an actually observed native Pocket Egg
+hatch into Cucco, which C deliberately preserves. Record its native feedback/stock
+evidence and adjust the count; an unexplained missing Egg is not a passing hatch.
 
