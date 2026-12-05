@@ -244,8 +244,8 @@ def load_world(seed: Seed) -> LogicWorld:
 
 @dataclass(frozen=True)
 class Inventory:
-    """The save's holdings as logic counts and unread cells. ``source_exceptions`` records items credited from
-    held stock without their seed-required fixed source, mapped to that source's saved completion (False/None)."""
+    """The save's holdings as logic counts and unread cells. ``source_exceptions`` preserves read-False fixed
+    sources even when stock is unreadable, or an unread source while its stock is held (False/None)."""
 
     counts: Mapping[str, int]
     unknown: tuple[str, ...]
@@ -371,8 +371,8 @@ def inventory(seed: Seed, save: save_format.Save | None, world: World, mapping: 
     shuffled = {check.location for check in seed.checks}
     for name, step in mapping.story.items():
         value = False if step.vanilla_at in shuffled else reader.flag(step.flag)
-        if step.vanilla_at is not None and counts.get(name) and value is not True:
-            # Held stock is usable, but not proof that its fixed vanilla source was collected.
+        if step.vanilla_at is not None and value is not True and (counts.get(name) or value is False):
+            # Source completion is independent of held stock, including stock the save cannot read.
             source_exceptions[name] = value
         elif value is None:
             unknown.add(f"story: {name}")
@@ -655,7 +655,7 @@ class _SourceLogic:
         )
         self.searches = {frozenset(self.names): full}
         self.explanations: dict[tuple[str, str], list[dict[str, Any]]] = {}
-        self.adjusted = frozenset(inv.source_exceptions)
+        self.adjusted = frozenset(name for name in inv.source_exceptions if inv.counts.get(name))
         self._unadjusted: Search | None = None
 
     def _search(self, allowed: frozenset[str]) -> Search:
@@ -711,7 +711,10 @@ class _RestockLogic:
     def __init__(self, world: World, inv: Inventory, purchases: Mapping, prices: Mapping) -> None:
         self.inv, self.purchases, self.prices = inv, dict(purchases), dict(prices)
         self.refills = load_mapping().restock
-        self.events = {event for entry in self.refills.values() for event in entry["events"]}
+        # Unread stock is not a known shortage; retain its existing reachable-source assumptions.
+        self.events = {
+            event for entry in self.refills.values() if entry["unknown"] not in inv.unknown for event in entry["events"]
+        }
         seller = world.locations.get("ZR Magic Bean Salesman")
         if (
             seller is not None

@@ -222,9 +222,10 @@ Native gift and planting behaviour remain **built, not played**. No game launche
 ## Approved supplies and per-spot bean follow-up
 
 Starting point: `787ec0d8e099c794436a0cd08ad1c045f0ea5266`. No further merge.
-Kareem approved supplies tracking, then approved **Needs supplies** (hollow amber diamond) and
-**Supplies on hand** (filled amber diamond), relayed by the orchestrator. One diamond family,
-not a third ring: the circle retains in/out-of-logic; shape/fill and text do not rely on colour alone.
+**Kareem, 2026-12-04, relayed by Claude:** at 08:54 approved the three displays, explicitly including
+rupees below a shop price as reachable once restocked; at 09:17 approved **Needs supplies** (hollow
+amber diamond) and **Supplies on hand** (filled amber diamond). One diamond family, not a third ring:
+the circle retains in/out-of-logic; shape/fill and text do not rely on colour alone.
 Existing reachable drop, bug and vanilla-shelf assumptions use the same hollow diamond.
 Hollow takes precedence when a route also has stock on hand. Legend, accessible labels, side-panel
 quantities/sources and the [player guide](../../docs/tracker.md) describe the same distinction.
@@ -318,3 +319,86 @@ uses the shipped app/reader/HTTP/renderer, and preserves the original input hash
 version metadata is aligned; settings and placements are unchanged. The controlled stick pair
 removes alternate fire tools and, if needed, reopens only the chosen check in its copies. These are
 tracker-on-save readings, not evidence that the native gift/planting gameplay rows were played.
+
+## Played round-22 regression repair
+
+The merged tracker head `e9e4de15` contains release main `d85784ea` (0.3.5); this work targets
+the subsequent release, with no further merge or version bump. The earlier eighteen-file tracker
+run omitted [the played-report consumer tests](../../tests/test_r22_tracker_reports.py). The
+maintainer found eight failures there. Their classification is explicit below; original line
+numbers refer to that file at `e9e4de15`.
+
+| Test / parameter | Original assertion | Classification and disposition |
+|---|---|---|
+| `test_an_owned_bracelet_shows_the_unshuffled_darunia_bonus_empty_and_reverses` | `tests/test_r22_tracker_reports.py:286` | **A: product regression.** A readable unfinished native gift must remain open even if child stock is unreadable. Assertion unchanged. |
+| `test_adult_gauntlets_alone_do_not_empty_darunias_bonus[Armor_Adult_Gauntlet_Silver]` | `tests/test_r22_tracker_reports.py:295` | **A: product regression.** Adult stock cannot hide the read-false native gift or prove an empty child bonus. Assertion unchanged. |
+| `test_adult_gauntlets_alone_do_not_empty_darunias_bonus[Armor_Adult_Gauntlet_Gold]` | `tests/test_r22_tracker_reports.py:295` | **A: product regression.** Same missing-child-stock source-precedence bug. Assertion unchanged. |
+| `test_an_unshuffled_shield_shelf_is_bought_within_the_saved_rupees[cheap-shield]` | `tests/test_r22_tracker_reports.py:236` | **B: Kareem's 2026-12-04 supplies approval**, recorded above. At 9/10 rupees: reachable-now false, restock true; literal one-rupee shortage and priced shelf provenance replace the old closed verdict. The affordable case remains. |
+| `test_an_unshuffled_shield_shelf_is_bought_within_the_saved_rupees[vanilla-price]` | `tests/test_r22_tracker_reports.py:236` | **B: same named approval.** At 39/40 rupees: reachable-now false, restock true; explicit 39/40 quantities, no modelled earning source, and shelf provenance. The affordable case remains. |
+| `test_an_adult_bracelet_without_a_bag_uses_the_cavern_flowers[bracelet]` | `tests/test_r22_tracker_reports.py:380` | **B: Kareem's 2026-12-03 held-child-Bracelet ruling**, recorded in Scope and decisions. Literal Bracelet count 1; no-Bomb-Bag and combat/projectile limits retained. Child strength plus the existing stick purchase can open the shared staircase for adult return, so Compass/Platform join the explicit expected list. |
+| `test_an_adult_bracelet_without_a_bag_uses_the_cavern_flowers[bracelet-and-bow]` | `tests/test_r22_tracker_reports.py:380` | **B: same named ruling.** Adult bow/combat/projectile expectations remain; explicit child verdicts retain the slingshot/eye-switch boundary. The independent search is supplied the named vanilla stick purchase, not values taken from tracker output. |
+| `test_child_cavern_lift_comes_from_darunias_gift_not_a_bracelet_copy` | `tests/test_r22_tracker_reports.py:392-411` | **B: same named ruling supersedes only the tracker's R14/R22 restriction.** Renamed to describe the approved held-copy behaviour; explicit child-open age verdicts replace source-only expectations. Native-gift assertions remain. |
+
+No played-report test or assertion is deleted. Replacement expected values are test literals, not
+read from the implementation. The source-status fix records a read-false fixed-source flag even
+without held stock; it does not convert unread stock into ownership or an unread source into false.
+Only actually held exceptions participate in the adjustment-note counterfactual. Unknown stock
+continues to make reachability conservative, independently of the known source's collection status.
+
+Detached, source-read-only `git bisect` identifies
+`8464eec634157406021a6436d16e3981d77abb64` as the first failing own commit. The tested
+`787ec0d8`, `872eb811` and `8464eec6` revisions each had **6 failed, 14 passed**: three actual
+source-precedence regressions and three held-copy assertions needing the recorded decision.
+The direct parent `34596dde8046f2d0c4e4912d879a41a03d2378b0` passes **20/20** in 2.93 seconds.
+The two low-cash assertions pin the later supplies decision. The working branch was never checked
+out to a historical commit. No game data or private seed contents were used for this repair.
+
+The static-file test and the maintainer's separate settings-carry merge-resolution copy are untouched.
+Defaults and Recommended generation remain unchanged relative to 0.3.5: this repair and the
+tracker feature change no generation rules, world data, patch inputs, resources or version.
+
+The first whole-tier run after the source-status repair printed **3 failed, 6476 passed, 1049 skipped**
+in 873.53 seconds. Later assertions exposed two distinct effects hidden by the original failures:
+
+- The child approach is **B**, not a new product regression: the adult can open the shared woods-warp
+  event, then the held-child-Bracelet ruling opens the child's cavern entrance. No gate flag is invented.
+  Child flags are explicit literals; combat/projectile boundaries are retained.
+- The native-gift child combat assertion exposed an additional **A** regression: restock had suppressed
+  reachable vanilla stick purchases when the held-stick quantity was unreadable. There was no decision
+  to remove those existing source assumptions. They are restored without inventing held stock, treating
+  unread quantities as zero or claiming a known numeric shortage. The unchanged native-gift assertion
+  continues to require child combat access. Existing unread-stick/nut edge cases now also assert their
+  reachable-source verdict and named source, rather than merely excluding the restock classification.
+
+Read-only synthetic diagnostics printed inventory, raw and tracker routes for held/gift and gate/bow
+variants before this correction. The raw world confirms the shared-warp entry; combat needs the
+already-modelled reachable stick purchase. No observed verdict was copied into expected output.
+
+The printed-cause scoped rerun passed 65 cases and exposed one further changed **B** expectation:
+with the held-copy child route restored, the child can light the torches using the existing stick
+purchase. The unchanged `at('Dodongos Cavern Torch Room', ...)` staircase rule records a shared
+subrule event, so an adult can then reach Compass/Platform without Bow. Those two expected location
+names are added as literals; no Bomb Bag, Lizalfos fight, eye switch or R25 adult ledge shortcut is
+invented. The fixture's inventory is unchanged. The previous promise to retain every adult verdict
+was too broad: cross-age consequences of the approved held-child capability must follow the same
+unchanged world rules too.
+
+### Final repair verification
+
+After the last code/test edit, scoped Ruff format/check passed on all three changed Python files,
+and `py_compile` exited 0. The three-file printed-cause check (played reports, supplies and source
+provenance) passed **66/66 in 6.02 seconds**. It includes all twenty played-report cases and the
+unchanged source-regression assertions.
+
+The subsequent **whole synthetic tier**, without a path or test-name filter, passed:
+**6479 passed, 1049 skipped, 6 warnings in 920.70 seconds; exit 0**.
+It ran `uv run --with pytest-xdist pytest -n 2 -q`, `CLAWSHOT_WORKERS=1`, BelowNormal,
+windowless, with all three dump variables unset and no lock or supervisor deadline. A successful
+nonblank process query found zero nonexempt games; only the maintainer's explicitly authorized
+headless-game sessions were exempt. The warnings are pytest iterable-parametrization deprecations
+in the unchanged door tests. No dump tier, standalone seed generation, game or browser driver ran.
+
+The detached scratch checkout and throwaway diagnostic script are removed; the bisect and printed
+synthetic route evidence remain outside the repository. A maintainer browser replay on the repaired
+head remains to be done (six saved-state groups, at most 7 minutes). Native gift completion and the
+permanent planting writer remain unplayed Longshot 3.2.0 rows, 3 minutes each.

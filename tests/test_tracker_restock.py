@@ -238,6 +238,12 @@ def test_unread_stock_is_not_a_known_shortage(supply_world, check, actor, label,
     assert label in state["logic"]["unknown_items"]
     [row] = entries
     assert RESTOCK not in verdict(row).values()
+    # A readable reachable source still supplies the route; unknown stock is never replaced with zero.
+    assert row["in_logic"] == {"child": True, "adult": True, "either": True}
+    assert row["reachable_now"] == {"child": True, "adult": True, "either": True}
+    assert row["assumed_sources"]["child"][0]["item"] == (
+        "Deku Stick Drop" if check == "Stick chest" else "Deku Nut Drop"
+    )
 
 
 def test_held_supplies_on_hand_are_only_those_the_route_relies_on(supply_world):

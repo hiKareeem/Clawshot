@@ -170,7 +170,8 @@ can be marked.
   Darunia's vanilla bonus is shown as **Empty bonus**, not falsely recorded as a collected gift.
   This is inferred from current child-Bracelet stock, not adult gauntlets or a permanent mark; if that
   ownership disappears or becomes unreadable, the inference disappears. A saved completed gift still
-  shows as collected.
+  shows as collected. An unreadable Bracelet stock does not hide a readable unfinished gift: its
+  bonus stays open, without inferring an empty reward.
 - **Unknown fields.** Anything the save cannot show counts as not held, and the side panel's **In logic**
   row names it for the check you point at: in-logic may then be more cautious than the game.
 
