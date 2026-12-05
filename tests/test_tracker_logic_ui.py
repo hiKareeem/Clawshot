@@ -836,14 +836,8 @@ RUPEES = {
     "item": "Rupees",
     "held": 15,
     "required": 40,
-    "sources": [
-        {
-            "region": "KF Kokiri Shop",
-            "ages": ["child"],
-            "rule": "True",
-            "purchase": {"location": "KF Shop Item 7", "shop": "KF Shop", "price": 40, "budget": "saved rupees"},
-        }
-    ],
+    "sources": [],
+    "note": "Earn rupees; the tracker has no modelled source.",
 }
 NUTS_HELD = {"item": "Deku Nuts", "held": 3, "required": 1, "sources": []}
 
@@ -903,8 +897,9 @@ def test_needs_supplies_names_each_shortfall_its_restock_source_and_any_assumed_
     rows = rendered["details"]["rows"]
     words = rows["Needs supplies"]
     sticks = "Deku Sticks: you hold 0, the route needs 1 (1 short): Kokiri Forest, outside the Deku Tree, as child"
-    rupees = "Rupees: you hold 15, the route needs 40 (25 short): buy at KF Shop · 40 rupees (saved rupees), as child"
+    rupees = "Rupees: you hold 15, the route needs 40 (25 short)"
     assert sticks in words and "\nA synthetic caveat.\n" in words and rupees in words
+    assert "Earn rupees; the tracker has no modelled source." in words
     assert "a restock counts once your save shows it" in words
     assert "Deku Nuts (Deku Nut Drop): Deku Babas in Kokiri Forest, outside the Deku Tree, as adult" in words
     assert "Not saved stock" in words
@@ -915,14 +910,21 @@ def test_a_bean_spot_names_the_one_bean_it_needs_the_sellers_next_price_and_any_
     seller = {"location": "ZR Magic Bean Salesman", "shop": "Bean seller", "price": 60, "budget": "saved rupees"}
     stall = [{"region": "ZR Front", "ages": ["child"], "rule": "is_child", "purchase": seller}]
     beans = {"item": "Magic Beans", "held": 0, "required": 1, "sources": stall}
-    cash = {"item": "Rupees", "held": 15, "required": 60, "sources": stall}
+    cash = {
+        "item": "Rupees",
+        "held": 15,
+        "required": 60,
+        "sources": [],
+        "note": "Earn rupees; the tracker has no modelled source.",
+    }
     entry = supplied("Bean Spot Chest", (True, False, True), short=("child", "either"), needs=[beans, cash])
     point = [{"check": "Bean Spot Chest", "event": "pointerover"}]
     rendered = tab(tmp_path, listing([area_with("River", entry)]), storage={AGE_KEY: "child"}, actions=point)
     words = rendered["details"]["rows"]["Needs supplies"]
     stall_words = "buy at Bean seller · 60 rupees (saved rupees), as child (is child)"
     assert "Magic Beans: you hold 0, the route needs 1 (1 short): " + stall_words in words
-    assert "Rupees: you hold 15, the route needs 60 (45 short): " + stall_words in words
+    assert "Rupees: you hold 15, the route needs 60 (45 short)" in words
+    assert "Earn rupees; the tracker has no modelled source." in words
     assert classes(rendered)["Bean Spot Chest"]["label"].endswith("; needs supplies (Magic Beans 0/1, Rupees 15/60)")
 
 

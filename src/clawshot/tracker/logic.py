@@ -830,6 +830,7 @@ class _RestockLogic:
                         "held": self.inv.rupees,
                         "required": self.minimum_price(needed, location, age, prices),
                         "sources": [],
+                        "note": "Earn rupees; the tracker has no modelled source.",
                     }
                 )
                 continue

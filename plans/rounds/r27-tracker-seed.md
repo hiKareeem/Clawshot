@@ -278,7 +278,7 @@ Scoped verification after the final printed-cause fixes:
 
 - Ruff format/check: **10 touched Python files clean**.
 - `py_compile` on those files and `node --check` on the shipped tracker renderer: **exit 0**.
-- All **18** `tests/test_tracker*.py` files together: **400 passed, 1 skipped in 47.20 seconds; exit 0**.
+- All **18** `tests/test_tracker*.py` files together: **400 passed, 1 skipped in 26.74 seconds; exit 0**.
   BelowNormal, windowless, `-n 2`, `CLAWSHOT_WORKERS=1`; all dump variables unset.
   This is 60 more passing cases than the accepted earlier head.
 
@@ -288,3 +288,14 @@ whole mutable row. The OBS projection now removes the count; callers migrate cle
 assertion checks its actual contract. No unchanged failing rerun was used. All four pass in the
 complete focused run above. The implementation remains built, not played; native planting writes
 still require a human in-game acceptance check, distinct from prepared-save tracker readings.
+
+Final contract review also made rupee shortages explicit: **Earn rupees; the tracker has no modelled
+source.** They no longer resemble a claim that rupees themselves can be bought at a consumable
+shelf. Existing backend and rendered-details assertions cover the amount, absent earning source
+and that sentence; the final complete focused run above includes this correction.
+
+The maintainer runs the separate private-copy browser packet. It copies its own authorized inputs,
+reads back prepared saves, uses the shipped app/renderer and records the requested rows with
+screenshots and source-hash/cleanup checks. cs27b has not executed that driver. Browser row acceptance
+and the final freeze remain dependent on the maintainer's run; native gift/planting gameplay remains
+a separate unplayed acceptance check.

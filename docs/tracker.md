@@ -105,6 +105,8 @@ His ten beans cost 550 rupees total (150 for the first five, 400 for the last fi
 Unreadable seller stock is not assumed to be available. A planted receipt opens only its own spot, not every
 bean route; an unplanted spot still needs child access to plant. These tracker adjustments do not change seeds.
 
+A rupee shortfall means earning more; the tracker does not model where you earn those rupees.
+
 Rupees count against a price. With shop shuffle off, a source may be a vanilla purchase, shown with its shop
 and price, using saved rupees when readable, otherwise wallet capacity. A shop check is also short of supplies
 while your saved rupees are below its price; it keeps its square (below) with the diamond beside it. A price

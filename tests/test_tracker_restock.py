@@ -316,6 +316,9 @@ def test_saved_rupees_below_the_cheapest_sufficient_price_are_a_restock_shortfal
         for age in AGES:
             # The cheapest shelf that suffices, at its dearer copy: not 40, not the second shelf's 150.
             assert shortages(row, age) == {(RUPEES, rupees, 60)}
+            [need] = row["restock_requirements"][age]
+            assert need["sources"] == []
+            assert need["note"] == "Earn rupees; the tracker has no modelled source."
 
 
 def test_the_wallet_still_caps_a_purchase_whatever_the_saved_rupees(shop_world, shelves):
