@@ -96,10 +96,11 @@ settings and generator; a missing/mismatched map disables in-logic, not ordinary
 The Checks tab shows connections only after **Show locations and entrances (spoilers)** is confirmed.
 OBS never receives this map. [Implementation and pending play](../plans/rounds/r25-entrances.md).
 
-Use a complete, unmodified game dump. With changed or missing game data, Clawshot may finish generating
-a swap even though a dungeon entrance won't work in game.
-Paired logic and its spoiler use Outside the Deku Tree; entrances-off logic uses Kokiri Forest.
-Adult Link can walk between them. The game's warp is unchanged; the exact landing hasn't been checked in play.
+Use a complete, unmodified supported game dump. Before writing a swapped front, the writer
+refuses altered native arrival/start/intro contracts and front-preload resource identities;
+the error names the game dump as the cause. This is not a certification of every game resource.
+Forest's native blue warp is reported as **Kokiri Forest** in paired and entrances-off logic,
+spoilers and tracker. The game's warp is unchanged; this adds no new played landing proof.
 
 ## Excluded locations
 

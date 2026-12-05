@@ -294,3 +294,29 @@ def test_numbered_validation_and_tracker_use_the_actual_return_map(tmp_path, num
     assert loaded.available is not refused, (number, loaded.reason)
     if not refused:
         assert entrances.metadata(loaded.world) == entrances.metadata(world)
+
+
+@pytest.mark.parametrize("number", [0, 6], ids=["identity", "swapped"])
+def test_paired_forest_warp_keeps_native_landing_rule_and_spoiler_tracker_region(tmp_path, number):
+    spec = load_spec()
+    native = next(row for row in spec["regions"] if row["name"] == "Phantom Ganon Blue Warp")
+    settings, world = prepare(spec, Settings(dungeon_entrances="paired"), seed=number)
+    warp = world.regions["Phantom Ganon Blue Warp"]
+    assert {edge.target for edge in warp.exits} == {"Kokiri Forest"}
+    compiled, _ = entrances.prepare_spec(spec, settings, number)
+    paired = next(row for row in compiled["regions"] if row["name"] == native["name"])
+    assert paired["exits"]["Kokiri Forest"] == native["exits"]["Kokiri Forest"]
+    seed = Seed(world, number, settings, {}, [], [])
+    forest = next(row for row in spoiler(seed)["entrances"]["connections"] if row["dungeon_id"] == "forest")
+    assert forest["native_blue_warp"] == "Kokiri Forest"
+    loaded = load_world(tracked(tmp_path, number, settings, world))
+    assert loaded.available, loaded.reason
+    assert targets(loaded.world, "Phantom Ganon Blue Warp") == {"Kokiri Forest"}
+
+
+def test_changed_native_warp_target_is_refused_not_silently_replaced():
+    spec = load_spec()
+    warp = next(row for row in spec["regions"] if row["name"] == "Phantom Ganon Blue Warp")
+    warp["exits"]["Fire Temple Lower"] = warp["exits"].pop("Kokiri Forest")
+    with pytest.raises(FillError, match="unsupported native blue-warp graph"):
+        prepare(spec, Settings(dungeon_entrances="paired"), seed=6)
