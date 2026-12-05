@@ -1,9 +1,14 @@
 """Guard against newly undeclared event dependencies: a suspected risk, not a proven freeze cause.
 
-The structural model relates ``RSDB/EventSetting`` roots to ``GameAnalyzedEventInfo`` declarations:
-``SubFlowList`` covers reachable external flowcharts and ``ChildEventList`` static ``EventTransition`` targets.
-Each entry point's ``sub_flow_events`` covers its reachable local and external calls. The supported dump mostly
-follows this model, but that does not establish that every undeclared dependency prevents runtime execution.
+The structural model relates ``RSDB/EventSetting`` roots to ``GameAnalyzedEventInfo`` declarations through two
+closures. A row's call closure (its entry point and every local or external entry point it calls, transitively)
+reaches the external flowcharts ``SubFlowList`` covers and the static ``EventTransition`` targets it starts. Its
+transition closure is what ``ChildEventList`` covers: those targets, then the targets of each declared target's own
+row, at any depth. Sub-flows do not cross a transition (the target's row declares its own), and an undeclared target
+ends its path as that path's gap (or named native debt). All 87 distinct native three-event paths examined in the
+supported dump name the grandchild in the outer list (#48, ``plans/rounds/r27-jabu-preload.md``). Each entry point's
+``sub_flow_events`` covers its reachable local and external calls. The supported dump mostly follows this model, but
+that does not establish that every undeclared dependency prevents runtime execution.
 
 Sword v3 and cows v1 had both registration gaps and blocking waits; the unowned equipment wait is sword v4's primary
 cause hypothesis. Registration is secondary and unproven. The Market bottle repeat/shop path was played successfully
@@ -134,7 +139,8 @@ def start(row: Mapping, charts: Mapping[str, evfl.Flowchart]) -> tuple[str, str]
 
 
 def closure(graph: Mapping[tuple[str, str], Entry], root: tuple[str, str]) -> tuple[set[tuple[str, str]], set[str]]:
-    """Every entry point an event started at ``root`` runs, and every event it transitions to."""
+    """The call closure of ``root``: every entry point an event started there runs, and every event it transitions to
+    (one level; :func:`descendants` crosses transitions)."""
     seen, children, pending = set(), set(), [root]
     while pending:
         node = pending.pop()
@@ -144,6 +150,20 @@ def closure(graph: Mapping[tuple[str, str], Entry], root: tuple[str, str]) -> tu
         children |= graph[node].children
         pending.extend(graph[node].calls)
     return seen, children
+
+
+def descendants(targets: Mapping[str, set[str]], event: str, declared: set[str]) -> set[str]:
+    """The transition closure ``event``'s ChildEventList must cover: its call closure's targets (``targets`` maps each
+    EventSetting row to them), then the targets of each ``declared`` target's own row, at any depth. A visited target
+    is not walked again (cycles end); an undeclared target is already its path's gap, so its own are not required."""
+    out, pending = set(), list(targets[event])
+    while pending:
+        child = pending.pop()
+        if child not in out:
+            out.add(child)
+            if child in declared:
+                pending.extend(targets.get(child, ()))
+    return out
 
 
 def registration_gaps(
@@ -165,6 +185,7 @@ def registration_gaps(
                     gaps.add(Gap(CALL_TARGET, f"{flow}/{event.name}", ":".join(called)))
     declared = {str(row["__RowId"]): row for row in analyzed}
     events = {str(row["__RowId"]) for row in settings}
+    roots = {}
     for row in settings:
         name, root = str(row["__RowId"]), start(row, charts)
         if name not in declared:
@@ -174,13 +195,17 @@ def registration_gaps(
         if root not in graph:
             gaps.add(Gap(START, name, ":".join(root)))
             continue
+        roots[name] = root
+    runs = {name: closure(graph, root) for name, root in roots.items()}
+    targets = {name: children for name, (_, children) in runs.items()}
+    for name, root in roots.items():
         if name not in declared:
             continue
-        reached, children = closure(graph, root)
+        reached, children = runs[name]
         flows = {flow for flow, _ in reached} | {flow for node in reached for flow, _ in graph[node].calls}
         sub_flows, child_events = (set(declared[name].get(key, ())) for key in ("SubFlowList", "ChildEventList"))
         gaps |= {Gap(SUB_FLOWS, name, flow) for flow in flows - {root[0]} - sub_flows}
-        gaps |= {Gap(CHILDREN, name, child) for child in children - child_events}
+        gaps |= {Gap(CHILDREN, name, child) for child in descendants(targets, name, child_events) - child_events}
         gaps |= {Gap(SETTING_ROW, name, child) for child in children - events}
     return gaps
 
@@ -393,6 +418,49 @@ def test_added_transition_needs_child_list_and_event_setting_row():
     assert added(world) == [Gap(ANALYZED_ROW, "Clawshot_Arrival", "")]
     world.analyzed.append({"__RowId": "Clawshot_Arrival"})
     assert added(world) == []
+
+
+def test_transition_targets_own_targets_are_children_at_every_depth_but_their_sub_flows_are_not():
+    """#48's shape: the outer event must also declare what its transition target transitions to, at every depth. The
+    walk follows declared targets only, ends at a cycle, and leaves the grandchild's external call to its own row."""
+    world = native_world()
+    system = [evfl.Actor("EventSystemActor", actions=["EventTransition"])]
+
+    def to(index, event, next_event=evfl.NONE):
+        return evfl.ActionEvent(f"Event{index}", 0, 0, next_event, {"EventName": event})
+
+    outer, middle, grandchild, great = (
+        "Dm_TimeTemple_0085",
+        "Dm_TimeTemple_0090",
+        "Clawshot_Grandchild",
+        "Clawshot_GreatGrandchild",
+    )
+    world.charts[middle] = _chart(middle, [to(0, grandchild)], [evfl.EntryPoint(middle, 0)], system)
+    world.charts[grandchild] = _chart(
+        grandchild,
+        [
+            evfl.SubFlowEvent("Event0", "GetPouchContent", "GetPouchContentByActorName", 1),
+            to(1, middle, 2),  # back to its caller: a cycle
+            to(2, great),
+        ],
+        [evfl.EntryPoint(grandchild, 0, [0])],
+        system,
+    )
+    world.charts[great] = _chart(great, [], [evfl.EntryPoint(great)])
+    world.settings += [_row(grandchild, grandchild, grandchild), _row(great, great, great)]
+    # The cycle's own rows declare all their runs reach (themselves too), so only the outer row lacks anything.
+    world.analyzed_row(middle)["ChildEventList"] = [grandchild, great, middle]
+    world.analyzed += [
+        {"__RowId": grandchild, "SubFlowList": ["GetPouchContent"], "ChildEventList": [grandchild, great, middle]},
+        {"__RowId": great},
+    ]
+    children = world.analyzed_row(outer)["ChildEventList"]
+    # The undeclared grandchild is the path's gap; its own target is not reported on top of it.
+    assert added(world) == [Gap(CHILDREN, outer, grandchild)]
+    children.append(grandchild)
+    assert added(world) == [Gap(CHILDREN, outer, great)]
+    children.append(great)
+    assert added(world) == []  # no SubFlowList entry for the grandchild's GetPouchContent crosses its transition
 
 
 def test_local_call_needs_entry_registration_and_a_real_entry_but_no_sub_flow_declaration():
