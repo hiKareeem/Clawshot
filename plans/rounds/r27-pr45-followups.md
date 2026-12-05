@@ -16,6 +16,8 @@ Engineering choices by cs27g:
 
 No entry is added to [pack resources](../../src/clawshot/pack/resources.toml). Defaults must remain byte-identical to 0.3.4; ordinary solo output must remain identical to the contributor head, not to pre-PR output for enlarged floor palettes.
 
+Changed files: patch orchestration plus `custom_items.py`, `event_lines.py`, `gifts.py`, `scene_gifts.py` and `text.py`; `test_custom_gifts_dump.py`, `test_custom_items.py`, `test_event_lines.py`, `test_scene_gifts.py` and `test_giver_hints.py`; README, the settings and logic references, the world-pickups record and this round file. No runtime, pool, settings schema, admission or logic-data file changes.
+
 ## Regression coverage
 
 [Full custom-gift regressions](../../tests/test_custom_gifts_dump.py) run `gifts.seed_setup`, `make_seed` and `write_seed`, then inspect final flow grants, both story display references, story recovery, pouch rows/names/get messages, House/freed-son previews and every language's marked collector line. Three rotations put Nothing, Alice's Morph Ball and Bob's Power Beam at each blocker location. Both foreign names coexist in each output. Default songs/models-off and songs-anywhere/models-on paths are included; no game fixtures are committed.
@@ -26,18 +28,70 @@ Synthetic cases cover two locations with the same logical foreign item, unchange
 
 - Scoped `uv run ruff format --check`: **11 files clean**.
 - Scoped `uv run ruff check`: **passed** on the same six source files and five test files.
-- `uv run python -m py_compile`: **passed** on those eleven files and the three external verification/guard scripts; it imports no Clawshot code.
-- Focused synthetic writer/caller tests: **529 passed in 8.03 seconds** initially; **529 passed in 7.05 seconds** after merging the contributor's docs-only update. Both followed a successful empty player-process match. Two pytest workers, one generator worker, BelowNormal priority, no window; all dump environment variables unset. An external guard stops at the next test boundary if the maintainer resumes play.
-- Native custom-gift consumer turn: **28 passed in 437.78 seconds**, including all three new full-preparation/write rotations, both story gifts, every 10–50 House threshold and final marked/preview names.
-- Native floor-builder turn: **24 passed in 326.17 seconds** across the phase-2 builder, custom pickups, shared builder, boss-heart writes, freestanding writes and ocarina/song floor compositions.
-- Native tests use the supported dump under bounded, separately released lock turns, the same two/one worker caps, BelowNormal priority and no window. No game boot was started.
-- **Not yet run:** the remaining fill/registration, gift-hold/replay, event-working-set and pack/cache partitions, and the Defaults byte comparisons. No byte-identity result is claimed yet.
+- `uv run python -m py_compile`: **passed** on those eleven files and the external verification/guard scripts; it imports no Clawshot code.
+- Final focused synthetic writer/caller tests: **529 passed in 37.00 seconds**, after merging the contributor's docs-only update and correcting the new regression's Notes assertion. The player-process query succeeded with no matching game. Two pytest workers, one generator worker, BelowNormal priority, no window; all dump environment variables unset. An external guard stops at the next test boundary if the maintainer resumes play.
+- Affected dump-tier verification: **246 unique passing cases across 28 files**, completed in 36 independently released partitions. JUnit receipt census found no duplicate cases, failures, errors or skips. Pack/cache partitions additionally matched their exact expected node sets.
+
+| Completed group | Files | Passing cases |
+|---|---:|---:|
+| Custom grant/story/marked-line/preview consumers | 8 | 28 |
+| Shared and phase-2 floor builders/compositions | 6 | 24 |
+| Fill, registration, softlocks and opening routes | 5 | 36 |
+| Gift holds, settings replay, shop window and door/story callers | 7 | 86 |
+| Event working-set parity | 1 | 3 |
+| Pack/cache integrity and every resource mode | 1 | 69 |
+| Total | 28 | 246 |
+
+The three new full-preparation/write rotations are included in the consumer group: each checks both story gifts, every 10–50 House threshold and final marked/preview names. Working-set app settings, models-on and models-off passed individually in **265.92, 694.00 and 682.84 seconds** respectively. Pack coverage is all **33 NUP**, **33 layered** and **3 integrity/missing-input** cases.
+
+All dump-tier runs followed a successful player-process check and used the supported inputs, two pytest workers, one generator worker, BelowNormal priority and no window. Normal turns stayed below 15 minutes. Only the three separately selected event-working-set nodes used Claude's file-specific 25-minute exception; their child bound was 1480 seconds.
+
+**Defaults byte oracle passed:** three serial full preparation/write builds of private seed `274501`, with `Settings()`, at release `f8daa66a` (0.3.4), contributor code `497fe74f` and the follow-ups. The later contributor head `cff9b5e2` differs from that contributor snapshot only in documentation. SHA-256 manifests cover every output file: **122 files per build; no missing, extra or changed files** in either release-to-contributor or release-to-follow-ups comparison. The bounded oracle turn took 188.36 seconds.
+
+Solo preservation: the added actor/name overrides are empty on the ordinary solo path, leaving native lookups and fingerprints in use. No fill, pool, settings or admission code changed. The Defaults comparison is a concrete byte oracle, not an exhaustive per-seed sweep; enlarged floor palettes retain the contributor's expected seed changes.
+
+**Not run:** whole synthetic/dump suites, multi-seed sweeps, additional Recommended/Chest+Gift byte oracles, headless drivers, boots or in-game acceptance. No game was started.
 
 ### Failure attribution
 
 The first native consumer attempt stopped at **25 passed, 1 failed**. The failure was in the new regression's assumption that every story `rule.display` reference had an `ActorName` parameter. Printed output showed the normal display subflows use `ActorName`, while the Zelda's Notes actions use `TargetID`; both already held the correct location-specific custom actor. Only the new test was corrected, validating each event kind, its mechanism and its proper identity field. No production change was made for this assertion failure.
 
 An exact external copy of that originally failing new node was run against an **unmodified detached contributor head `cff9b5e2`**, with its imported package path asserted. It failed earlier, before writing, at `gifts.py:1468`: native-only `ItemActors.actor("Archipelago Item")` raised the already assigned **B1** error. Result: **1 failed in 61.59 seconds**. That negative control cannot reach the new Notes assertion. This is separate evidence of the known contributor-head blocker, not a new Notes-writer defect. The new assertion is absent from older trees; no main-f8 native replay was needed to attribute that test-owned error.
+
+Two earlier multi-file attempts reached their 780-second budget before completing: fill/registration and event-working-set. Neither incomplete attempt is counted green. The final fill selections ran separately; working-set selections ran one node per turn under the explicitly approved file-only exception. Their completed receipts, rather than partial progress dots, are the coverage reported above.
+
+### Completed dump-tier files
+
+```text
+tests/test_big_poe_lines_dump.py
+tests/test_custom_gifts_dump.py
+tests/test_custom_items_dump.py
+tests/test_custom_pickups.py
+tests/test_door_story.py
+tests/test_drops_seed_dump.py
+tests/test_dungeon_entrances_fill_dump.py
+tests/test_dungeon_hold_dump.py
+tests/test_event_items_working_set_dump.py
+tests/test_event_lines_dump.py
+tests/test_event_registration.py
+tests/test_fast_start_route.py
+tests/test_freestanding_dump.py
+tests/test_generate_dungeon_areas.py
+tests/test_gift_dungeon_items.py
+tests/test_gifts_dump.py
+tests/test_gifts_rewards_dump.py
+tests/test_giver_hints_dump.py
+tests/test_ocarina_song_drops_dump.py
+tests/test_pack_nup_dump.py
+tests/test_pickup_builder.py
+tests/test_pickup_builder_p2.py
+tests/test_scene_gifts_dump.py
+tests/test_settings_dump.py
+tests/test_settings_event_items_dump.py
+tests/test_shopkeeper_window_dump.py
+tests/test_softlocks_dump.py
+tests/test_tunic_gifts_dump.py
+```
 
 Focused command:
 
