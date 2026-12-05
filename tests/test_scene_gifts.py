@@ -176,3 +176,19 @@ def test_projected_native_tunic_can_generate_at_a_split_scene():
     assert after.events[0].params["Actor"] == after.events[1].params["ActorName"] == "Obj_Armor_Goron"
     heal = next(event for event in after.events if event.name == scenes.HEAL)
     assert heal.params == {"ActorName": "Obj_Armor_Goron"}
+
+
+@pytest.mark.parametrize("check", [scenes.MOAT, scenes.SARIA])
+@pytest.mark.parametrize("actor", ["Item_Clawshot_Nothing", "Item_Clawshot_AP_000", "Item_Clawshot_AP_001"])
+def test_custom_split_story_grant_display_and_recovery_use_the_location_actor(check, actor):
+    item = "Nothing" if actor == "Item_Clawshot_Nothing" else "Archipelago Item"
+    patches = scenes.changes({check: item}, items.ItemActors({}, {}), location_actors={check: actor})
+    flow, _, grant, display, _ = scenes.SOURCES[check]
+    chart = evfl.read(patches[scenes.path(flow)](evfl.write(story(check, actor)))).flowchart
+    events = {event.name: event for event in chart.events}
+    assert events[grant].params["Actor"] == events[display].params["ActorName"] == actor
+    assert (events[scenes.HEAL].flowchart, events[scenes.HEAL].entry_point, events[scenes.HEAL].params) == (
+        "Dm_SY_Get",
+        "CheckHeart",
+        {"ActorName": actor},
+    )

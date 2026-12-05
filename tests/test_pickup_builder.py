@@ -201,9 +201,29 @@ def build_pack(actor: str, item: dict[str, bytes], arrow: dict[str, bytes] | Non
 # 6.1 (spec 2.1): one builder, from the table entry; no per-item builder module remains
 
 
+# Phase 2 (plan task 10): admitted at the three floor kinds (runs WP13, WP17, WP18), in the table's order.
+PHASE_TWO = [
+    "Item_HeavyBoot",
+    "Item_HoverBoot",
+    "Item_Shield_Mirror",
+    "Item_Sword_Kokiri",
+    "Item_Sword_Biggoron",
+    "Item_GlassTruth",
+    "Item_AgonyStone",
+    "Item_DinFire",
+    "Item_FaroreWind",
+    "Item_NayruLove",
+    "Item_FairyBless_DefenseDouble",
+    "Item_Arrow_Ice",
+    "Item_Arrow_Light",
+]
+
+
 def test_every_generated_table_item_is_built_by_the_one_builder_with_its_declared_options():
     generated = [entry for entry in TABLE.items.values() if entry.generated]
-    assert {entry.actor for entry in generated} == {*SONGS, FAIRY, TIME, BOOMERANG, HAMMER}
+    admitted = {entry.actor for entry in generated if entry.kinds()}
+    custom = {"Item_Clawshot_Nothing", "Item_Clawshot_AP"}  # plan task 11 (WP14)
+    assert admitted == {*SONGS, FAIRY, TIME, BOOMERANG, HAMMER, *PHASE_TWO, *custom}
     for entry in generated:
         options = pickup_builder.options(entry.actor)
         assert options == TABLE.builders[entry.builder]
@@ -411,9 +431,9 @@ def test_packs_follow_todays_settings_rules_and_an_unplaceable_item_gets_none():
     every_kind = ("Chest", "Gift", "Token", "BossHeart", "Freestanding", "Rupee")
     assert HAMMER not in ocarina_pickup.pickups_for(every_kind)  # not an ocarina: the single items have their own rule
     assert HAMMER not in getitem.SONG_MODELS
-    assert pickup_builder.items_for(every_kind) == [BOOMERANG, HAMMER]
+    assert pickup_builder.items_for(every_kind) == [BOOMERANG, HAMMER, *PHASE_TWO]
     assert pickup_builder.items_for(("Chest", "Token", "Gift")) == []  # no floor kind shuffled: nothing to build
-    for kind in TABLE.location_types:
+    for kind in [kind for kind in TABLE.location_types if kind != "Gift"]:  # Gift: the custom items only (plan task 11)
         assert "Megaton Hammer" in TABLE.palette(kind)
         assert pickup_builder.pickup_name(HAMMER) in TABLE.actors(kind)
     assert pickup_builder.pickup_name(HAMMER) in drops.PICKUPS
@@ -543,6 +563,9 @@ def test_an_unknown_option_value_is_refused_by_the_table():
                 "pouch_row_dropped": [],
                 "glow": "light",
                 "receipt": False,
+                "identity": "own",
+                "animation_set": "same",
+                "model_variation": "none",
             }
         }
     }
@@ -562,7 +585,8 @@ def test_megaton_hammer_is_a_generated_single_table_entry_admitted_at_the_floor_
     entry = TABLE.items["Megaton Hammer"]
     assert (entry.actor, entry.grant, entry.representation) == (HAMMER, "single", "generated")
     assert entry.world_actor == "Obj_Clawshot_Item_Hammer" and entry.builder == "item"
-    assert set(entry.admitted) == set(TABLE.location_types) and entry.trial == {}
+    floor = {kind for kind in TABLE.location_types if kind != "Gift"}
+    assert set(entry.admitted) == floor and entry.trial == {}
     assert pickup_builder.glow_user(HAMMER) == "Clawshot_Item_Hammer"
 
 
@@ -681,7 +705,7 @@ def test_the_single_items_names_are_the_literal_ones():
         ("Obj_Clawshot_Item_Boomerang", "Clawshot_Item_Boomerang"),
         ("Obj_Clawshot_Item_Hammer", "Clawshot_Item_Hammer"),
     ]
-    assert pickup_builder.items_for(("Chest", "Freestanding")) == [BOOMERANG, HAMMER]
+    assert pickup_builder.items_for(("Chest", "Freestanding")) == [BOOMERANG, HAMMER, *PHASE_TWO]
 
 
 @pytest.mark.parametrize("item", ITEMS)
@@ -805,7 +829,7 @@ def test_an_item_that_is_not_a_single_canonical_large_grant_on_the_arrow_body_is
 
 def test_an_item_without_a_world_pickup_or_a_broken_arrow_is_refused():
     with pytest.raises(PatchError, match="no world pickup"):  # Iron Boots: not a table item
-        pickup_builder.pickup_pack("Item_HeavyBoot", arrow=sarc.write(arrow_members()), item_pack=sarc.write({}))
+        pickup_builder.pickup_pack("Item_Hookshot", arrow=sarc.write(arrow_members()), item_pack=sarc.write({}))
     arrow = {k: v for k, v in arrow_members().items() if k != ARROW_PARAM}
     for item in ITEMS:
         with pytest.raises(PatchError, match="Obj_Arrow_Fire"):
@@ -1057,12 +1081,12 @@ def test_dump_single_item_pickups_write_with_the_ocarina_pickups(romfs, tmp_path
 
 def test_other_items_are_built_by_settings_where_the_table_admits_or_trials_them(monkeypatch):
     every = tuple(TABLE.location_types)
-    assert pickup_builder.items_for(("Chest", "Freestanding")) == [BOOMERANG, HAMMER]
-    assert pickup_builder.items_for(("Chest", "Rupee", "BossHeart")) == [BOOMERANG, HAMMER]
+    assert pickup_builder.items_for(("Chest", "Freestanding")) == [BOOMERANG, HAMMER, *PHASE_TWO]
+    assert pickup_builder.items_for(("Chest", "Rupee", "BossHeart")) == [BOOMERANG, HAMMER, *PHASE_TWO]
     assert pickup_builder.items_for(("Chest", "Token", "Gift")) == []
     assert not {FAIRY, TIME, *getitem.SONG_MODELS} & set(pickup_builder.items_for(every))  # own rules
     # The parser still understands a trial: a synthetic table with the Boomerang on trial at Freestanding only and
-    # the Hammer admitted at Rupee only.
+    # the Hammer admitted at Rupee only (phase 2's items keep their three kinds).
     data = tomllib.loads(pickup_table.TABLE_TOML.read_text(encoding="utf-8"))
     boomerang, hammer = data["items"]["Boomerang"], data["items"]["Megaton Hammer"]
     boomerang["trial"] = {"Freestanding": "a trial row (synthetic evidence for a test)"}
@@ -1070,12 +1094,15 @@ def test_other_items_are_built_by_settings_where_the_table_admits_or_trials_them
     hammer["admitted"] = {"Rupee": "a played row (synthetic evidence for a test)"}
     synthetic = pickup_table.parse(data, source="<test>")
     monkeypatch.setattr(pickup_table, "table", lambda: synthetic)
-    assert pickup_builder.items_for(("Chest", "Freestanding")) == []  # a trial is not built for a public seed
-    assert pickup_builder.items_for(("Chest", "Freestanding"), trial=True) == [BOOMERANG]
-    assert pickup_builder.items_for(("Chest", "Rupee", "BossHeart", "Token", "Gift"), trial=True) == [HAMMER]
-    assert pickup_builder.items_for(("Chest", "Rupee")) == [HAMMER]
-    assert pickup_builder.items_for(("Chest", "BossHeart")) == []
-    assert pickup_builder.items_for(("Chest", "Freestanding", "Rupee"), trial=True) == [BOOMERANG, HAMMER]
+    assert pickup_builder.items_for(("Chest", "Freestanding")) == PHASE_TWO  # a trial is not built for a public seed
+    assert pickup_builder.items_for(("Chest", "Freestanding"), trial=True) == [BOOMERANG, *PHASE_TWO]
+    assert pickup_builder.items_for(("Chest", "Rupee", "BossHeart", "Token", "Gift"), trial=True) == [
+        HAMMER,
+        *PHASE_TWO,
+    ]
+    assert pickup_builder.items_for(("Chest", "Rupee")) == [HAMMER, *PHASE_TWO]
+    assert pickup_builder.items_for(("Chest", "BossHeart")) == PHASE_TWO
+    assert pickup_builder.items_for(("Chest", "Freestanding", "Rupee"), trial=True) == [BOOMERANG, HAMMER, *PHASE_TWO]
 
 
 def test_the_songs_and_ocarinas_own_rows_get_the_large_get_and_nothing_else_changes():

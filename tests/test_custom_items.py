@@ -84,6 +84,21 @@ def test_texts_are_added_per_actor_and_own_lines_say_your():
         custom_items.pouch_texts("USen", out, nothing=True, foreign={}, actors={})
 
 
+def test_custom_preview_names_keep_location_identity_and_share_final_pouch_labels():
+    foreign = {
+        "First": Foreign("Alice", "Morph Ball"),
+        "Second": Foreign("Bob", "Power Beam"),
+        "Own": Foreign("Me", "Progressive Wallet", own=True),
+    }
+    actors = {**custom_items.foreign_actors(foreign), "Empty": NOTHING}
+    assert custom_items.location_names("USen", actors, foreign) == {
+        "First": "Alice's Morph Ball",
+        "Second": "Bob's Power Beam",
+        "Own": "Progressive Wallet",
+        "Empty": "Nothing",
+    }
+
+
 def test_the_writer_adds_new_files_with_size_entries(tmp_path, zsdic_pack):
     romfs = tmp_path / "dump"
     dicts = zsdic.Dictionaries.from_pack(zsdic_pack)

@@ -17,7 +17,7 @@ from clawshot.generate import Settings
 from clawshot.generate.fill import shuffled_locations
 from clawshot.patch import items as item_actors
 from clawshot.patch.drops import NATIVE_ITEMS as NATIVE_ITEMS  # the native palette, shared with drops
-from clawshot.patch.drops import TABLE, floor_items, place
+from clawshot.patch.drops import TABLE, floor_items, pickup_for, place
 from clawshot.patch.plan import PatchError
 from clawshot.patch.write import FileChanges
 from clawshot.world.model import World
@@ -104,6 +104,8 @@ def seed_setup(
     census: Sequence[Location],
     definitions: Sequence[Definition],
     vanilla: Mapping[str, str],
+    *,
+    location_pickups: Mapping[str, str] | None = None,
 ):
     """Restrict saved hearts to the compatibility table's ceiling; explicit palettes still intersect it."""
     shuffled = shuffled_locations(world, settings)
@@ -132,7 +134,7 @@ def seed_setup(
                 raise PatchError(f"{name}: {item!r} has no floor pickup in this seed's palette")
             # An unmoved piece retains its native GV variant, physics and AI too.
             if item != "Piece of Heart":
-                targets[loc.id] = pickups[item]
+                targets[loc.id] = pickup_for(name, item, pickups, location_pickups)
         return changes(targets, census)
 
     return settings, step
