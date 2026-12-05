@@ -689,3 +689,47 @@ def test_fortress_named_grants_only_credit_inventory_not_guard_or_rescue_state(r
         assert run.state == expected
     assert run.messages[-2:] == list(labels("GerudoFortress"))
     assert "EventGetDungeonSmallKey" not in run.trace
+
+
+def test_jabu_room12_wrapper_preloads_its_generated_compass_event_and_that_events_big_chest():
+    """Room 12's wrapper plays the Compass event, which plays the big chest: the outer row declares both (#48)."""
+    documents, rows = key_sources()
+    analyzed = key_analysis(rows)
+    room12, compass_source = "InsideJabuJabuBelly_TreasureBoxWithRuto12", "InsideJabuJabuBelly_GetCompass"
+    gimmick = "InsideJabuJabuBelly_FocusGimmick"
+    documents[gimmick] = _document(
+        gimmick,
+        [evfl.Actor("EventSystemActor", actions=["EventTransition"])],
+        [evfl.ActionEvent("Compass", 0, 0, evfl.NONE, {"EventName": compass_source})],
+        [evfl.EntryPoint("TreasureBox_WithRuto_Room12", 0)],
+    )
+    for name, flow, entry in (
+        (room12, gimmick, "TreasureBox_WithRuto_Room12"),
+        (compass_source, "NaviChat", "PlayDemo"),
+    ):
+        rows.append(
+            {"__RowId": name, "FlowchartFileName": f"Work/Event/EventFlow/{flow}.evfc", "EntryPointName": entry}
+        )
+    # Native three-level chains declare their grandchild: room 12 names the big chest as well.
+    analyzed += [
+        {"__RowId": room12, "SubFlowList": [], "ChildEventList": sorted([keys.BIG, compass_source])},
+        {"__RowId": compass_source, "SubFlowList": [], "ChildEventList": [keys.BIG]},
+    ]
+    rows.sort(key=lambda row: row["__RowId"])
+    analyzed.sort(key=lambda row: row["__RowId"])
+    grant = DungeonGrant("ProgressiveWallet", "Content")
+    bindings, changes = keys.compile_bindings(documents, rows, analyzed, [(room12, grant)])
+    new_rows = byml.read(changes[keys.SETTINGS](byml.write(rows)))
+    new_analyzed = byml.read(changes[keys.ANALYZED](byml.write(analyzed)))
+    native_ids = {row["__RowId"] for row in rows}
+    added = {
+        row["FlowchartFileName"].split("/")[-1].removesuffix(".evfc"): row["__RowId"]
+        for row in new_rows
+        if row["__RowId"] not in native_ids
+    }
+    outer = bindings[(room12, grant)].event
+    compass, chest = added["NaviChat"], added[keys.BIG]
+    declared = {row["__RowId"]: row for row in new_analyzed}
+    assert declared[compass]["ChildEventList"] == [chest]
+    assert declared[outer]["ChildEventList"] == sorted([compass, chest])
+    assert declared[outer]["SubFlowList"] == []  # the big chest's subflows are not outer subflow calls
