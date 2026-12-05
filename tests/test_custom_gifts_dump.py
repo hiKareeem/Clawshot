@@ -73,8 +73,18 @@ def test_custom_gifts_prepare_and_write_grants_story_displays_and_final_names(
             assert event.params[source.param] == actors[check], (check, source.id, event)
         for reference in rules[check].display:
             flow, name = reference.split("/")
-            event = next(event for event in chart(scene_gifts.path(flow)).events if event.name == name)
-            assert event.params["ActorName"] == actors[check], (check, reference, event)
+            fc = chart(scene_gifts.path(flow))
+            event = next(event for event in fc.events if event.name == name)
+            if isinstance(event, evfl.SubFlowEvent):
+                assert (event.flowchart, event.entry_point) == ("GetPouchContent", "DisplayGetByActorName")
+                assert event.params["ActorName"] == actors[check], (check, reference, event)
+            else:
+                assert isinstance(event, evfl.ActionEvent), (check, reference, event)
+                assert (fc.actors[event.actor].name, fc.actors[event.actor].actions[event.action]) == (
+                    "GameSystemActor",
+                    "EventTriggerZeldaNotesRequestSendDailyScreenShot",
+                )
+                assert event.params["TargetID"] == actors[check], (check, reference, event)
     for check, (flow, _, _, _, _) in scene_gifts.SOURCES.items():
         heal = next(event for event in chart(scene_gifts.path(flow)).events if event.name == scene_gifts.HEAL)
         assert (heal.flowchart, heal.entry_point, heal.params) == (

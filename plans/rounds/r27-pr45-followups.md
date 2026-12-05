@@ -4,6 +4,8 @@
 
 Kareem, 2026-12-04, verbatim: **"Yeah agree on #45."** Claude's attributed reading: take the contribution by merge after a gate, as PR #44, with changed seeds expected from the contributor's enlarged palettes. The four contributor commits through `497fe74f17581ca5bdd69daf37965a44f2963439` are preserved; these follow-ups are separate commits on top.
 
+The later docs-only contributor head `cff9b5e2101b700994e8f26166b2c6f1f16fb218` was merged, without rebase, in `94b8b8b872163729f459cf2772240f802cf246dc`. Its W48 record is retained unchanged: collection behavior is future phase-3 work, not a change in these phase-2 follow-ups.
+
 Engineering choices by cs27g:
 
 - **B1: support, not reject**, at moved marked prizes (including the Big Poe collector), all five 10–50-token House rewards, Saria's farewell gift and the moat gift. Grants, story recovery/display selection and marked names resolve the custom actor by location. No global foreign actor, new pool item, destination restriction, logic change or public option.
@@ -25,8 +27,17 @@ Synthetic cases cover two locations with the same logical foreign item, unchange
 - Scoped `uv run ruff format --check`: **11 files clean**.
 - Scoped `uv run ruff check`: **passed** on the same six source files and five test files.
 - `uv run python -m py_compile`: **passed** on those eleven files and the three external verification/guard scripts; it imports no Clawshot code.
-- Focused synthetic writer/caller tests: **529 passed in 8.03 seconds**, after a successful empty player-process match. Two pytest workers, one generator worker, BelowNormal priority, no window; all dump environment variables unset. An external guard stops at the next test boundary if the maintainer resumes play.
-- **Not run:** native/dump checks (including the new full custom-gift write regressions), seed builds, output comparisons or game boots. These still require separate native-test authorization; no byte-identity result or final-write pass is claimed yet.
+- Focused synthetic writer/caller tests: **529 passed in 8.03 seconds** initially; **529 passed in 7.05 seconds** after merging the contributor's docs-only update. Both followed a successful empty player-process match. Two pytest workers, one generator worker, BelowNormal priority, no window; all dump environment variables unset. An external guard stops at the next test boundary if the maintainer resumes play.
+- Native custom-gift consumer turn: **28 passed in 437.78 seconds**, including all three new full-preparation/write rotations, both story gifts, every 10–50 House threshold and final marked/preview names.
+- Native floor-builder turn: **24 passed in 326.17 seconds** across the phase-2 builder, custom pickups, shared builder, boss-heart writes, freestanding writes and ocarina/song floor compositions.
+- Native tests use the supported dump under bounded, separately released lock turns, the same two/one worker caps, BelowNormal priority and no window. No game boot was started.
+- **Not yet run:** the remaining fill/registration, gift-hold/replay, event-working-set and pack/cache partitions, and the Defaults byte comparisons. No byte-identity result is claimed yet.
+
+### Failure attribution
+
+The first native consumer attempt stopped at **25 passed, 1 failed**. The failure was in the new regression's assumption that every story `rule.display` reference had an `ActorName` parameter. Printed output showed the normal display subflows use `ActorName`, while the Zelda's Notes actions use `TargetID`; both already held the correct location-specific custom actor. Only the new test was corrected, validating each event kind, its mechanism and its proper identity field. No production change was made for this assertion failure.
+
+An exact external copy of that originally failing new node was run against an **unmodified detached contributor head `cff9b5e2`**, with its imported package path asserted. It failed earlier, before writing, at `gifts.py:1468`: native-only `ItemActors.actor("Archipelago Item")` raised the already assigned **B1** error. Result: **1 failed in 61.59 seconds**. That negative control cannot reach the new Notes assertion. This is separate evidence of the known contributor-head blocker, not a new Notes-writer defect. The new assertion is absent from older trees; no main-f8 native replay was needed to attribute that test-owned error.
 
 Focused command:
 
