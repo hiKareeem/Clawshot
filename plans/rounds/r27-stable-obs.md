@@ -1,17 +1,17 @@
 # Round 27: stable, read-only OBS link
 
-## Status and approval requested
+## Approved scope
 
-Proposal by cs27h, 4 December 2026, after the presets/report work was frozen at
-`30ddcca10b23317d7badb8298eb07db67d3285f9`. No OBS implementation is included.
+Design by cs27h, approved by Kareem via Claude after the preset/report implementation was frozen at
+`30ddcca10b23317d7badb8298eb07db67d3285f9`. The implementation follows this application-only boundary.
 
 Kareem's request, verbatim:
 
 > Another pain point, why do the OBS tracker links change with each seed/launch?
 
-**Approve a separate loopback, read-only OBS listener, proposed default port 27345, a persistent OBS-only token in `obs.json`, explicit temporary-link fallback, and the exact wording below?** The normal app keeps its random port and rotating full-control token. The fixed port and new wording are proposed product choices, not decisions attributed to Kareem.
+Kareem approved a separate loopback, read-only OBS listener, default port **27345**, a persistent OBS-only token in `obs.json`, explicit temporary-link fallback, and the wording below. The normal app keeps its random port and rotating full-control token.
 
-**Also proposed:** remember the existing OBS appearance controls in the same file so copying an unchanged setup after restart produces the same layout fragment. This does not restore generation settings or automatically open a previous seed/save. Implementation stops for approval.
+Existing OBS appearance choices are remembered in that file; generation settings are not. Kareem explicitly declined automatic reopening of the last seed/save. A restarted view waits at **Choose a seed in the app** until the player configures Tracker.
 
 ## What changes the link today
 
@@ -71,14 +71,14 @@ Use the existing atomic-replacement pattern, plus an OS-held per-preferences-pro
 2. **Normal restart/update:** reuse the saved port/token and appearance. No seed or generator version enters the URL. The app's own token still rotates.
 3. **Port occupied by another program:** keep the app and tracker usable; do not steal/share the port or silently pick a new persistent port. Offer a port edit, **Retry OBS link**, or **Use temporary link**. The last action binds port 0 with a fresh per-run read-only token, clearly labels the result temporary, and changes no preferred port or persistent token. When this window explicitly switches back from a temporary link, close that temporary listener and tell the player to replace that URL. A failed port edit never replaces an already-working link with a temporary one.
 4. **Another Clawshot window owns this profile's stable service:** leave that service following its own tracker. This second window does not take it over or edit/reset its preferences. It may retry after the owner closes, or offer its own explicitly temporary read-only link. There is no automatic cross-window seed switch.
-5. **Change port:** accept integers 1024–65535, proposed default 27345. Bind the proposed port before closing the old working listener, then persist atomically. Failure leaves the working URL/preferences unchanged. Success intentionally changes the URL and tells the player to copy it again.
+5. **Change port:** accept integers 1024–65535, default 27345. Bind the proposed port before closing the old working listener, then persist atomically. Failure leaves the working URL/preferences unchanged. Success intentionally changes the URL and tells the player to copy it again.
 6. **Reset link:** confirm first. Bind or retain a usable stable listener before persisting a replacement OBS-only token, then switch the accepted token atomically and close any temporary listener. The old URL stops working. No main token or seed changes. A failed bind or write leaves the old link/preferences unchanged and gives no success.
 7. **Unreadable/unknown preferences:** preserve the original file and do not silently rotate the credential. Keep the app usable, show the explicit warning, and require a confirmed reset to create new preferences. Do not overwrite files on a GET or during an unsuccessful startup.
 8. **Immediate rebind:** synthetic Windows tests must prove stop/restart works while OBS was polling. Do not mask a conflict with `SO_REUSEPORT` or address-sharing behavior that permits another live listener. If safe rapid rebind cannot be demonstrated, stop before shipping rather than quietly weakening exclusivity.
 
-## Exact proposed new wording
+## Approved wording
 
-All new copy would live together, as the presets copy does. Existing appearance-control labels, **Copy URL**, **OBS URL copied**, and the existing OBS waiting/connection-lost messages stay unchanged.
+New copy lives together, as the presets copy does. Existing appearance-control labels, **Copy URL**, **OBS URL copied**, and the existing OBS waiting/connection-lost messages stay unchanged.
 
 | Surface | Exact wording |
 | --- | --- |
@@ -87,7 +87,7 @@ All new copy would live together, as the presets copy does. Existing appearance-
 | Scope/privacy help | `Private read-only link. Anyone with it on this computer can view your saved inventory. It cannot control Clawshot.` |
 | Restart help | `After a restart, choose a seed in Tracker. You do not need to replace the OBS URL.` |
 | Port field | `OBS port` |
-| Proposed initial port value | `27345` |
+| Initial port value | `27345` |
 | Port help | `Changing the port changes your OBS URL. Paste the new URL into OBS.` |
 | Port action | `Apply port` |
 | Invalid port | `Enter an OBS port from 1024 to 65535.` |
@@ -115,7 +115,7 @@ Only advertise/copy a link this window is actually serving. Disable Copy URL whe
 
 ## Tracker documentation coordination
 
-[Tracker documentation](../../docs/tracker.md#obs-browser-source) and `tracker.js` belong to cs27b. Do not edit them before Claude coordinates ownership.
+Claude coordinated ownership with cs27b: this track owns only the OBS portions described below. The existing tracker/Checks behavior and reserved regions remain unchanged.
 
 Requested documentation scope: **the OBS Browser Source section only**, specifically replace the current per-run-token paragraph at baseline lines **272–276**, immediately after the numbered setup at 258–270. Leave the remaining layout/fragment, two-source and tracker logic sections unchanged. Proposed replacement text:
 
@@ -127,13 +127,13 @@ Requested documentation scope: **the OBS Browser Source section only**, specific
 >
 > Keep Clawshot running. If OBS tried to open its page while Clawshot was closed, refresh that Browser Source after opening Clawshot; keep the same URL.
 
-Also coordinate the corresponding `tracker.js` changes, rather than touching cs27b's unrelated work: baseline OBS controls/link label **219–235**, URL composition **287–295**, OBS request header **57–62**, and standalone polling/render-cache recovery. Coordinate the backend OBS projection and obsolete per-run OBS route with that owner too. Shared renderer changes must preserve the app's Checks/logic behavior. No tracker logic, palette or seed generation changes are requested.
+Coordinated source scope: `tracker.js` baseline OBS controls/link label **219–235**, URL composition **287–295**, request header **57–62**, and standalone polling/cache outside the reserved **469–777** block. The reserved block remains byte-identical. Documentation changes are confined to the OBS paragraph **272–276**, leaving cs27b's **60–188** region unchanged.
 
-**Ownership needed before build:** the presets grant covered only three `server.py` regions. This design additionally needs the LocalServer initialization/close lifecycle and obsolete OBS static/route registration, without changing its main authentication checks. The production entry point needs the OBS runtime opt-in at [ui/__main__.py](../../src/clawshot/ui/__main__.py) **line 17**; its import gap **7–9** and final close **51–52** are the only other potential startup/shutdown touch points. Request these explicitly alongside the tracker coordination rather than treating the preset grant as ownership of the whole server.
+Backend coordination permits the legacy route change and new functions, but the existing `TrackerController.snapshot()` body stays byte-identical. A new wrapper projects `snapshot(obs=True)` through a positive whitelist; cs27b's additional restock filtering can merge independently. Server lifecycle and the production opt-in at [ui/__main__.py](../../src/clawshot/ui/__main__.py) **line 17** are granted. Main authentication checks remain unchanged.
 
-## Verification required after approval
+## Verification contract
 
-No OBS test, listener, port probe, driver or code change has run for this proposal. Source inspection is the current evidence.
+The following synthetic boundaries are required before the implementation is called built. Browser verification belongs to the maintainer's supplied private driver; no agent starts the app or game.
 
 - Pure config tests: first creation, restart/update reuse, no main-token persistence, saved appearance, invalid file preservation, failed atomic writes, explicit reset and old-token revocation. Cross-process initial creation/owner tests must not race tokens.
 - Listener tests with synthetic state only: preferred port, occupied port, independent main-app operation, explicit temporary fallback without preference changes, failed port-change rollback, second Clawshot owner, owner exit/retry, and fast same-port restart while polling.
@@ -143,4 +143,86 @@ No OBS test, listener, port probe, driver or code change has run for this propos
 - Actual headless surface: existing URL reconnects, waiting-to-current state replaces old seed data, identical-state restart repaints after a clear, asset revision reloads the same URL, port collision/temporary/reset copy is clear, and two different layout fragments keep working. Private fixtures only; no game or real seed folder.
 - Run focused server/tracker/config/renderer caller tests only, under the round's game gate and load caps. Existing generator, CS1/share and seed-byte invariance remain unchanged; no dump, native generation or runtime work is needed for this feature.
 
-**Stop here for design/default/wording approval and coordinated tracker ownership.** No stable OBS option or listener has been built.
+No generator, CS1/share format, seed-input fingerprint, runtime or resource-list change is part of this feature.
+
+## Built acceptance and handoff
+
+Implemented by cs27h with delegated service and interface slices, under the approved scope.
+This is **built, not played**. The maintainer's headless check and actual OBS Browser Source are not
+claimed as passed.
+
+### Shipped scope
+
+- [OBS preferences](../../src/clawshot/app/obs_preferences.py) and
+  [approved copy](../../src/clawshot/app/obs_words.py): `obs.json`, OS-held `obs.lock`, atomic
+  replacement, saved appearance, explicit reset and failed-write preservation.
+- [Read-only listener](../../src/clawshot/ui/obs.py), [positive projection](../../src/clawshot/ui/obs_projection.py),
+  [server integration](../../src/clawshot/ui/server.py), [production opt-in](../../src/clawshot/ui/__main__.py),
+  and [tracker wrapper](../../src/clawshot/ui/tracker.py). Embedded servers remain opt-in.
+- [OBS controls and reconnect](../../src/clawshot/ui/static/tracker.js) plus only the coordinated
+  [OBS documentation paragraph](../../docs/tracker.md#obs-browser-source).
+- New [service tests](../../tests/test_obs.py), [control tests](../../tests/test_obs_controls.py),
+  [projection tests](../../tests/test_obs_projection.py) and [real read-only caller fixture](../../tests/obs_support.py).
+  Existing HTTP, entrance-view and passive-update callers now use the new boundary; a source-only assertion
+  that pinned the old main-server asset set was removed rather than re-pinned.
+
+The main app still binds a random port and generates a fresh control token. Nothing accepts a persistent
+OBS token in its control dispatcher. The OBS listener never forwards to `Application.call`, and its model
+omits private paths, raw metadata/settings, checks, logic, connections, marks and future fields at every
+nesting level. Only the explicit app chooses a tracker target. No previous seed/save is persisted or reopened.
+
+### Observed verification
+
+58 new test functions cover the service, controls and projection, including parameterized cases.
+All pytest commands used `-n 2`, `CLAWSHOT_WORKERS=1`, BelowNormal, windowless, one run at a time,
+after successful full player-process queries and with the dump variables unset.
+
+| Check | Observed result |
+| --- | --- |
+| Focused OBS, tracker, transport and UI callers, 15 files | 261 passed, 58.36 s |
+| Approved default-port guard after strengthening its fixture isolation | 1 passed, 1.25 s; repeat of one case, not another unique case |
+| Unchanged release baseline versus this code, two synthetic complete-folder byte comparisons | 2 passed, 6.30 s |
+| Ruff format check and lint, 15 changed Python files | Pass |
+| `py_compile`, 15 changed Python files plus the two private driver files | Pass |
+| Shipped `tracker.js` Node syntax and private PowerShell launcher syntax | Pass |
+
+Focused command:
+
+```sh
+uv run --with pytest-xdist pytest -n 2 -q --tb=short tests/test_obs.py tests/test_obs_controls.py tests/test_obs_projection.py tests/test_tracker_http.py tests/test_tracker_options.py tests/test_tracker_logic_ui.py tests/test_tracker_tokens.py tests/test_dungeon_entrances_ui.py tests/test_ui.py tests/test_ui_updates.py tests/test_ui_sharing.py tests/test_ui_presets.py tests/test_ui_first_run.py tests/test_ui_games.py tests/test_ui_release.py
+```
+
+The final test-only strengthening checks the real application default without binding port 27345:
+the socket constructor is forbidden for that read, and socket-using cases use private ephemeral ports.
+The unchanged-baseline harness uses `v0.3.4`, `f8daa66a8eebd94af4c15965925e7d49a35ed747`;
+Defaults and custom settings on the same invented world produce identical complete file sets and bytes.
+Existing canonical/share and transport caller assertions also pass. No encoder, generator, version,
+seed-input fingerprint, resource manifest or seed file has changed.
+
+Windows same-port recovery passed on the **first actual startup attempt**, including under active polling.
+Tests also cover cross-process ownership and process exit without deleting the lock file. No test retries a
+failed startup until it succeeds. Ordinary OBS polling/reconnection is deliberately recurring, as in the app.
+The implementation retains exclusive Windows binding; it does not enable permissive port sharing.
+
+The reserved `TrackerController.snapshot()` body and tracker renderer block remain unchanged. The
+positive whitelist is a wrapper over the existing `snapshot(obs=True)`, so the independently maintained
+restock filtering remains mergeable without choosing between implementations.
+
+### Unproven and requested check
+
+- **Not run:** full suites, dump-tier tests, real-dump generation, sweeps, app/CLI launches, browser/headless
+  driver, game or boot. Only isolated synthetic HTTP listeners were exercised by tests.
+- The private **headless-obs-v1** packet has a driver, isolated CLI bootstrap and README: 21 steps, expected
+  **3–7 minutes**, hard **12-minute** watchdog. It is **never run by cs27h**; Claude runs it after the handoff.
+  It checks first-launch collision, appearance/copy, two sources, new targets, privacy/authentication,
+  first-attempt restarts without automatic retries, identical-state repaint, asset-update reload, temporary
+  fallback, second window, reset and unreadable-file repair.
+- The packet makes a fail-closed full player-process query before its browser and every app launch.
+  App children are windowless/BelowNormal, and all profiles, library discovery, seeds and saves are invented
+  and isolated. It does not start a game or write the worktree. Its clipboard interaction remains a
+  clearly disclosed condition for the maintainer, not a claim that the system clipboard is isolated.
+- **Actual OBS Browser Source acceptance:** about **5 minutes**: copy once, select a seed in Tracker,
+  restart, observe **Choose a seed in the app**, select again and confirm the same URL follows;
+  deliberately change the port/reset and confirm the explicit recopy instruction. No game is required.
+- **In-game play rows:** none, **0 minutes**. No runtime or generated-mod behavior changed. No entry was
+  added to `pack/resources.toml`.

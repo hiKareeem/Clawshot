@@ -32,6 +32,7 @@ from clawshot.app.sharing import import_settings, player_settings, share_setting
 from clawshot.app.updates import UpdateChecker
 from clawshot.ui import tracker
 from clawshot.ui.dialogs import FILE_KINDS, KINDS
+from clawshot.ui.obs import ObsManager, disabled_snapshot
 
 ASSETS = Path(__file__).with_name("static")
 STATIC = {
@@ -39,7 +40,6 @@ STATIC = {
     "app.js": ("app.js", "text/javascript"),
     "style.css": ("style.css", "text/css"),
     "updates.js": ("updates.js", "text/javascript"),
-    "tracker.html": ("tracker.html", "text/html"),
     "tracker.js": ("tracker.js", "text/javascript"),
     "tracker.css": ("tracker.css", "text/css"),
 }
@@ -81,6 +81,7 @@ class Application:
         self.selected = None
         self.editing = False
         self.tracker = tracker.TrackerController()
+        self.obs = None  # Only a normal UI session explicitly starts its independent read-only service.
         self.checks_lock = threading.Lock()
         self.cancelled_checks = set()
 
@@ -116,6 +117,12 @@ class Application:
         return self.selected if self.selected is not None else self.jobs.snapshot()["result"]
 
     def call(self, method, route, body):
+        if route == "obs" or route.startswith("obs-"):
+            if self.obs is not None:
+                return self.obs.call(method, route, body)
+            if method == "GET" and route == "obs":
+                return disabled_snapshot()
+            raise LookupError("Unknown endpoint")
         if route.startswith("tracker"):
             return tracker.call(self, method, route, body)
         if method == "GET" and route == "updates":
@@ -361,6 +368,8 @@ class Application:
         raise LookupError("Unknown endpoint")
 
     def close(self):
+        if self.obs is not None:
+            self.obs.close()
         self.jobs.close()
 
 
@@ -368,13 +377,17 @@ class LocalServer(ThreadingHTTPServer):
     daemon_threads = True
     block_on_close = False
 
-    def __init__(self, app=None):
+    def __init__(self, app=None, *, obs=False):
         self.app = app if app is not None else Application()
         self.token = secrets.token_urlsafe(32)
         super().__init__(("127.0.0.1", 0), Handler)
         self.origin = f"http://127.0.0.1:{self.server_port}"
         self.prefix = f"/s/{self.token}/"
         self.url = self.origin + self.prefix
+        if obs:
+            path = self.app.preferences.path
+            self.app.obs = ObsManager(self.app.tracker, path.with_name("obs.json") if path is not None else None)
+            self.app.obs.start()
 
     def server_close(self):
         super().server_close()

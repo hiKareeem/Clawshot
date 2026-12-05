@@ -226,10 +226,9 @@ plain label, and readable loss reports. Headless-v2 B4/B9 assert the same values
 nondefault source detail after the conflict is corrected, while hiding the resolved conflict notice.
 The driver is never run by this track; its locator-options fix comes from Claude's reported v1 pass.
 
-## Stable OBS link proposal
+## Stable OBS link
 
 The preset/report implementation is frozen at `30ddcca10b23317d7badb8298eb07db67d3285f9`.
-The next, design-only task is recorded in [the stable OBS proposal](r27-stable-obs.md).
-It includes source evidence, the proposed read-only boundary/default/fallback, exact wording,
-and the tracker documentation replacement for coordinated ownership. No OBS code is included;
-the new port, behavior and wording await approval.
+Kareem approved [the stable OBS design](r27-stable-obs.md), including the fixed port,
+read-only credential boundary and wording, and explicitly declined automatic seed/save reopening.
+The linked record contains the coordinated ownership limits and synthetic acceptance requirements.
