@@ -906,3 +906,130 @@ Next is the separately requested private strip-only presentation probe. It must 
 include C gameplay/text adapters or turn the rejected expanded Items-tab presentation
 into an accepted layout by assumption. Driver execution and boots remain the
 maintainer's, under the separate GO.
+
+## 2026-12-04: private strip-only probe, not a resumed expanded menu
+
+**Status: private UI assets and a write-only driver prepared; no driver, game or
+NPC check run by cs27e.** The English C wording remains frozen at
+`676a67ae0b9605c906785931e67f5ca385e02812`. This probe does not include C, its text,
+events, GameData, Lost Woods changes, placements or exefs. It is not a seed.
+The rejected expanded-grid layout is not used or developed further here.
+No public option, default, logic, pool or resource-list entry changes.
+
+### Native widget requirement and the safe presentation split
+
+Sources below are Kareem's dump, native `exefs/main` build `e0f3ccfa`, and members
+of `UI/Layout2Archive/Common.Product.100.Nin_Ounce_NVN2.blarc.zs`.
+The chosen method retains required internal widgets but gives them no drawn
+Items-tab square. Literally omitting their widgets is not a supported native row.
+
+| Evidence | Native file/key or code | Consequence |
+| --- | --- | --- |
+| One widget is bound for every item row | `UI/Pouch/PouchTable/PouchTable.game__ui__PouchTable.bgyml#ItemArray[].BtnName`; `main` `0x00f785b0`, lookup at `0x00f788d4`, unchecked pane-name walk `0x00f788ec`–`0x00f78920` | A missing widget cannot be treated as an optional cell. |
+| The game already binds a hidden parts widget | `PaEquipmentMenu_00.buil#Pa_HeadEquip_03`, bound by `EquipmentArray[11].BtnName`; `PaEquipmentBtn_00#UniteButton` | Keep a real widget/button entry, as the native game does. |
+| Exact initial-visible field | UIL pane record `+0x38`, bit 0; native pane setup `0x01529620` / `0x01529d58` | New parts change `0x02555313` to the native hidden value `0x02555312`; pane type and origin fields stay intact. |
+| Hidden parts do not draw their sub-layout | Native traversal `0x015261e0`, visibility test `0x01526240` | The hidden part's entire subtree is skipped, rather than moved off-screen. |
+| Ordinary navigation rejects hidden ancestors | Focus candidate check `0x00769d70`, hit pane check `0x00769e34`, ancestor walk `0x00769ec0`; `PaItemMenuBtn_00#B_Hit_00` | Directional, linked-neighbour and normal default-candidate checks cross the parts boundary and reject these hidden buttons. |
+| Owning an item does not reopen its hidden parent part | Stock refresh `0x00a713b0`, widget open `0x00208350`, root lookup `0x00209650`, visibility setter `0x0020aea0` | Refresh reopens pane 0 of the widget's sub-layout, not the hidden part in its parent layout. |
+
+Append only `Pa_ItemIcon_25` through `Pa_ItemIcon_35` with the existing parts
+editor, under native `N_Item_00`, copied from `Pa_ItemIcon_23`. Clear only their
+initial-visible bit. Do not change the shared button blueprint, add a container,
+reflow the grid, scale cells or relocate native panes. New table rows have only
+their native actor record and `BtnName`; no new explicit neighbour links are
+authored. This uses the already shipped hidden-widget case with less structural
+change than a new hidden ancestor would require.
+
+**Unproven initial-focus case:** the end of stock refresh can explicitly choose a
+row matching saved UI value `0x6bee602d` or the current item through `0x0086ffc0`.
+That direct choice is not itself visibility-gated. Recovery via `0x00768990` /
+`0x00539560` to normal candidate selection at `0x00768220` is **[INFERENCE]**, not a
+runtime result. Reopening Items after selecting a trade token remains a separate
+acceptance case. Do not add a visible duplicate adult row to evade this risk.
+
+### Packet scope and byte isolation
+
+The private `strip-only-diag-all11` packet contains exactly the PouchTable,
+Common UI archive and resource size table. The table has 35 `ItemArray` groups:
+the original 24 groups plus eleven independent adult rows, with the child actors
+retained in their native shared row. The eleven new pause widgets are hidden;
+the original 24 menu bindings and geometry remain native.
+
+Observed serialization/readback boundaries:
+
+- Original child-trade actor records/order and Amiibo row are unchanged. The
+  first 22 rows and every other top-level table field are unchanged, including
+  the native definitions serving masks and bottles.
+- Common archive member names are unchanged. Every member except
+  `PaItemMenu_00.buil` is byte-identical, including the quick-select layout and
+  shared button blueprint.
+- UIL has 36 original panes plus eleven hidden parts. Original 68-byte pane
+  records are byte-identical except the four necessary ancestor subtree-end
+  indices. Every appended part has flags `0x02555312` and parent `N_Item_00`.
+- The only resource-table value changed is the existing PouchTable allocation,
+  46,824 to 49,304 bytes. Its key set and all other fields/entries are unchanged.
+  The Common allocation remains 9,931,664 bytes; the compact rebuilt archive is
+  2,485,465 bytes versus native 9,927,489. No resource manifest entry is added.
+- The disabled private builder has no changes/files and needs no native inputs;
+  its disabled layout transform returns the original bytes without parsing.
+  Both are covered synthetically. Product generation is not switched to this
+  private prototype: the existing option-off proof and default remain untouched.
+
+The private all-eleven baseline is an unchanged four-file, hash-pinned copy of the
+previous diagnostic fixture, not a player's live save. The driver verifies it,
+copies it fresh into a never-existing attempt directory, clears read-only on that
+fresh copy's saves, and checks the hashes again. It never edits the pinned source.
+
+### Written driver and acceptance boundary — Longshot 3.2.0 stable
+
+`headless-strip-v1`, arm `STRIP-ONLY-ALL11`, is for the orchestrator to review and
+run only. Estimate: 7–10 minutes warm, up to about 13 with loading. No invocation
+or prepare action has been run by cs27e.
+
+1. Fail closed on a foreign/blank/failed game reading. Launch only through the
+   prescribed load checker with an attempt-local matrix and arm. Check ABORT
+   before every input; stop only owned runs on every exit except explicit HOLD.
+2. In the world, read the named and hashed adult assigned-item flag and eleven
+   stocks, twice. PLUS once, shot/OCR/status, no item-screen selection input, B
+   once. Confirm the world advances before reading flags again.
+3. Hold R for the quick-select strip. Use one Y only if its header reads
+   “By Recently Selected”, to obtain “By Type”. Fixed sweep: left stick left
+   35 taps, then right 35, each six frames, with a shot/OCR/status after every
+   press. Ordinary D-pad directions are not the strip control.
+4. A bounded extra left-stick walk may focus one exactly read catalogue trade
+   name. Release R, close the strip, confirm advancing world frames, then read
+   the assigned-item flag and stocks. No NPC, hand-in, Items-tab assignment,
+   teleport, grant or memory/flag write.
+
+Selection on R release and one-entry-per-tap are **[INFERENCE]** until this run.
+An unchanged selection is UNCLEAR, not a success. A different unexpected
+selection or changed stock is FAIL. The fixed sweep must read all eleven trade
+labels for protocol PASS; fewer labels end UNCLEAR even if the observed selection
+succeeds. Unread names are not evidence of absent items. Every press/name/shot is
+retained; OCR uses replacement decoding, whitespace-only item-name matching and
+the accepted control-word prefix handling.
+
+**Human review is required for no drawn trade squares.** Protocol PASS cannot
+judge rendering, card art or the held-up model. This arm opens Items only before
+the strip selection, so it does not cover the initial-focus risk on reopening.
+It does not establish maximum strip capacity with every ordinary item owned,
+persistence, the shown-item actor, a real hand-in or once-only rewards. A person
+must select a trade item through the strip and use the native Show action at its
+recipient. The C play row remains about 15 minutes after selector acceptance;
+no C packet is staged by this probe.
+
+### Verification after the final source edits
+
+- Scoped Ruff format/check: five private Python files PASS. Python source
+  compilation: five PASS; shell `bash -n`: PASS; PowerShell AST: two PASS.
+  JSON/LF checks and the final four baseline/three mod pins PASS.
+- Focused synthetic `test_strip_layout_v1.py` and
+  `test_helpers_synthetic.py`: **18 passed in 2.53 s**, six layout/builder and
+  twelve driver cases. Clear player query; `-n 2`, `CLAWSHOT_WORKERS=1`,
+  BelowNormal, windowless, dump variables unset. Includes native geometry
+  preservation, off/no-input behavior, missing/ambiguous OCR, exact labels,
+  movement/prompt guards, selection verdicts and the ten-of-eleven boundary.
+- Native UI-only serialization/readback and file-scope checks above PASS.
+  No pytest dump file, seed generation, driver, boot or game was run for this
+  probe. No visual/runtime acceptance is claimed.
+
