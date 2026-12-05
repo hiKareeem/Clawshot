@@ -43,9 +43,9 @@ source = "night needs time to flow (Eurogamer 17 changes); data: Enemy_Skulltula
 # heart-piece chest stands open in its own grave.
 
 [locations."Graveyard Shield Grave Chest"]
-rule = "is_adult or Sticks or Kokiri_Sword or can_use(Dins_Fire)"
+rule = "True"
 was = "True"
-source = "data: Enemy_ReDead 17994273783244561622 at (37,86,11), one metre from the chest Obj_TBox_A_06 16912540161937823130 (38,86,11), in Graveyard_Child_Dynamic; IGN Kakariko walkthrough: a ReDead guards the Hylian Shield chest, defeat it, then open the chest. The child's ways to kill a ReDead are OoT Randomizer's for its redead grotto chest (Overworld.json:3107); Sun's Song (stun) alone is not checked. Shared rule: adult unchanged (True)"
+source = "Kareem, 2026-12-04 (0.3.4 play, screenshot): a child opens the chest from the side past the living ReDead; no fight needed. Native Graveyard_Child_Dynamic chest Obj_TBox_A_06 Hash16912540161937823130 and Enemy_ReDead Hash17994273783244561622 have no Presence or Links; neither actor is referenced by the child Static AiGroups. The earlier weapon gate came from a guide's suggested fight, not a demonstrated chest unlock. True applies inside the grave only; its night/time-flow entrance remains. plans/rounds/r27-shield-grave.md."
 
 [locations."Graveyard Heart Piece Grave Chest"]
 rule = "True"
