@@ -1377,6 +1377,8 @@ PRODUCER_CALLS = {
 }
 
 NON_WRITING_CALLS = (
+    "custom_items.PACK.format",
+    "custom_items.location_names",
     "event_lines.load",
     "event_lines.moved_lines",
     "event_props.load",
@@ -1393,6 +1395,8 @@ NON_WRITING_CALLS = (
     "ocarina_pickup.needed",
     "ocarina_pickup.pickups_for",
     "pickup_builder.items_for",
+    "pickup_builder.location_pickups",
+    "pickup_table.table",
     "plan.PatchError",
     "plan.link",
     "plan.remake_vanilla",

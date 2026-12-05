@@ -614,9 +614,15 @@ def test_public_seed_preserves_named_key_credit_and_first_weapon_bag(tmp_path, z
     monkeypatch.setattr(patch_api, "item_actors", SimpleNamespace(load=lambda: empty_actors))
     monkeypatch.setattr(patch_api, "make_plan", lambda *args, overrides=None: plan)
     monkeypatch.setattr(text, "sheik_hint_changes", lambda *args: {})
+
     # Giver hints (diary, ranch, frogs, altar) edit native message files this invented romfs does not hold;
     # test_giver_hints covers them.
-    monkeypatch.setattr(text, "giver_hint_changes", lambda *args: {})
+    def synthetic_giver_hints(romfs, seed, table, *, custom_names=None):
+        # This key-only world has neither custom Malon nor frog rewards.
+        assert custom_names == {}, custom_names
+        return {}
+
+    monkeypatch.setattr(text, "giver_hint_changes", synthetic_giver_hints)
     # The ocarina get model (ActorInfo rows, ocarina packs) is presentation only; test_getitem covers it.
     monkeypatch.setattr(getitem, "ocarina_changes", lambda romfs: {})
     # The invented HP binding donor is not a native temple/Darunia quest graph.

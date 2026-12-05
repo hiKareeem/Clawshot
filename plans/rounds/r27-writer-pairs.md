@@ -641,3 +641,39 @@ These are required receipts, not staged packets or played results. Missing-nut-b
 ordinary new-game behavior. No resource inputs were added.
 
 
+## Assembled batch: PR #45 call audit
+
+The assembled batch at `b9e74c700b2835875bda5753c0bbce4f5d26a433` adds four calls discovered by the guard.
+Classification by this track: all four are reads or data derivations, not separately registered writers.
+
+| Call and merged source site | Implementation and classification |
+|---|---|
+| `pickup_builder.location_pickups`, `patch/__init__.py:196` | `pickup_builder.py:144-150`: maps sorted foreign-location identities to generated actor names; `custom_items.py:87-91` and `pickup_table.py:89-97` only format names. Read/derivation; no file transform or file output. |
+| `pickup_table.table`, `patch/__init__.py:258` (also `:507` in `custom_step`) | `pickup_table.py:399-408`: cached read/validation of the source TOML table. Read; the caller selects floor location kinds. |
+| `custom_items.PACK.format`, `patch/__init__.py:260` | `custom_items.py:56`: formats a path used to retrieve an already-built `NewFile.data` from `new_files`. Read/lookup; does not create or register a pack. |
+| `custom_items.location_names`, `patch/__init__.py:370` | `custom_items.py:203-214`: builds location-specific labels in a fresh in-memory MSBT and returns plain names. Read/derivation; the existing `text.giver_hint_changes` writer (`text.py:591-661`) consumes them. |
+
+The resulting custom floor packs and rows still come from the existing `pickup_builder.build` writer
+(`pickup_builder.py:584-649`). Generated pickup IDs differ from custom grant actor IDs; the builder inserts
+the former while reading the latter as donors (`:434-485`). This adds a read dependency, not a new registered
+writer family, shared output file or same-unit write. Existing custom/world-pickup pair declarations remain
+required; none were removed or waived. The four names therefore join `NON_WRITING_CALLS`.
+
+The synthetic key-binding world's giver-hint stand-in now names the real keyword-only `custom_names`
+argument. Its seed has neither custom Malon nor frog rewards, so the real call supplies an empty map; the
+stand-in asserts that value rather than accepting arbitrary extra keywords.
+
+### Assembled-batch verification
+
+The whole synthetic tier passed: **6868 passed, 17 skipped, zero failures in 925.91 seconds**, using
+`uv run --with pytest-xdist pytest -n 2 -m 'not dump' tests`, with `CLAWSHOT_WORKERS=1`,
+BelowNormal/windowless children, no lock, and all dump variables unset. The successful process query found
+no blocking game and one explicitly permitted orchestrator headless session.
+
+Skipped: fourteen optional native-BYML cases, one synthetic `/proc` symlink case, one optional
+`texture2ddecoder` case and one unset-`OOTR_DIR` case. Six existing iterator-parametrization deprecation
+warnings remain unrelated to this repair. Scoped Ruff format/check passed for both changed Python files.
+
+Both reported key-binding cases and the unchanged strict factory-declaration assertion pass. No production
+code changed for this repair. No dump test, seed write, game launch or browser driver was run; the earlier
+native composition receipts in this report predate the PR #45 integration and are not new batch dump proof.
