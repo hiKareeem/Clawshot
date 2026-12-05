@@ -466,7 +466,21 @@ class _Compiler:
             changes[flow_path(name)] = _append_flow(original, document)
         added = self.rows[len(self.original_rows) :]
         changes[SETTINGS] = _append_rows(added)
-        changes[ANALYZED] = _append_rows([self.analyzed_row(row) for row in added])
+        analyzed = {row["__RowId"]: self.analyzed_row(row) for row in added}
+        for row in analyzed.values():
+            # The outer event preloads its transition targets' children too (e.g. Jabu's Compass wrapper).
+            direct = row.get("ChildEventList", ())
+            pending = [child for child in direct if child in analyzed]
+            if not pending:
+                continue
+            children = set(direct)
+            while pending:
+                nested = set(analyzed[pending.pop()].get("ChildEventList", ())) - children
+                children.update(nested)
+                pending.extend(child for child in nested if child in analyzed)
+            if len(children) != len(direct):
+                row["ChildEventList"] = sorted(children)
+        changes[ANALYZED] = _append_rows(list(analyzed.values()))
         return changes
 
 
