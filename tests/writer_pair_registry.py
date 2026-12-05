@@ -1,0 +1,1498 @@
+"""Audited write footprints and named composition witnesses. Test-only, not production policy.
+
+Same-unit means both WRITE, never a writer merely reading another writer's donor.
+Add a new producer/footprint and name its concrete composition test; do not inherit coverage automatically.
+Physical files with parameterized language names use one canonical archive resource.
+"""
+
+FILES = {
+    "Banc/BottomOfTheWell/BottomOfTheWell_Static.bcett.byml.zs": ("chests", "floor_keys", "tokens"),
+    "Banc/DeathMountainCrater/DeathMountainCrater_Adult_Dynamic.bcett.byml.zs": ("chests", "rupees"),
+    "Banc/DeathMountainCrater/DeathMountainCrater_Adult_Static.bcett.byml.zs": ("chests", "entrances", "freestanding"),
+    "Banc/DeathMountainCrater/DeathMountainCrater_Child_Dynamic.bcett.byml.zs": ("chests", "rupees"),
+    "Banc/DeathMountainCrater/DeathMountainCrater_Child_Static.bcett.byml.zs": (
+        "chests",
+        "entrances",
+        "freestanding",
+        "tokens",
+    ),
+    "Banc/DeathMountainTrail/DeathMountainTrail_Adult_Dynamic.bcett.byml.zs": ("chests", "rupees"),
+    "Banc/DeathMountainTrail/DeathMountainTrail_Adult_Static.bcett.byml.zs": ("freestanding", "tokens"),
+    "Banc/DeathMountainTrail/DeathMountainTrail_Child_Dynamic.bcett.byml.zs": ("chests", "rupees"),
+    "Banc/DeathMountainTrail/DeathMountainTrail_Child_Static.bcett.byml.zs": ("freestanding", "tokens"),
+    "Banc/DesertColossus/DesertColossus_Adult_Static.bcett.byml.zs": ("chests", "freestanding", "tokens"),
+    "Banc/DesertColossus/DesertColossus_Child_Static.bcett.byml.zs": ("chests", "freestanding", "tokens"),
+    "Banc/DodongoCavern/DodongoCavern_Static.bcett.byml.zs": ("drops", "chests", "tokens"),
+    "Banc/FireTemple/FireTemple_Static.bcett.byml.zs": ("drops", "chests", "entrances", "tokens"),
+    "Banc/ForestTemple/ForestTemple_Static.bcett.byml.zs": ("drops", "chests", "entrances", "tokens"),
+    "Banc/GerudoFortress/GerudoFortress_Adult_Static.bcett.byml.zs": ("chests", "tokens"),
+    "Banc/GerudoValley/GerudoValley_Adult_Static.bcett.byml.zs": ("chests", "freestanding", "tokens"),
+    "Banc/GerudoValley/GerudoValley_Child_Static.bcett.byml.zs": ("chests", "freestanding", "tokens"),
+    "Banc/GoronCity/GoronCity_Adult_Static.bcett.byml.zs": ("chests", "shops", "tokens"),
+    "Banc/GoronCity/GoronCity_Child_Static.bcett.byml.zs": ("chests", "shops", "tokens"),
+    "Banc/Graveyard/Graveyard_Adult_Dynamic.bcett.byml.zs": ("chests", "rupees"),
+    "Banc/Graveyard/Graveyard_Adult_Static.bcett.byml.zs": ("chests", "freestanding", "tokens"),
+    "Banc/Graveyard/Graveyard_Child_Static.bcett.byml.zs": ("chests", "freestanding", "tokens"),
+    "Banc/HountedWasteland/HountedWasteland_Adult_Static.bcett.byml.zs": ("chests", "tokens"),
+    "Banc/HountedWasteland/HountedWasteland_Child_Static.bcett.byml.zs": ("chests", "tokens"),
+    "Banc/HyruleField/HyruleField_Adult_Dynamic.bcett.byml.zs": ("chests", "longshot_vines", "rupees"),
+    "Banc/HyruleField/HyruleField_Adult_Static.bcett.byml.zs": ("chests", "freestanding", "tokens"),
+    "Banc/HyruleField/HyruleField_Child_Dynamic.bcett.byml.zs": ("chests", "longshot_vines", "rupees"),
+    "Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs": ("chests", "freestanding", "rupees", "tokens", "talon"),
+    "Banc/IceCavern/IceCavern_Static.bcett.byml.zs": ("chests", "tokens"),
+    "Banc/InsideJabuJabuBelly/InsideJabuJabuBelly_Static.bcett.byml.zs": ("drops", "chests", "tokens"),
+    "Banc/InsideTheDekuTree/InsideTheDekuTree_Static.bcett.byml.zs": ("drops", "chests", "tokens"),
+    "Banc/KakarikoVillage/KakarikoVillage_Adult_Alternative_Static.bcett.byml.zs": ("freestanding", "shops", "tokens"),
+    "Banc/KakarikoVillage/KakarikoVillage_Adult_Static.bcett.byml.zs": ("freestanding", "shops", "tokens"),
+    "Banc/KakarikoVillage/KakarikoVillage_Child_Static.bcett.byml.zs": ("freestanding", "tokens"),
+    "Banc/KokiriForest/KokiriForest_Adult_Dynamic.bcett.byml.zs": ("chests", "rupees"),
+    "Banc/KokiriForest/KokiriForest_Adult_Static.bcett.byml.zs": ("chests", "shops", "tokens"),
+    "Banc/KokiriForest/KokiriForest_Child_Dynamic.bcett.byml.zs": ("chests", "rupees"),
+    "Banc/KokiriForest/KokiriForest_Child_Static.bcett.byml.zs": ("chests", "saria_farewell", "shops", "tokens"),
+    "Banc/Market/Market_Child_Static.bcett.byml.zs": ("door", "shops", "tokens"),
+    "Banc/SacredForestMeadow/SacredForestMeadow_Adult_Static.bcett.byml.zs": ("chests", "entrances", "tokens"),
+    "Banc/SacredForestMeadow/SacredForestMeadow_Child_Static.bcett.byml.zs": ("chests", "entrances"),
+    "Banc/ShadowTemple/ShadowTemple_Static.bcett.byml.zs": ("drops", "chests", "tokens"),
+    "Banc/SpiritTemple/SpiritTemple_Static.bcett.byml.zs": ("drops", "chests", "tokens"),
+    "Banc/WaterTemple/WaterTemple_Static.bcett.byml.zs": ("drops", "chests", "tokens"),
+    "Banc/ZoraDomain/ZoraDomain_Adult_Alternative_Static.bcett.byml.zs": ("shops", "tokens"),
+    "Banc/ZoraDomain/ZoraDomain_Adult_Static.bcett.byml.zs": ("shops", "tokens"),
+    "Banc/ZoraDomain/ZoraDomain_Child_Static.bcett.byml.zs": ("chests", "shops"),
+    "Banc/ZoraFountain/ZoraFountain_Adult_Dynamic.bcett.byml.zs": ("chests", "rupees"),
+    "Banc/ZoraFountain/ZoraFountain_Adult_Static.bcett.byml.zs": ("freestanding", "tokens"),
+    "Banc/ZoraRiver/ZoraRiver_Adult_Dynamic.bcett.byml.zs": ("chests", "rupees"),
+    "Banc/ZoraRiver/ZoraRiver_Adult_Static.bcett.byml.zs": ("freestanding", "tokens"),
+    "Banc/ZoraRiver/ZoraRiver_Child_Dynamic.bcett.byml.zs": ("chests", "rupees"),
+    "Banc/ZoraRiver/ZoraRiver_Child_Static.bcett.byml.zs": ("freestanding", "tokens"),
+    "ELink2/elink2.Product.110.belnk.zs": ("event_models", "songs", "ocarina_pickups", "world_pickups"),
+    "Event/EventFlow/AllSage.bfevfl.zs": ("reward_bridge", "master_sword", "scene_handoff"),
+    "Event/EventFlow/Dm_Awake_Fire_Get.110.bfevfl.zs": ("rewards", "event_models"),
+    "Event/EventFlow/Dm_Awake_Forest_Get.110.bfevfl.zs": ("rewards", "event_models"),
+    "Event/EventFlow/Dm_Awake_Shadow_Get.110.bfevfl.zs": ("rewards", "event_models"),
+    "Event/EventFlow/Dm_Awake_Spirit_Get.110.bfevfl.zs": ("rewards", "event_models"),
+    "Event/EventFlow/Dm_Awake_Water_Get.110.bfevfl.zs": ("rewards", "event_models"),
+    "Event/EventFlow/Dm_DeathMtTrail_0025.bfevfl.zs": ("rewards", "event_models"),
+    "Event/EventFlow/Dm_DeathMtTrail_0050.bfevfl.zs": ("gifts", "event_models"),
+    "Event/EventFlow/Dm_Goron_0030.bfevfl.zs": ("gifts", "event_models", "darunia", "progressive_bonus"),
+    "Event/EventFlow/Dm_HrlCastle_0050.bfevfl.zs": ("gifts", "event_models"),
+    "Event/EventFlow/Dm_Kokiri_0130.bfevfl.zs": ("rewards", "event_models"),
+    "Event/EventFlow/Dm_Kokiri_0150.bfevfl.zs": ("saria_farewell", "event_models"),
+    "Event/EventFlow/Dm_Kokiri_0155.bfevfl.zs": ("gifts", "scene_gifts", "event_models", "saria_farewell", "ocarina"),
+    "Event/EventFlow/Dm_LostWood_0040.bfevfl.zs": ("gifts", "event_models"),
+    "Event/EventFlow/Dm_MelodyGet_Time.bfevfl.zs": ("gifts", "scene_gifts", "event_models", "ocarina"),
+    "Event/EventFlow/Dm_SY_BancChangeArrive.bfevfl.zs": ("master_sword", "scene_handoff", "fortress"),
+    "Event/EventFlow/Dm_SY_Get.bfevfl.zs": ("ocarina_receipt", "ocarina"),
+    "Event/EventFlow/Dm_SY_GetInEvent.bfevfl.zs": ("scrubs", "event_models", "bags", "ocarina"),
+    "Event/EventFlow/Dm_SY_Get_WithoutPlayer.bfevfl.zs": ("ocarina_receipt", "ocarina"),
+    "Event/EventFlow/Dm_SageRoom_0005.bfevfl.zs": ("rewards", "event_models"),
+    "Event/EventFlow/Dm_TimeTemple_0130.bfevfl.zs": ("gifts", "event_models"),
+    "Event/EventFlow/Dm_ZoraFountain_0030.bfevfl.zs": ("rewards", "event_models"),
+    "Event/EventFlow/DoorOfTime.bfevfl.zs": ("door", "master_sword", "scene_handoff", "darunia"),
+    "Event/EventFlow/Enemy_Scrub_Business_Common.bfevfl.zs": ("scrubs", "scrub_hint"),
+    "Event/EventFlow/GetPouchContent.bfevfl.zs": (
+        "custom_items",
+        "scene_gifts",
+        "scene_handoff",
+        "progressive_bonus",
+        "keys",
+        "progressive",
+        "bags",
+        "ocarina",
+    ),
+    "Event/EventFlow/Goto_HyruleCastle.bfevfl.zs": ("gifts", "door", "saria_farewell", "scene_handoff"),
+    "Event/EventFlow/MiniGame_DampeRace.bfevfl.zs": ("dampe_safety", "dampe_first_race"),
+    "Event/EventFlow/Minigame_FindOutCucco.bfevfl.zs": ("gifts", "talon"),
+    "Event/EventFlow/Npc_Goron_Biggoron_Adult.bfevfl.zs": ("gifts", "event_models"),
+    "Event/EventFlow/Npc_Hylia_009_Adult.bfevfl.zs": ("gifts", "start_items", "scene_handoff"),
+    "Event/EventFlow/Npc_Hylia_048_BottleShop.bfevfl.zs": ("gifts", "big_poes"),
+    "Event/EventFlow/Npc_SkullKid_Child_02.bfevfl.zs": ("skull_kid", "gifts"),
+    "Event/EventFlow/ReplaceEquipmentForEraChange.bfevfl.zs": ("equipment", "master_sword"),
+    "GameData/GameDataList.Product.110.byml.zs": (
+        "gamedata",
+        "gifts",
+        "flags",
+        "age",
+        "door",
+        "reward_bridge",
+        "mido_schedule",
+    ),
+    "Mals/<language>.Product.110.sarc.zs": (
+        "gifts",
+        "custom_items",
+        "dampe_refusal",
+        "talon",
+        "big_poes",
+        "scrub_hint",
+        "static_hint",
+        "giver_hint",
+        "event_lines",
+        "gossip_hint",
+        "sheik_hint",
+        "trials",
+        "keys",
+    ),
+    "RSDB/ActorInfo.Product.111.rstbl.byml.zs": (
+        "tokens",
+        "custom_items",
+        "jail_keys",
+        "floor_keys",
+        "event_models",
+        "saria_farewell",
+        "getitem",
+        "songs",
+        "ocarina_pickups",
+        "world_pickups",
+    ),
+    "RSDB/EventSetting.Product.111.rstbl.byml.zs": ("receive_event", "scene_handoff", "keys", "progressive"),
+    "RSDB/GameActorInfo.Product.111.rstbl.byml.zs": (
+        "tokens",
+        "custom_items",
+        "floor_keys",
+        "event_models",
+        "saria_farewell",
+        "songs",
+        "ocarina_pickups",
+        "world_pickups",
+    ),
+    "RSDB/GameAnalyzedEventInfo.Product.111.rstbl.byml.zs": (
+        "gifts",
+        "receive_event",
+        "scene_gifts",
+        "scene_handoff",
+        "keys",
+        "progressive",
+    ),
+    "RSDB/PouchActorInfo.Product.111.rstbl.byml.zs": (
+        "large_get",
+        "tokens",
+        "custom_items",
+        "jail_keys",
+        "floor_keys",
+        "songs",
+        "ocarina_pickups",
+        "world_pickups",
+    ),
+}
+
+EXCLUSIVE_FILE_PAIRS = (
+    ("Event/EventFlow/Dm_Goron_0030.bfevfl.zs", ("event_models", "progressive_bonus")),
+    ("Event/EventFlow/Dm_Goron_0030.bfevfl.zs", ("gifts", "progressive_bonus")),
+    ("Event/EventFlow/Dm_Kokiri_0155.bfevfl.zs", ("event_models", "ocarina")),
+    ("Event/EventFlow/Dm_Kokiri_0155.bfevfl.zs", ("gifts", "ocarina")),
+    ("Event/EventFlow/Dm_Kokiri_0155.bfevfl.zs", ("ocarina", "scene_gifts")),
+)
+
+SAME_UNIT_PAIRS = (
+    ("bags", "keys"),
+    ("bags", "ocarina"),
+    ("bags", "progressive"),
+    ("big_poes", "event_lines"),
+    ("darunia", "gifts"),
+    ("darunia", "progressive_bonus"),
+    ("equipment", "master_sword"),
+    ("flags", "gifts"),
+    ("gifts", "ocarina"),
+    ("gifts", "scene_gifts"),
+    ("gifts", "start_items"),
+    ("ocarina", "ocarina_receipt"),
+    ("ocarina", "scrubs"),
+    ("scrub_hint", "scrubs"),
+)
+
+BASELINE_TESTS = {
+    ("age", "door"): "tests/test_door_dump.py::test_song_only_native_output_keeps_play_once_and_all_other_story_paths",
+    (
+        "bags",
+        "keys",
+    ): "tests/test_key_bindings.py::test_public_seed_preserves_named_key_credit_and_first_weapon_bag[Obj_TBox_A_01]",
+    (
+        "bags",
+        "scene_handoff",
+    ): "tests/test_scene_handoff_dump.py::test_each_lesson_and_farewell_really_grants_effective_reward_once[*]",
+    ("bags", "scrubs"): "tests/test_scrub_shields.py::test_bag_guards_compose_in_either_order[False]",
+    (
+        "big_poes",
+        "event_lines",
+    ): "tests/test_big_poe_lines_dump.py::test_collector_count_and_non_bottle_reward_name_compose_in_every_language",
+    (
+        "chests",
+        "longshot_vines",
+    ): "tests/test_longshot_vines.py::test_common_writer_keeps_chest_and_other_dynamic_edits",
+    (
+        "chests",
+        "tokens",
+    ): (
+        "tests/test_custom_token_composition.py::"
+        "test_both_producers_packs_and_placements_are_written_and_the_dump_is_untouched"
+    ),
+    (
+        "custom_items",
+        "getitem",
+    ): "tests/test_songs_composition.py::test_every_edit_lands_in_order_and_the_song_step_runs_last",
+    (
+        "custom_items",
+        "large_get",
+    ): "tests/test_tokens_dump.py::test_custom_chest_items_and_token_pickups_write_one_valid_set_of_tables",
+    (
+        "custom_items",
+        "saria_farewell",
+    ): "tests/test_tokens_dump.py::test_custom_chest_items_and_token_pickups_write_one_valid_set_of_tables",
+    (
+        "custom_items",
+        "songs",
+    ): "tests/test_songs_composition.py::test_every_edit_lands_in_order_and_the_song_step_runs_last",
+    (
+        "custom_items",
+        "tokens",
+    ): "tests/test_songs_composition.py::test_every_edit_lands_in_order_and_the_song_step_runs_last",
+    (
+        "dampe_first_race",
+        "dampe_safety",
+    ): "tests/test_dampe_safety.py::test_first_race_repair_preserves_the_no_tool_refusal",
+    ("darunia", "door"): "tests/test_door_story.py::test_darunia_fire_guard_composes_in_either_order[True]",
+    (
+        "door",
+        "saria_farewell",
+    ): "tests/test_door_story.py::test_dump_gift_edits_preserve_door_progress_in_production_order",
+    (
+        "door",
+        "scene_handoff",
+    ): "tests/test_door_story.py::test_dump_gift_edits_preserve_door_progress_in_production_order",
+    (
+        "equipment",
+        "master_sword",
+    ): "tests/test_master_sword.py::test_era_never_creates_ownership_or_equips_an_unowned_adult_blade",
+    (
+        "event_lines",
+        "giver_hint",
+    ): "tests/test_giver_hints_dump.py::test_frog_preview_composes_with_pr43_final_and_repeat_reward_names",
+    (
+        "event_models",
+        "gifts",
+    ): (
+        "tests/test_event_models.py::"
+        "test_the_grant_still_names_the_real_item_after_the_gift_patch_and_the_rename_compose"
+    ),
+    ("event_models", "songs"): "tests/test_songs.py::test_event_users_and_song_users_go_into_one_table_in_either_order",
+    (
+        "fortress",
+        "master_sword",
+    ): "tests/test_fast_fortress.py::test_dump_focused_seed_composes_the_writer_after_every_other_writer_of_its_flows",
+    (
+        "fortress",
+        "scene_handoff",
+    ): "tests/test_fast_fortress.py::test_dump_focused_seed_composes_the_writer_after_every_other_writer_of_its_flows",
+    ("gamedata", "gifts"): "tests/test_settings_forest_dump.py::test_forest_defaults_compose_with_new_saved_gift_flag",
+    ("getitem", "songs"): "tests/test_songs_composition.py::test_every_edit_lands_in_order_and_the_song_step_runs_last",
+    (
+        "getitem",
+        "tokens",
+    ): "tests/test_songs_composition.py::test_every_edit_lands_in_order_and_the_song_step_runs_last",
+    (
+        "gifts",
+        "scene_handoff",
+    ): (
+        "tests/test_scene_handoff_dump.py::"
+        "test_each_lesson_and_farewell_really_grants_effective_reward_once[moved-storm]"
+    ),
+    (
+        "gifts",
+        "talon",
+    ): "tests/test_talon_dump.py::test_flow_after_the_gift_swap_drops_only_the_prop_beat_and_recap_line",
+    (
+        "giver_hint",
+        "static_hint",
+    ): "tests/test_giver_hints_dump.py::test_new_writer_never_overwrites_existing_altar_coverage",
+    (
+        "large_get",
+        "ocarina_pickups",
+    ): (
+        "tests/test_ocarina_song_drops_dump.py::"
+        "test_dump_the_large_gets_generated_pickups_and_token_drops_compose_in_one_written_registry"
+    ),
+    (
+        "large_get",
+        "songs",
+    ): (
+        "tests/test_ocarina_song_drops_dump.py::"
+        "test_dump_the_large_gets_generated_pickups_and_token_drops_compose_in_one_written_registry"
+    ),
+    (
+        "large_get",
+        "tokens",
+    ): (
+        "tests/test_ocarina_song_drops_dump.py::"
+        "test_dump_the_large_gets_generated_pickups_and_token_drops_compose_in_one_written_registry"
+    ),
+    (
+        "ocarina",
+        "ocarina_receipt",
+    ): "tests/test_t1a_receipt.py::test_fairy_after_time_keeps_saved_and_live_time_through_cleanup_and_autosave",
+    (
+        "ocarina",
+        "scene_handoff",
+    ): "tests/test_scene_handoff_dump.py::test_staged_target_callers_never_enter_pose_or_cinematic_context",
+    (
+        "ocarina_pickups",
+        "songs",
+    ): (
+        "tests/test_ocarina_song_drops_dump.py::"
+        "test_dump_the_large_gets_generated_pickups_and_token_drops_compose_in_one_written_registry"
+    ),
+    (
+        "ocarina_pickups",
+        "tokens",
+    ): (
+        "tests/test_ocarina_song_drops_dump.py::"
+        "test_dump_the_large_gets_generated_pickups_and_token_drops_compose_in_one_written_registry"
+    ),
+    (
+        "ocarina_pickups",
+        "world_pickups",
+    ): "tests/test_pickup_builder.py::test_dump_single_item_pickups_write_with_the_ocarina_pickups",
+    (
+        "saria_farewell",
+        "tokens",
+    ): "tests/test_tokens_dump.py::test_custom_chest_items_and_token_pickups_write_one_valid_set_of_tables",
+    (
+        "scrub_hint",
+        "scrubs",
+    ): "tests/test_static_hints_dump.py::test_scrub_offers_distinguish_shared_heart_sellers_and_keep_purchase_gates",
+    ("songs", "tokens"): "tests/test_songs_composition.py::test_every_edit_lands_in_order_and_the_song_step_runs_last",
+    (
+        "songs",
+        "world_pickups",
+    ): "tests/test_pickup_builder.py::test_build_composes_with_the_song_step_and_leaves_static_to_it",
+}
+
+COMPOSITION_TESTS = {
+    (
+        "age",
+        "door",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "age",
+        "flags",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "age",
+        "gamedata",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "age",
+        "gifts",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "age",
+        "mido_schedule",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "age",
+        "reward_bridge",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "bags",
+        "custom_items",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "bags",
+        "event_models",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "bags",
+        "keys",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "bags",
+        "ocarina",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "bags",
+        "progressive",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "bags",
+        "progressive_bonus",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "bags",
+        "scene_gifts",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "bags",
+        "scene_handoff",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "bags",
+        "scrubs",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "big_poes",
+        "custom_items",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "big_poes",
+        "dampe_refusal",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "big_poes",
+        "event_lines",
+    ): "tests/test_writer_pairs_dump.py::test_public_generation_passes_nondefault_poe_count_to_the_moved_reward_writer",
+    (
+        "big_poes",
+        "gifts",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "big_poes",
+        "giver_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "big_poes",
+        "gossip_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "big_poes",
+        "keys",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "big_poes",
+        "scrub_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "big_poes",
+        "sheik_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "big_poes",
+        "static_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "big_poes",
+        "talon",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "big_poes",
+        "trials",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    ("chests", "drops"): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    (
+        "chests",
+        "entrances",
+    ): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    (
+        "chests",
+        "floor_keys",
+    ): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    (
+        "chests",
+        "freestanding",
+    ): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    (
+        "chests",
+        "longshot_vines",
+    ): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    ("chests", "rupees"): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    (
+        "chests",
+        "saria_farewell",
+    ): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    ("chests", "shops"): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    ("chests", "talon"): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    ("chests", "tokens"): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    (
+        "custom_items",
+        "dampe_refusal",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "custom_items",
+        "event_lines",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "custom_items",
+        "event_models",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "custom_items",
+        "floor_keys",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "custom_items",
+        "getitem",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "custom_items",
+        "gifts",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "custom_items",
+        "giver_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "custom_items",
+        "gossip_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "custom_items",
+        "jail_keys",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "custom_items",
+        "keys",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "custom_items",
+        "large_get",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "custom_items",
+        "ocarina",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "custom_items",
+        "ocarina_pickups",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "custom_items",
+        "progressive",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "custom_items",
+        "progressive_bonus",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "custom_items",
+        "saria_farewell",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "custom_items",
+        "scene_gifts",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "custom_items",
+        "scene_handoff",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "custom_items",
+        "scrub_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "custom_items",
+        "sheik_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "custom_items",
+        "songs",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "custom_items",
+        "static_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "custom_items",
+        "talon",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "custom_items",
+        "tokens",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "custom_items",
+        "trials",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "custom_items",
+        "world_pickups",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "dampe_first_race",
+        "dampe_safety",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "dampe_refusal",
+        "event_lines",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "dampe_refusal",
+        "gifts",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "dampe_refusal",
+        "giver_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "dampe_refusal",
+        "gossip_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "dampe_refusal",
+        "keys",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "dampe_refusal",
+        "scrub_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "dampe_refusal",
+        "sheik_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "dampe_refusal",
+        "static_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "dampe_refusal",
+        "talon",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "dampe_refusal",
+        "trials",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "darunia",
+        "door",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "darunia",
+        "event_models",
+    ): "tests/test_writer_pairs_dump.py::test_legacy_darunia_gift_and_prop_keep_the_source_once_guards",
+    (
+        "darunia",
+        "gifts",
+    ): "tests/test_writer_pairs_dump.py::test_legacy_darunia_gift_and_prop_keep_the_source_once_guards",
+    (
+        "darunia",
+        "master_sword",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "darunia",
+        "progressive_bonus",
+    ): "tests/test_writer_pairs_dump.py::test_public_handoff_preserves_darunias_once_tail_and_the_started_storm_song",
+    (
+        "darunia",
+        "scene_handoff",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "door",
+        "flags",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "door",
+        "gamedata",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "door",
+        "gifts",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "door",
+        "master_sword",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "door",
+        "mido_schedule",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "door",
+        "reward_bridge",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "door",
+        "saria_farewell",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "door",
+        "scene_handoff",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    ("door", "shops"): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    ("door", "tokens"): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    (
+        "drops",
+        "entrances",
+    ): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    ("drops", "tokens"): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    (
+        "entrances",
+        "freestanding",
+    ): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    (
+        "entrances",
+        "tokens",
+    ): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    (
+        "equipment",
+        "master_sword",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "event_lines",
+        "gifts",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "event_lines",
+        "giver_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "event_lines",
+        "gossip_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "event_lines",
+        "keys",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "event_lines",
+        "scrub_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "event_lines",
+        "sheik_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "event_lines",
+        "static_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "event_lines",
+        "talon",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "event_lines",
+        "trials",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "event_models",
+        "floor_keys",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "event_models",
+        "getitem",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "event_models",
+        "gifts",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "event_models",
+        "jail_keys",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "event_models",
+        "ocarina",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "event_models",
+        "ocarina_pickups",
+    ): "tests/test_writer_pairs_dump.py::test_event_song_and_both_pickup_effect_users_survive_in_one_native_table",
+    (
+        "event_models",
+        "rewards",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "event_models",
+        "saria_farewell",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "event_models",
+        "scene_gifts",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "event_models",
+        "scrubs",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "event_models",
+        "songs",
+    ): "tests/test_writer_pairs_dump.py::test_event_song_and_both_pickup_effect_users_survive_in_one_native_table",
+    (
+        "event_models",
+        "tokens",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "event_models",
+        "world_pickups",
+    ): "tests/test_writer_pairs_dump.py::test_event_song_and_both_pickup_effect_users_survive_in_one_native_table",
+    (
+        "flags",
+        "gamedata",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "flags",
+        "gifts",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "flags",
+        "mido_schedule",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "flags",
+        "reward_bridge",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "floor_keys",
+        "getitem",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "floor_keys",
+        "jail_keys",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "floor_keys",
+        "large_get",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "floor_keys",
+        "ocarina_pickups",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "floor_keys",
+        "saria_farewell",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "floor_keys",
+        "songs",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "floor_keys",
+        "tokens",
+    ): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    (
+        "floor_keys",
+        "world_pickups",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "fortress",
+        "master_sword",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "fortress",
+        "scene_handoff",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "freestanding",
+        "rupees",
+    ): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    (
+        "freestanding",
+        "shops",
+    ): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    (
+        "freestanding",
+        "talon",
+    ): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    (
+        "freestanding",
+        "tokens",
+    ): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    (
+        "gamedata",
+        "gifts",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "gamedata",
+        "mido_schedule",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "gamedata",
+        "reward_bridge",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "getitem",
+        "jail_keys",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "getitem",
+        "ocarina_pickups",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "getitem",
+        "saria_farewell",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "getitem",
+        "songs",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "getitem",
+        "tokens",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "getitem",
+        "world_pickups",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "gifts",
+        "giver_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "gifts",
+        "gossip_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "gifts",
+        "keys",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "gifts",
+        "mido_schedule",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "gifts",
+        "ocarina",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "gifts",
+        "progressive",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "gifts",
+        "receive_event",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "gifts",
+        "reward_bridge",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "gifts",
+        "saria_farewell",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "gifts",
+        "scene_gifts",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "gifts",
+        "scene_handoff",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "gifts",
+        "scrub_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "gifts",
+        "sheik_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "gifts",
+        "skull_kid",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "gifts",
+        "start_items",
+    ): "tests/test_writer_pairs_dump.py::test_public_handoff_preserves_darunias_once_tail_and_the_started_storm_song",
+    (
+        "gifts",
+        "static_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "gifts",
+        "talon",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "gifts",
+        "trials",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "giver_hint",
+        "gossip_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "giver_hint",
+        "keys",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "giver_hint",
+        "scrub_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "giver_hint",
+        "sheik_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "giver_hint",
+        "static_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "giver_hint",
+        "talon",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "giver_hint",
+        "trials",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "gossip_hint",
+        "keys",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "gossip_hint",
+        "scrub_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "gossip_hint",
+        "sheik_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "gossip_hint",
+        "static_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "gossip_hint",
+        "talon",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "gossip_hint",
+        "trials",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "jail_keys",
+        "large_get",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "jail_keys",
+        "ocarina_pickups",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "jail_keys",
+        "saria_farewell",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "jail_keys",
+        "songs",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "jail_keys",
+        "tokens",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "jail_keys",
+        "world_pickups",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "keys",
+        "ocarina",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "keys",
+        "progressive",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "keys",
+        "progressive_bonus",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "keys",
+        "receive_event",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "keys",
+        "scene_gifts",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "keys",
+        "scene_handoff",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "keys",
+        "scrub_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "keys",
+        "sheik_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "keys",
+        "static_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "keys",
+        "talon",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "keys",
+        "trials",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "large_get",
+        "ocarina_pickups",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "large_get",
+        "songs",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "large_get",
+        "tokens",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "large_get",
+        "world_pickups",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "longshot_vines",
+        "rupees",
+    ): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    (
+        "master_sword",
+        "reward_bridge",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "master_sword",
+        "scene_handoff",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "mido_schedule",
+        "reward_bridge",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "ocarina",
+        "ocarina_receipt",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "ocarina",
+        "progressive",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "ocarina",
+        "progressive_bonus",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "ocarina",
+        "saria_farewell",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "ocarina",
+        "scene_gifts",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "ocarina",
+        "scene_handoff",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "ocarina",
+        "scrubs",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "ocarina_pickups",
+        "saria_farewell",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "ocarina_pickups",
+        "songs",
+    ): "tests/test_writer_pairs_dump.py::test_event_song_and_both_pickup_effect_users_survive_in_one_native_table",
+    (
+        "ocarina_pickups",
+        "tokens",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "ocarina_pickups",
+        "world_pickups",
+    ): "tests/test_writer_pairs_dump.py::test_event_song_and_both_pickup_effect_users_survive_in_one_native_table",
+    (
+        "progressive",
+        "progressive_bonus",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "progressive",
+        "receive_event",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "progressive",
+        "scene_gifts",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "progressive",
+        "scene_handoff",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "progressive_bonus",
+        "scene_gifts",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "progressive_bonus",
+        "scene_handoff",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "receive_event",
+        "scene_gifts",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "receive_event",
+        "scene_handoff",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "reward_bridge",
+        "scene_handoff",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    ("rupees", "talon"): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    ("rupees", "tokens"): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    (
+        "saria_farewell",
+        "scene_gifts",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "saria_farewell",
+        "scene_handoff",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "saria_farewell",
+        "shops",
+    ): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    (
+        "saria_farewell",
+        "songs",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "saria_farewell",
+        "tokens",
+    ): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    (
+        "saria_farewell",
+        "world_pickups",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "scene_gifts",
+        "scene_handoff",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "scene_handoff",
+        "start_items",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "scrub_hint",
+        "scrubs",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "scrub_hint",
+        "sheik_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "scrub_hint",
+        "static_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "scrub_hint",
+        "talon",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "scrub_hint",
+        "trials",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "sheik_hint",
+        "static_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "sheik_hint",
+        "talon",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "sheik_hint",
+        "trials",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    ("shops", "tokens"): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    (
+        "songs",
+        "tokens",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "songs",
+        "world_pickups",
+    ): "tests/test_writer_pairs_dump.py::test_event_song_and_both_pickup_effect_users_survive_in_one_native_table",
+    (
+        "static_hint",
+        "talon",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "static_hint",
+        "trials",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    ("talon", "tokens"): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    (
+        "talon",
+        "trials",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "tokens",
+        "world_pickups",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+}
+
+PRODUCER_CALLS = {
+    "_goggles.longshot_vines.changes": 1,
+    "age.changes": 1,
+    "bags.changes": 1,
+    "big_poes.changes": 1,
+    "bombs.changes": 1,
+    "custom_step": 1,
+    "dampe_first_race.changes": 1,
+    "dampe_safety.changes": 1,
+    "darunia.changes": 1,
+    "door.build": 1,
+    "door.changes": 1,
+    "drops.seed_setup": 1,
+    "entrances.changes": 1,
+    "equipment.changes": 1,
+    "event_lines.changes": 1,
+    "event_models.seed_changes": 1,
+    "floor_keys.build": 1,
+    "fortress.changes": 1,
+    "freestanding.seed_setup": 1,
+    "gamedata.changes": 1,
+    "getitem.ocarina_changes": 1,
+    "gifts.game_data_transform": 1,
+    "gifts.skull_kid_changes": 1,
+    "hint_step": 1,
+    "jail_keys.build": 1,
+    "keys.changes": 1,
+    "master_sword.changes": 1,
+    "mido_schedule.build": 1,
+    "mido_schedule.changes": 1,
+    "ocarina.changes": 1,
+    "ocarina_pickup.receipt_changes": 1,
+    "pickup_builder.build": 2,
+    "pickup_builder.large_get_changes": 1,
+    "plan.make_plan": 1,
+    "progressive.changes": 1,
+    "progressive_bonus.changes": 1,
+    "receive_event.changes": 1,
+    "reward_bridge.build": 1,
+    "reward_bridge.changes": 1,
+    "rewards.changes": 1,
+    "rupees.seed_setup": 1,
+    "saria_farewell.changes": 1,
+    "scene_gifts.changes": 1,
+    "scene_handoff.build": 1,
+    "scrubs.changes": 1,
+    "scrubs.seed_setup": 1,
+    "shops.patch_step": 1,
+    "songs.build": 1,
+    "start_items.changes": 1,
+    "talon.changes": 1,
+    "text.dampe_refusal_changes": 1,
+    "text.giver_hint_changes": 1,
+    "text.scrub_hint_changes": 1,
+    "text.sheik_hint_changes": 1,
+    "text.static_hint_changes": 1,
+    "tokens.seed_delivery": 1,
+    "trials.changes": 1,
+}
+
+NON_WRITING_CALLS = (
+    "event_lines.load",
+    "event_lines.moved_lines",
+    "event_props.load",
+    "events.load",
+    "freestanding.restrict_spec",
+    "gamedata.load",
+    "gamedata.load_always",
+    "gamedata.select",
+    "getitem.ocarina_get_model_possible",
+    "getitem.ocarina_locations",
+    "gifts.check_steps",
+    "gifts.scan_gifts",
+    "items.load",
+    "ocarina_pickup.needed",
+    "ocarina_pickup.pickups_for",
+    "pickup_builder.items_for",
+    "plan.PatchError",
+    "plan.link",
+    "plan.remake_vanilla",
+    "plan.restrict_event_openings",
+    "scrubs.sale_prices",
+    "songs.moved_songs",
+    "songs.pickups_possible",
+    "songs.placed_pickups",
+    "songs.songs_can_move",
+    "start_items.initial_values",
+    "tokens.generated_donors",
+    "tokens.link_sources",
+    "trials.initial_values",
+)
+
+
+PRODUCER_WRITERS = {
+    "_goggles.longshot_vines.changes": ("longshot_vines",),
+    "age.changes": ("age",),
+    "bags.changes": ("bags",),
+    "big_poes.changes": ("big_poes",),
+    "bombs.changes": ("bombs",),
+    "custom_step": ("custom_items",),
+    "dampe_first_race.changes": ("dampe_first_race",),
+    "dampe_safety.changes": ("dampe_safety",),
+    "darunia.changes": ("darunia",),
+    "door.build": ("door",),
+    "door.changes": ("door",),
+    "drops.seed_setup": ("drops",),
+    "entrances.changes": ("entrances",),
+    "equipment.changes": ("equipment",),
+    "event_lines.changes": ("event_lines",),
+    "event_models.seed_changes": ("event_models",),
+    "floor_keys.build": ("floor_keys",),
+    "fortress.changes": ("fortress",),
+    "freestanding.seed_setup": ("freestanding",),
+    "gamedata.changes": ("gamedata",),
+    "getitem.ocarina_changes": ("getitem",),
+    "gifts.game_data_transform": ("flags",),
+    "gifts.skull_kid_changes": ("skull_kid",),
+    "hint_step": ("gossip_hint",),
+    "jail_keys.build": ("jail_keys",),
+    "keys.changes": ("keys",),
+    "master_sword.changes": ("master_sword",),
+    "mido_schedule.build": ("mido_schedule",),
+    "mido_schedule.changes": ("mido_schedule",),
+    "ocarina.changes": ("ocarina",),
+    "ocarina_pickup.receipt_changes": ("ocarina_receipt",),
+    "pickup_builder.build": ("ocarina_pickups", "world_pickups"),
+    "pickup_builder.large_get_changes": ("large_get",),
+    "plan.make_plan": ("chests",),
+    "progressive.changes": ("progressive",),
+    "progressive_bonus.changes": ("progressive_bonus",),
+    "receive_event.changes": ("receive_event",),
+    "reward_bridge.build": ("reward_bridge",),
+    "reward_bridge.changes": ("reward_bridge",),
+    "rewards.changes": ("rewards",),
+    "rupees.seed_setup": ("rupees",),
+    "saria_farewell.changes": ("saria_farewell",),
+    "scene_gifts.changes": ("scene_gifts",),
+    "scene_handoff.build": ("scene_handoff",),
+    "scrubs.changes": ("scrubs",),
+    "scrubs.seed_setup": ("scrubs",),
+    "shops.patch_step": ("shops",),
+    "songs.build": ("songs",),
+    "start_items.changes": ("start_items",),
+    "talon.changes": ("talon",),
+    "text.dampe_refusal_changes": ("dampe_refusal",),
+    "text.giver_hint_changes": ("giver_hint",),
+    "text.scrub_hint_changes": ("scrub_hint",),
+    "text.sheik_hint_changes": ("sheik_hint",),
+    "text.static_hint_changes": ("static_hint",),
+    "tokens.seed_delivery": ("tokens",),
+    "trials.changes": ("trials",),
+}
+
+EXTERNAL_WRITERS = ("gifts",)  # CLI/app supply gifts.seed_setup through extra_steps.
+
+SINGLE_TARGETS = {"bombs": ("Pack/Actor/Item_Bomb.pack.zs",)}
+
+CALLER_PRODUCERS = {
+    "src/clawshot/__main__.py": {"gifts.seed_setup": 1},
+    "src/clawshot/app/jobs.py": {"gifts.seed_setup": 1},
+}
+
+EXTERNAL_FACTORY_WRITERS = {"gifts.seed_setup": ("gifts",)}
+
+# Every excluded branch witness is required by the other native recipe, never waived globally.
+FLOW_PROFILE_OTHER_WITNESSES = {
+    "heart-scenes": (
+        ("gifts", "ocarina"),
+        ("ocarina", "saria_farewell"),
+        ("event_models", "ocarina"),
+        ("receive_event", "scene_gifts"),
+    ),
+    "fairy-receipts": (
+        ("custom_items", "scene_gifts"),
+        ("progressive_bonus", "scene_gifts"),
+        ("bags", "scene_gifts"),
+        ("saria_farewell", "scene_gifts"),
+        ("event_models", "saria_farewell"),
+    ),
+}
