@@ -22,6 +22,7 @@ import tomllib
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass, replace
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -81,6 +82,17 @@ MARKET_BOTTLE_CHECK = "Market Potion Shop Bottle"
 MARKET_BOTTLE_FLOW = "Npc_Hylia_020_Shop_Child"
 MARKET_BOTTLE_STEP = f"{MARKET_BOTTLE_FLOW}/Event171"
 MARKET_BOTTLE_FLAG = "Npc_Hylia_020_Shop_Item_Bottle_Present"
+
+# Only the first reward in C15-01, never a repeat-visit heal.
+_FAIRY_GRANTS = {
+    "Dm_FairyFountain_Courage": "Event144",
+    "Dm_FairyFountain_Din": "Event212",
+    "Dm_FairyFountain_Frore": "Event174",
+    "Dm_FairyFountain_Nayru": "Event163",
+    "Dm_FairyFountain_Power": "Event141",
+    "Dm_FairyFountain_Wisdom": "Event144",
+}
+_HEART_PREFIX = "ClawshotHeart"
 
 BOWLING_FLOW = "MiniGame_BombchuBowling"
 BOWLING_FIRST = "Market Bombchu Bowling First Prize"
@@ -497,6 +509,48 @@ def _gallery_expert(fc: evfl.Flowchart, step: Gift, item: str) -> None:
     mode.cases = [(case, gate_index if case == 0 else target) for case, target in mode.cases]
 
 
+def _fairy_heart(step: Gift, item: str) -> bool:
+    return item in ("Obj_Heart_Container", "Obj_Heart_Piece") and _FAIRY_GRANTS.get(step.flow) == step.event
+
+
+def _fairy_heart_wrappers(fc: evfl.Flowchart, wrappers: set[str]) -> None:
+    """Use the native NPC get pair *instead of* the immediate add. The latter plus CheckHeart awards twice."""
+    demo = "GetInEvent_DemoNotLookAtTurnOff"
+    actor = {"ActorName": evfl.Argument("ActorName")}
+    old = fc.events[_index(fc, fc.name, "Event3")]
+    if old != evfl.SubFlowEvent("Event3", bags.FLOW, "GetPouchContentByActorName", params=actor) or not isinstance(
+        old.params["ActorName"], evfl.Argument
+    ):
+        raise GiftPatchError(f"fairy heart: expected the terminal fairy grant, got {old!r}")
+    add = replace(old, entry_point="GetPouchContentByActorName_ForGetInEvent", params={**actor, "IsGetInEvent": True})
+    private = _clone_entry(fc, demo, {old.name: add}, name=_HEART_PREFIX + demo)
+    entry = fc.entry_point(private)
+    grants = [i for i in entry.sub_flow_events if fc.events[i].flowchart == bags.FLOW]
+    if len(grants) != 1:
+        raise GiftPatchError(f"fairy heart: expected one pouch grant in {demo}, got {grants}")
+    check = len(fc.events)
+    fc.events[grants[0]].next = check
+    fc.events.append(evfl.SubFlowEvent("ClawshotFairyCheckHeart", "Dm_SY_Get", "CheckHeart", params=actor))
+    entry.sub_flow_events.append(check)
+
+    for name in sorted(wrappers):
+        original = fc.entry_point(name)
+        root = fc.events[original.main_event]
+        if not (
+            isinstance(root, evfl.SubFlowEvent)
+            and (root.flowchart, root.entry_point) == ("", demo)
+            and root.params == actor
+            and isinstance(root.params["ActorName"], evfl.Argument)
+            and original.main_event in original.sub_flow_events
+        ):
+            raise GiftPatchError(f"fairy heart: unexpected {name} grant wrapper: {root!r}")
+        # Share the original continuation (including the fairy-specific gauge, advice and animation).
+        start = len(fc.events)
+        fc.events.append(replace(root, name=_HEART_PREFIX + root.name, entry_point=private))
+        calls = [start if i == original.main_event else i for i in original.sub_flow_events]
+        fc.entry_points.append(replace(original, name=_HEART_PREFIX + name, main_event=start, sub_flow_events=calls))
+
+
 def _set_item(fc: evfl.Flowchart, step: Gift, item: str) -> None:
     if step.call == FROG_SONG_CALL:
         _frog_song(fc, step, item)
@@ -511,6 +565,12 @@ def _set_item(fc: evfl.Flowchart, step: Gift, item: str) -> None:
             f"{step.id}: {step.param} is {params.get(step.param)!r}, the census said {step.vanilla_item!r}"
         )
     params[step.param] = item
+    if _fairy_heart(step, item):
+        if not isinstance(event, evfl.SubFlowEvent) or (
+            event.flowchart != bags.HANDOVER_FLOW or step.call != f"{event.flowchart}:{event.entry_point}"
+        ):
+            raise GiftPatchError(f"{step.id}: unexpected fairy grant {event!r}")
+        event.entry_point = _HEART_PREFIX + event.entry_point
 
 
 def _set_flag_after(fc: evfl.Flowchart, step: Gift, flag: str) -> None:
@@ -938,6 +998,10 @@ def _dampe_reward(fc: evfl.Flowchart, step: Gift) -> None:
 
 def patch_flowchart(fc: evfl.Flowchart, flow: str, changes: Sequence[GiftChange]) -> None:
     """Apply ``changes``' edits that fall in ``flow`` to its flowchart, in place."""
+    if flow == bags.HANDOVER_FLOW:
+        wrappers = {s.call.split(":")[-1] for c in changes for s in c.steps if _fairy_heart(s, c.item)}
+        if wrappers:
+            _fairy_heart_wrappers(fc, wrappers)
     if flow == BOWLING_FLOW and any(c.check in BOWLING_CHECKS for c in changes):
         _bowling_order(fc)
     for change in changes:
@@ -982,6 +1046,8 @@ def flows_changed(changes: Iterable[GiftChange]) -> list[str]:
     out = set()
     for change in changes:
         out |= {step.flow for step in change.steps}
+        if any(_fairy_heart(s, change.item) for s in change.steps):
+            out.add(bags.HANDOVER_FLOW)
         out |= {
             ref.split("/")[0]
             for ref in (
@@ -1061,17 +1127,17 @@ def game_data_transform(names: Sequence[str]) -> Callable[[bytes], bytes]:
     return transform
 
 
-def _granny_preload(data: bytes) -> bytes:
-    """Register the ordinary get scene used only by a non-refill first reward."""
+def _get_preload(data: bytes, *, sources: set[str]) -> bytes:
+    """Register Dm_SY_Get in the analyzed row of each event that now calls it transitively."""
     document = byml.load(data)
-    rows = [row for row in document.root if row.get("__RowId") == "Npc_Hylia_053_Adult_D_T"]
-    if len(rows) != 1:
-        raise GiftPatchError(f"Granny purchase: expected one Talk analyzed-event row, got {rows!r}")
-    row = rows[0]
-    row["SubFlowList"] = sorted(set(row.get("SubFlowList", ())) | {"Dm_SY_Get"})
+    rows = [row for row in document.root if row.get("__RowId") in sources]
+    if len(rows) != len(sources) or {row["__RowId"] for row in rows} != sources:
+        raise GiftPatchError(f"gift: missing or duplicate analyzed row in {sorted(sources)}")
+    for row in rows:
+        row["SubFlowList"] = sorted(set(row.get("SubFlowList", ())) | {"Dm_SY_Get"})
     out = byml.dump(document)
     if (difference := byml.difference(document.root, byml.read(out))) is not None:
-        raise GiftPatchError(f"Granny purchase: written preload registration differs: {difference}")
+        raise GiftPatchError(f"gift: written preload registration differs: {difference}")
     return out
 
 
@@ -1086,8 +1152,11 @@ def file_changes(changes: Sequence[GiftChange], files: Mapping[str, str]) -> dic
     names = [change.new_flag for change in changes if change.new_flag]
     if names:
         out[GAME_DATA_LIST] = game_data_transform(names)
+    sources = {s.flow for c in changes for s in c.steps if _fairy_heart(s, c.item)}
     if any(change.check == GRANNY_CHECK and change.item != change.steps[0].vanilla_item for change in changes):
-        out[ANALYZED] = _granny_preload
+        sources.add("Npc_Hylia_053_Adult_D_T")
+    if sources:
+        out[ANALYZED] = partial(_get_preload, sources=sources)
     return out
 
 
