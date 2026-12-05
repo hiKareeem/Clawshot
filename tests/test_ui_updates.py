@@ -134,7 +134,7 @@ def test_tracker_schema_and_generator_cli_start_with_no_socket_or_fetch(tmp_path
     try:
         assert app.call("GET", "schema", {})["updates"]["consent"] is True
         assert app.call("GET", "tracker", {})["state"] is None
-        assert app.call("GET", "tracker-obs", {})["state"] is None
+        assert app.call("GET", "obs", {})["enabled"] is False
         assert main(["--print-settings"]) == 0
         assert capsys.readouterr().out.strip()
         assert calls == []

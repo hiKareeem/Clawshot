@@ -9,6 +9,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from clawshot.app.paths import SOURCE_ROOT
+from clawshot.app.preset_store import PRESETS_FILE, PresetStore
 from clawshot.app.updates import valid_preferences as valid_release_preferences
 
 KEYS = {"dump", "update", "game", "emulator_mods"}  # update: a separate update; "" when the dump has it
@@ -66,6 +67,8 @@ class Preferences:
                     self.values = data
             except (OSError, ValueError, UnicodeError):
                 self.warning = "Saved folders could not be read. Choose your folders again to remember them."
+        # A separate file under the same lock: preset changes never rewrite paths.json, nor paths changes presets.
+        self.presets = PresetStore(self.path.with_name(PRESETS_FILE) if self.path is not None else None, lock=self.lock)
 
     def snapshot(self) -> dict:
         with self.lock:

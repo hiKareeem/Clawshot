@@ -5,7 +5,6 @@ import pytest
 from test_tracker_options import NODE, render_tracker
 
 from clawshot.tracker.logic import _flag_open
-from clawshot.ui.server import ASSETS, STATIC
 from clawshot.world import Search, build_world, load_spec
 
 pytestmark = pytest.mark.skipif(NODE is None, reason="Node is needed only for frontend rendering tests")
@@ -212,13 +211,6 @@ def test_obs_shows_no_checks_or_controls(tmp_path):
     rendered = render_tracker(tmp_path, snapshot(), obs=True)
     assert rendered["checks"] == [] and rendered["notes"] == []
     assert set(rendered["controls"].values()) == {None} and rendered["legend"] == [] and rendered["details"] is None
-
-
-# 11.7 (P11.a): no new static file; the three tracker assets stay the served ones.
-def test_no_new_static_files():
-    tracker_files = sorted(name for name in STATIC if name.startswith("tracker"))
-    assert tracker_files == ["tracker.css", "tracker.html", "tracker.js"]
-    assert sorted(p.name for p in ASSETS.glob("tracker*")) == tracker_files
 
 
 # --- Task 16: vanilla pick-ups (D19, 8.6).

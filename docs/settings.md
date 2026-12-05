@@ -65,6 +65,48 @@ location the spoiler names exists in this version's world, since one version lab
 data. Otherwise in-logic is off with the reason shown and item tracking continues
 ([logic reference](logic.md#tracker-in-logic-contract)).
 
+## Saved presets and updates
+
+On **Settings**, choose **Save these settings…**, give the preset a name, then **Save preset**.
+Your saved presets appear beside **Defaults** and **Recommended**. Choose a name to load it;
+**Overwrite** replaces that preset with your current validated choices, and **Delete** removes
+only the preset. Both ask first. Names are case-insensitive, up to 80 characters; the two built-in
+names cannot be replaced. Presets contain settings, including inactive and Advanced choices,
+not a seed number, game files or output folders. Startup still selects Recommended: there is
+no automatic last-used restore.
+
+Presets live in `presets.json`, beside the existing `paths.json`, outside the extracted app:
+the Clawshot roaming application-data folder on Windows, Application Support/Clawshot on macOS,
+or the `clawshot` directory under an absolute XDG config home (otherwise the home config directory)
+on Linux. Updating or unzipping into a new folder does not remove them. Older Clawshot releases
+ignore this separate file, so opening an old version does not replace your presets or add unknown
+keys to its folder preferences.
+
+When you load an older preset, supported choices carry over. A plain **Settings carried over**
+report lists removed options and unsupported values, declared renames, and newly added options
+at their current Defaults. Supported members of a partly outdated selection stay selected.
+Loading never overwrites the saved original; use **Overwrite** only when you want to keep the
+updated choices. If supported choices now conflict with each other, they remain visible for you
+to correct, and generating or saving stays disabled until the error is fixed.
+The report uses the same choice names as the controls, **On/Off** for switches and **None** for
+empty selections. Default-valued internal options are left out; nondefault Advanced values use
+plain labels and readable values, without JSON notation.
+
+Settings strings still include their generator version. **Apply** and **Enter a shared seed**
+keep exact-version checks; they do not silently translate an old seed recipe.
+To reuse choices from an older string, paste it in **Settings** and choose
+**Use these settings in this version**. The same report explains anything that could not carry.
+**The same seed number will make a different seed than the old version did.**
+This action does not change your seed number, start generation or rewrite any existing seed.
+
+CS1 strings omit values equal to that release's defaults. For released versions, Clawshot uses
+bundled source-default snapshots to recover those omitted choices before checking them against
+the current options. For an unrecognized older development version, it can recover only recorded
+values: omitted settings use current Defaults, with an explicit **Not recorded in the source**
+notice rather than a claim that those options were newly added. Malformed strings are refused.
+After a successful load, the displayed share string names the current generator version; use the
+original version and original recipe when you need exact reproduction.
+
 ## Dungeon entrances (experimental)
 
 `--dungeon-entrances off|paired` (app: **Dungeon entrances (experimental)**) defaults to `off`

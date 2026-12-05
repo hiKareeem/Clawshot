@@ -269,11 +269,24 @@ a swap even though a dungeon entrance won't work in game.
    The surface has no controls and follows the same seed/save/slot as the app tracker.
 4. Disable OBS's shutdown-when-not-visible option if you want continuous refresh while hidden.
 
-The URL includes a private, random per-run token. Do not publish it or paste it into a public
-chat. Closing/restarting Clawshot invalidates it; copy the new URL into OBS. Nothing is exposed
-on the network: the server binds only `127.0.0.1` on a random port and keeps its Host/Origin checks, and
-neither the tracker nor the OBS view makes external requests. The OBS page never starts the app's opt-in
+The OBS link is private and read-only. Its port, token and appearance choices live in `obs.json`
+beside Clawshot's folder preferences, outside the app, so restarting, updating or choosing another
+seed does not replace it. After restarting Clawshot, choose the seed and save in Tracker; OBS
+follows that same selection. Do not publish the link or paste it into a public chat.
+
+Clawshot binds only `127.0.0.1`. The OBS link can read the saved inventory view and its local icons,
+not change settings, choose files, generate, open folders or play. The main app keeps its separate
+per-run token. OBS makes no external requests and never starts the app's
 [update check](ui.md#update-check). OBS must run on the same computer.
+
+If the OBS port is busy, choose another **OBS port**, **Retry OBS link** after closing the app
+using it, or **Use temporary link**. A temporary link lasts until you switch back to the stable
+link or close Clawshot. Changing the saved port or choosing **Reset OBS link…** deliberately
+changes the URL: copy it into OBS again. Other Clawshot windows cannot silently take over the
+first window's stable link.
+
+Keep Clawshot running. If OBS tried to open its page while Clawshot was closed, refresh that
+Browser Source after opening Clawshot; keep the same URL.
 
 The URL fragment defaults to
 `labels=0&icons=1&transparent=0&names=short&sections=dungeons,collection,items,rewards`; `labels=1`
