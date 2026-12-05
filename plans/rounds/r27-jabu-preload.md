@@ -1,0 +1,7 @@
+# Jabu-Jabu’s Shabom Bubble Room chest (#48)
+
+With a Progressive Wallet in the Compass chest, the player could see **Open**, but pressing A left the chest shut. The game starts a room-specific opening event, which starts a second event, which in turn starts the big-chest opening. The shuffled outer event registered the middle event but not the new big opening. The native outer event registers both. In the supported dump, all 87 distinct native three-event paths examined included the grandchild in the outer preload list.
+
+**Played evidence (Claude, Longshot 3.2.0):** three arms used the same child test save with the Boomerang, Adult Wallet, room cleared, chest present and unopened. The unmodified game opened the chest and gave the Compass. The reporter’s settings-equivalent 0.3.4 seed did nothing on A. Restoring only the missing preload to that seed opened the chest and gave the Giant’s Wallet. This was not a test of upgrading the player’s existing save. Earlier [room-12 checks](r22-dampe.md) opened the chest both with and without Ruto in the room.
+
+Generated registrations now include the children of the generated events they transition to, including deeper descendants. This changes the event preload metadata when a descendant was missing, not the reward, placement or opening flow. The synthetic regression checks the generated room-12 chain; the event-registration oracle checks that the outer event declares nested transitions as well as direct ones. The three-arm comparison tested the one-entry correction, not every possible reward at this chest.

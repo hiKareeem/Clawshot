@@ -120,6 +120,9 @@ game: the Skulltula pops out of the tree or crate and must be killed), `ZF GS Tr
 night tokens (`remake/child_gs_kills.toml`, `remake/child_kakariko.toml`) were the OoT Randomizer rules
 without one. [Audit](../plans/rounds/r21-sticks.md).
 
+Inside the Graveyard's Shield Grave, child Link can open the chest from the side past the living
+ReDead without a weapon.
+
 **Megaton Hammer as explosives and as an adult weapon (0.2.6):** every cracked wall, cracked floor
 and boulder actor inherits `WallCrack`, whose damage table gives the Hammer the same rate as bombs
 (100; arrows, the Hookshot, fire and most other attacks 0); bomb-grotto covers share that table.
@@ -229,6 +232,8 @@ Ice end-chest state enables entry; which of the two values matters was not separ
 played save-edit control, not a normal-progression or modded Clawshot certification. See
 [the Water gate evidence](../plans/rounds/r16-water-gate.md).
 
+Adult Link's route between Zora's Domain and Zora's Fountain no longer requires Ruto's Letter; the child's route and each check's own requirements are unchanged.
+
 **Zora's River entrance wall:** both directions between `ZR Front` and `Zora River` require
 `can_blast_or_smash` or the native `Zora River Domain Arrival` event. Entering from the Lost Woods
 does not bypass the downstream wall. Kareem met it going downstream on Longshot 3.2.0 (0.2.6);
@@ -259,8 +264,8 @@ All109 identities have remake file/Hash bindings, not imported N64 rupee ordinal
 observations were reported by Kareem on Longshot3.2.0; the conservative rules and their limits are in
 the [route evidence](../plans/rounds/r24-rupees.md#final-native-route-observations-and-implementation-authorization--2026-11-30).
 
-- Field's waterfall pool keeps child + Silver Scale: its origins are about3.10m down, beyond
-  the nominal3m no-Scale limit. Kokiri's six singles, including its two shallower pools, need
+- Field's nine waterfall-pool rupees need only child access, without a Scale.
+  Kokiri's six singles, including its two shallower pools, need
   only child access. The adult Kokiri ring uses child-planted bean history, no Forest-clear term.
 - The Lake letter pair uses child + Silver Scale: native depths5.397888/5.807098m leave
   0.602112/0.192902m inside Silver's6m limit. The played fixture owned Gold; Silver is a

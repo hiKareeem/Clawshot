@@ -12,3 +12,13 @@ source = "https://www.nintendolife.com/guides/zelda-ocarina-of-time-biggeron-swo
 rule = "is_child or (is_adult and 'Water Temple Clear')"
 was = "is_child or Blue_Fire"
 source = "https://www.ign.com/wikis/ocarina-of-time-remake/Water_Temple_Dungeon_Walkthrough (Finding the Compass): adult shop stays sealed even after King Zora is freed. https://www.eurogamer.net/all-new-changes-zelda-ocarina-of-time-switch-2 (Hyrule's landscape): after Water Temple the Domain unfreezes and the adult shop becomes accessible. This corroborates the post-clear rule; the underlying flag truth table has not been decoded."
+
+[exits."Zoras Domain"."ZD Behind King Zora"]
+rule = "is_adult or Deliver_Letter or zora_fountain == 'open'"
+was = "Deliver_Letter or zora_fountain == 'open' or (is_adult and (zora_fountain == 'adult' or logic_king_zora_skip))"
+source = "Native build e0f3ccfa: Banc/ZoraDomain/ZoraDomain_Adult_Static.bcett.byml.zs and ZoraDomain_Adult_Alternative_Static.bcett.byml.zs place Npc_Zora_KingZora_adult aside without a Letter-history condition. The child bank's FldObj_AirWall_Player Hash14853753789178157158 instead depends on HavePlayedEvent.Dm_Zora_0010. Cloth simulation predicates do not establish a player passage gate. Adult passage only; child/settings behavior and King thawing are unchanged; headless walk 2026-12-04 (Longshot 3.2.0, clean early-adult save: Letter scene unplayed, Water quest Ready, no Sapphire): an adult walked past frozen King Zora into Zora's Fountain and back, with no mod and with a 0.3.4 seed."
+
+[exits."ZD Behind King Zora"."Zoras Domain"]
+rule = "is_adult or Deliver_Letter or zora_fountain == 'open'"
+was = "Deliver_Letter or zora_fountain == 'open' or (is_adult and zora_fountain == 'adult')"
+source = "Native build e0f3ccfa: ZoraFountain_Adult's entrance returns to ZoraDomain_FromZoraFountain behind the King; both adult Domain banks use the same aside King placement without the child Letter-demo barrier. This permits the adult walk back past him, not merely arrival in the Domain map. Child/settings behavior and each check's own requirements remain unchanged; headless walk 2026-12-04 (Longshot 3.2.0, clean early-adult save: Letter scene unplayed, Water quest Ready, no Sapphire): an adult walked past frozen King Zora into Zora's Fountain and back, with no mod and with a 0.3.4 seed."

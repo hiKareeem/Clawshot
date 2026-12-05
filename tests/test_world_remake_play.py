@@ -123,7 +123,6 @@ def test_child_heart_piece_grave_needs_night_access_but_no_song_bombs_or_weapon(
     assert not search.can_access(chest, CHILD)
     search.collect("Time Flows")
     assert search.can_access(chest, CHILD)
-    assert not search.can_access(world.locations["Graveyard Shield Grave Chest"], CHILD)
 
 
 def test_adult_heart_piece_grave_needs_no_child_time_event_or_song():
@@ -178,3 +177,12 @@ def test_shield_grave_does_not_contain_the_fairy_pool():
     assert not search.holds("Fairy")
     search.collect("Goron Bracelet")
     assert search.holds("Fairy")
+
+
+def test_child_can_open_shield_grave_chest_without_a_weapon():
+    world = graveyard_starting_at("Graveyard")
+    search = Search.child_only(world)
+    chest = world.locations["Graveyard Shield Grave Chest"]
+    assert not search.can_access(chest, CHILD)
+    search.collect("Time Flows")
+    assert search.can_access(chest, CHILD)

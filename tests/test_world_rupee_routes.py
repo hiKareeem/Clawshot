@@ -52,7 +52,7 @@ def family(world, prefix):
 @pytest.mark.parametrize(
     "prefix,age,gear,expected",
     [
-        ("HF Zora Waterfall Pool", CHILD, [], False),
+        ("HF Zora Waterfall Pool", CHILD, [], True),
         ("HF Zora Waterfall Pool", CHILD, ["Silver Scale"], True),
         ("HF Zora Waterfall Pool", CHILD, ["Golden Scale"], True),
         ("HF Zora Waterfall Pool", ADULT, ["Silver Scale"], False),
@@ -114,6 +114,13 @@ def approach_world(origin, age, exits=()):
         }
     )
     return build_world(spec)
+
+
+def test_child_reaches_all_nine_waterfall_pool_rupees_without_a_scale():
+    world = approach_world("Hyrule Field", CHILD)
+    search = Search.child_only(world)
+    for loc in family(world, "HF Zora Waterfall Pool"):
+        assert search.can_access(loc, CHILD), loc.name
 
 
 def test_kokiri_child_planted_leaf_opens_the_adult_ring_without_forest_clear():

@@ -24,8 +24,8 @@
 # Ice Cavern, Song from Royal Familys Tomb), token_routes (HF GS Lone Tree), remake.toml (Spirit Temple Mirror Shield
 # Chest).
 # Not changed, by review: SFM Entryway -> Sacred Forest Meadow (the Wolfos ambush is the child's; the adult maze's
-# Moblins need no fight), Graveyard Shield Grave Chest (its ReDead is Graveyard_Child_Dynamic's; child_graveyard keeps
-# the adult's translated True), KF Storms Grotto Chest (the scrub trio is beaten with a shield), the octorok helpers (a
+# Moblins need no fight), Graveyard Shield Grave Chest (the living ReDead can be bypassed; no weapon is needed),
+# KF Storms Grotto Chest (the scrub trio is beaten with a shield), the octorok helpers (a
 # reflected rock), the DMT Gold Skulltulas above Dodongo's Cavern (the Megaton Hammer they need also kills).
 # Additional native enemy-counter/chest bindings were audited by cs19c (r19-sword.md). Ungated map/glass chests
 # do not acquire an invented combat rule merely because their N64 name mentions an enemy.

@@ -236,8 +236,8 @@ region = "Hyrule Field"
 area = "HyruleField"
 type = "Rupee"
 vanilla = "Rupee (1)"
-rule = "is_child and can_dive"
-source = "Native e0f3ccfa Banc/HyruleField/HyruleField_Child_Dynamic.bcett.byml.zs; Hash 629760094542173614, Obj_Rupee_Green. Kareem R1 dives with Silver Scale, not surface walk; no-Scale inference untested. Native surface14450415423111497985 and origins3.096329-3.099152m down exceed default3m. Claude retains Silver; no oxygen-meter inference. Surface: shallow. Full evidence: plans/rounds/r24-rupees.md."
+rule = "is_child"
+source = "Native e0f3ccfa Banc/HyruleField/HyruleField_Child_Dynamic.bcett.byml.zs; Hash 629760094542173614, Obj_Rupee_Green. Kareem, 2026-12-04: all nine collected as a child without any Scale (0.3.4 play). Surface: shallow. Evidence: plans/rounds/r24-rupees.md; plans/rounds/r27-waterfall-pool.md."
 
 [locations."HF Zora Waterfall Pool Underwater Rupee (center)"]
 new = true
@@ -245,8 +245,8 @@ region = "Hyrule Field"
 area = "HyruleField"
 type = "Rupee"
 vanilla = "Rupees (5)"
-rule = "is_child and can_dive"
-source = "Native e0f3ccfa Banc/HyruleField/HyruleField_Child_Dynamic.bcett.byml.zs; Hash 693126994387192480, Obj_Rupee_Blue. Kareem R1 dives with Silver Scale, not surface walk; no-Scale inference untested. Native surface14450415423111497985 and origins3.096329-3.099152m down exceed default3m. Claude retains Silver; no oxygen-meter inference. Surface: shallow. Full evidence: plans/rounds/r24-rupees.md."
+rule = "is_child"
+source = "Native e0f3ccfa Banc/HyruleField/HyruleField_Child_Dynamic.bcett.byml.zs; Hash 693126994387192480, Obj_Rupee_Blue. Kareem, 2026-12-04: all nine collected as a child without any Scale (0.3.4 play). Surface: shallow. Evidence: plans/rounds/r24-rupees.md; plans/rounds/r27-waterfall-pool.md."
 
 [locations."LH Water Temple Gate Rupee (southwest)"]
 new = true
@@ -263,8 +263,8 @@ region = "Hyrule Field"
 area = "HyruleField"
 type = "Rupee"
 vanilla = "Rupee (1)"
-rule = "is_child and can_dive"
-source = "Native e0f3ccfa Banc/HyruleField/HyruleField_Child_Dynamic.bcett.byml.zs; Hash 2067586981487636357, Obj_Rupee_Green. Kareem R1 dives with Silver Scale, not surface walk; no-Scale inference untested. Native surface14450415423111497985 and origins3.096329-3.099152m down exceed default3m. Claude retains Silver; no oxygen-meter inference. Surface: shallow. Full evidence: plans/rounds/r24-rupees.md."
+rule = "is_child"
+source = "Native e0f3ccfa Banc/HyruleField/HyruleField_Child_Dynamic.bcett.byml.zs; Hash 2067586981487636357, Obj_Rupee_Green. Kareem, 2026-12-04: all nine collected as a child without any Scale (0.3.4 play). Surface: shallow. Evidence: plans/rounds/r24-rupees.md; plans/rounds/r27-waterfall-pool.md."
 
 [locations."HF East Grotto Puddle Rupee (east)"]
 new = true
@@ -281,8 +281,8 @@ region = "Hyrule Field"
 area = "HyruleField"
 type = "Rupee"
 vanilla = "Rupee (1)"
-rule = "is_child and can_dive"
-source = "Native e0f3ccfa Banc/HyruleField/HyruleField_Child_Dynamic.bcett.byml.zs; Hash 3689958676603857333, Obj_Rupee_Green. Kareem R1 dives with Silver Scale, not surface walk; no-Scale inference untested. Native surface14450415423111497985 and origins3.096329-3.099152m down exceed default3m. Claude retains Silver; no oxygen-meter inference. Surface: shallow. Full evidence: plans/rounds/r24-rupees.md."
+rule = "is_child"
+source = "Native e0f3ccfa Banc/HyruleField/HyruleField_Child_Dynamic.bcett.byml.zs; Hash 3689958676603857333, Obj_Rupee_Green. Kareem, 2026-12-04: all nine collected as a child without any Scale (0.3.4 play). Surface: shallow. Evidence: plans/rounds/r24-rupees.md; plans/rounds/r27-waterfall-pool.md."
 
 [locations."LH Water Temple Gate Rupee (center)"]
 new = true
@@ -299,8 +299,8 @@ region = "Hyrule Field"
 area = "HyruleField"
 type = "Rupee"
 vanilla = "Rupee (1)"
-rule = "is_child and can_dive"
-source = "Native e0f3ccfa Banc/HyruleField/HyruleField_Child_Dynamic.bcett.byml.zs; Hash 5355103373173124554, Obj_Rupee_Green. Kareem R1 dives with Silver Scale, not surface walk; no-Scale inference untested. Native surface14450415423111497985 and origins3.096329-3.099152m down exceed default3m. Claude retains Silver; no oxygen-meter inference. Surface: shallow. Full evidence: plans/rounds/r24-rupees.md."
+rule = "is_child"
+source = "Native e0f3ccfa Banc/HyruleField/HyruleField_Child_Dynamic.bcett.byml.zs; Hash 5355103373173124554, Obj_Rupee_Green. Kareem, 2026-12-04: all nine collected as a child without any Scale (0.3.4 play). Surface: shallow. Evidence: plans/rounds/r24-rupees.md; plans/rounds/r27-waterfall-pool.md."
 
 [locations."HF East Grotto West Puddle Rupee"]
 new = true
@@ -326,8 +326,8 @@ region = "Hyrule Field"
 area = "HyruleField"
 type = "Rupee"
 vanilla = "Rupee (1)"
-rule = "is_child and can_dive"
-source = "Native e0f3ccfa Banc/HyruleField/HyruleField_Child_Dynamic.bcett.byml.zs; Hash 8235277831792843095, Obj_Rupee_Green. Kareem R1 dives with Silver Scale, not surface walk; no-Scale inference untested. Native surface14450415423111497985 and origins3.096329-3.099152m down exceed default3m. Claude retains Silver; no oxygen-meter inference. Surface: shallow. Full evidence: plans/rounds/r24-rupees.md."
+rule = "is_child"
+source = "Native e0f3ccfa Banc/HyruleField/HyruleField_Child_Dynamic.bcett.byml.zs; Hash 8235277831792843095, Obj_Rupee_Green. Kareem, 2026-12-04: all nine collected as a child without any Scale (0.3.4 play). Surface: shallow. Evidence: plans/rounds/r24-rupees.md; plans/rounds/r27-waterfall-pool.md."
 
 [locations."HF Zora Waterfall Pool Underwater Rupee (north)"]
 new = true
@@ -335,8 +335,8 @@ region = "Hyrule Field"
 area = "HyruleField"
 type = "Rupee"
 vanilla = "Rupee (1)"
-rule = "is_child and can_dive"
-source = "Native e0f3ccfa Banc/HyruleField/HyruleField_Child_Dynamic.bcett.byml.zs; Hash 8955407423151725378, Obj_Rupee_Green. Kareem R1 dives with Silver Scale, not surface walk; no-Scale inference untested. Native surface14450415423111497985 and origins3.096329-3.099152m down exceed default3m. Claude retains Silver; no oxygen-meter inference. Surface: shallow. Full evidence: plans/rounds/r24-rupees.md."
+rule = "is_child"
+source = "Native e0f3ccfa Banc/HyruleField/HyruleField_Child_Dynamic.bcett.byml.zs; Hash 8955407423151725378, Obj_Rupee_Green. Kareem, 2026-12-04: all nine collected as a child without any Scale (0.3.4 play). Surface: shallow. Evidence: plans/rounds/r24-rupees.md; plans/rounds/r27-waterfall-pool.md."
 
 [locations."LH Ruto Letter Lakebed Rupee (northeast)"]
 new = true
@@ -389,8 +389,8 @@ region = "Hyrule Field"
 area = "HyruleField"
 type = "Rupee"
 vanilla = "Rupee (1)"
-rule = "is_child and can_dive"
-source = "Native e0f3ccfa Banc/HyruleField/HyruleField_Child_Dynamic.bcett.byml.zs; Hash 11917730692592781756, Obj_Rupee_Green. Kareem R1 dives with Silver Scale, not surface walk; no-Scale inference untested. Native surface14450415423111497985 and origins3.096329-3.099152m down exceed default3m. Claude retains Silver; no oxygen-meter inference. Surface: shallow. Full evidence: plans/rounds/r24-rupees.md."
+rule = "is_child"
+source = "Native e0f3ccfa Banc/HyruleField/HyruleField_Child_Dynamic.bcett.byml.zs; Hash 11917730692592781756, Obj_Rupee_Green. Kareem, 2026-12-04: all nine collected as a child without any Scale (0.3.4 play). Surface: shallow. Evidence: plans/rounds/r24-rupees.md; plans/rounds/r27-waterfall-pool.md."
 
 [locations."HF East Grotto Puddle Rupee (southwest)"]
 new = true
@@ -443,8 +443,8 @@ region = "Hyrule Field"
 area = "HyruleField"
 type = "Rupee"
 vanilla = "Rupee (1)"
-rule = "is_child and can_dive"
-source = "Native e0f3ccfa Banc/HyruleField/HyruleField_Child_Dynamic.bcett.byml.zs; Hash 18080167579417541655, Obj_Rupee_Green. Kareem R1 dives with Silver Scale, not surface walk; no-Scale inference untested. Native surface14450415423111497985 and origins3.096329-3.099152m down exceed default3m. Claude retains Silver; no oxygen-meter inference. Surface: shallow. Full evidence: plans/rounds/r24-rupees.md."
+rule = "is_child"
+source = "Native e0f3ccfa Banc/HyruleField/HyruleField_Child_Dynamic.bcett.byml.zs; Hash 18080167579417541655, Obj_Rupee_Green. Kareem, 2026-12-04: all nine collected as a child without any Scale (0.3.4 play). Surface: shallow. Evidence: plans/rounds/r24-rupees.md; plans/rounds/r27-waterfall-pool.md."
 
 [locations."LH Lab Tank Floor Rupee (northeast)"]
 new = true
