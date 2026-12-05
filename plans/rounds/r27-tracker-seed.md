@@ -199,20 +199,25 @@ This covers the changed renderer, not the full generator app or an in-game sessi
 **NO DUMP RUN:** no native dump-tier node is needed for these tracker-only changes.
 No seed build, sweep, runtime build or game launch was performed. Human play acceptance remains pending.
 
-### Maintainer play rows — Longshot 3.2.0
+### Acceptance rows — tracker readings and Longshot 3.2.0 play
 
 Use an isolated maintainer-selected test profile/output; never edit the player's originals. This
 tracker-only patch needs no new mod files and no new runtime-loading proof; confirm the existing
 seed's normal loading evidence separately. Do not regenerate or replace its output for this check.
 
-| Row | Starting state and action | Expected tracker result | Minutes |
-|---|---|---|---:|
-| Held copy | Child with a chest-granted Bracelet; native gift incomplete. Save, open Checks, choose Child, point at a strength-dependent check. | Reachable if its other requirements are met; **Tracker adjustment** explains seed-policy difference; Darunia remains an inferred **Empty bonus**, not a falsely recorded gift. | 3 |
-| Native source | Complete Darunia's gift in an isolated appropriate profile, save and reload tracker. | Strength remains credited; adjustment note absent; the source reads collected. | 3 |
-| Adult-only / absent | Inspect prepared isolated profiles with adult gauntlets but no child Bracelet, then no strength equipment. | No child strength credited in either; no adjustment note. | 2 |
-| Area | Load a test seed with Master Sword shuffle; inspect the check list. | Pedestal under **Temple of Time**, no false missing-world warning; collection still manual. | 1 |
+| Row | Starting state and action | Observed or expected tracker result | Screenshot evidence | Remaining game minutes |
+|---|---|---|---|---:|
+| Held copy | Prepared child save holding a chest-granted Bracelet; native gift incomplete. Choose Child and point at a strength-dependent check. | **PASS:** in logic as child; **Tracker adjustment** explains the seed-policy difference. The source shows **Empty vanilla bonus**, not a falsely recorded gift. | `row1-held-copy.png`, `row1-empty-bonus.png` | 0 |
+| Native source | Complete Darunia's gift in an isolated appropriate profile, save and reload tracker. | **Unplayed:** strength remains credited; adjustment note absent; the source reads collected. | Human Longshot 3.2.0 check | 3 |
+| Adult-only | Prepared save with adult gauntlets but no child Bracelet; choose Child. | **PASS:** out of logic, no child strength credit and no adjustment note. | `r3_adult_only.png` | 0 |
+| Absent | Prepared save with no strength equipment; choose Child. | **PASS:** out of logic, no adjustment note. | `r3_absent.png` | 0 |
+| Area | Load the already-existing Master Sword-shuffled metadata copy. | **PASS:** pedestal under **Temple of Time**, no false missing-world warning; collection still manual. | `row4-pedestal.png` | 0 |
+| Supply held | Prepared copy holding one Deku Stick; point at a consumable-dependent check. | **PASS:** in-logic ring and filled amber **Supplies on hand** diamond; held 1, needed 1. | `row5-stick-on-hand.png` | 0 |
+| Supply depleted | Same prepared copy/check with zero Deku Sticks. | **PASS:** in-logic ring remains, diamond becomes hollow **Needs supplies**; held 0, needed 1, one short, with reachable drop sources. | `row5-zero-stick.png` | 0 |
+| Planting receipt | Start beside an unplanted soil with one bean; plant, save, reload tracker, then reload the game/profile. | **Unplayed:** that spot remains credited with zero beans; another unplanted spot is not permanently credited. Verify the native save writer, not only a prepared flag. | Human Longshot 3.2.0 before/after | 3 |
 
-All rows remain **built, not played**. No launcher or generated seed packet is created by this track.
+The six saved-state row groups passed in the maintainer's headless browser run; they are not game play.
+Native gift and planting behaviour remain **built, not played**. No game launcher or generated mod packet is created.
 
 ## Approved supplies and per-spot bean follow-up
 
@@ -294,8 +299,22 @@ source.** They no longer resemble a claim that rupees themselves can be bought a
 shelf. Existing backend and rendered-details assertions cover the amount, absent earning source
 and that sentence; the final complete focused run above includes this correction.
 
-The maintainer runs the separate private-copy browser packet. It copies its own authorized inputs,
-reads back prepared saves, uses the shipped app/renderer and records the requested rows with
-screenshots and source-hash/cleanup checks. cs27b has not executed that driver. Browser row acceptance
-and the final freeze remain dependent on the maintainer's run; native gift/planting gameplay remains
-a separate unplayed acceptance check.
+The maintainer ran the private-copy packet against code head
+`dd74a7bdb6f8ccdcee8311cb8cb4e423aaf07abe`: **6/6 saved-state row groups PASS**, plus
+**all eight source-input hashes unchanged**. Both nonblank player-process queries found zero games;
+the result confirms the browser and server stopped. cs27b read the result and viewed the seven main
+screenshots named in the acceptance table; fourteen PNGs include matching overview captures.
+The actual filled/hollow diamonds share the amber border, with opaque versus transparent fill.
+No private placements or check identities are copied into this record.
+
+The first packet attempt stopped at SETUP because discovery included backup save copies: twelve
+files instead of the intended six slots. The maintainer narrowed discovery to the intended slot
+directory and reran after that printed cause. That **driver-only** one-line correction is folded
+into the original private packet; its scoped Ruff format/check and `py_compile` pass. No product
+code changed after the successful browser run, and cs27b did not execute the driver.
+
+The packet makes independent private copies, reads back the prepared age/stocks/receipt state,
+uses the shipped app/reader/HTTP/renderer, and preserves the original input hashes. Only copied
+version metadata is aligned; settings and placements are unchanged. The controlled stick pair
+removes alternate fire tools and, if needed, reopens only the chosen check in its copies. These are
+tracker-on-save readings, not evidence that the native gift/planting gameplay rows were played.
