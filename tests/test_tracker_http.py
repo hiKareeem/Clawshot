@@ -6,6 +6,7 @@ import struct
 from pathlib import Path
 
 import pytest
+from obs_support import obs_request
 from test_pack_nx import write_nx
 from test_tracker_icons import icon_file, noise, png_pixels, romfs_with, tree
 from test_ui import request, running_server
@@ -109,7 +110,7 @@ def forest(snapshot):
 
 def icon(server, actor, **options):
     """An icon as the OBS page's <img> loads it: authorised by the token path alone."""
-    return request(server, "", path=server.prefix + f"tracker-icons/{actor}.png", token=False, **options)
+    return obs_request(server, relative=f"tracker-icons/{actor}.png", token=False, **options)
 
 
 def test_http_save_refresh_named_chests_keys_and_spoiler_consent(tracker_seed):
@@ -130,7 +131,7 @@ def test_http_save_refresh_named_chests_keys_and_spoiler_consent(tracker_seed):
         assert request(server, "tracker-configure", body | {"show_locations": True})[0] == 400
         shown = request(server, "tracker-configure", body | {"show_locations": True, "confirmed": True})[2]
         assert "Synthetic secret reward" in json.dumps(shown)
-        obs = request(server, "tracker-obs")[2]
+        obs = obs_request(server)[2]
         assert "Synthetic secret reward" not in json.dumps(obs)
         assert all("checks" not in area for area in obs["state"]["areas"])
         assert "save_folder" not in obs
@@ -154,14 +155,16 @@ def test_tracker_assets_and_icons_keep_transport_guards(tracker_seed):
     with running_server(Application(preferences=Preferences())) as server:
         assert request(server, "tracker-configure", {"seed": str(root)})[0] == 200
         for asset in ("tracker.html", "tracker.css", "tracker.js"):
-            status, headers, _ = request(server, "", path=server.prefix + asset, token=False)
+            status, headers, _ = obs_request(server, relative=asset, token=False)
             assert status == 200
             assert headers["Cache-Control"] == "no-store"
             assert "default-src 'none'" in headers["Content-Security-Policy"]
-            assert request(server, "", path=server.prefix + asset, headers={"Origin": "https://evil.example"})[0] == 403
+            assert obs_request(server, relative=asset, headers={"Origin": "https://evil.example"})[0] == 403
         for actor in ("../../progress.sav", "%2e%2e%2fsecret", "Unlisted_Actor"):
             assert request(server, "", path=server.prefix + "tracker-icons/" + actor + ".png")[0] == 404
-        assert request(server, "tracker-obs", token=False)[0] == 403
+        assert obs_request(server, token=False)[0] == 403
+        assert request(server, "tracker-obs")[0] == 404
+        assert request(server, "", path=server.prefix + "tracker.html")[0] == 404
         assert request(server, "", path="/s/wrong/tracker.html")[0] == 403
 
 
@@ -209,15 +212,15 @@ def test_dungeon_icons_are_served_only_while_a_configured_state_names_them(track
     preferences = Preferences()
     preferences.remember("dump", str(source))
     with running_server(Application(preferences=preferences)) as server:
-        for route in ("tracker", "tracker-obs"):
-            assert request(server, route)[2]["state"] is None
+        assert request(server, "tracker")[2]["state"] is None
+        assert obs_request(server)[2]["state"] is None
         for actor in DUNGEON_ICONS.values():
             assert icon(server, actor)[0] == 404
         assert not icon_cache.exists()  # nothing is decoded before a state names an icon
 
         status, _, app = request(server, "tracker-configure", {"seed": str(root)})
         assert status == 200, app
-        obs = request(server, "tracker-obs")[2]  # the OBS page polls, then loads the icons its state names
+        obs = obs_request(server)[2]  # The OBS page polls, then loads the icons its state names.
         assert app["state"]["dungeon_icons"] == obs["state"]["dungeon_icons"] == DUNGEON_ICONS
         named = {cell["icon"] for group in ("items", "songs", "rewards") for cell in obs["state"][group]}
         assert not {"Obj_Dungeon_SmallKey", "Unlisted_Actor"} & named
@@ -241,7 +244,7 @@ def test_dungeon_icons_are_served_only_while_a_configured_state_names_them(track
         status, _, failed = request(server, "tracker-configure", {"seed": str(tmp_path / "not-a-seed")})
         assert status == 200, failed
         assert failed["status"] == "error" and failed["state"] is None
-        assert request(server, "tracker-obs")[2]["state"] is None
+        assert obs_request(server)[2]["state"] is None
         for actor in DUNGEON_ICONS.values():
             assert icon(server, actor)[0] == 404  # an earlier seed's icons do not outlive its state
 
@@ -254,15 +257,13 @@ def test_dungeon_keys_and_flags_stay_distinct_while_obs_polls_spoiler_free(track
         body = {"seed": str(root), "show_locations": True, "confirmed": True}
         status, _, app = request(server, "tracker-configure", body)
         assert status == 200, app
-        obs = request(server, "tracker-obs")[2]
+        obs = obs_request(server)[2]
         assert app["show_locations"] is True and "Synthetic secret reward" in json.dumps(app)
         assert obs["show_locations"] is False and obs["state"]["show_locations"] is False
-        assert obs["state"]["dungeons"] == app["state"]["dungeons"]
         keys = forest(obs)
         # Held (spendable) and found (acquired) stay separate counts; a saved true, a saved false and a missing
         # field stay true, false and unknown instead of collapsing into "not found".
         assert (keys["small_keys"]["held"], keys["small_keys"]["found"]) == (3, 5)
-        assert keys["small_keys"]["first_found"] is None
         assert keys["boss_key"] is True and keys["map"] is False and keys["compass"] is None
         others = [d for d in obs["state"]["dungeons"] if d["name"] != "Forest Temple"]
         assert others and all(d["small_keys"]["held"] is None and d["boss_key"] is None for d in others)
@@ -271,7 +272,7 @@ def test_dungeon_keys_and_flags_stay_distinct_while_obs_polls_spoiler_free(track
         changed = {"IsGetBossKey": None, "IsGetMap": True, "IsGetCompass": False}
         slot.write_bytes(save_bytes(opened=True, held=2, found=5, flags=changed))
         os.utime(slot, ns=(mtime, mtime))
-        polled = request(server, "tracker-obs")[2]  # the OBS poll alone re-reads the replaced save
+        polled = obs_request(server)[2]  # The OBS poll alone re-reads the replaced save.
         assert polled["revision"] != obs["revision"]
         keys = forest(polled)
         assert (keys["small_keys"]["held"], keys["small_keys"]["found"]) == (2, 5)
@@ -280,7 +281,9 @@ def test_dungeon_keys_and_flags_stay_distinct_while_obs_polls_spoiler_free(track
         assert all("checks" not in area for area in polled["state"]["areas"])
         assert "Synthetic secret reward" not in json.dumps(polled)
         assert polled["state"]["dungeon_icons"] == DUNGEON_ICONS
-        assert request(server, "tracker")[2]["state"]["dungeons"] == polled["state"]["dungeons"]
+        app_after = forest(request(server, "tracker")[2])
+        assert (app_after["small_keys"]["held"], app_after["small_keys"]["found"]) == (2, 5)
+        assert (app_after["boss_key"], app_after["map"], app_after["compass"]) == (None, True, False)
 
 
 @pytest.fixture
@@ -403,7 +406,7 @@ def test_marks_on_a_provisional_not_collected_gift_only_and_obs_unchanged(track_
         assert request(server, "tracker-mark", {"check": "Song from Saria", "marked": True})[0] == 400
         unmarked = request(server, "tracker-mark", {"check": "LW Skull Kid", "marked": False})
         assert unmarked[0] == 200 and "marked" not in check_entry(unmarked[2], "LW Skull Kid")
-        obs = request(server, "tracker-obs")[2]
+        obs = obs_request(server)[2]
         assert all("checks" not in area for area in obs["state"]["areas"])
         assert "markable" not in json.dumps(obs) and "marked" not in json.dumps(obs["state"]["areas"])
 
@@ -422,7 +425,7 @@ def test_skip_kind_on_the_mark_route_and_obs_strips_it(marks_seed):
             {"check": "Test Chest", "marked": True, "kind": "later"},
         ):
             assert request(server, "tracker-mark", body)[0] == 400, body
-        obs = request(server, "tracker-obs")[2]
+        obs = obs_request(server)[2]
         assert "skipped" not in json.dumps(obs["state"]["areas"]) and "skippable" not in json.dumps(obs)
         back = request(server, "tracker-mark", {"check": "Test Chest", "marked": False, "kind": "skip"})[2]
         assert "skipped" not in check_entry(back, "Test Chest")

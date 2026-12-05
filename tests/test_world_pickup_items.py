@@ -138,7 +138,9 @@ def test_world_body_preserves_every_saved_copy_and_rejects_other_sources(pickup)
         freestanding.changes({42: pickup}, [boss_heart()])
 
 
-@pytest.mark.parametrize("pickup", ["Obj_Arrow_Fire", "Item_Boomerang", "Item_Hammer", "Obj_Clawshot_Item_HeavyBoot"])
+@pytest.mark.parametrize(
+    "pickup", ["Obj_Arrow_Fire", "Item_Boomerang", "Item_Hammer", "Item_HeavyBoot", "Obj_Clawshot_Item_Arrow_Fire"]
+)
 def test_bare_native_and_unadmitted_majors_are_never_written(pickup):
     with pytest.raises(PatchError, match="not a supported floor pickup"):
         freestanding.changes({44: pickup}, [floor_heart()])

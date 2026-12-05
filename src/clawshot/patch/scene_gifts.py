@@ -154,14 +154,16 @@ def _register(data: bytes, *, flows: tuple[str, ...]) -> bytes:
     return result
 
 
-def changes(placements: Mapping[str, str], actors: ItemActors) -> FileChanges:
+def changes(
+    placements: Mapping[str, str], actors: ItemActors, *, location_actors: Mapping[str, str] | None = None
+) -> FileChanges:
     out = {}
     flows = []
     for check, (flow, vanilla, grant, display, anchor) in SOURCES.items():
         item = placements.get(check, vanilla)
         if item == vanilla:
             continue
-        actor = actors.actor(item)
+        actor = (location_actors or {}).get(check) or actors.actor(item)
         out[path(flow)] = partial(_scene, flow=flow, grant=grant, display=display, anchor=anchor)
         if actor not in HEART_ACTORS:
             flows.append(flow)

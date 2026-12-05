@@ -17,7 +17,8 @@ maintainer and a failed or unplayed row leaves its pairing unadmitted (6.6).
   carrying his Megaton Hammer slice merges (head `58d122ed`, played row WP-H; he passes on the commit), and for one
   pull request per phase (W30). The note speaks of "your P1" and his side holds all new world-pickups commits, but
   his record still calls implementation ownership unconfirmed: an explicit yes is still to be asked. He has not seen
-  W18–W34; W31 is to be put to him. (W34 restores the W10 he agreed to, so W17 no longer needs his view.)
+  W18–W34; W31 is to be put to him. (W34 restores the W10 he agreed to, so W17 no longer needs his view.) W47 (four
+  pull requests for the six phases, P6 before P5) changes his W30 and is to be put to him as well.
 - The Hammer branch (`r25/world-pickups-hammer`, `58d122ed`) was not on `origin` or the fork on 2026-12-01, so the
   rebase BBender asked for the same day could not be done yet.
 - Under that assumption this work replaces the "next slice" proposal in `plans/rounds/r25-world-pickups.md` section 16
@@ -63,6 +64,8 @@ maintainer and a failed or unplayed row leaves its pairing unadmitted (6.6).
 | W31 | **Play proof (narrows W8, settles 6.5 against 6.6):** each generated item's own row is played at a Freestanding heart piece, the location type where the Fairy Ocarina failed while passing at BossHeart and Token. Rupee and BossHeart are then inferred from that row plus the adapter's row. A failed row for a specific pairing always overrides inference; 6.6 applies to the rows this rule requires. Not yet agreed by Kareem, whose record plays every item at every location type. | Claude, accepted by BBender 2026-12-01 |
 | W32 | **The Fairy Ocarina's roof replay (6.4) changes one builder option**, since the byte-identical move (2.2) would replay the files that already failed (AGENTS.md rule 9). First the Boomerang's heap reservation (`heaps = "summed"` instead of `"body"`); if that fails, the animation (native instead of code-built). The Large get was tried and reverted (`179600d`) and is not retried. The replay is a test seed; an option that passes becomes a listed 2.2 difference. Heaps are a lead, not a diagnosis: the Ocarina of Time uses the arrow's heaps and works. | Claude, accepted by BBender 2026-12-01 |
 | W33 | **Ocarinas at gifts (W23, plan task 21) move out of this work**, to after Kareem's hand-over change (Saria's lesson, Zelda's throw) is merged; both touch the ocarina gift flows. R20 stays a remaining limit here; the 21.1 research below is kept for that later work. | Claude, accepted by BBender 2026-12-01 |
+| W47 | **Proposal for Kareem: four pull requests for the six phases, in a new order** (changes the grouping of W30, which was his request, so it holds only if he agrees; until then W30 stands). (1) P2 as it is. (2) P3 and P4 together: each adds one grant type to the builder and plays the same kind of rows at Freestanding, Rupee and BossHeart, so one run list covers both. (3) P6 with the pot interface (plan task 18), moved before P5: both make adapters read the table, with byte identity as the main proof, and P5's tier picking at tokens is then built once on the unified Token adapter. (4) P5 alone: it rewrites the shared get flows and has the largest play list. Tasks 20 and 22 keep their own pull requests, and the close (task 19) runs last. Phase names and task numbers stay. No played row is saved: each pairing is still admitted only by its own row (6.6). That P6 does not depend on P5 is read from the plan, not checked in the code. | Claude, accepted by BBender 2026-12-03; not yet put to Kareem |
+| W48 | **The location type decides how a floor pickup is collected; the item decides only its model, effects, get pose and grant.** What each location type's behaviour is stays open until phase 3: first the game's own behaviour is looked into for every kind of check (plan task 23), then it is decided. BBender leans to keeping the game's own behaviour at each location type. An earlier "touch everywhere" (Kareem, 2026-12-04) rested on Claude's wrong statement that the game's heart pieces are collected by touch, and is withdrawn. Nothing in phase 2 changes. Evidence: "Who decides how a floor pickup is collected" below. | BBender (idea and the approach), Claude (wording); Kareem agreed to the principle and to this approach, 2026-12-04 (the second passed on by BBender) |
 
 ## Disagreements between the code and the spec
 
@@ -716,3 +719,431 @@ the synthetic suite passed after it. The whole dump suite was not rerun.
 gate: "Yes that sounds good, we can take it and merge it after a gate, we're expecting the seeds to change so it's fine".
 The integration preserves contributor head `1e3c1ad3`; no rebase or rewrite is requested. Recommended seed
 changes are accepted. This approval is not a report that the integration gate has run.
+
+## Phase 2 (plan tasks 10 and 11), branch `feature/world-pickups-p2`
+
+Started 2026-12-02 on BBender's word ("start on phase 2, in a new branch"), off `feature/world-pickups` (`ea94ce9` +
+the third-run record); nothing committed. Phase 1 is pull request #44.
+
+### Survey of the dump (plan 10.1), 2026-12-02
+
+Script and output outside the repository: `ootr/work/world-pickups/p2-probe/` (`probe.py`, `report.txt`,
+`summary.json`; run by a Sonnet helper, values read by Claude). With phase 1's `[builders.item]` only the Stone of
+Agony built. Printed refusals and their values:
+
+| Items | Refusal | Values |
+|---|---|---|
+| Iron Boots, Hover Boots, Kokiri Sword, Biggoron Sword, Lens of Truth, Mirror Shield, both tunics | `its ActorName is '<X>', not its own` | ActorNameRef and ActorInfo `ActorName` name the equipment or view actor: `Armor_Adult_HeavyBoot`, `Armor_Adult_HoverBoot`, `Weapon_Sword_Kokiri`, `Weapon_Sword_Biggoron`, `Armor_GlassTruth`, `Weapon_Shield_Mirror`, `Armor_Adult_Goron`, `Armor_Adult_Zora`. The pouch names no `PouchActor` (boots, swords, Lens) or that same actor (Mirror Shield, tunics). All `PouchGetType` Large. |
+| Din's Fire, Farore's Wind, Nayru's Love, Double Defense | `its pouch GetType is U32(3333041785), not the Large get` | `PouchGetType` Heart (3333041785 is the hash of "Heart"). |
+| Fire, Ice, Light Arrows | `Obj_Arrow_Fire: the pack already holds Component/AnimationParam/Obj_Arrow_Fire...` | their `AnimationRef` is the arrow body's own AnimationParam, byte-identical in both packs. |
+
+Every item's `ASRef` is `?AS/Item_Common.root.asb`, the arrow body's: the differing animation set that plan 10.2
+expected (boots, bow) does not occur among these items.
+
+### What was built (plan 10.1 to 10.3)
+
+Decisions by Claude, **pending** BBender's confirmation:
+
+- **W36, `identity = "canonical"`** (builder option): an item named for another actor keeps that name, and its
+  pickup's pouch grants that actor. This is what the native item does when its pouch names no grant and what the
+  Skulltula donors already do (`tokens.pouch_grant`; Kareem's played Lens token row owned `Armor_GlassTruth`). The
+  `PouchActorInfo` row with its Adult/ChildEquipment targets is the item's own, copied unchanged (spec 2.5).
+  `[builders.equipment]`: Iron Boots, Hover Boots, Mirror Shield, Kokiri Sword, Biggoron Sword, Lens of Truth.
+- **W37, the spells and Double Defense keep their native `Heart` get** for the first play
+  (`[builders.native_get]`: `large_get = false`, `pouch_get_type = "explicit"`); their own rows are not changed.
+  W10 asks for the Large get on every generated pickup, and phase 1 showed the game reads the granted item's own
+  row (W35), so a Large get here would mean changing these four native rows in every seed, which also changes the
+  Great Fairies' own reward scenes. To decide after the Heart get is seen on the floor.
+- **W38, the tunics use the game's own floor actors** `Obj_Armor_Goron` and `Obj_Armor_Zora` (W6), table entries
+  with `representation = "native"`, as the Deku and Hylian Shield. Compared with `Obj_Shield_Hylian`: same item
+  base, same `PouchContent_PickUpItem` performer, same animation set, GameActorInfo row identical but for its name;
+  they differ in having a Capture reference and no SLink, adult equipment only, and the Zora Tunic borrowing the
+  Goron Tunic's animation and ELink. Never played on the floor.
+- **W39, Fire Arrows get no entry.** "Fire Arrows" is a logic item (the vanilla reward of `LH Sun`, an NPC row no
+  shuffle moves) with no actor in `data/item_actors.toml`; nothing can place it. Giving it an actor there would
+  also change what chests may hold, which is a product call. Its pack was not built for that reason, not for a
+  builder refusal (a test pins this).
+- **W40, `model_variation = "native"`** (builder option): the pickup's ActorInfo row takes the item's
+  `ModelVariationFmabName` / `ModelVariationFmabFrame` and its GameActorInfo row the item's `ModelVariationAnims`
+  where it has them. Farore's Wind and Nayru's Love are Din's Fire's model at frames 1.0 and 2.0; without this
+  all three would show Din's colour. The Biggoron Sword has a variation name too. Phase 1 builders declare
+  `"none"`, so their output is unchanged.
+- **Shared members** (not an option): a member the item shows that the arrow body's pack already holds with the
+  same bytes stays the body's copy; other bytes are refused. This lets Ice and Light Arrows build on
+  `[builders.item]`.
+
+Table: thirteen generated entries (the six above, Stone of Agony on `[builders.item]`, the three spells and Double
+Defense, Ice and Light Arrows) and the two native tunic entries, **none admitted** (spec 6.6). No palette, writer
+or seed changes: `pickup_builder.items_for` builds only admitted items.
+
+Tests: `tests/test_pickup_builder_p2.py` (synthetic: entries, each option, identity checked both ways, the native
+get, the variation fields, the shared member; one dump test). Dump 1.1.1, 2026-12-02: all thirteen packs build and
+their rows apply; printed (actor, name and grant, get, members): boots `Armor_Adult_HeavyBoot` /
+`Armor_Adult_HoverBoot` Large 51; Mirror Shield `Weapon_Shield_Mirror` Large 53; swords `Weapon_Sword_Kokiri` 51,
+`Weapon_Sword_Biggoron` 52 Large; Lens `Armor_GlassTruth` Large 51; Stone of Agony own name Large 51; the three
+spells own names Heart 51; Double Defense Heart 52; Ice and Light Arrows Large 50. Phase 1's Boomerang and Hammer
+output is still byte-identical to main `109d8cb` (`hammer_compare.py`).
+
+Not shown by any of this: what the game does with these pickups. Each needs its played row (plan 10.4, 10.5).
+
+BBender, 2026-12-02, on the decisions above: W36 "agree"; W38 "yes"; W40 agreed once told it is the game's own
+setup (the vanilla rows of Farore's Wind and Nayru's Love name Din's Fire's model with variation frames 1.0 and
+2.0); W37 "will check it out" (open until the run). W39: "can we prepare for it technically so when we decide to
+shuffle it we know it can be displayed elsewhere?" Done as a dump test, without making Fire Arrows placeable:
+`test_dump_fire_arrows_would_build_once_a_shuffle_places_them` gives the builder a test-only table entry (the Ice
+Arrows' shape, actor `Item_Arrow_Fire`) and builds `Obj_Clawshot_Item_Arrow_Fire` from the dump with its rows
+(Large get, pack 38224 bytes). So an `item_actors.toml` line and a table entry are all that is missing; not played.
+
+### Found while building the first phase 2 run seed (WP13), 2026-12-02
+
+Admitting an item in the table is not enough to place it on the floor when it comes from a gift. With Gift
+shuffled, `gifts.held_items` keeps every gift item that no vanilla chest holds and that has no `chest_verified`
+receipt at gift locations (`item_location_types`). Thirty base seeds refused the forced placements with, for
+example, `KF Fado Perch Rupee: may not hold 'Light Arrows'`, `KF Kokiri Shop Back Corner Rupee: may not hold
+'Nayrus Love'`, `KF Training Enclosure Northeast Rupee: may not hold 'Dins Fire'`, `... 'Farores Wind'`. The run
+seed releases the hold for its forced items in the QA copy only (`wp_qa_seed.py --release-holds`). **Open for plan
+10.6:** when a played item is admitted at a floor kind, the hold has to learn it (a receipt with `destinations`, as
+the Fairy Ocarina's, or the table as its source). Not changed here.
+
+### Plan task 11: "Nothing" and another player's item on the floor (W15), 2026-12-02
+
+Probe (outside the repository, `ootr/work/world-pickups/p2-probe/custom_probe.py`, `letter_anim.py`): the custom
+actors a seed makes from Zelda's Letter were refused by phase 1's builder with `its animation set
+'?AS/Item_OnHand.root.asb' is not the arrow body's '?AS/Item_Common.root.asb'`. The letter's AnimationParam lists
+`Item_Common_Animation` and `Item_ZeldaLetter_Animation`, the same shape as the Boomerang's; only the set differs.
+Its pouch names no `PouchActor` and has the Large get. This is the animation-set case plan 10.2 expected.
+
+Decisions by Claude, **pending** BBender's confirmation:
+
+- **W41, `animation_set`** (builder option, every builder declares it): `"same"` keeps phase 1's refusal;
+  `"body"` lets the pickup play on the arrow body's set whatever the item's own is. `[builders.custom]` uses it.
+  Whether the letter then spins or stands still on the floor is not known until played.
+- **W42, table entries for the custom items**: `"Nothing"` (`Item_Clawshot_Nothing`) and `"Archipelago Item"`
+  (`Item_Clawshot_AP`), grant `foreign`, builder `custom`, not admitted anywhere. Another player's item is one
+  actor per location, so the one entry stands for every `Item_Clawshot_AP_NNN` and each gets its own pickup.
+  Pickup names drop `Item_Clawshot_`: `Obj_Clawshot_Nothing`, `Obj_Clawshot_AP_000`.
+- **W43, nothing is granted because the pickup's registry row is the custom actor's** (`PouchSpecialDeal =
+  NotPushToPouch`, as in a chest). Not proven for a floor pickup until played.
+- **W44, a `Gift` location type in the table**, providing only `foreign`: a gift gives by event and needs no
+  pickup, but the table is where "may a custom item sit here" is answered with evidence. Every other item's gift
+  rules stay in `patch.gifts`. `gifts.seed_setup` takes the seed's `foreign` so a gift location gives its own actor.
+- **W45, the seed refuses a custom item outside chests unless the table admits it at that location type**
+  (replaces "go only to chests so far"). With the repository's table nothing changes: no kind admits them.
+- The three floor kinds now also provide `foreign`. The floor writers take `location_pickups` (location -> the
+  pickup of that location's foreign actor); `make_seed` builds the pickups of the custom actors that sit at floor
+  sources from the packs it has just made (`pickup_builder.build(item_packs=...)`).
+
+Tests: `tests/test_custom_pickups.py` (table, pack, rows; dump: both pickups build on the seed's custom actors,
+animation set `?AS/Item_Common.root.asb`, 52 members each) and `tests/test_custom_placements.py` (written by a
+Sonnet helper to Claude's description: with a synthetic admission the Freestanding and BossHeart palettes hold both
+items, the source actor becomes the pickup, is lifted, and no other actor changes; a foreign placement without a
+named pickup is refused; the repository's table keeps both out of every palette). Not yet covered by a test: the
+Rupee writer with a custom item, the gift step, and `make_seed` end to end (the run seed WP14 exercises them).
+
+First end-to-end build, seed WP14 (QA copy with both custom items admitted at Rupee, Freestanding, BossHeart and
+Gift; base seed 8404), 2026-12-02: `make_seed` took Nothing at a Kokiri rupee and Gohma's heart and another
+player's items at a second Kokiri rupee, Impa's house heart piece and the Lost Woods target gift, and wrote
+`Item_Clawshot_AP_000..002`, `Item_Clawshot_Nothing`, `Obj_Clawshot_AP_000`, `Obj_Clawshot_AP_001` and
+`Obj_Clawshot_Nothing` (the gift's actor has no pickup). Two faults found on the way, each from its printed cause:
+the event-models step looked up an item actor for the gift's custom item (`no actor for the item 'Archipelago
+Item'`; it now takes the location's custom actor, which shows the letter), and the writer refused a pickup whose
+copied members named the seed's own actor as their source (`... is copied from
+Pack/Actor/Item_Clawshot_AP_000.pack.zs, which the romfs lacks`; they now name the letter's pack, pinned in the dump
+test). Built, not played.
+
+Plan 11.2's remaining synthetic cases were added to `tests/test_custom_placements.py` by a Sonnet helper (the Rupee
+writer and the gift step with a custom item, their refusals without a named actor, the repository's Rupee palette
+without both items); 16 tests in that file. State of the uncommitted branch, 2026-12-02: `ruff format --check` and
+`ruff check` clean, `uv run pytest` 6114 passed, 1029 skipped. The dump suite has not been run as a whole on this
+branch; only the builder's and the custom pickups' dump tests.
+
+### First phase 2 run (WP13), 2026-12-03
+
+BBender played seed WP13 (base 8302, new game as a child) in Longshot v3.2.0; the log shows the seed's files loading
+(`mods: RSDB/PouchActorInfo... <- runs/wp13-mods`). Ownership read by Claude through the bridge after the pickups.
+
+| Item | Spot (type Rupee) | Floor model | Get scene | Owned (bridge) |
+|---|---|---|---|---|
+| Ice Arrows | KF Village Pool Southwest Stones Rupee | right | held up, passes | `IsGet.Item_Arrow_Ice` 1 |
+| Light Arrows | KF Fado Perch Rupee | right | held up, passes | `IsGet.Item_Arrow_Light` 1 |
+| Din's Fire | KF Training Enclosure Northeast Rupee | right | held up, Great Fairy sound; usable | `IsGet.Item_DinFire` 1 |
+| Farore's Wind | KF Training Enclosure Southwest Rupee | right | as Din's Fire | `IsGet.Item_FaroreWind` 1 |
+| Nayru's Love | KF Kokiri Shop Back Corner Rupee | right | as Din's Fire | `IsGet.Item_NayruLove` 1 |
+| Double Defense | KF Village Pool West Stepping Stone Rupee | right | held up, Great Fairy sound | `IsGet.Item_FairyBless_DefenseDouble` 1 |
+
+- **W37 is answered by the run:** with the native `Heart` get the four fairy rewards play the Great Fairy's sound and
+  Link holds the item up. BBender recorded these rows as passed.
+- **The nine `KF Waterfall Ledge Rupee` rows, same run as adult.** These spots are adult-only (`is_adult and
+  here(can_plant_bean)`, `KokiriForest_Adult_Dynamic`); BBender switched to adult (free time travel) and reported
+  all nine as passed: Iron Boots (north), Hover Boots (northeast), Mirror Shield (east), Kokiri Sword (southeast),
+  Biggoron Sword (south), Lens of Truth (southwest), Stone of Agony (west), Goron Tunic (northwest), Zora Tunic
+  (center). The seven generated pickups are taken with the pick-up button; the two tunics (the game's own
+  `Obj_Armor_Goron` and `Obj_Armor_Zora`) are collected by walking into them. Bridge after the pickups:
+  `IsGet.Item_AgonyStone` 1; the six pieces of equipment and the Lens read `null` under `IsGet.<actor>` (no flag
+  of that name), so their ownership is BBender's report.
+- Seed WP13b (the same items at the child's Kokiri Forest spots, built before the adult pass) was not needed and
+  was not played.
+- **Save, title, load (BBender):** all fifteen pickups are still gone.
+
+### Second phase 2 run (WP14): "Nothing" and another player's item, 2026-12-03
+
+BBender played seed WP14 (base 8404) in Longshot v3.2.0 from the library save `child-deku-tree-gohma-beaten`
+(slot 03); the log shows the seed's files loading (`mods: ... <- runs/wp14-mods`). All five rows reported as passed.
+
+| Location | Type | Holds | BBender's result |
+|---|---|---|---|
+| Deku Tree Queen Gohma Heart | BossHeart | Nothing | passes; taken with the pick-up button |
+| KF Waterfall Ledge Rupee (north) | Rupee | Nothing | passes (as adult) |
+| KF Waterfall Ledge Rupee (center) | Rupee | Kareem's Morph Ball | passes (as adult) |
+| Kak Impas House Freestanding PoH | Freestanding | Kareem's Hookshot | passes |
+| LW Target in Woods | Gift (NPC) | Kareem's Power Bomb | passes; a bigger Bomb Bag was owned and played no part |
+
+- **Save, title, load (BBender):** the four floor spots are still empty.
+- The letter on the floor "looked normal" (BBender): its animation set is the arrow body's (W41).
+
+### Phase 2 close (plan 10.4 to 10.6, 11.3), 2026-12-03
+
+Decisions below are Claude's unless marked, and are pending until BBender confirms them.
+
+- **Admissions (spec 6.6: one played row, one kind).** The fifteen items of WP13 are admitted at `Rupee` only; no
+  row was played at a heart piece or a boss heart, so `Freestanding` and `BossHeart` stay closed for them.
+  "Nothing" is admitted at `BossHeart` and `Rupee`, another player's item at `Freestanding`, `Rupee` and `Gift`:
+  exactly the rows of WP14. Each `admitted` line in `data/world_pickups.toml` cites its row.
+- **W46, the gift hold follows the table.** `gifts.held_items` kept every unverified gift item (the spells, Double
+  Defense, the Light Arrows, the Biggoron Sword, the Stone of Agony) at gift types and chests, so an admission alone
+  could not put them on the floor (found building WP13). It now also allows the floor location types the table
+  admits the item at (`gifts.floor_kinds`, the table's `Gift` left out: it is no location type). The QA build's
+  `--release-holds` did the same for the played seeds by hand.
+- **Consequence for seeds with Rupee shuffle:** thirteen more pickup packs are built (as the Boomerang's and the
+  Hammer's are, W18). With songs anywhere the Rupee ceiling grows from 24 to 39 ordinary items plus the two
+  custom items; with songs on lessons it is 29 including customs. The wider effective palette changes the
+  settings string; settings sort palette entries, so table iteration order is not the cause. Placements can change
+  when a newly eligible reward is in the shuffled pool.
+- **The tunics are collected by touch**, the generated pickups with the pick-up button (BBender, WP13). Left as it
+  is: they are the game's own floor actors (W6). (Reopened by W48, 2026-12-04: decided in phase 3.)
+- **Plan 10.4 and 10.5 (BBender, 2026-12-03: "tick them"):** equip and unequip of the equipment, and no unrelated
+  capacity or meter change for the spells and Double Defense, are confirmed by BBender for the rows of WP13.
+- **BBender's answers, 2026-12-03:** the phase 2 pull request targets the phase 1 branch until pull request 44 is
+  merged ("agree"); the Rupee help text "sounds good"; the fifteen items are to be played at heart pieces and boss
+  hearts too, "so we can admit without holding anything back".
+- **Build from the repository's own table (WP15, base 8302, `--shuffle Chest,Gift,Shop,Rupee`, no `--admit-kind`, no
+  `--release-holds`; `sheet.json` `qa_table_changes: []`):** Nayru's Love, the Biggoron Sword and the Light Arrows
+  forced at Kokiri Forest rupee spots, `wrote 248 files`. The same three were refused before W46 (`may not hold
+  'Nayrus Love'`, found building WP13). Not played: the played rows are WP13's.
+- The Rupee help text (`app/settings.toml`) now names the phase 2 items; the wording is Claude's proposal.
+
+### Third phase 2 run: one item per build type at heart pieces and boss hearts, 2026-12-03
+
+BBender chose (2026-12-03, asked by Claude with the cost of each option) to play **one item of each build type** at
+a heart piece and at a boss heart, and to admit the others of the same build type on that row: about ten pickups
+instead of thirty-two. The build types: `equipment`, `item`, `native_get`, the game's own tunic, `custom`.
+
+**Part 1, heart pieces (seed WP17, base 8503, new game, Longshot v3.2.0; log `mods: ... <- runs/wp17-mods`).**
+A first attempt (WP16, late-game save) was dropped: the save owned the sword, Din's Fire and the tunic, and an
+owned Kokiri Sword is collected without the hold-up (BBender: "this i believe is normal behavior").
+
+| Location (type Freestanding) | Holds | Build type | BBender's result |
+|---|---|---|---|
+| Kak Impas House Freestanding PoH | Kokiri Sword | equipment | passes |
+| LLR Freestanding PoH | Din's Fire | native_get | passes |
+| GV Waterfall Freestanding PoH | Light Arrows | item | passes on the second pickup, see the finding |
+| DMT Freestanding PoH | Goron Tunic | native tunic | passes |
+| GV Crate Freestanding PoH | Nothing | custom | not a floor row: a chest in the remake ("contained nothing", looked normal) |
+
+- **Finding, GV Waterfall Freestanding PoH (vanilla actor `Obj_GerudoValley_Heart_Piece`):** the first pickup
+  played no hold-up. BBender then loaded his earlier save (made at Lon Lon Ranch): the arrows were at the spot
+  again, as they should be. He saved there, went to the title and loaded: the arrows were gone without a pickup.
+  Read by Claude from the run's save (`runs/wp17-user/.../slot_00/progress.sav`): the location's key
+  16129198288828948135 is not set and `IsGet.Item_Arrow_Light` is false, so the game counted no pickup; the object
+  was not at its place. After a map change (Death Mountain Trail and back) the arrows were there again and the
+  pickup played the hold-up. So a generated pickup at this spot can be missing after loading a save made next to
+  it, and returns with a map change. Not looked into yet (after the runs); it concerns every generated pickup at
+  this spot, phase 1's included. Phase 1 knows the class: the song pickup that fell at the waterfall ledge until
+  its origin was raised.
+- Claude's mistake: `GV Crate Freestanding PoH` is a chest in the remake, so "Nothing" at a heart piece is still
+  unplayed. Seed WP18 puts it at `Kak Impas House Freestanding PoH`.
+
+**Part 2, boss hearts (seed WP18, base 8503; each row loads a library save in front of the boss's blue warp).**
+
+| Location | Type | Holds | Build type | Save | BBender's result |
+|---|---|---|---|---|---|
+| Deku Tree Queen Gohma Heart | BossHeart | Lens of Truth | equipment | child-deku-tree-gohma-beaten | passes |
+| Kak Impas House Freestanding PoH | Freestanding | Nothing | custom | same launch | passes |
+| Dodongos Cavern King Dodongo Heart | BossHeart | Ice Arrows | item | child-dodongos-cavern-king-dodongo-beaten | passes (2026-12-04) |
+| Jabu Jabus Belly Barinade Heart | BossHeart | Nayru's Love | native_get | child-jabu-jabu-barinade-beaten | passes, Great Fairy sound (2026-12-04) |
+| Forest Temple Phantom Ganon Heart | BossHeart | Zora Tunic | native tunic | adult-forest-temple-phantom-ganon-beaten | passes, "walked into it" (2026-12-04) |
+| Fire Temple Volvagia Heart | BossHeart | Kareem's Morph Ball | custom | adult-fire-temple-volvagia-beaten | passes (2026-12-04) |
+| LW Target in Woods | Gift | Nothing | custom | child-lost-woods-target-stump | passes (2026-12-04) |
+
+The pass criteria Claude gave for each boss row: the model in place of the heart container, taken with the pick-up
+button and held up with its text (the tunic: by touch), the item in the inventory (the custom items: nothing
+received, the text naming the player and item), and the blue warp still working. For the gift: the scene as usual,
+the letter held up, the text "Nothing", no bigger seed bag, no second gift. Runs `wp18b` to `wp18f`, each log with
+its `mods: ... <- runs/wp18?-mods` lines. **Collected-item persistence (save, title and load)** was played at one
+of these rows (run `wp18g`, 2026-12-04, King Dodongo's room again: Ice Arrows picked up, save, title, load;
+the arrows kept, the pickup gone; BBender: "12 passes") and at no other row of WP17 and WP18. It was played
+at every Rupee row of WP13. All five WP14 grants passed; save/title/load confirmed the four floor spots stayed
+empty, not the gift's persistence. WP17's save beside the uncollected waterfall item is a separate observation.
+
+**Looked into the GV waterfall finding (Claude, read-only from the 1.1.1 dump, 2026-12-03; nothing changed yet).**
+
+- The placement is ordinary (`GerudoValley_{Child,Adult}_Static`, Hash 16129198288828948135, Translate
+  4.85 / 59.16 / -78.16, no parameters). `Obj_GerudoValley_Heart_Piece` is `Obj_Heart_Piece` with one change:
+  its `LiftableRef` is empty (`$parent` `Obj_Heart_Piece`, 46 pack members against the same list).
+- The audit of the song-drops work (`ootr/work/ocarina-qa/f1b/audit.py`, bounding boxes, coarse) puts this origin
+  inside the boxes of `Land_GerudoValley_SmallShrine_A_01` and `_B_01`, with and without the 0.3 m floor lift
+  (local Y -0.64 and -0.34 in `_A_01`); without the lift also `Land_GerudoValley_Cliff_K_03`. The same record
+  named this spot as open: "Gerudo Valley's `SmallShrine`, which may need a larger lift"
+  (`plans/ocarina-song-drops-everywhere.md`, 18 F1-b).
+- Known from F1-b: the generated pickups stand on the `Obj_Arrow_Fire` body, which collides with everything
+  (layer Object, mass 25); the game's heart piece hits only the player (`HitOnlyPlayer`, mass 1200). A body that
+  starts inside or against a prop can be pushed away.
+- Working explanation, unverified: walking in, the shrine is loaded before the pickup and the pickup rests on it;
+  loading a save made beside it, the order differs and the body is lost, until a map change places it again.
+  The first pickup without a hold-up is not explained by this.
+- Options, for BBender and Kareem (nothing chosen): (a) keep generated pickups away from this one location until
+  it is solved; (b) give the generated pickups a body that hits only the player, as the heart piece's does, which
+  changes every generated pickup and needs its own played rows; (c) a larger lift for this location, to be tried
+  in game. It is phase 1 behaviour as much as phase 2's: the Boomerang, the Hammer, the ocarinas and the songs
+  are admitted at heart pieces already.
+
+**Suites on the phase 2 head (uncommitted, on `1e3c1ad`), 2026-12-03:** `ruff format --check` and `ruff check`
+clean; `uv run pytest -q`: 6197 passed, 1031 skipped. `pytest -m dump` on the 1.1.1 dump: 955 passed, 68 skipped and
+3 errors, all `tests/test_event_items_working_set_dump.py` (`romfs folder is missing
+Pack/Actor/Item_Clawshot_AP.pack.zs`): `pickup_builder.generated_actors` listed the custom items, whose packs the
+seed makes itself. Fixed (the custom items are left out, `tests/test_custom_pickups.py`); that file rerun alone:
+3 passed. The whole dump suite was not run again after the fix.
+
+### Admissions after the third run (plan 10.6), 2026-12-04
+
+Claude's, on BBender's choice of 2026-12-03 (one played row per build type); pending until he confirms.
+
+- **The fifteen items are admitted at `Freestanding` and `BossHeart` too.** The item played at a row cites it
+  (`BBender, WP17 PASS` / `WP18 PASS`); the others of its build type are admitted as `inferred from` that row
+  (W8, spec 6.5), and say so in the table:
+
+  | Build type | Items | Heart piece row | Boss heart row |
+  |---|---|---|---|
+  | `equipment` | Iron Boots, Hover Boots, Mirror Shield, Kokiri Sword, Biggoron Sword, Lens of Truth | Kokiri Sword, Impa's house | Lens of Truth, Gohma |
+  | `item` | Stone of Agony, Ice Arrows, Light Arrows | Light Arrows, GV waterfall (with the finding); also Kareem's Hammer row WP-H | Ice Arrows, King Dodongo |
+  | `native_get` | Din's Fire, Farore's Wind, Nayru's Love, Double Defense | Din's Fire, Lon Lon Ranch | Nayru's Love, Barinade |
+  | the game's own tunic | Goron Tunic, Zora Tunic | Goron Tunic, Death Mountain Trail | Zora Tunic, Phantom Ganon |
+
+- **The custom items are admitted at all four kinds, each on its own row:** "Nothing" at `Freestanding` (WP18,
+  Impa's house) and `Gift` (WP18, Lost Woods target) in addition to WP14's `BossHeart` and `Rupee`; another
+  player's item at `BossHeart` (WP18, Volvagia) in addition to WP14's `Freestanding`, `Rupee` and `Gift`.
+- **Consequences:** seeds with Freestanding or BossHeart shuffle now build the thirteen phase 2 packs as seeds with
+  Rupee shuffle do (W18). With songs anywhere both ceilings are 38 entries including customs; with songs on lessons
+  they are 26. Wider effective palettes change the settings string and can move placements when new entrants are
+  in the pool, not because of palette iteration order. Through W46 the held gift items may now also go to heart
+  pieces and boss hearts. Gift-only settings can also change effective hold metadata without moving solo placements.
+- **The light arrows' heart-piece row is the GV waterfall's**, where the finding was made. The build type `item` is
+  admitted at `Freestanding` all the same: the Megaton Hammer, of the same build type, passed at Impa's house
+  (Kareem, WP-H), and the finding is about the place, not the item (see "Looked into the GV waterfall finding").
+  The location itself is left as it is. **BBender, 2026-12-04:** the finding and the other open points are to be
+  tested in a future pull request; he thinks it came from how he loaded saves in that run (his assessment, not
+  verified). The help text does not name it.
+  **BBender, later the same day:** the first report above is the correct sequence (arrows present after loading
+  the earlier save; gone after a save, title and load made next to them; back after a change of area: "the load
+  fixed it"). A shorter account he gave in between is dropped at his word. To be tested in the future pull request
+  with that sequence written down step by step, at this spot and at one other heart piece.
+- **Help texts** (`app/settings.toml`, `BossHeart` and `Freestanding`): now name the phase 2 items, which of them
+  were played there. The wording is Claude's proposal.
+- The frozen expectations of the tests follow (`tests/test_pickup_table.py`, `test_pickup_builder.py`,
+  `test_pickup_builder_p2.py`, `test_custom_pickups.py`, `test_custom_placements.py`); a new test pins that every
+  build type has a played row at a heart piece and at a boss heart.
+
+**Suites on the final phase 2 state, 2026-12-04:** `ruff format --check` and `ruff check` clean. `uv run pytest -q`:
+a first run gave 6239 passed, 1031 skipped, 3 failed: two expectations of the earlier state
+(`tests/test_floor_ocarinas_songs.py`: the native palette now holds the two tunics; `tests/test_world_pickup_items.py`:
+the Iron Boots' pickup is admitted now, the case uses the Fire Arrows' instead) and
+`test_the_table_is_loaded_once_and_is_deterministic`, which failed because Claude edited the table while the suite
+ran. After the two updates: **6243 passed, 1031 skipped**. The dump suite was not run on this state (BBender,
+2026-12-04: "dont run the dump suite, kareem will do that anyway"); its last run is the one recorded above, before
+the admissions at heart pieces and boss hearts.
+
+**Rebase onto main `f8daa66` (release 0.3.4), 2026-12-04 (Claude):** pull request 44 was merged on 2026-12-04, so
+phase 2 targets `main`, not the phase 1 branch. The three phase 2 commits were rebased onto it; one conflict, in
+this file (the maintainer note at its end and the phase 2 section: both kept). On the rebased head: ruff format and
+lint clean, `uv run pytest -q`: **6563 passed, 1054 skipped**. The dump suite was not run on it.
+
+### Who decides how a floor pickup is collected: principle agreed, behaviour open for phase 3 (2026-12-04)
+
+Asked by BBender; looked into by Claude, read-only (code, world data and this record; nothing run in game, nothing
+changed). The state is at the end of this section; two statements of the first version were wrong and are
+corrected in place.
+
+- **What is so today.** At heart pieces, boss hearts and rupees the item decides. Played: both tunics are
+  collected by walking into them, the generated pickups (Boomerang, Hammer, ocarinas, songs, the phase 2 items)
+  with the pick-up button (WP13, WP17, WP18). (Corrected 2026-12-04: the first version said all of the game's own
+  floor actors, heart pieces and heart containers included, are collected by touch. That was assumed, not looked
+  up, and the data says otherwise; see "First read of the data" below.) At Gold
+  Skulltulas and the floor small keys the location decides: every reward keeps the source's mechanism. The token
+  writer sets touch collection on each reward's pouch (`patch/tokens.py`, `POLICY`: `DefaultAutoGet`), and Kareem
+  played a Boomerang fetch from a high source (ranch tower, Hylian Shield, 2026-11-14).
+- **Why.** No decision chose the difference. It follows from W6 (Claude, accepted by BBender) and W38 (Claude); the
+  phase 2 close left it as it is ("they are the game's own floor actors"). No decision of Kareem's on the tunics'
+  collection was found.
+- **Where logic may depend on it: no shuffled check today (corrected 2026-12-04, Claude).** The first version of
+  this point, and the comment on pull request 45, named four rules that count on a Boomerang fetch. That was read
+  from the ported base rules without the remake's overrides, and it is wrong for the seeds we build:
+  `Kak Windmill Freestanding PoH` and `Graveyard Freestanding PoH` have had no Boomerang branch since round 20
+  (`world/remake/ranged_pickups.toml`: the game's heart piece cannot be carried by the Boomerang); the Ice Cavern
+  ledge rupees are not in the remake (`n64_only`, `world/remake/child_ice_cavern.toml`); the Lost Woods underwater
+  rupees have no census location (Kareem pointed this out). None of the 109 rupee rules names the Boomerang or the
+  Hookshot as a fetch (`world/remake/rupee_routes.toml`; the three Longshot rules use a post to get there). What
+  stays true: the game's own rupees can be carried by the Boomerang and its heart pieces cannot (round 20 audit),
+  and whether a generated pickup can be fetched has not been played. A related record: in river current the player
+  holds position and presses the button (r24-rupees, B3).
+- **Proposal (BBender's idea, Claude's wording).** The location type decides collection everywhere: touch and fetch
+  as the game's own pickup at that spot. The item decides only its model, effects, get pose and grant. Not checked:
+  whether the pouch field the token writer sets is enough on the arrow body. It would need one played row per floor
+  type and one Boomerang fetch of a generated pickup at a rupee spot. The body question of the GV waterfall finding (option b: a body that
+  hits only the player) points the same way and could be decided with it.
+- **Questions put to Kareem (pull request 45):**
+  1. Should the location type decide collection everywhere, the item only model, effects and grant?
+  2. If yes: touch for every item, major items with the full hold-up included, or the button kept somewhere on
+     purpose?
+  3. Until it is built and played: keep generated pickups out of the spots whose rule needs a Boomerang fetch, or
+     first play one to see whether the fetch already works?
+  4. Its own pull request after phase 2, together with the GV waterfall body question?
+- **Kareem's answers (Discord, 2026-12-04, passed on by BBender; their meaning, not his words):**
+  1. Yes: the location type decides how a pickup is collected.
+  2. Touch everywhere, and major items keep the full hold-up. He also asked whether it can be set per location:
+     the underwater rupee spots should be touch whatever item lies there. Claude's reading: with touch at every
+     floor type that wish is already met, and per location would only matter if touch everywhere turns out not to
+     work. To confirm with him if it comes to that.
+  3. No direct answer to "hold back or play first". He noted that the Lost Woods underwater rupees are not in the
+     remake, or not shuffled yet; with the correction above no shuffled check needs a fetch, so nothing is held
+     back.
+  4. Yes: its own pull request after phase 2, together with the GV waterfall body question.
+- **First read of the data (Claude, 2026-12-04; 1.1.1 dump, read-only, script outside the repository; nothing
+  played for it).** Each pickup actor's attention sender, pouch component, lift reference and body, with their
+  parent chains:
+
+  | Actor | Attention sender | Pouch `DefaultAutoGet` | Lift reference (Boomerang, Hookshot) | Body collides with |
+  |---|---|---|---|---|
+  | `Obj_Heart_Piece`, `Obj_GerudoValley_Heart_Piece` | `PickUpItem` | not set | empty | player only |
+  | `Obj_Heart_Container` | `PickUpItem_Heart_Container` | not set | empty | player only |
+  | `Obj_Rupee_Green` to `_Purple` | `AutoPickUpItem` | true | set, with a hook position | ground and objects |
+  | `Obj_Token_Gold` | `AutoPickUpItemLockOn_Token_Gold` | true | set, with a hook position | no mask given |
+  | `Obj_Dungeon_SmallKey`, Fortress keys | `AutoPickUpItem` | true | set, with a hook position | ground and objects |
+  | `Obj_Shield_Deku`, `Obj_Shield_Hylian`, `Obj_Armor_Goron` | `AutoPickUpItem` | true | set, with a hook position | ground and objects |
+  | `Obj_Arrow_Fire` (the generated pickups' body) | `PickUpItem` | not set | set, with a hook position | no mask given |
+
+  The two played cases fit it: the tunics (`AutoPickUpItem`, `DefaultAutoGet`) are touch, the arrow body
+  (`PickUpItem`, no `DefaultAutoGet`) needs the button. So, as an inference from the data, **the game's own heart
+  pieces and heart containers are taken with the pick-up button, its rupees, tokens and keys by touch.** If so, a
+  generated pickup already behaves as the game does at a heart piece and a boss heart and differs at a rupee
+  spot, and the game's own shields, tunics and rupees differ when they lie at a heart piece or a boss heart. Not
+  looked at yet: chests, shop slots, scrubs and gifts (no pickup actor), `Obj_Armor_Zora`, and whether the
+  generated pack keeps the arrow's lift reference. Phase 3 completes this and has it played.
+- **State (BBender, 2026-12-04; Kareem agrees with this approach, passed on by BBender):** the principle stands
+  (W48). What each location type's behaviour is stays open. Phase 3 first looks into the game's own behaviour for
+  every kind of check (plan task 23), then it is decided there; BBender leans to keeping the game's own behaviour
+  at each location type. Kareem's "touch everywhere" (answer 2) was given on the wrong statement above and is
+  withdrawn; his wish for touch at underwater rupee spots is what the game does at rupees by this data. Answer 4
+  (a pull request of its own) is replaced: the work is part of phase 3. Nothing in phase 2 changes for it.
+- **What it touches later (plan):** the behaviour is decided before the bundle and bottle rows are played (12,
+  13); the tier-picking step must run however the location type collects (15, 16); the token's own contract moves
+  into the table unchanged (17); a pot adapter declares its own (18); newly linked floor rows declare theirs (22).

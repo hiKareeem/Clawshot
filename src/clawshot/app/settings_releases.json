@@ -1,0 +1,650 @@
+{
+  "format": 1,
+  "snapshots": {
+    "143a7fa0ce717f92": {
+      "known_options": [
+        "shuffle",
+        "dungeon_items",
+        "shuffle_hideout_keys",
+        "shuffle_100_token_reward",
+        "dungeon_rewards",
+        "shuffle_master_sword",
+        "bridge",
+        "bridge_count",
+        "songs",
+        "forest",
+        "door_of_time",
+        "free_time_travel",
+        "fast_start",
+        "skip_saria_farewell",
+        "shop_prices",
+        "shop_slots",
+        "scrub_prices",
+        "scrub_price",
+        "cheap_deku_shield",
+        "hints",
+        "hint_distribution",
+        "logic",
+        "areas",
+        "goal",
+        "item_location_types",
+        "exclusive_location_types",
+        "location_type_items"
+      ],
+      "logic_defaults": {
+        "free_time_travel": false
+      },
+      "values": {
+        "areas": [],
+        "bridge": "vanilla",
+        "bridge_count": 0,
+        "cheap_deku_shield": true,
+        "door_of_time": "closed",
+        "dungeon_items": "own_dungeon",
+        "dungeon_rewards": false,
+        "exclusive_location_types": [],
+        "fast_start": [
+          "intro"
+        ],
+        "forest": "closed",
+        "goal": null,
+        "hint_distribution": "balanced",
+        "hints": "always",
+        "item_location_types": {},
+        "location_type_items": {},
+        "logic": {},
+        "scrub_price": 10,
+        "scrub_prices": "vanilla",
+        "shop_prices": "vanilla",
+        "shop_slots": 8,
+        "shuffle": [
+          "Chest"
+        ],
+        "shuffle_100_token_reward": false,
+        "shuffle_hideout_keys": false,
+        "shuffle_master_sword": false,
+        "skip_saria_farewell": false,
+        "skippable_story": false,
+        "songs": "song"
+      }
+    },
+    "25f2cfa5d1d58c0d": {
+      "known_options": [
+        "shuffle",
+        "dungeon_items",
+        "songs",
+        "forest",
+        "door_of_time",
+        "fast_start",
+        "shop_prices",
+        "shop_slots",
+        "scrub_prices",
+        "scrub_price",
+        "cheap_deku_shield",
+        "hints",
+        "hint_distribution",
+        "logic",
+        "areas",
+        "goal",
+        "item_location_types",
+        "exclusive_location_types",
+        "location_type_items"
+      ],
+      "logic_defaults": {},
+      "values": {
+        "areas": [],
+        "cheap_deku_shield": true,
+        "door_of_time": "closed",
+        "dungeon_items": "own_dungeon",
+        "exclusive_location_types": [],
+        "fast_start": [
+          "intro"
+        ],
+        "forest": "closed",
+        "goal": null,
+        "hint_distribution": "balanced",
+        "hints": "always",
+        "item_location_types": {},
+        "location_type_items": {},
+        "logic": {},
+        "scrub_price": 10,
+        "scrub_prices": "vanilla",
+        "shop_prices": "vanilla",
+        "shop_slots": 8,
+        "shuffle": [
+          "Chest"
+        ],
+        "songs": "song"
+      }
+    },
+    "2f0b1c056115b501": {
+      "known_options": [
+        "shuffle",
+        "dungeon_items",
+        "shuffle_hideout_keys",
+        "dungeon_rewards",
+        "bridge",
+        "bridge_count",
+        "songs",
+        "forest",
+        "door_of_time",
+        "free_time_travel",
+        "fast_start",
+        "shop_prices",
+        "shop_slots",
+        "scrub_prices",
+        "scrub_price",
+        "cheap_deku_shield",
+        "hints",
+        "hint_distribution",
+        "logic",
+        "areas",
+        "goal",
+        "item_location_types",
+        "exclusive_location_types",
+        "location_type_items"
+      ],
+      "logic_defaults": {
+        "free_time_travel": false
+      },
+      "values": {
+        "areas": [],
+        "bridge": "vanilla",
+        "bridge_count": 0,
+        "cheap_deku_shield": true,
+        "door_of_time": "closed",
+        "dungeon_items": "own_dungeon",
+        "dungeon_rewards": false,
+        "exclusive_location_types": [],
+        "fast_start": [
+          "intro"
+        ],
+        "forest": "closed",
+        "goal": null,
+        "hint_distribution": "balanced",
+        "hints": "always",
+        "item_location_types": {},
+        "location_type_items": {},
+        "logic": {},
+        "scrub_price": 10,
+        "scrub_prices": "vanilla",
+        "shop_prices": "vanilla",
+        "shop_slots": 8,
+        "shuffle": [
+          "Chest"
+        ],
+        "shuffle_hideout_keys": false,
+        "skippable_story": false,
+        "songs": "song"
+      }
+    },
+    "38863ae4744ac18c": {
+      "known_options": [
+        "shuffle",
+        "dungeon_items",
+        "shuffle_hideout_keys",
+        "shuffle_100_token_reward",
+        "dungeon_rewards",
+        "shuffle_master_sword",
+        "excluded_locations",
+        "bridge",
+        "bridge_count",
+        "trials_count",
+        "songs",
+        "forest",
+        "door_of_time",
+        "free_time_travel",
+        "starting_items",
+        "starting_hearts",
+        "starting_full_wallet",
+        "fast_start",
+        "skip_saria_farewell",
+        "shop_prices",
+        "shop_slots",
+        "scrub_prices",
+        "scrub_price",
+        "cheap_deku_shield",
+        "hints",
+        "hint_distribution",
+        "logic",
+        "areas",
+        "goal",
+        "item_location_types",
+        "exclusive_location_types",
+        "location_type_items"
+      ],
+      "logic_defaults": {
+        "free_time_travel": false
+      },
+      "values": {
+        "areas": [],
+        "bridge": "vanilla",
+        "bridge_count": 0,
+        "cheap_deku_shield": true,
+        "door_of_time": "closed",
+        "dungeon_items": "own_dungeon",
+        "dungeon_rewards": false,
+        "excluded_locations": [],
+        "exclusive_location_types": [],
+        "fast_start": [
+          "intro"
+        ],
+        "forest": "closed",
+        "goal": null,
+        "hint_distribution": "balanced",
+        "hints": "always",
+        "item_location_types": {},
+        "location_type_items": {},
+        "logic": {},
+        "scrub_price": 10,
+        "scrub_prices": "vanilla",
+        "shop_prices": "vanilla",
+        "shop_slots": 8,
+        "shuffle": [
+          "Chest"
+        ],
+        "shuffle_100_token_reward": false,
+        "shuffle_hideout_keys": false,
+        "shuffle_master_sword": false,
+        "skip_saria_farewell": false,
+        "skippable_story": false,
+        "songs": "song",
+        "starting_full_wallet": false,
+        "starting_hearts": 0,
+        "starting_items": [],
+        "trials_count": 6
+      }
+    },
+    "8045d8ed26621474": {
+      "known_options": [
+        "shuffle",
+        "dungeon_items",
+        "shuffle_hideout_keys",
+        "shuffle_100_token_reward",
+        "dungeon_rewards",
+        "shuffle_master_sword",
+        "excluded_locations",
+        "bridge",
+        "bridge_count",
+        "trials_count",
+        "songs",
+        "forest",
+        "door_of_time",
+        "free_time_travel",
+        "bombs_without_bracelet",
+        "starting_items",
+        "starting_hearts",
+        "starting_full_wallet",
+        "fast_start",
+        "skip_saria_farewell",
+        "shop_prices",
+        "shop_slots",
+        "scrub_prices",
+        "scrub_price",
+        "cheap_deku_shield",
+        "hints",
+        "hint_distribution",
+        "logic",
+        "areas",
+        "goal",
+        "item_location_types",
+        "exclusive_location_types",
+        "location_type_items"
+      ],
+      "logic_defaults": {
+        "bombs_without_bracelet": false,
+        "free_time_travel": false
+      },
+      "values": {
+        "areas": [],
+        "bridge": "vanilla",
+        "bridge_count": 0,
+        "cheap_deku_shield": true,
+        "door_of_time": "closed",
+        "dungeon_items": "own_dungeon",
+        "dungeon_rewards": false,
+        "excluded_locations": [],
+        "exclusive_location_types": [],
+        "fast_start": [
+          "intro"
+        ],
+        "forest": "closed",
+        "goal": null,
+        "hint_distribution": "balanced",
+        "hints": "always",
+        "item_location_types": {},
+        "location_type_items": {},
+        "logic": {},
+        "scrub_price": 10,
+        "scrub_prices": "vanilla",
+        "shop_prices": "vanilla",
+        "shop_slots": 8,
+        "shuffle": [
+          "Chest"
+        ],
+        "shuffle_100_token_reward": false,
+        "shuffle_hideout_keys": false,
+        "shuffle_master_sword": false,
+        "skip_saria_farewell": false,
+        "skippable_story": false,
+        "songs": "song",
+        "starting_full_wallet": false,
+        "starting_hearts": 0,
+        "starting_items": [],
+        "trials_count": 6
+      }
+    },
+    "c5a83f737eb455d3": {
+      "known_options": [
+        "shuffle",
+        "dungeon_items",
+        "shuffle_hideout_keys",
+        "shuffle_100_token_reward",
+        "dungeon_rewards",
+        "shuffle_master_sword",
+        "excluded_locations",
+        "bridge",
+        "bridge_count",
+        "trials_count",
+        "songs",
+        "forest",
+        "door_of_time",
+        "free_time_travel",
+        "bombs_without_bracelet",
+        "starting_items",
+        "starting_hearts",
+        "starting_full_wallet",
+        "fast_start",
+        "skip_saria_farewell",
+        "event_item_models",
+        "shop_prices",
+        "shop_slots",
+        "scrub_prices",
+        "scrub_price",
+        "cheap_deku_shield",
+        "hints",
+        "hint_distribution",
+        "logic",
+        "areas",
+        "goal",
+        "item_location_types",
+        "exclusive_location_types",
+        "location_type_items"
+      ],
+      "logic_defaults": {
+        "bombs_without_bracelet": false,
+        "free_time_travel": false
+      },
+      "values": {
+        "areas": [],
+        "bridge": "vanilla",
+        "bridge_count": 0,
+        "cheap_deku_shield": true,
+        "door_of_time": "closed",
+        "dungeon_items": "own_dungeon",
+        "dungeon_rewards": false,
+        "event_item_models": true,
+        "excluded_locations": [],
+        "exclusive_location_types": [],
+        "fast_start": [
+          "intro"
+        ],
+        "forest": "closed",
+        "goal": null,
+        "hint_distribution": "balanced",
+        "hints": "always",
+        "item_location_types": {},
+        "location_type_items": {},
+        "logic": {},
+        "scrub_price": 10,
+        "scrub_prices": "vanilla",
+        "shop_prices": "vanilla",
+        "shop_slots": 8,
+        "shuffle": [
+          "Chest"
+        ],
+        "shuffle_100_token_reward": false,
+        "shuffle_hideout_keys": false,
+        "shuffle_master_sword": false,
+        "skip_saria_farewell": false,
+        "skippable_story": false,
+        "songs": "song",
+        "starting_full_wallet": false,
+        "starting_hearts": 0,
+        "starting_items": [],
+        "trials_count": 6
+      }
+    },
+    "f11dc81a116f6688": {
+      "known_options": [
+        "shuffle",
+        "dungeon_items",
+        "songs",
+        "forest",
+        "door_of_time",
+        "free_time_travel",
+        "fast_start",
+        "shop_prices",
+        "shop_slots",
+        "scrub_prices",
+        "scrub_price",
+        "cheap_deku_shield",
+        "hints",
+        "hint_distribution",
+        "logic",
+        "areas",
+        "goal",
+        "item_location_types",
+        "exclusive_location_types",
+        "location_type_items"
+      ],
+      "logic_defaults": {
+        "free_time_travel": false
+      },
+      "values": {
+        "areas": [],
+        "cheap_deku_shield": true,
+        "door_of_time": "closed",
+        "dungeon_items": "own_dungeon",
+        "exclusive_location_types": [],
+        "fast_start": [
+          "intro"
+        ],
+        "forest": "closed",
+        "goal": null,
+        "hint_distribution": "balanced",
+        "hints": "always",
+        "item_location_types": {},
+        "location_type_items": {},
+        "logic": {},
+        "scrub_price": 10,
+        "scrub_prices": "vanilla",
+        "shop_prices": "vanilla",
+        "shop_slots": 8,
+        "shuffle": [
+          "Chest"
+        ],
+        "songs": "song"
+      }
+    },
+    "f78c8d8a1b194076": {
+      "known_options": [
+        "shuffle",
+        "dungeon_items",
+        "shuffle_hideout_keys",
+        "shuffle_100_token_reward",
+        "dungeon_rewards",
+        "shuffle_master_sword",
+        "excluded_locations",
+        "bridge",
+        "bridge_count",
+        "trials_count",
+        "dungeon_entrances",
+        "songs",
+        "forest",
+        "door_of_time",
+        "gerudo_fortress",
+        "big_poe_count",
+        "free_time_travel",
+        "bombs_without_bracelet",
+        "starting_items",
+        "starting_hearts",
+        "starting_full_wallet",
+        "fast_start",
+        "skip_saria_farewell",
+        "event_item_models",
+        "shop_prices",
+        "shop_slots",
+        "scrub_prices",
+        "scrub_price",
+        "cheap_deku_shield",
+        "hints",
+        "hint_distribution",
+        "logic",
+        "areas",
+        "goal",
+        "item_location_types",
+        "exclusive_location_types",
+        "location_type_items"
+      ],
+      "logic_defaults": {
+        "bombs_without_bracelet": false,
+        "free_time_travel": false
+      },
+      "values": {
+        "areas": [],
+        "big_poe_count": 5,
+        "bridge": "vanilla",
+        "bridge_count": 0,
+        "cheap_deku_shield": true,
+        "door_of_time": "closed",
+        "dungeon_entrances": "off",
+        "dungeon_items": "own_dungeon",
+        "dungeon_rewards": false,
+        "event_item_models": true,
+        "excluded_locations": [],
+        "exclusive_location_types": [],
+        "fast_start": [
+          "intro"
+        ],
+        "forest": "closed",
+        "gerudo_fortress": "normal",
+        "goal": null,
+        "hint_distribution": "balanced",
+        "hints": "always",
+        "item_location_types": {},
+        "location_type_items": {},
+        "logic": {},
+        "scrub_price": 10,
+        "scrub_prices": "vanilla",
+        "shop_prices": "vanilla",
+        "shop_slots": 8,
+        "shuffle": [
+          "Chest"
+        ],
+        "shuffle_100_token_reward": false,
+        "shuffle_hideout_keys": false,
+        "shuffle_master_sword": false,
+        "skip_saria_farewell": false,
+        "skippable_story": false,
+        "songs": "song",
+        "starting_full_wallet": false,
+        "starting_hearts": 0,
+        "starting_items": [],
+        "trials_count": 6
+      }
+    }
+  },
+  "versions": {
+    "0.1.1": {
+      "commit": "5a88d9c2a569d7bbec728a6c44d944f7ed92b0fd",
+      "snapshot": "25f2cfa5d1d58c0d",
+      "tag": "v0.1.1"
+    },
+    "0.1.2": {
+      "commit": "0af23642478068bd5682aba1ea45bfd3c907420c",
+      "snapshot": "25f2cfa5d1d58c0d",
+      "tag": "v0.1.2"
+    },
+    "0.2.0": {
+      "commit": "9f67400921222b4de963063cc2cf4c78ad7bf55f",
+      "snapshot": "25f2cfa5d1d58c0d",
+      "tag": "v0.2.0"
+    },
+    "0.2.1": {
+      "commit": "5e16847138fb2d1d3afa7c89e65d553200e05a5a",
+      "snapshot": "25f2cfa5d1d58c0d",
+      "tag": "v0.2.1"
+    },
+    "0.2.2": {
+      "commit": "8c1682b26dfdbfeb0e8cc1ba7fe3289e0c0f50e1",
+      "snapshot": "f11dc81a116f6688",
+      "tag": "v0.2.2"
+    },
+    "0.2.3": {
+      "commit": "f5c679d532b688ea1a98a5ffb158a821454ce07d",
+      "snapshot": "2f0b1c056115b501",
+      "tag": "v0.2.3"
+    },
+    "0.2.4": {
+      "commit": "d1895c43139f1e7800caccc6b3b637305a17dc31",
+      "snapshot": "143a7fa0ce717f92",
+      "tag": "v0.2.4"
+    },
+    "0.2.5": {
+      "commit": "b3cd3b80bc185904fbcefb5d979f5bd450825391",
+      "snapshot": "38863ae4744ac18c",
+      "tag": "v0.2.5"
+    },
+    "0.2.6": {
+      "commit": "133018530ef0ca6203da3ae82e707cb118c03bd2",
+      "snapshot": "38863ae4744ac18c",
+      "tag": "v0.2.6"
+    },
+    "0.2.7": {
+      "commit": "b1081f4ead6acbf39b15c153bb53035f0f91d87c",
+      "snapshot": "38863ae4744ac18c",
+      "tag": "v0.2.7"
+    },
+    "0.2.8": {
+      "commit": "1d3f1ff6da6feaf73978799d497d037b5aaac017",
+      "snapshot": "38863ae4744ac18c",
+      "tag": "v0.2.8"
+    },
+    "0.2.9": {
+      "commit": "5dcb21b5e29b78e96e8c254d0106647267ad4d87",
+      "snapshot": "8045d8ed26621474",
+      "tag": "v0.2.9"
+    },
+    "0.3.0": {
+      "commit": "132a10c3e75ad10165ffff9014b3e4656d7c0c76",
+      "snapshot": "8045d8ed26621474",
+      "tag": "v0.3.0"
+    },
+    "0.3.1": {
+      "commit": "be731122b0dae1cd4c3057fb0426a0b2d7b4aa28",
+      "snapshot": "c5a83f737eb455d3",
+      "tag": "v0.3.1"
+    },
+    "0.3.2": {
+      "commit": "109d8cbc2b055dea871a9948a1e9eb21677edf37",
+      "snapshot": "f78c8d8a1b194076",
+      "tag": "v0.3.2"
+    },
+    "0.3.3": {
+      "commit": "d530e8403cb05baa45b2a53125f70912ef3a09f6",
+      "snapshot": "f78c8d8a1b194076",
+      "tag": "v0.3.3"
+    },
+    "0.3.4": {
+      "commit": "f8daa66a8eebd94af4c15965925e7d49a35ed747",
+      "snapshot": "f78c8d8a1b194076",
+      "tag": "v0.3.4"
+    },
+    "0.3.5": {
+      "commit": "d85784eaf0a31cd17dda4b9e7eae2c2b4c6bfca3",
+      "snapshot": "f78c8d8a1b194076",
+      "tag": "v0.3.5"
+    }
+  }
+}

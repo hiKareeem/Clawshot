@@ -35,6 +35,13 @@ let activeCheck = null;
 let emulatorFolder = "",
   edenFolder = "",
   copyAvailable = false;
+let words = {},
+  appVersion = "",
+  savedButtons = [],
+  presetPending = false,
+  reportConflict = false,
+  saveValues = null,
+  confirmAction = null;
 
 function element(tag, className = "", text) {
   const el = document.createElement(tag);
@@ -507,7 +514,7 @@ function control(info) {
   if (["json", "nullable-text", "integer"].includes(info.kind))
     input.addEventListener("input", () => {
       valid = false;
-      $("start-job").disabled = true;
+      renderReady();
       clearTimeout(timer);
       timer = setTimeout(() => syncControls(info), 350);
     });
@@ -582,7 +589,7 @@ function renderSettings() {
     $("settings-groups").append(section);
   }
   applyDependencies();
-  $("settings-string").value = shareString;
+  showShareString();
   markPreset();
 }
 function markPreset() {
@@ -622,7 +629,7 @@ async function syncControls(changed) {
   const current = ++revision;
   valid = false;
   syncing = true;
-  $("start-job").disabled = true;
+  renderReady();
   try {
     const next = readValues(changed);
     for (const [target, keys] of Object.entries(changed?.clears || {}))
@@ -640,7 +647,7 @@ async function syncControls(changed) {
     applyDependencies();
     settingsString = data.settings_string;
     shareString = data.share_string;
-    $("settings-string").value = shareString;
+    showShareString();
     markPreset();
     for (const target of Object.keys(changed?.clears || {}))
       $("setting-" + target).value = JSON.stringify(values[target], null, 2);
@@ -662,7 +669,7 @@ async function syncControls(changed) {
   } finally {
     if (current === revision) {
       syncing = false;
-      $("start-job").disabled = !valid || busy;
+      renderReady();
     }
   }
 }
@@ -671,7 +678,7 @@ async function applyString() {
   const current = ++revision;
   valid = false;
   syncing = true;
-  $("start-job").disabled = true;
+  renderReady();
   try {
     const data = await api("import-settings", {
       settings_string: $("settings-string").value,
@@ -681,9 +688,10 @@ async function applyString() {
     inactive = data.inactive;
     settingsString = data.settings_string;
     shareString = data.share_string;
-    $("settings-string").value = shareString;
+    showShareString();
     renderSettings();
     valid = true;
+    clearReport();
     $("settings-state").textContent = "Settings string applied to all controls";
     error("");
   } catch (e) {
@@ -691,9 +699,287 @@ async function applyString() {
   } finally {
     if (current === revision) {
       syncing = false;
-      $("start-job").disabled = !valid || busy;
+      renderReady();
     }
   }
+}
+// Saved presets and older-string carry-over. Every word comes from the schema's
+// preset_words; player names and report rows are only ever set as text.
+function fill(template, parts) {
+  return template.replace(/\{(\w+)\}/g, (_, key) => parts[key]);
+}
+function renderReady() {
+  $("start-job").disabled = !valid || busy || syncing;
+  renderPresetActions();
+}
+function renderPresetActions() {
+  const locked = busy || presetPending,
+    ready = valid && !syncing && !locked;
+  $("save-preset").disabled = !ready;
+  $("preset-save-confirm").disabled = !ready;
+  $("preset-save-cancel").disabled = presetPending;
+  $("preset-name").readOnly = presetPending;
+  for (const { load, overwrite, remove } of savedButtons) {
+    load.disabled = locked;
+    overwrite.disabled = !ready;
+    remove.disabled = locked;
+  }
+  $("preset-confirm-yes").disabled =
+    confirmAction?.kind === "delete" ? locked : !ready;
+  $("preset-confirm-no").disabled = presetPending;
+  $("carry-string").disabled = locked;
+  // The combination notice describes the loaded form; the rest of the report stays until dismissed.
+  if (valid) reportConflict = false;
+  $("carry-conflict").hidden = !reportConflict;
+  $("carry-report").hidden =
+    !reportConflict && !$("carry-report-body").childElementCount;
+}
+const versionPhases = {
+  a: 0, alpha: 0, b: 1, beta: 1, c: 2, rc: 2, pre: 2, preview: 2,
+};
+function releaseParts(version) {
+  if (version.length > 64) return null;
+  // Match the app's parse_version subset, including pre-releases and shortened releases.
+  const match = /^[vV]?(\d{1,6}(?:\.\d{1,6}){0,5})(?:[-_.]?(alpha|beta|preview|pre|rc|a|b|c)[-_.]?(\d{1,6})?)?(?:[-_.]?(dev)[-_.]?(\d{1,6})?)?$/i.exec(version);
+  if (!match) return null;
+  const release = match[1].split(".").map(Number);
+  while (release.length < 6) release.push(0);
+  return release.concat(
+    match[2] ? versionPhases[match[2].toLowerCase()] : match[4] ? -1 : 3,
+    Number(match[3] || 0),
+    match[4] ? 0 : 1,
+    Number(match[5] || 0),
+  );
+}
+function olderVersion(text) {
+  const match = /^Clawshot-([^:\s]+):/.exec(text.trim()),
+    source = match && releaseParts(match[1]),
+    current = releaseParts(appVersion);
+  if (!source || !current) return "";
+  const index = source.findIndex((part, i) => part !== current[i]);
+  return index >= 0 && source[index] < current[index] ? match[1] : "";
+}
+function renderCarry() {
+  $("carry-row").hidden = !olderVersion($("settings-string").value);
+}
+function showShareString() {
+  $("settings-string").value = shareString;
+  renderCarry();
+}
+function renderSaved(entries, warning) {
+  const list = $("saved-presets");
+  list.replaceChildren();
+  savedButtons = [];
+  for (const entry of entries) {
+    const name = entry.name,
+      item = element("li", "saved-preset"),
+      load = element("button", "saved-preset-load", name),
+      overwrite = element("button", "", words.overwrite),
+      remove = element("button", "", words.delete);
+    load.setAttribute("aria-label", fill(words.load, { name }));
+    overwrite.setAttribute("aria-label", fill(words.overwrite_label, { name }));
+    remove.setAttribute("aria-label", fill(words.delete_label, { name }));
+    load.dataset.keyAction = "Apply";
+    overwrite.dataset.keyAction = words.overwrite;
+    remove.dataset.keyAction = words.delete;
+    bindHelp(item, { label: name, help: fill(words.load, { name }) });
+    load.addEventListener("click", () =>
+      loadCarry("load-preset", { name }, load),
+    );
+    overwrite.addEventListener("click", () =>
+      openConfirm("overwrite", name, overwrite),
+    );
+    remove.addEventListener("click", () => openConfirm("delete", name, remove));
+    item.append(load, overwrite, remove);
+    list.append(item);
+    savedButtons.push({ name, load, overwrite, remove });
+  }
+  list.hidden = !entries.length;
+  $("preset-warning").textContent = warning;
+  $("preset-warning").hidden = !warning;
+  renderPresetActions();
+}
+async function refreshSaved() {
+  const data = await api("schema");
+  renderSaved(data.saved_presets, data.preset_warning);
+}
+// An entry removed elsewhere: show the list as it is now, without moving focus out of a dialog.
+function refreshMissing(message) {
+  if (message !== words.missing) return;
+  refreshSaved()
+    .then(() => {
+      if (document.activeElement === document.body) focusAfter(null);
+    })
+    .catch((failure) => error(failure.message));
+}
+function focusAfter(target) {
+  if (target?.isConnected && !target.disabled && target.getClientRects().length)
+    target.focus();
+  else
+    (
+      [...savedButtons.map((entry) => entry.load), $("save-preset")].find(
+        (button) => !button.disabled,
+      ) || $("preset-heading")
+    ).focus();
+}
+function renderReport(data) {
+  const body = $("carry-report-body"),
+    report = data.report;
+  body.replaceChildren();
+  if (report.notice) body.append(element("p", "", report.notice));
+  const section = (heading, rows) => {
+    if (!rows.length) return;
+    const list = element("ul");
+    for (const row of rows) list.append(element("li", "", row));
+    if (heading) body.append(element("h4", "", heading));
+    body.append(list);
+  };
+  section(null, report.details || []);
+  section(words.lost_heading, report.lost);
+  section(words.renamed_heading, report.renamed);
+  section(
+    fill(words.added_heading, { version: data.source_version }),
+    report.added,
+  );
+  section(words.missing_heading, report.missing);
+  reportConflict = !data.valid;
+  if (
+    data.valid &&
+    !body.childElementCount &&
+    data.message === fill(words.carried, { version: data.source_version })
+  )
+    body.append(element("p", "", words.clean));
+}
+function clearReport() {
+  $("carry-report-body").replaceChildren();
+  reportConflict = false;
+  $("preset-status").textContent = "";
+  renderPresetActions();
+}
+// A saved entry or an older string replaces the form through the revision guard, so a
+// later edit wins. An unresolved combination keeps its supported values for correction
+// but publishes no settings or share string.
+async function loadCarry(route, body, origin) {
+  clearTimeout(timer);
+  const current = ++revision,
+    before = valid;
+  valid = false;
+  syncing = true;
+  presetPending = true;
+  renderReady();
+  try {
+    const data = await api(route, body);
+    if (current !== revision) return;
+    values = data.values;
+    inactive = data.inactive;
+    settingsString = data.settings_string;
+    shareString = data.share_string;
+    renderSettings();
+    valid = data.valid;
+    renderReport(data);
+    $("preset-status").textContent = data.message;
+    $("settings-state").textContent = valid
+      ? "Settings validated · string is up to date"
+      : "Not applied — fix the setting before generating";
+    error(data.error);
+  } catch (e) {
+    if (current === revision) {
+      valid = before;
+      error(e.message);
+    }
+    refreshMissing(e.message);
+  } finally {
+    presetPending = false;
+    if (current === revision) syncing = false;
+    renderReady();
+  }
+  if (current !== revision) return;
+  if (!$("carry-report").hidden) $("carry-report").focus();
+  else if ([document.body, origin].includes(document.activeElement))
+    focusAfter(origin.getClientRects().length ? origin : $("settings-string"));
+}
+function openSave() {
+  $("preset-name").value = "";
+  $("preset-save-error").textContent = "";
+  openDialog("preset-save-dialog");
+  $("preset-name").focus();
+}
+function openConfirm(kind, name, opener) {
+  const prefix = kind === "delete" ? "delete" : "overwrite";
+  confirmAction = { kind, name, opener };
+  $("preset-confirm-title").textContent = words[prefix + "_title"];
+  $("preset-confirm-text").textContent = fill(words[prefix + "_help"], { name });
+  $("preset-confirm-yes").textContent = words[prefix + "_confirm"];
+  $("preset-confirm-error").textContent = "";
+  renderPresetActions();
+  openDialog("preset-confirm-dialog");
+  $("preset-confirm-no").focus();
+}
+// One preset change at a time; its error stays in the open dialog. A failed write shows
+// no success, and the list is only replaced from the server's answer.
+async function presetRequest(errorTarget, run) {
+  let target = document.activeElement;
+  errorTarget.textContent = "";
+  presetPending = true;
+  renderPresetActions();
+  try {
+    target = await run();
+  } catch (e) {
+    errorTarget.textContent = e.message;
+    refreshMissing(e.message);
+  } finally {
+    presetPending = false;
+    renderPresetActions();
+  }
+  focusAfter(target);
+}
+function finishPresetChange(data) {
+  confirmAction = null;
+  for (const id of ["preset-confirm-dialog", "preset-save-dialog"])
+    if ($(id).open) closeDialog(id);
+  renderSaved(data.saved_presets, data.preset_warning);
+  $("preset-status").textContent = data.message;
+}
+function submitSave() {
+  return presetRequest($("preset-save-error"), async () => {
+    saveValues = readValues();
+    const data = await api("save-preset", {
+      name: $("preset-name").value,
+      values: saveValues,
+      overwrite: false,
+    });
+    if ("exists" in data) {
+      openConfirm("collision", data.exists, $("preset-name"));
+      return $("preset-confirm-no");
+    }
+    finishPresetChange(data);
+    return $("save-preset");
+  });
+}
+function confirmPreset() {
+  const { kind, name } = confirmAction;
+  return presetRequest($("preset-confirm-error"), async () => {
+    if (kind === "delete") {
+      const index = savedButtons.findIndex((entry) => entry.name === name);
+      finishPresetChange(await api("delete-preset", { name }));
+      return savedButtons[Math.min(index, savedButtons.length - 1)]?.load || null;
+    }
+    // Overwrite takes the settings shown now; a collision keeps those read when Save was pressed.
+    if (kind === "overwrite") saveValues = readValues();
+    finishPresetChange(
+      await api("save-preset", {
+        name: kind === "collision" ? $("preset-name").value : name,
+        values: saveValues,
+        overwrite: true,
+      }),
+    );
+    if (kind === "collision") return $("save-preset");
+    const key = name.toLowerCase();
+    return (
+      savedButtons.find((entry) => entry.name.toLowerCase() === key)
+        ?.overwrite || null
+    );
+  });
 }
 function suggestOutput() {
   if (!outputCustom && outputRoot)
@@ -1008,7 +1294,7 @@ function renderJob(state) {
   const done = stages.filter((stage) => stage.status === "done").length;
   $("progress-fill").style.width = (100 * done) / stages.length + "%";
   document.querySelector(".progress-track").setAttribute("aria-valuenow", done);
-  $("start-job").disabled = busy || !valid || syncing;
+  renderReady();
   $("cancel-job").hidden = !busy;
   $("cancel-job").disabled = state.status === "cancelling";
   $("generation-inputs")
@@ -1224,6 +1510,7 @@ document.querySelectorAll("[data-path]").forEach((input) =>
   }),
 );
 for (const [id, action] of Object.entries({
+  "carry-string": "Apply",
   "check-game": "Detect",
   "check-dump": "Check",
   "random-seed": "Randomize",
@@ -1265,12 +1552,14 @@ document
 $("enter-shared").addEventListener("click", () => openDialog("shared-dialog"));
 $("close-shared").addEventListener("click", () => closeDialog("shared-dialog"));
 $("apply-shared").addEventListener("click", async () => {
+  let requested = false;
   try {
     if (
       !$("shared-number").value ||
       !Number.isSafeInteger(Number($("shared-number").value))
     )
       throw new Error("Enter a whole seed number.");
+    requested = true;
     const data = await api("shared-seed", {
       seed: Number($("shared-number").value),
       settings_string: $("shared-settings").value,
@@ -1284,13 +1573,18 @@ $("apply-shared").addEventListener("click", async () => {
     $("seed").value = String(data.seed);
     renderSettings();
     valid = true;
+    clearReport();
     syncing = false;
     suggestOutput();
     renderJob(await api("select-seed", { output: null }));
     closeDialog("shared-dialog");
     error("");
   } catch (e) {
-    $("shared-error").textContent = e.message;
+    // Strict replay still refuses an older string; only point to the separate carry-over.
+    $("shared-error").textContent =
+      requested && olderVersion($("shared-settings").value)
+        ? e.message + " " + words.shared_guidance
+        : e.message;
   }
 });
 $("copy-string").addEventListener("click", () =>
@@ -1303,9 +1597,50 @@ $("settings-string").addEventListener("input", () => {
   clearTimeout(timer);
   ++revision;
   valid = false;
-  $("start-job").disabled = true;
+  renderReady();
+  renderCarry();
   $("settings-state").textContent = "String edited — Apply to update controls";
 });
+$("save-preset").addEventListener("click", openSave);
+$("preset-save-confirm").addEventListener("click", submitSave);
+$("preset-save-cancel").addEventListener("click", () =>
+  closeDialog("preset-save-dialog"),
+);
+$("preset-name").addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || event.isComposing) return;
+  event.preventDefault();
+  $("preset-save-confirm").click();
+});
+$("preset-confirm-yes").addEventListener("click", confirmPreset);
+$("preset-confirm-no").addEventListener("click", () =>
+  closeDialog("preset-confirm-dialog"),
+);
+for (const id of ["preset-save-dialog", "preset-confirm-dialog"])
+  $(id).addEventListener("cancel", (event) => {
+    if (presetPending) event.preventDefault(); // a request in flight decides what follows
+  });
+// Esc and Cancel close through here; a completed change has already cleared confirmAction.
+$("preset-save-dialog").addEventListener("close", () =>
+  focusAfter($("save-preset")),
+);
+$("preset-confirm-dialog").addEventListener("close", () => {
+  if (!confirmAction) return;
+  const { opener } = confirmAction;
+  confirmAction = null;
+  renderPresetActions();
+  focusAfter(opener);
+});
+$("dismiss-report").addEventListener("click", () => {
+  clearReport();
+  focusAfter(null);
+});
+$("carry-string").addEventListener("click", () =>
+  loadCarry(
+    "carry-settings",
+    { settings_string: $("settings-string").value },
+    $("carry-string"),
+  ),
+);
 $("start-job").addEventListener("click", startJob);
 $("refresh-seeds").addEventListener("click", refreshSeeds);
 $("play-seed").dataset.keyAction = "Play";
@@ -1438,6 +1773,12 @@ window.addEventListener("beforeunload", (event) => {
       });
       $("presets").append(button);
     }
+    words = data.preset_words;
+    appVersion = data.version;
+    for (const el of document.querySelectorAll("[data-word]"))
+      el.textContent = words[el.dataset.word];
+    bindHelp($("save-preset"), { label: words.save, help: words.save_help });
+    renderSaved(data.saved_presets, data.preset_warning);
     $("version").textContent = "v" + data.version;
     renderSettings();
     valid = true;

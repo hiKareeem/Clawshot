@@ -44,7 +44,7 @@ cow-pen roof (BBender, run G1, 2026-11-24); 0.3 m is a first value for BBender t
 def place(path: str, actor: dict, pickup: str) -> None:
     """Swap a placed heart ``actor`` to ``pickup``; a :data:`LIFTED` pickup also rises :data:`FLOOR_LIFT`."""
     actor["Gyaml"] = pickup
-    if pickup not in LIFTED:
+    if not TABLE.lifted(pickup):
         return
     translate = actor.get("Translate")
     if not isinstance(translate, list) or len(translate) != 3:
@@ -71,6 +71,16 @@ def floor_items(
                 continue
         out[item] = actor
     return out
+
+
+def pickup_for(name: str, item: str, pickups: Mapping[str, str], location_pickups: Mapping[str, str] | None) -> str:
+    """The world actor ``name`` shows for ``item`` of the palette ``pickups``: the item's, or for another player's
+    item (one actor per location) the one named for this location (``pickup_builder.location_pickups``)."""
+    if item not in TABLE.items or not TABLE.items[item].per_location:
+        return pickups[item]
+    if name not in (location_pickups or {}):
+        raise PatchError(f"{name}: {item!r} has no pickup named for this location")
+    return location_pickups[name]
 
 
 def changes(placements: Mapping[int, str], census: Sequence[Location]) -> FileChanges:
@@ -125,6 +135,8 @@ def seed_setup(
     census: Sequence[Location],
     definitions: Sequence[Definition],
     vanilla: Mapping[str, str],
+    *,
+    location_pickups: Mapping[str, str] | None = None,
 ):
     """Restrict BossHeart destinations to :func:`floor_items` (``Settings.location_type_items``), intersecting a
     palette already given. The fill fills them from that palette first; no other item can reach them."""
@@ -152,7 +164,7 @@ def seed_setup(
             item = placements[name]
             if item not in pickups:
                 raise PatchError(f"{name}: {item!r} has no boss-heart pickup in this seed's palette")
-            if (pickup := pickups[item]) != HEART:
+            if (pickup := pickup_for(name, item, pickups, location_pickups)) != HEART:
                 targets[actor_id] = pickup
         return changes(targets, census)
 

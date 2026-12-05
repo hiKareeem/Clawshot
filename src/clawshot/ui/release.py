@@ -22,6 +22,7 @@ EXTRA = (
     "src/clawshot/ui/static/tracker.html",
     "src/clawshot/ui/static/tracker.js",
     "src/clawshot/ui/static/tracker.css",
+    "src/clawshot/app/settings_releases.json",
 )
 READ_ME = (
     "Unzip the whole folder outside your game, Hookshot and Longshot folders.\n"
