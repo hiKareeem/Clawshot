@@ -5,6 +5,7 @@ import pytest
 from test_tracker_options import NODE, render_tracker
 
 from clawshot.tracker.logic import Inventory, _flag_open, _RestockLogic
+from clawshot.tracker.silver import Collection
 from clawshot.ui.server import ASSETS, STATIC
 from clawshot.world import build_world, load_spec
 
@@ -434,7 +435,7 @@ def test_stopped_adult_goron_is_not_labelled_in_logic_for_both_ages(tmp_path):
     spec = load_spec()
     spec["start"] = "Goron City"
     world = build_world(spec, {"free_time_travel": True})
-    restock = _RestockLogic(world, Inventory({"Goron Bracelet": 1}, ()), {}, {})
+    restock = _RestockLogic(world, Inventory({"Goron Bracelet": 1}, ()), {}, {}, Collection(world, {}))
     search = restock.search(frozenset())
     name = "GC Rolling Goron as Adult"
     entry = check(name, False)
@@ -1009,3 +1010,96 @@ def test_supply_data_changes_nothing_without_a_save_or_logic_and_never_reaches_o
     assert "it needs supplies first" in words and "May be conservative: the save could not read Hookshot" in words
     obs = render_tracker(tmp_path, snap(), obs=True)
     assert obs["checks"] == [] and obs["legend"] == [] and obs["details"] is None
+
+
+# --- Round 27 (cs27b, tracker-silver): an in-logic check can ride on silver-rupee puzzles the save shows unsolved.
+# The side panel's After row names them for the selected age; nothing else changes: no new glyph, no collected or
+# empty claim, and finished, out-of-logic, no-save or unavailable rows stay silent.
+SCYTHE = "the silver rupees in the Ice Cavern's scythe room"
+BLOCKS = "the silver rupees in the Ice Cavern's push-block room"
+PUZZLES = {"child": [SCYTHE, BLOCKS], "adult": [SCYTHE], "either": [BLOCKS]}
+AFTER = ". Reachable puzzles, not recorded as solved."
+
+
+def ice(**options):
+    """One open Ice Cavern chest, in logic for every age, with the unsolved puzzle phrases tracker.logic sends."""
+    return listing(
+        [area_with("Ice Cavern", check("Ice Chest", False, (True,) * 3) | {"after_puzzles": PUZZLES})], **options
+    )
+
+
+def solved_ice(**options):
+    """The same save a stage later: the puzzles read solved, so tracker.logic sends no after_puzzles at all."""
+    return listing([area_with("Ice Cavern", check("Ice Chest", False, (True,) * 3))], **options)
+
+
+@pytest.mark.parametrize(
+    ("age", "phrases"),
+    [("child", SCYTHE + " and " + BLOCKS), ("adult", SCYTHE), ("either", BLOCKS)],
+)
+def test_an_in_logic_check_says_which_reachable_silver_puzzles_it_comes_after(tmp_path, age, phrases):
+    rendered = tab(tmp_path, ice(), actions=at_age(age, {"check": "Ice Chest", "event": "pointerover"}))
+    assert rendered["details"]["rows"]["After"] == phrases + AFTER
+    assert rendered["details"]["rows"]["State"] == "Open, in logic"
+
+
+def test_once_the_save_records_the_puzzles_solved_the_after_row_disappears(tmp_path):
+    point = [{"check": "Ice Chest", "event": "pointerover"}]
+    assert "After" in tab(tmp_path, ice(), actions=point)["details"]["rows"]
+    assert "After" not in tab(tmp_path, solved_ice(), actions=point)["details"]["rows"]
+
+
+def test_the_after_row_claims_no_collection_and_changes_no_marker_or_state(tmp_path):
+    point = [{"check": "Ice Chest", "event": "pointerover"}]
+    puzzled, plain = tab(tmp_path, ice(), actions=point), tab(tmp_path, solved_ice(), actions=point)
+    assert classes(puzzled)["Ice Chest"] == classes(plain)["Ice Chest"]  # same classes, markers, label and text
+    assert puzzled["details"]["rows"]["State"] == plain["details"]["rows"]["State"] == "Open, in logic"
+    assert not {"Collected (your save)", "Empty vanilla bonus"} & set(puzzled["details"]["rows"].values())
+
+
+def test_a_markable_check_behind_puzzles_still_marks_done_on_click(tmp_path):
+    entry = check("Ice Shelf", None, (True,) * 3) | {"after_puzzles": PUZZLES}
+    rendered = tab(
+        tmp_path, listing([area_with("Ice Cavern", entry)]), actions=[{"check": "Ice Shelf", "event": "click"}]
+    )
+    assert rendered["posts"] == [{"route": "tracker-mark", "body": {"check": "Ice Shelf", "marked": True}}]
+    assert "tracker-check-manual" in classes(rendered)["Ice Shelf"]["className"]
+
+
+@pytest.mark.parametrize("done", ["collected", "marked", "skipped"])
+def test_finished_rows_never_say_what_they_come_after(tmp_path, done):
+    entry = check("Ice Chest", False, (True,) * 3) | {"after_puzzles": PUZZLES, done: True}
+    snap = listing([area_with("Ice Cavern", entry)])
+    rendered = tab(tmp_path, snap, actions=[{"check": "Ice Chest", "event": "pointerover"}])
+    assert "After" not in rendered["details"]["rows"]
+
+
+def test_an_age_that_cannot_reach_the_check_never_says_what_it_comes_after(tmp_path):
+    entry = check("Ice Chest", False, (True, False, True)) | {"after_puzzles": PUZZLES}
+    snap = listing([area_with("Ice Cavern", entry)])
+    point = {"check": "Ice Chest", "event": "pointerover"}
+    child = tab(tmp_path, snap, actions=at_age("child", point))
+    assert child["details"]["rows"]["After"] == SCYTHE + " and " + BLOCKS + AFTER
+    adult = tab(tmp_path, snap, actions=at_age("adult", point))
+    assert "After" not in adult["details"]["rows"]
+    assert adult["details"]["rows"]["In logic"] == "In logic as child; adult can't reach it yet with what you hold."
+
+
+def test_without_a_save_or_usable_logic_no_row_says_what_it_comes_after(tmp_path):
+    point = [{"check": "Ice Chest", "event": "pointerover"}]
+    old = tab(tmp_path, ice(available=False, reason="This seed was made by clawshot 0.0.1"), actions=point)
+    for rendered in (tab(tmp_path, unsaved(ice()), actions=point), old):
+        assert "After" not in rendered["details"]["rows"]
+    assert old["details"]["rows"]["In logic"] == "Unavailable: This seed was made by clawshot 0.0.1"
+
+
+def test_a_silver_rupee_reason_joins_the_logic_notes_verbatim(tmp_path):
+    reason = "This seed shuffles silver rupees. Reachable puzzle clears are not projected; only saved clears count."
+    assert tab(tmp_path, ice())["notes"] == []
+    snap = ice()
+    snap["state"]["logic"]["silver_rupees_reason"] = reason
+    assert tab(tmp_path, snap)["notes"] == [reason]
+    follow = ice(save_age=None)
+    follow["state"]["logic"]["silver_rupees_reason"] = reason
+    changed = tab(tmp_path, follow, actions=[{"id": "tracker-age", "value": "save", "event": "change"}])
+    assert changed["notes"] == ["Follow save: the save's age could not be read, so either age is shown.", reason]

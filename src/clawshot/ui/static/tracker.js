@@ -461,6 +461,8 @@ function parseDungeonNames(fragment) {
       key = logic.save_age || "either";
       if (!logic.save_age) notes.push("Follow save: the save's age could not be read, so either age is shown.");
     }
+    // No silver-rupee derivation for this seed (its settings can shuffle them): the backend's reason joins the notes.
+    if (logic.silver_rupees_reason) notes.push(logic.silver_rupees_reason);
     const labels = Object.fromEntries([...(state.items || []), ...(state.songs || []), ...(state.rewards || [])].map((cell) => [cell.id, cell.label]));
     const unknown = (logic.unknown_items || []).map((id) => labels[id] || id);
     // The full list of unread items goes to the side panel's In logic row, not above the list.
@@ -657,6 +659,10 @@ function parseDungeonNames(fragment) {
     const add = (term, value) => { if (value) list.append(node("dt", "", term), node("dd", "", value)); };
     add("State", stateWords(state, noSaveNow));
     add("In logic", logicWords(entry));
+    // In logic can ride on silver-rupee puzzles the save shows unsolved but the route can clear on the way: name
+    // them for the selected age. Wording only — no marker, and never a claim the check or a puzzle is collected.
+    const puzzles = state.inLogic === true ? check.after_puzzles?.[view.key] || [] : [];
+    if (puzzles.length) add("After", puzzles.join(" and ") + ". Reachable puzzles, not recorded as solved.");
     if (state.diamond === "needs-supplies") add(DIAMOND_WORDS["needs-supplies"], [
       state.needs.length ? supplyWords(state.needs) + "\nYour saved stock falls short; a restock counts once your save shows it." : "",
       state.sources.length ? sourceWords(state.sources) +

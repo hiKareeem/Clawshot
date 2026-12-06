@@ -147,8 +147,16 @@ can be marked.
 - **Silver rupees.** All sixteen live puzzle groups count as five rupees once their saved completion flag is set,
   including all four silver-rupee trial puzzles in Ganon's Castle. Fifteen use the room's own clear Bool; the Gerudo
   Training Ground lava room uses its unique all-five unlock event's saved history, not its encounter event.
-  An unfinished puzzle counts none; missing flags remain unknown. These are logic counts, not extra item tiles or
-  individual pickup checks ([flag audit](../plans/rounds/r22-tracker.md)).
+  A readable unfinished flag adds no saved rupees. For in-logic only, the tracker can count a complete group
+  when all five of its fixed vanilla rupee places are reachable, just as the seed's search collects them.
+  Clearing one reachable puzzle can open the next. Missing flags stay unknown; nothing is projected for them.
+  The side panel's **After** row names the required puzzles for the selected age: reachable puzzles, not
+  recorded as solved. This may increase the in-logic count, but never marks a puzzle solved or changes a
+  check's collected state, collection marker or collected total. Already-saved clears count as before.
+  If the seed shuffles silver rupees, projection is disabled for the whole seed and a line above the areas
+  explains that only saved clears count. Ordinary rupee shuffle does not shuffle silver rupees.
+  These are logic counts, not extra item tiles or individual pickup checks
+  ([flag audit](../plans/rounds/r22-tracker.md)).
 - **Bottles.** Each bottle you own counts as a bottle, except one holding Ruto's Letter, which counts as
   the letter only: as in the seed's logic, the letter is not also an empty bottle.
 - **Hearts** count whole hearts; loose Pieces of Heart are not added.

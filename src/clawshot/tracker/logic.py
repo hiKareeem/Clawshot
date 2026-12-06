@@ -21,6 +21,8 @@ State fields:
 - ``restock`` on open checks gives per-age known-shortage flags; on areas it counts hollow-diamond routes,
   including legacy assumed sources. ``restock_requirements`` names one sufficient set of approved shortages,
   source routes and price thresholds. ``supplies_on_hand`` names one sufficient set of held consumables.
+  ``after_puzzles`` names reachable, unsolved silver-rupee puzzles required by a route; this never marks a
+  puzzle or a check collected. ``silver_rupees_reason`` explains when shuffled silver sources disable projection.
   Conditional searches never collect shuffled placements or modify the seed's world.
 - each area gains ``in_logic``: ``{child, adult, either}``, the number of its open checks in logic for each.
 - ``state["vanilla_areas"]`` (spec D19, section 8): the fixed vanilla pick-ups, grouped by area like ``areas``
@@ -47,10 +49,11 @@ from clawshot import save as save_format
 from clawshot.app.schema import validate
 from clawshot.generate import Settings
 from clawshot.generate.entrances import metadata as entrance_metadata
+from clawshot.generate.fill import shuffled_locations
 from clawshot.patch import shops
 from clawshot.patch.logic_world import logic_world
 from clawshot.settings import shop_price
-from clawshot.tracker import beans, seeds, state
+from clawshot.tracker import beans, seeds, silver, state
 from clawshot.tracker.seeds import DUNGEON_INFO, OTHER_AREA, Seed, installed_version
 from clawshot.tracker.state import _Reader, skip_fields
 from clawshot.world.model import Event, Location, World
@@ -107,13 +110,13 @@ class StoryStep:
 
 @dataclass(frozen=True)
 class SilverPuzzle:
-    """A silver rupee puzzle the save records only as the room's own saved clear Bool (``[silver_rupees.<logic
-    name>]``): set, it counts as ``count`` of the logic name, the puzzle's whole group in the world; a puzzle not yet
-    cleared counts none, however many of its rupees were taken (D4: conservative)."""
+    """A silver puzzle's saved completion, group size and player-facing route phrase.
+    Raw inventory still counts only a saved clear; reachable groups are projected into searches separately."""
 
     flag: str
     count: int
     source: str
+    after: str
 
 
 @dataclass(frozen=True)
@@ -172,7 +175,7 @@ def load_mapping() -> Mapping_:
         unmapped=dict(data["unmapped"]),
         stock={actor: dict(entry) for actor, entry in data.get("stock", {}).items()},
         silver_rupees={
-            name: SilverPuzzle(info["flag"], int(info["count"]), info["source"])
+            name: SilverPuzzle(info["flag"], int(info["count"]), info["source"], info["after"])
             for name, info in data.get("silver_rupees", {}).items()
         },
         restock={name: dict(entry) for name, entry in data.get("restock", {}).items()},
@@ -632,11 +635,19 @@ class _SourceLogic:
     route). Searches and explanations live only as long as the saved inventory; no placed reward is consulted.
     """
 
-    def __init__(self, world: World, inv: Inventory, full: Search, purchases: Mapping[int, Mapping[str, Any]]) -> None:
+    def __init__(
+        self,
+        world: World,
+        inv: Inventory,
+        full: Search,
+        purchases: Mapping[int, Mapping[str, Any]],
+        puzzles: silver.Collection,
+    ) -> None:
         self.world = world
         self.items = search_items(inv, world)
         self.purchases = purchases
         self.budget = "saved rupees" if inv.rupees is not None else "wallet capacity"
+        self.collector, self.unknown = puzzles, inv.unknown
         resource_names = {
             event.name
             for event in world.events
@@ -657,12 +668,15 @@ class _SourceLogic:
         self.explanations: dict[tuple[str, str], list[dict[str, Any]]] = {}
         self.adjusted = frozenset(name for name in inv.source_exceptions if inv.counts.get(name))
         self._unadjusted: Search | None = None
+        self.puzzle_names = puzzles.derived(full)
+        self.puzzle_searches = {frozenset(self.puzzle_names): full}
+        self.puzzle_explanations: dict[tuple[str, str], list[str]] = {}
 
     def _search(self, allowed: frozenset[str]) -> Search:
         if allowed not in self.searches:
             excluded = set(self.names) - allowed
             world = replace(self.world, events=[event for event in self.world.events if event.name not in excluded])
-            self.searches[allowed] = Search(world, self.items)
+            self.searches[allowed] = self.collector.search(world, self.items, self.unknown)
         return self.searches[allowed]
 
     def explain(self, location: Location, key: str) -> list[dict[str, Any]]:
@@ -701,15 +715,49 @@ class _SourceLogic:
         if not self.adjusted:
             return []
         if self._unadjusted is None:
-            self._unadjusted = Search(self.world, [name for name in self.items if name not in self.adjusted])
+            self._unadjusted = self.collector.search(
+                self.world, [name for name in self.items if name not in self.adjusted], self.unknown
+            )
         return [] if self._unadjusted.can_access(location, None if key == "either" else key) else sorted(self.adjusted)
+
+    def _puzzle_search(self, allowed: frozenset[str]) -> Search:
+        if allowed not in self.puzzle_searches:
+            self.puzzle_searches[allowed] = self.collector.search(
+                self.world,
+                self.items,
+                self.unknown,
+                excluded=frozenset(self.puzzle_names) - allowed,
+            )
+        return self.puzzle_searches[allowed]
+
+    def puzzle_requirements(self, location: Location, key: str) -> list[str]:
+        """One sufficient set of projected puzzles, never saved clears or a claim of collected rewards."""
+        if not self.puzzle_names:
+            return []
+        cached = location.name, key
+        if cached not in self.puzzle_explanations:
+            age = None if key == "either" else key
+            needed = frozenset()
+            if not self._puzzle_search(needed).can_access(location, age):
+                needed = frozenset(self.puzzle_names)
+                for name in self.puzzle_names:
+                    without = needed - {name}
+                    if self._puzzle_search(without).can_access(location, age):
+                        needed = without
+            self.puzzle_explanations[cached] = [
+                self.collector.after[name] for name in self.puzzle_names if name in needed
+            ]
+        return self.puzzle_explanations[cached]
 
 
 class _RestockLogic:
     """Saved quantities versus reachable replenishment; never collect shuffled placements or invent stock."""
 
-    def __init__(self, world: World, inv: Inventory, purchases: Mapping, prices: Mapping) -> None:
+    def __init__(
+        self, world: World, inv: Inventory, purchases: Mapping, prices: Mapping, puzzles: silver.Collection
+    ) -> None:
         self.inv, self.purchases, self.prices = inv, dict(purchases), dict(prices)
+        self.collector = puzzles
         self.refills = load_mapping().restock
         # Unread stock is not a known shortage; retain its existing reachable-source assumptions.
         self.events = {
@@ -774,7 +822,7 @@ class _RestockLogic:
                 and (budget is None or id(event) not in self.purchases or self.purchases[id(event)]["price"] <= budget)
             ]
             world = replace(self.world, events=events) if events != self.world.events else self.world
-            self.searches[key] = Search(world, search_items(self.inv, world))
+            self.searches[key] = self.collector.search(world, search_items(self.inv, world), self.inv.unknown)
         return self.searches[key]
 
     def access(self, search: Search, location: Location, age: str, *, budget: int | None) -> bool:
@@ -787,7 +835,7 @@ class _RestockLogic:
         if allowed not in self.source_logics:
             search = self.search(allowed)
             inv = replace(self.inv, rupees=None) if "rupees" in allowed else self.inv
-            self.source_logics[allowed] = _SourceLogic(search.world, inv, search, self.purchases)
+            self.source_logics[allowed] = _SourceLogic(search.world, inv, search, self.purchases, self.collector)
         return self.source_logics[allowed]
 
     def route(self, location: Location, age: str) -> frozenset[str]:
@@ -881,7 +929,7 @@ class _RestockLogic:
             counts = {item: count for item, count in self.inv.counts.items() if item not in removed}
             inv = replace(self.inv, counts=counts)
             world = self.search(frozenset(), budget=budget).world
-            self.held_searches[key] = Search(world, search_items(inv, world))
+            self.held_searches[key] = self.collector.search(world, search_items(inv, world), inv.unknown)
         return self.held_searches[key]
 
     def on_hand(self, location: Location, age: str) -> list[dict[str, Any]]:
@@ -934,9 +982,22 @@ class SeedLogic:
         self._bean_key: frozenset[str] | None = None
         self._bean_world: World | None = None
         world = loaded.world
+        mapping = load_mapping()
+        self._puzzles = (
+            silver.Collection(
+                world,
+                {name: (puzzle.count, puzzle.after) for name, puzzle in mapping.silver_rupees.items()},
+                shuffled=loaded.settings is not None
+                and any(
+                    world.locations[name].type == "SilverRupee" for name in shuffled_locations(world, loaded.settings)
+                ),
+            )
+            if world is not None
+            else None
+        )
         self._gates = {
             name: step.after or name
-            for name, step in load_mapping().story.items()
+            for name, step in mapping.story.items()
             if step.saved_only and world is not None and any(event.name == name for event in world.events)
         }
         self._purchases: dict[int, dict[str, Any]] = {}
@@ -1001,7 +1062,7 @@ class SeedLogic:
                     self._world, inv.planted_beans, None if spec is None else spec.get("helpers", {})
                 )
                 self._bean_key = inv.planted_beans
-            self._restock = _RestockLogic(self._bean_world, inv, self._purchases, self._prices)
+            self._restock = _RestockLogic(self._bean_world, inv, self._purchases, self._prices, self._puzzles)
             self._key, self._search = key, self._restock.search(frozenset())
             self._after_searches = None
         return self._search
@@ -1015,7 +1076,7 @@ class SeedLogic:
             items = search_items(inv, world)
             unknown = set(inv.unknown)
             self._after_searches = {
-                name: Search(world, [*items, name])
+                name: self._puzzles.search(world, [*items, name], inv.unknown)
                 for name in self._gates
                 if not inv.counts.get(name) and f"story: {name}" not in unknown
             }
@@ -1058,6 +1119,8 @@ class SeedLogic:
         if not self.loaded.available:  # no vanilla rows either, and no other field added (1.3, 8.1)
             return
         world = self.loaded.world
+        if self._puzzles.reason:
+            logic["silver_rupees_reason"] = self._puzzles.reason
         if state.get("show_locations") and (entrances := entrance_metadata(world)) is not None:
             state["entrances"] = entrances
         inv = inventory(seed, save, world)
@@ -1139,7 +1202,7 @@ def _flag_open(
         middle = {key: not now[key] and restock.access(potential, location, key, budget=budget) for key in AGE_KEYS}
         flags = {key: now[key] or middle[key] for key in AGE_KEYS}
         entry["in_logic"], entry["reachable_now"], entry["restock"] = flags, now, middle
-        assumed, adjusted, requirements, held = {}, {}, {}, {}
+        assumed, adjusted, requirements, held, puzzles = {}, {}, {}, {}, {}
         for key in AGE_KEYS:
             if not flags[key]:
                 continue
@@ -1147,6 +1210,7 @@ def _flag_open(
             sources = restock.sources(allowed)
             assumed[key] = sources.explain(location, key)
             adjusted[key] = sources.adjustments(location, key)
+            puzzles[key] = sources.puzzle_requirements(location, key)
             if middle[key]:
                 requirements[key] = restock.explain(location, key)
             else:
@@ -1155,6 +1219,8 @@ def _flag_open(
             entry["assumed_sources"] = assumed
         if any(adjusted.values()):
             entry["tracker_adjustments"] = adjusted
+        if any(puzzles.values()):
+            entry["after_puzzles"] = puzzles
         if requirements:
             entry["restock_requirements"] = requirements
         if any(held.values()):
