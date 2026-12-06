@@ -422,9 +422,11 @@ def _locate(path: Path) -> tuple[Path, Path, Path, str]:
     else:
         raise SeedError(f"The seed folder does not exist: {path}")
     parent = seed_dir.parent
-    # A folder called ``seed`` inside a UI or pack root (its manifest, or Play's ``user`` folder, beside it).
+    # A nested seed keeps its manifest or per-seed saves beside it, including a manifestless tracker-only output.
     nested = seed_dir.name == "seed" and (
-        any((parent / name).is_file() for name in (MANIFEST, PACK_MANIFEST)) or (parent / "user").is_dir()
+        any((parent / name).is_file() for name in (MANIFEST, PACK_MANIFEST))
+        or (parent / "user").is_dir()
+        or (parent / "profile/saves").is_dir()
     )
     root = parent if nested else seed_dir
     if (root / MANIFEST).is_file():

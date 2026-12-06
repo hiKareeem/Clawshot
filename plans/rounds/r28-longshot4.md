@@ -34,7 +34,7 @@ Every Longshot 4 claim below is classified; automated Clawshot checks and human 
 
 ## Verification
 
-**TESTED** (synthetic, cs28a): after the last code edit, `uv run ruff format --check` passed (766 files) and `uv run ruff check` passed. The focused command below passed **314 tests, 1 skipped**, in 30.41 seconds. Fresh fail-closed Windows process checks preceded the run; children ran windowless at BelowNormal priority, `CLAWSHOT_WORKERS=1`, with all three dump variables unset.
+**TESTED** (synthetic, cs28a, primary integration): `uv run ruff format --check` passed (766 files) and `uv run ruff check` passed. The focused command below passed **314 tests, 1 skipped**, in 30.41 seconds. Fresh fail-closed Windows process checks preceded the run; children ran windowless at BelowNormal priority, `CLAWSHOT_WORKERS=1`, with all three dump variables unset.
 
 ```sh
 uv run --with pytest-xdist pytest -n 2 \
@@ -44,7 +44,15 @@ uv run --with pytest-xdist pytest -n 2 \
   tests/test_tracker_state.py tests/test_tracker_http.py tests/test_tracker_audit.py
 ```
 
-**TESTED** (synthetic): 35 new test functions (27 in the new runtime test file, two HTTP/Player functions, five save-discovery/session functions and one seed-layout function), with parametrized cases covering Windows/Linux layouts, current profile and default selection, missing builds, integrity/refusal paths, profile creation and repeated Play, settings/save copy-once, migration, empty saves, inherited switches, frontend exits and running-process races. Full legacy plan dictionaries remain equal for the same inputs. Extended save slots 12/98/99 are included; working copies and mod storage are excluded.
+**TESTED** (synthetic): 36 new test functions (27 in the new runtime test file, two HTTP/Player functions, five save-discovery/session functions and two seed-layout functions), with parametrized cases covering Windows/Linux layouts, current profile and default selection, missing builds, integrity/refusal paths, profile creation and repeated Play, settings/save copy-once, migration, empty saves, inherited switches, frontend exits and running-process races. Full legacy plan dictionaries remain equal for the same inputs. Extended save slots 12/98/99 are included; working copies and mod storage are excluded.
+
+**TESTED** (synthetic, final follow-up): the raw tracker layout now recognizes a nested `seed` beside `profile/saves` even without a manifest or `user`, just as it already recognized a sibling `user`. Six cases cover choosing the output root, `seed`, or `spoiler.json`, before and after the first profile save. This changes no Play manifest requirement. After the last code edit, format/lint passed again and the five affected tracker/caller files below passed **98 tests** in 9.42 seconds, with fresh zero-game CIM checks and the same worker/priority/environment limits:
+
+```sh
+uv run --with pytest-xdist pytest -n 2 tests/test_tracker_state.py \
+  tests/test_tracker_saves.py tests/test_tracker_http.py \
+  tests/test_tracker_audit.py tests/test_tracker_logic.py
+```
 
 **TESTED** (headless Chrome, synthetic stub installation and injected runners): Game detected the profile route, Play prepared the seed profile and showed its save/shared-log paths, and changing the copied mod produced a visible refusal without another start. Zero JavaScript errors. Inspected private captures (not checked in): `game-longshot4.png`, `play-longshot4.png`, `play-mod-refused.png`. No game or launcher was started by cs28a.
 

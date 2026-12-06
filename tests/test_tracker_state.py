@@ -169,6 +169,21 @@ def test_seed_layouts_and_save_folder(tmp_path, places):
         load_seed(raw)
 
 
+@pytest.mark.parametrize("entry", [".", "seed", "seed/spoiler.json"])
+@pytest.mark.parametrize("has_slot", [False, True])
+def test_manifestless_nested_seed_keeps_its_profile_root(tmp_path, places, entry, has_slot):
+    root = make_seed(tmp_path, layout="raw")
+    saves = root / "profile/saves"
+    (saves / "save/account").mkdir(parents=True)
+    if has_slot:
+        slot = saves / "save/account/slot_12"
+        slot.mkdir()
+        (slot / "progress.sav").write_bytes(b"synthetic discovery-only save")
+    seed = load_seed(root / entry)
+    assert (seed.root, seed.seed_dir, seed.layout, seed.user_path) == (root, root / "seed", "raw", saves)
+    assert not (root / "user").exists()
+
+
 def test_seed_save_folder_is_the_newest_of_the_profile_and_the_user_folder(tmp_path, places):
     second = 1_000_000_000
 
