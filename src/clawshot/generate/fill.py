@@ -12,17 +12,54 @@ import base64
 import binascii
 import json
 import random
+import tomllib
 import zlib
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field, replace
+from functools import cache
 from typing import Any
 
 from clawshot import starting
 from clawshot.generate import hints as hint_choices
-from clawshot.settings import CATALOG, DEFAULTS
+from clawshot.settings import CATALOG, DEFAULTS, SETTINGS_TOML
 from clawshot.world.model import World
 from clawshot.world.rules import ADULT, CHILD
 from clawshot.world.search import Search
+
+_SHUFFLE_KINDS = frozenset(
+    {
+        "Chest",
+        "Shop",
+        "Gift",
+        "Scrub",
+        "BossHeart",
+        "Freestanding",
+        "Token",
+        "Rupee",
+        "NPC",
+        "Song",
+        "Cutscene",
+        "Boss",
+        "Missable",
+    }
+)
+# Gift expands to its four native types; Missable supports synthetic placement-policy models.
+
+
+@cache
+def _fast_start_kinds() -> frozenset[str]:
+    return frozenset(tomllib.loads(SETTINGS_TOML.with_name("fast_start.toml").read_text(encoding="utf-8"))["setting"])
+
+
+def validate_generation_settings(settings: "Settings") -> None:
+    """Native seed policy, not recipe decoding or standalone logic/fill modelling."""
+    for kind in settings.shuffle:
+        if kind not in _SHUFFLE_KINDS:
+            raise FillError(f"shuffle value {kind!r} is not a supported option")
+    for name in settings.fast_start:
+        if name not in _fast_start_kinds():
+            raise FillError(f"fast_start value {name!r} is not a supported option")
+
 
 SMALL_KEY = "SmallKey"
 """The item type ``anywhere`` lets out of its dungeon, into chests only."""

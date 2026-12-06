@@ -1,5 +1,6 @@
 import base64
 import json
+import tomllib
 import zlib
 from collections import Counter
 
@@ -7,8 +8,11 @@ import pytest
 from test_generate import dungeon_world
 
 from clawshot.__main__ import main
-from clawshot.app import validate
+from clawshot.app import schema, validate
+from clawshot.app.schema import METADATA_PATH
 from clawshot.generate import FillError, Settings, generate, prepare, spoiler_json
+from clawshot.generate.fill import _SHUFFLE_KINDS, _fast_start_kinds, validate_generation_settings
+from clawshot.patch import make_seed
 
 # A world whose translated defaults differ from the physical ones: prepare() must replace them.
 PHYSICAL_SPEC = {
@@ -234,3 +238,68 @@ def test_raw_logic_override_may_repeat_the_physical_setting():
     selected = Settings(big_poe_count=3, gerudo_fortress="fast", logic={"big_poe_count": 3, "gerudo_fortress": "fast"})
     _, world = prepare(PHYSICAL_SPEC, selected)
     assert (world.settings["big_poe_count"], world.settings["gerudo_fortress"]) == (3, "fast")
+
+
+@pytest.mark.parametrize(
+    "kind",
+    [
+        "SilverRupee",
+        "DungeonReward",
+        "GS Token",
+        "Beehive",
+        "Collectable",
+        "Crate",
+        "FlyingPot",
+        "GrottoScrub",
+        "HintStone",
+        "MaskShop",
+        "Pot",
+        "RupeeTower",
+        "SmallCrate",
+        "Wonderitem",
+        "Unknown",
+        "",
+    ],
+)
+def test_unsupported_shuffle_is_refused_when_making_a_native_seed(kind, tmp_path):
+    # Reading an older or hand-written recipe must remain possible for the tracker.
+    settings = Settings.from_string(settings_string({"shuffle": ["Chest", kind]}))
+    with pytest.raises(FillError) as error:
+        make_seed(tmp_path / "unread-romfs", 0, settings, spec={})
+    message = str(error.value)
+    assert repr(kind) in message
+    assert "is not a supported option" in message
+
+
+@pytest.mark.parametrize("names", [("unknown",), ("intro", "unknown"), ("mido", "unknown")])
+def test_unknown_fast_start_is_refused_only_when_making_a_native_seed(names, tmp_path):
+    settings = Settings.from_string(settings_string({"fast_start": list(names)}))
+    with pytest.raises(FillError, match="'unknown' is not a supported option"):
+        make_seed(tmp_path / "unread-romfs", 0, settings, spec={})
+
+
+def test_native_refuses_silver_shuffle_before_patch_steps_or_source_reads(monkeypatch, tmp_path):
+    def unexpected(*args, **kwargs):
+        pytest.fail("unsupported shuffle reached a patch step or census read")
+
+    monkeypatch.setattr("clawshot.patch.census_definitions.load", unexpected)
+    settings = Settings(shuffle=("Chest", "SilverRupee"))
+    with pytest.raises(FillError, match="shuffle value 'SilverRupee' is not a supported option"):
+        make_seed(tmp_path / "unread-romfs", 0, settings, extra_steps=(unexpected,))
+
+
+@pytest.mark.parametrize("field", ["shuffle", "fast_start"])
+def test_public_app_choices_match_native_generation_policy(field):
+    metadata = tomllib.loads(METADATA_PATH.read_text(encoding="utf-8"))
+    offered = next(row["choices"] for row in schema() if row["key"] == field)
+    assert set(metadata[field]["choices"]) == set(offered)
+    if field == "shuffle":
+        internal = {"NPC", "Song", "Cutscene", "Boss", "Missable"}
+        admitted = _SHUFFLE_KINDS
+    else:
+        internal = {"mido", "forest_exit"}
+        admitted = _fast_start_kinds()
+    assert admitted - internal == set(offered)
+    for choice in offered:
+        selected = ("Chest", choice) if field == "shuffle" else (choice,)
+        validate_generation_settings(Settings(**{field: selected}))
