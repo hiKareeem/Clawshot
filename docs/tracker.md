@@ -155,6 +155,9 @@ can be marked.
   check's collected state, collection marker or collected total. Already-saved clears count as before.
   If the seed shuffles silver rupees, projection is disabled for the whole seed and a line above the areas
   explains that only saved clears count. Ordinary rupee shuffle does not shuffle silver rupees.
+  Silver-rupee shuffle is not offered in the app or as a CLI `--shuffle` choice. The documented developer
+  `--settings` option can still accept a hand-crafted CS1 recipe containing it; that is not a supported
+  play option. The note describes the recipe's policy and remains even when every puzzle has a saved clear.
   These are logic counts, not extra item tiles or individual pickup checks
   ([flag audit](../plans/rounds/r22-tracker.md)).
 - **Bottles.** Each bottle you own counts as a bottle, except one holding Ruto's Letter, which counts as
