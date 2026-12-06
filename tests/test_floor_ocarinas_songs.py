@@ -67,13 +67,16 @@ def test_items_outside_the_world_stay_out_of_the_palette(kind):
     assert drops.floor_items(world(), Settings(songs="anywhere"), ACTORS, kind=kind) == drops.NATIVE_ITEMS
 
 
-def test_the_native_palette_itself_is_unchanged():
+def test_the_native_palette_is_d27s_five_and_the_two_tunics():
     assert drops.NATIVE_ITEMS == {
         "Heart Container": "Obj_Heart_Container",
         "Piece of Heart": "Obj_Heart_Piece",
         "Deku Shield": "Obj_Shield_Deku",
         "Hylian Shield": "Obj_Shield_Hylian",
         "Rupees (20)": "Obj_Rupee_Red",
+        # world-pickups phase 2: the game's own floor tunics (played rows of WP17 and WP18)
+        "Goron Tunic": "Obj_Armor_Goron",
+        "Zora Tunic": "Obj_Armor_Zora",
     }
     assert freestanding.NATIVE_ITEMS is drops.NATIVE_ITEMS
 

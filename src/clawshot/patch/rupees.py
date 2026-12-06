@@ -30,7 +30,7 @@ from clawshot.generate import Settings
 from clawshot.generate.fill import shuffled_locations
 from clawshot.patch import drops
 from clawshot.patch import items as item_actors
-from clawshot.patch.drops import TABLE, floor_items
+from clawshot.patch.drops import TABLE, floor_items, pickup_for
 from clawshot.patch.items import ItemActors
 from clawshot.patch.plan import PatchError
 from clawshot.patch.write import FileChanges
@@ -217,6 +217,7 @@ def seed_setup(
     *,
     banc: Mapping[str, Any],
     game_data: Mapping[str, Any],
+    location_pickups: Mapping[str, str] | None = None,
 ):
     """Qualify selected ``Rupee`` sources and intersect the full floor palette with any given palette.
 
@@ -274,7 +275,7 @@ def seed_setup(
             item = placements.get(name)
             if item not in pickups or item in world.locations[name].excluded_items:
                 raise PatchError(f"{name}: {item!r} has no admitted pickup in this seed's {SHUFFLE} palette/surface")
-            targets[source.location.id] = pickups[item]
+            targets[source.location.id] = pickup_for(name, item, pickups, location_pickups)
         return changes(targets, sources)
 
     return settings, step

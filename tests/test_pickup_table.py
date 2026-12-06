@@ -49,38 +49,97 @@ COLOURS = {
 BOOMERANG = {"Boomerang": "Obj_Clawshot_Item_Boomerang"}
 HAMMER = {"Megaton Hammer": "Obj_Clawshot_Item_Hammer"}  # a generated single item, admitted at the three floor kinds
 
+# Phase 2 (plan tasks 10 and 11): admitted by the rows of WP13 (at Rupee), WP17 and WP18 (heart pieces and boss
+# hearts, one played row per build type) and WP14 and WP18 (the custom items).
+P2_ITEMS = {
+    "Iron Boots": "Obj_Clawshot_Item_HeavyBoot",
+    "Hover Boots": "Obj_Clawshot_Item_HoverBoot",
+    "Mirror Shield": "Obj_Clawshot_Item_Shield_Mirror",
+    "Kokiri Sword": "Obj_Clawshot_Item_Sword_Kokiri",
+    "Biggoron Sword": "Obj_Clawshot_Item_Sword_Biggoron",
+    "Lens of Truth": "Obj_Clawshot_Item_GlassTruth",
+    "Stone of Agony": "Obj_Clawshot_Item_AgonyStone",
+    "Dins Fire": "Obj_Clawshot_Item_DinFire",
+    "Farores Wind": "Obj_Clawshot_Item_FaroreWind",
+    "Nayrus Love": "Obj_Clawshot_Item_NayruLove",
+    "Double Defense": "Obj_Clawshot_Item_FairyBless_DefenseDouble",
+    "Ice Arrows": "Obj_Clawshot_Item_Arrow_Ice",
+    "Light Arrows": "Obj_Clawshot_Item_Arrow_Light",
+}
+TUNICS = {"Goron Tunic": "Obj_Armor_Goron", "Zora Tunic": "Obj_Armor_Zora"}  # the game's own floor actors
+NOTHING = {"Nothing": "Obj_Clawshot_Nothing"}
+FOREIGN = {"Archipelago Item": "Obj_Clawshot_AP"}  # one entry for the per-location family
+
 # The ceilings of the table as shipped, songs = anywhere and every item in the world, in the order the code builds them
 # (the order reaches the effective settings string: generate/fill.py Settings.overrides, location_type_items).
 # Frozen from the code at 6d19b05, then extended by the table's later admissions (the Fairy Ocarina at Freestanding
-# and Rupee; the Boomerang and the Megaton Hammer at all three floor kinds).
+# and Rupee; the Boomerang and the Megaton Hammer at all three floor kinds; phase 2 at all three). The custom items
+# are in the table's palettes (CUSTOM_AT) but in no world of these tests, so floor_items leaves them out.
+CUSTOM_AT = dict.fromkeys(("BossHeart", "Freestanding", "Rupee"), {**NOTHING, **FOREIGN})
 TODAY_PALETTES = {
     # drops.floor_items(kind="BossHeart")
-    "BossHeart": list({**NATIVE_FIVE, **TIME, **FAIRY, **SONGS, **BOOMERANG, **HAMMER}.items()),
+    "BossHeart": list({**NATIVE_FIVE, **TIME, **FAIRY, **SONGS, **BOOMERANG, **HAMMER, **P2_ITEMS, **TUNICS}.items()),
     # drops.floor_items(kind="Freestanding")
-    "Freestanding": list({**NATIVE_FIVE, **TIME, **FAIRY, **SONGS, **BOOMERANG, **HAMMER}.items()),
+    "Freestanding": list(
+        {**NATIVE_FIVE, **TIME, **FAIRY, **SONGS, **BOOMERANG, **HAMMER, **P2_ITEMS, **TUNICS}.items()
+    ),
     # rupees.seed_setup: {**rupees.ITEMS, **drops.floor_items(kind="Rupee")}
     "Rupee": list(
         {
             **COLOURS,
             **{k: v for k, v in NATIVE_FIVE.items() if k not in COLOURS},
+            **TUNICS,
             **TIME,
             **FAIRY,
             **SONGS,
             **BOOMERANG,
             **HAMMER,
+            **P2_ITEMS,
         }.items()
     ),
 }
-TODAY_RUPEE_ITEMS = {**COLOURS, **NATIVE_FIVE}  # rupees.ITEMS
+TODAY_RUPEE_ITEMS = {**COLOURS, **NATIVE_FIVE, **TUNICS}  # rupees.ITEMS
 # Raw writer acceptance: drops.PICKUPS; freestanding.changes' accepted; rupees.PICKUPS.
 _WORLD_ONLY = {*TIME.values(), *FAIRY.values(), *SONGS.values(), *BOOMERANG.values(), *HAMMER.values()}
+_PHASE_TWO_FLOOR = {*P2_ITEMS.values(), *TUNICS.values(), *NOTHING.values(), *FOREIGN.values()}
 TODAY_ACTORS = {
-    "BossHeart": frozenset({*NATIVE_FIVE.values(), *_WORLD_ONLY}),
-    "Freestanding": frozenset({*NATIVE_FIVE.values(), *_WORLD_ONLY}),
-    "Rupee": frozenset({*COLOURS.values(), *NATIVE_FIVE.values(), *_WORLD_ONLY}),
+    "BossHeart": frozenset({*NATIVE_FIVE.values(), *_WORLD_ONLY, *_PHASE_TWO_FLOOR}),
+    "Freestanding": frozenset({*NATIVE_FIVE.values(), *_WORLD_ONLY, *_PHASE_TWO_FLOOR}),
+    "Rupee": frozenset(
+        {
+            *COLOURS.values(),
+            *NATIVE_FIVE.values(),
+            *_WORLD_ONLY,
+            *TUNICS.values(),
+            *P2_ITEMS.values(),
+            *NOTHING.values(),
+            *FOREIGN.values(),
+        }
+    ),
 }
-TODAY_LIFTED = frozenset(
-    {*TIME.values(), *FAIRY.values(), *SONGS.values(), *BOOMERANG.values(), *HAMMER.values()}
+# Phase 2 (plan task 10): the generated entries, lifted like every generated actor.
+PHASE_TWO = frozenset(
+    "Obj_Clawshot_" + actor
+    for actor in (
+        "Item_HeavyBoot",
+        "Item_HoverBoot",
+        "Item_Shield_Mirror",
+        "Item_Sword_Kokiri",
+        "Item_Sword_Biggoron",
+        "Item_GlassTruth",
+        "Item_AgonyStone",
+        "Item_DinFire",
+        "Item_FaroreWind",
+        "Item_NayruLove",
+        "Item_FairyBless_DefenseDouble",
+        "Item_Arrow_Ice",
+        "Item_Arrow_Light",
+    )
+)
+TODAY_LIFTED = (
+    frozenset({*TIME.values(), *FAIRY.values(), *SONGS.values(), *BOOMERANG.values(), *HAMMER.values()})
+    | PHASE_TWO
+    | {"Obj_Clawshot_Nothing", "Obj_Clawshot_AP"}  # plan task 11: the custom items' entries
 )  # drops.LIFTED
 
 TABLE = pickup_table.table()
@@ -115,7 +174,7 @@ def test_every_item_has_a_grant_type_and_a_representation():
 
 
 def test_every_location_type_declares_the_grant_types_its_adapter_provides():
-    assert tuple(TABLE.location_types) == FLOOR_KINDS
+    assert tuple(TABLE.location_types) == (*FLOOR_KINDS, "Gift")  # Gift: the custom items only (plan task 11)
     for kind in TABLE.location_types.values():
         assert kind.provides and kind.provides <= set(GRANT_TYPES), kind
 
@@ -136,18 +195,18 @@ def test_grant_types_are_the_closed_set():
 
 @pytest.mark.parametrize("kind", FLOOR_KINDS)
 def test_each_palette_reproduces_todays_ceiling(kind):
-    assert TABLE.palette(kind) == dict(TODAY_PALETTES[kind])
+    assert TABLE.palette(kind) == {**dict(TODAY_PALETTES[kind]), **CUSTOM_AT[kind]}
 
 
 @pytest.mark.parametrize("kind", ["BossHeart", "Freestanding"])
 def test_the_floor_palettes_keep_todays_order(kind):
-    assert list(TABLE.palette(kind).items()) == TODAY_PALETTES[kind]
+    assert list(TABLE.palette(kind).items()) == [*TODAY_PALETTES[kind], *CUSTOM_AT[kind].items()]
 
 
-def test_the_rupee_ceiling_is_12_items_with_songs_on_songs_and_24_anywhere():
+def test_the_rupee_ceiling_is_29_items_with_songs_on_songs_and_41_anywhere():
     palette = TABLE.palette("Rupee")
-    assert len(palette) == 24
-    assert len({item: a for item, a in palette.items() if TABLE.items[item].actor not in getitem.SONG_MODELS}) == 12
+    assert len(palette) == 41  # 24 of phase 1, 13 + 2 tunics of phase 2, the 2 custom items
+    assert len({item: a for item, a in palette.items() if TABLE.items[item].actor not in getitem.SONG_MODELS}) == 29
 
 
 @pytest.mark.parametrize("kind", FLOOR_KINDS)

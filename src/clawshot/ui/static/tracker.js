@@ -54,10 +54,13 @@ function parseDungeonNames(fragment) {
     if (text !== undefined) el.textContent = text;
     return el;
   };
+  // The app's controls for its OBS link service (null on the OBS page itself).
+  let obsLink = null;
   async function request(route, body) {
     const response = await fetch(prefix + "api/" + route, {
       method: body === undefined ? "GET" : "POST", credentials: "omit", cache: "no-store",
-      headers: {"X-Clawshot-Token": token, ...(body === undefined ? {} : {"Content-Type": "application/json"})},
+      // The OBS page holds only its read-only OBS token; the app sends its own per-run token.
+      headers: {[standalone ? "X-Clawshot-OBS-Token" : "X-Clawshot-Token"]: token, ...(body === undefined ? {} : {"Content-Type": "application/json"})},
       ...(body === undefined ? {} : {body: JSON.stringify(body)}),
     });
     const data = await response.json();
@@ -217,22 +220,24 @@ function parseDungeonNames(fragment) {
     }
     controls.append(obsFlags, sectionRow);
     const obs = node("div", "tracker-obs-link");
-    const obsLabel = node("label", "", "OBS Browser Source URL (private; changes each app start)");
+    const obsLabel = node("label");
     obsUrl = node("input");
     obsUrl.id = "tracker-obs-url";
     obsUrl.readOnly = true;
     obsLabel.htmlFor = obsUrl.id;
     const copy = node("button", "", "Copy URL");
     copy.type = "button";
+    copy.id = "tracker-obs-copy";
     copy.addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(obsUrl.value); status.textContent = "OBS URL copied"; }
       catch { obsUrl.focus(); obsUrl.select(); status.textContent = "Press Ctrl+C or Command+C to copy"; }
     });
     obs.append(obsLabel, obsUrl, copy);
     controls.append(obs);
+    obsLink = obsControls(controls, [obsFlags, sectionRow, obs], obsLabel, copy);
     controls.addEventListener("submit", (event) => { event.preventDefault(); configure(); });
     root.append(controls);
-    updateObs();
+    obsLink.load();
   }
   root.append(status, warnings, content);
   // The Checks tab: its own heading, the in-logic and list controls beside the list, a legend, then the areas.
@@ -284,14 +289,186 @@ function parseDungeonNames(fragment) {
     legend.setAttribute("aria-label", "What the marks mean");
     checksRoot.append(checksHeading, bar, tools, legend, checksStatus, checksNotes, entranceList, checksList);
   }
+  // The OBS appearance, in the fragment's field order. The OBS link service remembers it for the next start.
+  function obsLayout() {
+    return {
+      transparent: transparent.checked, icons, labels: labelToggle.checked, columns: columnSelect.value,
+      names: namesSelect.value, sections: TRACKER_SECTIONS.filter((name) => sectionToggles[name].checked),
+    };
+  }
+  // The OBS URL: the address the OBS link service serves (never this app's own) plus this appearance.
   function updateObs() {
+    const layout = obsLayout();
     const fragment = new URLSearchParams({
-      transparent: transparent.checked ? "1" : "0", icons: icons ? "1" : "0",
-      labels: labelToggle.checked ? "1" : "0", columns: columnSelect.value, names: namesSelect.value,
-      sections: TRACKER_SECTIONS.filter((name) => sectionToggles[name].checked).join(","),
+      transparent: layout.transparent ? "1" : "0", icons: layout.icons ? "1" : "0",
+      labels: layout.labels ? "1" : "0", columns: layout.columns, names: layout.names, sections: layout.sections.join(","),
     });
-    if (!columnSelect.value) fragment.delete("columns");  // Auto: 4 labelled, 6 compact
-    obsUrl.value = new URL(prefix + "tracker.html#" + fragment, location.origin).href;
+    if (!layout.columns) fragment.delete("columns");  // Auto: 4 labelled, 6 compact
+    obsUrl.value = obsLink.url ? obsLink.url + "#" + fragment : "";
+    obsLink.changed(layout);
+  }
+  // The app's controls for the OBS link service (GET obs, POST obs-*); every new word is the service's own.
+  // ``appearance`` (the OBS option rows and the URL row) shows only while this app runs that service.
+  function obsControls(controls, appearance, label, copy) {
+    let service = null, saved = "", layoutWanted = null, busy = false, queue = Promise.resolve();
+    const control = (tag, id, cls = "") => {
+      const el = node(tag, cls);
+      el.id = id;
+      if (tag === "button") el.type = "button";  // none of these submits Track seed
+      return el;
+    };
+    const box = node("div", "tracker-obs-service");
+    const message = control("p", "tracker-obs-message", "help");
+    message.setAttribute("role", "status");
+    const stable = node("div");
+    const stability = control("p", "tracker-obs-stability", "help"), restart = control("p", "tracker-obs-restart", "help");
+    stable.append(stability, restart);
+    const privacy = control("p", "tracker-obs-privacy", "help");
+    const portRow = node("div", "tracker-options tracker-obs-port-row");
+    const portLabel = node("label");
+    const port = control("input", "tracker-obs-port");
+    port.inputMode = "numeric";
+    port.autocomplete = "off";
+    port.spellcheck = false;
+    port.size = 6;
+    portLabel.htmlFor = port.id;
+    const apply = control("button", "tracker-obs-apply");
+    portRow.append(portLabel, port, apply);
+    const portHelp = control("p", "tracker-obs-port-help", "help");
+    port.setAttribute("aria-describedby", portHelp.id);
+    const actions = node("div", "tracker-options tracker-obs-actions");
+    const retry = control("button", "tracker-obs-retry"), temporary = control("button", "tracker-obs-temporary");
+    const reset = control("button", "tracker-obs-reset");
+    reset.setAttribute("aria-haspopup", "dialog");
+    actions.append(retry, temporary, reset);
+    box.append(message, stable, privacy, portRow, portHelp, actions);
+    controls.append(box);
+    // Reset asks in its own modal dialog, outside the Track seed form, never in the browser's OK/Cancel box.
+    const dialog = control("dialog", "tracker-obs-reset-dialog");
+    const title = control("h2", "tracker-obs-reset-title"), question = control("p", "tracker-obs-reset-text");
+    dialog.setAttribute("aria-labelledby", title.id);
+    dialog.setAttribute("aria-describedby", question.id);
+    const dialogHeading = node("div", "dialog-heading");
+    dialogHeading.append(title);
+    const choices = node("div", "result-actions");
+    const confirmReset = control("button", "tracker-obs-reset-confirm", "primary");
+    const cancelReset = control("button", "tracker-obs-reset-cancel");
+    choices.append(confirmReset, cancelReset);
+    dialog.append(dialogHeading, question, choices);
+    document.body.append(dialog);
+    const wording = [
+      [label, "url_label"], [stability, "stability_help"], [restart, "restart_help"], [privacy, "privacy_help"],
+      [portLabel, "port_label"], [portHelp, "port_help"], [apply, "apply_port"], [retry, "retry"],
+      [temporary, "temporary_action"], [reset, "reset_action"], [title, "reset_title"],
+      [question, "reset_confirmation"], [confirmReset, "reset_confirm"], [cancelReset, "cancel"],
+    ];
+    for (const el of [...appearance, box]) el.hidden = true;
+    copy.disabled = true;
+    // One request at a time, so answers arrive in the order asked.
+    function send(route, body) {
+      const answer = queue.then(() => request(route, typeof body === "function" ? body() : body));
+      queue = answer.catch(() => {});
+      return answer;
+    }
+    function say(text) {
+      if (message.textContent !== text) message.textContent = text;
+    }
+    function applyLayout(layout) {
+      transparent.checked = layout.transparent;
+      labelToggle.checked = layout.labels;
+      columnSelect.value = layout.columns;
+      namesSelect.value = layout.names;
+      for (const [name, toggle] of Object.entries(sectionToggles)) toggle.checked = layout.sections.includes(name);
+      if (icons !== layout.icons) {
+        iconToggle.checked = icons = layout.icons;  // one control: the app tab's icons follow the remembered choice
+        redraw();
+      }
+      saved = JSON.stringify(obsLayout());
+    }
+    // The service's state. Only the first answer, and the one that hands this window the stable link (Retry after
+    // the managing window closed), bring the saved port and appearance, so no answer takes back a newer choice.
+    function display(snapshot, loaded = false) {
+      const gained = snapshot?.enabled === true && snapshot.owner && service?.owner === false && layoutWanted === null;
+      service = snapshot?.enabled === true ? snapshot : null;
+      for (const el of [...appearance, box]) el.hidden = !service;
+      if (service && loaded) for (const [el, key] of wording) el.textContent = service.words[key];
+      if (service && (loaded || gained)) {
+        port.value = String(service.port);
+        applyLayout(service.layout);
+      }
+      if (service) {
+        const stableLink = service.serving && !service.temporary;
+        stable.hidden = !stableLink;  // the temporary status replaces it during a fallback
+        privacy.hidden = !service.serving;
+        retry.hidden = stableLink;
+        temporary.hidden = service.serving;
+        port.disabled = !service.can_reset;  // a damaged file's owner chooses the port its reset uses
+        apply.disabled = !service.can_apply;
+        reset.disabled = !service.can_reset;
+        say(service.message);
+      }
+      copy.disabled = !obsLink.url;
+      updateObs();
+    }
+    function changed(layout) {
+      const value = JSON.stringify(layout);
+      if (!service || value === saved) return;
+      saved = value;
+      const queued = layoutWanted !== null;
+      layoutWanted = layout;
+      if (queued) return;  // the save still waiting sends this newest choice instead
+      send("obs-layout", () => {
+        const body = {layout: layoutWanted};
+        layoutWanted = null;
+        return body;
+      }).then((snapshot) => { if (layoutWanted === null) display(snapshot); },
+        (error) => { if (layoutWanted === null) say(error.message); });
+    }
+    async function act(route, body, opener) {
+      if (busy) return;
+      busy = true;
+      try { display(await send(route, body)); }
+      catch (error) { say(error.message); }
+      finally { busy = false; }
+      // A finished action may hide its own button (a temporary link in use): focus moves to the link instead.
+      if (opener.hidden || opener.disabled) (copy.disabled ? obsUrl : copy).focus();
+    }
+    function chosenPort() {
+      const value = port.value.trim(), number = /^\d{1,5}$/.test(value) ? Number(value) : 0;
+      if (number >= 1024 && number <= 65535) return number;
+      say(service.words.invalid_port);
+      port.focus();
+      return null;
+    }
+    function applyPort() {
+      const chosen = chosenPort();
+      if (chosen !== null) act("obs-port", {port: chosen}, apply);
+    }
+    port.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || event.isComposing) return;
+      event.preventDefault();  // Enter applies the port; it never submits Track seed
+      if (!apply.disabled) applyPort();
+    });
+    apply.addEventListener("click", applyPort);
+    retry.addEventListener("click", () => act("obs-retry", {}, retry));
+    temporary.addEventListener("click", () => act("obs-temporary", {}, temporary));
+    reset.addEventListener("click", () => {
+      if (busy || dialog.open || chosenPort() === null) return;
+      dialog.showModal();
+      cancelReset.focus();
+    });
+    cancelReset.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", () => reset.focus());  // Cancel, Esc or Reset link
+    confirmReset.addEventListener("click", () => {
+      const chosen = chosenPort();
+      dialog.close();
+      if (chosen !== null) act("obs-reset", {confirmed: true, port: chosen}, reset);
+    });
+    return {
+      load: () => send("obs").then((snapshot) => display(snapshot, true), (error) => { status.textContent = error.message; }),
+      changed,
+      get url() { return service?.serving ? service.url : ""; },
+    };
   }
   async function configure() {
     if (pending) return;
@@ -789,6 +966,7 @@ function parseDungeonNames(fragment) {
     entranceList.append(table);
   }
 
+  const idleHeading = heading.querySelector("p").textContent;  // the heading before any seed is shown
   function render(data) {
     lastData = data;
     const idle = data.status === "idle" || data.status === "unconfigured";
@@ -797,7 +975,7 @@ function parseDungeonNames(fragment) {
     renderEntrances(state);
     const noSave = data.status === "waiting" || data.status === "no_save_folder";
     const labels = {ok: "Following saved progress", ready: "Following saved progress", waiting: "No save loaded yet", stale: "Waiting for a complete save", no_save_folder: "Choose a save folder", error: "Unable to read this seed"};
-    status.textContent = idle ? "Choose a seed to begin. Reads saves only; never changes them." :
+    status.textContent = idle ? (standalone ? "Choose a seed in the app" : "Choose a seed to begin. Reads saves only; never changes them.") :
       (labels[data.status] || data.status) +
       (data.selected_slot ? " · " + data.selected_slot : "") + (data.save_folder && !standalone ? " · " + data.save_folder : "");
     if (compact) {
@@ -822,6 +1000,9 @@ function parseDungeonNames(fragment) {
       }
     }
     if (!state) {
+      // A cleared view repaints whatever comes next, even an identical state (OBS after the app restarts).
+      lastRevision = "";
+      if (standalone) heading.querySelector("p").textContent = idleHeading;
       content.replaceChildren();
       checksList.replaceChildren();
       rows = new Map();
@@ -889,12 +1070,23 @@ function parseDungeonNames(fragment) {
     document.documentElement.dataset.trackerReady = "true";
   }
   let failures = 0;
+  // The OBS page reloads its own URL, fragment and all, when the app it reaches serves other renderer files.
+  let viewRevision = null;
+  function rendererChanged(data) {
+    const revision = data.view_revision ?? null;
+    if (viewRevision === null) viewRevision = revision;
+    return revision !== null && revision !== viewRevision;
+  }
   async function refresh() {
     if (pending || (!standalone && document.getElementById("tracker")?.hidden && (!panel?.screen || panel.screen.hidden))) return;
     pending = true;
     try {
       const data = await request(standalone ? "tracker-obs" : "tracker");
       failures = 0;
+      if (standalone && rendererChanged(data)) {
+        location.reload();
+        return;
+      }
       render(data);
       if (!standalone && !initialized && ["idle", "unconfigured"].includes(data.status)) {
         // Seed choice is explicit. Loading a tab never opens or reveals the selected seed's spoiler.

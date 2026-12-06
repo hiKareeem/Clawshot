@@ -147,9 +147,32 @@
             One request to GitHub at most once a day. No player, game or seed data is sent.
             Nothing is downloaded or installed. This app preference does not change seeds.
           </p>
-          <div class="settings-toolbar">
-            <div id="presets" class="preset-actions"></div>
-          </div>
+          <section id="preset-area" class="preset-area" aria-labelledby="preset-heading">
+            <h2 id="preset-heading" class="section-title" tabindex="-1" data-word="heading"></h2>
+            <p class="help" data-word="help"></p>
+            <div class="settings-toolbar">
+              <div id="presets" class="preset-actions"></div>
+              <button id="save-preset" aria-haspopup="dialog" data-word="save"></button>
+            </div>
+            <ul id="saved-presets" class="saved-presets" aria-labelledby="preset-heading" hidden></ul>
+            <p id="preset-warning" class="help" role="status" hidden></p>
+            <p id="preset-status" class="help" role="status"></p>
+            <section
+              id="carry-report"
+              class="carry-report"
+              tabindex="-1"
+              aria-labelledby="carry-report-heading"
+              hidden
+            >
+              <h3 id="carry-report-heading" data-word="report_heading"></h3>
+              <div id="carry-conflict" hidden>
+                <h4 data-word="conflict_heading"></h4>
+                <p data-word="conflict_help"></p>
+              </div>
+              <div id="carry-report-body"></div>
+              <button id="dismiss-report" data-word="dismiss"></button>
+            </section>
+          </section>
           <div id="settings-groups"></div>
           <h2 class="section-title">Share settings</h2>
           <div class="menu-row path-row" data-interface="settings-string">
@@ -164,6 +187,10 @@
               ><button id="copy-string">Copy</button
               ><button id="copy-discord">Copy for Discord</button>
             </div>
+          </div>
+          <div id="carry-row" class="carry-row" hidden>
+            <p id="carry-warning" data-word="seed_warning"></p>
+            <button id="carry-string" aria-describedby="carry-warning" data-word="carry"></button>
           </div>
           <p class="help" id="settings-state" aria-live="polite">
             The same generator version and seed are needed for replay.
@@ -394,6 +421,30 @@
       ><input id="shared-settings" spellcheck="false" />
       <button id="apply-shared" class="primary">Use shared seed</button>
       <p id="shared-error" role="alert"></p>
+    </dialog>
+    <dialog id="preset-save-dialog" aria-labelledby="preset-save-title" aria-describedby="preset-save-help">
+      <div class="dialog-heading">
+        <h2 id="preset-save-title" data-word="save"></h2>
+      </div>
+      <p id="preset-save-help" data-word="save_help"></p>
+      <label for="preset-name" data-word="name"></label
+      ><input id="preset-name" autocomplete="off" spellcheck="false" aria-describedby="preset-save-error" />
+      <p id="preset-save-error" class="dialog-error" role="alert"></p>
+      <div class="result-actions">
+        <button id="preset-save-confirm" class="primary" data-word="save_confirm"></button>
+        <button id="preset-save-cancel" data-word="cancel"></button>
+      </div>
+    </dialog>
+    <dialog id="preset-confirm-dialog" aria-labelledby="preset-confirm-title" aria-describedby="preset-confirm-text">
+      <div class="dialog-heading">
+        <h2 id="preset-confirm-title"></h2>
+      </div>
+      <p id="preset-confirm-text"></p>
+      <p id="preset-confirm-error" class="dialog-error" role="alert"></p>
+      <div class="result-actions">
+        <button id="preset-confirm-yes" class="primary"></button>
+        <button id="preset-confirm-no" data-word="cancel"></button>
+      </div>
     </dialog>
     <dialog id="emulator-dialog">
       <div class="dialog-heading">

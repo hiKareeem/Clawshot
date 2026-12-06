@@ -211,8 +211,25 @@ def test_finale_refuses_before_safety_save_without_sword_but_preserves_dream(rom
 @pytest.mark.dump
 @pytest.mark.parametrize("visibility", ["immediate", "buffered"])
 @pytest.mark.parametrize("owned", [False, True])
-def test_first_pull_credits_reward_and_reaches_adult_rauru_without_waiting_for_ui(romfs, visibility, owned):
-    door = evfl.read(master_sword.pedestal_transform("Item_Boomerang")(native(romfs, "DoorOfTime"))).flowchart
+@pytest.mark.parametrize(
+    "reward,bag",
+    [
+        ("Item_DekuStickBundle_Small", "Item_StickBag_Small"),
+        ("TBox_DekuNutBundle", "Item_NutBag_Small"),
+        ("Item_Boomerang", None),
+    ],
+)
+def test_first_pull_credits_reward_and_reaches_adult_rauru_without_waiting_for_ui(
+    romfs, visibility, owned, reward, bag
+):
+    before = native(romfs, "DoorOfTime")
+    written = master_sword.pedestal_transform(reward)(before)
+    door = evfl.read(written).flowchart
+    if bag is None:
+        expected = evfl.read(before)
+        grant = next(event for event in expected.flowchart.events if event.name == "Event115")
+        grant.params.update({"Actor": reward, "IsEquipDIrect": False})
+        assert written == evfl.write(expected), "Non-family rewards must retain the original actor/equip-only edit"
     era = evfl.read(master_sword.era_transform(equipment.transform(native(romfs, "ReplaceEquipmentForEraChange"))))
     get = evfl.read(native(romfs, "GetPouchContent")).flowchart
     charts = {door.name: door, get.name: get}
@@ -240,8 +257,14 @@ def test_first_pull_credits_reward_and_reaches_adult_rauru_without_waiting_for_u
                 continue
             actor = fc.actors[event.actor]
             if isinstance(event, evfl.SwitchEvent):
-                assert actor.queries[event.query] == "EventQueryHavePlayedEvent", event
-                pin = 0 if state.get("HavePlayedEvent." + params["EventName"], False) else 1
+                query = actor.queries[event.query]
+                if query == "EventQueryIsExistInPouch":
+                    assert actor.name == "PouchSystemActor", (actor, event)
+                    hit = pouch.get(params["Actor"], 0) >= params["Num"]
+                else:
+                    assert query == "EventQueryHavePlayedEvent", event
+                    hit = state.get("HavePlayedEvent." + params["EventName"], False)
+                pin = 0 if hit else 1
                 pending.append((fc, dict(event.cases)[pin]))
                 continue
             op = actor.actions[event.action]
@@ -249,6 +272,9 @@ def test_first_pull_credits_reward_and_reaches_adult_rauru_without_waiting_for_u
                 state["HavePlayedEvent." + params["EventName"]] = True
             elif op == "EventTriggerAddOrRemovePouchContent":
                 item = params["Actor"]
+                assert params["IsGetEvent"] is False, ("Blocking get policy in first-pull handoff", event)
+                if item == reward and bag:
+                    assert pouch.get(bag, 0) > 0, ("Pedestal ammo arrived before its missing bag", event, pouch)
                 pouch[item] = pouch.get(item, 0) + params["Num"]
                 state[f"IsGet.{item}"] = True
                 state[f"PouchData.{item}.StockNum"] = pouch[item]
@@ -269,14 +295,18 @@ def test_first_pull_credits_reward_and_reaches_adult_rauru_without_waiting_for_u
     destination = drive("SageRoom_MeetGanondorf")
     assert (destination["NextBanc"], destination["BootEventName"]) == ("SageRoom", "SageRoom_MeetRauru")
     assert state["Sequence_IsChildhood"] is False
-    assert state["IsGet.Item_Boomerang"] is True
-    assert state["PouchData.Item_Boomerang.StockNum"] == 1
+    assert state[f"IsGet.{reward}"] is True
+    assert state[f"PouchData.{reward}.StockNum"] == 1
+    if bag:
+        assert pouch[bag] == 1
     assert state[f"IsGet.{MASTER}"] is owned
     assert pouch[MASTER] == int(owned)
     assert state[EQUIPPED] == (MASTER if owned else "")
     # A real repeat draw takes the existing era-travel scene, not the first-pull reward.
     drive("DoorOfTime_Draw")
-    assert pouch["Item_Boomerang"] == 1
+    assert pouch[reward] == 1
+    if bag:
+        assert pouch[bag] == 1
 
 
 @pytest.mark.dump

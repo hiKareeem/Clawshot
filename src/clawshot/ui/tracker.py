@@ -6,6 +6,7 @@ from pathlib import Path
 from clawshot.app.paths import absolute_path
 from clawshot.tracker.icons import IconCache, icon_id
 from clawshot.tracker.saves import TrackerSession
+from clawshot.ui.obs_projection import project_obs
 
 # Presentation only: the generic dungeon actors already have runtime-decodable UI/Tex/Icon files.
 DUNGEON_ICONS = {
@@ -129,6 +130,10 @@ class TrackerController:
                 return None
             return path.read_bytes()
 
+    def obs_snapshot(self):
+        """The persistent read credential gets a positive whitelist, never the app's broad snapshot."""
+        return project_obs(self.snapshot(obs=True))
+
 
 def call(app, method, route, body):
     if method == "POST" and route == "tracker-configure":
@@ -137,8 +142,8 @@ def call(app, method, route, body):
         return app.tracker.mark(body)
     if method == "POST" and route == "tracker-clear-marks":
         return app.tracker.clear_marks(body)
-    if method == "GET" and route in ("tracker", "tracker-obs"):
-        return app.tracker.snapshot(obs=route == "tracker-obs")
+    if method == "GET" and route == "tracker":
+        return app.tracker.snapshot()
     if method == "POST" and route == "tracker-browse":
         if app.chooser is None:
             raise ValueError("Path dialogs are disabled in --no-open; paste a path instead.")

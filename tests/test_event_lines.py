@@ -156,6 +156,35 @@ def test_lines_of_checks_that_keep_their_vanilla_item_change_nothing_and_moved_o
     assert moved == {(FILE, "Talk_04"): [(EN, "Obj_Heart_Piece")], (FILE, "Talk_03"): [(DE, "Obj_Heart_Piece")]}
 
 
+def test_custom_marked_rewards_resolve_by_location_and_still_require_the_native_fingerprint():
+    first = replace(EN, check="First")
+    second = replace(DE, check="Second")
+    actors = {"First": "Item_Clawshot_AP_000", "Second": "Item_Clawshot_AP_001"}
+    moved = event_lines.moved_lines(
+        [first, second],
+        dict.fromkeys(actors, "Archipelago Item"),
+        {},
+        {}.__getitem__,
+        location_actors=actors,
+    )
+    assert moved == {
+        (FILE, "Talk_04"): [(first, actors["First"])],
+        (FILE, "Talk_03"): [(second, actors["Second"])],
+    }
+    files = sarc.read(archive("USen"))
+    pouch = msbt.read(files[text.POUCH_TEXT])
+    pouch.messages[actors["First"] + "_Name"] = ["Alice's Morph Ball"]
+    files[text.POUCH_TEXT] = msbt.write(pouch)
+    transform = event_lines.archive_transform("USen", {(FILE, "Talk_04"): [(first, actors["First"])]})
+    written = messages(transform(sarc.write(files)))
+    assert msbt.plain(written["Talk_04"]) == "Here, a Alice's Morph Ball!"
+    lines = msbt.read(files[FILE])
+    lines.messages["Talk_04"] = ["Here, a larger quiver!"]
+    files[FILE] = msbt.write(lines)
+    with pytest.raises(PatchError, match="the line is not the one marked"):
+        transform(sarc.write(files))
+
+
 def test_merchants_that_return_to_their_native_sale_keep_their_native_text():
     # Their shuffled first sale and their repeat sales speak the same messages (main's merchant sales).
     assert {*gifts.MERCHANT_SHOPS, gifts.GRANNY_CHECK} == event_lines.REPEAT_SALES

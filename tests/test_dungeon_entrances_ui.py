@@ -3,6 +3,7 @@
 import json
 
 import pytest
+from obs_support import obs_request
 from test_dungeon_entrances import swapped as swapped
 from test_tracker_logic_ui import snapshot
 from test_tracker_options import NODE, render_tracker
@@ -49,7 +50,7 @@ def test_revealed_http_connections_never_reach_obs(tmp_path, swapped):
         )
         assert status == 200, data
         assert data["state"]["entrances"] == metadata(world)
-        obs = request(server, "tracker-obs")[2]
+        obs = obs_request(server)[2]
         assert "entrances" not in obs["state"]
         assert "entrances" not in obs["state"]["seed"]
         assert obs["state"]["show_locations"] is False

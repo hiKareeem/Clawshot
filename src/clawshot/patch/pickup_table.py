@@ -21,7 +21,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any
 
-from clawshot.patch import getitem, songs, tokens
+from clawshot.patch import custom_items, getitem, songs, tokens
 from clawshot.patch import items as item_actors
 from clawshot.patch.plan import PatchError
 
@@ -39,6 +39,15 @@ table never copies game values."""
 # Families whose generated name drops the leading ``Item_`` (the played names Obj_Clawshot_Melody_<Song>,
 # Obj_Clawshot_Ocarina_<Kind>).
 _SHORT_FAMILIES = ("Item_Melody_", "Item_Ocarina_")
+FOREIGN_GRANT = "foreign"
+_CUSTOM_PREFIX = "Item_Clawshot_"
+FOREIGN_FAMILY = custom_items.FOREIGN.partition("{")[0].rstrip("_")
+"""``Item_Clawshot_AP``: the table actor of another player's item. A seed makes one actor per location
+(``custom_items.foreign_actors``: ``Item_Clawshot_AP_000``, ...); each is a member of this entry."""
+CUSTOM_ITEMS = MappingProxyType(
+    {custom_items.NOTHING_ITEM: custom_items.NOTHING, custom_items.FOREIGN_ITEM: FOREIGN_FAMILY}
+)
+"""The custom items (``patch.custom_items``; no ``item_actors.toml`` line) and the actor each entry names."""
 _SECTIONS = frozenset({"location_types", "items", "builders"})
 _LOCATION_KEYS = frozenset({"provides"})
 _ITEM_KEYS = frozenset({"actor", "grant", "representation", "world_actor", "source", "admitted", "trial", "builder"})
@@ -46,10 +55,13 @@ DEFAULT_BUILDER = "item"
 """The builder options a generated item without a ``builder`` key is built with."""
 BUILDER_CHOICES: dict[str, tuple[str, ...]] = {
     "animation": ("native", "ocarina"),
+    "animation_set": ("same", "body"),
     "pack": ("native", "song_get_effects"),
     "heaps": ("summed", "body"),
     "pouch_get_type": ("explicit", "inherited", "large"),
     "glow": ("light", "song"),
+    "identity": ("own", "canonical"),
+    "model_variation": ("none", "native"),
 }
 """The closed choices of each enumerated builder option (``data/world_pickups.toml`` explains them)."""
 _BUILDER_FLAGS = ("large_get", "receipt")
@@ -62,6 +74,7 @@ class BuilderOptions:
 
     name: str
     animation: str
+    animation_set: str
     pack: str
     heaps: str
     pouch_get_type: str
@@ -69,11 +82,16 @@ class BuilderOptions:
     pouch_row_dropped: tuple[str, ...]
     glow: str
     receipt: bool
+    identity: str
+    model_variation: str
 
 
 def generated_name(actor: str) -> str:
     """The generated world actor for the grant ``actor``: ``Obj_Clawshot_`` + ``actor``, the ``Item_Melody_`` and
-    ``Item_Ocarina_`` families without their leading ``Item_``. Always :data:`tokens.GENERATED_PREFIX`."""
+    ``Item_Ocarina_`` families without their leading ``Item_``, a custom item without its ``Item_Clawshot_``
+    (``Obj_Clawshot_Nothing``, ``Obj_Clawshot_AP_007``). Always :data:`tokens.GENERATED_PREFIX`."""
+    if actor.startswith(_CUSTOM_PREFIX):
+        return tokens.GENERATED_PREFIX + actor.removeprefix(_CUSTOM_PREFIX)
     if actor.startswith(_SHORT_FAMILIES):
         actor = actor.removeprefix("Item_")
     return tokens.GENERATED_PREFIX + actor
@@ -148,6 +166,24 @@ class ItemEntry:
             return tuple(self.admitted)
         return (*self.admitted, *(kind for kind in self.trial if kind not in self.admitted))
 
+    @property
+    def per_location(self) -> bool:
+        """Another player's item: one actor per location (:data:`FOREIGN_FAMILY` + ``_NNN``), all this entry's."""
+        return self.actor == FOREIGN_FAMILY
+
+    def grants(self, actor: str) -> bool:
+        """Whether ``actor`` is this entry's grant actor, or for a per-location entry one of its members."""
+        return actor == self.actor or (self.per_location and _member(actor, self.actor))
+
+    def shows(self, world_actor: str) -> bool:
+        """Whether ``world_actor`` is this entry's world actor, or for a per-location entry one of its members."""
+        return world_actor == self.world_actor or (self.per_location and _member(world_actor, self.world_actor))
+
+
+def _member(actor: str, family: str) -> bool:
+    number = actor.removeprefix(family + "_")
+    return actor.startswith(family + "_") and len(number) == 3 and number.isdecimal()
+
 
 @dataclass(frozen=True)
 class Table:
@@ -174,8 +210,13 @@ class Table:
         return frozenset(self.palette(kind, trial=trial).values())
 
     def lifted_actors(self) -> frozenset[str]:
-        """Every world actor that needs the floor lift (generated), admitted anywhere or not."""
+        """Every world actor that needs the floor lift (generated), admitted anywhere or not. A per-location
+        entry's members are not listed: ask :meth:`lifted`."""
         return frozenset(e.world_actor for e in self.items.values() if e.lifted)
+
+    def lifted(self, world_actor: str) -> bool:
+        """Whether ``world_actor`` needs the floor lift: a generated entry's actor or per-location member."""
+        return any(e.lifted and e.shows(world_actor) for e in self.items.values())
 
     def require(self, item: str, kind: str, *, trial: bool = False) -> ItemEntry:
         """``item``'s entry if the table admits it at ``kind``; else :class:`PatchError` naming the item, the location
@@ -187,7 +228,7 @@ class Table:
 
     def require_actor(self, actor: str, kind: str, *, trial: bool = False) -> ItemEntry:
         """The entry whose world actor is ``actor`` if the table admits it at ``kind`` (a raw writer's check)."""
-        found = [e for e in self.items.values() if e.world_actor == actor]
+        found = [e for e in self.items.values() if e.shows(actor)]
         if not found:
             raise PatchError(f"{actor!r} at {kind}: no table item has this world actor")
         return self._admit(found[0], f"{actor!r} ({found[0].name!r})", kind, trial)
@@ -200,8 +241,8 @@ class Table:
             raise PatchError(f"{refused}: {reason}") from None
 
     def by_actor(self, actor: str) -> ItemEntry:
-        """The entry whose canonical grant is ``actor``."""
-        found = [e for e in self.items.values() if e.actor == actor]
+        """The entry whose canonical grant is ``actor`` (a per-location entry's for each of its members)."""
+        found = [e for e in self.items.values() if e.grants(actor)]
         if len(found) != 1:
             raise PatchError(f"{actor!r}: expected one table item granting it, found {[e.name for e in found]}")
         return found[0]
@@ -261,6 +302,7 @@ def _builder(source: str, name: str, info: Any) -> BuilderOptions:
     return BuilderOptions(
         name,
         info["animation"],
+        info["animation_set"],
         info["pack"],
         info["heaps"],
         info["pouch_get_type"],
@@ -268,6 +310,8 @@ def _builder(source: str, name: str, info: Any) -> BuilderOptions:
         tuple(dropped),
         info["glow"],
         info["receipt"],
+        info["identity"],
+        info["model_variation"],
     )
 
 
@@ -292,7 +336,7 @@ def parse(data: Mapping[str, Any], *, source: str = "<data>") -> Table:
     owners: dict[str, str] = {}
     for name, info in data.get("items", {}).items():
         where = f"item {name!r}"
-        if name not in known_items:
+        if name not in known_items and name not in CUSTOM_ITEMS:
             _refuse(source, f"unknown item {name!r}: not a logic item of data/item_actors.toml")
         if stray := sorted(set(info) - _ITEM_KEYS):
             _refuse(source, f"{where}: unknown key {stray[0]!r} (a generated name is derived, never given)")
@@ -302,6 +346,14 @@ def parse(data: Mapping[str, Any], *, source: str = "<data>") -> Table:
         actor, grant, representation = info["actor"], info["grant"], info["representation"]
         if grant not in GRANT_TYPES:
             _refuse(source, f"{where}: unknown grant type {grant!r}; known {list(GRANT_TYPES)}")
+        if name in CUSTOM_ITEMS and (actor, grant, representation) != (CUSTOM_ITEMS[name], FOREIGN_GRANT, GENERATED):
+            _refuse(
+                source,
+                f"{where}: a custom item is actor {CUSTOM_ITEMS[name]!r}, grant {FOREIGN_GRANT!r}, generated; "
+                f"not {(actor, grant, representation)!r}",
+            )
+        if grant == FOREIGN_GRANT and name not in CUSTOM_ITEMS:
+            _refuse(source, f"{where}: only the custom items {list(CUSTOM_ITEMS)} have the grant {FOREIGN_GRANT!r}")
         if representation == GENERATED:
             if "world_actor" in info:
                 _refuse(source, f"{where}: a generated item names no world_actor (it is {generated_name(actor)!r})")
