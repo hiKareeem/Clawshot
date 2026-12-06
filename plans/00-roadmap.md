@@ -55,6 +55,7 @@ The standing Settings backlog below was separated from round 8, not discarded.
 | 25 | 2026-11-30–2026-12-01 | Released 0.3.2 (`109d8cbc`): logic audit, Fast Fortress and Big Poe options, static hints, experimental Forest/Fire entrances and bounded ocarina/pickup checks; private and held work continued in round 26. | [Round 25](rounds/r25-overview.md) |
 | 26 | 2026-12-01–2026-12-02 | Released 0.3.3: dungeon access corrections, opt-in update notice, a faster file-codec groundwork (players unaffected), adult Fairy song logic and strict crater gates; crater descent followed in 0.3.4; held work carried to round 27. | [Round 26](rounds/r26-overview.md) |
 | 27 | 2026-12-03–2026-12-06 | Released 0.3.4–0.3.7: world pickups #44/#45, Big Poe/heart-scene/preload repairs, remake logic corrections, entrance/writer hardening, tracker supplies/silver, presets/settings carry-over and stable OBS; bounded download checks played. | [Round 27](rounds/r27-overview.md) |
+| 28 | 2026-12-06– | In progress: Longshot 4 support for Play and the tracker (0.3.8), the Recommended fill retry and command-line settings validation, and automated Great Fairy visits. | [Round 28](rounds/r28-overview.md) |
 
 Outside the rounds, awaiting a maintainer's played check: tracker auto checks (gifts read from native flags,
 [design record](tracker-auto-checks.md)), checklist [tracker-auto-checks-play.md](tracker-auto-checks-play.md), static
