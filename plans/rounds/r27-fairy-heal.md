@@ -10,4 +10,17 @@ Claude also ran the same released 0.3.5 summit Piece of Heart from two private s
 
 **Proof boundaries.** Synthetic coverage follows the award and guard through the writer and checks byte identity for an unaffected output. The dump oracle writes both heart actors at all six sources and compares their grant and cure to the native NPC pair, including each source's registration. Neither is a playtest. The summit cannot stand in for every scene: Courage and Wisdom have additional gauge animations, and Din has a separate no-magic branch.
 
+**Headless results on the fix (2026-12-05).** On Longshot 3.2.0, Claude ran the summit visit on four seeds the generator wrote at `cfd5a37d`, each built from the settings and seed number of a released-0.3.5 test seed. All four returned control. This is an automated run, not Kareem's play.
+
+| Summit reward | Pieces held before | Award | Hearts shown / live MaxLife | Control after the last text |
+|---|---|---|---|---|
+| Heart Container | zero | MaxLife 16 to 20, once | 5 / 20 | 8.77 s |
+| Megaton Hammer | zero | the item, once; MaxLife stays 16 | not read / 16 | 8.88 s |
+| Piece of Heart | zero | stock 0 to 1; MaxLife stays 16 | 4 / 16 | 8.09 s |
+| Piece of Heart | three | stock 3 to 0, MaxLife 16 to 20, once | 5 / 20 | 8.92 s |
+
+In each run the farewell page appeared, the event ended and a stick probe moved Link 0.30 m. The Megaton Hammer seed's written files are byte-identical to its 0.3.5 build; the Heart Container seed differs from its 0.3.5 build in four files (the summit fountain's flow, `Dm_SY_GetInEvent`, the analyzed event table and the resource size table) and keeps every placement. Both Piece of Heart runs needed a second attempt: on the first, the driver's text reader failed to recognise the advice page three times and stopped without pressing A, with the award already counted once; the unchanged rerun returned. Sessions: `20261205-191813-a912424d` (Heart Container), `20261205-192211-b9f2d13c` (Megaton Hammer), `20261205-193315-0d9c99ef` and `20261205-193701-e33a7e28` (Piece of Heart), under `work/r27-issue47/summit-candidate-v2-claude/sessions/`.
+
+Still open: only the summit fountain was run. The other five fountains rest on the dump oracle above, and nobody has played any fountain by hand on the fix.
+
 Access audit (read-only, excluded): under E:/OOTRemake/work/: saves/bender-2026-11-26/clawshot-saves/ (approved), save-backups/, rounds/r23/lh-tree/save-discriminator/, r15-token-impl/; text search rooted at E:/OOTRemake/work/. Neither E:/OOTRemake/work/r15-play/ nor C:/Users/hi/OneDrive/Documents/Clawshot/ was opened by name. Cannot certify no indirect reads: search included the former; the backup walk did not reject junctions. No writes or private contents in the packet.
