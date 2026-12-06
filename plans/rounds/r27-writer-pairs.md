@@ -677,3 +677,54 @@ warnings remain unrelated to this repair. Scoped Ruff format/check passed for bo
 Both reported key-binding cases and the unchanged strict factory-declaration assertion pass. No production
 code changed for this repair. No dump test, seed write, game launch or browser driver was run; the earlier
 native composition receipts in this report predate the PR #45 integration and are not new batch dump proof.
+
+## State at round close
+
+### Finished and shipped
+
+This track shipped in **0.3.7**, tag `v0.3.7`, release head
+`4e3247703455ebdb81ab60e6a690c28ac7ce5024`. Finished: the writer/unit inventory, strict synthetic
+producer and pair declarations, native composition matrices, public-generation returned-writer handoff
+tests, the PR #45 read-call audit and explicit giver-hint stand-in signature, and the separately authorized
+pedestal first-bag fix reusing `bags.patch_grants`. No implementation work from this track is held.
+
+The orchestrator reported that batch 3 at `23f4fe13` passed its complete gate: 6977 synthetic tests,
+1058 dump tests with two known skips, sweeps with zero refused seeds, and Defaults output identical to
+0.3.6. Those are orchestrator receipts, not additional runs by this track. The reported release play checks
+for Darunia, beans and OBS do not close the pedestal rows below.
+
+### Unfinished player receipts and staging
+
+The three pedestal receipts remain unplayed. **No gameplay packet, built seed, private save baseline,
+launcher or staging folder was created by this track.** There is therefore no local packet folder to name
+and **no gameplay launcher depending on this worktree, its `.venv`, or a built seed**. The local test-runner
+scripts and diagnostic logs are not player packets.
+
+All three proposed rows have source-only pin `75c6f3992e9f0318a05808131ad7a196d206dbdd`, the last
+focused-tested integration head; none has a pinned executable packet. The original checklist targets
+Longshot 3.2.0 and is not evidence on Longshot 4.
+
+| Unplayed row | What the player must see | Minutes |
+|---|---|---:|
+| Pedestal stick | With no Stick Bag before the first pull, receive the small bag and stick silently; finish the adult/Rauru handoff without an input wait; a repeat pull gives neither twice. | 10 |
+| Pedestal nuts | Receive nuts without replacing an existing bag; a separately documented missing-bag control receives the small bag. Normal handoff and no repeat grant. Missing-bag control is not an ordinary-new-game claim. | 10 |
+| Pedestal non-family control | Receive the non-family reward once, no companion bag or unexpected equip, and unchanged first-pull and repeat-travel handoff. | 5 |
+
+No runtime result for these rows is claimed. The synthetic guard's limits remain those listed above;
+passing declarations and native compositions do not prove gameplay.
+
+### Last verification and next round
+
+The last test command run by this track, after the clean 0.3.6 merge, exercised
+`test_key_bindings.py`, `test_writer_pairs.py`, `test_fairy_heal.py` and `test_gifts.py`:
+**83 passed in 12.63 seconds** at `75c6f3992e9f0318a05808131ad7a196d206dbdd`.
+It used two workers, `CLAWSHOT_WORKERS=1`, BelowNormal/windowless children, unset dump variables and a
+fresh zero-game process query. No tests, seed build, compiled build, browser driver or game were run
+for this round-close documentation update.
+
+First next round: confirm the maintainer's runtime and obtain approval to stage the three private
+first-pull controls from current main, starting from release `4e3247703455ebdb81ab60e6a690c28ac7ce5024`
+or its approved successor. All three need fresh seed output, explicit save baselines and self-contained
+launchers outside this worktree; nothing executable is available to reuse here. Record the actual source
+head, runtime and packet folders then. Do not reuse this worktree's environment after its pane closes,
+and do not treat the older native receipts as proof on a new runtime.
