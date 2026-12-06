@@ -119,5 +119,64 @@ silver-puzzle failures. Full pytest output is retained outside the repository. T
 requires one search for unchanged inventory and a second after an item changes; its spy now observes the
 constructor in the silver collector.
 
-**Unproven:** the maintainer's frozen browser replay, including the additional synthetic silver step
-(approximately two minutes, maximum four). No browser step or native gameplay run is claimed.
+**Browser evidence on `65c5fe24`, reported by Claude:** frozen rows passed 6/6 with source immutability;
+the synthetic silver step passed and its PNG was viewed. These are browser readings, not native gameplay.
+
+## Follow-up: one explanation route, lazy story searches
+
+Claude requested the read-only review follow-up on child branch `r27/tracker-silver-2`, from
+`65c5fe249d7c5fb91a48292e0e1d4c16c3aa2d07`. The gated `r27/tracker-silver` branch is unchanged.
+This follow-up changes neither authoritative reachability nor collected state nor the After wording.
+
+Supplies and projected puzzles are now minimised against one shared counterfactual route. Sources are tried
+first, then puzzles: an alternative drop-or-puzzle route retains the puzzle explanation, while a route needing
+both retains both. The two fields remain separate for display but explain the same sufficient route.
+Tests use five invented rupees, a reachable sword-based stick drop and unread stick stock; they assert
+literal explanations for OR and AND checks and unchanged raw inventory/collection state.
+
+Story-gate counterfactuals are not built unless an area has an unfinished check and a zero total for an age.
+An unchanged poll reuses any searches already needed; an inventory change invalidates that cache as before.
+The two-story-event synthetic fixture pins the cumulative constructor counts below.
+
+| Fixture | Before: first / same poll / changed inventory | After: first / same poll / changed inventory |
+|---|---|---|
+| Open reachable check | 3 / 3 / 6 | 1 / 1 / 2 |
+| All listed checks finished | 3 / 3 / 6 | 1 / 1 / 2 |
+| Open check behind a saved story gate | 3 / 3 / 6 | 3 / 3 / 6 |
+| Open check closed only for the child age | 3 / 3 / 6 | 3 / 3 / 6 |
+
+**Measured after release:** one single-process probe ran the actual parent logic module from Git alongside
+this follow-up, with unchanged dependencies and the same invented two-gate fixture. Both sets of constructor
+counts match the table. The documented `--settings` / `--print-settings` path accepted the crafted
+`SilverRupee` recipe with exit status 0; no seed was built.
+
+### Who can supply a silver-shuffle recipe?
+
+[The app choices](../../src/clawshot/app/settings.toml) and
+[the explicit CLI `--shuffle` choices](../../src/clawshot/__main__.py) omit `SilverRupee`.
+The app's schema rejects unsupported selections. However, the documented `--settings` option decodes a
+hand-crafted CS1 recipe using the generic `Settings.from_string`; absent exclusion-list validation, the CLI
+does not apply the app's choice whitelist before `--print-settings`. Therefore the warning cannot accurately
+be called unreachable for every documented CLI input. It remains a custom-recipe guard, not a supported
+silver-shuffle play option. The note intentionally still describes the recipe when every clear is saved.
+No generator validation, public option, warning text or policy is changed here.
+
+The parent browser results above do not validate this follow-up. The maintainer reruns the frozen and silver
+drivers on the follow-up head; those replays remain outstanding.
+
+### Follow-up verification after release
+
+All code edits preceded these green checks. Each execution probe/test stage began with a fresh successful
+zero-game process query and used BelowNormal priority, no window, one generator worker and unset dump variables.
+Pytest used two xdist workers. No dump-tier run, standalone seed write, browser, game or merge was performed.
+
+| Check | Result |
+|---|---|
+| Focused tracker and round-22 tracker files, 19 files | 456 passed, 1 skipped |
+| Whole synthetic tier | 6515 passed, 1049 skipped, 6 existing pytest deprecation warnings |
+| Ruff format/check on the three changed Python files | Passed |
+| Actual-parent/current constructor-count probe and crafted CLI recipe acceptance | Passed |
+
+The six new synthetic cases cover alternative and joint explanations plus reachable, finished, blocked and
+one-age-blocked story-gate caching. The already-played report assertions remain intact. Full execution output
+is retained outside the repository. The After wording and authoritative reachability/collection policy are unchanged.

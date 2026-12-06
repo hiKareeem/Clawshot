@@ -7,7 +7,7 @@ from test_tracker_logic_inventory import seed
 from test_tracker_state import parse
 
 from clawshot.generate import Settings
-from clawshot.tracker.logic import LogicWorld, SeedLogic
+from clawshot.tracker.logic import LogicWorld, SeedLogic, inventory
 from clawshot.world import Search, build_world, load_spec
 
 
@@ -223,3 +223,70 @@ def test_held_copy_keeps_darunias_vanilla_bonus_empty_not_falsely_collected(brac
     assert row["collected"] is True
     assert row.get("empty", False) is (gift is not True)
     assert row["basis"] == ("inventory" if gift else "empty_bonus")
+
+
+def mixed_puzzle_world():
+    group = "Silver Rupee (Ice Cavern Spinning Scythe)"
+    silver = "(Silver_Rupee_Ice_Cavern_Spinning_Scythe, 5)"
+    return build_world(
+        {
+            "start": "Root",
+            "goal": "True",
+            "items": {
+                "Master Sword": {},
+                "Deku Stick Drop": {"type": "Drop"},
+                group: {"type": "SilverRupee"},
+            },
+            "regions": [
+                {
+                    "name": "Root",
+                    "events": {"Deku Stick Drop": "Master_Sword"},
+                    "locations": {
+                        **{
+                            f"Toy silver rupee {n}": {"type": "SilverRupee", "vanilla": group, "rule": "True"}
+                            for n in range(5)
+                        },
+                        "Alternative route": {"type": "Chest", "rule": f"Deku_Stick_Drop or {silver}"},
+                        "Joint route": {"type": "Chest", "rule": f"Deku_Stick_Drop and {silver}"},
+                    },
+                }
+            ],
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    ("check", "sources"),
+    [
+        ("Alternative route", []),
+        (
+            "Joint route",
+            [
+                {
+                    "item": "Deku Stick Drop",
+                    "sources": [{"region": "Root", "ages": ["child", "adult"], "rule": "Master_Sword"}],
+                }
+            ],
+        ),
+    ],
+)
+def test_unread_sticks_and_unsolved_silvers_name_one_shared_sufficient_route(check, sources):
+    world = mixed_puzzle_world()
+    logic = tracker(world)
+    saved = parse({"IceCavern_Room05_Unlocked": False}, stock("Weapon_Sword_Master"))
+    # This is the review's legacy unread-stock case, not zero held sticks / the restock counterfactual.
+    assert saved.int_value("PouchData.Item_DekuStick.StockNum") is None
+    raw = inventory(seed(), saved, world)
+    assert raw.counts.get("Silver Rupee (Ice Cavern Spinning Scythe)", 0) == 0
+    state = {"areas": [{"checks": [{"id": check, "collected": False}]}]}
+    logic.annotate(state, seed(), saved)
+    [row] = state["areas"][0]["checks"]
+    assert row["in_logic"] == {"child": True, "adult": True, "either": True}
+    assert row["reachable_now"] == {"child": True, "adult": True, "either": True}
+    assert row["restock"] == {"child": False, "adult": False, "either": False}
+    for age in ("child", "adult", "either"):
+        assert row.get("assumed_sources", {}).get(age, []) == sources
+        assert row["after_puzzles"][age] == ["the silver rupees in the Ice Cavern's scythe room"]
+    assert row["collected"] is False
+    assert saved.flag("IceCavern_Room05_Unlocked") is False
+    assert inventory(seed(), saved, world).as_json() == raw.as_json()

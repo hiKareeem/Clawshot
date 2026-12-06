@@ -630,9 +630,9 @@ def save_age(save: save_format.Save | None) -> str | None:
 class _SourceLogic:
     """Explain derived resource items, never change the authoritative search.
 
-    Counterfactual searches disable resource-event grants, not story/age events or saved items. For a check that
-    then closes, remove dispensable resources in world order to retain one sufficient route (not every possible
-    route). Searches and explanations live only as long as the saved inventory; no placed reward is consulted.
+    Counterfactual searches disable resource-event grants and projected puzzles, never story/age events or saved
+    items. Remove dispensable sources in world order, then puzzles, to retain one shared sufficient route.
+    Searches and explanations live only as long as the saved inventory; no placed reward is consulted.
     """
 
     def __init__(
@@ -664,51 +664,67 @@ class _SourceLogic:
                 and any(full.inventory(age).get(event.name, 0) for age in (CHILD, ADULT))
             )
         )
-        self.searches = {frozenset(self.names): full}
-        self.explanations: dict[tuple[str, str], list[dict[str, Any]]] = {}
+        self.searches: dict[tuple[frozenset[str], frozenset[str]], Search] = {}
+        self.explanations: dict[tuple[str, str], tuple[list[dict[str, Any]], list[str]]] = {}
         self.adjusted = frozenset(name for name in inv.source_exceptions if inv.counts.get(name))
         self._unadjusted: Search | None = None
         self.puzzle_names = puzzles.derived(full)
-        self.puzzle_searches = {frozenset(self.puzzle_names): full}
-        self.puzzle_explanations: dict[tuple[str, str], list[str]] = {}
+        self.searches[frozenset(self.names), frozenset(self.puzzle_names)] = full
 
-    def _search(self, allowed: frozenset[str]) -> Search:
-        if allowed not in self.searches:
+    def _search(self, allowed: frozenset[str], puzzles: frozenset[str]) -> Search:
+        key = allowed, puzzles
+        if key not in self.searches:
             excluded = set(self.names) - allowed
-            world = replace(self.world, events=[event for event in self.world.events if event.name not in excluded])
-            self.searches[allowed] = self.collector.search(world, self.items, self.unknown)
-        return self.searches[allowed]
+            world = (
+                replace(self.world, events=[event for event in self.world.events if event.name not in excluded])
+                if excluded
+                else self.world
+            )
+            self.searches[key] = self.collector.search(
+                world, self.items, self.unknown, excluded=frozenset(self.puzzle_names) - puzzles
+            )
+        return self.searches[key]
 
-    def explain(self, location: Location, key: str) -> list[dict[str, Any]]:
+    def explain(self, location: Location, key: str) -> tuple[list[dict[str, Any]], list[str]]:
+        """Minimise supplies and projected puzzles together, so alternatives cannot erase both explanations."""
         cached = (location.name, key)
         if cached in self.explanations:
             return self.explanations[cached]
         age = None if key == "either" else key
-        result = []
-        if self.names and not self._search(frozenset()).can_access(location, age):
-            needed = frozenset(self.names)
+        needed, puzzles = frozenset(self.names), frozenset(self.puzzle_names)
+        if (needed or puzzles) and self._search(frozenset(), frozenset()).can_access(location, age):
+            needed, puzzles = frozenset(), frozenset()
+        else:
             for name in self.names:
                 without = needed - {name}
-                if self._search(without).can_access(location, age):
+                if self._search(without, puzzles).can_access(location, age):
                     needed = without
-            for name in self.names:
-                if name not in needed:
+            for name in self.puzzle_names:
+                without = puzzles - {name}
+                if self._search(needed, without).can_access(location, age):
+                    puzzles = without
+        result = []
+        for name in self.names:
+            if name not in needed:
+                continue
+            sources = []
+            first_source = self._search(needed - {name}, puzzles)
+            for event in self.world.events:
+                if event.name != name:
                     continue
-                sources = []
-                first_source = self._search(needed - {name})
-                for event in self.world.events:
-                    if event.name != name:
-                        continue
-                    source = Location(name, event.region, event.rule, "Event", None, event.source)
-                    ages = [a for a in (CHILD, ADULT) if first_source.can_access(source, a)]
-                    if ages:
-                        detail = {"region": event.region, "ages": ages, "rule": event.rule.text}
-                        if purchase := self.purchases.get(id(event)):
-                            detail["purchase"] = {**purchase, "budget": self.budget}
-                        sources.append(detail)
-                result.append({"item": name, "sources": sources})
-        self.explanations[cached] = result
-        return result
+                source = Location(name, event.region, event.rule, "Event", None, event.source)
+                ages = [a for a in (CHILD, ADULT) if first_source.can_access(source, a)]
+                if ages:
+                    detail = {"region": event.region, "ages": ages, "rule": event.rule.text}
+                    if purchase := self.purchases.get(id(event)):
+                        detail["purchase"] = {**purchase, "budget": self.budget}
+                    sources.append(detail)
+            result.append({"item": name, "sources": sources})
+        self.explanations[cached] = (
+            result,
+            [self.collector.after[name] for name in self.puzzle_names if name in puzzles],
+        )
+        return self.explanations[cached]
 
     def adjustments(self, location: Location, key: str) -> list[str]:
         """Held credit that makes this route possible but the seed's own source policy would not count."""
@@ -719,35 +735,6 @@ class _SourceLogic:
                 self.world, [name for name in self.items if name not in self.adjusted], self.unknown
             )
         return [] if self._unadjusted.can_access(location, None if key == "either" else key) else sorted(self.adjusted)
-
-    def _puzzle_search(self, allowed: frozenset[str]) -> Search:
-        if allowed not in self.puzzle_searches:
-            self.puzzle_searches[allowed] = self.collector.search(
-                self.world,
-                self.items,
-                self.unknown,
-                excluded=frozenset(self.puzzle_names) - allowed,
-            )
-        return self.puzzle_searches[allowed]
-
-    def puzzle_requirements(self, location: Location, key: str) -> list[str]:
-        """One sufficient set of projected puzzles, never saved clears or a claim of collected rewards."""
-        if not self.puzzle_names:
-            return []
-        cached = location.name, key
-        if cached not in self.puzzle_explanations:
-            age = None if key == "either" else key
-            needed = frozenset()
-            if not self._puzzle_search(needed).can_access(location, age):
-                needed = frozenset(self.puzzle_names)
-                for name in self.puzzle_names:
-                    without = needed - {name}
-                    if self._puzzle_search(without).can_access(location, age):
-                        needed = without
-            self.puzzle_explanations[cached] = [
-                self.collector.after[name] for name in self.puzzle_names if name in needed
-            ]
-        return self.puzzle_explanations[cached]
 
 
 class _RestockLogic:
@@ -1071,6 +1058,15 @@ class SeedLogic:
         self, checks: list[dict[str, Any]], inv: Inventory, totals: Mapping[str, int]
     ) -> dict[str, list[str]]:
         """One read-but-undone saved event alone makes at least one otherwise closed check reachable."""
+        if all(totals.values()):
+            return {}
+        open_checks = [
+            entry
+            for entry in checks
+            if entry["collected"] is not True and not entry.get("marked") and not entry.get("skipped")
+        ]
+        if not open_checks:
+            return {}
         if self._after_searches is None:
             world = self._search.world
             items = search_items(inv, world)
@@ -1080,11 +1076,6 @@ class SeedLogic:
                 for name in self._gates
                 if not inv.counts.get(name) and f"story: {name}" not in unknown
             }
-        open_checks = [
-            entry
-            for entry in checks
-            if entry["collected"] is not True and not entry.get("marked") and not entry.get("skipped")
-        ]
         return {
             key: [
                 self._gates[name]
@@ -1208,9 +1199,8 @@ def _flag_open(
                 continue
             allowed = restock.route(location, key) if middle[key] else frozenset()
             sources = restock.sources(allowed)
-            assumed[key] = sources.explain(location, key)
+            assumed[key], puzzles[key] = sources.explain(location, key)
             adjusted[key] = sources.adjustments(location, key)
-            puzzles[key] = sources.puzzle_requirements(location, key)
             if middle[key]:
                 requirements[key] = restock.explain(location, key)
             else:

@@ -8,6 +8,7 @@ from test_tracker_state import parse
 
 from clawshot.generate import Settings
 from clawshot.patch.logic_world import logic_world
+from clawshot.tracker import logic as tracker_logic
 from clawshot.tracker.logic import LogicWorld, SeedLogic, inventory, load_mapping, search_items
 from clawshot.tracker.seeds import Check
 from clawshot.world import Search, build_world
@@ -64,7 +65,7 @@ GEAR = stock("Weapon_Sword_Kokiri") | stock("Weapon_Shield_Deku") | stock("Item_
 GATE_AREAS = {"Forest": ["Forest Chest"], "Field": ["Field Chest"], "Behind Gate": ["Mask Shop Check"]}
 
 
-def gate_world():
+def gate_world(forest_rule="True"):
     """Both events under their exact logic names, each derivable from :data:`GEAR`."""
     return build_world(
         {
@@ -76,7 +77,7 @@ def gate_world():
                     "name": "Root",
                     "events": {GATE: "age == 'child' and Zeldas_Letter"},
                     "exits": {"Deku Tree": "True", "Hyrule Field": f"'{GOHMA}'", "Kak Behind Gate": f"'{GATE}'"},
-                    "locations": {"Forest Chest": {"type": "Chest", "rule": "True"}},
+                    "locations": {"Forest Chest": {"type": "Chest", "rule": forest_rule}},
                 },
                 {"name": "Deku Tree", "events": {GOHMA: "Kokiri_Sword and Deku_Shield"}},
                 {"name": "Hyrule Field", "locations": {"Field Chest": {"type": "Chest", "rule": "True"}}},
@@ -485,3 +486,55 @@ def test_child_cavern_lift_counts_a_held_bracelet_copy_like_darunias_gift(two_ag
         assert copied[name]["in_logic"] == {"child": True, "adult": False, "either": True}, name
         assert gift[name]["in_logic"]["child"] is True, name
         assert gift[name]["in_logic"]["adult"] is False, name
+
+
+@pytest.mark.parametrize(
+    ("mode", "after_first", "after_same", "after_changed"),
+    [("open", 1, 1, 2), ("finished", 1, 1, 2), ("blocked", 3, 3, 6), ("child-blocked", 3, 3, 6)],
+)
+def test_story_gate_searches_wait_for_a_closed_open_check_and_cache_per_inventory(
+    monkeypatch, mode, after_first, after_same, after_changed
+):
+    built = []
+    real = tracker_logic.silver.Search
+
+    def counting(*args, **kwargs):
+        built.append(1)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(tracker_logic.silver, "Search", counting)
+    world = gate_world("age == 'adult' or 'Defeat Queen Gohma'") if mode == "child-blocked" else gate_world()
+    logic = tracker(world)
+    location = "Field Chest" if mode == "blocked" else "Forest Chest"
+
+    def poll(gear):
+        entry = {"id": location, "collected": mode == "finished"}
+        state = {"areas": [{"name": "Toy area", "checks": [entry]}]}
+        saved = parse({GOHMA_FLAG: False, GATE_FLAG: False}, gear)
+        logic.annotate(state, seed(), saved)
+        area = state["areas"][0]
+        if mode == "blocked":
+            assert area["after_events"] == {
+                "child": ["Defeat Queen Gohma"],
+                "adult": ["Defeat Queen Gohma"],
+                "either": ["Defeat Queen Gohma"],
+            }
+            assert entry["in_logic"] == {"child": False, "adult": False, "either": False}
+        elif mode == "child-blocked":
+            assert area["after_events"] == {
+                "child": ["Defeat Queen Gohma"],
+                "adult": [],
+                "either": [],
+            }
+            assert entry["in_logic"] == {"child": False, "adult": True, "either": True}
+        else:
+            assert "after_events" not in area
+            assert entry["collected"] is (mode == "finished")
+        return state
+
+    poll(GEAR)
+    assert len(built) == after_first
+    poll(GEAR)
+    assert len(built) == after_same
+    poll(GEAR | {"PouchData.Weapon_Sword_Kokiri.StockNum": 0})
+    assert len(built) == after_changed
