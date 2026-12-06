@@ -57,7 +57,7 @@ def seed_identity(seed: Seed) -> str:
 
 
 class MarkStore:
-    """The marks file, read once and rewritten whenever a mark changes. Thread-safe."""
+    """The marks file, cached until reload and rewritten whenever a mark changes. Thread-safe."""
 
     def __init__(self, path: Path | None = None) -> None:
         self.path = Path(path) if path is not None else marks_path()
@@ -91,6 +91,41 @@ class MarkStore:
                 "file is kept until you change a mark."
             )
         return self._data
+
+    def reload(self) -> None:
+        """Forget cached bytes when the tracker enters another save namespace."""
+        with self._lock:
+            self._data, self.warning = None, ""
+
+    def copy_accounts(self, seed_id: str, source: Path, target: Path, accounts: Iterable[str]) -> int:
+        """Snapshot both tables for freshly copied seed saves; never share or change the legacy namespaces.
+
+        Called before publishing a new profile. A stopped publication can leave unused destination entries; another
+        creation replaces those entries with a fresh snapshot. Existing profiles never call this method.
+        """
+        with self._lock:
+            self.reload()
+            current = self._load()
+            if self.warning:
+                raise ValueError(self.warning)
+            data = {table: {key: dict(slots) for key, slots in seeds.items()} for table, seeds in current.items()}
+            copied = 0
+            for account in sorted(set(accounts)):
+                origin, destination = str(source / account), str(target / account)
+                for table in TABLES:
+                    checks = current[table].get(seed_id, {}).get(origin, ())
+                    namespaces = data[table].setdefault(seed_id, {})
+                    if checks:
+                        namespaces[destination] = list(checks)
+                        copied += len(checks)
+                    else:
+                        namespaces.pop(destination, None)
+                    if not namespaces:
+                        data[table].pop(seed_id)
+            if data != current:
+                self._write(data)
+                self._data, self.warning = data, ""
+            return copied
 
     def marks(self, seed_id: str, slot: str, *, table: str = MARKS) -> frozenset[str]:
         with self._lock:

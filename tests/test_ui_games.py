@@ -8,10 +8,12 @@ import pytest
 from test_app import app_source as app_source
 from test_app import synthetic_run, synthetic_spec
 from test_app_play import made_ui_seed as made_ui_seed
+from test_pack_longshot4 import info_result, launcher4
 from test_ui import request, running_server
 
 from clawshot.app import Jobs
 from clawshot.app.preferences import Preferences
+from clawshot.pack import runtime
 from clawshot.pack.runtime import prepare_user
 from clawshot.ui.server import Application
 
@@ -77,3 +79,65 @@ def test_http_migrates_game_selection_switches_and_rejects_changed_seed(made_ui_
         assert (root / "user").is_dir() and not list((root / "user").iterdir())
         assert not (root / "longshot_log.txt").exists()
     assert Preferences(config).snapshot()["game"] == str(hookshot)
+
+
+def test_http_launcher2_detection_play_repeat_and_modified_profile_refusal(made_ui_seed, tmp_path, monkeypatch):
+    result, _, _ = made_ui_seed
+    home = launcher4(tmp_path)
+    preferences = Preferences(tmp_path / "paths.json")
+    preferences.remember_root(result["output"])
+    app = Application(Jobs(synthetic_run), spec=synthetic_spec(), preferences=preferences, allow_play=True)
+    started, checked = [], []
+    monkeypatch.setattr(runtime, "running_process_names", lambda: ["LongshotLauncher.exe"])
+
+    def runner(command, **kwargs):
+        checked.append(command)
+        return info_result()
+
+    def popen(command, **kwargs):
+        started.append((command, kwargs))
+        return SimpleNamespace(poll=lambda: 0)
+
+    monkeypatch.setattr(runtime.subprocess, "Popen", popen)
+    monkeypatch.setattr(runtime.subprocess, "run", runner)
+    with running_server(app) as server:
+        status, _, detected = request(server, "detect", {"game": str(home.launcher)})
+        assert status == 200, detected
+        assert detected["game"]["start_form"] == "profile"
+        assert detected["game"]["player_profile"] == str(home.player)
+        assert detected["game"]["version"] == "v4.0.0"
+        assert request(server, "select-seed", {"output": result["output"]})[0] == 200
+        status, _, played = request(server, "play", {"game": str(home.launcher)})
+        assert status == 200, played
+        root = Path(result["output"])
+        assert played["user"] == str(root / "profile/saves")
+        assert played["log"] == str(home.build / "diagnostics/logs/longshot_log.txt")
+        assert played["options"]["copied"] == ["option.sav", "account.sav", "settings"]
+        assert started[0][0] == [str(home.exe), "play", "--profile", str(root / "profile"), "--output", "user"]
+        assert checked[0] == [str(home.exe), "info", "--profile", str(root / "profile"), "--output", "json"]
+        assert request(server, "play", {"game": str(home.launcher)})[2]["options"]["copied"] == []
+        (root / "profile/mods/seed/romfs/extra-file").write_bytes(b"must refuse")
+        status, _, refusal = request(server, "play", {"game": str(home.launcher)})
+        assert status == 400 and "differs from the verified seed" in refusal["error"]
+        assert len(started) == len(checked) == 2
+        assert request(server, "schema")[2]["paths"]["game"] == str(home.launcher)
+
+
+@pytest.mark.parametrize(
+    "code,words", [(123, "already playing or building"), (121, "could not build or start"), (120, "has no game copy")]
+)
+def test_player_reports_frontend_failure_statuses(made_ui_seed, tmp_path, monkeypatch, code, words):
+    result, _, _ = made_ui_seed
+    home = launcher4(tmp_path)
+    from clawshot.app.play import Player
+
+    status = [None]
+    monkeypatch.setattr(
+        "clawshot.app.play.start_game",
+        lambda plan: (SimpleNamespace(poll=lambda: status[0]), {"copied": [], "missing": []}),
+    )
+    player = Player()
+    assert player.start(result, str(home.launcher))["running"]
+    status[0] = code
+    snapshot = player.snapshot()
+    assert not snapshot["running"] and words in snapshot["error"]

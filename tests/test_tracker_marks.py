@@ -139,3 +139,40 @@ def test_a_file_without_skips_keeps_its_bytes_and_an_old_file_reads(folder):
     store.set("seed-1", "C:/saves", "B", True, table=marks.SKIPS)
     store.set("seed-1", "C:/saves", "B", False, table=marks.SKIPS)
     assert (folder / marks.MARKS_FILE).read_text(encoding="utf-8") == old
+
+
+def test_copy_accounts_snapshots_both_tables_and_only_the_matching_seed_accounts(folder):
+    store = marks.MarkStore()
+    source, target = folder / "user/save", folder / "profile/saves/save"
+    for account in ("first", "second"):
+        store.set("seed", str(source / account), account + " shop", True)
+        store.set("seed", str(source / account), account + " chest", True, table=marks.SKIPS)
+    store.set("other-seed", str(source / "first"), "unrelated seed", True)
+    store.set("seed", str(target / "first"), "stale unpublished profile", True)
+    assert store.copy_accounts("seed", source, target, ["second", "first"]) == 4
+    reloaded = marks.MarkStore()
+    for account in ("first", "second"):
+        assert reloaded.marks("seed", str(target / account)) == {account + " shop"}
+        assert reloaded.marks("seed", str(target / account), table=marks.SKIPS) == {account + " chest"}
+        assert reloaded.marks("seed", str(source / account)) == {account + " shop"}
+    assert reloaded.marks("other-seed", str(source / "first")) == {"unrelated seed"}
+    assert reloaded.marks("other-seed", str(target / "first")) == set()
+    reloaded.clear("seed", str(target / "first"))
+    assert marks.MarkStore().marks("seed", str(source / "first")) == {"first shop"}
+    assert marks.MarkStore().marks("seed", str(source / "first"), table=marks.SKIPS) == {"first chest"}
+
+
+def test_copy_without_marks_does_not_create_a_preferences_file(folder):
+    store = marks.MarkStore()
+    assert store.copy_accounts("seed", folder / "user", folder / "profile", ["account"]) == 0
+    assert not folder.exists()
+
+
+def test_copy_unreadable_marks_refuses_without_replacing_them(folder):
+    folder.mkdir()
+    path = folder / marks.MARKS_FILE
+    content = b"{unreadable manual state"
+    path.write_bytes(content)
+    with pytest.raises(ValueError, match="could not be read"):
+        marks.MarkStore().copy_accounts("seed", folder / "user", folder / "profile", ["account"])
+    assert path.read_bytes() == content

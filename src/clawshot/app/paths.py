@@ -156,7 +156,7 @@ def detect_game(value: str) -> dict:
         raise ValueError("Hookshot or Longshot folder does not exist")
     info = detect(path)
     result = asdict(info)
-    for key in ("selected_folder", "launcher", "folder", "exe", "romfs"):
+    for key in ("selected_folder", "launcher", "folder", "exe", "romfs", "player_profile"):
         result[key] = str(result[key]) if result[key] is not None else None
     result["nups"] = [str(file) for file in result["nups"]]
     result["folders"] = [str(folder) for folder in info.folders]

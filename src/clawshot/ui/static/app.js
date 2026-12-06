@@ -26,6 +26,7 @@ let playAvailable = false,
   playUnavailableReason = "",
   gameCanPlay = false,
   gameLabel = "",
+  gameProfile = false,
   playState = { running: false },
   resultOutput = "";
 let openAvailable = false,
@@ -1188,11 +1189,18 @@ async function detect(kind, fillDump = true) {
     } else {
       gameCanPlay = info.supports_mods && !info.reason;
       gameLabel = info.game;
+      gameProfile = info.start_form === "profile";
       field.value = info.selected_folder;
+      // A Longshot 4 library starts its default built version from a profile; HOS_MODS is not read there.
       status.textContent =
         gameLabel + " " +
         (info.version || "unknown version") +
-        (info.reason ? " · " + info.reason : " · mods supported");
+        (info.reason
+          ? " · " + info.reason
+          : gameProfile
+            ? " · Longshot 4 profile saves · your Longshot profile: " +
+              info.player_profile
+            : " · mods supported");
       if (info.reason) status.className = "value-cell detection bad";
       if (fillDump && !$("dump").value.trim()) {
         $("dump").value = info.romfs || info.nups[0] || "";
@@ -1240,7 +1248,13 @@ function renderPlay() {
         ? playUnavailableReason
         : !gameCanPlay
           ? "Choose Detect beside your Hookshot or Longshot folder on Game to enable Play."
-          : "Ready to play in " + gameLabel + " with separate saves for this seed.";
+          : playState.output === resultOutput && playState.error
+            ? playState.error
+            : "Ready to play in " +
+              gameLabel +
+              (gameProfile
+                ? " 4 with this seed's own profile and saves."
+                : " with separate saves for this seed.");
   $("play-paths").textContent =
     playState.output === resultOutput && playState.user
       ? "Seed saves: " + playState.user + " · Log: " + playState.log +
