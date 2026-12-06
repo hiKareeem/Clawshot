@@ -7,6 +7,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from clawshot.pack import PackError, check_version, generate, tree_digest
@@ -22,6 +23,26 @@ NOT_CHECKED = "Clawshot could not check running programs. Close Hookshot or Long
 SAVE_OPTIONS = ("option.sav", "account.sav")
 LONGSHOT_OPTIONS = "longshot_options.ini"
 ONCE = "Options are copied only when Play creates this seed's save folder, never over its files."
+PROFILE_KEYS = ("v", "color", "game", "language", "licenses", "upscalers", "version", "streamline", "prepare_shaders")
+# Switch precedence and run switches:
+# https://git.magicbean.dev/MagicBeanDev/Longshot/src/tag/v4.0.0/docs/dev/reference/switches.md
+# HOS_ can replace the filesystem/environment or force headless/scripted runs; LONGSHOT_ selects profiles,
+# development mods, build roots and executable modules. Keep device environment (notably SDL_) and GPU tuning.
+PROFILE_SWITCH_PREFIXES = ("HOS_", "LONGSHOT_")
+PROFILE_UNSET_SWITCHES = ("RX_VK_MENU_SCRIPT", "RX_VK_SHOTS", "RX_VK_DUMP")
+BUILD_REQUIRED = "Open the Longshot Launcher and build the game, then press Play again. Clawshot will not rebuild it."
+
+
+def profile_exit_refusal(code: int | None) -> str | None:
+    """The frontend's documented exit statuses, shown after an asynchronous player start."""
+    if code in (None, 0):
+        return None
+    messages = {
+        123: "This Longshot profile is already playing or building. Quit it, then press Play again.",
+        121: "Longshot could not build or start this profile. Check its game log and the Longshot Launcher.",
+        120: "This Longshot profile has no game copy. Choose your game in the Longshot Launcher, then press Play.",
+    }
+    return messages.get(code, f"Longshot stopped (exit {code}). Check its game log before trying again.")
 
 
 def play_refusal(exe: Path | str | None = None, platform: str | None = None) -> str:
@@ -77,9 +98,9 @@ def running_process_names() -> tuple[str, ...]:
 
 def game_running(process_lister=None) -> bool:
     lister = running_process_names if process_lister is None else process_lister
-    # Windows names are case-insensitive; a Linux program file is exactly "hookshot" or "longshot".
-    windows = {f"{program}.exe" for program in PROGRAMS.values()}
-    return any(name.casefold() in windows or name in PROGRAMS.values() for name in lister())
+    windows = {f"{program}.exe" for program in PROGRAMS.values()} | {"longshot-game.exe"}
+    linux = {*PROGRAMS.values(), "Longshot", "longshot-game"}
+    return any(name.casefold() in windows or name in linux for name in lister())
 
 
 def configuration(root: Path) -> tuple[dict, Path, Path | None]:
@@ -119,7 +140,7 @@ def make(root: Path) -> None:
     )
 
 
-def check_mod_layout(root: Path) -> None:
+def check_mod_layout(root: Path, *, profile: bool = False) -> None:
     """Require exactly seed, using v2.0.13 discovery facts (host/mods.c), never linked folders. Longshot's readme (Mods)
     describes the same discovery: <name>/romfs, deeper layouts, folders starting with - or _ off."""
     mods = []
@@ -132,6 +153,8 @@ def check_mod_layout(root: Path) -> None:
             return
         if depth < 4:
             for child in sorted(folder.iterdir()):
+                if profile and folder == root and child.name == "profile":
+                    continue
                 if child.name[0] not in ".-_" and child.is_dir():
                     walk(child, depth + 1)
 
@@ -189,6 +212,13 @@ def launch_plan(root: Path, game: Path) -> dict:
             )
     if installation.reason:
         raise PackError(installation.reason)
+    if installation.start_form == "profile":
+        return _profile_plan(root, installation)
+    if (root / "profile/mods/seed/romfs").is_dir():
+        raise PackError(
+            "This seed has moved to Longshot 4. To go back deliberately, delete this seed's profile folder "
+            "(including its Longshot 4 saves). Its earlier saves in user are unchanged."
+        )
     check_mod_layout(root)
     program = PROGRAMS[installation.game]
     user = root / "user"
@@ -213,6 +243,207 @@ def launch_plan(root: Path, game: Path) -> dict:
         "player_options": None if settings is None else str(settings),
         "log": str(log),
     }
+
+
+def _real_tree(folder: Path) -> None:
+    """Do not copy through, or hand the builder, a link into somebody else's files."""
+    if folder.resolve() != folder:
+        raise PackError(f"The seed profile contains a link: {folder}. Use a fresh output folder.")
+    for path in folder.rglob("*"):
+        if path.is_symlink() or path.is_junction():
+            raise PackError(f"The seed profile contains a link: {path}. Use a fresh output folder.")
+
+
+def _profile_record(path: Path) -> dict:
+    record = json.loads(path.read_text(encoding="utf-8-sig"))
+    if not isinstance(record, dict) or record.get("v", 1) != 1:
+        raise PackError(f"Cannot read this Longshot profile: {path}. Check it in the Longshot Launcher.")
+    return record
+
+
+def _profile_plan(root: Path, installation: GameInfo) -> dict:
+    check_mod_layout(root, profile=True)
+    _real_tree(root / "seed")
+    profile = root / "profile"
+    source = installation.player_profile
+    # A plain RomFS mod needs no manifest; its folder name is its local id (TESTED on 4.0.0).
+    mod = profile / "mods/seed"
+    digest = tree_digest(root / "seed/romfs")
+    plan = {
+        "game": installation.game,
+        "version": installation.version,
+        "start_form": "profile",
+        "command": [str(installation.exe), "play", "--profile", str(profile), "--output", "user"],
+        "info_command": [str(installation.exe), "info", "--profile", str(profile), "--output", "json"],
+        "cwd": str(installation.folder),
+        "environment": {},
+        "unset_environment": list(PROFILE_UNSET_SWITCHES),
+        "unset_environment_prefixes": list(PROFILE_SWITCH_PREFIXES),
+        "mod": str(mod),
+        "user": str(profile / "saves"),
+        "profile": str(profile),
+        "player_profile": str(source),
+        "player_user": str(source / "saves"),
+        "player_options": None,
+        "legacy_user": str(root / "user"),
+        "source_seed": str(root / "seed"),
+        "seed_sha256": tree_digest(root / "seed"),
+        "romfs_sha256": digest,
+        "log": str(installation.folder / "builds/default/diagnostics/logs/longshot_log.txt"),
+    }
+    if profile.exists() or profile.is_symlink():
+        _check_profile(plan)
+    return plan
+
+
+def _check_profile(plan: dict) -> dict:
+    profile = Path(plan["profile"])
+    _real_tree(profile)
+    if not (profile / "profile.json").is_file():
+        raise PackError("The seed profile is incomplete. Keep its saves and use a fresh output folder.")
+    if tree_digest(Path(plan["mod"]) / "romfs") != plan["romfs_sha256"]:
+        raise PackError("The seed profile's mod differs from the verified seed. Play refused; no files were replaced.")
+    if any(child.name != "romfs" for child in Path(plan["mod"]).iterdir()):
+        raise PackError("The seed profile's mod differs from the verified seed. Play refused; no files were replaced.")
+    record = _profile_record(profile / "profile.json")
+    mods = record.get("mods")
+    if not isinstance(mods, list) or not all(isinstance(entry, dict) for entry in mods):
+        raise PackError("The seed profile's mod list is unreadable. Enable only this seed in its Longshot profile.")
+    seed = [entry for entry in mods if entry.get("id") == "local/seed"]
+    if len(seed) != 1 or seed[0].get("path") != "mods/seed" or seed[0].get("on", True) is not True:
+        raise PackError("This seed is not enabled in its Longshot profile. Enable it, then press Play again.")
+    if any(
+        not isinstance(entry.get("id"), str)
+        or (
+            not entry["id"].startswith("system/") and entry["id"] != "local/seed" and entry.get("on", True) is not False
+        )
+        for entry in mods
+    ):
+        raise PackError("This seed's Longshot profile has another enabled mod. Enable only this seed, then press Play.")
+    return record
+
+
+def _prepare_profile_saves(plan: dict, profile: Path) -> dict:
+    """One migration boundary: a seed's legacy progress, else options/account only.
+
+    TESTED on 4.0.0: merely creating saves/save prevents the builder importing earlier ordinary progress.
+    Copy account/options when available, never ordinary slots.
+    """
+    legacy = Path(plan["legacy_user"]) / "save"
+    if next(legacy.glob("*/slot_[0-9][0-9]/progress.sav"), None) is not None:
+        _real_tree(legacy)
+        shutil.copytree(legacy, profile / "saves/save")
+        return {
+            "copied": ["seed saves"],
+            "missing": [],
+            "message": "This seed's earlier saves copied; originals kept. " + ONCE,
+        }
+    result = prepare_user(
+        {
+            "user": str(profile / "saves"),
+            "player_user": plan["player_user"],
+            "player_options": None,
+        }
+    )
+    (profile / "saves/save").mkdir(parents=True, exist_ok=True)
+    return result
+
+
+def prepare_profile(plan: dict) -> dict:
+    """Prepare without starting a program. Publish once; later refresh only documented build-selection keys."""
+    source_seed = Path(plan["source_seed"])
+    if tree_digest(source_seed) != plan["seed_sha256"]:
+        raise PackError("The seed changed after Play was planned. Play refused; generate a fresh seed.")
+    profile = Path(plan["profile"])
+    source = Path(plan["player_profile"])
+    player = _profile_record(source / "profile.json")
+    keys = {key: player[key] for key in PROFILE_KEYS if key in player}
+    if isinstance(keys.get("game"), str):
+        # Profile-relative inputs must still point at the same game after copying the profile elsewhere.
+        keys["game"] = str((source / keys["game"]).resolve())
+    if profile.exists() or profile.is_symlink():
+        record = _check_profile(plan)
+        refreshed = {key: value for key, value in record.items() if key not in PROFILE_KEYS} | keys
+        if refreshed != record:
+            temporary = profile / "profile.json.new"
+            with temporary.open("x", encoding="utf-8") as stream:
+                stream.write(json.dumps(refreshed, indent=2) + "\n")
+            temporary.replace(profile / "profile.json")
+        return {"copied": [], "missing": [], "message": "Existing seed saves, settings and mod list kept. " + ONCE}
+    staging = Path(tempfile.mkdtemp(prefix=".profile-", dir=profile.parent))
+    try:
+        shutil.copytree(source_seed / "romfs", staging / "mods/seed/romfs")
+        if tree_digest(staging / "mods/seed/romfs") != plan["romfs_sha256"]:
+            raise PackError("The seed changed while its profile was copied. Play refused.")
+        result = _prepare_profile_saves(plan, staging)
+        settings = source / "settings"
+        if settings.is_dir():
+            _real_tree(settings)
+            shutil.copytree(settings, staging / "settings")
+            result["copied"].append("settings")
+        system_mods = [
+            {"id": entry["id"], "on": entry.get("on", True)}
+            for entry in player.get("mods", [])
+            if isinstance(entry, dict) and isinstance(entry.get("id"), str) and entry["id"].startswith("system/")
+        ]
+        record = keys | {
+            "name": f"Clawshot {profile.parent.name}",
+            "mods_recorded": 1,
+            "mods": [*system_mods, {"id": "local/seed", "path": "mods/seed", "on": True}],
+        }
+        (staging / "profile.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+        # Do not inherit a build's test switches; the player's optional system-mod switches are in profile.json.
+        (staging / "longshot_env.txt").write_bytes(b"")
+        staging.rename(profile)
+        if "settings" in result["copied"]:
+            result["message"] += " Longshot settings copied once."
+        return result
+    finally:
+        if staging.exists():
+            shutil.rmtree(staging)
+
+
+def _launch_environment(plan: dict) -> dict:
+    prefixes = tuple(plan.get("unset_environment_prefixes", ()))
+    unset = {key.upper() for key in plan["unset_environment"]}
+    return {
+        key: value
+        for key, value in os.environ.items()
+        if key.upper() not in unset and not (prefixes and key.upper().startswith(prefixes))
+    } | plan["environment"]
+
+
+def _check_profile_build(plan: dict, env: dict, runner=None) -> None:
+    runner = subprocess.run if runner is None else runner
+    flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+    try:
+        result = runner(
+            plan["info_command"],
+            cwd=plan["cwd"],
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            stdin=subprocess.DEVNULL,
+            creationflags=flags,
+            timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        raise PackError(f"Could not check the Longshot build. {BUILD_REQUIRED}") from error
+    up_to_date = False
+    for line in result.stdout.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(event, dict):
+            continue
+        body = event.get("info", event)
+        if isinstance(body, dict) and isinstance(body.get("build"), dict):
+            up_to_date = body["build"].get("up_to_date") is True
+    if result.returncode != 0 or not up_to_date:
+        raise PackError(BUILD_REQUIRED)
 
 
 def prepare_user(plan: dict) -> dict:
@@ -263,12 +494,21 @@ def prepare_user(plan: dict) -> dict:
     return {"copied": copied, "missing": missing, "message": message + " " + ONCE}
 
 
-def start_game(plan: dict, *, process_lister=None) -> tuple[subprocess.Popen, dict]:
+def start_game(plan: dict, *, process_lister=None, runner=None) -> tuple[subprocess.Popen, dict]:
     """Execute a checked plan and return its process/options result; tests never invoke a real game."""
     if game_running(process_lister):
         raise PackError(RUNNING_GAME)
     if refusal := play_refusal(plan["command"][0]):
         raise PackError(refusal)
+    if plan.get("start_form") == "profile":
+        options = prepare_profile(plan)
+        env = _launch_environment(plan)
+        _check_profile_build(plan, env, runner)
+        if game_running(process_lister):
+            raise PackError(RUNNING_GAME)
+        # The game owns its shared build log. Never truncate it or redirect builder output over it.
+        flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+        return subprocess.Popen(plan["command"], cwd=plan["cwd"], env=env, creationflags=flags), options
     options = prepare_user(plan)
     env = dict(os.environ, **plan["environment"])
     for key in plan["unset_environment"]:
@@ -292,7 +532,10 @@ def play(root: Path, *, dry_run: bool = False) -> int:
     print(f"Seed {manifest['seed']} in {plan['game']}; isolated saves: {plan['user']}; log: {plan['log']}", flush=True)
     process, options = start_game(plan)
     print(options["message"], flush=True)
-    return process.wait()
+    code = process.wait()
+    if plan.get("start_form") == "profile" and (reason := profile_exit_refusal(code)):
+        raise PackError(reason)
+    return code
 
 
 def main(argv: list[str] | None = None) -> int:

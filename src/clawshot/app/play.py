@@ -4,7 +4,7 @@ import threading
 
 from clawshot.app.library import verified_seed
 from clawshot.app.paths import absolute_path
-from clawshot.pack.runtime import RUNNING_GAME, launch_plan, play_refusal, start_game
+from clawshot.pack.runtime import RUNNING_GAME, launch_plan, play_refusal, profile_exit_refusal, start_game
 
 
 def play_plan(result: dict | None, game: str) -> dict:
@@ -23,6 +23,7 @@ class Player:
         self.lock = threading.RLock()
         self.process = None
         self.paths = {}
+        self.start_form = "legacy"
 
     def start(self, result: dict | None, game: str) -> dict:
         if refusal := play_refusal():
@@ -37,6 +38,7 @@ class Player:
                 raise ValueError(
                     f"{plan['game']} could not start. Check its folder on Game and try Play again: {error}"
                 ) from error
+            self.start_form = plan.get("start_form", "legacy")
             self.paths = {key: plan[key] for key in ("game", "user", "log")} | {
                 "output": result["output"],
                 "options": options,
@@ -45,4 +47,8 @@ class Player:
 
     def snapshot(self) -> dict:
         with self.lock:
-            return {"running": self.process is not None and self.process.poll() is None, **self.paths}
+            code = self.process.poll() if self.process is not None else 0
+            state = {"running": self.process is not None and code is None, **self.paths}
+            if self.start_form == "profile":
+                state["error"] = profile_exit_refusal(code)
+            return state

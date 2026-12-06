@@ -3,6 +3,7 @@
 import os
 import struct
 import threading
+from pathlib import Path
 
 import pytest
 from test_tracker_state import build_save, make_seed
@@ -89,6 +90,33 @@ def test_longshot_working_copy_is_never_a_slot_and_the_3_0_layout_reads_the_same
     assert view(list_slots(v311 / "save")) == expected  # pointed at save/ itself: unchanged
 
 
+# Longshot 4 plays in the seed's own profile: saves in profile/saves/<account>/ or profile/saves/save/<account>/,
+# slots 00..99 (round 28; built, not played).
+@pytest.mark.parametrize("relative", [f"profile/saves/{ACCOUNT}", f"profile/saves/save/{ACCOUNT}"])
+def test_profile_saves_in_both_layouts_and_slots_up_to_99(tmp_path, relative):
+    saves, account = tmp_path / "profile" / "saves", tmp_path / relative
+    for slot, when in ((99, 4), (12, 9), (98, 6)):
+        write_slot(account, slot, b"saved", when * SECOND)
+    (account / "option.sav").write_bytes(b"")  # the options beside the slots are not a save either
+    assert [(s["id"], s["number"], s["mtime_ns"]) for s in list_slots(saves)] == [
+        ("slot_12", 12, 9 * SECOND),
+        ("slot_98", 98, 6 * SECOND),
+        ("slot_99", 99, 4 * SECOND),
+    ]
+
+
+# A Longshot 4 profile's ``modstore``, like Longshot 3.1's working copy, is never a slot, whatever is in it and
+# however new.
+def test_modstore_and_working_copy_are_never_slots_even_when_newer(tmp_path):
+    saves = tmp_path / "profile" / "saves"
+    real = write_slot(saves / "save" / ACCOUNT, 5, b"real", 4 * SECOND)
+    for name in ("save-work", "modstore"):
+        write_slot(saves / name / ACCOUNT, 5, b"copy", 9 * SECOND)
+    only = list_slots(saves)
+    assert [(s["id"], s["mtime_ns"], s["size"]) for s in only] == [("slot_05", 4 * SECOND, len(b"real"))]
+    assert Path(only[0]["path"]) == real
+
+
 def test_read_complete_refuses_partial_files():
     good = build_save({"IsTreasureBoxOpen.123": True})
     assert read_complete(good).flag("IsTreasureBoxOpen.123") is True
@@ -169,6 +197,56 @@ def test_session_slot_override_newest_and_waiting(tmp_path, places):
     write_slot(elsewhere, 3, chest(True), 4 * SECOND)
     picked = session.configure(root, save_folder=elsewhere)
     assert (picked["save_folder"], picked["selected_slot"], collected(picked)) == (str(elsewhere), "slot_03", True)
+
+
+def test_session_follows_the_saves_play_creates_in_the_profile_after_it_was_configured(tmp_path, places):
+    root = make_seed(tmp_path)
+    saves = root / "profile" / "saves"
+    session = TrackerSession()
+    before = session.configure(root)  # tracked before the first Play on Longshot 4
+    assert (before["status"], before["save_folder"]) == ("waiting", str(root / "user"))
+    assert "does not exist yet" in before["warnings"][0]
+
+    saves.mkdir(parents=True)  # Play made the profile's saves folder; nothing is saved yet
+    created = session.snapshot()
+    assert (created["status"], created["save_folder"]) == ("waiting", str(saves))
+    assert "No save in this folder yet" in created["warnings"][0]
+
+    write_slot(saves / "save" / ACCOUNT, 99, chest(True), 10 * SECOND)
+    saved = session.snapshot()
+    assert (saved["status"], saved["save_folder"], saved["selected_slot"]) == ("ok", str(saves), "slot_99")
+    assert collected(saved) is True
+
+
+def test_session_reads_whichever_of_the_profile_and_the_user_folder_holds_the_newest_save(tmp_path, places):
+    root = make_seed(tmp_path)
+    user, saves = root / "user", root / "profile" / "saves"
+    write_slot(user / "save" / ACCOUNT, 0, chest(False), 10 * SECOND)  # played on Longshot 3.x
+    session = TrackerSession()
+    on_3x = session.configure(root)
+    assert (on_3x["save_folder"], on_3x["selected_slot"]) == (str(user), "slot_00")
+    (saves / "save").mkdir(parents=True)  # Play on Longshot 4 made the profile's folders: empty so far
+    assert session.snapshot()["save_folder"] == str(user)
+
+    write_slot(saves / "save" / ACCOUNT, 0, chest(True), 12 * SECOND)  # saved on Longshot 4 since
+    on_4 = session.snapshot()
+    assert (on_4["save_folder"], on_4["selected_slot"], collected(on_4)) == (str(saves), "slot_00", True)
+    write_slot(user / "save" / ACCOUNT, 1, chest(False), 13 * SECOND)  # back on 3.x, newer: read again
+    back = session.snapshot()
+    assert (back["save_folder"], back["selected_slot"], collected(back)) == (str(user), "slot_01", False)
+
+
+def test_session_keeps_the_save_folder_it_was_given(tmp_path, places):
+    root = make_seed(tmp_path)
+    user, saves = root / "user", root / "profile" / "saves"
+    write_slot(user / "save" / ACCOUNT, 1, chest(False), 10 * SECOND)
+    write_slot(saves / "save" / ACCOUNT, 1, chest(True), 12 * SECOND)  # newer, in the folder not chosen
+    session = TrackerSession()
+    kept = session.configure(root, save_folder=user)
+    assert (kept["save_folder"], kept["selected_slot"], collected(kept)) == (str(user), "slot_01", False)
+    write_slot(saves / "save" / ACCOUNT, 2, chest(True), 20 * SECOND)
+    still = session.snapshot()
+    assert (still["save_folder"], still["selected_slot"], collected(still)) == (str(user), "slot_01", False)
 
 
 def test_session_states_without_seed_or_folder(tmp_path, places):

@@ -20,43 +20,55 @@ WHAT'S SHUFFLED
 
 YOU NEED
 - Windows, and your own dump of the game at update v131072 (build e0f3ccfa), as a
-  .nup file OR an extracted romfs folder. A Hookshot or Longshot game folder keeps
-  one called "romfs". No extraction is needed for .nup input.
+  .nup or .nx file OR an extracted romfs folder. A Hookshot or Longshot 3.x game
+  folder keeps one called "romfs". No extraction is needed for .nup or .nx input.
 - uv, which runs Clawshot's Python code:
   https://docs.astral.sh/uv/getting-started/installation/
   (The first build needs internet to fetch Python and Clawshot's libraries.)
 - For Play: a Hookshot that can load mods (tested on 2.0.13), or Longshot
   (v3.0.0-rc.2 app Play passed a Windows check with options, shuffled reward and reload;
-  later checks were played on 3.0.0; seeds also start on 3.2.0, not played there yet).
+  later checks were played on 3.0.0 and 3.2.0). Longshot 4 Play is built, not played.
 
 STEPS
 1. Unzip into its own new folder, outside your game, Hookshot and Longshot folders.
-2. Run "Make seed.bat". Give it the full .nup filename OR your romfs folder, and your
-   Hookshot or Longshot game folder (the one containing "bin") or Longshot Launcher
-   folder, or leave that answer empty for emulators.
+2. Run "Make seed.bat". Give it the full .nup or .nx filename OR your romfs folder.
+   For Longshot 4 (Launcher 2), choose the launcher folder or its data folder.
+   A mixed launcher folder uses the default built Longshot 4 version. To use
+   Longshot 3.x instead, choose its game folder containing "bin". For Hookshot,
+   choose its game folder containing "bin". Leave it empty for emulators.
    It reads your dump without changing it, checks the game version first, then
    builds the seed into the "seed" folder. Wait for "Verified seed".
    NUP input may first install the locked reader dependencies through uv. Only after
    version verification does it make a small private .romfs-* cache in this pack;
    the cache is removed when generation ends. Never share that cache or "seed".
-3. Hookshot or Longshot: quit the game, run "Play seed.bat" and start a NEW GAME.
-   It uses its own save folder. Only when Play creates that folder does it copy
-   option.sav and account.sav (your game options) from the newest save-ID folder of
-   the chosen game's own user folder (a Longshot Launcher's shared one), plus
-   Longshot's longshot_options.ini; never slot_NN progress. Existing seed
-   saves/options are never replaced. Missing files are skipped and reported.
-   If Play says your game cannot load mods, update it.
+3. Quit the game and wait for any Longshot start or build to finish. Run
+   "Play seed.bat". Start a NEW GAME unless you are continuing this seed.
+   Longshot 4: Play uses this pack's "profile" folder; saved progress lives in
+   profile\saves. Build or rebuild the default version in the Longshot Launcher
+   if Play asks, then retry. The launcher window itself may stay open.
+   First Play copies the seed's RomFS and your current Longshot settings once.
+   It copies this seed's earlier user\save progress if upgrading; otherwise it
+   copies option.sav and account.sav if present, never your ordinary progress.
+   Later Plays refresh only the settings needed to select the build; they keep
+   the seed's saves, game settings and mod list. A changed RomFS copy is refused,
+   not replaced. After moving to Longshot 4, playing this pack on 3.x or Hookshot
+   requires deleting its "profile" yourself, including its Longshot 4 saves.
+   The earlier "user" folder is unchanged. Back up before doing this.
+   Hookshot or Longshot 3.x: Play saves in this pack's "user" folder. Only when
+   creating it does Play copy option.sav and account.sav from the newest save-ID
+   folder in the game's own user folder, plus Longshot's longshot_options.ini;
+   never progress slots. Missing files are skipped and reported. If Play says
+   your game cannot load mods, update it.
    Emulator: back up your saves for this game first (a new game overwrites them),
    then follow "Emulator / console loading" in docs\seed-pack.md.
 4. seed\play-note.md and seed\spoiler.json both hold spoilers: the play note's
    age-locked item table and opening route name item locations, and its full reward
    table lists every shuffled item. Open either file only if you want spoilers.
 
-Prefer Play. To load the seed from the game's own launcher instead, see
-docs\seed-pack.md. That route uses your normal saves: back them up first.
-Longshot: copy seed\romfs to <game folder>\mods\Clawshot-seed-<number>\romfs,
-start a New Game in an empty slot, and remove that folder before playing your
-normal saves (while it is there, the seed applies to every save slot).
+Prefer Play. For manual loading, see docs\seed-pack.md. On Longshot 4, create
+a separate profile and enable the seed as a local mod on the launcher's Mods
+page; the old game-folder mods path does not work. On Hookshot and Longshot 3.x,
+manual loading uses your normal saves: back them up before starting a New Game.
 
 KNOWN ISSUES
 - Hookshot 2.1.0: a loaded seed shows Switch icons in ordinary text instead of your
@@ -96,9 +108,12 @@ Please include the Clawshot version, seed number, whole settings string, hash,
 Hookshot, Longshot or emulator version, OS, where you were and what happened.
 On Discord, put the settings string inside single backticks (`like this`):
 otherwise Discord drops its _ characters and the string stops working.
-Attach only the whole log (Hookshot: hookshot_log.txt in this folder; Longshot:
-longshot_log.txt in this folder; emulator: its own log). The game log contains
-your folder paths and user name, but no game data.
+Attach only the whole log. On Longshot 4, open the selected version's folder
+from Versions and find builds\default\diagnostics\logs\longshot_log.txt. The
+build shares this log across profiles and keeps five logs; copy the one for
+your run before playing again. On Hookshot or Longshot 3.x, attach this pack's
+hookshot_log.txt or longshot_log.txt. For an emulator, use its own log.
+The game log contains your folder paths and user name, but no game data.
 Nothing else attached: never game files, seed folders, saves, keys or spoilers.
 
 Share this zip, never the generated "seed" folder: that one contains game files.

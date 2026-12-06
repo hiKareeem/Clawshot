@@ -90,7 +90,7 @@
               <input
                 id="game-folder"
                 data-path
-                placeholder="Game or Longshot Launcher folder"
+                placeholder="Game, Longshot Launcher or its data folder"
                 autocomplete="off"
                 spellcheck="false"
               /><button data-browse="game">Browse…</button
@@ -99,7 +99,9 @@
           </div>
           <p class="help">
             Get Longshot: longshot.magicbean.dev/download
-            (build it from your own game dump).
+            (build it from your own game dump). For Longshot 4, choose the Longshot
+            Launcher folder or its data folder. If Detect says it is not built, build
+            it in the launcher, then Detect again.
           </p>
           <h2 class="section-title">Detected versions</h2>
           <div class="menu-row" data-interface="runtime">
@@ -329,8 +331,9 @@
             <p id="play-status" class="help" aria-live="polite"></p>
             <p id="play-paths" class="help"></p>
             <p id="save-isolation" class="help">
-              Hookshot or Longshot Play keeps saves inside this seed's output folder. Your
-              normal saves are never touched.
+              Hookshot or Longshot Play keeps saves inside this seed's output folder:
+              Longshot 4 in the seed's own profile folder, earlier versions in its user
+              folder. Your normal saves are never touched.
             </p>
             <div id="emulator-steps" class="help">
               <p>Back up your emulator saves before starting a New Game.</p>

@@ -49,9 +49,14 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
 
 - **Game:** your own romfs folder, `.nup` or `.nx` is the only required input. A Hookshot or Longshot folder
   is optional and needed only for Play; emulator players can skip it. Choose one of:
-  - a Hookshot or Longshot game folder, the one holding `bin` (`bin/hookshot.exe` or `bin/longshot.exe` on
-    Windows, `bin/hookshot` or `bin/longshot` on Linux);
-  - a Longshot Launcher folder: the portable program folder or its `LongshotLauncher-data`, the installed
+  - for **Longshot 4 (Launcher 2)**, the launcher's program folder or its data folder: by default
+    `%LOCALAPPDATA%\Longshot\data` on Windows, `Longshot/data` beside the portable launcher, or
+    `~/.local/share/longshot` on Linux ([Longshot folder guide](https://longshot.magicbean.dev/saves/#where-the-files-go)).
+    A mixed launcher folder uses the default built Longshot 4 version rather than a 3.x build. If it isn't
+    built, build it in the launcher and Detect again;
+  - a Hookshot or Longshot 3.x game folder holding `bin` (`bin/hookshot.exe` or `bin/longshot.exe` on
+    Windows, `bin/hookshot` or `bin/longshot` on Linux). Selecting a 3.x game folder directly still uses 3.x;
+  - a Longshot 3.x launcher folder: the portable program folder or its `LongshotLauncher-data`, the installed
     `%LOCALAPPDATA%\LongshotLauncher` (or its program folder `%LOCALAPPDATA%\Programs\LongshotLauncher`),
     `~/.local/share/longshot/launcher` on Linux, a portable AppImage's `<AppImage>.home`, or a folder of
     builds such as `~/Games/Longshot`. Play prefers an available build marked `default: true` in
@@ -59,13 +64,11 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
     Without one it uses numeric version order: a release ranks above the same version's RCs;
     unversioned nightlies rank below recognized releases. Picking a build folder pins that build.
 
-  **Detect** shows which game, its version (from `hookshot_version.txt` or `longshot_version.txt`) and
-  whether its program can load mods. It can fill an empty dump field from the game folder's romfs or an
-  adjacent NUP; it does not replace a dump you already chose. Detection only reads files. The supported game
-  check is the pack's `check_version`. Read-only input links/junctions resolve to their real paths;
-  output folders still refuse links. Paths are displayed in the host OS's form.
-  Longshot facts come from its README (*Where the files go*, *Running the game from the command line*) and the
-  Longshot Launcher README (*Installing*, *Design decisions*).
+  **Detect** shows the runtime's name and version, plus **Longshot 4 profile saves** or, for Hookshot and
+  Longshot 3.x, whether the game can load mods. It can fill an empty dump field from a legacy game folder's
+  romfs or an adjacent NUP; it does not replace a dump you already chose. Detection only reads files.
+  The supported game check is the pack's `check_version`. Read-only input links/junctions resolve to their
+  real paths; output folders still refuse links. Paths are displayed in the host OS's form.
   The status line names the version found (Version 1.0.0 is the cart, Version 1.1.1 the supported
   cart + update), also when the files are refused. Tick **Update is a separate folder, .nup or .nx** when
   the update is kept apart from the game: its romfs folder, `.nup` or `.nx` is laid over the dump, both for
@@ -94,14 +97,11 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
   percentages within the fill. Cancellation removes only this job's private staging/cache.
 - **Result:** Play in a detected mod-capable Hookshot or Longshot, Open seed folder, explicitly open
   **Play note (spoilers)**, or confirm revealing the raw spoiler JSON. Neither opens automatically.
-  Play uses `output/user` for this seed's saves and `output/hookshot_log.txt` or `output/longshot_log.txt`
-  (named after the game) for its log, never your normal saves. Quit a running seed before starting another.
-  Changed seed files are refused; generate a new seed instead of repairing an output in place.
-  Play loads through `HOS_MODS`, not an overlay. In this seed's `hookshot_log.txt`, check
-  `mods: 1 mods from <seed folder>` and `mods: <file> <- <path in this seed>`, plus the
-  matching in-game reward. Longshot's log names each mod and the files read from it (Longshot README,
-  *Mods*); if `output/longshot_log.txt` stays empty, Longshot's own `longshot_log.txt` in the game folder
-  holds the run (Longshot README, *If something goes wrong*). Mounting a mod alone does not prove gameplay.
+  Play uses `output/profile/saves` on Longshot 4 or `output/user` on Longshot 3.x and Hookshot, never your
+  normal saves. The result shows the save folder and the log path. Changed seed files or a changed Longshot 4
+  profile copy are refused without rewriting them; generate into a fresh folder and keep the old saves.
+  The log should name the files read from the seed (`mods: <file> <- <path in this seed>`); check the matching
+  in-game reward too, since loading files alone does not prove gameplay.
 - **My seeds:** finished seeds remain available after restarting Clawshot. The default output
   folder and folders opened with Find seeds are remembered in your user configuration folder.
   Each entry offers Play, Open folder and **Play note (spoilers)**, with a short hash. Only folders with
@@ -114,21 +114,22 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
   [Tracker guide](tracker.md): Play saves, Longshot/emulator save folders, local icons and OBS.
 
 The new output layout is `output/seed/romfs` with the note and spoiler beside romfs. Play shares
-the pack's checked launch code: only the game in `bin` (`bin/hookshot.exe` or `bin/longshot.exe` on
-Windows, `bin/hookshot` or `bin/longshot` on Linux; never the folder-root launcher), started in its own
-game folder, exactly that seed as the one mod under `HOS_MODS=output`, `--user output/user`, no
-`HOS_FS_OVERLAY` variable, and that game's update check off (`HOOKSHOT_NO_UPDATE_CHECK=1` or
-`LONGSHOT_NO_UPDATE_CHECK=1`, the switch each game folder's own launcher passes). Older outputs are never
-moved or rewritten. Emulator players get three loading steps and a main-save backup warning;
-Clawshot does not start an emulator. See [seed-pack instructions](seed-pack.md) for manual loading.
+the pack's checked launch code. For **Hookshot and Longshot 3.x**, it starts the game in `bin`, never
+the folder-root launcher, with `HOS_MODS=output`, `--user output/user`, no `HOS_FS_OVERLAY`, and the game's
+update check off. For **Longshot 4**, Play starts the built version's `Longshot.exe` (Linux: `Longshot`)
+with the seed's own profile ([Longshot advanced setup](https://longshot.magicbean.dev/settings/advanced/)).
+It checks the build is up to date before starting. Build a missing or stale version in the Longshot
+Launcher, then try Play again. Clawshot does not rebuild it. See the [seed-pack guide](seed-pack.md) for
+manual loading; Clawshot does not start an emulator.
 Each new output includes `clawshot-seed.json` with its seed number, settings, file digest,
 Clawshot version and supported game build. Play checks this record and the seed contents, not
 the old dump path. Saves and logs are outside the hashed seed folder.
 
-When Play creates a seed's `user` folder, and only then, it copies `option.sav` and `account.sav` from the newest
-`save/<id>/` folder (by modification time) of the user folder your own start of that game uses, plus Longshot's
-`longshot_options.ini` (menu choices and controls), which Longshot reads from its `--user` folder. A file already in
-the seed's folder is never overwritten. For a Longshot Launcher that is the folder it starts every build with: a
+On Hookshot and Longshot 3.x, Play copies `option.sav` and `account.sav` only when it creates a seed's `user`
+folder. It reads them from the newest `save/<id>/` folder (by modification time) of the user folder your
+normal game uses. It also copies `longshot_options.ini` (menu choices and controls) for Longshot 3.x,
+which reads it from `--user`. A file already in the seed's folder is never overwritten. A 3.x launcher
+uses the same folder for every build: a
 portable launcher's `LongshotLauncher-data/user`, an installed one's `%APPDATA%\Longshot`, on Linux
 `$XDG_DATA_HOME/longshot` (`~/.local/share/longshot`). A Hookshot game folder: its `user` folder; Hookshot's
 `hookshot_options.ini` stays in its game folder and needs no copy. A Longshot game folder chosen directly: `user` in it
@@ -137,6 +138,16 @@ Jump, ocarina controls and Longshot's menu settings therefore carry over if thos
 users/options are kept unchanged; `slot_NN` progress is never copied. Missing source files are skipped and named in
 Play's result.
 
+**Longshot 4:** the first Play copies the verified RomFS into `output/profile/mods/seed/romfs` and
+explicitly enables only this seed as a local mod. Play checks that copy each time; it does not repair it.
+On first Play, settings are copied from your current Longshot profile. If this seed already has earlier
+progress in `output/user/save`, Play copies those seed saves once and leaves the originals alone. For a new
+seed, it copies only `option.sav` and `account.sav` when present, never ordinary progress. Later Plays refresh
+only the keys needed to select the build, keeping the seed's saves, game settings and mod list.
+Once the seed has moved to Longshot 4, Play on 3.x or Hookshot refuses. Going back deliberately means
+backing up and deleting this seed's `profile` folder yourself, including the Longshot 4 saves; its earlier
+`user` folder is unchanged.
+
 **Copy to my emulator** asks for your emulator's mod folder for this game once and remembers it.
 Back up your normal emulator saves before confirming. The copy is real files in
 `Clawshot-seed-<number>/romfs`; an existing copy is never overwritten, even for different settings
@@ -144,19 +155,16 @@ with the same number. Enable only this seed in your emulator. Clawshot never sta
 If the tested Eden/Lichii game folder exists, it is offered as an explicit choice, not assumed.
 Other emulators use only the folder picker. Copying is disabled in `--no-open`.
 
-Before starting a game, both UI and pack Play check the PC-wide process list. Any running
-`hookshot.exe` or `longshot.exe` (Windows) or program file named `hookshot` or `longshot` (Linux, from
-`/proc/<pid>/exe`) refuses with “Hookshot or Longshot is already running. Quit it, then press Play.”
-This happens before creating the save folder, opening the log or starting another process.
+Before Play, quit any running game and wait for any Longshot start or build to finish. Clawshot checks
+for running games and the Longshot 4 frontend before preparing saves or starting another process. The
+Longshot Launcher window itself can stay open.
 
 The pack's Make path was verified on Linux (WSL) with both a romfs folder and a `.nup`, producing
 the same digest as Windows (maintainer verification). The UI shares that generator path,
-so generation is expected to work on Linux and macOS; macOS itself is untested. **Play starts
-`bin/hookshot.exe` or `bin/longshot.exe` on Windows and `bin/hookshot` or `bin/longshot` on Linux**, the
-layout of a Hookshot Builder or Longshot game folder (Longshot README, *Running the game from the command
-line*: in a game folder, `longshot` is the launcher and the game itself is `bin/longshot`). A Linux source
-build without `bin` is refused like any folder-root launcher, and a folder holding the other system's game
-is refused before anything is written. Neither Hookshot nor Longshot has a macOS build (Longshot README,
+so generation is expected to work on Linux and macOS; macOS itself is untested. **Legacy Play** needs
+`bin/hookshot.exe` or `bin/longshot.exe` on Windows and `bin/hookshot` or `bin/longshot` on Linux.
+A legacy Linux source build without `bin` is refused, as is a build for the other operating system.
+Neither Hookshot nor Longshot has a macOS build (Longshot README,
 *What you need*: Windows 10/11 or Linux), so Play stays off there. Linux Play is **built, not accepted by
 the maintainers in game**; Linux Make verification does not certify the Linux UI.
 Windows app Play on **Longshot v3.0.0-rc.2** passed Kareem's 2026-11-13 seed-101 check:
@@ -164,6 +172,8 @@ isolated saves, game options including Ocarina controls, shuffled rewards, Xbox 
 Later gameplay checks passed on **Longshot 3.0.0** and **3.2.0**, including story-scene rewards on
 2026-11-25 ([played results](../plans/rounds/r22-scenes.md#v2-played-acceptance-and-withdrawn-equipment-intervention)).
 Not every item or route has been played.
+Longshot 4 Play is **built, not played**; a headless title boot on 4.0.0 showed that an explicitly enabled
+seed mod loads from its profile, not that gameplay or save reloads work through Clawshot.
 
 ## Update check
 
@@ -377,9 +387,9 @@ gets the input-type advice.
 
 ### Which Hookshot or Longshot version do I need?
 
-Use a current Hookshot or Longshot with mod loading. Clawshot checks the program for that support
-(its `HOS_MODS` marker), not just its version number. On Hookshot, **2.0.14** has been played and seeds
-also start on **2.1.0**. Longshot **v3.0.0-rc.2** passed Kareem's Windows app Play check on
+Use a built Longshot 4 version or a Hookshot or Longshot 3.x build with mod loading. For legacy builds,
+Clawshot looks for the `HOS_MODS` marker in the game program. On Hookshot, **2.0.14** has been played and
+seeds also start on **2.1.0**. Longshot **v3.0.0-rc.2** passed Kareem's Windows app Play check on
 2026-11-13, including isolated saves/options, a shuffled chest and reload persistence. His later checks
 were played on Longshot **3.0.0** and **3.2.0**, including story-scene rewards on 2026-11-25
 ([played results](../plans/rounds/r22-scenes.md#v2-played-acceptance-and-withdrawn-equipment-intervention)).
@@ -389,10 +399,11 @@ Not every item or route has been played.
   or `bin/hookshot` on Linux, then press **Detect**. Update or repair Hookshot if refused. A Linux
   source-build folder without `bin/hookshot` is not enough. Hookshot's GitHub repository has been offline
   since 2026-11-13.
-- **Longshot:** get the Longshot Launcher from <https://longshot.magicbean.dev/download> (project:
-  <https://git.magicbean.dev/MagicBeanDev/Longshot>) and let it build the game from your own dump
-  (Longshot README, *Install and play*). On Game, choose the game folder containing `bin/longshot.exe`
-  (Windows) or `bin/longshot` (Linux), or the launcher's folder (see **Game** above), then press **Detect**.
+- **Longshot 4:** get the Longshot Launcher from <https://longshot.magicbean.dev/download> and build the
+  default version from your own dump. On Game, choose the launcher folder or its data folder and press
+  **Detect**. If the build is missing or stale, build it in the launcher, then retry.
+- **Longshot 3.x:** choose the game folder containing `bin/longshot.exe` on Windows or `bin/longshot`
+  on Linux, or the 3.x launcher folder (see **Game** above), then press **Detect**.
 
 Neither is needed for generating a seed or copying it to an emulator.
 
@@ -400,10 +411,11 @@ Neither is needed for generating a seed or copying it to an emulator.
 
 Generate a seed, or choose **View seed** in My seeds. Play needs a chosen Hookshot or Longshot folder,
 Windows or Linux, a successful **Detect**, and finished, unchanged seed files.
-It is disabled while generating or while a seed launched by this UI runs; quit any running Hookshot
-or Longshot before pressing Play. Sessions with desktop actions turned off also disable Play. Read the
-message beneath the buttons. Generate old or changed seeds into a new folder; keep the old folder and its
-saves. macOS has no Hookshot or Longshot Play support; use the emulator steps instead.
+It is disabled while generating or while a seed launched by this UI runs. Quit the running game and
+wait for any Longshot start or build to finish before pressing Play. Sessions with desktop actions
+turned off also disable Play. Read the message beneath the buttons. Generate old or changed seeds into a
+new folder; keep the old folder and its saves. macOS has no Hookshot or Longshot Play support; use the
+emulator steps instead.
 
 ### What is the hash, and what if mine differs?
 
@@ -422,7 +434,7 @@ the sender use **Copy for Discord**. Do not guess the missing characters.
 ### Does it work on Linux or macOS?
 
 On Linux, use `clawshot.sh`; Play supports a Linux Hookshot Builder game folder with `bin/hookshot`
-and a Longshot game folder with `bin/longshot`.
+and a Longshot 3.x game folder with `bin/longshot`, or a built Longshot 4 version through Launcher 2.
 Linux's seed-pack Make was checked in WSL with matching Windows output; Linux Play has not yet
 been accepted in game by the maintainers. **macOS is untested; a contributor is testing it.**
 Use `Clawshot.command` there; macOS has no Play, but can generate and copy to an emulator.
@@ -437,22 +449,22 @@ See [manual emulator steps](seed-pack.md#emulator--console-loading).
 
 ### Can I load a seed in Longshot without Play?
 
-Yes, but it uses your normal Longshot saves. Quit Longshot and back up the user folder your normal
-start uses ([save-folder locations](#using-it)); with the launcher, this can be a shared folder rather
-than one inside a particular build.
-Copy this seed's `seed/romfs` folder to `<game folder>/mods/Clawshot-seed-<number>/romfs` (Longshot
-README, *Mods*; with the launcher, its **Open folder** for that build shows the game folder). Start a
-**New Game in an empty slot**. While the mod is in `mods` it applies to every save slot, so remove the
-`Clawshot-seed-<number>` folder before playing your normal saves. Details:
-[Longshot manual mods route](seed-pack.md#longshot-manual-mods-route).
+Yes. On [Longshot 4](seed-pack.md#longshot-4-manual-mods-route), create a separate profile and explicitly
+enable the seed as a local mod in that profile's **Mods** page. Do not use the old game-folder `mods` path.
+On [Longshot 3.x](seed-pack.md#longshot-manual-mods-route), manually installing a mod uses your normal
+saves; back up the user folder that run uses before starting a New Game.
 
 ### Where are the saves made by Play?
 
-In `user` inside **your chosen output folder**, usually `Documents/Clawshot/seed-<number>/user`,
-not the game's normal save folder. **Open seed folder** opens the inner `seed` folder: go up one
-folder to find `user` and the log (`hookshot_log.txt` or `longshot_log.txt`). Keep the whole output
-folder when moving or backing up a playthrough. Emulators, Hookshot's own launcher and the Longshot
-Launcher use their normal saves instead.
+**Open seed folder** opens the inner `seed` folder. Go up one level to your chosen output folder
+(usually `Documents/Clawshot/seed-<number>`). Longshot 4 stores finished slots in
+`profile/saves/save/<uid>/slot_NN`; Hookshot and Longshot 3.x use `user/save/<uid>/slot_NN`.
+Keep the whole output folder when moving or backing up a playthrough.
+
+Hookshot and Longshot 3.x put the log alongside `user`. Longshot 4 instead uses the built version's log:
+select the version under **Versions → Open folder**, then find
+`builds/default/diagnostics/logs/longshot_log.txt`. Five logs are kept, shared across profiles. Find the one
+for this run before playing again ([Longshot folder guide](https://longshot.magicbean.dev/saves/#where-the-files-go)).
 
 ### How do I report a crash or a Clawshot error?
 
@@ -460,10 +472,11 @@ Use [In-game bug or crash](https://github.com/hiKareeem/Clawshot/issues/new?temp
 for problems while playing. Give the Clawshot version (zip folder name or `Clawshot-<version>:`
 settings-string start), seed, whole settings string, hash, game and version (Hookshot: the log's first
 line; Longshot: the `longshot v…` line near the top of its log, or the version **Detect** shows), OS,
-area, Link's age and what Link was doing. Attach **only the whole log**: `hookshot_log.txt` or
-`longshot_log.txt` from the output folder beside `seed` and `user` (for Longshot loaded without Play,
-`longshot_log.txt` in the game folder). It contains folder paths, including your user name, but
-no game data; those paths will be public. Emulator players attach their emulator's log instead.
+area, Link's age and what Link was doing. Attach **only the whole log** for that run. On Longshot 4 use
+the [shared build log](#where-are-the-saves-made-by-play). On Hookshot or Longshot 3.x use
+`hookshot_log.txt` or `longshot_log.txt` beside `seed` (or in the game folder when loading manually).
+The log contains paths, including your user name, but no game data; those paths will be public.
+Emulator players attach their emulator's log instead.
 Never attach game files, seed folders, saves, keys, caches or spoilers. On Discord, paste the settings
 string inside single backticks or with **Copy for Discord**.
 

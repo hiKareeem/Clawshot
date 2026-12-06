@@ -1,6 +1,7 @@
 """The headless tracker against synthetic seeds and saves: every field is built here, none comes from the game."""
 
 import json
+import os
 import struct
 from pathlib import Path
 
@@ -166,6 +167,42 @@ def test_seed_layouts_and_save_folder(tmp_path, places):
     (raw / "spoiler.json").write_text("{", encoding="utf-8")
     with pytest.raises(SeedError, match="not valid JSON"):
         load_seed(raw)
+
+
+def test_seed_save_folder_is_the_newest_of_the_profile_and_the_user_folder(tmp_path, places):
+    second = 1_000_000_000
+
+    def saved(path, when):
+        os.utime(path, ns=(when * second, when * second))
+
+    def slot(folder, when):  # a save's date is all discovery reads; its bytes are never parsed here
+        path = folder / "slot_00" / "progress.sav"
+        path.parent.mkdir(parents=True)
+        path.write_bytes(b"progress")
+        saved(path, when)
+
+    account = "0" * 32
+    root = make_seed(tmp_path)
+    user, saves = root / "user", root / "profile" / "saves"
+    assert load_seed(root).user_path == user  # never played: the folder Play gives Hookshot and Longshot 3.x
+    (saves / "save").mkdir(parents=True)  # Play on Longshot 4 before the first save
+    assert load_seed(root).user_path == saves
+    slot(user / "save" / account, 9)  # played on 3.x: an empty profile gives way to the user folder
+    assert load_seed(root).user_path == user
+    slot(saves / "save" / account, 9)  # carried into the profile: a tie goes to the profile
+    assert load_seed(root).user_path == saves
+    saved(user / "save" / account / "slot_00" / "progress.sav", 11)  # played on 3.x again since
+    assert load_seed(root).user_path == user
+    saved(saves / "save" / account / "slot_00" / "progress.sav", 12)  # and on Longshot 4 since that
+    assert load_seed(root).user_path == saves
+
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    (raw / "spoiler.json").write_text((root / "seed" / "spoiler.json").read_text(encoding="utf-8"), encoding="utf-8")
+    slot(raw / "profile" / "saves" / account, 9)  # the other layout: profile/saves/<account>/slot_NN
+    assert load_seed(raw).user_path == raw / "profile" / "saves"
+    slot(raw / "user" / "save" / account, 10)  # newer on 3.x: that one
+    assert load_seed(raw).user_path == raw / "user"
 
 
 def test_seed_checks_kinds_and_dungeon_totals(tmp_path, places):
