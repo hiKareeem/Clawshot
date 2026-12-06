@@ -6,6 +6,8 @@ from test_tracker_options import NODE, render_tracker
 
 from clawshot.tracker.logic import Inventory, _flag_open, _RestockLogic
 from clawshot.tracker.silver import Collection
+from clawshot.ui import obs
+from clawshot.ui.server import ASSETS, STATIC
 from clawshot.world import build_world, load_spec
 
 pytestmark = pytest.mark.skipif(NODE is None, reason="Node is needed only for frontend rendering tests")
@@ -1095,3 +1097,13 @@ def test_a_silver_rupee_reason_joins_the_logic_notes_verbatim(tmp_path):
     follow["state"]["logic"]["silver_rupees_reason"] = reason
     changed = tab(tmp_path, follow, actions=[{"id": "tracker-age", "value": "save", "event": "change"}])
     assert changed["notes"] == ["Follow save: the save's age could not be read, so either age is shown.", reason]
+
+
+# 11.7 (P11.a): no new static file. Since the stable OBS link (round 27) the app serves the tracker's script and
+# style, and the page itself is served only by the OBS listener; the three files on disk are still the whole set.
+def test_no_new_static_files():
+    tracker_files = ["tracker.css", "tracker.html", "tracker.js"]
+    assert sorted(p.name for p in ASSETS.glob("tracker*")) == tracker_files
+    assert sorted(name for name in STATIC if name.startswith("tracker")) == ["tracker.css", "tracker.js"]
+    assert sorted(name for name in obs.STATIC if name.startswith("tracker")) == tracker_files
+    assert obs.ASSETS == ASSETS
