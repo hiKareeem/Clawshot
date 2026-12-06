@@ -119,7 +119,13 @@ bean used, or rupees spent below a price, the diamond turns hollow (or the check
 save shows the stock again. A count the save cannot read never becomes a shortfall of zero: like any unknown
 field, it counts as not held. Other fixed progression pickups still need saved ownership. The diamond follows
 the age selector, and it never asks you to fetch an item you already hold (see **Goron's Bracelet**). There is
-no setting for supplies. Supplies are built, not played.
+no setting for supplies.
+
+Kareem checked the 0.3.7 download on 2026-12-06 with prepared saves and the unmodified game on Longshot
+3.2.0. One bought bean showed **Supplies on hand**; after planting it at Zora's River, saving and reloading
+with no beans held, that ledge pickup needed no supplies while the Lost Woods bridge chest still needed
+them. Other bean plots remain built, not played; this is not a play of every supply combination
+([played results](../plans/rounds/r27-tracker-seed.md#played-results)).
 
 **Show** chooses the rows: **All checks** (the default), **Open checks** (collected, marked and skipped checks
 leave the list) or **Open and in logic**. Areas with nothing left to show fold away, and **Hide finished

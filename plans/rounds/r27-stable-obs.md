@@ -148,8 +148,8 @@ No generator, CS1/share format, seed-input fingerprint, runtime or resource-list
 ## Built acceptance and handoff
 
 Implemented by cs27h with delegated service and interface slices, under the approved scope.
-This is **built, not played**. The maintainer's headless check and actual OBS Browser Source are not
-claimed as passed.
+Kareem checked the default-link case in actual OBS with the published 0.3.7 download on 2026-12-06
+([Played results](#played-results)). Other layouts, port changes and reset are not claimed played.
 
 ### Shipped scope
 
@@ -208,7 +208,7 @@ The reserved `TrackerController.snapshot()` body and tracker renderer block rema
 positive whitelist is a wrapper over the existing `snapshot(obs=True)`, so the independently maintained
 restock filtering remains mergeable without choosing between implementations.
 
-### Unproven and requested check
+### Original handoff checks and remaining limits
 
 - **Not run:** full suites, dump-tier tests, real-dump generation, sweeps, app/CLI launches, browser/headless
   driver, game or boot. Only isolated synthetic HTTP listeners were exercised by tests.
@@ -221,8 +221,23 @@ restock filtering remains mergeable without choosing between implementations.
   App children are windowless/BelowNormal, and all profiles, library discovery, seeds and saves are invented
   and isolated. It does not start a game or write the worktree. Its clipboard interaction remains a
   clearly disclosed condition for the maintainer, not a claim that the system clipboard is isolated.
-- **Actual OBS Browser Source acceptance:** about **5 minutes**: copy once, select a seed in Tracker,
-  restart, observe **Choose a seed in the app**, select again and confirm the same URL follows;
-  deliberately change the port/reset and confirm the explicit recopy instruction. No game is required.
+- **Default OBS Browser Source check: PLAYED, 2026-12-06.** Kareem kept one source through a Clawshot
+  restart and a change of seed on the default link. The `api/schema` address returned **Not Found**.
+  Other layouts, deliberate port changes and reset still need checks in OBS; see Played results below.
 - **In-game play rows:** none, **0 minutes**. No runtime or generated-mod behavior changed. No entry was
   added to `pack/resources.toml`.
+
+## Played results
+
+**Kareem, 2026-12-06; published 0.3.7 download; actual OBS; default stable link on port 27345.**
+The accompanying tracker checks used prepared test saves and the unmodified game on Longshot 3.2.0.
+
+One OBS Browser Source kept working through a Clawshot restart and a change of seed without replacing
+its URL. The `api/schema` address returned **Not Found**. This result rests on Kareem's report, not a
+saved-game flag or an automated browser replay.
+
+The default-link result does not cover other OBS layouts, deliberate port changes, reset or temporary
+links. Presets and settings reuse still have browser evidence only, not human UI acceptance
+([settings scope](r27-settings-carry.md)). The two save-backed tracker checks have their separate
+[played record](r27-tracker-seed.md#played-results); silver guidance, the chest-Bracelet adjustment
+and other bean plots remain unplayed.
