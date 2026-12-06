@@ -638,12 +638,18 @@ function parseDungeonNames(fragment) {
       key = logic.save_age || "either";
       if (!logic.save_age) notes.push("Follow save: the save's age could not be read, so either age is shown.");
     }
+    // No silver-rupee derivation for this seed (its settings can shuffle them): the backend's reason joins the notes.
+    if (logic.silver_rupees_reason) notes.push(logic.silver_rupees_reason);
     const labels = Object.fromEntries([...(state.items || []), ...(state.songs || []), ...(state.rewards || [])].map((cell) => [cell.id, cell.label]));
     const unknown = (logic.unknown_items || []).map((id) => labels[id] || id);
     // The full list of unread items goes to the side panel's In logic row, not above the list.
     return {key, notes, unknown};
   }
-  // A check's state in the Checks tab: ``markable`` offers Mark done (D9), ``skippable`` offers Skip.
+  // A check's state in the Checks tab: ``markable`` offers Mark done (D9), ``skippable`` offers Skip. In logic means
+  // reachable with what the save holds now or once supplies are fetched. For the age view, an amber diamond tells
+  // which: hollow when the route needs supplies the save does not hold (a source the logic assumes, or too few Deku
+  // Sticks, Deku Nuts, Magic Beans or rupees), otherwise filled when it uses consumables the save holds enough of.
+  // Finished checks have neither, so a stale flag never shows.
   const markable = (check) => check.markable === true;
   function checkState(check, key, noSave) {
     const done = check.empty ? "empty" : check.collected === true ? "collected" : check.skipped ? "skipped" : check.marked ? "marked" : null;
@@ -657,15 +663,24 @@ function parseDungeonNames(fragment) {
       else if (manual) action = "mark";
       else if (open && check.skippable) action = "skip";
     }
+    const short = inLogic === true && check.restock?.[key] === true;
+    const needs = short ? check.restock_requirements?.[key] || [] : [];
     const sources = inLogic === true ? check.assumed_sources?.[key] || [] : [];
-    return {done, open, inLogic, manual, action, sources};
+    const onHand = inLogic === true && !short && !sources.length ? check.supplies_on_hand?.[key] || [] : [];
+    const diamond = short || sources.length ? "needs-supplies" : onHand.length ? "on-hand" : null;
+    const adjustments = inLogic === true ? check.tracker_adjustments?.[key] || [] : [];
+    return {done, open, inLogic, manual, action, needs, sources, onHand, diamond, adjustments};
   }
   const STATE_WORDS = {collected: "Collected (your save)", marked: "Marked done by you", skipped: "Skipped by you", empty: "Empty vanilla bonus"};
+  // Kareem approved this single hollow/filled amber diamond family and these player-facing names.
+  const DIAMOND_WORDS = {"needs-supplies": "Needs supplies", "on-hand": "Supplies on hand"};
+  const needCount = (count) => count + (count === 1 ? " needs" : " need") + " supplies";
   function stateWords(state, noSave) {
     if (state.done) return STATE_WORDS[state.done];
     if (noSave) return "Not read yet: no save";
     const logic = state.inLogic === true ? ", in logic" : state.inLogic === false ? ", out of logic" : "";
-    return "Open" + logic + (state.manual ? "; your save can't show it" : "");
+    const diamond = state.diamond ? "; " + DIAMOND_WORDS[state.diamond].toLowerCase() : "";
+    return "Open" + logic + diamond + (state.manual ? "; your save can't show it" : "");
   }
   const ACTION_WORDS = {
     mark: "Click when you have it: marks it done",
@@ -673,19 +688,21 @@ function parseDungeonNames(fragment) {
     skip: "Click to skip it: it leaves the open checks",
     unskip: "Click to undo the skip",
   };
-  // Marker shapes for the legend and the rows (CSS only, no fonts or art).
+  // Marker shapes for the legend and the rows (CSS only, no fonts or art). The ring says in or out of logic; one amber
+  // diamond family, hollow or filled, says whether that route needs supplies or uses ones the save holds.
   const LEGEND = [
     ["collected", "Collected", "Your save shows it collected"],
     ["empty", "Empty bonus", "The owned child Bracelet leaves Darunia's vanilla bonus empty; inferred, not permanently marked"],
     ["marked", "Marked", "Marked done by you"],
     ["skipped", "Skipped", "Skipped by you"],
-    ["in-logic", "In logic", "Open, and in logic with what your save holds"],
-    ["out-of-logic", "Out of logic", "Open, and out of logic with what your save holds"],
-    ["source", "Needs a source", "In logic only after obtaining an item from a source the logic assumes"],
+    ["in-logic", "In logic", "Open, and in logic with what your save holds, or once you fetch the supplies a hollow diamond names"],
+    ["out-of-logic", "Out of logic", "Open, and out of logic with what your save holds, even after fetching supplies"],
+    ["needs-supplies", DIAMOND_WORDS["needs-supplies"], "In logic only after you fetch supplies your save doesn't hold now: a drop, catch or purchase the logic assumes, or more Deku Sticks, Deku Nuts, Magic Beans or rupees"],
+    ["on-hand", DIAMOND_WORDS["on-hand"], "In logic using consumables your save holds enough of now; using them up closes this route until you restock"],
     ["manual", "Mark by hand", "Your save can't show this check: click it when you have it"],
   ];
   function marker(kind) {
-    const el = node("span", "tracker-state tracker-state-" + kind);
+    const el = node("span", "tracker-state tracker-state-" + kind + (DIAMOND_WORDS[kind] ? " tracker-diamond" : ""));
     el.setAttribute("aria-hidden", "true");
     return el;
   }
@@ -763,22 +780,39 @@ function parseDungeonNames(fragment) {
     else if (ages.child) words = "In logic as child; adult can't reach it yet with what you hold.";
     else if (ages.adult) words = "In logic as adult; child can't reach it yet with what you hold.";
     else if (ages.either) words = "In logic using both ages: it needs a trip between them.";
-    else words = "Out of logic: neither age can reach it yet with what your save holds.";
+    else words = "Out of logic: neither age can reach it yet with what your save holds, even after fetching supplies.";
+    // In logic is not a claim that the supplies are on hand: name the ages whose route must fetch some first.
+    const fetching = (age) => ages[age] === true && (check.restock?.[age] === true || (check.assumed_sources?.[age] || []).length > 0);
+    const ageList = ["child", "adult"].filter(fetching);
+    if (ageList.length) words += " As " + ageList.join(" and ") + " it needs supplies first.";
+    else if (!ages.child && !ages.adult && fetching("either")) words += " It needs supplies first.";
     if (view.unknown.length) words += " May be conservative: the save could not read " + view.unknown.join(", ") + ", so they count as not held.";
     return words;
   }
   const SOURCE_ITEMS = {"Deku Stick Drop": "Deku Sticks", "Deku Nut Drop": "Deku Nuts"};
+  // One source: a vanilla purchase names its shop, price and budget; a stick or nut drop event its Deku Babas;
+  // anything else its region. Then the ages that reach it and any rule beyond those.
+  function sourceText(item, source) {
+    const region = source.region === "KF Outside Deku Tree" ? "Kokiri Forest, outside the Deku Tree" : source.region;
+    const where = source.purchase ? "buy at " + source.purchase.shop + " · " + source.purchase.price + " rupees (" + source.purchase.budget + ")" :
+      SOURCE_ITEMS[item] ? "Deku Babas in " + region : region;
+    const rule = source.rule === "True" ? "" : " (" + source.rule.replaceAll("_", " ") + ")";
+    return where + ", as " + source.ages.join(" / ") + rule;
+  }
   function sourceWords(sources) {
     return sources.map((entry) => {
       const label = SOURCE_ITEMS[entry.item];
       const item = label ? label + " (" + entry.item + ")" : entry.item;
-      return item + ": " + entry.sources.map((source) => {
-        const region = source.region === "KF Outside Deku Tree" ? "Kokiri Forest, outside the Deku Tree" : source.region;
-        const where = source.purchase ? "buy at " + source.purchase.shop + " · " + source.purchase.price + " rupees (" + source.purchase.budget + ")" :
-          entry.item === "Deku Stick Drop" || entry.item === "Deku Nut Drop" ? "Deku Babas in " + region : region;
-        const rule = source.rule === "True" ? "" : " (" + source.rule.replaceAll("_", " ") + ")";
-        return where + ", as " + source.ages.join(" / ") + rule;
-      }).join("; ");
+      return item + ": " + entry.sources.map((source) => sourceText(entry.item, source)).join("; ");
+    }).join("\n");
+  }
+  // Counted supplies: what the save holds, what the route needs (and the shortfall, if any), where they can be
+  // restocked, and any caveat the logic adds.
+  function supplyWords(entries) {
+    return entries.map((entry) => {
+      const short = entry.required > entry.held ? " (" + (entry.required - entry.held) + " short)" : "";
+      const where = entry.sources?.length ? ": " + entry.sources.map((source) => sourceText(entry.item, source)).join("; ") : "";
+      return entry.item + ": you hold " + entry.held + ", the route needs " + entry.required + short + where + (entry.note ? "\n" + entry.note : "");
     }).join("\n");
   }
   function showDetails() {
@@ -802,8 +836,20 @@ function parseDungeonNames(fragment) {
     const add = (term, value) => { if (value) list.append(node("dt", "", term), node("dd", "", value)); };
     add("State", stateWords(state, noSaveNow));
     add("In logic", logicWords(entry));
-    if (state.sources.length) add("Needs a source", sourceWords(state.sources) +
-      "\nNot saved stock: the logic assumes you obtain it at a reachable source. One sufficient route is shown; other routes may exist.");
+    // In logic can ride on silver-rupee puzzles the save shows unsolved but the route can clear on the way: name
+    // them for the selected age. Wording only — no marker, and never a claim the check or a puzzle is collected.
+    const puzzles = state.inLogic === true ? check.after_puzzles?.[view.key] || [] : [];
+    if (puzzles.length) add("After", puzzles.join(" and ") + ". Reachable puzzles, not recorded as solved.");
+    if (state.diamond === "needs-supplies") add(DIAMOND_WORDS["needs-supplies"], [
+      state.needs.length ? supplyWords(state.needs) + "\nYour saved stock falls short; a restock counts once your save shows it." : "",
+      state.sources.length ? sourceWords(state.sources) +
+        "\nNot saved stock: the logic assumes you obtain it at a reachable source. One sufficient route is shown; other routes may exist." : "",
+    ].filter(Boolean).join("\n"));
+    if (state.diamond === "on-hand") add(DIAMOND_WORDS["on-hand"], supplyWords(state.onHand) +
+      "\nYour save holds enough now. Using it up closes this route until you restock or another route opens.");
+    if (state.adjustments.includes("Goron Bracelet")) add("Tracker adjustment",
+      "Your save holds the child's Goron's Bracelet, so the tracker counts child strength wherever you found it. " +
+      "The seed's own logic relies only on Darunia's gift, not an early chest copy.");
     add("Save", howWords(check));
     add("Area", area + (check.dungeon && check.dungeon !== area ? " · " + check.dungeon : ""));
     add("Kind", KIND_WORDS[check.kind] || check.kind);
@@ -839,9 +885,9 @@ function parseDungeonNames(fragment) {
     line.append(marker(kind));
     const label = check.label || check.name || check.id;
     line.append(node("span", "tracker-check-label", shortLabel(label, area) + (check.item ? ": " + (check.item_label || check.item) : "")));
-    if (state.sources.length) {
-      line.classList.add("tracker-check-needs-source");
-      line.append(marker("source"));
+    if (state.diamond) {
+      line.classList.add("tracker-check-" + state.diamond);
+      line.append(marker(state.diamond));
     }
     if (check.vanilla) {
       line.classList.add("tracker-check-vanilla");
@@ -850,8 +896,11 @@ function parseDungeonNames(fragment) {
       line.append(tag);
     }
     const words = stateWords(state, noSaveNow);
-    line.title = words + (state.sources.length ? "; needs a source" : "") + (state.action ? ". " + ACTION_WORDS[state.action] : "");
-    line.setAttribute("aria-label", label + ": " + words + (state.sources.length ? "; needs a source" : ""));
+    // Hover and screen readers also get the counted supplies (held / needed); the reward stays hidden.
+    const counted = [...state.needs, ...state.onHand].map((entry) => entry.item + " " + entry.held + "/" + entry.required).join(", ");
+    const extra = counted ? " (" + counted + ")" : "";
+    line.title = words + extra + (state.action ? ". " + ACTION_WORDS[state.action] : "");
+    line.setAttribute("aria-label", label + ": " + words + extra);
     if (!state.action) line.setAttribute("aria-disabled", "true");
     else line.dataset.keyAction = state.action === "mark" ? "Mark done" : state.action === "skip" ? "Skip" : "Undo";
     line.addEventListener("click", () => { choose(check.id); if (state.action) act(check, state.action); });
@@ -887,13 +936,15 @@ function parseDungeonNames(fragment) {
     for (const area of listed) {
       const checks = [...(area.checks || []), ...(vanilla.get(area.name)?.checks || [])];
       const lines = checks.map((check) => checkLine(check, area.name, filter));
-      // Stable within each priority: reachable open checks, other open checks, then finished checks.
-      const priority = ({state}) => state.open ? state.inLogic === true ? 0 : 1 : 2;
+      // Stable within each priority: in logic with the supplies on hand, in logic once supplies are fetched, other
+      // open checks, then finished checks.
+      const priority = ({state}) => !state.open ? 3 : state.inLogic !== true ? 2 : state.diamond === "needs-supplies" ? 1 : 0;
       if (!noSave) lines.sort((a, b) => priority(a) - priority(b));
       skippable ||= checks.some((check) => check.skippable || check.skipped);
       empty ||= checks.some((check) => check.empty);
       const finished = lines.filter(({state}) => !state.open).length;
       const inLogic = lines.filter(({state}) => state.inLogic === true).length;
+      const fetching = lines.filter(({state}) => state.diamond === "needs-supplies").length;
       const clearable = view.key !== null && inLogic > 0 && inLogic === lines.length - finished;
       const folded = collapsed.has(area.name);
       const item = node("section", "tracker-area" + (folded ? " tracker-area-collapsed" : ""));
@@ -901,11 +952,13 @@ function parseDungeonNames(fragment) {
       head.type = "button";
       head.setAttribute("aria-expanded", String(!folded));
       head.dataset.keyAction = folded ? "Expand" : "Collapse";
-      const counts = noSave ? lines.length + " checks" : finished + " / " + lines.length + " done" + (view.key ? " · " + inLogic + " in logic" : "");
+      const counts = noSave ? lines.length + " checks" : finished + " / " + lines.length + " done" +
+        (view.key ? " · " + inLogic + " in logic" + (fetching ? " · " + needCount(fetching) : "") : "");
       head.append(node("span", "tracker-area-fold"), node("strong", "", area.name), node("span", "tracker-area-counts", counts));
       if (clearable) {
         const ready = node("span", "tracker-area-ready", "All in logic");
-        ready.title = "Every remaining listed check is in logic for the selected age view; not a promise they can all be collected in one trip.";
+        ready.title = "Every remaining listed check is in logic for the selected age view. Some may need supplies first (hollow diamond); " +
+          "not a promise they can all be collected in one trip.";
         head.append(ready);
       }
       const after = [...new Set([...(area.after_events?.[view.key] || []), ...(vanilla.get(area.name)?.after_events?.[view.key] || [])])];

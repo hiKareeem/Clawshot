@@ -108,10 +108,11 @@ def test_story_steps_map_to_save_flags_or_are_unmapped(mapping):
     assert all(step.source for step in mapping.story.values())
 
 
-# Q6: Darunia's gift is read from its cutscene's saved Bool while the gift keeps its vanilla item.
-def test_goron_bracelet_maps_to_darunias_cutscene_flag(mapping):
+# Darunia's source flag remains distinct from held Bracelet stock; adult gauntlets never supply child stock.
+def test_goron_bracelet_maps_its_source_and_separate_child_stock(mapping):
     step = mapping.story["Goron Bracelet"]
     assert (step.flag, step.vanilla_at) == ("HavePlayedEvent.Dm_Goron_0030", "GC Darunias Joy")
     assert "Goron Bracelet" not in mapping.unmapped
     assert all("Goron Bracelet" not in cell.names() for cell in mapping.cells.values())
     assert all(other.vanilla_at is None for name, other in mapping.story.items() if name != "Goron Bracelet")
+    assert mapping.stock["Armor_Child_Gauntlet_Goron"]["item"] == "Goron Bracelet"
