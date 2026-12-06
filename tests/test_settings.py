@@ -1,5 +1,6 @@
 import base64
 import json
+import tomllib
 import zlib
 from collections import Counter
 
@@ -7,8 +8,10 @@ import pytest
 from test_generate import dungeon_world
 
 from clawshot.__main__ import main
-from clawshot.app import validate
+from clawshot.app import schema, validate
+from clawshot.app.schema import METADATA_PATH
 from clawshot.generate import FillError, Settings, generate, prepare, spoiler_json
+from clawshot.generate.fill import _SHUFFLE_KINDS, _fast_start_kinds, validate_generation_settings
 from clawshot.patch import make_seed
 
 # A world whose translated defaults differ from the physical ones: prepare() must replace them.
@@ -283,3 +286,20 @@ def test_native_refuses_silver_shuffle_before_patch_steps_or_source_reads(monkey
     settings = Settings(shuffle=("Chest", "SilverRupee"))
     with pytest.raises(FillError, match="shuffle value 'SilverRupee' is not a supported option"):
         make_seed(tmp_path / "unread-romfs", 0, settings, extra_steps=(unexpected,))
+
+
+@pytest.mark.parametrize("field", ["shuffle", "fast_start"])
+def test_public_app_choices_match_native_generation_policy(field):
+    metadata = tomllib.loads(METADATA_PATH.read_text(encoding="utf-8"))
+    offered = next(row["choices"] for row in schema() if row["key"] == field)
+    assert set(metadata[field]["choices"]) == set(offered)
+    if field == "shuffle":
+        internal = {"NPC", "Song", "Cutscene", "Boss", "Missable"}
+        admitted = _SHUFFLE_KINDS
+    else:
+        internal = {"mido", "forest_exit"}
+        admitted = _fast_start_kinds()
+    assert admitted - internal == set(offered)
+    for choice in offered:
+        selected = ("Chest", choice) if field == "shuffle" else (choice,)
+        validate_generation_settings(Settings(**{field: selected}))

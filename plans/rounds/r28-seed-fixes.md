@@ -270,3 +270,46 @@ Receipt currency: the batch gate names `23f4fe13c4e5b4dca94d4c4d43737206074048ca
 `git log --oneline 23f4fe13c4e5b4dca94d4c4d43737206074048ca..main -- src/clawshot/generate src/clawshot/data/world`
 returned no commits. Under the orchestrator's correction, the stored first-failure receipts are current and
 no first-failure rerun is needed.
+
+## Review follow-up
+
+Public shuffle kinds remain explicit in the generator. Two contract cases compare **both directions**
+between the native admission set (minus its documented internal kinds), the app's actual schema choices,
+and the app's metadata choices. They also pass every offered shuffle and fast-start choice through
+`validate_generation_settings`. An addition in only one list therefore fails; internal Gift-expansion,
+Missable and forest-alias names remain intentionally separate. No product or fill code changes in this follow-up.
+
+### Pasting an unsupported settings string
+
+Code-path evidence, not a browser play check: for a well-formed **current-version** player string containing
+`shuffle = ["Chest", "SilverRupee"]`, the app refuses it **before native generation**:
+
+1. Settings **Apply** calls `applyString` in [app.js](../../src/clawshot/ui/static/app.js), posting
+   `import-settings`. [The server](../../src/clawshot/ui/server.py) calls
+   [`import_settings`](../../src/clawshot/app/sharing.py).
+2. The version prefix is checked first; CS1 decoding itself still permits the research/tracker recipe.
+   [`schema.validate`](../../src/clawshot/app/schema.py) then calls `validate_value` on `shuffle`.
+   Its multi-choice membership check is the **first unsupported-kind refusal**, not `patch.make_seed`.
+3. The server returns HTTP 400 with that ValueError as `error`; the frontend `api` throws its text.
+   `applyString` passes it to `error`, which renders the visible alert with `textContent`:
+
+   ```text
+   What to shuffle must select from ['Chest', 'Shop', 'Gift', 'Scrub', 'BossHeart', 'Freestanding', 'Token', 'Rupee']
+   ```
+
+   **Generate seed** remains disabled because Apply set `valid=false`; rejected values are not loaded into
+   the controls. This earlier app wording lists supported choices, unlike the native guard's value-naming error.
+
+**Enter a shared seed** uses the same importer and refusal, displaying the same message in `shared-error`;
+the dialog stays open and the previously selected recipe is not replaced. A bare CS1 without the player
+version prefix is refused earlier with `Paste the whole settings string copied from Clawshot, including its version.`
+A different-version player string is likewise refused by the version check before kind validation.
+
+### Follow-up verification
+
+After the last test edit, with the same windowless BelowNormal/game-check/worker/dump-variable guards:
+`uv run --with pytest-xdist pytest -n 2 -q -x --tb=short tests/test_settings.py tests/test_app_schema.py`
+reported **129 passed in 35.89 seconds**, including both new drift cases.
+Scoped Ruff format and lint on `generate/fill.py`, `patch/__init__.py` and `tests/test_settings.py` passed
+(`3 files already formatted`, `All checks passed!`). No product code changed in this follow-up.
+No full/dump gates, placement comparison or game play was run; part 1 remains report-only pending Kareem.
