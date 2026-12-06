@@ -2,9 +2,10 @@
 
 ## Scope and decisions
 
-cs28b, from `e937a046bdfb5bd8eb68c735c9828a0d25864e20` (0.3.7). The brief is the orchestrator's;
-Kareem has not approved a placement-changing fill change. No fill ordering, restrictions, attempt budget,
-world logic or placements are changed on this track. Proposed engineering choices below are cs28b's.
+cs28b, from `e937a046bdfb5bd8eb68c735c9828a0d25864e20` (0.3.7).
+**Decision — Kareem, 2026-12-06: "yeah leave it as is".** He chose option A: retain the current fill and
+`FILL_ATTEMPTS = 10`. No fill ordering, restrictions, world logic or placements change on this track.
+The measured retry counts and seed 25008038's cross-stage bootstrap cause below remain as observed.
 
 Premise corrections:
 
@@ -53,9 +54,9 @@ The baseline QoL retry disappeared in the new sample; the premise is not a claim
 
 From the same stored `seconds` measurements, the 47 first-attempt Recommended seeds took a median
 **9.578 seconds**. The three retried seeds took **10.765**, **12.094** and **13.625 seconds** respectively:
-about 1.2–4.0 seconds above that median, not a controlled per-seed retry-cost benchmark. The orchestrator
-recommends **A: retain the current fill**, because this measured difference does not justify rollback
-machinery in the fill. This is Claude's recommendation for Kareem, not Kareem's decision.
+about 1.2–4.0 seconds above that median, not a controlled per-seed retry-cost benchmark. Claude recommended
+**A: retain the current fill**, because this measured difference did not justify rollback machinery in the fill.
+Kareem accepted A in the decision above.
 
 ### Every distinct recorded first failure
 
@@ -119,12 +120,12 @@ chest. This is a **cross-stage bootstrap capacity failure**, not a separate unmo
 No restriction was relaxed and no attempt was forced to pass.
 
 The additional entrance failures are own-dungeon Forest map/compass reachability after paired mouths;
-they are not the boss-heart cause and must remain visible in any comparison gate.
+they are separate from the boss-heart cause and remain recorded here.
 
-### Options for Kareem — no fill implementation yet
+### Resolved options — A selected; B and C not built
 
-**QUESTION: Retain the current fill (A), or authorize a placement-changing recovery (B/C)?
-Claude recommends A; cs28b originally proposed B. Kareem's answer is pending. Part 1 is report-only.**
+Option A is the final decision. cs28b originally proposed B; Claude recommended A.
+**Options B and C were not built, and no placement-changing fill work or comparison gate is authorized.**
 
 | Option | What changes | First-attempt successes | Comparison gate and estimated lock time | Risk |
 |---|---|---|---|---|
@@ -132,11 +133,11 @@ Claude recommends A; cs28b originally proposed B. Kareem's answer is pending. Pa
 | B. Failure-only transactional stage retry | Retry the palette locally on palette failure; on progression failure retry the suffix beginning after the return kit, restoring placements, pool and locations before refilling palettes/type-held/progression | Identical: the successful first path and RNG consumption stay untouched; retried seeds may differ | First the three observed option-off Recommended retry seeds, then 50 Recommended off and 50 paired, and existing Broad/Defaults/QoL comparison arms; approximately 25–35 minutes using compatible stored baselines | Rollback correctness and hidden nested-attempt cost; return-kit occupancy may still starve bootstrap, so retain bounded whole-fill fallback and beatability; measure total failures/time, not only top-level attempts |
 | C. Change first-pass order/reserve | Reserve reachable bootstrap capacity across stages, or place bootstrap progression before palette selection | Not guaranteed equal, even for seeds that never retried | Same complete four-recipe off plus three-recipe paired arms, both baseline and candidate, about 50–65 minutes | Broad deterministic placement change; must preserve return-kit, own-dungeon, palette and chest-capacity invariants; a sword-only exception would be a symptom fix |
 
+The B/C comparison estimates are retained as historical proposals, not scheduled work.
 Time estimates are **inferences**, not benchmark results. Stored candidate option-off work summed to about
-98 worker-minutes and paired to 54; six workers give ideal sweep floors around 16 and 9 minutes. A one-sided
-comparison against compatible stored rows avoids doubling baseline work. Use the same private recipe files,
-seed ranges and native preparation; orchestrator GO and exclusive gate lock required. Version/world mismatch
-must not be treated as a comparable run. Approve scope and final gate before implementation.
+98 worker-minutes and paired to 54; six workers gave ideal sweep floors around 16 and 9 minutes. A one-sided
+comparison against compatible stored rows would avoid doubling baseline work; recipe files, seed ranges and
+native preparation would have to match. No B/C implementation or gate followed Kareem's decision.
 Sweep ranges: Broad and QoL 25008000–25008199; Defaults and Recommended 25008000–25008049.
 The three option-off Recommended diagnostic seeds are 25008003, 25008004 and 25008038.
 
@@ -262,9 +263,10 @@ last change; representative native-logic checks above were. No failed assertion 
 No first-failure reader rerun: stored receipts remain current as checked below. No game, launcher or viewer
 was started; no game folder was written; no resource manifest entry was added.
 
-Part 1 is **report-only**, pending Kareem's choice. Part 2 is automated boundary validation, **built, not
-played**; no changed game behavior or played compatibility is claimed. Requested play rows: **none, 0 minutes**.
-Native placement equality follows the code-path argument above; the proposed 14-row comparison is unrun.
+Part 1 is **closed, report-only: option A selected by Kareem**. Ten attempts and the existing fill remain.
+Part 2 is automated boundary validation, **built, not played**; no changed game behavior or played compatibility
+is claimed. Requested play rows: **none, 0 minutes**. Native placement equality follows the code-path argument
+above; the proposed 14-row settings-boundary comparison is unrun.
 
 Receipt currency: the batch gate names `23f4fe13c4e5b4dca94d4c4d43737206074048ca`.
 `git log --oneline 23f4fe13c4e5b4dca94d4c4d43737206074048ca..main -- src/clawshot/generate src/clawshot/data/world`
@@ -312,4 +314,9 @@ After the last test edit, with the same windowless BelowNormal/game-check/worker
 reported **129 passed in 35.89 seconds**, including both new drift cases.
 Scoped Ruff format and lint on `generate/fill.py`, `patch/__init__.py` and `tests/test_settings.py` passed
 (`3 files already formatted`, `All checks passed!`). No product code changed in this follow-up.
-No full/dump gates, placement comparison or game play was run; part 1 remains report-only pending Kareem.
+No full/dump gates, placement comparison or game play was run. Part 1 is closed under Kareem's option A decision.
+
+### Decision closure
+
+This closure changes only this round record. No source or tests changed; no tests, seed build, game or gate
+was run for the docs-only closure.
