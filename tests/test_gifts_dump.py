@@ -3,6 +3,7 @@ from the game's only in the intended events, a GameDataList that differs only in
 table that differs only in Granny's Talk row."""
 
 from copy import deepcopy
+from dataclasses import replace
 
 import pytest
 
@@ -25,6 +26,59 @@ def context(romfs):
     placements = {check: NEW_ITEM for check, rule in rules.items() if rule.cls != gifts.MORE}
     changes = gifts.plan(placements, scan_gifts(romfs), definitions.load(), rules)
     return dicts, flow_files(romfs, versions), changes
+
+
+@pytest.mark.dump
+@pytest.mark.parametrize("heart", ["Obj_Heart_Piece", "Obj_Heart_Container"])
+def test_dump_six_fairy_heart_grants_and_outer_preloads(romfs, context, heart):
+    dicts, files, changes = context
+    awards = [replace(c, item=heart) for c in changes if c.check.endswith(" Great Fairy Reward")]
+    assert len(awards) == 6
+    patches = gifts.file_changes(awards, files)
+
+    def pair(path):
+        raw = dicts.decompress(path, (romfs / path).read_bytes())
+        return raw, patches[path](raw)
+
+    native, shared = (evfl.read(b).flowchart for b in pair(files["Dm_SY_GetInEvent"]))
+    assert shared.events[: len(native.events)] == native.events
+    assert shared.entry_points[: len(native.entry_points)] == native.entry_points
+    # Compare against the actual NPC add/CheckHeart pair, not just two action names.
+    donor = next(e for e in native.events if e.name == "Event29")
+    cure = native.events[donor.next]
+    before, after = (byml.read(b) for b in pair(gifts.ANALYZED))
+    sites = set()
+    for change in awards:
+        (step,) = change.steps
+        sites.add(step.flow)
+        chart = evfl.read(pair(files[step.flow])[1]).flowchart
+        grant = next(e for e in chart.events if e.name == step.event)
+        assert grant.flowchart == shared.name and grant.params == {"ActorName": heart}
+        flag = chart.events[grant.next]
+        assert chart.actors[flag.actor].actions[flag.action] == "EventTriggerSetGameDataBool"
+        assert flag.params == {"GameDataName": change.flag, "Index": -1, "Value": True}
+        original = native.entry_point(step.call.split(":")[1])
+        entry = shared.entry_point(grant.entry_point)
+        call = shared.events[entry.main_event]
+        assert entry.main_event in entry.sub_flow_events
+        assert call.next == native.events[original.main_event].next
+        demo = shared.entry_point(call.entry_point)
+        reached = reachable(shared, demo.main_event)
+        external = [shared.events[i] for i in reached if getattr(shared.events[i], "flowchart", "")]
+        assert len(external) == 2
+        (add,) = (e for e in external if e.flowchart == "GetPouchContent")
+        assert replace(add, name=donor.name, next=donor.next) == donor
+        assert add.next in demo.sub_flow_events and shared.events.index(add) in demo.sub_flow_events
+        assert shared.events[add.next] == replace(cure, name="ClawshotFairyCheckHeart", next=evfl.NONE)
+
+    # These are subflow calls, not EventTransitions: ChildEventList must stay byte-for-byte equivalent.
+    for old, new in zip(before, after, strict=True):
+        if old["__RowId"] in sites:
+            assert "Dm_SY_Get" not in old["SubFlowList"]
+            assert new == {**old, "SubFlowList": sorted([*old["SubFlowList"], "Dm_SY_Get"])}
+        else:
+            assert old == new
+    assert sites <= {row["__RowId"] for row in after}
 
 
 def _intended(fc: evfl.Flowchart, flow: str, changes) -> set[int]:
