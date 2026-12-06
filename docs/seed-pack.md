@@ -73,7 +73,8 @@ To change stored paths, close the game, remove only this pack's `folders.json`, 
 A partial or altered `seed` folder is not repaired in place: extract the original zip into a **new** folder.
 Keep the old folder and its saves. Avoid multiple simultaneous games using the same pack.
 Do not add other mods inside this pack: Play requires exactly one discoverable mod, `seed\romfs`.
-Hidden `.romfs-*` caches are not mods. The pack does not update or rebuild Hookshot or Longshot.
+Hidden `.romfs-*` caches are not mods. Hookshot and Longshot 3 Play do not update or rebuild the game.
+Longshot 4 has the build-check limit below.
 
 ### Longshot 4 Play
 
@@ -84,15 +85,21 @@ the game first; the launcher window itself may stay open. Play starts the versio
 game executable, with `play --profile <absolute profile path> --output user`
 ([Longshot advanced setup](https://longshot.magicbean.dev/settings/advanced/)).
 
+The check happens immediately before starting, but is not a lock on the installed version. If a version or
+build input changes between the check and start, or the game requests a restart with different build choices,
+Longshot can still open its normal build window. Finish building in the launcher before Play. Longshot's
+ordinary logs, caches and recordings can also be written outside the seed profile.
+
 - The first Play copies the verified `seed/romfs` into this pack's `profile/mods/seed/romfs` and explicitly
   enables it as the seed profile's only local mod. Every Play checks that copy against the verified seed and
   refuses a changed copy instead of replacing it.
 - New saves live under `profile/saves/save/<uid>/slot_NN`. On first Play, Clawshot copies settings from the
   current Longshot profile. If this pack already has its own progress in `user/save`, it copies those saves
-  into the new profile once and leaves `user` unchanged. For a new seed, it copies only `option.sav` and
-  `account.sav` from the current profile when present, never its progress slots. Missing files are skipped
-  and reported. On later Plays, only the keys needed to select the build are refreshed; the seed profile's
-  saves, game settings and mod list are kept.
+  into the new profile once and leaves `user` unchanged. That account's manual tracker marks and skips are
+  copied too; the old and new tracker records are independent afterwards. For a new seed, it copies only
+  `option.sav` and `account.sav` from the current profile when present, never its progress slots. Missing files
+  are skipped and reported. On later Plays, only the keys needed to select the build are refreshed; the seed
+  profile's saves, game settings, appearance and mod list are kept.
 - **The move is one-way unless you delete the seed profile.** Once the pack has a Longshot 4 seed profile,
   Play on Longshot 3.x or Hookshot refuses. To go back deliberately, back up and delete this pack's `profile`
   folder yourself. That removes its Longshot 4 saves; the earlier `user` saves remain unchanged.

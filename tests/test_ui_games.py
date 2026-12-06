@@ -126,7 +126,7 @@ def test_http_launcher2_detection_play_repeat_and_modified_profile_refusal(made_
 @pytest.mark.parametrize(
     "code,words", [(123, "already playing or building"), (121, "could not build or start"), (120, "has no game copy")]
 )
-def test_player_reports_documented_frontend_failures(made_ui_seed, tmp_path, monkeypatch, code, words):
+def test_player_reports_frontend_failure_statuses(made_ui_seed, tmp_path, monkeypatch, code, words):
     result, _, _ = made_ui_seed
     home = launcher4(tmp_path)
     from clawshot.app.play import Player

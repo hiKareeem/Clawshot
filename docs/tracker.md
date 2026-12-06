@@ -290,10 +290,15 @@ seed manually, choose the save folder for the run you made instead: on Longshot 
 **Saves → Open save folder** in the launcher ([Longshot save guide](https://longshot.magicbean.dev/saves/));
 on 3.x, the **user** folder that run uses.
 
+When Play first moves a seed's earlier Longshot 3 saves from `user` into a new Longshot 4 profile, it also
+copies that seed/account's manual marks and skips once. The two sets are independent afterwards; changing a
+mark in the profile does not change the earlier `user` record. An already-open tracker follows the new saves
+and their copied marks without restarting Clawshot.
+
 Finished slots are `slot_00` through `slot_99` under `profile/saves/save/<uid>/` on Longshot 4 or
 `user/save/<uid>/` on Longshot 3.x. Neither `save-work` nor `modstore` is a save slot; the tracker skips
-both. The reader has read saves written by Longshot 4.0.0, but following a live Longshot 4 seed is not
-yet played.
+both. The reader has read saves written by Longshot 4.0.0
+([round evidence](../plans/rounds/r28-overview.md)), but following a live Longshot 4 seed is not yet played.
 
 For an emulator, choose this game's save folder (containing `slot_NN`), or its enclosing
 user/save folder. Nested user-ID/title-ID folders are searched. Multiple profiles can contain

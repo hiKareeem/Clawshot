@@ -23,18 +23,32 @@ NOT_CHECKED = "Clawshot could not check running programs. Close Hookshot or Long
 SAVE_OPTIONS = ("option.sav", "account.sav")
 LONGSHOT_OPTIONS = "longshot_options.ini"
 ONCE = "Options are copied only when Play creates this seed's save folder, never over its files."
-PROFILE_KEYS = ("v", "color", "game", "language", "licenses", "upscalers", "version", "streamline", "prepare_shaders")
-# Switch precedence and run switches:
+PROFILE_BUILD_KEYS = ("game", "language", "licenses", "upscalers", "version", "streamline", "prepare_shaders")
+PROFILE_CREATE_KEYS = ("v", "color")
+# Named routing/load overrides only; preserve the player's sandbox, devices, tuning and unrelated variables.
 # https://git.magicbean.dev/MagicBeanDev/Longshot/src/tag/v4.0.0/docs/dev/reference/switches.md
-# HOS_ can replace the filesystem/environment or force headless/scripted runs; LONGSHOT_ selects profiles,
-# development mods, build roots and executable modules. Keep device environment (notably SDL_) and GPU tuning.
-PROFILE_SWITCH_PREFIXES = ("HOS_", "LONGSHOT_")
-PROFILE_UNSET_SWITCHES = ("RX_VK_MENU_SCRIPT", "RX_VK_SHOTS", "RX_VK_DUMP")
-BUILD_REQUIRED = "Open the Longshot Launcher and build the game, then press Play again. Clawshot will not rebuild it."
+# Default profile/build routes and module/store overrides are in profiles.md and build.md in the same reference.
+PROFILE_UNSET_SWITCHES = (
+    "HOS_FS_OVERLAY",  # Legacy filesystem replacement, not this seed's mod.
+    "HOS_ENV_FILE",  # An unrestricted switches file can replace the seed profile's switches.
+    "HOS_MODS",  # Legacy mod-root selection.
+    "HOS_HEADLESS",  # A player start must open its game window.
+    "LONGSHOT_PROFILE",  # Another profile changes saves, settings and enabled mods.
+    "LONGSHOT_PROFILE_DIR",  # Standalone default-profile override.
+    "LONGSHOT_DEV_MODS",  # Additional unregistered mods.
+    "LONGSHOT_SAFE_START",  # Suppresses the profile's selected mods.
+    "LONGSHOT_GAME_MODULE",  # An alternate executable game module.
+    "LONGSHOT_MOD_STORE",  # A different source-mod store.
+    "LONGSHOT_BUILDER_CHANNEL",  # Handles of another run's builder connection.
+    "LONGSHOT_BUILDS_DIR",  # Selects another folder of built games.
+    "LONGSHOT_BUILDER_EXE",  # Selects another builder executable.
+    "LONGSHOT_ROOT",  # Selects another tree for the builder's game.
+)
+BUILD_REQUIRED = "Open the Longshot Launcher and build the game, then press Play again."
 
 
 def profile_exit_refusal(code: int | None) -> str | None:
-    """The frontend's documented exit statuses, shown after an asynchronous player start."""
+    """Map frontend status codes; duplicate starts return 123 only in text/JSON modes, not user mode."""
     if code in (None, 0):
         return None
     messages = {
@@ -245,17 +259,29 @@ def launch_plan(root: Path, game: Path) -> dict:
     }
 
 
-def _real_tree(folder: Path) -> None:
+def _real_tree(folder: Path, *, source_settings: bool = False) -> None:
     """Do not copy through, or hand the builder, a link into somebody else's files."""
+    subject = "source Longshot settings" if source_settings else "seed profile"
+    action = (
+        "Check this folder in your current Longshot profile before Play."
+        if source_settings
+        else "Use a fresh output folder."
+    )
     if folder.resolve() != folder:
-        raise PackError(f"The seed profile contains a link: {folder}. Use a fresh output folder.")
+        raise PackError(f"The {subject} contains a link: {folder}. {action}")
     for path in folder.rglob("*"):
         if path.is_symlink() or path.is_junction():
-            raise PackError(f"The seed profile contains a link: {path}. Use a fresh output folder.")
+            raise PackError(f"The {subject} contains a link: {path}. {action}")
 
 
 def _profile_record(path: Path) -> dict:
-    record = json.loads(path.read_text(encoding="utf-8-sig"))
+    try:
+        record = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise PackError(
+            f"Cannot read this Longshot profile: {path}. Keep its saves, restore a readable profile.json "
+            "from a backup, then press Play again."
+        ) from error
     if not isinstance(record, dict) or record.get("v", 1) != 1:
         raise PackError(f"Cannot read this Longshot profile: {path}. Check it in the Longshot Launcher.")
     return record
@@ -278,7 +304,6 @@ def _profile_plan(root: Path, installation: GameInfo) -> dict:
         "cwd": str(installation.folder),
         "environment": {},
         "unset_environment": list(PROFILE_UNSET_SWITCHES),
-        "unset_environment_prefixes": list(PROFILE_SWITCH_PREFIXES),
         "mod": str(mod),
         "user": str(profile / "saves"),
         "profile": str(profile),
@@ -330,13 +355,15 @@ def _prepare_profile_saves(plan: dict, profile: Path) -> dict:
     Copy account/options when available, never ordinary slots.
     """
     legacy = Path(plan["legacy_user"]) / "save"
-    if next(legacy.glob("*/slot_[0-9][0-9]/progress.sav"), None) is not None:
+    slots = tuple(legacy.glob("*/slot_[0-9][0-9]/progress.sav"))
+    if slots:
         _real_tree(legacy)
         shutil.copytree(legacy, profile / "saves/save")
         return {
             "copied": ["seed saves"],
             "missing": [],
             "message": "This seed's earlier saves copied; originals kept. " + ONCE,
+            "_migrated_accounts": sorted({slot.parent.parent.name for slot in slots}),
         }
     result = prepare_user(
         {
@@ -349,7 +376,25 @@ def _prepare_profile_saves(plan: dict, profile: Path) -> dict:
     return result
 
 
-def prepare_profile(plan: dict) -> dict:
+def _replace_profile(path: Path, record: dict) -> None:
+    """Replace atomically; a stopped earlier refresh must not block the next one."""
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            "w", encoding="utf-8", dir=path.parent, prefix=".clawshot-profile-", suffix=".tmp", delete=False
+        ) as stream:
+            temporary = Path(stream.name)
+            json.dump(record, stream, indent=2)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def prepare_profile(plan: dict, *, marks_store=None) -> dict:
     """Prepare without starting a program. Publish once; later refresh only documented build-selection keys."""
     source_seed = Path(plan["source_seed"])
     if tree_digest(source_seed) != plan["seed_sha256"]:
@@ -357,18 +402,15 @@ def prepare_profile(plan: dict) -> dict:
     profile = Path(plan["profile"])
     source = Path(plan["player_profile"])
     player = _profile_record(source / "profile.json")
-    keys = {key: player[key] for key in PROFILE_KEYS if key in player}
+    keys = {key: player[key] for key in PROFILE_BUILD_KEYS if key in player}
     if isinstance(keys.get("game"), str):
         # Profile-relative inputs must still point at the same game after copying the profile elsewhere.
         keys["game"] = str((source / keys["game"]).resolve())
     if profile.exists() or profile.is_symlink():
         record = _check_profile(plan)
-        refreshed = {key: value for key, value in record.items() if key not in PROFILE_KEYS} | keys
+        refreshed = {key: value for key, value in record.items() if key not in PROFILE_BUILD_KEYS} | keys
         if refreshed != record:
-            temporary = profile / "profile.json.new"
-            with temporary.open("x", encoding="utf-8") as stream:
-                stream.write(json.dumps(refreshed, indent=2) + "\n")
-            temporary.replace(profile / "profile.json")
+            _replace_profile(profile / "profile.json", refreshed)
         return {"copied": [], "missing": [], "message": "Existing seed saves, settings and mod list kept. " + ONCE}
     staging = Path(tempfile.mkdtemp(prefix=".profile-", dir=profile.parent))
     try:
@@ -378,7 +420,7 @@ def prepare_profile(plan: dict) -> dict:
         result = _prepare_profile_saves(plan, staging)
         settings = source / "settings"
         if settings.is_dir():
-            _real_tree(settings)
+            _real_tree(settings, source_settings=True)
             shutil.copytree(settings, staging / "settings")
             result["copied"].append("settings")
         system_mods = [
@@ -386,14 +428,35 @@ def prepare_profile(plan: dict) -> dict:
             for entry in player.get("mods", [])
             if isinstance(entry, dict) and isinstance(entry.get("id"), str) and entry["id"].startswith("system/")
         ]
-        record = keys | {
-            "name": f"Clawshot {profile.parent.name}",
-            "mods_recorded": 1,
-            "mods": [*system_mods, {"id": "local/seed", "path": "mods/seed", "on": True}],
-        }
+        record = (
+            {key: player[key] for key in PROFILE_CREATE_KEYS if key in player}
+            | keys
+            | {
+                "name": f"Clawshot {profile.parent.name}",
+                "mods_recorded": 1,
+                "mods": [*system_mods, {"id": "local/seed", "path": "mods/seed", "on": True}],
+            }
+        )
         (staging / "profile.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
         # Do not inherit a build's test switches; the player's optional system-mod switches are in profile.json.
         (staging / "longshot_env.txt").write_bytes(b"")
+        accounts = result.pop("_migrated_accounts", ())
+        if accounts:
+            from clawshot.tracker.marks import MarkStore
+
+            store = MarkStore() if marks_store is None else marks_store
+            try:
+                copied = store.copy_accounts(
+                    plan["seed_sha256"], Path(plan["legacy_user"]) / "save", profile / "saves/save", accounts
+                )
+            except (OSError, ValueError) as error:
+                raise PackError(
+                    "Cannot copy this seed's manual tracker marks and skips. Check Clawshot's "
+                    f"tracker-marks.json in its preferences folder, then press Play again: {error}"
+                ) from error
+            if copied:
+                result["copied"].append("manual marks and skips")
+                result["message"] += " Manual tracker marks and skips copied once."
         staging.rename(profile)
         if "settings" in result["copied"]:
             result["message"] += " Longshot settings copied once."
@@ -404,13 +467,8 @@ def prepare_profile(plan: dict) -> dict:
 
 
 def _launch_environment(plan: dict) -> dict:
-    prefixes = tuple(plan.get("unset_environment_prefixes", ()))
     unset = {key.upper() for key in plan["unset_environment"]}
-    return {
-        key: value
-        for key, value in os.environ.items()
-        if key.upper() not in unset and not (prefixes and key.upper().startswith(prefixes))
-    } | plan["environment"]
+    return {key: value for key, value in os.environ.items() if key.upper() not in unset} | plan["environment"]
 
 
 def _check_profile_build(plan: dict, env: dict, runner=None) -> None:
@@ -503,11 +561,13 @@ def start_game(plan: dict, *, process_lister=None, runner=None) -> tuple[subproc
     if plan.get("start_form") == "profile":
         options = prepare_profile(plan)
         env = _launch_environment(plan)
-        _check_profile_build(plan, env, runner)
         if game_running(process_lister):
             raise PackError(RUNNING_GAME)
-        # The game owns its shared build log. Never truncate it or redirect builder output over it.
+        # Keep info last: no file changes or other process probes between this check and the frontend start.
+        # play remains rebuild-capable if its inputs change afterwards, including a game-requested restart.
         flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+        _check_profile_build(plan, env, runner)
+        # The game owns its shared build log. Never truncate it or redirect builder output over it.
         return subprocess.Popen(plan["command"], cwd=plan["cwd"], env=env, creationflags=flags), options
     options = prepare_user(plan)
     env = dict(os.environ, **plan["environment"])

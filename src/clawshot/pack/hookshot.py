@@ -97,9 +97,16 @@ def _version(folder: Path, game: str) -> str | None:
 
 
 def _object(path: Path) -> dict:
-    record = json.loads(path.read_text(encoding="utf-8-sig"))
+    try:
+        record = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise ValueError(
+            f"Cannot read Longshot file: {path}. Restore a readable copy from a backup, then check again in Clawshot."
+        ) from error
     if not isinstance(record, dict):
-        raise ValueError(f"Expected a JSON object: {path}")
+        raise ValueError(
+            f"Cannot read Longshot file: {path}. Restore a JSON object from a backup, then check again in Clawshot."
+        )
     return record
 
 

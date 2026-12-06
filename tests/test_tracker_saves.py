@@ -1,16 +1,20 @@
 """Save discovery and the polling session, on synthetic save folders written by the tests."""
 
+import json
 import os
 import struct
 import threading
 from pathlib import Path
 
 import pytest
+from test_pack_longshot4 import launcher4
 from test_tracker_state import build_save, make_seed
 from test_tracker_state import places as places
 
 from clawshot import save
+from clawshot.pack import runtime, tree_digest
 from clawshot.tracker import TrackerSession, choose_slot, list_slots, read_complete
+from clawshot.tracker import marks as tracker_marks
 from clawshot.tracker import saves as tracker_saves
 
 ACCOUNT = "0123456789abcdef0123456789abcdef"
@@ -283,3 +287,41 @@ def test_session_never_writes_and_is_thread_safe(tmp_path, places):
     assert session.snapshot()["state"]["areas"]
     after = sorted(p.relative_to(root) for p in root.rglob("*")), path.read_bytes(), path.stat().st_mtime_ns
     assert after == before
+
+
+def test_tracker_keeps_independent_migrated_marks_and_skips_without_restarting(tmp_path, places):
+    root = make_seed(tmp_path)
+    resource = root / "seed/romfs/Synthetic"
+    resource.parent.mkdir(parents=True)
+    resource.write_bytes(b"invented mod file")
+    manifest = root / "clawshot-seed.json"
+    record = json.loads(manifest.read_text())
+    record["output_sha256"] = tree_digest(root / "seed")
+    manifest.write_text(json.dumps(record))
+    legacy = root / "user/save" / ACCOUNT
+    write_slot(legacy, 0, chest(False), 10 * SECOND)
+    store = tracker_marks.MarkStore(tmp_path / "prefs/tracker-marks.json")
+    identity = record["output_sha256"]
+    store.set(identity, str(legacy), "Test Shop Item", True)
+    store.set(identity, str(legacy), "Test Chest", True, table=tracker_marks.SKIPS)
+    session = TrackerSession(marks=store)
+    assert session.configure(root)["status"] == "ok"
+
+    home = launcher4(tmp_path)
+    plan = runtime.launch_plan(root, home.launcher)
+    # A pack process has another store instance; the already-open tracker must discard its old cache.
+    runtime.prepare_profile(plan, marks_store=tracker_marks.MarkStore(store.path))
+    migrated = session.snapshot()
+    entries = {check["id"]: check for area in migrated["state"]["areas"] for check in area["checks"]}
+    assert migrated["save_folder"] == str(root / "profile/saves")
+    assert entries["Test Shop Item"]["marked"] is True
+    assert entries["Test Chest"]["skipped"] is True
+
+    session.mark("Test Shop Item", False)
+    session.skip("Test Chest", False)
+    runtime.prepare_profile(plan, marks_store=tracker_marks.MarkStore(store.path))
+    fresh = tracker_marks.MarkStore(store.path)
+    target = str(root / "profile/saves/save" / ACCOUNT)
+    assert fresh.marks(identity, str(legacy)) == {"Test Shop Item"}
+    assert fresh.marks(identity, str(legacy), table=tracker_marks.SKIPS) == {"Test Chest"}
+    assert fresh.marks(identity, target) == fresh.marks(identity, target, table=tracker_marks.SKIPS) == set()

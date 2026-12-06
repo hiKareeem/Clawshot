@@ -378,8 +378,12 @@ class TrackerSession:
         except save_format.SaveError as error:
             self._bad = (signature, str(error))
             return self._stale(slots, chosen, str(error))
+        marks_folder = _marks_key(chosen["path"])
+        if marks_folder != self._marks_folder:
+            # Play may have copied legacy marks with another MarkStore, including from a separate pack process.
+            self._store().reload()
         self._read, self._bad = signature, None
-        self._parsed, self._marks_folder = parsed, _marks_key(chosen["path"])
+        self._parsed, self._marks_folder = parsed, marks_folder
         self._set_state(self._build(parsed, self._marks_folder), chosen["id"])
         return self._base("ok", slots, chosen["id"], [])
 

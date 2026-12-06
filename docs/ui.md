@@ -118,9 +118,10 @@ the pack's checked launch code. For **Hookshot and Longshot 3.x**, it starts the
 the folder-root launcher, with `HOS_MODS=output`, `--user output/user`, no `HOS_FS_OVERLAY`, and the game's
 update check off. For **Longshot 4**, Play starts the built version's `Longshot.exe` (Linux: `Longshot`)
 with the seed's own profile ([Longshot advanced setup](https://longshot.magicbean.dev/settings/advanced/)).
-It checks the build is up to date before starting. Build a missing or stale version in the Longshot
-Launcher, then try Play again. Clawshot does not rebuild it. See the [seed-pack guide](seed-pack.md) for
-manual loading; Clawshot does not start an emulator.
+It checks the build is up to date immediately before starting. Build a missing or stale version in the Longshot
+Launcher, then try Play again. A version change between the check and start, or a game-requested restart, can
+still open Longshot's normal build window; see the [seed-pack guide](seed-pack.md#longshot-4-play).
+Clawshot does not start an emulator.
 Each new output includes `clawshot-seed.json` with its seed number, settings, file digest,
 Clawshot version and supported game build. Play checks this record and the seed contents, not
 the old dump path. Saves and logs are outside the hashed seed folder.
@@ -141,9 +142,10 @@ Play's result.
 **Longshot 4:** the first Play copies the verified RomFS into `output/profile/mods/seed/romfs` and
 explicitly enables only this seed as a local mod. Play checks that copy each time; it does not repair it.
 On first Play, settings are copied from your current Longshot profile. If this seed already has earlier
-progress in `output/user/save`, Play copies those seed saves once and leaves the originals alone. For a new
+progress in `output/user/save`, Play copies those seed saves once and leaves the originals alone. Their manual
+tracker marks and skips are copied at the same time, then kept separate from the earlier records. For a new
 seed, it copies only `option.sav` and `account.sav` when present, never ordinary progress. Later Plays refresh
-only the keys needed to select the build, keeping the seed's saves, game settings and mod list.
+only the keys needed to select the build, keeping the seed's saves, game settings, appearance and mod list.
 Once the seed has moved to Longshot 4, Play on 3.x or Hookshot refuses. Going back deliberately means
 backing up and deleting this seed's `profile` folder yourself, including the Longshot 4 saves; its earlier
 `user` folder is unchanged.
