@@ -310,8 +310,8 @@ Missing, incompatible or altered map metadata disables in-logic with a reason; i
 continues. [Experimental setting and play boundary](settings.md#dungeon-entrances-experimental).
 Forest's native blue-warp landing is Kokiri Forest in paired and entrances-off logic; the game's warp
 is unchanged, and the exact landing hasn't been checked in play.
-Use a complete, unmodified game dump. With changed or missing game data, Clawshot may finish generating
-a swap even though a dungeon entrance won't work in game.
+Use a complete, unmodified supported game dump. Clawshot refuses a swap if it detects unsupported Forest or Fire doorway data,
+but other changes can still leave an entrance broken even if the seed generates.
 
 ## OBS Browser Source
 

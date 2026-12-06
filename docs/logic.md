@@ -790,12 +790,12 @@ data-backed subset. Per-spot route and delivery qualification still blocks admis
 Selecting the option without admitted sources refuses output, never silently shuffles zero checks.
 
 Setup supplies the full admitted palette before placement: native floor hearts, shields and rupee colours,
-the Boomerang, Megaton Hammer, both ocarinas and, with songs anywhere, songs. Phase 2 adds fifteen fixed
-equipment/single rewards: boots, Mirror Shield, Kokiri and Biggoron Swords, Lens of Truth, Echo Gem, the three
-spells, Double Defense, Ice and Light Arrows, and both tunics. Generated bodies use the pick-up button; the
+the Boomerang, Megaton Hammer and both ocarinas. Songs need **Gifts and songs** on and **Song placement** set to **Anywhere supported**.
+The fifteen additional rewards are: boots, Mirror Shield, Kokiri and Biggoron Swords, Lenses of Truth, Echo Gem, the three
+spells, Gift of Halved Damage, Ice and Light Arrows, and both tunics. Generated bodies use the pick-up button; the
 tunics retain native touch actors. Supplied Nothing/foreign placements use custom letter bodies and
 location-specific text; the solo fill never places them. See the [full palette](settings.md#what-enters-the-shuffle)
-and [phase-2 plays and inferences](../plans/world-pickups.md#played-rows). Source/body-family admission and
+and [development plays and inferences](../plans/world-pickups.md#played-rows). Source/body-family admission and
 per-item evidence are distinct; neither is every-pair play proof.
 The writer preserves the source Hash, instance parameters, audited group wiring and every age copy;
 generated replacements use the existing floor lift. Untraced instance parameters or unaudited script

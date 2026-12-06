@@ -161,8 +161,8 @@ be called unreachable for every documented CLI input. It remains a custom-recipe
 silver-shuffle play option. The note intentionally still describes the recipe when every clear is saved.
 No generator validation, public option, warning text or policy is changed here.
 
-The parent browser results above do not validate this follow-up. The maintainer reruns the frozen and silver
-drivers on the follow-up head; those replays remain outstanding.
+Browser checks on `2f44904a` passed for all six tracker cases without changing the input data.
+The silver-rupee checks passed with neither puzzle, one puzzle and both puzzles cleared. These were browser checks, not in-game tests.
 
 ### Follow-up verification after release
 
