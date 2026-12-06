@@ -1126,3 +1126,25 @@ The stock/count expectations above allow an actually observed native Pocket Egg
 hatch into Cucco, which C deliberately preserves. Record its native feedback/stock
 evidence and adjust the count; an unexplained missing Egg is not a passing hatch.
 
+## Main 0.3.6 integration — work now targets 0.3.7
+
+`gifts.py` overlaps this branch's saved-state helper work, so published main
+`dffe1a586b866a946925d9350c2484305cfa3730` was merged with `--no-ff`, never rebased.
+Automatic merge was conflict-free; merge head
+`3931d3b8ccf057b8b5c00bc3821d9d970f7ae8f3` retains main's fairy-heal changes and
+this track's trade work. No additional product/test edits were needed.
+
+Post-merge scoped Ruff format/check and Python source compilation: **nine files
+PASS**. Focused synthetic tests: **129 passed in 2.97 seconds** across
+`test_fairy_heal.py`, `test_gifts.py`, `test_trade_no_spoil.py`,
+`test_trade_claim.py`, `test_trade_handins.py`, `test_trade_hatch.py` and
+`test_trade_text.py`. A fresh successful player query returned no running game;
+the child was windowless, BelowNormal (`0x4000`), `-n 2`,
+`CLAWSHOT_WORKERS=1`, with dump inputs unset. No failures or skips.
+
+`test_gifts_dump.py` received static checks only. No dump/heavy run, seed build,
+browser/driver, boot, game or private-packet rebuild was run. The frozen C play
+handover is unchanged and still requires Kareem's explicit playing GO. This
+integration readiness does not grant full adult-trade/seed or outstanding player
+acceptance.
+
