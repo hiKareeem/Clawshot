@@ -296,6 +296,7 @@ def test_published_release_catalog_recovers_every_supported_omitted_default():
         "0.3.3",
         "0.3.4",
         "0.3.5",
+        "0.3.6",
     )
     catalog = carryover.release_snapshots()
     assert set(catalog["versions"]) == set(releases)
@@ -304,10 +305,40 @@ def test_published_release_catalog_recovers_every_supported_omitted_default():
         "commit": "d85784eaf0a31cd17dda4b9e7eae2c2b4c6bfca3",
         "snapshot": "f78c8d8a1b194076",
     }
+    assert catalog["versions"]["0.3.6"] == {
+        "tag": "v0.3.6",
+        "commit": "dffe1a586b866a946925d9350c2484305cfa3730",
+        "snapshot": catalog["versions"]["0.3.5"]["snapshot"],
+    }
     for source in releases:
         loaded = carry_string(f"Clawshot-{source}:CS1", spec=synthetic_spec())
         assert loaded["valid"], (source, loaded)
         assert not loaded["report"]["notice"], (source, loaded["report"])
+
+
+def test_036_omitted_choices_use_published_defaults_on_a_newer_build(monkeypatch):
+    monkeypatch.setattr(carryover, "version", lambda _: "0.3.7")
+    monkeypatch.setattr("clawshot.app.sharing.version", lambda _: "0.3.7")
+    future_defaults = Settings(shop_slots=1, starting_full_wallet=True)
+    monkeypatch.setattr(carryover, "Settings", lambda: future_defaults)
+    loaded = carry_string("Clawshot-0.3.6:CS1", spec=synthetic_spec())
+    assert loaded["valid"], loaded
+    assert loaded["values"]["shop_slots"] == 8
+    assert loaded["values"]["starting_full_wallet"] is False
+    assert loaded["share_string"].startswith("Clawshot-0.3.7:")
+    assert loaded["report"]["notice"] == ""
+    assert loaded["report"]["missing"] == []
+
+
+def test_previous_patch_release_has_bundled_defaults():
+    release, *_ = carryover.parse_version(carryover.version("clawshot"))
+    major, minor, patch = (*release, 0, 0)[:3]
+    if patch == 0:
+        pytest.skip("Major/minor bumps require the explicit published-release list pin.")
+    previous = f"{major}.{minor}.{patch - 1}"
+    assert previous in carryover.release_snapshots()["versions"], (
+        f"Before bumping the version, bundle the published {previous} settings record."
+    )
 
 
 def test_real_earlier_release_string_and_omitted_defaults_use_the_tagged_oracle():
