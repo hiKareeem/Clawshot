@@ -298,13 +298,13 @@ def test_collected_checks_carry_no_in_logic_and_areas_count_by_age(tmp_path, wor
 # 6.5
 def test_search_reruns_only_when_the_inventory_changes(tmp_path, world, monkeypatch):
     built = []
-    real = tracker_logic.Search
+    real = tracker_logic.silver.Search
 
     def counting(*args, **kwargs):
         built.append(1)
         return real(*args, **kwargs)
 
-    monkeypatch.setattr(tracker_logic, "Search", counting)
+    monkeypatch.setattr(tracker_logic.silver, "Search", counting)
     seed = load_seed(write_seed(tmp_path))
     logic = tracker_logic.SeedLogic(tracker_logic.load_world(seed))
     for collected in (False, True, False):  # the checks change, the inventory does not

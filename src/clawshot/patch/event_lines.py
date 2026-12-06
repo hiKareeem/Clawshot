@@ -270,17 +270,23 @@ def archive_transform(language: str, swaps: Swaps) -> Callable[[bytes], bytes]:
 
 
 def moved_lines(
-    lines: Sequence[Line], placements: Mapping[str, str], vanilla: Mapping[str, str], actor: Callable[[str], str]
+    lines: Sequence[Line],
+    placements: Mapping[str, str],
+    vanilla: Mapping[str, str],
+    actor: Callable[[str], str],
+    *,
+    location_actors: Mapping[str, str] | None = None,
 ) -> dict[Message, list[tuple[Line, str]]]:
     """Message -> (line, given actor) for the lines of checks whose placed item is not their vanilla one
-    (``actor``: logic item -> the actor the grant gives); :data:`REPEAT_SALES` and :data:`WRITTEN_ELSEWHERE` keep
-    their native text."""
+    (``actor``: native logic item -> grant actor; ``location_actors``: seed-local custom grant actors by check).
+    :data:`REPEAT_SALES` and :data:`WRITTEN_ELSEWHERE` keep their native text."""
     out: dict[Message, list[tuple[Line, str]]] = {}
     for line in lines:
         item = placements.get(line.check)
         if item is None or item == vanilla.get(line.check) or line.check in REPEAT_SALES | WRITTEN_ELSEWHERE:
             continue
-        out.setdefault((line.file, line.label), []).append((line, actor(item)))
+        given = (location_actors or {}).get(line.check) or actor(item)
+        out.setdefault((line.file, line.label), []).append((line, given))
     return out
 
 

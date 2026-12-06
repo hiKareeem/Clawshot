@@ -509,3 +509,22 @@ def test_rupee_completion_uses_each_source_hash_not_shared_reward_history(tmp_pa
     assert found[names[1]]["reason"]
     after_second = checks(build_state(seed, parse(bools=owned_reward, keys=(first, second))))
     assert all(after_second[name]["collected"] is True for name in names)
+
+
+@pytest.mark.parametrize("with_description", [False, True])
+def test_shuffled_pedestal_is_indexed_in_temple_of_time_not_reported_as_a_world_mismatch(tmp_path, with_description):
+    name = "Master Sword Pedestal"
+    descriptions = (
+        {name: {"name": "Temple of Time Pedestal", "where": "First pull", "ids": ["DoorOfTime/Event115"]}}
+        if with_description
+        else {}
+    )
+    root = make_seed(tmp_path, placements={name: "Rupees (5)"}, locations=descriptions, patch={})
+    seed = load_seed(root)
+    [check] = seed.checks
+    assert check.area == "Temple of Time" and check.dungeon is None
+    assert not any("not in this version's world data" in warning for warning in seed.warnings)
+    assert check.method == seeds.NO_RECORD  # grouping does not invent collection evidence
+    assert checks(build_state(seed, parse()))[name]["collected"] is None
+    if with_description:
+        assert check.label == "Temple of Time Pedestal"

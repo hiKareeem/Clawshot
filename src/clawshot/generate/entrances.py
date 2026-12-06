@@ -41,6 +41,11 @@ class Mouth:
     inner: ActorRef
     return_families: tuple[str, ...] = ()
     fixed_reason: str = ""
+    entry_start: str = ""
+    entry_event: str = ""
+    entry_intro: str = ""
+    return_start: str = ""
+    return_event: str = ""
 
 
 @cache
@@ -136,17 +141,15 @@ def prepare_spec(
         regions[inner.lobby]["exits"][outer.return_region] = returning[target]
     for mouth in definitions.values():
         warp = regions[mouth.blue_warp]
-        rules = [
-            rule
-            for rule in warp["exits"].values()
+        live = [
+            (target, rule)
+            for target, rule in warp["exits"].items()
             if (rule.get("rule") if isinstance(rule, Mapping) else rule) != "False"
         ]
-        if len(rules) != 1:
-            raise FillError(f"unsupported native blue-warp graph for {mouth.name}")
-        rule = rules[0]
-        # Native final landing, not the paired door's inverse. MAIN can retain explicitly
-        # closed historical edges; preserve the single live rule and its clock metadata.
-        warp["exits"] = {mouth.blue_warp_target: rule}
+        if len(live) != 1 or live[0][0] != mouth.blue_warp_target:
+            raise FillError(f"unsupported native blue-warp graph for {mouth.name}: {live}")
+        # Keep the native landing and its rule/clock metadata; never substitute the front inverse.
+        warp["exits"] = dict(live)
     flags = dict(spec.get("flags", {}))
     if "ensure_tod_access" not in flags:
         raise FillError("paired dungeon entrances require the native time-of-day access model")

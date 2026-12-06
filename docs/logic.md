@@ -613,8 +613,9 @@ Shadow, Spirit and all other mouths remain native. No physical age blocker, boss
 
 Source access rules remain at the outer mouth; dungeon traversal, locations and key ownership remain
 inside. Native Spirit hand routes remain separate. Blue warps do not use the inverse shuffled returns.
-Paired logic and its spoiler use Outside the Deku Tree; entrances-off logic uses Kokiri Forest.
-Adult Link can walk between them. The game's warp is unchanged; the exact landing hasn't been checked in play.
+Paired and entrances-off logic retain Forest's native **Kokiri Forest** landing, including
+its rule/clock metadata; unexpected native warp targets are refused, not replaced.
+The game's warp is unchanged; the exact landing hasn't been checked in play.
 Existing first-clear clock metadata is retained; it is not a claim that repeat warps reset the clock.
 
 On mode enables actual time-access predicates without enabling inherited OoTR entrance shortcuts.
@@ -637,8 +638,10 @@ whole compatible arrival bundles in both directions. It changes front prefetch r
 preserving source bounds/radii/gates and native boss/side preloads. Resource-size support for loose
 GameBancParam files was checked against all 80 native allocations; shapes, not guessed padding, determine
 their size. Pack inputs include the destination/start registries and those parameter files.
-Use a complete, unmodified game dump. With changed or missing game data, Clawshot may finish generating
-a swap even though a dungeon entrance won't work in game.
+Before producing a swapped front, the writer checks exact supported starts, arrivals and
+first-intro pairs. Front preload scene paths must match their physical Banc references and
+GameBancInfo entries, with the native MQ role. Altered contracts fail with a game-dump error.
+Use a complete, unmodified supported dump; unrelated game resources are not certified here.
 [Contracts, evidence and pending play](../plans/rounds/r25-entrances.md).
 
 ## Spoiler contract
@@ -787,8 +790,13 @@ data-backed subset. Per-spot route and delivery qualification still blocks admis
 Selecting the option without admitted sources refuses output, never silently shuffles zero checks.
 
 Setup supplies the full admitted palette before placement: native floor hearts, shields and rupee colours,
-the Boomerang, Megaton Hammer, both ocarinas and, with songs anywhere, songs. This is the same
-[family-level admission](#freestanding-rupee-routes-experimental) described above, not every-pair play proof.
+the Boomerang, Megaton Hammer, both ocarinas and, with songs anywhere, songs. Phase 2 adds fifteen fixed
+equipment/single rewards: boots, Mirror Shield, Kokiri and Biggoron Swords, Lens of Truth, Echo Gem, the three
+spells, Double Defense, Ice and Light Arrows, and both tunics. Generated bodies use the pick-up button; the
+tunics retain native touch actors. Supplied Nothing/foreign placements use custom letter bodies and
+location-specific text; the solo fill never places them. See the [full palette](settings.md#what-enters-the-shuffle)
+and [phase-2 plays and inferences](../plans/world-pickups.md#played-rows). Source/body-family admission and
+per-item evidence are distinct; neither is every-pair play proof.
 The writer preserves the source Hash, instance parameters, audited group wiring and every age copy;
 generated replacements use the existing floor lift. Untraced instance parameters or unaudited script
 bindings refuse output, rather than falling back to rupee colours. The Lake letter pair has audited

@@ -22,6 +22,7 @@ import tomllib
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass, replace
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -47,7 +48,7 @@ from clawshot.formats import byml, evfl, zsdic
 from clawshot.formats.byml import I32, U32
 from clawshot.generate import Settings, prepare
 from clawshot.generate import tokens as token_policy
-from clawshot.patch import bags
+from clawshot.patch import bags, custom_items
 from clawshot.patch import items as item_actors
 from clawshot.patch.gamedata import GAME_DATA_LIST
 from clawshot.patch.items import ItemActors
@@ -81,6 +82,17 @@ MARKET_BOTTLE_CHECK = "Market Potion Shop Bottle"
 MARKET_BOTTLE_FLOW = "Npc_Hylia_020_Shop_Child"
 MARKET_BOTTLE_STEP = f"{MARKET_BOTTLE_FLOW}/Event171"
 MARKET_BOTTLE_FLAG = "Npc_Hylia_020_Shop_Item_Bottle_Present"
+
+# Only the first reward in C15-01, never a repeat-visit heal.
+_FAIRY_GRANTS = {
+    "Dm_FairyFountain_Courage": "Event144",
+    "Dm_FairyFountain_Din": "Event212",
+    "Dm_FairyFountain_Frore": "Event174",
+    "Dm_FairyFountain_Nayru": "Event163",
+    "Dm_FairyFountain_Power": "Event141",
+    "Dm_FairyFountain_Wisdom": "Event144",
+}
+_HEART_PREFIX = "ClawshotHeart"
 
 BOWLING_FLOW = "MiniGame_BombchuBowling"
 BOWLING_FIRST = "Market Bombchu Bowling First Prize"
@@ -497,6 +509,48 @@ def _gallery_expert(fc: evfl.Flowchart, step: Gift, item: str) -> None:
     mode.cases = [(case, gate_index if case == 0 else target) for case, target in mode.cases]
 
 
+def _fairy_heart(step: Gift, item: str) -> bool:
+    return item in ("Obj_Heart_Container", "Obj_Heart_Piece") and _FAIRY_GRANTS.get(step.flow) == step.event
+
+
+def _fairy_heart_wrappers(fc: evfl.Flowchart, wrappers: set[str]) -> None:
+    """Use the native NPC get pair *instead of* the immediate add. The latter plus CheckHeart awards twice."""
+    demo = "GetInEvent_DemoNotLookAtTurnOff"
+    actor = {"ActorName": evfl.Argument("ActorName")}
+    old = fc.events[_index(fc, fc.name, "Event3")]
+    if old != evfl.SubFlowEvent("Event3", bags.FLOW, "GetPouchContentByActorName", params=actor) or not isinstance(
+        old.params["ActorName"], evfl.Argument
+    ):
+        raise GiftPatchError(f"fairy heart: expected the terminal fairy grant, got {old!r}")
+    add = replace(old, entry_point="GetPouchContentByActorName_ForGetInEvent", params={**actor, "IsGetInEvent": True})
+    private = _clone_entry(fc, demo, {old.name: add}, name=_HEART_PREFIX + demo)
+    entry = fc.entry_point(private)
+    grants = [i for i in entry.sub_flow_events if fc.events[i].flowchart == bags.FLOW]
+    if len(grants) != 1:
+        raise GiftPatchError(f"fairy heart: expected one pouch grant in {demo}, got {grants}")
+    check = len(fc.events)
+    fc.events[grants[0]].next = check
+    fc.events.append(evfl.SubFlowEvent("ClawshotFairyCheckHeart", "Dm_SY_Get", "CheckHeart", params=actor))
+    entry.sub_flow_events.append(check)
+
+    for name in sorted(wrappers):
+        original = fc.entry_point(name)
+        root = fc.events[original.main_event]
+        if not (
+            isinstance(root, evfl.SubFlowEvent)
+            and (root.flowchart, root.entry_point) == ("", demo)
+            and root.params == actor
+            and isinstance(root.params["ActorName"], evfl.Argument)
+            and original.main_event in original.sub_flow_events
+        ):
+            raise GiftPatchError(f"fairy heart: unexpected {name} grant wrapper: {root!r}")
+        # Share the original continuation (including the fairy-specific gauge, advice and animation).
+        start = len(fc.events)
+        fc.events.append(replace(root, name=_HEART_PREFIX + root.name, entry_point=private))
+        calls = [start if i == original.main_event else i for i in original.sub_flow_events]
+        fc.entry_points.append(replace(original, name=_HEART_PREFIX + name, main_event=start, sub_flow_events=calls))
+
+
 def _set_item(fc: evfl.Flowchart, step: Gift, item: str) -> None:
     if step.call == FROG_SONG_CALL:
         _frog_song(fc, step, item)
@@ -511,6 +565,12 @@ def _set_item(fc: evfl.Flowchart, step: Gift, item: str) -> None:
             f"{step.id}: {step.param} is {params.get(step.param)!r}, the census said {step.vanilla_item!r}"
         )
     params[step.param] = item
+    if _fairy_heart(step, item):
+        if not isinstance(event, evfl.SubFlowEvent) or (
+            event.flowchart != bags.HANDOVER_FLOW or step.call != f"{event.flowchart}:{event.entry_point}"
+        ):
+            raise GiftPatchError(f"{step.id}: unexpected fairy grant {event!r}")
+        event.entry_point = _HEART_PREFIX + event.entry_point
 
 
 def _set_flag_after(fc: evfl.Flowchart, step: Gift, flag: str) -> None:
@@ -938,6 +998,10 @@ def _dampe_reward(fc: evfl.Flowchart, step: Gift) -> None:
 
 def patch_flowchart(fc: evfl.Flowchart, flow: str, changes: Sequence[GiftChange]) -> None:
     """Apply ``changes``' edits that fall in ``flow`` to its flowchart, in place."""
+    if flow == bags.HANDOVER_FLOW:
+        wrappers = {s.call.split(":")[-1] for c in changes for s in c.steps if _fairy_heart(s, c.item)}
+        if wrappers:
+            _fairy_heart_wrappers(fc, wrappers)
     if flow == BOWLING_FLOW and any(c.check in BOWLING_CHECKS for c in changes):
         _bowling_order(fc)
     for change in changes:
@@ -982,6 +1046,8 @@ def flows_changed(changes: Iterable[GiftChange]) -> list[str]:
     out = set()
     for change in changes:
         out |= {step.flow for step in change.steps}
+        if any(_fairy_heart(s, change.item) for s in change.steps):
+            out.add(bags.HANDOVER_FLOW)
         out |= {
             ref.split("/")[0]
             for ref in (
@@ -1061,17 +1127,17 @@ def game_data_transform(names: Sequence[str]) -> Callable[[bytes], bytes]:
     return transform
 
 
-def _granny_preload(data: bytes) -> bytes:
-    """Register the ordinary get scene used only by a non-refill first reward."""
+def _get_preload(data: bytes, *, sources: set[str]) -> bytes:
+    """Register Dm_SY_Get in the analyzed row of each event that now calls it transitively."""
     document = byml.load(data)
-    rows = [row for row in document.root if row.get("__RowId") == "Npc_Hylia_053_Adult_D_T"]
-    if len(rows) != 1:
-        raise GiftPatchError(f"Granny purchase: expected one Talk analyzed-event row, got {rows!r}")
-    row = rows[0]
-    row["SubFlowList"] = sorted(set(row.get("SubFlowList", ())) | {"Dm_SY_Get"})
+    rows = [row for row in document.root if row.get("__RowId") in sources]
+    if len(rows) != len(sources) or {row["__RowId"] for row in rows} != sources:
+        raise GiftPatchError(f"gift: missing or duplicate analyzed row in {sorted(sources)}")
+    for row in rows:
+        row["SubFlowList"] = sorted(set(row.get("SubFlowList", ())) | {"Dm_SY_Get"})
     out = byml.dump(document)
     if (difference := byml.difference(document.root, byml.read(out))) is not None:
-        raise GiftPatchError(f"Granny purchase: written preload registration differs: {difference}")
+        raise GiftPatchError(f"gift: written preload registration differs: {difference}")
     return out
 
 
@@ -1086,8 +1152,11 @@ def file_changes(changes: Sequence[GiftChange], files: Mapping[str, str]) -> dic
     names = [change.new_flag for change in changes if change.new_flag]
     if names:
         out[GAME_DATA_LIST] = game_data_transform(names)
+    sources = {s.flow for c in changes for s in c.steps if _fairy_heart(s, c.item)}
     if any(change.check == GRANNY_CHECK and change.item != change.steps[0].vanilla_item for change in changes):
-        out[ANALYZED] = _granny_preload
+        sources.add("Npc_Hylia_053_Adult_D_T")
+    if sources:
+        out[ANALYZED] = partial(_get_preload, sources=sources)
     return out
 
 
@@ -1124,7 +1193,9 @@ SKULLTULA_APPEND = {
 }
 
 
-def skulltula_hint_changes(romfs: str | Path, placements: Mapping[str, str]) -> dict[str, Callable[[bytes], bytes]]:
+def skulltula_hint_changes(
+    romfs: str | Path, placements: Mapping[str, str], *, foreign: Mapping[str, custom_items.Foreign] | None = None
+) -> dict[str, Callable[[bytes], bytes]]:
     """Name shuffled 10–50 rewards in Dad's previews and the freed sons' advice.
 
     English in every language follows D26. Both pending and claimed advice describes
@@ -1137,6 +1208,13 @@ def skulltula_hint_changes(romfs: str | Path, placements: Mapping[str, str]) -> 
     selected = {name: actor for name, actor in placements.items() if name in SKULLTULA_HINTS}
     if not selected:
         return {}
+    # Preview names use the exact seed-local text builder as the final PouchContent writer.
+    # Its packs and labels do not exist in the untouched dump yet.
+    foreign = foreign or {}
+    custom_actors = {
+        name: actor for name, actor in selected.items() if actor == custom_items.NOTHING or name in foreign
+    }
+    custom_names = custom_items.location_names(text.NAME_LANGUAGE, custom_actors, foreign)
     romfs = Path(romfs)
     dicts = zsdic.Dictionaries.from_romfs(romfs)
     path = text.archive_path(text.NAME_LANGUAGE)
@@ -1158,8 +1236,11 @@ def skulltula_hint_changes(romfs: str | Path, placements: Mapping[str, str]) -> 
 
     for name, actor in selected.items():
         count, label = SKULLTULA_HINTS[name]
-        key = text.read_text_key(romfs, actor, dicts)
-        item = msbt.plain(text.item_name(pouch, key))
+        if name in custom_actors:
+            item = custom_names[name]
+        else:
+            key = text.read_text_key(romfs, actor, dicts)
+            item = msbt.plain(text.item_name(pouch, key))
         marked = f"{text.FIELD_START}{item}{text.FIELD_END}"
         lines["EventFlowMsg/Npc_SkullDad.msbt"][label] = f"For {count} tokens, the reward is {marked}."
         reward_lines[count] = f"{count}-token reward: {marked}."
@@ -1347,9 +1428,13 @@ def seed_step(
     files: Mapping[str, str],
     *,
     dungeon_grants: Mapping[tuple[str, str], DungeonGrant] | None = None,
+    foreign_actors: Mapping[str, str] | None = None,
 ) -> Callable[[Mapping[str, str]], dict[str, Callable[[bytes], bytes]]]:
     """The seed's patch step for gifts: placements (location -> logic item) in, the flow and GameDataList
-    transforms out, for moved gifts and once-gate normalization (``vanilla``: check -> its logic item)."""
+    transforms out, for moved gifts and once-gate normalization (``vanilla``: check -> its logic item).
+    A gift holding Nothing or another player's item gives that custom actor (``foreign_actors``:
+    ``custom_items.foreign_actors`` of the seed's ``foreign``), as a chest does."""
+
     gifts, definitions = list(gifts), list(definitions)
     steps = check_steps(gifts, definitions)
 
@@ -1358,7 +1443,8 @@ def seed_step(
             name: (
                 steps[name][0].vanilla_item
                 if name == GRANNY_CHECK and placements[name] == "Blue Potion"
-                else actors.actor(placements[name])
+                else custom_items.location_actor(name, placements[name], foreign_actors or {})
+                or actors.actor(placements[name])
             )
             for name in shuffled
             if placements[name] != vanilla[name]
@@ -1380,11 +1466,16 @@ def seed_step(
 
 
 def seed_setup(
-    romfs: str | Path, spec: Mapping[str, Any], settings: Settings
+    romfs: str | Path,
+    spec: Mapping[str, Any],
+    settings: Settings,
+    *,
+    foreign: Mapping[str, Any] | None = None,
 ) -> tuple[dict[str, Any], Settings, Callable[[Mapping[str, str]], dict[str, Callable[[bytes], bytes]]]]:
     """For ``--shuffle Gift``: the spec with the gifts that cannot move held vanilla, the settings shuffling the
     gift types in place of ``Gift`` and a placement policy from ``settings.songs`` plus the verified chest
-    actor list in ``data/settings.toml``), and the patch step to pass to ``make_seed``."""
+    actor list in ``data/settings.toml``), and the patch step to pass to ``make_seed``. ``foreign`` is
+    ``make_seed``'s (location -> another player's item): a gift holding one gives that location's actor."""
     spec = logic_spec(spec, settings)
     if SHUFFLE in settings.shuffle or "NPC" in settings.shuffle:
         locations = dict(spec["locations"])
@@ -1413,6 +1504,7 @@ def seed_setup(
         chest_actors,
         songs=settings.songs,
         token_shuffle=token_policy.SHUFFLE in settings.shuffle,
+        floor_kinds=floor_kinds(),
     )
     songs = (SONG_TYPE,) if settings.songs == "song" else ()
     settings = replace(
@@ -1437,15 +1529,45 @@ def seed_setup(
         and info.dungeon in DUNGEON_TARGETS
         and info.dungeon == world.regions[world.locations[name].region].dungeon
     }
-    gift_step = seed_step(shuffled, census, definitions, rules, actors, vanilla, files, dungeon_grants=dungeon_grants)
+
+    location_actors = custom_items.foreign_actors(foreign or {})
+    gift_step = seed_step(
+        shuffled,
+        census,
+        definitions,
+        rules,
+        actors,
+        vanilla,
+        files,
+        dungeon_grants=dungeon_grants,
+        foreign_actors=location_actors,
+    )
 
     def step(placements: Mapping[str, str]) -> dict[str, Callable[[bytes], bytes]]:
         hints = skulltula_hint_changes(
-            romfs, {name: actors.actor(placements[name]) for name in shuffled if name in SKULLTULA_HINTS}
+            romfs,
+            {
+                name: custom_items.location_actor(name, placements[name], location_actors)
+                or actors.actor(placements[name])
+                for name in shuffled
+                if name in SKULLTULA_HINTS
+            },
+            foreign=foreign,
         )
         return {**gift_step(placements), **hints}
 
     return restrict_spec(spec, shuffled, check_steps(census, definitions)), settings, step
+
+
+def floor_kinds() -> dict[str, tuple[str, ...]]:
+    """Logic item -> the floor location types the compatibility table admits it at (never the table's ``Gift``,
+    which is no location type)."""
+    from clawshot.patch import custom_items, pickup_table
+
+    return {
+        item: tuple(kind for kind in entry.kinds() if kind != custom_items.GIFT_KIND)
+        for item, entry in pickup_table.table().items.items()
+    }
 
 
 def held_items(
@@ -1456,6 +1578,7 @@ def held_items(
     *,
     songs: str = DEFAULTS["songs"],
     token_shuffle: bool = False,
+    floor_kinds: Mapping[str, Sequence[str]] | None = None,
 ) -> dict[str, tuple[str, ...]]:
     """Songs-on-songs by default; anywhere releases the whole song family (reviewer, Round 6).
 
@@ -1464,6 +1587,8 @@ def held_items(
     Scoped records add only their named destination kinds to existing Gift/Token eligibility.
     Unscoped records retain the existing item-type hold release.
     Independently played Token rewards may also use Skulltulas; this does not certify their chest path.
+    A held item may also go to the floor location types the compatibility table admits it at
+    (``floor_kinds``: :func:`floor_kinds`): each is a played row of its world pickup (world-pickups, plan 10.6).
     """
     out = {}
     for item in items:
@@ -1484,4 +1609,5 @@ def held_items(
                 out[item] += (token_policy.SHUFFLE,)
             if destinations is not None:
                 out[item] += tuple(destinations)
+            out[item] += tuple(kind for kind in (floor_kinds or {}).get(item, ()) if kind not in out[item])
     return dict(sorted(out.items()))

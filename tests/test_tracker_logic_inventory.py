@@ -123,24 +123,34 @@ def test_bought_bombchus_need_the_bag_even_when_ever_acquired(remaining):
     assert after.counts["Bombchus"] == 1
 
 
-# Q6: seed child logic takes the Goron Bracelet from Darunia's gift only. The tracker reads the gift from its cutscene's
-# saved Bool (patch/darunia.py SOURCE); a copy Bracelet or adult gauntlets (the strength cell) never stand in for it.
+# Tracker child strength also credits the actual Bracelet, independently of adult gauntlets and the gift flag.
 DARUNIA = "HavePlayedEvent.Dm_Goron_0030"
 STRENGTH = (("Armor_Child_Gauntlet_Goron", 1), ("Armor_Adult_Gauntlet_Silver", 2), ("Armor_Adult_Gauntlet_Gold", 3))
 
 
-def test_goron_bracelet_comes_from_darunias_gift_only(world):
+def test_goron_bracelet_counts_held_child_stock_or_darunias_fixed_gift(world):
     gift = inv(world, {DARUNIA: True})
     assert gift.counts["Goron Bracelet"] == 1 and "Progressive Strength" not in gift.counts
+    assert not gift.source_exceptions
     for actor, tier in STRENGTH:
-        counts = inv(world, {DARUNIA: False}, stock(actor)).counts
-        assert counts["Progressive Strength"] == tier and "Goron Bracelet" not in counts, actor
+        stocks = stock(actor) | stock("Armor_Child_Gauntlet_Goron", int(tier == 1))
+        counts = inv(world, {DARUNIA: False}, stocks).counts
+        assert counts["Progressive Strength"] == tier, actor
+        assert ("Goron Bracelet" in counts) is (tier == 1), actor
+    held = inv(world, {DARUNIA: False}, stock("Armor_Child_Gauntlet_Goron"))
+    assert held.counts["Goron Bracelet"] == 1 and held.source_exceptions == {"Goron Bracelet": False}
+    assert "Goron Bracelet" not in inv(world, {DARUNIA: False}, stock("Armor_Child_Gauntlet_Goron", 0)).counts
     unread = inv(world, ints=stock("Armor_Child_Gauntlet_Goron"))
-    assert "Goron Bracelet" not in unread.counts and "story: Goron Bracelet" in unread.unknown
+    assert unread.counts["Goron Bracelet"] == 1 and unread.source_exceptions == {"Goron Bracelet": None}
+    assert "story: Goron Bracelet" not in unread.unknown  # held strength is readable even if its source is not
     # Were Darunia's gift ever shuffled, the flag would only say that check was done.
     darunia = Check("GC Darunias Joy", "Darunia", "", "Goron City", None, "gift", "x", "x", "named_bool", (DARUNIA,))
     shuffled = tracker_logic.inventory(seed([darunia]), parse({DARUNIA: True}, {}), world)
     assert "Goron Bracelet" not in shuffled.counts and "story: Goron Bracelet" not in shuffled.unknown
+    held_shuffled = tracker_logic.inventory(
+        seed([darunia]), parse({DARUNIA: True}, stock("Armor_Child_Gauntlet_Goron")), world
+    )
+    assert held_shuffled.counts["Goron Bracelet"] == 1
 
 
 @pytest.mark.parametrize(
