@@ -1148,3 +1148,95 @@ handover is unchanged and still requires Kareem's explicit playing GO. This
 integration readiness does not grant full adult-trade/seed or outstanding player
 acceptance.
 
+## State at round close
+
+**Held, not released.** This track is not in 0.3.7 (tag `v0.3.7`,
+`4e3247703455ebdb81ab60e6a690c28ac7ce5024`) or its batch-3 gate. The branch closes
+on the v0.3.6 integration, last verified head
+`8c2836944b0dddecbcdc20e3c99d27acaf183572`, without merging 0.3.7. Its next release
+is unassigned; the earlier “targets 0.3.7” heading is historical, and 0.3.8's planned
+Longshot 4 support does not admit this feature.
+
+### Finished and retained
+
+- Round-26 work and released main through 0.3.6 were merged, never rebased.
+- Kareem chose no-spoil C, replacing the parallel-clock/HUD design. The internal
+  C loss-path, independent hand-in, receipt/hatch, saved-state and Claim wait
+  adapters have the focused file/synthetic proofs recorded above.
+- Approved deadline-free wording is implemented for USen/EUen only, with control
+  tags and disabled/other-language bytes covered. Its scoped freeze was
+  `676a67ae0b9605c906785931e67f5ca385e02812`; it has not shipped.
+- The private quick-select strip passed the maintainer's headless run and human
+  shot review: all eleven names/art, one actual world selection, intact stocks,
+  native Items grid and no trade squares. Twenty distinct labels were observed,
+  not an engine-capacity limit. This is not Kareem's hands-on trade acceptance.
+- A private C handover was serialized, pinned and statically checked. Nothing was
+  installed into a real game/save folder. No trade feature went out in a release.
+
+### Not finished
+
+The accepted hidden-widget strip prototype is still private: the product
+`trade_selector` expanded-grid implementation must be replaced before admission.
+Held: player-controlled reopen focus, capacity beyond the fixture, held-up actor,
+NPC hand-in/refusal/once-only/reload on the combined C packet, legitimate receipt
+from each destination family, every interruption/loss path, minigame isolation,
+hatching, Claim first receipt/native wait/final reward and Lost Woods acceptance.
+Public option/pool/logic/tracker/spoiler integration, complete pack/NUP coverage
+and full option-off generated-byte/save-layout equality are not complete.
+No private fixture pass substitutes for these.
+
+### Staged packets Kareem has not played
+
+Folder names below are relative names **in this round's local trade work area**,
+not repository paths. Existing folders stay immutable. All runtime pins are
+**Longshot 3.2.0 stable**, not Longshot 4. No launcher consumes a built seed.
+
+| Folder name(s) | Player-visible test and minutes | Pinned head / payload provenance | Runs this worktree's code or environment? |
+| --- | --- | --- | --- |
+| `c-play-v1` | **Current unplayed row, 15 minutes after loading:** reopen Items after strip selection; both-sort fixture capacity; Saw versus Broken Sword held models; No/Yes carpenter exchange for five rupees once; save/Continue; edited-in ingredient retention through delay/travel/reload. Does not prove all C acquisition/loss paths or global capacity. | Manifest source head `5bcf7b741e8d9d06211f0aa5d48fdc36baf22be5`; handover recorded at `efdda20d5bd483088c283745f0c3b610976fbb9d`. Twenty prebuilt mod files and four baseline files are hash-pinned; later merges did not rebuild them. | **No.** Human BAT invokes the pinned external runtime and packet-local PowerShell, prebuilt mod and copied save. It is dry unless both live/playing arguments are given. |
+| `headless-strip-v1` and its `headless-strip-v1-claude` copy | Maintainer-run **PASS**, but not played by Kareem: native Items/no squares, all eleven strip labels/art and one selection; 7–10 minutes warm, up to 13 with loading. No NPC or held-model proof. Preserve as accepted evidence, not a new player handover. | Private UI was made on the `676a67ae0b9605c906785931e67f5ca385e02812` source context; frozen record head `5bcf7b741e8d9d06211f0aa5d48fdc36baf22be5`. Actual private assets are pinned by hashes, not a committed strip implementation. | **No.** Uses the shared Clawshot checkout's Python environment and external loader/control/bridge tools, plus packet-local helpers. It does not use this worktree's environment or import its product code. |
+| `selector-first-v1` (its root, then ingame subfolders) | **Retired/rejected**, human row not completed: separate adult squares, focus/assignment and native other panels. **Zero further play minutes allocated.** Do not launch or restage this presentation. | UI payload `21c43938da8b32c843116b4208c47417e9702c99`, with explicit source-module hashes; the staging record discloses unrelated dirty Claim work. | **No.** Human/bootcheck BATs invoke the external pinned runtime with private prebuilt files. |
+| `headless-v1`, `headless-v2`, `headless-v3`, and their corresponding `-claude` copies | **Retired expanded-grid probes**, not Kareem play. Original estimates 5–7 minutes each; **zero further minutes allocated**. First run found a paused-watch driver limit; second found the wrong grid model; third read ten names without assignment. These do not revive the rejected layout. | Same `21c43938da8b32c843116b4208c47417e9702c99` UI payload and hash-pinned copies as selector-first; private driver revisions have no separate committed implementation head. | **No.** Same external shared Python/loader/control dependency as the strip driver; no product import or built seed from this worktree. |
+
+**A launcher depends on this worktree: no.** Rebuilding the private assets does
+depend on this branch's product code and private recipes; that is distinct from
+launching their existing prebuilt packets. External shared tools/runtime still
+need to exist and match the pins. Removing the pane is not permission to silently
+repoint these packets at another runtime or regenerate them.
+
+Not staged: the full natural-acquisition C-delivery matrix (previous conditional
+15-minute estimate needs prepared checkpoints), Claim-wait acceptance (native
+72-game-hour wait must not be shortened), and Lost Woods row L (ten minutes).
+They have no ready packet head or launcher. Lost Woods moving Fado/removing one
+adult enemy remains provisional and explicitly rejectable by Kareem. The older
+round-25 two-item carpenter proof was played PASS; it is not an unplayed round-27
+row and does not prove strip-selected hand-in on the combined C packet.
+
+### Last run and next-round entry
+
+Last code verification: post-0.3.6 merge focused synthetic set, **129 passed,
+zero failures/skips in 2.97 seconds**; fresh game count zero, `-n 2`,
+`CLAWSHOT_WORKERS=1`, BelowNormal, windowless, dump variables unset. Scoped
+Ruff format/check and source compilation passed on nine files. The seven test
+files and earlier thirteen-case native C/Claim proof are listed above.
+No later pytest, seed build, driver, boot or packet rebuild was run.
+The combined C packet remains static-readback-only; the last runtime evidence is
+the maintainer's strip PASS, not combined-C play.
+
+First next round: obtain an assigned gate turn, merge current main with
+`git merge --no-ff main` **and an Assisted-by trailer**, preserve both sides of
+the shared `gifts.py` changes, and rerun the gift/fairy/trade focus after a fresh
+clear game query. Do not rebase or rewrite earlier merge history.
+
+Then promote the accepted strip-only implementation into product code instead
+of the rejected grid, complete its callers/tests, and regenerate **new versioned
+private packets** on that current-main code. Restage the C handover's combined
+resources/merged size table, baseline/runtime pins, launchers and load receipts;
+requalify whichever Longshot version the maintainers approve, particularly before
+any Longshot 4 claim. Keep old packets unchanged as evidence. Only after the
+requested player rows and full integration/off-byte proofs pass should this
+track be proposed for a release.
+
+This closeout changes documentation only. No product-code edit, test, build,
+launcher execution or game-folder write is part of the closing job.
+
