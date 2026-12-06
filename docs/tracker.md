@@ -17,7 +17,8 @@ These new source adapters and their played tracker updates still await in-game a
 2. Open **Tracker** and press **Use selected seed**. Alternatively Browse to, or paste, the
    seed's output folder and press **Track seed**. Both `output/seed/spoiler.json` and a raw
    generator folder containing `spoiler.json` are accepted.
-3. Leave **Save folder** empty for this seed's own Play saves (`output/user`). Tracking creates
+3. Leave **Save folder** empty for this seed's own Play saves (`output/profile/saves` on Longshot 4,
+   `output/user` on Longshot 3.x or Hookshot). Tracking creates
    or changes nothing in your game, seed or save folders; the only file it writes holds your manual
    marks (see **Checks**). Before a new game is saved, the Tracker tab says **No save loaded yet**
    and names the folder it is watching; items, keys and checks fill in about a second after the first
@@ -283,12 +284,21 @@ Do not choose the game dump or a generated `romfs` folder as a save folder.
 
 ## Longshot and emulators
 
-Clawshot **Play** uses the same per-seed `user` layout for a supported Longshot installation.
-Leave **Save folder** empty when using it. If you manually copied the seed to Longshot's mods,
-choose the Longshot **user** folder where that run saves instead. Clawshot only reads it. From Longshot 3.1 on,
-the game also keeps a working copy in `user/save-work/` beside `user/save/`; the tracker reads only the finished
-saves in `save/` and ignores `save-work`, so each slot is listed once (checked on a copy of a Longshot 3.1.1
-user folder).
+Clawshot **Play** on Longshot 4 uses the seed's own `profile/saves` folder. Leave **Save folder** empty
+to follow it automatically. On Longshot 3.x, Play still uses the seed's `user` folder. If you installed the
+seed manually, choose the save folder for the run you made instead: on Longshot 4, the separate profile's
+**Saves → Open save folder** in the launcher ([Longshot save guide](https://longshot.magicbean.dev/saves/));
+on 3.x, the **user** folder that run uses.
+
+When Play first moves a seed's earlier Longshot 3 saves from `user` into a new Longshot 4 profile, it also
+copies that seed/account's manual marks and skips once. The two sets are independent afterwards; changing a
+mark in the profile does not change the earlier `user` record. An already-open tracker follows the new saves
+and their copied marks without restarting Clawshot.
+
+Finished slots are `slot_00` through `slot_99` under `profile/saves/save/<uid>/` on Longshot 4 or
+`user/save/<uid>/` on Longshot 3.x. Neither `save-work` nor `modstore` is a save slot; the tracker skips
+both. The reader has read saves written by Longshot 4.0.0
+([round evidence](../plans/rounds/r28-overview.md)), but following a live Longshot 4 seed is not yet played.
 
 For an emulator, choose this game's save folder (containing `slot_NN`), or its enclosing
 user/save folder. Nested user-ID/title-ID folders are searched. Multiple profiles can contain

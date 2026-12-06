@@ -1,8 +1,9 @@
 @echo off
 setlocal
-rem Runtime starts ONLY the chosen game's bin\hookshot.exe or bin\longshot.exe with that
-rem game's update check off, HOS_FS_OVERLAY cleared, HOS_MODS=<this pack> and --user <this pack>\user.
-rem Missing mods support, extra mods or mismatched seed is a hard stop.
+rem Hookshot and Longshot 3.x start the game in bin with HOS_MODS and a seed-local user folder.
+rem Longshot 4 starts the Launcher's default built version with this pack's own profile.
+rem Quit the game and wait for any Longshot start or build to finish before Play.
+rem Extra mods, mismatched seed files or a stale Longshot 4 build are a hard stop.
 rem CLAWSHOT_DRY_RUN=1 verifies and prints the plan without starting the game.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0setup.ps1" -Action play
 set "RESULT=%ERRORLEVEL%"

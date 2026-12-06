@@ -165,7 +165,10 @@ def test_linked_mod_paths_are_rejected(made_pack, tmp_path, target):
         (["hookshot"], True),
         (["longshot"], True),
         (["bash", "python3.12", "hookshot"], True),
-        (["Hookshot", "Longshot", "hookshot-folder", "AppRun", "hookshot.bin", "longshot.bin"], False),
+        (["Hookshot", "hookshot-folder", "AppRun", "hookshot.bin", "longshot.bin"], False),
+        (["Longshot"], True),
+        (["longshot-game.exe"], True),
+        (["longshot-game"], True),
         ([], False),
     ],
 )

@@ -52,7 +52,7 @@ def verdict(collected: bool | None, marked: bool) -> str:
 def audit(
     seed_path: Path, slot: int | None, marks_file: Path | None, spoilers: bool, save_folder: Path | None = None
 ) -> tuple[list[str], int]:
-    """(output lines, disagreements). ``save_folder`` defaults to the seed's own ``user`` folder, as in the tracker."""
+    """(output lines, disagreements). Default: this seed's Longshot 4 profile or user folder, newest save first."""
     try:
         seed = load_seed(seed_path)
     except (SeedError, OSError) as error:
@@ -101,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--save-folder",
         type=Path,
-        help="the folder holding the save slots, as chosen in the Tracker tab (default: the seed's user folder)",
+        help="the folder with save slots (default: this seed's Longshot 4 profile or user folder, newest save first)",
     )
     parser.add_argument("--slot", type=int, help="the save slot number (default: the newest)")
     parser.add_argument(

@@ -2,11 +2,13 @@
 
 ``load_seed(path)`` accepts the three layouts Clawshot writes:
 
-- the UI's output root: ``<root>/seed/spoiler.json``, ``<root>/clawshot-seed.json`` (``app.library.MANIFEST``) and the
-  isolated save folder ``<root>/user`` that Play passes as ``--user`` (``pack.runtime``: ``user = root / "user"``);
-- a seed pack after Make seed: ``<root>/seed/spoiler.json``, ``<root>/pack.json`` and the same ``<root>/user``;
+- the UI's output root: ``<root>/seed/spoiler.json`` and ``<root>/clawshot-seed.json`` (``app.library.MANIFEST``);
+  its save folder is :func:`save_folder`'s choice: ``<root>/profile/saves``, where a Longshot 4 Play keeps the seed's
+  saves, or the ``<root>/user`` that Hookshot and Longshot 3.x get as ``--user`` (``pack.runtime``);
+- a seed pack after Make seed: ``<root>/seed/spoiler.json``, ``<root>/pack.json`` and the same save folder choice;
 - a raw generator output (``python -m clawshot --out <dir>``): ``<dir>/spoiler.json`` beside ``<dir>/romfs``, or the
-  path of a ``spoiler.json`` itself. Such a folder has no save convention; ``<dir>/user`` is used only when it exists.
+  path of a ``spoiler.json`` itself. Such a folder has no save convention; ``<dir>/profile/saves`` or ``<dir>/user``
+  is used only when one of them exists.
 
 Everything comes from the seed's own spoiler (``generate.spoiler`` plus ``patch.SeedOutput.spoiler``'s ``patch``) and
 the generator's own definitions (the world data, ``patch/gift_rules.toml``, ``patch.scrubs.SALES``, the census's
@@ -144,7 +146,7 @@ class Check:
 @dataclass(frozen=True)
 class Seed:
     """A loaded seed. ``root`` is the output root (``seed_dir``'s parent for UI and pack layouts); ``user_path`` the
-    save folder its runtime convention gives (``None`` for a raw output without one); ``metadata`` the spoiler-free
+    save folder :func:`save_folder` picks (``None`` for a raw output without one); ``metadata`` the spoiler-free
     facts (seed number, settings string, generator, manifest hash); ``checks`` every shuffled location in world order;
     ``small_keys``/``boss_keys``/``maps``/``compasses`` how many of each dungeon item the seed holds (shuffled
     placements plus unshuffled vanilla sources); ``added_flags`` the candidate names of every saved Bool the seed's
@@ -420,9 +422,11 @@ def _locate(path: Path) -> tuple[Path, Path, Path, str]:
     else:
         raise SeedError(f"The seed folder does not exist: {path}")
     parent = seed_dir.parent
-    # A folder called ``seed`` inside a UI or pack root (its manifest, or Play's ``user`` folder, beside it).
+    # A nested seed keeps its manifest or per-seed saves beside it, including a manifestless tracker-only output.
     nested = seed_dir.name == "seed" and (
-        any((parent / name).is_file() for name in (MANIFEST, PACK_MANIFEST)) or (parent / "user").is_dir()
+        any((parent / name).is_file() for name in (MANIFEST, PACK_MANIFEST))
+        or (parent / "user").is_dir()
+        or (parent / "profile/saves").is_dir()
     )
     root = parent if nested else seed_dir
     if (root / MANIFEST).is_file():
@@ -467,6 +471,28 @@ def _count(spoiler_items: Mapping[str, str], index: Mapping[str, Place]) -> dict
         if name not in spoiler_items and not place.n64_only:
             add(place.vanilla)
     return counts
+
+
+def save_folder(root: Path, layout: str) -> tuple[Path | None, list[dict[str, Any]]]:
+    """The save folder the tracker follows for a seed in ``root``, and its slots (``list_slots`` order, newest first);
+    ``(None, [])`` when there is none to read.
+
+    A Longshot 4 Play keeps the seed's saves in the seed's own profile, ``<root>/profile/saves``, which it creates
+    before the first save; Hookshot and Longshot 3.x play with ``<root>/user``. The one holding the newest
+    ``progress.sav`` is followed, the profile's on a tie; a save in only one of them picks that one. With no save
+    anywhere: the profile's folder if it exists, else the ``user`` convention: for a UI or pack layout that folder,
+    for a raw output only when it exists. Round 28: built, not played on Longshot 4."""
+    from clawshot.tracker.saves import list_slots  # local: saves imports this module
+
+    profile, user = root / "profile" / "saves", root / "user"
+    in_profile, in_user = list_slots(profile), list_slots(user)
+    if in_profile and (not in_user or in_profile[0]["mtime_ns"] >= in_user[0]["mtime_ns"]):
+        return profile, in_profile
+    if in_user:
+        return user, in_user
+    if profile.is_dir():
+        return profile, []
+    return (user if layout in ("ui", "pack") or user.is_dir() else None), []
 
 
 def load_seed(path: str | Path, *, index: Callable[[], Mapping[str, Place]] | None = None) -> Seed:
@@ -584,8 +610,7 @@ def load_seed(path: str | Path, *, index: Callable[[], Mapping[str, Place]] | No
         else [],
         "checks": len(checks),
     }
-    user = root / "user"
-    user_path = user if layout in ("ui", "pack") or user.is_dir() else None
+    user_path, _ = save_folder(root, layout)
     return Seed(
         root=root,
         seed_dir=seed_dir,

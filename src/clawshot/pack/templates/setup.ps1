@@ -9,7 +9,7 @@ try {
     } elseif ($Action -eq 'make') {
         $config = [pscustomobject]@{
             romfs = (Read-Host 'Your game .nup or .nx file, or extracted romfs folder (no quotes)').Trim()
-            game = (Read-Host 'Optional Hookshot or Longshot game folder containing bin, or Longshot Launcher folder (no quotes; empty = emulator)').Trim()
+            game = (Read-Host 'Optional Hookshot or Longshot 3.x game folder containing bin, or Longshot Launcher folder or its data folder (no quotes; empty = emulator)').Trim()
         }
     } else {
         throw 'Run Make seed.bat first.'
@@ -57,7 +57,7 @@ try {
             throw 'Extract the pack outside your RomFS, Hookshot and Longshot folders.'
         }
     }
-    # Play finds bin/<game> (a Longshot Launcher's default build, otherwise newest), never the root launcher.
+    # Runtime chooses a legacy game in bin or Launcher 2's default built version with a seed-local profile.
     if ($Action -eq 'play' -and -not $game) {
         throw 'No Hookshot or Longshot folder configured. For emulator loading, follow docs/seed-pack.md (Emulator / console loading); do not run Play.'
     }

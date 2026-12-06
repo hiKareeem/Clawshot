@@ -37,12 +37,13 @@ that output. Clawshot is not affiliated with or endorsed by Nintendo.
 4. Go to **Generate**. Recommended settings, a random seed and a new Documents folder are ready;
    leave them alone for a first seed, then choose **Generate seed**. Wait for **Seed ready**.
    **Play note (spoilers)** is optional: it reveals item locations and all shuffled rewards; it does not open automatically.
-5. **Hookshot or Longshot:** on Game, choose its game folder (or your Longshot Launcher folder) and press
-   **Detect**, quit any running Hookshot or Longshot, then press **Play** and start a new game.
-   This seed has its own playthrough. Only when Play creates its save folder does it copy `option.sav` and
-   `account.sav` from the newest save-ID folder of the chosen game's own user folder (a Longshot Launcher's shared
-   one), plus Longshot's `longshot_options.ini`, keeping options such as Invert Jump; it never overwrites the seed's
-   files and copies no progress slots.
+5. **Hookshot or Longshot:** on Game, select your runtime and press **Detect**. For **Longshot 4** (Launcher 2),
+   choose the launcher folder or its data folder. Play uses the default built 4 version even if the launcher also
+   keeps 3.x builds; choosing a 3.x game folder containing `bin` directly still uses 3.x. For Hookshot, choose
+   its game folder containing `bin`. Quit any running game and wait for any Longshot start or build to finish,
+   then press **Play**. If the Longshot 4 build is missing or stale, build it in the Longshot Launcher and retry.
+   Start a new game unless continuing this seed. Longshot 4 saves in this seed's own `profile/saves`; Hookshot
+   and Longshot 3.x keep using `user`. [What Play copies and keeps](docs/seed-pack.md#longshot-4-play).
    **Emulator instead:** back up your normal saves, then **Copy to my emulator**, choose this game's
    mod folder and enable only that seed. Existing copies are never replaced.
 
@@ -55,6 +56,8 @@ Xbox prompts displayed correctly, and progress survived reload. His later in-gam
 On **Longshot 3.2.0**, focused story-scene checks passed on 2026-11-25: the moat and Saria gave one Heart Piece
 and healed, and Talon's shuffled first prize worked without the milk prop or bottle wording. Not every runtime/item
 combination is played.
+Longshot 4 Play is **built, not played**. A headless title boot on 4.0.0 showed that a seed's files load
+from an enabled mod in its own profile; that does not verify gameplay or reloads through Clawshot.
 
 Keep the terminal open. **My seeds** finds your earlier seeds after a restart. Copy the number,
 settings and short hash to share a seed recipe, never the generated game files. **On Discord, use
@@ -410,10 +413,12 @@ Story-dialogue skipping is not available yet; it is withdrawn for 0.2.3.
 2. Unzip the seed pack into **its own new folder outside your game dump and your Hookshot or Longshot folders**.
    Do not extract over another pack.
 3. Run **`Make seed.bat`** and give it your own supported **`.nup` or `.nx` file, or extracted RomFS folder**.
-   For Hookshot or Longshot, also give its game folder (the one containing `bin`) or your Longshot Launcher
-   folder; for an emulator, leave that answer blank. Wait for **Verified seed** before playing.
-4. **Hookshot or Longshot:** run **`Play seed.bat`** and start a **new game** the first time. Later plays
-   continue this pack's isolated saves.
+   For Longshot 4, give the Launcher 2 folder or its data folder. For Hookshot or Longshot 3.x, give the game
+   folder containing `bin`; a 3.x launcher folder works too. For an emulator, leave that answer blank.
+   Wait for **Verified seed** before playing.
+4. **Hookshot or Longshot:** quit the game and wait for any Longshot start or build to finish, then run
+   **`Play seed.bat`**. Longshot 4 uses this pack's `profile/saves`; Hookshot and Longshot 3.x use its `user`
+   folder. Start a **new game** unless continuing this pack's saves.
 5. **Emulator, instead of Play:** **back up this game's entire emulator save folder first**.
    Copy the generated `seed/romfs` into the emulator's per-game mod folder as `<mod name>/romfs`,
    enable the mod and start a new game. For Lichii, the destination is
@@ -423,16 +428,16 @@ See the **[seed-pack guide](docs/seed-pack.md)** for detailed setup, version/dig
 Hookshot and Longshot mod folders and runtime troubleshooting. Packs contain the generator's source and
 settings, not a ready-made game mod; Make builds it locally from your dump.
 
-**Longshot without Play:** back up your saves first (the `user` folder in the game folder on Windows,
-`~/.local/share/longshot` on Linux; Longshot README, *Where the files go*). Copy the made `seed/romfs` to
-`<game folder>/mods/Clawshot-seed-<number>/romfs` (Longshot README, *Mods*), then start a **New Game in an empty
-slot**. The mod applies to every save slot: remove that folder before playing your normal saves.
+**Longshot without Play:** on [Longshot 4](docs/seed-pack.md#longshot-4-manual-mods-route), create a separate
+profile and explicitly enable the seed as a local mod through the launcher's **Mods** page, not in the game folder.
+On [Longshot 3.x](docs/seed-pack.md#longshot-manual-mods-route), manual loading uses your normal saves:
+back them up first.
 
-Hookshot, Longshot app Play and Lichii have recorded loading/play results. Other emulator/console
-layouts remain unverified in game. Use the current mod-loading instructions, not an older overlay launcher.
-Keep packs in separate new folders and preserve your saves. Emulator New Game replaces this game's
-save progress: back up the entire save folder first. The pack's isolated saves do not isolate
-emulator saves, and manually installing a Hookshot or Longshot mod uses that game's normal saves.
+Hookshot, Longshot 3.x app Play and Lichii have recorded loading/play results. Longshot 4 Play is built,
+not played. Other emulator/console layouts remain unverified in game. Use the current mod-loading
+instructions, not an older overlay launcher. Keep packs in separate new folders and preserve your saves.
+Emulator New Game replaces this game's save progress: back up the entire save folder first. The pack's
+isolated saves do not isolate emulator saves.
 
 Questions, test packs and reports: **[Clawshot Discord](https://discord.gg/7R5ZXPcJqn)**. Paste settings strings
 there inside single backticks (or with the UI's **Copy for Discord**). Never post a dump, generated mod, cache or save.

@@ -62,11 +62,17 @@ class GameInfo:
     nups: tuple[Path, ...]
     supports_mods: bool
     reason: str
+    start_form: str = "legacy"  # legacy bin/<game> --user, or version frontend play --profile
+    player_profile: Path | None = None
 
     @property
     def folders(self) -> tuple[Path, ...]:
         """Every folder this choice stands for; seed outputs stay outside all of them."""
-        return tuple(dict.fromkeys(p for p in (self.selected_folder, self.launcher, self.folder) if p is not None))
+        return tuple(
+            dict.fromkeys(
+                p for p in (self.selected_folder, self.launcher, self.folder, self.player_profile) if p is not None
+            )
+        )
 
 
 def _binary(folder: Path) -> tuple[str, Path] | None:
@@ -88,6 +94,101 @@ def _version(folder: Path, game: str) -> str | None:
     if version is None and len(lines) == 1 and "=" not in lines[0]:
         version = lines[0].strip()
     return version or None
+
+
+def _object(path: Path) -> dict:
+    try:
+        record = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise ValueError(
+            f"Cannot read Longshot file: {path}. Restore a readable copy from a backup, then check again in Clawshot."
+        ) from error
+    if not isinstance(record, dict):
+        raise ValueError(
+            f"Cannot read Longshot file: {path}. Restore a JSON object from a backup, then check again in Clawshot."
+        )
+    return record
+
+
+def _child_name(value, what: str) -> str:
+    if not isinstance(value, str) or not value or value in (".", "..") or any(c in value for c in "/\\:"):
+        raise ValueError(f"The Longshot Launcher has no usable {what}. Open it and check again.")
+    return value
+
+
+def _profile_location(selected: Path) -> tuple[Path, Path, Path] | None:
+    """Launcher 2 data, its default version, and current profile; no binaries or saves read.
+
+    DOCUMENTED defaults: longshot.magicbean.dev/saves/#where-the-files-go. OBSERVED portable Launcher 2 also keeps
+    its library in LongshotLauncher-data; launcher-settings.json names currentProfile and optional dataFolder.
+    A directly chosen legacy bin/ build remains pinned, even beside a new library.
+    """
+    if _binary(selected):
+        return None
+    candidates = [selected, selected / LAUNCHER_DATA, selected / "Longshot/data"]
+    settings_folders = [selected, selected / LAUNCHER_DATA, selected / "Longshot/data", selected / "launcher"]
+    if selected.parent.name.casefold() == "programs" and (selected / "LongshotLauncher.exe").is_file():
+        local = selected.parent.parent
+        candidates.append(local / "Longshot/data")
+        settings_folders.append(local / "LongshotLauncher")
+    elif selected.name.casefold() == "longshotlauncher":
+        candidates.append(selected.parent / "Longshot/data")
+    if selected.name.casefold() == "data" and selected.parent.name.casefold() == "longshot":
+        settings_folders.append(selected.parent.parent / "LongshotLauncher")
+    for folder in settings_folders:
+        settings_file = folder / "launcher-settings.json"
+        if settings_file.is_file():
+            try:
+                settings = _object(settings_file)
+            except (OSError, UnicodeError, ValueError):
+                continue  # Legacy detection never depended on these newer settings.
+            for key in ("dataFolder", "portableHome"):
+                value = settings.get(key)
+                if isinstance(value, str) and value.strip():
+                    home = (folder / value).resolve()
+                    candidates.extend((home, home / "data"))
+    data = next((folder.resolve() for folder in candidates if (folder / "library.json").is_file()), None)
+    if data is None:
+        return None
+    version = _child_name(_object(data / "library.json").get("default"), "default version")
+    settings = next(
+        (
+            _object(folder / "launcher-settings.json")
+            for folder in (data, *settings_folders)
+            if (folder / "launcher-settings.json").is_file()
+        ),
+        {},
+    )
+    profile = _child_name(settings.get("currentProfile", "default"), "current profile")
+    return data, (data / "versions" / version).resolve(), (data / "profiles" / profile).resolve()
+
+
+def _profile_installation(selected: Path, location: tuple[Path, Path, Path]) -> GameInfo:
+    data, version_folder, profile = location
+    suffixes = ("", ".exe") if native_suffix() == "" else (".exe", "")
+    exe = next(
+        (
+            version_folder / f"Longshot{suffix}"
+            for suffix in suffixes
+            if (version_folder / f"Longshot{suffix}").is_file()
+        ),
+        version_folder / f"Longshot{suffixes[0]}",
+    )
+    build = version_folder / "builds/default"
+    binary = build / f"longshot-game{exe.suffix}"
+    version = _version(build, "Longshot")
+    reason = ""
+    if not exe.is_file() or not binary.is_file() or not version:
+        reason = "Build the game in the Longshot Launcher, then check again. Its default version is not built yet."
+    elif not (profile / "profile.json").is_file():
+        reason = "Open the Longshot Launcher and choose your current profile, then check again."
+    else:
+        record = _object(profile / "profile.json")
+        if record.get("v", 1) != 1 or not isinstance(record.get("game"), str) or not record["game"].strip():
+            reason = "Check your current profile's game copy in the Longshot Launcher, then check again."
+    return GameInfo(
+        "Longshot", selected, data, version_folder, exe, version, None, (), not reason, reason, "profile", profile
+    )
 
 
 def _launcher_data(folder: Path) -> Path | None:
@@ -159,6 +260,8 @@ def game_folders(folder: Path | str) -> tuple[Path, ...]:
     """The chosen folder, a Longshot Launcher home it means and the build Play would start, without reading binaries."""
     selected = Path(folder).resolve()
     try:
+        if location := _profile_location(selected):
+            return _profile_installation(selected, location).folders
         data, build, _ = _locate(selected)
     except OSError:
         return (selected,)
@@ -174,11 +277,10 @@ def _guess(folder: Path) -> str:
 
 
 def detect(folder: Path | str) -> GameInfo:
-    """Inspect a chosen folder. Empty reason means the binary can load a seed through HOS_MODS.
+    """Inspect a chosen folder without starting anything.
 
-    The folder may be a Hookshot or Longshot game folder, a Longshot Launcher folder (portable, installed or its data
-    folder) or a folder of Longshot builds. An available recorded default wins, otherwise the newest numeric version.
-    Version is informational, not a capability claim; HOS_MODS indicates mod loading. No root launcher or dump decoding.
+    Legacy bin/ builds require HOS_MODS. Launcher 2 uses its library's default built version and the profile start
+    interface instead; the inner game's HOS_MODS bytes do not admit or refuse that layout.
     """
     selected = Path(folder).resolve()
     launcher, game_folder, listed = None, selected, None
@@ -189,6 +291,8 @@ def detect(folder: Path | str) -> GameInfo:
     supported = False
     reason = ""
     try:
+        if location := _profile_location(selected):
+            return _profile_installation(selected, location)
         launcher, game_folder, listed = _locate(selected)
         found = _binary(game_folder)
         if found:

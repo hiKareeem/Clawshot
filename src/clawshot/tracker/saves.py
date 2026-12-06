@@ -5,6 +5,10 @@ Save layout (sloperina-FINDINGS.md section 1, "Save files"; plans/03-game-data.m
 ``<--user folder>/save/<account id>/``; emulators under ``nand/user/save/0000000000000000/<user id>/
 0400486024DEC000/``. :func:`list_slots` finds slot folders anywhere a few levels under the chosen folder.
 
+Which folder a seed's tracker reads when none is given: ``clawshot.tracker.seeds.save_folder``, the Longshot 4
+profile's ``<root>/profile/saves`` or the ``<root>/user`` of Hookshot and Longshot 3.x, whichever holds the newest
+save. :class:`TrackerSession` asks again on every poll: a tracker started before Play follows the saves Play makes.
+
 Nothing here writes to a save folder: files are opened read-only, once per change of (path, mtime, size).
 """
 
@@ -19,6 +23,7 @@ from typing import Any
 from clawshot import save as save_format
 from clawshot.tracker import logic as tracker_logic
 from clawshot.tracker import marks as tracker_marks
+from clawshot.tracker import seeds as tracker_seeds
 from clawshot.tracker import state as tracker_state
 from clawshot.tracker.seeds import Seed, SeedError, load_seed
 
@@ -28,10 +33,12 @@ GAME_SAVE_ID = "0400486024dec000"  # the game's save-data folder in an emulator 
 _TITLE_FOLDER = re.compile(r"^[0-9a-fA-F]{16}$")
 MAX_DEPTH = 8  # an emulator's nand/user/save/<zeros>/<user>/<game>/slot_NN from its data folder is 7 deep
 MAX_FOLDERS = 5000  # stop walking a folder that is clearly not a save folder (a whole drive)
-# Longshot 3.1's working copy beside ``save/``: the game writes there first and moves a finished save into ``save/``
-# (Longshot #607, v3.1.0; the v3.1.1 saves page: "Save tools copy only save/"). Checked on a copy of a 3.1.1 user
-# folder (work/longshot-311/REPORT.md, "Saves"): reading it picked a working-copy slot over the newest real save.
-_WORKING_COPY = "save-work"
+# Never saves, wherever they sit. Longshot 3.1's working copy beside ``save/``: the game writes there first and
+# moves a finished save into ``save/`` (Longshot #607, v3.1.0; the v3.1.1 saves page: "Save tools copy only
+# save/"). Checked on a copy of a 3.1.1 user folder (work/longshot-311/REPORT.md, "Saves"): reading it picked a
+# working-copy slot over the newest real save. Longshot 4's ``modstore`` is not saves either (round 28; built, not
+# played).
+_NOT_SAVES = frozenset({"save-work", "modstore"})
 MAX_SAVE_BYTES = 16 << 20
 # Types whose entry value is a file offset rather than the value itself (clawshot.save: Bool, Int, Float, Enum and
 # UInt are stored in the pair; Bool64bitKey's offset is checked by the reader).
@@ -65,9 +72,9 @@ def _walk(folder: Path):
             except OSError:
                 continue
             # In an emulator NAND, other games' 16-digit save folders sit beside this game's one; the all-zero
-            # system folder above them is kept (sloperina section 1's path). Longshot's working copy is never a save.
+            # system folder above them is kept (sloperina section 1's path). _NOT_SAVES is skipped at any depth.
             name = entry.name.lower()
-            if name == _WORKING_COPY or (_TITLE_FOLDER.match(name) and name not in (GAME_SAVE_ID, "0" * 16)):
+            if name in _NOT_SAVES or (_TITLE_FOLDER.match(name) and name not in (GAME_SAVE_ID, "0" * 16)):
                 continue
             stack.append((Path(entry.path), depth + 1))
 
@@ -161,6 +168,10 @@ class TrackerSession:
     :meth:`snapshot`. ``snapshot()`` re-reads the save only when its (path, mtime, size) changed; a save that does not
     read completely keeps the previous good state, marked ``status: "stale"`` with a warning.
 
+    Without a ``save_folder`` the seed's own is used and chosen again on every poll
+    (:func:`clawshot.tracker.seeds.save_folder`): a tracker started before Play follows the saves Play creates, and
+    reads whichever of the seed's Longshot 4 profile and ``user`` folder holds the newest save. One given is kept.
+
     Snapshot: ``status`` (``unconfigured``, ``error``, ``no_save_folder``, ``waiting``, ``ok``, ``stale``),
     ``state`` (``clawshot.tracker.state.build_state``'s dict, or None), ``slots`` (:func:`list_slots`),
     ``selected_slot`` (an id or None), ``save_folder``, ``seed_path``, ``show_locations``, ``revision`` (grows
@@ -181,7 +192,8 @@ class TrackerSession:
         self._seed: Seed | None = None
         self._logic: tracker_logic.SeedLogic | None = None  # built once per loaded seed
         self._error: str | None = None
-        self._folder: Path | None = None
+        self._given: Path | None = None  # given to configure; None: the seed's own, chosen again on every poll
+        self._folder: Path | None = None  # the save folder of the last poll
         self._slot: str | int | None = None
         self._show = False
         self._revision = 0
@@ -210,8 +222,9 @@ class TrackerSession:
                 self._error = None
             except (SeedError, OSError) as error:
                 self._seed, self._error = None, str(error)
-            folder = save_folder if save_folder not in (None, "") else (self._seed and self._seed.user_path)
-            self._folder = Path(folder).expanduser() if folder else None
+            given = save_folder if save_folder not in (None, "") else None
+            self._given = Path(given).expanduser() if given else None
+            self._folder = None
             self._revision += 1
             return self.snapshot()
 
@@ -326,10 +339,13 @@ class TrackerSession:
             return self._base("unconfigured", [], None, [])
         if self._seed is None:
             return self._base("error", [], None, [self._error or "No seed loaded."])
+        if self._given is None:  # the seed's own, chosen again: Play may have made the other one since
+            self._folder, slots = tracker_seeds.save_folder(self._seed.root, self._seed.layout)
+        else:
+            self._folder, slots = self._given, list_slots(self._given)
         if self._folder is None:
             self._no_save()
             return self._base("no_save_folder", [], None, ["Choose the folder your game saves in."])
-        slots = list_slots(self._folder)
         chosen = choose_slot(slots, self._slot)
         if chosen is None:
             if self._read is not None and self._slot is None and Path(self._read[0]).parent.is_dir():
@@ -362,8 +378,12 @@ class TrackerSession:
         except save_format.SaveError as error:
             self._bad = (signature, str(error))
             return self._stale(slots, chosen, str(error))
+        marks_folder = _marks_key(chosen["path"])
+        if marks_folder != self._marks_folder:
+            # Play may have copied legacy marks with another MarkStore, including from a separate pack process.
+            self._store().reload()
         self._read, self._bad = signature, None
-        self._parsed, self._marks_folder = parsed, _marks_key(chosen["path"])
+        self._parsed, self._marks_folder = parsed, marks_folder
         self._set_state(self._build(parsed, self._marks_folder), chosen["id"])
         return self._base("ok", slots, chosen["id"], [])
 
