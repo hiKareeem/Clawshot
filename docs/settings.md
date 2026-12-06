@@ -24,7 +24,7 @@ guarantee, and the derived key/forest/Mido/door modes and return-kit tables.
 Prefer `--dungeon-items`, `--forest` and `--door-of-time` for those modes.
 Conflicting forest/door fields are still refused. Effective return-kit fields
 are regenerated from the selected mode; stored copies cannot override the world.
-Versioned share-prefix checks are unchanged; this adds no cross-version import support.
+Versioned seed-replay checks are unchanged; the app's separate, explicit settings carry-over is described below.
 
 Bag bombs without the Bracelet is also supported, off by default:
 `--logic bombs_without_bracelet=true` (app: **Bag bombs without the Bracelet (experimental)**).
@@ -272,22 +272,25 @@ recur: BBender's 2026-12-02 run at the same Kakariko Impa's-house Heart Piece sp
 showed the Fairy Ocarina with the full get, and it was gone after save, title and load.
 
 All three floor kinds (`BossHeart`, `Freestanding`, `Rupee`) hold **Heart Container, Piece of Heart, Deku Shield,
-Hylian Shield and red rupee**, the **Boomerang**, the **Megaton Hammer**, **both ocarinas** and, with
-`--songs anywhere`, **the twelve songs**. They also admit fifteen fixed rewards: **Iron Boots, Hover Boots,
-Mirror Shield, Kokiri Sword, Biggoron Sword, Lens of Truth, Stone of Agony (Echo Gem), Din's Fire, Farore's Wind,
-Nayru's Love, Double Defense, Ice Arrows, Light Arrows, Goron Tunic and Zora Tunic**. The thirteen additional
+Hylian Shield and red rupee**, the **Boomerang**, the **Megaton Hammer** and **both ocarinas**. Songs need
+**Gifts and songs** on and **Song placement** set to **Anywhere supported**. Floor Heart Pieces and rupee spots also admit fifteen fixed rewards: **Iron Boots, Hover Boots,
+Mirror Shield, Kokiri Sword, Biggoron Sword, Lenses of Truth (Lens of Truth), Echo Gem (Stone of Agony), Din's Fire, Farore's Wind,
+Nayru's Love, Gift of Halved Damage (Double Defense), Ice Arrows, Light Arrows, Goron Tunic and Zora Tunic**. All fifteen are also admitted at boss hearts. The thirteen additional
 generated bodies use the pick-up button; the two tunics keep the game's own touch actors. No separate Boomerang,
 Hammer or additional-item option is needed. Shuffle the items' source kinds to put them in the pool, and enable the
 floor kind where they may appear. Recommended already enables boss hearts; Defaults shuffles chests only.
-Floor Heart Pieces and rupee spots remain off in both presets. BBender played each of the fifteen additional rewards
-at a Rupee spot; at Heart Pieces and boss hearts, one ordinary reward per build type was played and the others are
-explicitly inferred, not individually played ([played rows and limits](../plans/world-pickups.md#played-rows)).
+Floor Heart Pieces and rupee spots remain off in Defaults and Recommended. BBender tested the additional rewards during development on Longshot 3.2.0:
+each of the fifteen at a Rupee spot; Kokiri Sword, Din's Fire, Light Arrows and Goron Tunic at floor Heart Pieces;
+and Lenses of Truth, Ice Arrows, Nayru's Love and Zora Tunic at boss hearts. Other newly admitted item/kind pairs are inferred, not individually played ([played rows and limits](../plans/world-pickups.md#played-rows)).
+
+At the Gerudo Valley waterfall the first Light Arrows pickup had no hold-up. The uncollected arrows disappeared after a nearby reload; leaving the valley and coming back restored them, and Link held them up.
+
 Arbitrary raw major-item actors remain unsupported on the floor and can crash.
 
-Supplied placements may also use **Nothing** and **another player's item** at admitted floor kinds and gifts.
+An external placer using Clawshot's Python API can supply **Nothing** or **another player's item** at supported checks.
 These use the letter model and their own text without granting local inventory; foreign text is location-specific.
-The solo fill never places either, and this is not a built-in multiworld option. The played gift examples are the
-Lost Woods target, not every gift/source combination; other custom gift combinations are built, not played.
+The app and CLI cannot import a placement list, and ordinary seeds never contain either reward.
+BBender tested the Lost Woods target examples during development on Longshot 3.2.0, not other gifts or the gift's reload; other custom gift combinations are built, not played.
 Heart Containers from chests have no recorded in-game acceptance.
 
 **Item-get fanfare.** Every seed gives the Fairy Ocarina and the twelve songs the Large get type
