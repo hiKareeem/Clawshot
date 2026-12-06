@@ -110,9 +110,9 @@ The later tracker and 0.3.6-default-record follow-ups received fast/browser chec
 7. **CLI settings validation:** the app rejects unsupported silver-rupee shuffle, but the raw CLI settings
    path accepts a hand-crafted `SilverRupee` selection. Decide and enforce the generator-side boundary;
    this is not a public silver-rupee option.
-8. **Played-check documentation:** Darunia's gift, one Zora's River bean plot and default-link OBS passed
-   with the 0.3.7 download. Their stale unplayed descriptions need reconciliation with the bounded records;
-   the chest-Bracelet adjustment, silver guidance, other plots, presets and other OBS layouts/ports stay unplayed.
+8. **Played-check documentation — reconciled:** Darunia's gift, one Zora's River bean plot and default-link
+   OBS passed with the 0.3.7 download; their bounded results now supersede the stale unplayed descriptions.
+   The chest-Bracelet adjustment, silver guidance, other plots, presets and other OBS layouts/ports stay unplayed.
 9. **Remaining seed/play limits:** a title boot and the unmodified-game tracker checks do not prove a
    save-loaded shuffled 0.3.7 seed. Keep the existing crater Tunic/bean-exit, adult Fairy-only song-response,
    entrance landing/restart and other published play limits. The Fairy-only adult Minuet-pad object is an

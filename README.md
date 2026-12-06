@@ -344,6 +344,21 @@ In-game checks are credited to the people who reported them.
   unchanged. Existing farewell-skip and instrument-stock rules still apply
   ([played rows](plans/world-pickups.md)).
 
+**Longshot 3.2.0 stable (2026-12-06), published 0.3.7 download:**
+
+Kareem checked the tracker with prepared saves and the unmodified game, and checked the link in OBS itself:
+
+- **Darunia's gift:** after the gift and a save, **Darunia's Dance** read **Collected (your save)**;
+  Dodongo's Cavern's west alcove chest moved to in logic, without **Tracker adjustment**
+  ([played results](plans/rounds/r27-tracker-seed.md#played-results)).
+- **One bean at Zora's River:** buying it showed **Supplies on hand**. After planting, saving and reloading
+  with no beans held, the ledge pickup needed no supplies; the Lost Woods bridge chest still read
+  **Needs supplies**. Other bean plots and the chest-Bracelet adjustment remain unplayed
+  ([scope](plans/rounds/r27-tracker-seed.md#played-results)).
+- **Default OBS link:** on port 27345, one Browser Source kept working through a Clawshot restart and a
+  change of seed; the `api/schema` address returned **Not Found**. Other OBS layouts and port changes
+  remain untried ([played result](plans/rounds/r27-stable-obs.md#played-results)).
+
 Story-dialogue skipping is not available yet; it is withdrawn for 0.2.3.
 
 ### Known issues

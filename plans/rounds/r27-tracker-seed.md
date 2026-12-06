@@ -24,7 +24,7 @@ held-item exception. Proposed and implemented wording:
 No setting and no **Needs a source** marker for an item already held. A counterfactual search without
 that extra credit determines which routes need the note; the normal search still uses the unchanged
 seed-world helper. Explanation caching includes provenance, so recording the native gift removes the
-note even when the held inventory has not otherwise changed. Built, not played.
+note even when the held inventory has not otherwise changed. The held-copy adjustment remains built, not played.
 
 ### Strength mirrors audited
 
@@ -208,16 +208,18 @@ seed's normal loading evidence separately. Do not regenerate or replace its outp
 | Row | Starting state and action | Observed or expected tracker result | Screenshot evidence | Remaining game minutes |
 |---|---|---|---|---:|
 | Held copy | Prepared child save holding a chest-granted Bracelet; native gift incomplete. Choose Child and point at a strength-dependent check. | **PASS:** in logic as child; **Tracker adjustment** explains the seed-policy difference. The source shows **Empty vanilla bonus**, not a falsely recorded gift. | `row1-held-copy.png`, `row1-empty-bonus.png` | 0 |
-| Native source | Complete Darunia's gift in an isolated appropriate profile, save and reload tracker. | **Unplayed:** strength remains credited; adjustment note absent; the source reads collected. | Human Longshot 3.2.0 check | 3 |
+| Native source | Complete Darunia's gift, save and read the tracker. | **PLAYED, Kareem, 2026-12-06:** Darunia's Dance reads **Collected (your save)**; Dodongo's Cavern's west alcove chest is in logic, without **Tracker adjustment**. | Player report and saved progress; see Played results below. | 0 |
 | Adult-only | Prepared save with adult gauntlets but no child Bracelet; choose Child. | **PASS:** out of logic, no child strength credit and no adjustment note. | `r3_adult_only.png` | 0 |
 | Absent | Prepared save with no strength equipment; choose Child. | **PASS:** out of logic, no adjustment note. | `r3_absent.png` | 0 |
 | Area | Load the already-existing Master Sword-shuffled metadata copy. | **PASS:** pedestal under **Temple of Time**, no false missing-world warning; collection still manual. | `row4-pedestal.png` | 0 |
 | Supply held | Prepared copy holding one Deku Stick; point at a consumable-dependent check. | **PASS:** in-logic ring and filled amber **Supplies on hand** diamond; held 1, needed 1. | `row5-stick-on-hand.png` | 0 |
 | Supply depleted | Same prepared copy/check with zero Deku Sticks. | **PASS:** in-logic ring remains, diamond becomes hollow **Needs supplies**; held 0, needed 1, one short, with reachable drop sources. | `row5-zero-stick.png` | 0 |
-| Planting receipt | Start beside an unplanted soil with one bean; plant, save, reload tracker, then reload the game/profile. | **Unplayed:** that spot remains credited with zero beans; another unplanted spot is not permanently credited. Verify the native save writer, not only a prepared flag. | Human Longshot 3.2.0 before/after | 3 |
+| Planting receipt | Buy one bean, plant it at Zora's River, save and reload. | **PLAYED, Kareem, 2026-12-06:** the bought bean shows **Supplies on hand**; after planting with zero beans held, the ledge pickup needs no supplies while the Lost Woods bridge chest still needs them. | Player report and before/after saved progress; see Played results below. | 0 |
 
 The six saved-state row groups passed in the maintainer's headless browser run; they are not game play.
-Native gift and planting behaviour remain **built, not played**. No game launcher or generated mod packet is created.
+The native gift and Zora's River planting cases were later played with the 0.3.7 download
+([Played results](#played-results)). Other plots and the held-copy adjustment remain unplayed.
+No game launcher or generated mod packet is created by this tracker-only patch.
 
 ## Approved supplies and per-spot bean follow-up
 
@@ -292,8 +294,8 @@ The first follow-up run printed four failures: OBS leaked the new area supply co
 private-helper callers still used its former signature, and a metadata-only assertion pinned the
 whole mutable row. The OBS projection now removes the count; callers migrate cleanly; the metadata
 assertion checks its actual contract. No unchanged failing rerun was used. All four pass in the
-complete focused run above. The implementation remains built, not played; native planting writes
-still require a human in-game acceptance check, distinct from prepared-save tracker readings.
+complete focused run above. The held-copy adjustment remains built, not played. Native planting
+was later played at Zora's River only; see [Played results](#played-results).
 
 Final contract review also made rupee shortages explicit: **Earn rupees; the tracker has no modelled
 source.** They no longer resemble a claim that rupees themselves can be bought at a consumable
@@ -399,6 +401,22 @@ headless-game sessions were exempt. The warnings are pytest iterable-parametriza
 in the unchanged door tests. No dump tier, standalone seed generation, game or browser driver ran.
 
 The detached scratch checkout and throwaway diagnostic script are removed; the bisect and printed
-synthetic route evidence remain outside the repository. A maintainer browser replay on the repaired
-head remains to be done (six saved-state groups, at most 7 minutes). Native gift completion and the
-permanent planting writer remain unplayed Longshot 3.2.0 rows, 3 minutes each.
+synthetic route evidence remain outside the repository. The later browser replay on `2f44904a` passed
+all six saved-state groups with source immutability ([browser results](r27-tracker-silver.md)).
+Those readings are not gameplay. The native gift and Zora's River planting cases were played later
+with 0.3.7, below; other bean plots and the held-copy adjustment remain unplayed.
+
+## Played results
+
+**Kareem, 2026-12-06; published 0.3.7 download; unmodified game on Longshot 3.2.0; prepared test saves.**
+These were tracker readings after real game actions, not only edited-save or browser simulations.
+No shuffled 0.3.7 mod was used for these checks.
+
+| Check | What Kareem saw | Saved-progress corroboration |
+|---|---|---|
+| Darunia's gift | After receiving the gift and saving, **Darunia's Dance** showed **Collected (your save)**. Dodongo's Cavern's west alcove chest moved to in logic, with no **Tracker adjustment** line. No quit-to-title step was required for this reading. | Gift completion changed from false to true and the child's Bracelet stock from zero to one. |
+| Zora's River bean | Buying one bean showed **Supplies on hand** for the ledge pickup. After planting it at Zora's River, saving and reloading, the pickup needed no supplies with no beans held. The Lost Woods bridge chest still read **Needs supplies**. | Rupees changed from 28 to 18; held beans from zero to one to zero; one bean was sold; Zora's River was the only planted plot. |
+
+The save readings corroborate both reported actions. They do not play the chest-Bracelet adjustment,
+silver-rupee guidance, other bean plots or every supply route. Those limits remain; the tracker does
+not write the save or change the generator's Darunia-source policy.
