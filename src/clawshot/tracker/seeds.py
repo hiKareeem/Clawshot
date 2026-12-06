@@ -186,12 +186,15 @@ def installed_version() -> str:
 
 @cache
 def _default_location_index() -> dict[str, Place]:
-    from clawshot.generate import hints
+    from clawshot.generate import Settings, hints, swords
     from clawshot.patch import gifts
     from clawshot.world import build_world, load_spec
 
-    # The shopkeeper's free shield is a placed check only in Gift/NPC seeds (``patch.gifts.shopkeeper_spec``).
-    world = build_world(gifts.shopkeeper_spec(load_spec()))
+    # Include settings-injected checks in the display index, not just raw-world locations. This prepares no seed:
+    # the pedestal's own transform supplies its real region/type without changing any generator definitions.
+    spec = gifts.shopkeeper_spec(load_spec())
+    spec = swords.prepare_spec(spec, Settings(shuffle_master_sword=True, logic={"free_time_travel": True}))
+    world = build_world(spec)
     names = hints.load()["areas"]
     areas: dict[str, str] = {}
 

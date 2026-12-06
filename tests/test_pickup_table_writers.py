@@ -72,7 +72,9 @@ def test_no_writer_accepts_an_actor_the_table_does_not_admit(kind, actor):
 @pytest.mark.parametrize("kind", KINDS)
 def test_the_floor_palette_is_the_tables_before_policy(kind):
     found = drops.floor_items(every_item_world(), Settings(songs="anywhere"), ACTORS, kind=kind)
-    assert found == TABLE.palette(kind)
+    # The custom items (plan task 11) are admitted, but this world has neither: a generated pickup needs its item.
+    custom = ("Nothing", "Archipelago Item")
+    assert found == {item: actor for item, actor in TABLE.palette(kind).items() if item not in custom}
 
 
 def test_the_module_palettes_are_derived_from_the_table():
@@ -215,7 +217,7 @@ def test_the_rupee_ceiling_keeps_todays_order():
     assert list(anywhere.items()) == TODAY_PALETTES["Rupee"]
     on_songs = rupees.ceiling(world, Settings(songs="song"), ACTORS)
     expected = [(i, a) for i, a in TODAY_PALETTES["Rupee"] if TABLE.items[i].actor not in getitem.SONG_MODELS]
-    assert list(on_songs.items()) == expected and len(expected) == 12
+    assert list(on_songs.items()) == expected and len(expected) == 27  # 12 of phase 1, 15 of phase 2
 
 
 def test_rupee_items_are_the_tables_native_rupee_palette_colours_first():

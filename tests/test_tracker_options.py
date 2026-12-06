@@ -176,9 +176,12 @@ const context = {
     return el ? {value: el.value, checked: el.checked, disabled: !!el.disabled} : null;
   };
   console.log(JSON.stringify({
+    // Each row with its state markers' classes and its accessible label (the state words screen readers hear).
     checks: all().filter((el) => el.classList.contains('tracker-check')).map((el) => ({
       id: el.dataset.check, text: el.textContent, className: el.className, shown: shown(el),
-      disabled: el.attributes['aria-disabled'] === 'true',
+      disabled: el.attributes['aria-disabled'] === 'true', label: el.attributes['aria-label'] || '',
+      markers: el.childNodes.filter((child) => child.classList.contains('tracker-state'))
+        .map((child) => child.className),
     })),
     // Each area's counts, with its name and the ready and after-event notes beside them in its heading.
     areaHeads: all().filter((el) => el.classList.contains('tracker-area-counts')).map((el) => {
@@ -197,7 +200,7 @@ const context = {
       vanilla: control('tracker-vanilla'), clear: control('tracker-clear-marks'),
     },
     showOptions: (byId('tracker-show')?.options || []).map((option) => ({
-      value: option.value, disabled: !!option.disabled,
+      value: option.value, text: option.textContent, disabled: !!option.disabled,
     })),
     legend: all().filter((el) => el.classList.contains('tracker-legend')).map((el) => ({
       text: el.textContent, shown: shown(el),
@@ -242,8 +245,9 @@ const context = {
 def render_tracker(tmp_path, snapshot, *, obs, fragment="", **page):
     """The shipped renderer drawing one tracker ``snapshot``: the app tab, or (``obs``) the OBS page opened with URL
     ``fragment``. Returns the rendered text by element class (``status``, ``counts``, ``areas``) and the routes it
-    polled; for the in-logic controls also ``checks``, ``areaHeads`` (each with its ``name`` and ``ready`` and
-    ``after`` note texts), ``notes``, ``controls``, ``details`` (with its ``rows``, term to value), ``posts`` and
+    polled; for the in-logic controls also ``checks`` (each with its state ``markers`` and accessible ``label``),
+    ``areaHeads`` (each with its ``name`` and ``ready`` and ``after`` note texts), ``notes``, ``controls``,
+    ``showOptions`` (with each option's ``text``), ``details`` (with its ``rows``, term to value), ``posts`` and
     ``storage``. ``page`` may give ``actions`` (``{id, check (a row's check ID) or class with index, value/checked,
     event}``, dispatched in order after the first render), ``storage`` (localStorage's contents; None makes every
     access throw), ``confirm`` (what ``window.confirm`` answers) and ``after`` (the snapshot a POST answers)."""

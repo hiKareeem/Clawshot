@@ -54,10 +54,13 @@ function parseDungeonNames(fragment) {
     if (text !== undefined) el.textContent = text;
     return el;
   };
+  // The app's controls for its OBS link service (null on the OBS page itself).
+  let obsLink = null;
   async function request(route, body) {
     const response = await fetch(prefix + "api/" + route, {
       method: body === undefined ? "GET" : "POST", credentials: "omit", cache: "no-store",
-      headers: {"X-Clawshot-Token": token, ...(body === undefined ? {} : {"Content-Type": "application/json"})},
+      // The OBS page holds only its read-only OBS token; the app sends its own per-run token.
+      headers: {[standalone ? "X-Clawshot-OBS-Token" : "X-Clawshot-Token"]: token, ...(body === undefined ? {} : {"Content-Type": "application/json"})},
       ...(body === undefined ? {} : {body: JSON.stringify(body)}),
     });
     const data = await response.json();
@@ -217,22 +220,24 @@ function parseDungeonNames(fragment) {
     }
     controls.append(obsFlags, sectionRow);
     const obs = node("div", "tracker-obs-link");
-    const obsLabel = node("label", "", "OBS Browser Source URL (private; changes each app start)");
+    const obsLabel = node("label");
     obsUrl = node("input");
     obsUrl.id = "tracker-obs-url";
     obsUrl.readOnly = true;
     obsLabel.htmlFor = obsUrl.id;
     const copy = node("button", "", "Copy URL");
     copy.type = "button";
+    copy.id = "tracker-obs-copy";
     copy.addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(obsUrl.value); status.textContent = "OBS URL copied"; }
       catch { obsUrl.focus(); obsUrl.select(); status.textContent = "Press Ctrl+C or Command+C to copy"; }
     });
     obs.append(obsLabel, obsUrl, copy);
     controls.append(obs);
+    obsLink = obsControls(controls, [obsFlags, sectionRow, obs], obsLabel, copy);
     controls.addEventListener("submit", (event) => { event.preventDefault(); configure(); });
     root.append(controls);
-    updateObs();
+    obsLink.load();
   }
   root.append(status, warnings, content);
   // The Checks tab: its own heading, the in-logic and list controls beside the list, a legend, then the areas.
@@ -284,14 +289,186 @@ function parseDungeonNames(fragment) {
     legend.setAttribute("aria-label", "What the marks mean");
     checksRoot.append(checksHeading, bar, tools, legend, checksStatus, checksNotes, entranceList, checksList);
   }
+  // The OBS appearance, in the fragment's field order. The OBS link service remembers it for the next start.
+  function obsLayout() {
+    return {
+      transparent: transparent.checked, icons, labels: labelToggle.checked, columns: columnSelect.value,
+      names: namesSelect.value, sections: TRACKER_SECTIONS.filter((name) => sectionToggles[name].checked),
+    };
+  }
+  // The OBS URL: the address the OBS link service serves (never this app's own) plus this appearance.
   function updateObs() {
+    const layout = obsLayout();
     const fragment = new URLSearchParams({
-      transparent: transparent.checked ? "1" : "0", icons: icons ? "1" : "0",
-      labels: labelToggle.checked ? "1" : "0", columns: columnSelect.value, names: namesSelect.value,
-      sections: TRACKER_SECTIONS.filter((name) => sectionToggles[name].checked).join(","),
+      transparent: layout.transparent ? "1" : "0", icons: layout.icons ? "1" : "0",
+      labels: layout.labels ? "1" : "0", columns: layout.columns, names: layout.names, sections: layout.sections.join(","),
     });
-    if (!columnSelect.value) fragment.delete("columns");  // Auto: 4 labelled, 6 compact
-    obsUrl.value = new URL(prefix + "tracker.html#" + fragment, location.origin).href;
+    if (!layout.columns) fragment.delete("columns");  // Auto: 4 labelled, 6 compact
+    obsUrl.value = obsLink.url ? obsLink.url + "#" + fragment : "";
+    obsLink.changed(layout);
+  }
+  // The app's controls for the OBS link service (GET obs, POST obs-*); every new word is the service's own.
+  // ``appearance`` (the OBS option rows and the URL row) shows only while this app runs that service.
+  function obsControls(controls, appearance, label, copy) {
+    let service = null, saved = "", layoutWanted = null, busy = false, queue = Promise.resolve();
+    const control = (tag, id, cls = "") => {
+      const el = node(tag, cls);
+      el.id = id;
+      if (tag === "button") el.type = "button";  // none of these submits Track seed
+      return el;
+    };
+    const box = node("div", "tracker-obs-service");
+    const message = control("p", "tracker-obs-message", "help");
+    message.setAttribute("role", "status");
+    const stable = node("div");
+    const stability = control("p", "tracker-obs-stability", "help"), restart = control("p", "tracker-obs-restart", "help");
+    stable.append(stability, restart);
+    const privacy = control("p", "tracker-obs-privacy", "help");
+    const portRow = node("div", "tracker-options tracker-obs-port-row");
+    const portLabel = node("label");
+    const port = control("input", "tracker-obs-port");
+    port.inputMode = "numeric";
+    port.autocomplete = "off";
+    port.spellcheck = false;
+    port.size = 6;
+    portLabel.htmlFor = port.id;
+    const apply = control("button", "tracker-obs-apply");
+    portRow.append(portLabel, port, apply);
+    const portHelp = control("p", "tracker-obs-port-help", "help");
+    port.setAttribute("aria-describedby", portHelp.id);
+    const actions = node("div", "tracker-options tracker-obs-actions");
+    const retry = control("button", "tracker-obs-retry"), temporary = control("button", "tracker-obs-temporary");
+    const reset = control("button", "tracker-obs-reset");
+    reset.setAttribute("aria-haspopup", "dialog");
+    actions.append(retry, temporary, reset);
+    box.append(message, stable, privacy, portRow, portHelp, actions);
+    controls.append(box);
+    // Reset asks in its own modal dialog, outside the Track seed form, never in the browser's OK/Cancel box.
+    const dialog = control("dialog", "tracker-obs-reset-dialog");
+    const title = control("h2", "tracker-obs-reset-title"), question = control("p", "tracker-obs-reset-text");
+    dialog.setAttribute("aria-labelledby", title.id);
+    dialog.setAttribute("aria-describedby", question.id);
+    const dialogHeading = node("div", "dialog-heading");
+    dialogHeading.append(title);
+    const choices = node("div", "result-actions");
+    const confirmReset = control("button", "tracker-obs-reset-confirm", "primary");
+    const cancelReset = control("button", "tracker-obs-reset-cancel");
+    choices.append(confirmReset, cancelReset);
+    dialog.append(dialogHeading, question, choices);
+    document.body.append(dialog);
+    const wording = [
+      [label, "url_label"], [stability, "stability_help"], [restart, "restart_help"], [privacy, "privacy_help"],
+      [portLabel, "port_label"], [portHelp, "port_help"], [apply, "apply_port"], [retry, "retry"],
+      [temporary, "temporary_action"], [reset, "reset_action"], [title, "reset_title"],
+      [question, "reset_confirmation"], [confirmReset, "reset_confirm"], [cancelReset, "cancel"],
+    ];
+    for (const el of [...appearance, box]) el.hidden = true;
+    copy.disabled = true;
+    // One request at a time, so answers arrive in the order asked.
+    function send(route, body) {
+      const answer = queue.then(() => request(route, typeof body === "function" ? body() : body));
+      queue = answer.catch(() => {});
+      return answer;
+    }
+    function say(text) {
+      if (message.textContent !== text) message.textContent = text;
+    }
+    function applyLayout(layout) {
+      transparent.checked = layout.transparent;
+      labelToggle.checked = layout.labels;
+      columnSelect.value = layout.columns;
+      namesSelect.value = layout.names;
+      for (const [name, toggle] of Object.entries(sectionToggles)) toggle.checked = layout.sections.includes(name);
+      if (icons !== layout.icons) {
+        iconToggle.checked = icons = layout.icons;  // one control: the app tab's icons follow the remembered choice
+        redraw();
+      }
+      saved = JSON.stringify(obsLayout());
+    }
+    // The service's state. Only the first answer, and the one that hands this window the stable link (Retry after
+    // the managing window closed), bring the saved port and appearance, so no answer takes back a newer choice.
+    function display(snapshot, loaded = false) {
+      const gained = snapshot?.enabled === true && snapshot.owner && service?.owner === false && layoutWanted === null;
+      service = snapshot?.enabled === true ? snapshot : null;
+      for (const el of [...appearance, box]) el.hidden = !service;
+      if (service && loaded) for (const [el, key] of wording) el.textContent = service.words[key];
+      if (service && (loaded || gained)) {
+        port.value = String(service.port);
+        applyLayout(service.layout);
+      }
+      if (service) {
+        const stableLink = service.serving && !service.temporary;
+        stable.hidden = !stableLink;  // the temporary status replaces it during a fallback
+        privacy.hidden = !service.serving;
+        retry.hidden = stableLink;
+        temporary.hidden = service.serving;
+        port.disabled = !service.can_reset;  // a damaged file's owner chooses the port its reset uses
+        apply.disabled = !service.can_apply;
+        reset.disabled = !service.can_reset;
+        say(service.message);
+      }
+      copy.disabled = !obsLink.url;
+      updateObs();
+    }
+    function changed(layout) {
+      const value = JSON.stringify(layout);
+      if (!service || value === saved) return;
+      saved = value;
+      const queued = layoutWanted !== null;
+      layoutWanted = layout;
+      if (queued) return;  // the save still waiting sends this newest choice instead
+      send("obs-layout", () => {
+        const body = {layout: layoutWanted};
+        layoutWanted = null;
+        return body;
+      }).then((snapshot) => { if (layoutWanted === null) display(snapshot); },
+        (error) => { if (layoutWanted === null) say(error.message); });
+    }
+    async function act(route, body, opener) {
+      if (busy) return;
+      busy = true;
+      try { display(await send(route, body)); }
+      catch (error) { say(error.message); }
+      finally { busy = false; }
+      // A finished action may hide its own button (a temporary link in use): focus moves to the link instead.
+      if (opener.hidden || opener.disabled) (copy.disabled ? obsUrl : copy).focus();
+    }
+    function chosenPort() {
+      const value = port.value.trim(), number = /^\d{1,5}$/.test(value) ? Number(value) : 0;
+      if (number >= 1024 && number <= 65535) return number;
+      say(service.words.invalid_port);
+      port.focus();
+      return null;
+    }
+    function applyPort() {
+      const chosen = chosenPort();
+      if (chosen !== null) act("obs-port", {port: chosen}, apply);
+    }
+    port.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || event.isComposing) return;
+      event.preventDefault();  // Enter applies the port; it never submits Track seed
+      if (!apply.disabled) applyPort();
+    });
+    apply.addEventListener("click", applyPort);
+    retry.addEventListener("click", () => act("obs-retry", {}, retry));
+    temporary.addEventListener("click", () => act("obs-temporary", {}, temporary));
+    reset.addEventListener("click", () => {
+      if (busy || dialog.open || chosenPort() === null) return;
+      dialog.showModal();
+      cancelReset.focus();
+    });
+    cancelReset.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", () => reset.focus());  // Cancel, Esc or Reset link
+    confirmReset.addEventListener("click", () => {
+      const chosen = chosenPort();
+      dialog.close();
+      if (chosen !== null) act("obs-reset", {confirmed: true, port: chosen}, reset);
+    });
+    return {
+      load: () => send("obs").then((snapshot) => display(snapshot, true), (error) => { status.textContent = error.message; }),
+      changed,
+      get url() { return service?.serving ? service.url : ""; },
+    };
   }
   async function configure() {
     if (pending) return;
@@ -461,12 +638,18 @@ function parseDungeonNames(fragment) {
       key = logic.save_age || "either";
       if (!logic.save_age) notes.push("Follow save: the save's age could not be read, so either age is shown.");
     }
+    // No silver-rupee derivation for this seed (its settings can shuffle them): the backend's reason joins the notes.
+    if (logic.silver_rupees_reason) notes.push(logic.silver_rupees_reason);
     const labels = Object.fromEntries([...(state.items || []), ...(state.songs || []), ...(state.rewards || [])].map((cell) => [cell.id, cell.label]));
     const unknown = (logic.unknown_items || []).map((id) => labels[id] || id);
     // The full list of unread items goes to the side panel's In logic row, not above the list.
     return {key, notes, unknown};
   }
-  // A check's state in the Checks tab: ``markable`` offers Mark done (D9), ``skippable`` offers Skip.
+  // A check's state in the Checks tab: ``markable`` offers Mark done (D9), ``skippable`` offers Skip. In logic means
+  // reachable with what the save holds now or once supplies are fetched. For the age view, an amber diamond tells
+  // which: hollow when the route needs supplies the save does not hold (a source the logic assumes, or too few Deku
+  // Sticks, Deku Nuts, Magic Beans or rupees), otherwise filled when it uses consumables the save holds enough of.
+  // Finished checks have neither, so a stale flag never shows.
   const markable = (check) => check.markable === true;
   function checkState(check, key, noSave) {
     const done = check.empty ? "empty" : check.collected === true ? "collected" : check.skipped ? "skipped" : check.marked ? "marked" : null;
@@ -480,15 +663,24 @@ function parseDungeonNames(fragment) {
       else if (manual) action = "mark";
       else if (open && check.skippable) action = "skip";
     }
+    const short = inLogic === true && check.restock?.[key] === true;
+    const needs = short ? check.restock_requirements?.[key] || [] : [];
     const sources = inLogic === true ? check.assumed_sources?.[key] || [] : [];
-    return {done, open, inLogic, manual, action, sources};
+    const onHand = inLogic === true && !short && !sources.length ? check.supplies_on_hand?.[key] || [] : [];
+    const diamond = short || sources.length ? "needs-supplies" : onHand.length ? "on-hand" : null;
+    const adjustments = inLogic === true ? check.tracker_adjustments?.[key] || [] : [];
+    return {done, open, inLogic, manual, action, needs, sources, onHand, diamond, adjustments};
   }
   const STATE_WORDS = {collected: "Collected (your save)", marked: "Marked done by you", skipped: "Skipped by you", empty: "Empty vanilla bonus"};
+  // Kareem approved this single hollow/filled amber diamond family and these player-facing names.
+  const DIAMOND_WORDS = {"needs-supplies": "Needs supplies", "on-hand": "Supplies on hand"};
+  const needCount = (count) => count + (count === 1 ? " needs" : " need") + " supplies";
   function stateWords(state, noSave) {
     if (state.done) return STATE_WORDS[state.done];
     if (noSave) return "Not read yet: no save";
     const logic = state.inLogic === true ? ", in logic" : state.inLogic === false ? ", out of logic" : "";
-    return "Open" + logic + (state.manual ? "; your save can't show it" : "");
+    const diamond = state.diamond ? "; " + DIAMOND_WORDS[state.diamond].toLowerCase() : "";
+    return "Open" + logic + diamond + (state.manual ? "; your save can't show it" : "");
   }
   const ACTION_WORDS = {
     mark: "Click when you have it: marks it done",
@@ -496,19 +688,21 @@ function parseDungeonNames(fragment) {
     skip: "Click to skip it: it leaves the open checks",
     unskip: "Click to undo the skip",
   };
-  // Marker shapes for the legend and the rows (CSS only, no fonts or art).
+  // Marker shapes for the legend and the rows (CSS only, no fonts or art). The ring says in or out of logic; one amber
+  // diamond family, hollow or filled, says whether that route needs supplies or uses ones the save holds.
   const LEGEND = [
     ["collected", "Collected", "Your save shows it collected"],
     ["empty", "Empty bonus", "The owned child Bracelet leaves Darunia's vanilla bonus empty; inferred, not permanently marked"],
     ["marked", "Marked", "Marked done by you"],
     ["skipped", "Skipped", "Skipped by you"],
-    ["in-logic", "In logic", "Open, and in logic with what your save holds"],
-    ["out-of-logic", "Out of logic", "Open, and out of logic with what your save holds"],
-    ["source", "Needs a source", "In logic only after obtaining an item from a source the logic assumes"],
+    ["in-logic", "In logic", "Open, and in logic with what your save holds, or once you fetch the supplies a hollow diamond names"],
+    ["out-of-logic", "Out of logic", "Open, and out of logic with what your save holds, even after fetching supplies"],
+    ["needs-supplies", DIAMOND_WORDS["needs-supplies"], "In logic only after you fetch supplies your save doesn't hold now: a drop, catch or purchase the logic assumes, or more Deku Sticks, Deku Nuts, Magic Beans or rupees"],
+    ["on-hand", DIAMOND_WORDS["on-hand"], "In logic using consumables your save holds enough of now; using them up closes this route until you restock"],
     ["manual", "Mark by hand", "Your save can't show this check: click it when you have it"],
   ];
   function marker(kind) {
-    const el = node("span", "tracker-state tracker-state-" + kind);
+    const el = node("span", "tracker-state tracker-state-" + kind + (DIAMOND_WORDS[kind] ? " tracker-diamond" : ""));
     el.setAttribute("aria-hidden", "true");
     return el;
   }
@@ -586,22 +780,39 @@ function parseDungeonNames(fragment) {
     else if (ages.child) words = "In logic as child; adult can't reach it yet with what you hold.";
     else if (ages.adult) words = "In logic as adult; child can't reach it yet with what you hold.";
     else if (ages.either) words = "In logic using both ages: it needs a trip between them.";
-    else words = "Out of logic: neither age can reach it yet with what your save holds.";
+    else words = "Out of logic: neither age can reach it yet with what your save holds, even after fetching supplies.";
+    // In logic is not a claim that the supplies are on hand: name the ages whose route must fetch some first.
+    const fetching = (age) => ages[age] === true && (check.restock?.[age] === true || (check.assumed_sources?.[age] || []).length > 0);
+    const ageList = ["child", "adult"].filter(fetching);
+    if (ageList.length) words += " As " + ageList.join(" and ") + " it needs supplies first.";
+    else if (!ages.child && !ages.adult && fetching("either")) words += " It needs supplies first.";
     if (view.unknown.length) words += " May be conservative: the save could not read " + view.unknown.join(", ") + ", so they count as not held.";
     return words;
   }
   const SOURCE_ITEMS = {"Deku Stick Drop": "Deku Sticks", "Deku Nut Drop": "Deku Nuts"};
+  // One source: a vanilla purchase names its shop, price and budget; a stick or nut drop event its Deku Babas;
+  // anything else its region. Then the ages that reach it and any rule beyond those.
+  function sourceText(item, source) {
+    const region = source.region === "KF Outside Deku Tree" ? "Kokiri Forest, outside the Deku Tree" : source.region;
+    const where = source.purchase ? "buy at " + source.purchase.shop + " · " + source.purchase.price + " rupees (" + source.purchase.budget + ")" :
+      SOURCE_ITEMS[item] ? "Deku Babas in " + region : region;
+    const rule = source.rule === "True" ? "" : " (" + source.rule.replaceAll("_", " ") + ")";
+    return where + ", as " + source.ages.join(" / ") + rule;
+  }
   function sourceWords(sources) {
     return sources.map((entry) => {
       const label = SOURCE_ITEMS[entry.item];
       const item = label ? label + " (" + entry.item + ")" : entry.item;
-      return item + ": " + entry.sources.map((source) => {
-        const region = source.region === "KF Outside Deku Tree" ? "Kokiri Forest, outside the Deku Tree" : source.region;
-        const where = source.purchase ? "buy at " + source.purchase.shop + " · " + source.purchase.price + " rupees (" + source.purchase.budget + ")" :
-          entry.item === "Deku Stick Drop" || entry.item === "Deku Nut Drop" ? "Deku Babas in " + region : region;
-        const rule = source.rule === "True" ? "" : " (" + source.rule.replaceAll("_", " ") + ")";
-        return where + ", as " + source.ages.join(" / ") + rule;
-      }).join("; ");
+      return item + ": " + entry.sources.map((source) => sourceText(entry.item, source)).join("; ");
+    }).join("\n");
+  }
+  // Counted supplies: what the save holds, what the route needs (and the shortfall, if any), where they can be
+  // restocked, and any caveat the logic adds.
+  function supplyWords(entries) {
+    return entries.map((entry) => {
+      const short = entry.required > entry.held ? " (" + (entry.required - entry.held) + " short)" : "";
+      const where = entry.sources?.length ? ": " + entry.sources.map((source) => sourceText(entry.item, source)).join("; ") : "";
+      return entry.item + ": you hold " + entry.held + ", the route needs " + entry.required + short + where + (entry.note ? "\n" + entry.note : "");
     }).join("\n");
   }
   function showDetails() {
@@ -625,8 +836,20 @@ function parseDungeonNames(fragment) {
     const add = (term, value) => { if (value) list.append(node("dt", "", term), node("dd", "", value)); };
     add("State", stateWords(state, noSaveNow));
     add("In logic", logicWords(entry));
-    if (state.sources.length) add("Needs a source", sourceWords(state.sources) +
-      "\nNot saved stock: the logic assumes you obtain it at a reachable source. One sufficient route is shown; other routes may exist.");
+    // In logic can ride on silver-rupee puzzles the save shows unsolved but the route can clear on the way: name
+    // them for the selected age. Wording only — no marker, and never a claim the check or a puzzle is collected.
+    const puzzles = state.inLogic === true ? check.after_puzzles?.[view.key] || [] : [];
+    if (puzzles.length) add("After", puzzles.join(" and ") + ". Reachable puzzles, not recorded as solved.");
+    if (state.diamond === "needs-supplies") add(DIAMOND_WORDS["needs-supplies"], [
+      state.needs.length ? supplyWords(state.needs) + "\nYour saved stock falls short; a restock counts once your save shows it." : "",
+      state.sources.length ? sourceWords(state.sources) +
+        "\nNot saved stock: the logic assumes you obtain it at a reachable source. One sufficient route is shown; other routes may exist." : "",
+    ].filter(Boolean).join("\n"));
+    if (state.diamond === "on-hand") add(DIAMOND_WORDS["on-hand"], supplyWords(state.onHand) +
+      "\nYour save holds enough now. Using it up closes this route until you restock or another route opens.");
+    if (state.adjustments.includes("Goron Bracelet")) add("Tracker adjustment",
+      "Your save holds the child's Goron's Bracelet, so the tracker counts child strength wherever you found it. " +
+      "The seed's own logic relies only on Darunia's gift, not an early chest copy.");
     add("Save", howWords(check));
     add("Area", area + (check.dungeon && check.dungeon !== area ? " · " + check.dungeon : ""));
     add("Kind", KIND_WORDS[check.kind] || check.kind);
@@ -662,9 +885,9 @@ function parseDungeonNames(fragment) {
     line.append(marker(kind));
     const label = check.label || check.name || check.id;
     line.append(node("span", "tracker-check-label", shortLabel(label, area) + (check.item ? ": " + (check.item_label || check.item) : "")));
-    if (state.sources.length) {
-      line.classList.add("tracker-check-needs-source");
-      line.append(marker("source"));
+    if (state.diamond) {
+      line.classList.add("tracker-check-" + state.diamond);
+      line.append(marker(state.diamond));
     }
     if (check.vanilla) {
       line.classList.add("tracker-check-vanilla");
@@ -673,8 +896,11 @@ function parseDungeonNames(fragment) {
       line.append(tag);
     }
     const words = stateWords(state, noSaveNow);
-    line.title = words + (state.sources.length ? "; needs a source" : "") + (state.action ? ". " + ACTION_WORDS[state.action] : "");
-    line.setAttribute("aria-label", label + ": " + words + (state.sources.length ? "; needs a source" : ""));
+    // Hover and screen readers also get the counted supplies (held / needed); the reward stays hidden.
+    const counted = [...state.needs, ...state.onHand].map((entry) => entry.item + " " + entry.held + "/" + entry.required).join(", ");
+    const extra = counted ? " (" + counted + ")" : "";
+    line.title = words + extra + (state.action ? ". " + ACTION_WORDS[state.action] : "");
+    line.setAttribute("aria-label", label + ": " + words + extra);
     if (!state.action) line.setAttribute("aria-disabled", "true");
     else line.dataset.keyAction = state.action === "mark" ? "Mark done" : state.action === "skip" ? "Skip" : "Undo";
     line.addEventListener("click", () => { choose(check.id); if (state.action) act(check, state.action); });
@@ -710,13 +936,15 @@ function parseDungeonNames(fragment) {
     for (const area of listed) {
       const checks = [...(area.checks || []), ...(vanilla.get(area.name)?.checks || [])];
       const lines = checks.map((check) => checkLine(check, area.name, filter));
-      // Stable within each priority: reachable open checks, other open checks, then finished checks.
-      const priority = ({state}) => state.open ? state.inLogic === true ? 0 : 1 : 2;
+      // Stable within each priority: in logic with the supplies on hand, in logic once supplies are fetched, other
+      // open checks, then finished checks.
+      const priority = ({state}) => !state.open ? 3 : state.inLogic !== true ? 2 : state.diamond === "needs-supplies" ? 1 : 0;
       if (!noSave) lines.sort((a, b) => priority(a) - priority(b));
       skippable ||= checks.some((check) => check.skippable || check.skipped);
       empty ||= checks.some((check) => check.empty);
       const finished = lines.filter(({state}) => !state.open).length;
       const inLogic = lines.filter(({state}) => state.inLogic === true).length;
+      const fetching = lines.filter(({state}) => state.diamond === "needs-supplies").length;
       const clearable = view.key !== null && inLogic > 0 && inLogic === lines.length - finished;
       const folded = collapsed.has(area.name);
       const item = node("section", "tracker-area" + (folded ? " tracker-area-collapsed" : ""));
@@ -724,11 +952,13 @@ function parseDungeonNames(fragment) {
       head.type = "button";
       head.setAttribute("aria-expanded", String(!folded));
       head.dataset.keyAction = folded ? "Expand" : "Collapse";
-      const counts = noSave ? lines.length + " checks" : finished + " / " + lines.length + " done" + (view.key ? " · " + inLogic + " in logic" : "");
+      const counts = noSave ? lines.length + " checks" : finished + " / " + lines.length + " done" +
+        (view.key ? " · " + inLogic + " in logic" + (fetching ? " · " + needCount(fetching) : "") : "");
       head.append(node("span", "tracker-area-fold"), node("strong", "", area.name), node("span", "tracker-area-counts", counts));
       if (clearable) {
         const ready = node("span", "tracker-area-ready", "All in logic");
-        ready.title = "Every remaining listed check is in logic for the selected age view; not a promise they can all be collected in one trip.";
+        ready.title = "Every remaining listed check is in logic for the selected age view. Some may need supplies first (hollow diamond); " +
+          "not a promise they can all be collected in one trip.";
         head.append(ready);
       }
       const after = [...new Set([...(area.after_events?.[view.key] || []), ...(vanilla.get(area.name)?.after_events?.[view.key] || [])])];
@@ -789,6 +1019,7 @@ function parseDungeonNames(fragment) {
     entranceList.append(table);
   }
 
+  const idleHeading = heading.querySelector("p").textContent;  // the heading before any seed is shown
   function render(data) {
     lastData = data;
     const idle = data.status === "idle" || data.status === "unconfigured";
@@ -797,7 +1028,7 @@ function parseDungeonNames(fragment) {
     renderEntrances(state);
     const noSave = data.status === "waiting" || data.status === "no_save_folder";
     const labels = {ok: "Following saved progress", ready: "Following saved progress", waiting: "No save loaded yet", stale: "Waiting for a complete save", no_save_folder: "Choose a save folder", error: "Unable to read this seed"};
-    status.textContent = idle ? "Choose a seed to begin. Reads saves only; never changes them." :
+    status.textContent = idle ? (standalone ? "Choose a seed in the app" : "Choose a seed to begin. Reads saves only; never changes them.") :
       (labels[data.status] || data.status) +
       (data.selected_slot ? " · " + data.selected_slot : "") + (data.save_folder && !standalone ? " · " + data.save_folder : "");
     if (compact) {
@@ -822,6 +1053,9 @@ function parseDungeonNames(fragment) {
       }
     }
     if (!state) {
+      // A cleared view repaints whatever comes next, even an identical state (OBS after the app restarts).
+      lastRevision = "";
+      if (standalone) heading.querySelector("p").textContent = idleHeading;
       content.replaceChildren();
       checksList.replaceChildren();
       rows = new Map();
@@ -889,12 +1123,23 @@ function parseDungeonNames(fragment) {
     document.documentElement.dataset.trackerReady = "true";
   }
   let failures = 0;
+  // The OBS page reloads its own URL, fragment and all, when the app it reaches serves other renderer files.
+  let viewRevision = null;
+  function rendererChanged(data) {
+    const revision = data.view_revision ?? null;
+    if (viewRevision === null) viewRevision = revision;
+    return revision !== null && revision !== viewRevision;
+  }
   async function refresh() {
     if (pending || (!standalone && document.getElementById("tracker")?.hidden && (!panel?.screen || panel.screen.hidden))) return;
     pending = true;
     try {
       const data = await request(standalone ? "tracker-obs" : "tracker");
       failures = 0;
+      if (standalone && rendererChanged(data)) {
+        location.reload();
+        return;
+      }
       render(data);
       if (!standalone && !initialized && ["idle", "unconfigured"].includes(data.status)) {
         // Seed choice is explicit. Loading a tab never opens or reveals the selected seed's spoiler.

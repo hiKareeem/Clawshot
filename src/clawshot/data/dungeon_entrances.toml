@@ -54,14 +54,18 @@ lobby = "Forest Temple Lobby"
 return_region = "SFM Forest Temple Entrance Ledge"
 banc = "ForestTemple"
 blue_warp = "Phantom Ganon Blue Warp"
-# On-mode only. MAIN's inherited SFM landing is separately owned by cs25c's audit.
-blue_warp_target = "KF Outside Deku Tree"
+blue_warp_target = "Kokiri Forest"
 source = "SFM ledge requires usable Hookshot; native escape Event209/Event212 ends KokiriForest_Adult."
 outer = [
   { file = "Banc/SacredForestMeadow/SacredForestMeadow_Child_Static.bcett.byml.zs", hash = 16062333584792453828 },
   { file = "Banc/SacredForestMeadow/SacredForestMeadow_Adult_Static.bcett.byml.zs", hash = 12111229406165987984 },
 ]
 inner = { file = "Banc/ForestTemple/ForestTemple_Static.bcett.byml.zs", hash = 6424309957238316552 }
+entry_start = "ForestTemple"
+entry_event = "Dm_SY_BancChangeArrive"
+entry_intro = "Dm_ForestTemple_0000"
+return_start = "OutsideOfForestTemple"
+return_event = "Dm_SY_BancChangeArrive_SacredForestMeadow_01"
 
 [[mouth]]
 id = "fire"
@@ -84,4 +88,9 @@ outer = [
   { file = "Banc/DeathMountainCrater/DeathMountainCrater_Adult_Static.bcett.byml.zs", hash = 5610205918630370402 },
 ]
 inner = { file = "Banc/FireTemple/FireTemple_Static.bcett.byml.zs", hash = 15777142521042929903 }
+entry_start = "FireTemple"
+entry_event = "Dm_SY_BancChangeArrive"
+entry_intro = "Goto_FireTemple"
+return_start = "OutsideOfFireTemple"
+return_event = "Dm_SY_BancChangeArrive_DeathMountainCrater_02"
 

@@ -31,13 +31,15 @@ def archive():
     return sarc.write(files)
 
 
-def transform(tmp_path, world, placements, *, start=(), shuffled=(), settings=None):
+def transform(tmp_path, world, placements, *, start=(), shuffled=(), settings=None, custom_names=None):
     (tmp_path / "Mals").mkdir(exist_ok=True)
     (tmp_path / text.archive_path("Synthetic")).touch()
     seed = Seed(
         replace(world, start_items=tuple(start)), 25050001, settings or Settings(), placements, list(shuffled), []
     )
-    return text.giver_hint_changes(tmp_path, seed, items.load())[text.archive_path("Synthetic")]
+    return text.giver_hint_changes(tmp_path, seed, items.load(), custom_names=custom_names)[
+        text.archive_path("Synthetic")
+    ]
 
 
 def shown(files, file, label):
@@ -115,3 +117,20 @@ def test_a_missing_selected_label_refuses_instead_of_leaving_a_native_claim(tmp_
     files[file] = msbt.write(document)
     with pytest.raises(PatchError, match=label):
         patch(sarc.write(files))
+
+
+def test_custom_giver_previews_name_the_location_not_a_global_foreign_item(tmp_path, world):
+    placements = {"Song from Malon": "Archipelago Item", "ZR Frogs Ocarina Game": "Archipelago Item"}
+    patch = transform(
+        tmp_path,
+        world,
+        placements,
+        shuffled=tuple(placements),
+        custom_names={"Song from Malon": "Alice's Morph Ball", "ZR Frogs Ocarina Game": "Bob's Power Beam"},
+    )
+    files = sarc.read(patch(archive()))
+    for label in text.MALON_LABELS:
+        line = shown(files, text.MALON_MESSAGES, label)
+        assert "Alice's Morph Ball" in line and "Bob's Power Beam" not in line
+    line = shown(files, text.FROG_MESSAGES, text.FROG_LABEL)
+    assert "Bob's Power Beam" in line and "Alice's Morph Ball" not in line

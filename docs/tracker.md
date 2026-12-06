@@ -57,31 +57,69 @@ on. Under an area's heading a check's name drops the area part ("Lake Hylia: ", 
 "Skulltula: "). Areas flow in two or three columns, depending on the window's width. Click an area's
 name to fold it away; **Collapse all** and **Expand all** do every area, and the folded areas are
 remembered in this browser. Point at a check (or move to it with ↑ ↓) and the right-hand panel shows its
-full name, our own directions to it, how your save tracks it, and whether it is in logic and why
-(including any items the save could not read, which count as not held).
+full name, our own directions to it, how your save tracks it, and whether it is in logic, what supplies its
+route needs, and why (including any items the save could not read, which count as not held).
 
 Each check's look shows its state; the one-line legend above the list repeats it (hover a word for
 more). A filled green dot is collected (your save shows it), a filled amber dot is marked done by you,
 a ring is open: green and highlighted when in logic, dimmed when out of logic. A square instead of a ring
 means your save can't show that check, so you mark it yourself (below). A struck-through name is a check
 you chose to skip. Every open check (not collected, not marked done and not skipped) is shown **in logic**
-when the seed's own logic says you can reach it with what
-your save holds, or **out of logic** otherwise. Each area heading counts its finished checks and "N in
-logic".
-Within each area, open in-logic checks come first, then other open checks, then finished checks.
+when it is reachable with what your save holds, or once you fetch the supplies its amber diamond names
+(below). This uses the seed's rules with the held-Bracelet and per-spot bean adjustments below.
+Otherwise it is **out of logic**.
+Each area heading counts its finished checks, "N in logic" and, when there are any, how many of those
+need supplies. Within each area, in-logic checks with nothing to fetch come first, then in-logic checks
+that need supplies, then other open checks, then finished checks.
 **All in logic** marks an area with at least one remaining listed check and every remaining listed check
-in logic for the selected age. It includes visible vanilla rows, but is not a promise of one-trip clearance.
-Filtering to **Open and in logic** does not make a partially reachable area fully clearable.
+in logic for the selected age. Like the "in logic" count, it includes checks that need supplies first, so it
+does not mean every supply is already on hand: the diamonds and the side panel say what is missing. It
+includes visible vanilla rows, but is not a promise of one-trip clearance. Filtering to **Open and in logic**
+keeps checks that need supplies, and does not make a partially reachable area fully clearable.
 
-An amber diamond, **Needs a source**, means the check is in logic only after obtaining a resource
-the logic derives from a reachable source, rather than stock your save holds. Point at the check:
-the side panel names the event (for example `Deku Stick Drop`), its reachable region(s), the age
-that supplies it and its rule. It shows one sufficient route; alternatives may exist.
-With shop shuffle off, a source may instead be a vanilla purchase: its shop and price are shown,
-using saved rupees when readable, otherwise wallet capacity. This matches the generator's assumption
-that reachable vanilla stock can be obtained; it does not mark the shelf bought or add a shuffled reward.
-Other fixed progression pickups still need actual saved ownership. The source marker follows the age
-selector and disappears when saved stock already suffices.
+**Supplies.** An amber diamond beside an in-logic ring means that, for the selected age, the route depends
+on supplies. Hollow and filled diamonds distinguish supplies to fetch from stock already on hand.
+
+- A hollow diamond, **Needs supplies**: the route needs something your save does not hold now. That is
+  either too few Deku Sticks, Deku Nuts, Magic Beans or rupees, or a resource the logic expects you to get
+  from a reachable source (a drop, bugs or a vanilla purchase) rather than stock your save holds. Point at
+  the check: the side panel's **Needs supplies** row lists each shortfall, with how many you hold, how many
+  the route needs and how many you are short, and where you can restock. It also names each assumed source:
+  its event (for example `Deku Stick Drop`), its reachable region(s), the age that can get it and its rule.
+  It shows one sufficient route; alternatives may exist.
+- A filled diamond, **Supplies on hand**: the route uses Deku Sticks, Deku Nuts, Magic Beans or rupees your
+  save holds enough of now. Using them up (your last stick, nut or bean, or spending below a price) closes
+  that route until you restock. The side panel's **Supplies on hand** row names them, with what you hold and
+  what the route needs. When the route is also missing a supply, only the hollow diamond shows.
+
+Deku Sticks, Deku Nuts, Magic Beans and rupees are the only supplies counted this way. Empty sticks and nuts
+need a reachable drop or vanilla purchase; held stock needs no source.
+
+**Magic Beans.** A bean spot your save shows planted stays planted, so the checks it opens no longer need a
+bean. Any other bean route needs one bean you hold. With none, it needs supplies while the bean seller in
+Zora's River still has beans and you can reach him: the side panel shows his next price (he sells ten, one at
+a time, from 10 to 100 rupees) and any rupees you are short. Once he has sold all ten, a route still needing a
+bean is out of logic. Beans are never assumed beyond what your save holds or the seller still has.
+His ten beans cost 550 rupees total (150 for the first five, 400 for the last five); the starting
+200-rupee wallet can pay every individual price, with rupees earned between visits.
+Unreadable seller stock is not assumed to be available. A planted receipt opens only its own spot, not every
+bean route; an unplanted spot still needs child access to plant. These tracker adjustments do not change seeds.
+
+A rupee shortfall means earning more; the tracker does not model where you earn those rupees.
+
+Rupees count against a price. With shop shuffle off, a source may be a vanilla purchase, shown with its shop
+and price, using saved rupees when readable, otherwise wallet capacity. A shop check is also short of supplies
+while your saved rupees are below its price; it keeps its square (below) with the diamond beside it. A price
+above your wallet's capacity still needs the bigger wallet, so no restock helps and that check stays out of
+logic. Like the generator, the tracker assumes reachable vanilla stock can be bought; it does not mark the
+shelf bought or add a shuffled reward.
+
+Only what your save holds now counts, never the most you ever held: once a save shows your last stick, nut or
+bean used, or rupees spent below a price, the diamond turns hollow (or the check goes out of logic), until a
+save shows the stock again. A count the save cannot read never becomes a shortfall of zero: like any unknown
+field, it counts as not held. Other fixed progression pickups still need saved ownership. The diamond follows
+the age selector, and it never asks you to fetch an item you already hold (see **Goron's Bracelet**). There is
+no setting for supplies. Supplies are built, not played.
 
 **Show** chooses the rows: **All checks** (the default), **Open checks** (collected, marked and skipped checks
 leave the list) or **Open and in logic**. Areas with nothing left to show fold away, and **Hide finished
@@ -103,14 +141,25 @@ can be marked.
 - **Used-up items.** A trade item, Ruto's Letter or a shield counts once the save shows you got it,
   even after you traded it on, delivered it, or lost the shield. Bombchus count once found, even when
   used, but only with a held Bomb Bag. Bought Bombchus without the bag are not explosives.
-  Other items count only while you hold them.
+  Other items count only while you hold them; for Deku Sticks, Deku Nuts and rupees see **Supplies**.
 - **Small keys** count every key you found in that dungeon, spent ones included. Boss keys, maps and
   compasses count once you have them.
 - **Silver rupees.** All sixteen live puzzle groups count as five rupees once their saved completion flag is set,
   including all four silver-rupee trial puzzles in Ganon's Castle. Fifteen use the room's own clear Bool; the Gerudo
   Training Ground lava room uses its unique all-five unlock event's saved history, not its encounter event.
-  An unfinished puzzle counts none; missing flags remain unknown. These are logic counts, not extra item tiles or
-  individual pickup checks ([flag audit](../plans/rounds/r22-tracker.md)).
+  A readable unfinished flag adds no saved rupees. For in-logic only, the tracker can count a complete group
+  when all five of its fixed vanilla rupee places are reachable, just as the seed's search collects them.
+  Clearing one reachable puzzle can open the next. Missing flags stay unknown; nothing is projected for them.
+  The side panel's **After** row names the required puzzles for the selected age: reachable puzzles, not
+  recorded as solved. This may increase the in-logic count, but never marks a puzzle solved or changes a
+  check's collected state, collection marker or collected total. Already-saved clears count as before.
+  If the seed shuffles silver rupees, projection is disabled for the whole seed and a line above the areas
+  explains that only saved clears count. Ordinary rupee shuffle does not shuffle silver rupees.
+  Silver-rupee shuffle is not offered in the app or as a CLI `--shuffle` choice. The documented developer
+  `--settings` option can still accept a hand-crafted CS1 recipe containing it; that is not a supported
+  play option. The note describes the recipe's policy and remains even when every puzzle has a saved clear.
+  These are logic counts, not extra item tiles or individual pickup checks
+  ([flag audit](../plans/rounds/r22-tracker.md)).
 - **Bottles.** Each bottle you own counts as a bottle, except one holding Ruto's Letter, which counts as
   the letter only: as in the seed's logic, the letter is not also an empty bottle.
 - **Hearts** count whole hearts; loose Pieces of Heart are not added.
@@ -119,17 +168,21 @@ can be marked.
   saved Gohma completion; Keaton Mask access waits for the saved letter-show event, not merely the letter.
   An area blocked solely by one undone event can show an **After:** hint. Other story steps are worked
   out from the logic itself; the generator's reachability is unchanged.
-- **Goron's Bracelet.** The seed's logic counts the child's Bracelet only from Darunia's gift, so the
-  tracker counts it once the save records the cutscene in which Darunia hands it over, not from a
-  Bracelet found in a chest or from the adult gauntlets. Confirmed on real saves: Kareem's Longshot saves
-  from just before and just after Darunia's dance (2026-11-13) read the Bracelet as not held, then held, and
-  the vanilla **Darunia's Dance** row as open, then collected ([check record](../plans/rounds/r21-checks.md)).
-  The adult physical Bracelet still enables Dodongo's Cavern's Bomb Flower routes; the higher route needs
-  its separate combat/projectile equipment. A child copy-only Bracelet retains the generator's existing
-  Darunia-source restriction. While the child Bracelet is already owned, the anchored vanilla Darunia
-  bonus is shown as **Empty bonus**, not an open reward. This is inferred from current child-Bracelet
-  stock, not adult gauntlets or a permanent mark; if that ownership disappears or becomes unreadable,
-  the inference disappears. A saved completed gift still shows as collected.
+- **Goron's Bracelet.** A child's Bracelet your save shows you own counts for child strength wherever
+  you found it, including a chest. Adult Silver or Golden Gauntlets alone do not count as the child's
+  Bracelet. This is a tracker-only adjustment: the seed's own logic still relies only on Darunia's gift.
+  When a check needs that adjustment, its side panel says **Tracker adjustment** and explains the
+  difference; it does not say you still need to obtain a Bracelet you already hold. The note follows
+  the selected age and is absent when that age has another route or Darunia's gift is already recorded.
+  It can also appear on a check that needs supplies.
+  This display change is built, not played.
+  The adult physical Bracelet still enables Dodongo's Cavern's Bomb Flower routes; the higher route
+  needs its separate combat/projectile equipment. While the child Bracelet is already owned,
+  Darunia's vanilla bonus is shown as **Empty bonus**, not falsely recorded as a collected gift.
+  This is inferred from current child-Bracelet stock, not adult gauntlets or a permanent mark; if that
+  ownership disappears or becomes unreadable, the inference disappears. A saved completed gift still
+  shows as collected. An unreadable Bracelet stock does not hide a readable unfinished gift: its
+  bonus stays open, without inferring an empty reward.
 - **Unknown fields.** Anything the save cannot show counts as not held, and the side panel's **In logic**
   row names it for the check you point at: in-logic may then be more cautious than the game.
 
@@ -143,6 +196,11 @@ In-logic needs a seed made by this same Clawshot version, whose settings rebuild
 and whose every location is in this version's world. Otherwise the age control and filter are greyed
 out with the reason, and the rest of the tracker works as before. A save, not live play, is read: pick
 something up and save before it counts.
+
+The shuffled **Temple of Time Pedestal** appears under **Temple of Time**, not **Other**. Its former
+missing-area warning was a tracker catalogue omission, not a seed/world mismatch. This grouping fix
+does not add a saved collection record: mark that check by hand. Genuine unknown checks still appear
+under **Other** with the version warning; in-logic is unavailable if the seed's logic cannot be rebuilt.
 
 **Marking checks done.** Some checks the save cannot show (a square): shop items, a few gifts, some
 floor pickups. Click such a check once you have it, so it leaves the open list; click it again to undo.
@@ -250,8 +308,8 @@ connections and is always location-spoiler-free, even while the app tab's spoile
 A paired seed needs its actual seed number and complete versioned map to reconstruct in-logic.
 Missing, incompatible or altered map metadata disables in-logic with a reason; inventory tracking
 continues. [Experimental setting and play boundary](settings.md#dungeon-entrances-experimental).
-Paired logic and its spoiler use Outside the Deku Tree; entrances-off logic uses Kokiri Forest.
-Adult Link can walk between them. The game's warp is unchanged; the exact landing hasn't been checked in play.
+Forest's native blue-warp landing is Kokiri Forest in paired and entrances-off logic; the game's warp
+is unchanged, and the exact landing hasn't been checked in play.
 Use a complete, unmodified game dump. With changed or missing game data, Clawshot may finish generating
 a swap even though a dungeon entrance won't work in game.
 
@@ -269,11 +327,24 @@ a swap even though a dungeon entrance won't work in game.
    The surface has no controls and follows the same seed/save/slot as the app tracker.
 4. Disable OBS's shutdown-when-not-visible option if you want continuous refresh while hidden.
 
-The URL includes a private, random per-run token. Do not publish it or paste it into a public
-chat. Closing/restarting Clawshot invalidates it; copy the new URL into OBS. Nothing is exposed
-on the network: the server binds only `127.0.0.1` on a random port and keeps its Host/Origin checks, and
-neither the tracker nor the OBS view makes external requests. The OBS page never starts the app's opt-in
+The OBS link is private and read-only. Its port, token and appearance choices live in `obs.json`
+beside Clawshot's folder preferences, outside the app, so restarting, updating or choosing another
+seed does not replace it. After restarting Clawshot, choose the seed and save in Tracker; OBS
+follows that same selection. Do not publish the link or paste it into a public chat.
+
+Clawshot binds only `127.0.0.1`. The OBS link can read the saved inventory view and its local icons,
+not change settings, choose files, generate, open folders or play. The main app keeps its separate
+per-run token. OBS makes no external requests and never starts the app's
 [update check](ui.md#update-check). OBS must run on the same computer.
+
+If the OBS port is busy, choose another **OBS port**, **Retry OBS link** after closing the app
+using it, or **Use temporary link**. A temporary link lasts until you switch back to the stable
+link or close Clawshot. Changing the saved port or choosing **Reset OBS link…** deliberately
+changes the URL: copy it into OBS again. Other Clawshot windows cannot silently take over the
+first window's stable link.
+
+Keep Clawshot running. If OBS tried to open its page while Clawshot was closed, refresh that
+Browser Source after opening Clawshot; keep the same URL.
 
 The URL fragment defaults to
 `labels=0&icons=1&transparent=0&names=short&sections=dungeons,collection,items,rewards`; `labels=1`

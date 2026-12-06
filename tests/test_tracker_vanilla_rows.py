@@ -171,7 +171,7 @@ def test_a_row_names_its_place_and_item_without_spoilers(tmp_path, world):
     state, _, _ = state_for(tmp_path, {BOOMERANG: 0})
     assert state["show_locations"] is False
     row = vanilla(state)["Boomerang Pickup"]
-    assert row | {"in_logic": None} == {
+    expected = {
         "id": "Boomerang Pickup",
         "label": "Boomerang Pickup",
         "where": "",
@@ -183,8 +183,8 @@ def test_a_row_names_its_place_and_item_without_spoilers(tmp_path, world):
         "item": "Boomerang",
         "item_label": "Boomerang",
         "skippable": True,  # round 21: read as not held, so the player may skip it
-        "in_logic": None,
     }
+    assert expected.items() <= row.items()
     assert [area["name"] for area in state["vanilla_areas"]] == ["Lake"]
 
 

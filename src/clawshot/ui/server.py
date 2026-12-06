@@ -32,6 +32,7 @@ from clawshot.app.sharing import import_settings, player_settings, share_setting
 from clawshot.app.updates import UpdateChecker
 from clawshot.ui import tracker
 from clawshot.ui.dialogs import FILE_KINDS, KINDS
+from clawshot.ui.obs import ObsManager, disabled_snapshot
 
 ASSETS = Path(__file__).with_name("static")
 STATIC = {
@@ -39,7 +40,6 @@ STATIC = {
     "app.js": ("app.js", "text/javascript"),
     "style.css": ("style.css", "text/css"),
     "updates.js": ("updates.js", "text/javascript"),
-    "tracker.html": ("tracker.html", "text/html"),
     "tracker.js": ("tracker.js", "text/javascript"),
     "tracker.css": ("tracker.css", "text/css"),
 }
@@ -81,6 +81,7 @@ class Application:
         self.selected = None
         self.editing = False
         self.tracker = tracker.TrackerController()
+        self.obs = None  # Only a normal UI session explicitly starts its independent read-only service.
         self.checks_lock = threading.Lock()
         self.cancelled_checks = set()
 
@@ -116,6 +117,12 @@ class Application:
         return self.selected if self.selected is not None else self.jobs.snapshot()["result"]
 
     def call(self, method, route, body):
+        if route == "obs" or route.startswith("obs-"):
+            if self.obs is not None:
+                return self.obs.call(method, route, body)
+            if method == "GET" and route == "obs":
+                return disabled_snapshot()
+            raise LookupError("Unknown endpoint")
         if route.startswith("tracker"):
             return tracker.call(self, method, route, body)
         if method == "GET" and route == "updates":
@@ -129,6 +136,8 @@ class Application:
                 self.updates.dismiss(body.get("version"))
             return self.updates.snapshot() | {"warning": self.preferences.warning}
         if method == "GET" and route == "schema":
+            from clawshot.app.preset_words import WORDS
+
             choices = presets(spec=self.spec)
             recommended = next(p for p in choices if p["id"] == "recommended")
             return {
@@ -149,6 +158,9 @@ class Application:
                     else "Play is disabled in --no-open. Open Clawshot normally to play."
                 ),
                 "presets": [p | {"share_string": share_settings(p["settings_string"])} for p in choices],
+                "saved_presets": self.preferences.presets.entries(),
+                "preset_warning": self.preferences.presets.warning,
+                "preset_words": WORDS,
                 "inputs": input_schema(),
                 "stages": [{"key": key, "label": label, "status": "pending", "seconds": 0} for key, label in STAGES],
                 **player_settings(validate(text=recommended["settings_string"], spec=self.spec)),
@@ -190,6 +202,42 @@ class Application:
                 )
             )
             return payload | ({"seed": number} if route == "shared-seed" else {})
+        if method == "POST" and route in ("save-preset", "delete-preset", "load-preset", "carry-settings"):
+            from clawshot.app import carryover
+            from clawshot.app.preset_store import PresetExists
+            from clawshot.app.preset_words import text as preset_text
+
+            if self.jobs.snapshot()["status"] in ("running", "cancelling"):
+                raise ValueError("Wait for the current seed to finish, or Cancel it before choosing another.")
+            store = self.preferences.presets
+            if route == "carry-settings":
+                payload = carryover.carry_string(body.get("settings_string"), spec=self.spec)
+                return payload | {"message": preset_text("carried", version=payload["source_version"])}
+            if route == "load-preset":
+                record = store.get(body.get("name"))
+                return carryover.carry_values(
+                    record["values"],
+                    source_version=record["generator_version"],
+                    known_options=record["known_options"],
+                    logic_defaults=record.get("logic_defaults"),
+                    spec=self.spec,
+                ) | {"message": preset_text("loaded", name=record["name"])}
+            if route == "save-preset":
+                record = carryover.preset_record(body.get("values"), spec=self.spec)
+                try:
+                    saved = store.save(body.get("name"), record, overwrite=body.get("overwrite") is True)
+                except PresetExists as error:
+                    return {"exists": error.name}
+                message = preset_text("updated" if body.get("overwrite") is True else "saved", name=saved["name"])
+            else:
+                record = store.get(body.get("name"))
+                store.delete(record["name"])
+                message = preset_text("deleted", name=record["name"])
+            return {
+                "saved_presets": store.entries(),
+                "preset_warning": store.warning,
+                "message": message,
+            }
         if method == "POST" and route == "normalize-path":
             kind = body.get("kind", "output")
             if kind not in ("dump", "update", "game", "output"):
@@ -320,6 +368,8 @@ class Application:
         raise LookupError("Unknown endpoint")
 
     def close(self):
+        if self.obs is not None:
+            self.obs.close()
         self.jobs.close()
 
 
@@ -327,13 +377,17 @@ class LocalServer(ThreadingHTTPServer):
     daemon_threads = True
     block_on_close = False
 
-    def __init__(self, app=None):
+    def __init__(self, app=None, *, obs=False):
         self.app = app if app is not None else Application()
         self.token = secrets.token_urlsafe(32)
         super().__init__(("127.0.0.1", 0), Handler)
         self.origin = f"http://127.0.0.1:{self.server_port}"
         self.prefix = f"/s/{self.token}/"
         self.url = self.origin + self.prefix
+        if obs:
+            path = self.app.preferences.path
+            self.app.obs = ObsManager(self.app.tracker, path.with_name("obs.json") if path is not None else None)
+            self.app.obs.start()
 
     def server_close(self):
         super().server_close()

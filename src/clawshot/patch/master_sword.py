@@ -9,7 +9,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import replace
 
 from clawshot.formats import evfl
-from clawshot.patch import equipment
+from clawshot.patch import bags, equipment
 from clawshot.patch.items import load as item_actors
 from clawshot.patch.plan import PatchError
 from clawshot.patch.write import FileChanges
@@ -169,8 +169,9 @@ def pedestal_transform(actor: str) -> Callable[[bytes], bytes]:
             raise PatchError(f"Master Sword: changed first-pull grant: {grant!r}")
         # This is still the white-faded first-pull boot handoff, before the age
         # write and Rauru reservation. Do not hold it on a get-window/dialog wait.
-        # Keep the native nonblocking receipt; only its reward/equip policy changes.
+        # Keep the native nonblocking receipt; its bag guard must not open UI either.
         fc.events[at] = replace(grant, params={**grant.params, "Actor": actor, "IsEquipDIrect": False})
+        bags.patch_grants(fc, literal_only=True)
         return _write(doc)
 
     return apply

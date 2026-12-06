@@ -30,17 +30,27 @@ ROUTE_FIELDS = frozenset(
 )
 
 
+def _dump_error(detail: str) -> PatchError:
+    return PatchError(
+        f"Unsupported game dump for paired dungeon entrances: {detail}. Use a complete, unmodified supported game dump."
+    )
+
+
 def _actor(tree: dict, reference: ActorRef) -> dict:
     selected = [actor for actor in tree.get("Actors", ()) if int(actor["Hash"]) == reference.hash]
     if len(selected) != 1 or selected[0].get("Gyaml") != ACTOR:
-        raise PatchError(f"{reference.file}: expected one {ACTOR} Hash {reference.hash}, found {selected}")
+        raise _dump_error(f"{reference.file}: expected one {ACTOR} Hash {reference.hash}, found {selected}")
     actor = selected[0]
     dynamic = actor.get("Dynamic", {})
-    if dynamic.get("FirstEventName") != "Dm_SY_BancChangeGo" or set(dynamic) - ROUTE_FIELDS:
-        raise PatchError(f"{reference.file}: unsupported departure contract for {reference.hash}: {dynamic}")
+    if (
+        not isinstance(dynamic, dict)
+        or dynamic.get("FirstEventName") != "Dm_SY_BancChangeGo"
+        or set(dynamic) - ROUTE_FIELDS
+    ):
+        raise _dump_error(f"{reference.file}: unsupported departure contract for {reference.hash}: {dynamic}")
     for field in ("NextBancParamNameChild", "NextBancParamNameAdult", "NextStartPosName", "NextEventName"):
         if not isinstance(dynamic.get(field), str) or not dynamic[field]:
-            raise PatchError(f"{reference.file}: missing route {field} for {reference.hash}: {dynamic}")
+            raise _dump_error(f"{reference.file}: missing route {field} for {reference.hash}: {dynamic}")
     return actor
 
 
@@ -67,7 +77,7 @@ def _route_transform(edits: tuple[tuple[ActorRef, dict, dict], ...]) -> Callable
     return transform
 
 
-def _front_unit(tree: dict, banc: str, *, reverse: bool) -> dict:
+def _front_unit(tree: dict, banc: str, *, reverse: bool, resource_path: str) -> dict:
     selected = []
     for unit in tree.get("OptimizeChangeBancUnits", ()):
         if unit.get("BancParamName") != banc or "EnableGameDataHash" in unit or unit.get("IsReverse"):
@@ -80,8 +90,11 @@ def _front_unit(tree: dict, banc: str, *, reverse: bool) -> dict:
         if matches:
             selected.append(unit)
     if len(selected) != 1 or any(field not in selected[0] for field in RESOURCE_FIELDS):
-        raise PatchError(f"expected one native {'return' if reverse else 'entry'} preload for {banc}: {selected}")
-    return selected[0]
+        raise _dump_error(f"expected one native {'return' if reverse else 'entry'} preload for {banc}: {selected}")
+    unit = selected[0]
+    if unit["BancResourcePath"] != resource_path or unit["HasMQ"] is not (not reverse):
+        raise _dump_error(f"{banc}: altered native preload resource: {unit}")
+    return unit
 
 
 def _unit_transform(edits: tuple[tuple[dict, dict], ...]) -> Callable[[bytes], bytes]:
@@ -111,7 +124,10 @@ def changes(romfs: str | Path, world: World) -> dict[str, Callable[[bytes], byte
 
     def read(path: str) -> Any:
         if path not in trees:
-            data = (root / path).read_bytes()
+            try:
+                data = (root / path).read_bytes()
+            except FileNotFoundError as error:
+                raise _dump_error(f"missing required file {path}") from error
             trees[path] = byml.read(dictionaries.decompress(path, data) if path.endswith(".zs") else data)
         return trees[path]
 
@@ -133,9 +149,10 @@ def changes(romfs: str | Path, world: World) -> dict[str, Callable[[bytes], byte
 
     starts = read(STARTS)
     rows = read(BANC_INFO)
-    banc_names = {row["__RowId"] for row in rows}
+    banc_info = {row["__RowId"]: row for row in rows}
     definitions = {mouth.id: mouth for mouth in mouths()}
     routes: dict[ActorRef, dict] = {}
+    resources: dict[str, str] = {}
     selected = {name for pair in moved for name in pair}
     for name in sorted(selected):
         mouth = definitions[name]
@@ -143,6 +160,13 @@ def changes(romfs: str | Path, world: World) -> dict[str, Callable[[bytes], byte
             age: Path(reference.file).name.removesuffix("_Static.bcett.byml.zs")
             for age, reference in zip(("Child", "Adult"), mouth.outer, strict=True)
         }
+        for reference in (*mouth.outer, mouth.inner):
+            scene = reference.file.removeprefix("Banc/").removesuffix("_Static.bcett.byml.zs")
+            banc = Path(scene).name
+            resource_path = f"Work/Banc/Scene/{scene}.bcett.json"
+            if banc_info.get(banc, {}).get("BancMain") != resource_path:
+                raise _dump_error(f"{banc}: altered or missing GameBancInfo scene resource; expected {resource_path}")
+            resources[banc] = resource_path
         if effective_param(mouth.banc).get("IsForceSwitchChildOrAdult", False):
             raise PatchError(f"{mouth.banc}: a shuffled dungeon may not force an era")
         for age, banc in outer_bancs.items():
@@ -153,15 +177,25 @@ def changes(romfs: str | Path, world: World) -> dict[str, Callable[[bytes], byte
                 raise PatchError(f"{banc}: expected the native {age.lower()}-forced outer layer")
         for reference in (*mouth.outer, mouth.inner):
             dynamic = _actor(read(reference.file), reference)["Dynamic"]
+            inside = reference == mouth.inner
+            expected = {
+                "FirstEventName": "Dm_SY_BancChangeGo",
+                "NextBancParamNameChild": outer_bancs["Child"] if inside else mouth.banc,
+                "NextBancParamNameAdult": outer_bancs["Adult"] if inside else mouth.banc,
+                "NextStartPosName": mouth.return_start if inside else mouth.entry_start,
+                "NextEventName": mouth.return_event if inside else mouth.entry_event,
+            }
+            if not inside and mouth.entry_intro:
+                expected.update(InitEventFlag=f"HavePlayedEvent.{mouth.entry_intro}", InitEventName=mouth.entry_intro)
+            if not byml.same(dynamic, expected):
+                raise _dump_error(
+                    f"{reference.file}: altered native route for {reference.hash}: {byml.difference(dynamic, expected)}"
+                )
             for age in ("Child", "Adult"):
                 banc = dynamic[f"NextBancParamName{age}"]
                 start = dynamic["NextStartPosName"]
-                if banc not in banc_names or start not in starts.get(banc, {}):
-                    raise PatchError(f"{reference.file}: unresolved native {age} destination {banc}/{start}")
-                if reference != mouth.inner and banc != mouth.banc:
-                    raise PatchError(f"{reference.file}: expected {mouth.banc}, got {banc} for {reference.hash}")
-                if reference == mouth.inner and banc != outer_bancs[age]:
-                    raise PatchError(f"{reference.file}: wrong-era return {banc}, expected {outer_bancs[age]}")
+                if banc not in banc_info or start not in starts.get(banc, {}):
+                    raise _dump_error(f"{reference.file}: unresolved native {age} destination {banc}/{start}")
             routes[reference] = deepcopy(dynamic)
     edits: dict[str, list[tuple[ActorRef, dict, dict]]] = defaultdict(list)
     for source, target in moved:
@@ -182,13 +216,20 @@ def changes(romfs: str | Path, world: World) -> dict[str, Callable[[bytes], byte
             banc = Path(reference.file).name.removesuffix("_Static.bcett.byml.zs")
             donor_banc = Path(donor.file).name.removesuffix("_Static.bcett.byml.zs")
             path = f"{PARAM_DIR}/{banc}{PARAM_SUFFIX}"
-            original = _front_unit(read(path), outer.banc, reverse=False)
-            replacement = _front_unit(read(f"{PARAM_DIR}/{donor_banc}{PARAM_SUFFIX}"), inner.banc, reverse=False)
+            original = _front_unit(read(path), outer.banc, reverse=False, resource_path=resources[outer.banc])
+            replacement = _front_unit(
+                read(f"{PARAM_DIR}/{donor_banc}{PARAM_SUFFIX}"),
+                inner.banc,
+                reverse=False,
+                resource_path=resources[inner.banc],
+            )
             unit_edits[path].append((deepcopy(original), resource(replacement)))
             inner_path = f"{PARAM_DIR}/{inner.banc}{PARAM_SUFFIX}"
             # Two age-qualified reverse units share a source position, not one overwritten unit.
-            original = _front_unit(read(inner_path), donor_banc, reverse=True)
-            replacement = _front_unit(read(f"{PARAM_DIR}/{outer.banc}{PARAM_SUFFIX}"), banc, reverse=True)
+            original = _front_unit(read(inner_path), donor_banc, reverse=True, resource_path=resources[donor_banc])
+            replacement = _front_unit(
+                read(f"{PARAM_DIR}/{outer.banc}{PARAM_SUFFIX}"), banc, reverse=True, resource_path=resources[banc]
+            )
             unit_edits[inner_path].append((deepcopy(original), resource(replacement)))
     result.update({path: _unit_transform(tuple(rows)) for path, rows in sorted(unit_edits.items())})
     return result

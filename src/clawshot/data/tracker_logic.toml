@@ -130,7 +130,7 @@ item = "Bombchus"
 acquired = true
 requires = "bomb_bag"
 
-# can_plant_bean asks for (Magic_Bean, 10): the beans held now (planted ones are gone; D4: conservative).
+# Tracker bean routes need one held bean, or that specific soil's permanent saved planted flag below.
 [cells.magic_beans]
 item = "Magic Bean"
 count = true
@@ -302,9 +302,9 @@ source = "Overnight r22 tracker-2, Claude/Bender 2026-11-25: possession of Zelda
 
 # A gift the save records only as its cutscene's saved Bool: the flag counts as the item. `vanilla_at`: only while that
 # location keeps its vanilla item; shuffled, the flag would mean the check was done, not that the item is held.
-# Seed child logic reads 'Goron Bracelet' from Darunia's gift only, never from a strength copy (world.toml
-# [helpers.Progressive_Strength_Upgrade]; rounds/r14-progressive.md), so the strength cell, whose copies and adult
-# gauntlets are Progressive Strength, never grants it.
+# Seed child logic still relies only on Darunia's gift (world.toml [helpers.Progressive_Strength_Upgrade]).
+# The tracker also credits the actual child Bracelet stock below, whatever gave it (Kareem, 2026-12-03).
+# Adult gauntlets never substitute for that stock. Details distinguish this tracker-only credit from seed logic.
 [story."Goron Bracelet"]
 flag = "HavePlayedEvent.Dm_Goron_0030"
 vanilla_at = "GC Darunias Joy"
@@ -323,13 +323,92 @@ label = "Deku Sticks"
 item = "Buy Deku Nut (5)"
 label = "Deku Nuts"
 
+# Held child strength, separate from the highest strength tier: Silver/Golden Gauntlets do not imply this actor.
+[stock.Armor_Child_Gauntlet_Goron]
+item = "Goron Bracelet"
+label = "Goron's Bracelet"
+
+# Tracker-only conditional resource searches; never generator inventory or historical maxima.
+# Events here are replenishment, not stock already held. Unknown stock is not a known shortage.
+[restock.sticks]
+item = "Buy Deku Stick (1)"
+label = "Deku Sticks"
+unknown = "Deku Sticks"
+count = 1
+events = ["Deku Stick Drop", "Buy Deku Stick (1)", "Buy Deku Stick (5)"]
+
+[restock.nuts]
+item = "Buy Deku Nut (5)"
+label = "Deku Nuts"
+unknown = "Deku Nuts"
+count = 1
+events = ["Deku Nut Drop", "Buy Deku Nut (5)", "Buy Deku Nut (10)"]
+
+[restock.beans]
+item = "Magic Bean"
+label = "Magic Beans"
+unknown = "magic_beans"
+count = 1
+events = ["Magic Bean"]
+
+# Native Field_PlantMagicBean consumes one bean; Npc_Hylia_047_Child and SimpleShop sell ten at 10..100.
+# Get_MagicBeans is the permanent sale counter. Per-soil Struct 2181851998 has decimal actor-Hash members;
+# the Bool leaf keys below are default false/reset24/save0 in GameDataList.Product.110. These are NOT the
+# temporary DiveInsectGameData / Gimmick_MagicBeanSoil flags. Actor identities are the native soil, not its leaf.
+# Regions sharing a soil share its receipt; different Lost Woods plots and the unused KF bridge-side copy do not.
+[bean_spots."Kokiri Forest"]
+flag = 3887824687
+source = "Banc/KokiriForest/KokiriForest_Child_Static.bcett.byml.zs, Obj_SmallFarm_A_01 Hash6092667454768667954"
+
+[bean_spots."Lost Woods"]
+flag = 1589607563
+source = "Banc/LostWood/LostWood_Child_Static.bcett.byml.zs, Obj_SmallFarm_A_01 Hash5234955674857122897; canonical bridge soil (r17-chests-tokens)"
+
+[bean_spots."LW Beyond Mido"]
+flag = 1628352828
+source = "Banc/LostWood/LostWood_Child_Static.bcett.byml.zs, Obj_SmallFarm_A_01 Hash176409868210268833"
+
+[bean_spots."Death Mountain"]
+flag = 4073634450
+source = "Banc/DeathMountainTrail/DeathMountainTrail_Child_Static.bcett.byml.zs, Obj_SmallFarm_A_01 Hash18350441421271687772"
+
+[bean_spots."DMC Central Nearby"]
+flag = 1445964662
+source = "Banc/DeathMountainCrater/DeathMountainCrater_Child_Static.bcett.byml.zs, Obj_SmallFarm_A_01 Hash12044463103654268862"
+
+[bean_spots."DMC Central Local"]
+flag = 1445964662
+source = "Same native crater soil as DMC Central Nearby"
+
+[bean_spots.Graveyard]
+flag = 659258941
+source = "Banc/Graveyard/Graveyard_Child_Static.bcett.byml.zs, Obj_SmallFarm_A_01 Hash17500344509500247365"
+
+[bean_spots."GV Upper Stream"]
+flag = 1352759134
+source = "Banc/GerudoValley/GerudoValley_Child_Static.bcett.byml.zs, Obj_SmallFarm_A_01 Hash10857724324414230743"
+
+[bean_spots."Desert Colossus"]
+flag = 706500814
+source = "Banc/DesertColossus/DesertColossus_Child_Static.bcett.byml.zs, Obj_SmallFarm_A_01 Hash14429198438059673734"
+
+[bean_spots."Lake Hylia"]
+flag = 2956424759
+source = "Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs, Obj_SmallFarm_A_01 Hash6833516270248855649, DiveInsectGameData LakeHylia"
+
+[bean_spots."Zora River"]
+flag = 1592410278
+source = "Banc/ZoraRiver/ZoraRiver_Child_Static.bcett.byml.zs, Obj_SmallFarm_A_02 Hash17092212646454540992"
+
 # Silver rupee puzzles (round 22, cs22b). The remake places 85 Obj_RupeeToken_Silver in 17 puzzles of five
 # (plans/03-game-data.md section 5); each puzzle's Banc AiGroup binds its five rupees, an Obj_silverRupeeCounter whose
 # Links name exactly those five, and the room's logic module. The save keeps no rupee count: what it keeps is the
 # saved completion: fifteen room-clear Bools and the lava room's unlock-event history (`flag`). Each counts as the
 # world's whole group (`count`, the group's SilverRupee locations; every rule reads 5). An unfinished puzzle counts
-# none, however many rupees were taken (D4):
-# the rupees' own Bool64bitKey actor flags (reset type 24) are not an audited pick-up contract (03-game-data.md
+# none, however many rupees were taken (D4).
+# This is saved inventory only. Search projection may solve a known-unsolved fixed group when all five source
+# locations are reachable; it neither changes the flag nor marks a puzzle or check collected.
+# Individual rupees' Bool64bitKey actor flags (reset type 24) are not an audited pick-up contract (03-game-data.md
 # section 6). Every flag below is a GameDataList Bool (GameData/GameDataList.Product.110.byml.zs, build e0f3ccfa)
 # with DefaultValue false, ResetTypeValue 8, SaveFileIndex 0: saved to slot_NN/progress.sav and not reset on an
 # area change (ootmenu findings, sloperinaGZ docs/FINDINGS.md section 1 "Saved or not": reset bits 0x08 with save
@@ -345,81 +424,97 @@ label = "Deku Nuts"
 [silver_rupees."Silver Rupee (Bottom of the Well Basement)"]
 flag = "BottomOfTheWell_Level_Room_09_A_SilverRupee_GetAll"
 count = 5
+after = "the silver rupees in the Bottom of the Well's basement"
 source = "Banc BottomOfTheWell room 9, the dungeon's only puzzle (AiGroup 2607688059532569446, counter 16625183292448018016). Logic/BottomOfTheWell_Level_Room_10_Prefab_e580.logic.module.ainb n18 TriggerGameDataSetBoolTrue <- n2 EventRequestActor (BottomOfTheWell_SilverToken_Unlock) EventFinish, requested by n10 ActorLogicRupeeCounter AllGet; n19 reads it back (counter Vanish, event actor Logic_Delete). Room_10_Prefab_cb30 n4 also names it, with IsDrive unconnected (default false): it never fires. GameDataList Bool 0x74b2b996."
 
 [silver_rupees."Silver Rupee (Ice Cavern Spinning Scythe)"]
 flag = "IceCavern_Room05_Unlocked"
 count = 5
+after = "the silver rupees in the Ice Cavern's scythe room"
 source = "Banc IceCavern room 3 (AiGroup 1731122661316148223, counter 12613027945768783129); the dungeon's other puzzle is in room 8, the push-block room (data/world/remake/child_ice_cavern.toml). Logic/IceCavern_Level_Room_05_Prefab_b7b3.logic.module.ainb n1 TriggerGameDataSetBoolTrue <- n0 EventRequestActor (IceCavern_Room05_SilverToken_Unlock) EventFinish, requested by n18 ActorLogicRupeeCounter AllGet; n2 reads it back. GameDataList Bool 0xafe50c4b."
 
 [silver_rupees."Silver Rupee (Ice Cavern Push Block)"]
 flag = "IceCavern_Room06_Unlocked"
 count = 5
+after = "the silver rupees in the Ice Cavern's push-block room"
 source = "Banc IceCavern room 8, the push-block room (data/world/remake/child_ice_cavern.toml; AiGroup 17154235701062031984, counter 9589276576518015200). Logic/IceCavern_Level_Room_06_Prefab_ef28.logic.module.ainb n1 TriggerGameDataSetBoolTrue <- n0 EventRequestActor (IceCavern_Room06_SilverToken_Unlock) EventFinish, requested by n30 ActorLogicRupeeCounter AllGet; n2 reads it back (n5 also sets IceCavern_Room06_SilverRupeeGet straight from AllGet, same metadata). GameDataList Bool 0x35e5c635."
 
 [silver_rupees."Silver Rupee (Gerudo Training Ground Slopes)"]
 flag = "GerudoTrainingGround_Dungeon_Room02_SilverRupee"
 count = 5
+after = "the silver rupees in the Gerudo Training Ground's boulder room"
 source = "Banc GerudoTrainingGround room 2, the boulder room (data/world/remake/adult_gerudo_training_ground.toml: boulders 2, lava 6, water 9; AiGroup 5376408650136387192). The room has two five-rupee sets, one per entrance side (events GerudoTrainingGround_02_SilverToken_* and _02From03_*, counters 12823581757598790153 and 6357240931969779658), one clear: Logic/GerudoTrainingGround_Level_Room_02_Prefab_e14a.logic.module.ainb n1 TriggerGameDataSetBoolTrue <- n10 OR of n9 (Obj_SilverToken_Group_Prefab_a475) and n15 (Obj_SilverToken_FirstDemoGroup_Prefab_2b57) GimmickClear, each its unlock event's EventFinish requested by its counter's AllGet; n0 reads it back and deletes both sets (PrefabAllDelete), so the world's five count once. GameDataList Bool 0x49278189."
 
 [silver_rupees."Silver Rupee (Gerudo Training Ground Water)"]
 flag = "GerudoTrainingGround_Dungeon_Room09_SilverRupee"
 count = 5
+after = "the silver rupees in the Gerudo Training Ground's water room"
 source = "Banc GerudoTrainingGround room 9, the water room (adult_gerudo_training_ground.toml; AiGroup 16490966705580268555, counter 1360086147602188847, which also binds the Underwater Silver Rupee Chest 3717705376223508790). Logic/GerudoTrainingGround_Level_Room_09_Prefab_8640.logic.module.ainb n0 TriggerGameDataSetBoolTrue <- n3 Obj_SilverToken_Group_Prefab_a475 AllTokenAcquired (its counter's AllGet); n1 reads it back. GameDataList Bool 0x516ed4f9."
 
 [silver_rupees."Silver Rupee (Gerudo Training Ground Lava)"]
 flag = "HavePlayedEvent.GerudoTrainingGround_06_SilverToken_Unlock"
 count = 5
+after = "the silver rupees in the Gerudo Training Ground's lava room"
 source = "Banc GerudoTrainingGround room 6 (AiGroup 12402114570269951643, counter 17737439470550412326 links all five rupees). Room_06_Prefab_14f8.logic.module.ainb n12 AllGet -> n2 EventRequestActor_abe3 (Hash5973768131564127645), the sole Banc caller of GerudoTrainingGround_06_SilverToken_Unlock; no EVFL subflow calls it. GerudoTrainingGround_Gimmick.bfevfl unlock entry Event101 -> Event102 -> Event127 (ShadowTemple_Gimmick/Silver_Tolken_Finish) -> Event96 -> Event420 -> Event419 EventTriggerSetEventBool true -> module n18 autogen clear. Its specific saved HavePlayedEvent history therefore proves all five were collected; the appear/encounter event does not. GameDataList Bool Hash2670094484, default false/reset8/save0. Autogen clear key remains unguessed."
 
 [silver_rupees."Silver Rupee (Ganons Castle Forest Trial)"]
 flag = "InsideGanonCastle_Dungeon_Room03_SilverRupee"
 count = 5
+after = "the silver rupees in Ganon's Castle (forest trial)"
 source = "Banc InsideGanonCastle room 3, the Forest trial's fan room (plans/rounds/r21-checks.md, castle research; AiGroup 7835226965490510248, counter 16682450164085901568). Logic/InsideGanonCastle_Level_Room_03_Prefab_71a7.logic.module.ainb n0 TriggerGameDataSetBoolTrue <- n5 Obj_SilverToken_Group_Prefab_a475 AllTokenAcquired (its counter's AllGet); n1 reads it back (DeleteAppearArea); Room_03_Prefab_233d reads it too. GameDataList Bool 0x04e5dca5."
 
 [silver_rupees."Silver Rupee (Ganons Castle Fire Trial)"]
 flag = "InsideGanonCastle_Dungeon_Room10_SilverRupee"
 count = 5
+after = "the silver rupees in Ganon's Castle (fire trial)"
 source = "Banc InsideGanonCastle room 10, the Fire trial (r21-checks.md, with the Inside Pillar rupee's golden rock; AiGroup 3783797390688110477, counter 2325832285843758386). Logic/InsideGanonCastle_Level_Room_10_Prefab_1206.logic.module.ainb n0 TriggerGameDataSetBoolTrue <- n5 Obj_SilverToken_Group_Prefab_a475 AllTokenAcquired (its counter's AllGet); n1 reads it back; Room_10_Prefab_50db reads it too. GameDataList Bool 0x7a447d5e."
 
 [silver_rupees."Silver Rupee (Ganons Castle Light Trial)"]
 flag = "InsideGanonCastle_Dungeon_Room14_SilverRupee"
 count = 5
+after = "the silver rupees in Ganon's Castle (light trial)"
 source = "Banc InsideGanonCastle room 14, the Light trial (r21-checks.md: rooms 12-14, core 15; AiGroup 7575653807927074785, counter 17875820752556747042). Logic/InsideGanonCastle_Level_Room_14_Prefab_9b00.logic.module.ainb n0 TriggerGameDataSetBoolTrue <- n6 Obj_SilverToken_Group_Prefab_a475 AllTokenAcquired (its counter's AllGet); n2 reads it back; the core room's Room_15_Prefab_954c reads it too. GameDataList Bool 0x1af5aa9e."
 
 [silver_rupees."Silver Rupee (Ganons Castle Spirit Trial)"]
 flag = "InsideGanonCastle_Dungeon_Room16_SilverRupee"
 count = 5
+after = "the silver rupees in Ganon's Castle (spirit trial)"
 source = "Banc InsideGanonCastle room 16, the Spirit trial (r21-checks.md: rooms 16-17, core 18; AiGroup 10266515494931912273, counter 1049310672076278794). Logic/InsideGanonCastle_Level_Room_16_Prefab_2f19.logic.module.ainb n0 TriggerGameDataSetBoolTrue <- n5 Obj_SilverToken_Group_Prefab_a475 AllTokenAcquired (its counter's AllGet); n1 reads it back. GameDataList Bool 0xcf4f16d6."
 
 [silver_rupees."Silver Rupee (Shadow Temple Scythe Shortcut)"]
 flag = "ShadowTemple_RoomB2FC_Cleared"
 count = 5
+after = "the silver rupees in the Shadow Temple's scythe room"
 source = "Banc ShadowTemple room 6, the scythe room (data/world/remake/adult_shadow_temple.toml; Obj_ShadowTemple_RotateBlade_A_01; AiGroup 11137976598341326132, counter 2699463646692811448). Logic/ShadowTemple_Level_Room_B2F_C_Prefab_1484.logic.module.ainb n1 TriggerGameDataSetBoolTrue <- n2 Obj_SilverToken_GroupShadowTemple_Prefab_ce27 OpenPath (the delayed EventBool of the unlock event its counter's AllGet requests); n0 reads it back. GameDataList Bool 0x39e71c85."
 
 [silver_rupees."Silver Rupee (Shadow Temple Huge Pit)"]
 flag = "ShadowTemple_Level_Room_09_Clear_B"
 count = 5
+after = "the silver rupees in the Shadow Temple's huge pit"
 source = "Banc ShadowTemple room 9, the guillotine room over the pit (three Obj_ShadowTemple_Guillotine_A_01), the dungeon's third puzzle beside rooms 6 and 12 (AiGroup 3916742373444069978, counter 2682914567583010156). Logic/ShadowTemple_Level_Room_B3FB4F_B_Prefab_e5f7.logic.module.ainb n1 TriggerGameDataSetBoolTrue <- n9 OR of n2 Obj_SilverToken_GroupShadowTemple_Prefab_ce27 OpenPath and AllTokenAcquired (its counter's AllGet); n0 reads it back. GameDataList Bool 0x0882bcd0."
 
 [silver_rupees."Silver Rupee (Shadow Temple Invisible Spikes)"]
 flag = "ShadowTemple_RoomB3FB4FE_Cleared_01"
 count = 5
+after = "the silver rupees in the Shadow Temple's invisible-spikes room"
 source = "Banc ShadowTemple room 12, the invisible-spikes room (adult_shadow_temple.toml: its five Invisible Spikes silver rupees; AiGroup 7373900934889976300, counter 8473538806559085468). Logic/ShadowTemple_Level_Room_B3FB4F_E_Prefab_c88b.logic.module.ainb n1 TriggerGameDataSetBoolTrue <- n28 OR of n16 Obj_SilverToken_Group_Prefab_a475 AllTokenAcquired (its counter's AllGet) and OpenPath; n0 and n21 read it back. GameDataList Bool 0xf2b38f41."
 
 [silver_rupees."Silver Rupee (Spirit Temple Child Early Torches)"]
 flag = "SpiritTemple_Room05_BoardNet_On"
 count = 5
+after = "the silver rupees in the Spirit Temple's child torch room"
 source = "Banc SpiritTemple room 4, the torch room (four Obj_CandleStick, the fall net and its key chest; AiGroup 2095160585687803462, counter 5291099432473101177). Logic/SpiritTemple_Level_Room_05_Prefab_1952.logic.module.ainb n0 TriggerGameDataSetBoolTrue <- n21 OR of the delayed AND of all five rupees' Dead and the delayed EventBool of the unlock event (SpiritTemple_Level_Room_05_SilverToken_Unlock) its counter's AllGet requests; n4 reads it back; event flow SageOfSpirit_FocusOnGimmick only reads it (Event14). GameDataList Bool 0xbd225a42."
 
 [silver_rupees."Silver Rupee (Spirit Temple Sun Block)"]
 flag = "SpiritTemple_Room10_Candle_On"
 count = 5
+after = "the silver rupees in the Spirit Temple's sun-block room"
 source = "Banc SpiritTemple room 9, the sun-block room (five Obj_SpiritTemple_MovableBox_A_01, two Obj_SolarSwitch_A_01; data/world/remake/adult_spirit_temple.toml: its five silver rupees open the onward door; AiGroup 14959906778474730288, counter 17521946004381847443). Logic/SpiritTemple_Level_Room_10_01_Prefab_b242.logic.module.ainb n0 TriggerGameDataSetBoolTrue <- n18 OR of n5 Obj_SilverToken_GroupLargeDoor_Prefab_b21f CounterGimmickClear (the EventBool of the unlock event its counter's AllGet requests) and AllTokenAcquired; n1 reads it back. GameDataList Bool 0x168522b6."
 
 [silver_rupees."Silver Rupee (Spirit Temple Adult Boulders)"]
 flag = "SpiritTemple_Room16_Unlocked"
 count = 5
+after = "the silver rupees in the Spirit Temple's boulder room"
 source = "Banc SpiritTemple room 15, the boulder room (three Obj_SpiritTemple_RollingRock_A_01, two Song of Time blocks; AiGroup 6375850356728659511, counter 10267692997410785041). Logic/SpiritTemple_Level_Room_16_Prefab_b7fb.logic.module.ainb n1 TriggerGameDataSetBoolTrue <- n11 OR of n4 Obj_SilverToken_GroupLargeDoor_Prefab_b21f CounterGimmickClear and AllTokenAcquired (its counter's AllGet); n0 reads it back. GameDataList Bool 0xdc943ffa."
 
 # Logic names the tracker does not take from the save, with why. The search derives events itself when their

@@ -8,6 +8,7 @@ from test_tracker_state import parse
 
 from clawshot.generate import Settings
 from clawshot.patch.logic_world import logic_world
+from clawshot.tracker import logic as tracker_logic
 from clawshot.tracker.logic import LogicWorld, SeedLogic, inventory, load_mapping, search_items
 from clawshot.tracker.seeds import Check
 from clawshot.world import Search, build_world
@@ -64,7 +65,7 @@ GEAR = stock("Weapon_Sword_Kokiri") | stock("Weapon_Shield_Deku") | stock("Item_
 GATE_AREAS = {"Forest": ["Forest Chest"], "Field": ["Field Chest"], "Behind Gate": ["Mask Shop Check"]}
 
 
-def gate_world():
+def gate_world(forest_rule="True"):
     """Both events under their exact logic names, each derivable from :data:`GEAR`."""
     return build_world(
         {
@@ -76,7 +77,7 @@ def gate_world():
                     "name": "Root",
                     "events": {GATE: "age == 'child' and Zeldas_Letter"},
                     "exits": {"Deku Tree": "True", "Hyrule Field": f"'{GOHMA}'", "Kak Behind Gate": f"'{GATE}'"},
-                    "locations": {"Forest Chest": {"type": "Chest", "rule": "True"}},
+                    "locations": {"Forest Chest": {"type": "Chest", "rule": forest_rule}},
                 },
                 {"name": "Deku Tree", "events": {GOHMA: "Kokiri_Sword and Deku_Shield"}},
                 {"name": "Hyrule Field", "locations": {"Field Chest": {"type": "Chest", "rule": "True"}}},
@@ -233,7 +234,59 @@ def test_an_unshuffled_shield_shelf_is_bought_within_the_saved_rupees(cheap, pri
     logic = tracker(world, Settings(shuffle=("Chest",), cheap_deku_shield=cheap))
     short = shield_rows(logic, {RUPEES: price - 1})
     assert short["Shield Chest"]["in_logic"] == OPEN  # its vanilla shield is never credited
-    assert short["Shield Check"]["in_logic"] == CLOSED and "assumed_sources" not in short["Shield Check"]
+    # Kareem, 2026-12-04: a cash shortfall needs supplies, not missing progression (r27-tracker-seed.md).
+    check = short["Shield Check"]
+    assert check["in_logic"] == {"child": True, "adult": True, "either": True}
+    assert check["reachable_now"] == {"child": False, "adult": False, "either": False}
+    assert check["restock"] == {"child": True, "adult": True, "either": True}
+    expected_shortage = {
+        10: [
+            {
+                "item": "Rupees",
+                "held": 9,
+                "required": 10,
+                "sources": [],
+                "note": "Earn rupees; the tracker has no modelled source.",
+            }
+        ],
+        40: [
+            {
+                "item": "Rupees",
+                "held": 39,
+                "required": 40,
+                "sources": [],
+                "note": "Earn rupees; the tracker has no modelled source.",
+            }
+        ],
+    }[price]
+    assert check["restock_requirements"] == {
+        "child": expected_shortage,
+        "adult": expected_shortage,
+        "either": expected_shortage,
+    }
+    expected_source = [
+        {
+            "item": "Deku Shield",
+            "sources": [
+                {
+                    "region": "KF Kokiri Shop",
+                    "ages": ["child", "adult"],
+                    "rule": "True",
+                    "purchase": {
+                        "location": "KF Shop Item 7",
+                        "shop": "KF Shop",
+                        "price": price,
+                        "budget": "wallet capacity",
+                    },
+                }
+            ],
+        }
+    ]
+    assert check["assumed_sources"] == {
+        "child": expected_source,
+        "adult": expected_source,
+        "either": expected_source,
+    }
     enough = shield_rows(logic, {RUPEES: price})["Shield Check"]
     assert enough["in_logic"] == OPEN
     assert enough["assumed_sources"] == purchase(world, price, "saved rupees")
@@ -363,7 +416,12 @@ DC_AREAS = {
 @pytest.mark.parametrize(
     ("weapons", "opened"),
     [
-        pytest.param({}, FLOWER_CHECKS, id="bracelet"),
+        # Held child strength plus the existing stick purchase can light the shared staircase before adult return.
+        pytest.param(
+            {},
+            FLOWER_CHECKS + ("Dodongos Cavern Compass Chest", "Dodongos Cavern Bomb Flower Platform Chest"),
+            id="bracelet",
+        ),
         pytest.param(
             stock("Weapon_Range_Bow"),
             FLOWER_CHECKS + FIGHT_CHECKS + BOW_CHECKS,
@@ -377,35 +435,106 @@ def test_an_adult_bracelet_without_a_bag_uses_the_cavern_flowers(two_age_world, 
     saved, ints = TIME | {DARUNIA: False}, NO_BAG | stock(BRACELET) | weapons
     inv = inventory(seed(), parse(saved, ints), world)
     assert inv.counts["Progressive Strength"] == 1
-    assert "Goron Bracelet" not in inv.counts and "Progressive Bomb Bag" not in inv.counts
+    assert inv.counts["Goron Bracelet"] == 1  # Kareem, 2026-12-03: held child stock counts wherever obtained
+    assert "Progressive Bomb Bag" not in inv.counts
     found = rows(report(logic, DC_AREAS, saved, ints))
+    # The adult can open the shared woods warp; held child strength now admits the child as well.
+    # A reachable vanilla stick purchase supplies the child fight/torches, but not a slingshot.
+    child_opened = (
+        *FLOWER_CHECKS,
+        *FIGHT_CHECKS,
+        "Dodongos Cavern Compass Chest",
+        "Dodongos Cavern Bomb Flower Platform Chest",
+        "Dodongo Cavern Room 5 Chest (TBox_Rupee_Red)",
+    )
     for name in DC_AREAS["Dodongos Cavern"]:
-        assert found[name]["in_logic"] == (ADULT_ONLY if name in opened else CLOSED), name
-    # No tracker-only route: the generator's search on the same world and items agrees with every row.
-    direct = Search(world, search_items(inv, world))
+        assert found[name]["in_logic"]["adult"] is (name in opened), name
+        if name in child_opened:
+            expected = (
+                {"child": True, "adult": True, "either": True}
+                if name in opened
+                else {"child": True, "adult": False, "either": True}
+            )
+        else:
+            expected = ADULT_ONLY if name in opened else CLOSED
+        assert found[name]["in_logic"] == expected, name
+    # The same unchanged world rules agree when explicitly supplied that legacy vanilla purchase.
+    # It is a source assumption, not a claim the save holds a stick.
+    direct = Search(world, [*search_items(inv, world), "Buy Deku Stick (1)"])
     for name, entry in found.items():
         for age in (CHILD, ADULT):
             assert entry["in_logic"][age] == direct.can_access(world.locations[name], age), (name, age)
     assert not logic.search(inv).holds("Defeat King Dodongo")
 
 
-def test_child_cavern_lift_comes_from_darunias_gift_not_a_bracelet_copy(two_age_world):
-    """R14's approved exception (plans/rounds/r14-progressive.md), kept in round 22: a chest Bracelet lifts for a child
-    in game, but the closed-door return kit keeps strength copies adult-only, so child logic credits only Darunia's
-    native gift."""
+def test_child_cavern_lift_counts_a_held_bracelet_copy_like_darunias_gift(two_age_world):
+    """Kareem, 2026-12-03 (r27-tracker-seed.md): held child Bracelet counts wherever obtained. This supersedes
+    the tracker's R14/R22 source restriction; the generator keeps its Darunia-only policy."""
     settings, world = two_age_world
     logic = tracker(world, settings)
     saved, ints = TIME | {GATE_FLAG: True}, NO_BAG | stock(BRACELET)  # Death Mountain's gate is open
     copy = inventory(seed(), parse(saved | {DARUNIA: False}, ints), world)
-    assert "Goron Bracelet" not in copy.counts
+    assert copy.counts["Goron Bracelet"] == 1
     search = logic.search(copy)
-    assert search.can_reach("Death Mountain", CHILD) and not search.can_reach("Dodongos Cavern Beginning", CHILD)
+    assert search.can_reach("Death Mountain", CHILD) and search.can_reach("Dodongos Cavern Beginning", CHILD)
     copied = rows(report(logic, DC_AREAS, saved | {DARUNIA: False}, ints))
     gift = rows(report(logic, DC_AREAS, saved | {DARUNIA: True}, ints))
     for name in FLOWER_CHECKS:
-        assert copied[name]["in_logic"] == ADULT_ONLY, name
+        assert copied[name]["in_logic"] == {"child": True, "adult": True, "either": True}, name
         assert gift[name]["in_logic"]["child"] is True, name
     for name in FIGHT_CHECKS:
-        assert copied[name]["in_logic"] == CLOSED, name
+        assert copied[name]["in_logic"] == {"child": True, "adult": False, "either": True}, name
         assert gift[name]["in_logic"]["child"] is True, name
         assert gift[name]["in_logic"]["adult"] is False, name
+
+
+@pytest.mark.parametrize(
+    ("mode", "after_first", "after_same", "after_changed"),
+    [("open", 1, 1, 2), ("finished", 1, 1, 2), ("blocked", 3, 3, 6), ("child-blocked", 3, 3, 6)],
+)
+def test_story_gate_searches_wait_for_a_closed_open_check_and_cache_per_inventory(
+    monkeypatch, mode, after_first, after_same, after_changed
+):
+    built = []
+    real = tracker_logic.silver.Search
+
+    def counting(*args, **kwargs):
+        built.append(1)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(tracker_logic.silver, "Search", counting)
+    world = gate_world("age == 'adult' or 'Defeat Queen Gohma'") if mode == "child-blocked" else gate_world()
+    logic = tracker(world)
+    location = "Field Chest" if mode == "blocked" else "Forest Chest"
+
+    def poll(gear):
+        entry = {"id": location, "collected": mode == "finished"}
+        state = {"areas": [{"name": "Toy area", "checks": [entry]}]}
+        saved = parse({GOHMA_FLAG: False, GATE_FLAG: False}, gear)
+        logic.annotate(state, seed(), saved)
+        area = state["areas"][0]
+        if mode == "blocked":
+            assert area["after_events"] == {
+                "child": ["Defeat Queen Gohma"],
+                "adult": ["Defeat Queen Gohma"],
+                "either": ["Defeat Queen Gohma"],
+            }
+            assert entry["in_logic"] == {"child": False, "adult": False, "either": False}
+        elif mode == "child-blocked":
+            assert area["after_events"] == {
+                "child": ["Defeat Queen Gohma"],
+                "adult": [],
+                "either": [],
+            }
+            assert entry["in_logic"] == {"child": False, "adult": True, "either": True}
+        else:
+            assert "after_events" not in area
+            assert entry["collected"] is (mode == "finished")
+        return state
+
+    poll(GEAR)
+    assert len(built) == after_first
+    poll(GEAR)
+    assert len(built) == after_same
+    poll(GEAR | {"PouchData.Weapon_Sword_Kokiri.StockNum": 0})
+    assert len(built) == after_changed

@@ -61,6 +61,8 @@ ACTOR_INFO = getitem.ACTOR_INFO
 GAME_ACTOR_INFO = songs.GAME_ACTOR_INFO
 POUCH_ACTOR_INFO = songs.POUCH_ACTOR_INFO
 LARGE = "Large"  # PouchActorInfo's PouchGetType
+MODEL_VARIATION_FIELDS = ("ModelVariationFmabName", "ModelVariationFmabFrame")  # ActorInfo (model_variation)
+GAME_MODEL_VARIATION = "ModelVariationAnims"  # GameActorInfo (model_variation)
 LARGE_GET_TYPE = byml.U32(murmur3_32(LARGE.encode()))  # PouchContentParam's GetType, as the native item's
 HEAP, RENDER_HEAP = "InstanceHeapSize", "PreActorRenderInfoHeapSize"
 NATIVE_ANIMATION_REFS = ("ActorNameRef", "ModelInfoRef", "AnimationRef", "PouchContentRef", "ASRef")
@@ -92,7 +94,7 @@ GET_POSE_GLOW = {**GLOW, "Red": 0.0, "Green": 0.0, "Blue": 0.0}  # no light whil
 def entry(actor: str) -> ItemEntry:
     """The generated table entry granting ``actor``; :class:`PatchError` for an unknown or native one."""
     table = pickup_table.table()
-    found = [e for e in table.items.values() if e.actor == actor]
+    found = [e for e in table.items.values() if e.grants(actor)]
     if not found:
         raise PatchError(f"{actor}: no world pickup (not in the compatibility table)")
     table.options(found[0])  # refuses a native floor actor
@@ -105,17 +107,22 @@ def options(actor: str) -> BuilderOptions:
 
 
 def pickup_name(actor: str) -> str:
-    return entry(actor).world_actor
+    """The pickup's world actor: the entry's, or for a member of a per-location entry the member's own."""
+    found = entry(actor)
+    return found.world_actor if actor == found.actor else pickup_table.generated_name(actor)
 
 
 def glow_user(actor: str) -> str:
     """The ELink user the pickup's ELinkParam names (``pickup_table.glow_user``)."""
-    return entry(actor).glow_user
+    return pickup_table.glow_user(pickup_name(actor), actor)
 
 
 def generated_actors() -> list[str]:
-    """Every generated item's grant actor, in table order."""
-    return [e.actor for e in pickup_table.table().items.values() if e.generated]
+    """Every generated item's grant actor whose pack the dump holds, in table order. The custom items are left out:
+    their actors are the seed's own (``patch.custom_items``), built from the letter's pack."""
+    return [
+        e.actor for e in pickup_table.table().items.values() if e.generated and e.grant != pickup_table.FOREIGN_GRANT
+    ]
 
 
 def items_for(shuffle: Iterable[str], *, trial: bool = False) -> list[str]:
@@ -129,8 +136,18 @@ def items_for(shuffle: Iterable[str], *, trial: bool = False) -> list[str]:
         if e.generated
         and e.actor not in getitem.SONG_MODELS
         and e.actor not in (getitem.FAIRY, getitem.TIME)
+        and e.grant != pickup_table.FOREIGN_GRANT  # built for the locations that hold one
         and shuffle.intersection(e.kinds(trial=trial))
     ]
+
+
+def location_pickups(foreign: Mapping[str, object]) -> dict[str, str]:
+    """Location -> the world pickup of the other player's item it holds (``foreign``: ``make_seed``'s): the pickup of
+    that location's own actor (``custom_items.foreign_actors``), ``Obj_Clawshot_AP_000``, ..."""
+    from clawshot.patch import custom_items
+
+    actors = custom_items.foreign_actors(foreign)
+    return {location: pickup_table.generated_name(actor) for location, actor in actors.items()}
 
 
 def _actors(actors: Iterable[str]) -> list[str]:
@@ -160,6 +177,7 @@ def arrow_pickup_pack(
     user: str,
     pouch_fields: Mapping[str, object] | None = None,
     dependencies: Sequence[str] = (),
+    name: str | None = None,
 ) -> NewFile:
     """The Arrow-body floor pickup: ``Obj_Arrow_Fire``'s pack (``arrow``, decompressed) with its ActorParam renamed
     to ``pickup`` and pointing at ``item`` (its ActorName, the ``model`` ModelInfo member, the ``animation``
@@ -169,8 +187,11 @@ def arrow_pickup_pack(
 
     ``model`` and ``pouch_parent`` are copied from ``item_members``, the members of ``item_pack`` as the seed writes
     it (their copy provenance); so is ``animation`` when ``animation_data`` is None, else it is that AnimationParam,
-    built in code; so are ``dependencies``, further members these reach. Raises :class:`PatchError` for a donor or
-    item pack that lacks what this reads, and for a member the arrow's pack already holds."""
+    built in code; so are ``dependencies``, further members these reach. A copied member the arrow's pack already
+    holds with the same bytes stays the arrow's copy (the magic arrows show the body's own AnimationParam). ``name``
+    (default ``item``) is the actor the ActorName and the pouch's grant name: an item named for its equipment
+    (``identity = "canonical"``) keeps that name. Raises :class:`PatchError` for a donor or item pack that lacks what
+    this reads, for a new member the arrow's pack already holds, and for a copied one it holds with other bytes."""
     donor = sarc.read(arrow)
     old_param = actor_member(PICKUP_DONOR)
     if old_param not in donor:
@@ -191,10 +212,15 @@ def arrow_pickup_pack(
     for key in PICKUP_DROPPED:
         components.pop(key, None)
     param, link, pouch = actor_member(pickup), songs.elink_member(pickup), songs.pouch_member(pickup)
-    for member in (param, animation, pouch, link, model, pouch_parent, *dependencies):
+    for member in (param, pouch, link, *((animation,) if animation_data is not None else ())):
         if member in pack:
             raise PatchError(f"{PICKUP_DONOR}: the pack already holds {member}")
-    components["ActorNameRef"] = f"?ActorSystem/ActorName/{item}.engine__actor__ActorName.bgyml"
+    shared = [member for member in copied_members if member in pack]
+    for member in shared:
+        if pack[member] != item_members[member]:
+            raise PatchError(f"{item}: its member {member} differs from {PICKUP_DONOR}'s")
+    name = item if name is None else name
+    components["ActorNameRef"] = f"?ActorSystem/ActorName/{name}.engine__actor__ActorName.bgyml"
     components["ModelInfoRef"] = "?" + model
     components["AnimationRef"] = "?" + animation
     components["PouchContentRef"] = "?" + pouch
@@ -209,7 +235,7 @@ def arrow_pickup_pack(
         {
             "$parent": "Work/" + pouch_parent.replace(".bgyml", ".gyml"),
             "GetDemoOffsetPos": donor_pouch["GetDemoOffsetPos"],
-            "PouchActor": actor_path(item),
+            "PouchActor": actor_path(name),
             **(pouch_fields or {}),
         }
     )
@@ -219,7 +245,8 @@ def arrow_pickup_pack(
         raise PatchError(f"{pickup}: the pickup pack does not read back")
     copied = {name: getitem.pack_path(PICKUP_DONOR) for name in donor if name != old_param}
     for member in copied_members:
-        copied[member] = item_pack
+        if member not in shared:
+            copied[member] = item_pack
     return NewFile(data, copied=copied)
 
 
@@ -260,16 +287,15 @@ def _dependencies(
     return out
 
 
-def pickup_pack(actor: str, *, arrow: bytes, item_pack: bytes) -> NewFile:
+def pickup_pack(actor: str, *, arrow: bytes, item_pack: bytes, source: str | None = None) -> NewFile:
     """The generated pickup of ``actor`` from ``Obj_Arrow_Fire``'s pack (``arrow``) and the item's pack
     (``item_pack``: its native pack, or the song pack as the song step writes it), both decompressed, built with the
     item's declared options. Raises :class:`PatchError` when the item's ActorParam lacks what the pickup shows or
     grants, its own animation set is not the arrow body's, its pouch is not a single canonical grant of the item (with
     the Large get where its options require it), or the pack's closure names a reference neither pack resolves or
     another actor than the grant."""
-    item = entry(actor)
     choice = options(actor)
-    pickup = item.world_actor
+    pickup = pickup_name(actor)
     donor, members = sarc.read(arrow), sarc.read(item_pack)
     if actor_member(actor) not in members:
         raise PatchError(f"{actor}: the pack has no {actor_member(actor)}")
@@ -278,14 +304,17 @@ def pickup_pack(actor: str, *, arrow: bytes, item_pack: bytes) -> NewFile:
     for key in NATIVE_ANIMATION_REFS if own_animation else SHOWN_REFS:
         if not reference(native.components.get(key)):
             raise PatchError(f"{actor}: its ActorParam has no {key}")
-    if (name := tokens.canonical(native.components)) and name != actor:
+    name = tokens.canonical(native.components) or actor
+    if choice.identity == "own" and name != actor:
         raise PatchError(f"{actor}: its ActorName is {name!r}, not its own")
-    grant = actor_path(actor)
+    if choice.identity == "canonical" and name == actor:
+        raise PatchError(f'{actor}: its ActorName is its own; identity = "canonical" is for an item named for another')
+    grant = actor_path(name)
     effective = _pouch([members], native.components)
     if effective.get(tokens.BUNDLE_KEY):
         raise PatchError(f"{actor}: a bundle, whose grant a world pickup would change")
     if effective.get(tokens.GRANT_KEY, grant) != grant:
-        raise PatchError(f"{actor}: its pouch grants {effective[tokens.GRANT_KEY]!r}, not the item")
+        raise PatchError(f"{actor}: its pouch grants {effective[tokens.GRANT_KEY]!r}, not {name}")
     get_type = effective.get("GetType")
     if choice.large_get and not byml.same(get_type, LARGE_GET_TYPE):
         raise PatchError(f"{actor}: its pouch GetType is {get_type!r}, not the Large get")
@@ -309,18 +338,21 @@ def pickup_pack(actor: str, *, arrow: bytes, item_pack: bytes) -> NewFile:
         pickup=pickup,
         item=actor,
         item_members=members,
-        item_pack=getitem.pack_path(actor),
+        # A pack the seed made holds a dump actor's members: their provenance is that actor's pack (``source``).
+        item_pack=getitem.pack_path(actor if source is None else source),
         model=model,
         pouch_parent=pouch,
         animation=animation,
         animation_data=animation_data,
-        user=item.glow_user,
+        user=glow_user(actor),
         pouch_fields=pouch_fields,
         dependencies=_dependencies(actor, members, donor, roots),
+        name=name,
     )
     built = sarc.read(file.data)
     packed = actor_packs.closure([built], pickup)
-    if own_animation and packed.components.get("ASRef") != native.components["ASRef"]:
+    same_set = own_animation and choice.animation_set == "same"
+    if same_set and packed.components.get("ASRef") != native.components["ASRef"]:
         raise PatchError(
             f"{actor}: its animation set {native.components['ASRef']!r} is not the arrow body's "
             f"{packed.components.get('ASRef')!r}, whose floor spin plays its animations"
@@ -328,11 +360,11 @@ def pickup_pack(actor: str, *, arrow: bytes, item_pack: bytes) -> NewFile:
     name_ref = reference(packed.components["ActorNameRef"])
     if missing := sorted(packed.external - _body(donor).external - native.external - {name_ref}):
         raise PatchError(f"{pickup}: {missing} resolve in neither its pack nor the residents its sources use")
-    if packed.actors != {actor_member(actor)}:
-        raise PatchError(f"{pickup}: names the actors {sorted(packed.actors)}, not only its grant {actor}")
+    if packed.actors != {actor_member(name)}:
+        raise PatchError(f"{pickup}: names the actors {sorted(packed.actors)}, not only its grant {name}")
     own = _pouch([built], packed.components)
     if tokens.pouch_grant(own, packed.components) != grant or not byml.same(own.get("GetType"), get_type):
-        raise PatchError(f"{pickup}: its pouch does not grant {actor} with the get {get_type!r}: {own!r}")
+        raise PatchError(f"{pickup}: its pouch does not grant {name} with the get {get_type!r}: {own!r}")
     return file
 
 
@@ -363,10 +395,11 @@ def actor_info_rows(
         choice, pickup = options(actor), pickup_name(actor)
         summed, own_animation = choice.heaps == "summed", choice.animation == "native"
         heaps = (HEAP, RENDER_HEAP) if summed else ()
+        named = ("ActorName",) if choice.identity == "canonical" else ()
         needs = (
             (PICKUP_DONOR, arrow, heaps),
             (shown[actor], rows[shown[actor]], getitem.MODEL_FIELDS),
-            (actor, rows[actor], (*(("AnimationResources",) if own_animation else ()), *heaps)),
+            (actor, rows[actor], (*(("AnimationResources",) if own_animation else ()), *heaps, *named)),
         )
         for name, row, fields in needs:
             if missing := [field for field in fields if field not in row]:
@@ -380,7 +413,12 @@ def actor_info_rows(
             row["AnimationResources"] = copy.deepcopy(native["AnimationResources"])
         else:
             row["AnimationResources"] = byml.read(getitem.animation_param(shown[actor]))["AnimationResources"]
-        row["ActorName"] = actor
+        row["ActorName"] = native["ActorName"] if named else actor
+        if choice.model_variation == "native":
+            for field in MODEL_VARIATION_FIELDS:
+                row.pop(field, None)
+                if field in native:
+                    row[field] = copy.deepcopy(native[field])
         row["ELinkUserName"] = glow_user(actor)
         if summed:
             row[HEAP] = type(arrow[HEAP])(int(arrow[HEAP]) + int(native[HEAP]))
@@ -405,7 +443,15 @@ def patch_game_actor_info(data: bytes, actors: Iterable[str]) -> bytes:
     """Insert ``Obj_Arrow_Fire``'s row (world behaviour), renamed, for each pickup."""
     document, rows = _rows(data, GAME_ACTOR_INFO)
     _need(rows, GAME_ACTOR_INFO, PICKUP_DONOR)
-    new = [{**copy.deepcopy(rows[PICKUP_DONOR]), "__RowId": pickup_name(actor)} for actor in _actors(actors)]
+    new = []
+    for actor in _actors(actors):
+        row = {**copy.deepcopy(rows[PICKUP_DONOR]), "__RowId": pickup_name(actor)}
+        if options(actor).model_variation == "native":
+            _need(rows, GAME_ACTOR_INFO, actor)
+            row.pop(GAME_MODEL_VARIATION, None)
+            if GAME_MODEL_VARIATION in rows[actor]:
+                row[GAME_MODEL_VARIATION] = copy.deepcopy(rows[actor][GAME_MODEL_VARIATION])
+        new.append(row)
     return _insert(document, GAME_ACTOR_INFO, new)
 
 
@@ -519,10 +565,10 @@ def _uses(actors: Sequence[str], **wanted) -> bool:
     return any(all(getattr(options(actor), key) == value for key, value in wanted.items()) for actor in actors)
 
 
-def native_inputs(actors: Iterable[str]) -> tuple[str, ...]:
+def native_inputs(actors: Iterable[str], *, made: Iterable[str] = ()) -> tuple[str, ...]:
     """Every romfs file :func:`build` and its transforms read for ``actors``, the dictionaries' pack included. The model
     and animation files the copied members name are not read (the game loads them from its own romfs)."""
-    actors = _actors(actors)
+    actors, made = _actors(actors), set(made)
     return (
         zsdic.PACK_PATH,
         ACTOR_INFO,
@@ -531,19 +577,30 @@ def native_inputs(actors: Iterable[str]) -> tuple[str, ...]:
         *((songs.ELINK, songs.STATIC) if _uses(actors, glow="light") else ()),
         getitem.pack_path(PICKUP_DONOR),
         *((getitem.pack_path(songs.EFFECT_DONOR),) if _uses(actors, pack="song_get_effects") else ()),
-        *(getitem.pack_path(actor) for actor in actors),
+        *(getitem.pack_path(actor) for actor in actors if actor not in made),
     )
 
 
-def build(romfs: str | Path, actors: Iterable[str], *, with_static: bool = True) -> Delivery:
+def build(
+    romfs: str | Path,
+    actors: Iterable[str],
+    *,
+    with_static: bool = True,
+    item_packs: Mapping[str, bytes] | None = None,
+) -> Delivery:
     """The pickups of ``actors`` (grant actors of generated table items): each pack as a new file, the three table
     changes, and for a light glow the ELink table and ``static``'s light clone (unless ``with_static`` is false
-    because another step of the seed adds it). Raises :class:`PatchError` for no actor, a native or unknown one, a
-    missing native input, or a pack the dump already has."""
+    because another step of the seed adds it). ``item_packs`` holds the decompressed pack of each actor the seed
+    itself makes (the custom items, ``patch.custom_items``); their table rows must be added before this
+    delivery's changes run. Raises :class:`PatchError` for no actor, a native or unknown one, a missing native
+    input, or a pack the dump already has."""
     romfs, actors = Path(romfs), _actors(actors)
+    item_packs = dict(item_packs or {})
     if not actors:
         raise PatchError("no world pickup to build")
-    for path in native_inputs(actors):
+    if stray := sorted(set(item_packs) - set(actors)):
+        raise PatchError(f"packs given for {stray}, which are not built")
+    for path in native_inputs(actors, made=item_packs):
         if not (romfs / path).is_file():
             raise PatchError(f"the dump has no {path}, which the world pickups read")
     for actor in actors:
@@ -558,12 +615,22 @@ def build(romfs: str | Path, actors: Iterable[str], *, with_static: bool = True)
     heart = read(getitem.pack_path(songs.EFFECT_DONOR)) if _uses(actors, pack="song_get_effects") else b""
 
     def item_pack(actor: str) -> bytes:
+        if actor in item_packs:
+            return item_packs[actor]
         data = read(getitem.pack_path(actor))
         if options(actor).pack == "song_get_effects":
             data = songs.patch_song_pack(data, song=actor, effect_donor=heart)
         return data
 
-    files = {actor: pickup_pack(actor, arrow=arrow, item_pack=item_pack(actor)) for actor in actors}
+    files = {
+        actor: pickup_pack(
+            actor,
+            arrow=arrow,
+            item_pack=item_pack(actor),
+            source=getitem.model_actor(actor) if actor in item_packs else None,
+        )
+        for actor in actors
+    }
     packs = {actor: sarc.read(file.data) for actor, file in files.items()}
     changes: dict = {
         ACTOR_INFO: partial(patch_actor_info, actors=actors, packs=packs),
