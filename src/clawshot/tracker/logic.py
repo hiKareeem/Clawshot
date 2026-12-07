@@ -56,6 +56,7 @@ from clawshot.settings import shop_price
 from clawshot.tracker import beans, seeds, silver, state
 from clawshot.tracker.seeds import DUNGEON_INFO, OTHER_AREA, Seed, installed_version
 from clawshot.tracker.state import _Reader, skip_fields
+from clawshot.world import fairy_prices
 from clawshot.world.model import Event, Location, World
 from clawshot.world.rules import ADULT, CHILD
 from clawshot.world.search import Search
@@ -517,7 +518,11 @@ def vanilla_rows(seed: Seed, world: World, scope: str | None = None) -> tuple[Va
             VanillaRow(
                 location=name,
                 label=described.name if described else name,
-                where=described.where if described else "",
+                where=(
+                    fairy_prices.describe(name, described.where, world.settings["fairy_sale_prices"][name])
+                    if described and name in world.settings.get("fairy_sale_prices", {})
+                    else described.where if described else ""
+                ),
                 area=place.area if place else OTHER_AREA,
                 dungeon=place.dungeon if place else world.regions[loc.region].dungeon,
                 item=loc.vanilla,

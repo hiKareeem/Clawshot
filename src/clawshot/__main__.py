@@ -176,6 +176,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--scrub-price", type=int, help="fixed scrub fee, 0..1000 rupees (default 10)")
     parser.add_argument(
+        "--fairy-prices", choices=("vanilla", "fixed"),
+        help="fee policy for all six Great Fairies, even without Gift shuffle (unlike scrub prices)",
+    )
+    parser.add_argument("--fairy-price", type=int, help="fixed Great Fairy fee, 0..1000 rupees (default 10)")
+    parser.add_argument(
         "--cheap-deku-shield",
         action=argparse.BooleanOptionalAction,
         default=None,
@@ -270,6 +275,8 @@ def main(argv: list[str] | None = None) -> int:
             ("big_poe_count", "big_poe_count"),
             ("hints", "hints"),
             ("hint_distribution", "hint_distribution"),
+            ("fairy_prices", "fairy_prices"),
+            ("fairy_price", "fairy_price"),
         ):
             value = getattr(args, option)
             if value is not None:

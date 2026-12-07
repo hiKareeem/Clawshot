@@ -584,6 +584,8 @@ uses the early caller handoff described below ([scene checks](../plans/rounds/r1
 | `--shop-slots 0..8` | Default 8: first N native shelf indices in each ordinary shop; remaining stock unchanged. |
 | `--scrub-prices vanilla` | Default: retain the supported one-time sales' 40/100-rupee fees. |
 | `--scrub-prices fixed --scrub-price 10` | Exact selected fee, range 0–1000, for the four supported shuffled once-sales only. |
+| `--fairy-prices vanilla` | Default: retain the six Great Fairy fees, 25/50/100/200/300/500 rupees. |
+| `--fairy-prices fixed --fairy-price 10` | One fee, 0–1000 rupees, at **all six fountains**, even without Gift shuffle. Unlike scrubs, unshuffled fairy gifts change too. |
 
 Exact prices replace conditional discounts. Affordable prices affect selected shelves only; the
 independent cheap shield rule still applies with zero shuffled shelves. Logic uses the patched wallet
@@ -591,6 +593,12 @@ requirement and the native 200/500/1000 wallet capacities, retaining release, re
 gates. These fields replay through CS1. The 10-rupee Kokiri shield/nuts purchase and restock were
 observed (R6-PRICES); partial shelves and fixed scrub fees are built/tested, not independently
 certified in game by that observation.
+
+Great Fairy prices replay through CS1 and use the same 200/500/1000 wallet capacities.
+Fixed fees retain Lullaby, Din's Fire and entrance requirements; logic assumes rupees can be replenished,
+not a cumulative spending budget. A fee of 0 keeps the native offering choice and displays 0.
+The number is shared by the localized offer, shortfall message, wallet check and actual payment.
+The fixed-fee option is **built, not played** and stays on its feature branch until the played row and gate pass.
 
 **Potion shops:** Kareem's 0.2.6 report of a Kakariko Potion Shop shelf that would not sell a shuffled Deku
 Shield, with no prompt, has not been reproduced. On Longshot 3.2.0 (2026-11-25), with no potion-shop change,

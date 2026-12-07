@@ -487,6 +487,10 @@ def make_seed(
         steps.append(WORLD_PICKUPS)
     # Last on both Fortress arrival flows: preserve Door, Sword, fast-start and scene-handoff edits.
     changes += (fortress.changes(romfs, mode=settings.gerudo_fortress),)
+    if settings.fairy_prices != "vanilla":
+        from clawshot.patch import fairy_prices
+
+        changes += (fairy_prices.changes(settings),)
     return SeedOutput(out, links, plan, changes, fast_files, item_names, new_files, token_rows, tuple(steps))
 
 
