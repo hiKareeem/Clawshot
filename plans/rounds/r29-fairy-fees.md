@@ -4,6 +4,8 @@
 
 Built on the held [fairy-text repair](r29-fairy-text.md), starting at `89a9cfe5190acf31734c8ee8030beb8ccd9f421d`, not the later main. Its four hand rows were reported accepted by Kareem on 7 December; neither change here has been played.
 
+**Current product head:** `9ed4c17e73284b9cc084829c1a602aa7b8cbcb8a`. Authorized focused QA passed: fee/settings/tracker, cosmetic callers and native oracles, plus scoped format/lint. Still **not played or release-ready**; no seed build, default-off tree proof, driver execution/qualification, sweep or staging has run.
+
 **Kareem, 7 December:** “Yeah same as the scrubs please”, answering whether to keep original fees by default or offer one chosen fixed fee. The option is public in the app beside scrub prices, CLI and CS1: `fairy_prices = vanilla|fixed`, default `vanilla`; `fairy_price = 0..1000`, initial fixed value 10. The earlier hidden/null-string proposal was withdrawn before verification or delivery; there is no private settings codec or tracker replay path.
 
 **Provisional application scope, proposed by the orchestrator; Kareem may overturn:** fixed prices affect **all six fountains even without Gift shuffle**, unlike scrubs, whose fixed fees affect only shuffled one-time sales. This is centralized in `world/fairy_prices.py:prices`, shared by logic and the writer. An affordable policy can reuse that effective-price calculation; no third choice exists now. **Provisional zero policy, approved by the orchestrator:** retain the native offering choice and display 0; no scene bypass.
@@ -58,7 +60,7 @@ Courage calls `Dm_SY_GetInEvent:GetInEvent_GreatFairyCourge` after its grant. It
 
 For a non-defense replacement only, a guarded private wrapper copies three nodes: grant call → generic heart-gauge display → 100-frame wait → native `Event143`. It omits both the defense reservation and its consumer; retains the 30-frame wait, item-aware guide, effect/item cleanup fork and join, and the original scene continuation. Hearts still use exactly one native add/`CheckHeart` pair. Every native entry/node remains untouched; actual Double Defense retains the native path. No new external callee is introduced for ordinary replacements. Original C16 recovery/farewell and the C17 exit/animation remain unchanged. Omitting the HUD animation's own wait can shorten the earlier handover, not the post-farewell exit graph; exact runtime timing remains unproven.
 
-## Verification — still to run
+## Verification history — before focused QA
 
 Product code and focused tests are written; **not yet verified**. No pytest, seed build, game or launcher has run by this track. The player-session rule and subsequent evening embargo prohibit verification now. No unrun check is a pass.
 
@@ -86,7 +88,7 @@ This sole row covers both fee and cosmetic acceptance and is not dropped while c
 
 The copied operator driver is a single fixed-10 Courage visit on Longshot 3.2.0, at most seven minutes, distinct from this human Longshot 4 row. It must prove the exact mod load, resolved spoken amount, debit, one local grant/heal, farewell and post-control observation. No live result is claimed; its precursor's passes do not qualify the revised packet.
 
-## Held commits and operator handoff
+## Initial held commits and operator handoff
 
 - Fee feature: `7263a7187efcddb421e1fe2bbe40097d1dca0115`.
 - Separate cosmetic repair: `eec1eddcbfb8f400daaa6c1d55ea60734e6419b3`.
@@ -129,3 +131,26 @@ After the fixed build, run `python -I -B visits-v1/qualify.py --game-closed-auth
 The orchestrator's 11:12 instruction supersedes the earlier clean-gap allowance: **no pytest, Ruff-with-tests, QA or build until the actual evening GAME CLOSED instruction, even if a process check is briefly clean**. Reading, writing and Git only. The private QA/UI/build/qualifier commands now require explicit `--game-closed-authorized` before any query, check or build; builds still need their separate GO. No watcher, timer or waiting loop is active. Everything remains written-not-verified; this is a deferral, not a pass.
 
 The copied local loader already had strict prefix/blank-query refusal, but its runtime path still aborted on one foreign reading. It now reuses the packet's three-reading decision, holding title inputs and loaded-map promotion during the first two odd readings. The shared loader outside this private packet is untouched. Four loader regressions are written in addition to the three outer-guard cases; all seven are unrun.
+
+## Focused QA authorization and result
+
+On 7 December the orchestrator authorized **focused QA only** after the game closed: format/lint and this track's synthetic/native cases, at two pytest processes, one generator worker, BelowNormal and windowless, each command under two minutes. This was **not** permission for seed builds, off proofs, fixture extension, drivers, sweeps or staging. No such work ran. Every executed command had a fresh successful zero-game process check; the runner also stopped on an in-flight nonzero/failed query.
+
+The first fee/caller run printed **302 passed, 11 failed** in 68.98 seconds. The failure payload showed the supported inline location's `type` and `vanilla` metadata disappearing when the fixed-fee rule replaced the whole mapping. The product helper now retains every old mapping field and replaces only `rule` and `source`. No fixture, assertion, location admission or native access rule was weakened. Existing new consumer tests caught this bug through app validation and generator/tracker reconstruction.
+
+**Final checks, all after that one-line product fix:**
+
+| Focused check | Result |
+|---|---|
+| Fee/settings/app-schema/tracker synthetic files | **313 passed**, 69.93 s |
+| Cosmetic/fairy/gift/bag synthetic files | **108 passed**, 3.38 s |
+| Native fee/localization and Courage callers | **17 passed**, 20.62 s |
+| Ruff format check and lint, 16 changed Python files | **Passed**, 3.50 s total guarded stage |
+
+Synthetic fee command: `uv run --with pytest-xdist pytest -n 2 -q tests/test_fairy_prices.py tests/test_fairy_prices_consumers.py tests/test_settings.py tests/test_shop_settings.py tests/test_app.py::test_schema_is_exhaustive_and_replay_preserves_values tests/test_app_schema.py tests/test_tracker_logic.py tests/test_tracker_vanilla_rows.py`. Cosmetic and native commands are the lists above, also with `-q`. Dump variables were absent for synthetic runs and set only on the native command.
+
+These include all **114 newly written parametrized cases**, plus callers; every named numeric boundary (0/10/200/201/500/501/1000), missing Lullaby/Din, unshuffled pricing and existing-string vectors ran. Native coverage confirms all six guarded debit/check/default edits, 16-language number/grammar controls, unchanged unrelated flow operations, and the ordinary/Container/Piece Courage cleanup paths. The seven private driver guard cases remain **unrun**, outside this focused product QA. No actual settings-surface browser check was attempted in this restricted window.
+
+**QA product commit:** `9ed4c17e73284b9cc084829c1a602aa7b8cbcb8a`, one semantic line in `world/fairy_prices.py` plus scoped Ruff formatting. The earlier separate cosmetic commit remains distinct. The initial seam line-number table predates formatting; the correction adds the old mapping expansion beside `rule`/`source`.
+
+**Still restricted/unproven:** full gates, same-seed whole-output vanilla comparison, real fixed packet, private driver qualification/execution, staged row and human Longshot 4 result. The prepared packet/proof examples above still name the earlier unverified product pin; **replace that pin with the reviewed QA head before any separately authorized future build**. No fixture or driver was extended or run during this QA window. The one combined three-minute fixed-10 Courage/outline row remains for another day.
