@@ -5,6 +5,7 @@ Windows uses installed Edge; elsewhere install Playwright Chromium. CLAWSHOT_CHR
 """
 
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -125,3 +126,46 @@ def test_single_missed_status_never_warns_and_next_success_resets_the_streak(bro
             page.wait_for_function(f"() => pollMisses === {1 if expected == 3 else 0}")
             assert count == expected
             assert page.locator("#job-connection-warning").is_hidden()
+
+
+@pytest.mark.parametrize("screen", ["game", "tracker"])
+@pytest.mark.parametrize("width", [620, 1280])
+def test_project_links_are_visible_open_separately_and_never_enter_obs(browser_page, screen, width):
+    page = browser_page
+    page.set_viewport_size({"width": width, "height": 860})
+    opened = []
+
+    def external(route):
+        opened.append((route.request.url, route.request.headers))
+        route.fulfill(content_type="text/html", body="<title>Synthetic external destination</title>")
+
+    page.context.route(re.compile(r"^https://"), external)
+    with running_server() as server:
+        page.goto(server.origin + server.prefix)
+        page.wait_for_function("() => document.documentElement.dataset.ready === 'true'")
+        page.get_by_role("button", name="No", exact=True).click()
+        page.locator(f"[data-screen='{screen}']").click()
+        for name, url in [
+            ("GitHub", "https://github.com/hiKareeem/Clawshot"),
+            ("Discord", "https://discord.gg/7R5ZXPcJqn"),
+        ]:
+            link = page.get_by_role("link", name=name, exact=True)
+            assert link.is_visible()
+            box = link.bounding_box()
+            assert box and 0 <= box["x"] < box["x"] + box["width"] <= width
+            with page.expect_popup() as popup:
+                link.click()
+            target = popup.value
+            target.wait_for_load_state()
+            assert target.url == url
+            assert target.evaluate("() => window.opener === null")
+            assert page.url == server.origin + server.prefix + "#" + screen
+            target.close()
+        assert [url for url, _ in opened] == [
+            "https://github.com/hiKareeem/Clawshot",
+            "https://discord.gg/7R5ZXPcJqn",
+        ]
+        assert all("referer" not in headers for _, headers in opened)
+        shot(page, f"links-{screen}-{width}.png")
+        page.goto(server.origin + server.prefix + "tracker.html")
+        assert page.locator("a[href^='https://']").count() == 0

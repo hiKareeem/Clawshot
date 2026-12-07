@@ -86,3 +86,20 @@ evidence, not a deduction from a pot's drop table.
   counts this room's pot kill as a carried-weapon requirement.
 - No new game play or placement sweep. This changes the logic model under the explicitly
   approved exception; it does not patch the crate, enemy, pot, token or game save.
+
+## 4. Project and community links
+
+The shared app header now always shows GitHub and the README's Discord invite, including
+Tracker and narrow layouts. They use the existing release-link convention: a new browser
+target with `noopener noreferrer`. The OBS HTML contains neither link.
+
+- Scoped Ruff format/lint: pass.
+- `tests/test_ui_browser.py`: **8 passed** (four polling regressions plus main/Tracker at
+  620 and 1280 px). Clicks opened the correct separate destinations, with no opener or referrer,
+  while the app stayed on its selected screen. The final run intercepted external navigation
+  with an explicit HTTPS regex; no outside page was fetched in that run.
+- Test setup corrections: screen navigation intentionally adds a fragment; the original
+  popup glob missed Discord's redirect, so the final fixture uses explicit regex interception.
+- Viewed `screenshots/links-game-1280.png` and `screenshots/links-tracker-620.png`; also retained
+  `screenshots/links-game-620.png` and `screenshots/links-tracker-1280.png` privately.
+- Native pywebview / OS-browser handoff is not separately launched; no game row needed.

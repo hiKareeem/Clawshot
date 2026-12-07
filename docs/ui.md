@@ -25,10 +25,12 @@ uv run python -m clawshot.ui --no-open        # print a local URL; no window, br
 
 Python 3.12+, no JavaScript build step. The optional `ui` extra includes pywebview (BSD-3-Clause)
 and texture2ddecoder (MIT) for [local tracker icons](tracker.md#local-icons-and-fallback).
-The page, scripts and styles are local, and the page itself makes no external requests. Once running,
-Clawshot's only outside request is the opt-in [update check](#update-check), and only after you say Yes. A pywebview
-window needs its platform web engine (WebView2 on Windows; native WebKit on macOS; an appropriate
-system GTK/WebKit installation on Linux). The browser route needs no pywebview dependency.
+The page, scripts and styles are local; no external site is contacted just to show them.
+The always-visible **GitHub** and **Discord** links in the header open in your browser only when
+clicked, on the main screens and Tracker, never the OBS view. The opt-in [update check](#update-check)
+contacts GitHub only after you say Yes. A pywebview window needs its platform web engine
+(WebView2 on Windows; native WebKit on macOS; an appropriate system GTK/WebKit installation on Linux).
+The browser route needs no pywebview dependency.
 The browser's click-only Browse dialogs use standard-library tkinter, opened over the browser
 window, on Windows and Linux, and the system chooser through `osascript` on macOS; if neither is
 available, paste a path instead. No Qt/PySide dependency is added by Clawshot.
