@@ -1,16 +1,14 @@
-"""Child Gold Skulltulas that pop out of a tree or crate, or wait on Kakariko's walls, must be killed
-(Kareem, 2026-11-22; plans/rounds/r21-sticks.md)."""
+"""Pop-out/wall Skulltulas need a kill; the guard house supplies its own throwable pots."""
 
 import pytest
 
-from clawshot.world import CHILD, Search, build_world, load_spec
+from clawshot.world import ADULT, CHILD, Search, build_world, load_spec
 
 
 @pytest.mark.parametrize(
     ("token", "region"),
     [
         ("LLR GS Tree", "Lon Lon Ranch"),
-        ("Market GS Guard House", "Market Guard House"),
         ("ZF GS Tree", "Zoras Fountain"),
         ("Kak GS House Under Construction", "Kakariko Village"),
         ("Kak GS Skulltula House", "Kakariko Village"),
@@ -30,6 +28,17 @@ def test_a_child_token_needs_a_kill(token, region):
     assert not search.can_access(world.locations[token], CHILD)
     search.collect("Slingshot")
     assert search.can_access(world.locations[token], CHILD)
+
+
+def test_guard_house_crate_token_needs_no_carried_weapon_but_remains_child_only():
+    spec = load_spec()
+    spec["start"] = "Market Guard House"
+    world = build_world(spec)
+    token = world.locations["Market GS Guard House"]
+    search = Search(world)
+    assert search.can_access(token, CHILD)
+    assert not token.rule({}, ADULT, 1)
+    assert not search.inventory(CHILD).get("Deku Stick Drop")
 
 
 def test_the_bean_patch_token_does_not_count_on_a_reflected_scrub_nut():

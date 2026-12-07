@@ -1,0 +1,214 @@
+"""Optional real Chromium regressions: synthetic HTTP fixtures, no native actions or game.
+
+Run with ``uv run --with playwright --with pytest-xdist pytest -n 2 tests/test_ui_browser.py``.
+Windows uses installed Edge; elsewhere install Playwright Chromium. CLAWSHOT_CHROMIUM can pin an executable.
+"""
+
+import os
+import re
+import sys
+from pathlib import Path
+
+import pytest
+from test_ui import running_server
+
+playwright = pytest.importorskip("playwright.sync_api")
+
+
+@pytest.fixture
+def browser_page():
+    with playwright.sync_playwright() as driver:
+        options = {"headless": True, "args": ["--headless=new"]}
+        if executable := os.environ.get("CLAWSHOT_CHROMIUM"):
+            options["executable_path"] = executable
+        elif sys.platform == "win32":
+            options["channel"] = "msedge"
+        browser = driver.chromium.launch(**options)
+        page = browser.new_page(viewport={"width": 1280, "height": 860})
+        try:
+            yield page
+        finally:
+            browser.close()
+
+
+def shot(page, name):
+    if folder := os.environ.get("CLAWSHOT_UI_SHOTS"):
+        target = Path(folder)
+        target.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=target / name, full_page=True)
+
+
+@pytest.mark.parametrize("status,playing", [("running", False), ("idle", True), ("idle", False)])
+def test_missed_status_retries_backs_off_and_recovers_without_reload(browser_page, status, playing):
+    page = browser_page
+    with running_server() as server:
+        misses = 0
+        recovering = False
+
+        def job(route):
+            nonlocal misses
+            if not recovering:
+                misses += 1
+                route.abort("failed")
+            else:
+                state = server.app.job_view()
+                state["status"] = status
+                state["play"] = {"running": playing}
+                route.fulfill(json=state)
+
+        page.clock.install(time=1_000_000)
+        page.clock.pause_at(1_001_000)
+        page.route("**/api/job", job)
+        page.goto(server.origin + server.prefix)
+        page.wait_for_function("() => document.documentElement.dataset.ready === 'true'")
+        page.get_by_role("button", name="No", exact=True).click()
+        warning = page.locator("#job-connection-warning")
+        assert misses == 1 and warning.is_hidden()
+        for delay, expected in [(1000, 2), (2000, 3), (4000, 4), (8000, 5), (15000, 6)]:
+            page.clock.run_for(delay - 1)
+            assert misses == expected - 1
+            page.clock.run_for(1)
+            page.wait_for_function(f"() => pollMisses === {min(expected, 5)}")
+            assert misses == expected
+            assert warning.is_visible() == (expected >= 3)
+        assert "restart Clawshot" in warning.inner_text()
+        shot(page, "job-disconnected.png")
+        # A separate application error must survive a successful status response.
+        page.evaluate("error('Synthetic action refused')")
+        recovering = True
+        page.clock.run_for(15000)
+        page.wait_for_function("() => pollMisses === 0")
+        assert warning.is_hidden()
+        assert page.locator("#alert").inner_text() == "Synthetic action refused"
+        assert (
+            page.locator("#job-state")
+            .inner_text()
+            .startswith("Working locally" if status == "running" else "Your current game")
+        )
+        shot(page, "job-recovered.png")
+        requests = []
+        page.on("request", lambda request: requests.append(request.url) if request.url.endswith("/api/job") else None)
+        interval = 500 if status == "running" else 1000
+        page.clock.run_for(interval - 1)
+        assert not requests
+        if status == "running" or playing:
+            with page.expect_request("**/api/job"):
+                page.clock.run_for(1)
+            assert len(requests) == 1
+        else:
+            page.clock.run_for(1000)
+            page.evaluate("() => document.readyState")
+            assert not requests
+
+
+def test_single_missed_status_never_warns_and_next_success_resets_the_streak(browser_page):
+    page = browser_page
+    with running_server() as server:
+        count = 0
+
+        def job(route):
+            nonlocal count
+            count += 1
+            if count in (1, 3):
+                route.abort("failed")
+            else:
+                state = server.app.job_view()
+                state["play"] = {"running": True}
+                route.fulfill(json=state)
+
+        page.clock.install(time=1_000_000)
+        page.clock.pause_at(1_001_000)
+        page.route("**/api/job", job)
+        page.goto(server.origin + server.prefix)
+        page.wait_for_function("() => document.documentElement.dataset.ready === 'true'")
+        for expected in (2, 3, 4):
+            page.clock.run_for(1000)
+            page.wait_for_function(f"() => pollMisses === {1 if expected == 3 else 0}")
+            assert count == expected
+            assert page.locator("#job-connection-warning").is_hidden()
+
+
+@pytest.mark.parametrize("screen", ["game", "tracker"])
+@pytest.mark.parametrize("width", [620, 1280])
+def test_project_links_are_visible_open_separately_and_never_enter_obs(browser_page, screen, width):
+    page = browser_page
+    page.set_viewport_size({"width": width, "height": 860})
+    opened = []
+
+    def external(route):
+        opened.append((route.request.url, route.request.headers))
+        route.fulfill(content_type="text/html", body="<title>Synthetic external destination</title>")
+
+    page.context.route(re.compile(r"^https://"), external)
+    with running_server() as server:
+        page.goto(server.origin + server.prefix)
+        page.wait_for_function("() => document.documentElement.dataset.ready === 'true'")
+        page.get_by_role("button", name="No", exact=True).click()
+        page.locator(f"[data-screen='{screen}']").click()
+        for name, url in [
+            ("GitHub", "https://github.com/hiKareeem/Clawshot"),
+            ("Discord", "https://discord.gg/7R5ZXPcJqn"),
+        ]:
+            link = page.get_by_role("link", name=name, exact=True)
+            assert link.is_visible()
+            box = link.bounding_box()
+            assert box and 0 <= box["x"] < box["x"] + box["width"] <= width
+            with page.expect_popup() as popup:
+                link.click()
+            target = popup.value
+            target.wait_for_load_state()
+            assert target.url == url
+            assert target.evaluate("() => window.opener === null")
+            assert page.url == server.origin + server.prefix + "#" + screen
+            target.close()
+        assert [url for url, _ in opened] == [
+            "https://github.com/hiKareeem/Clawshot",
+            "https://discord.gg/7R5ZXPcJqn",
+        ]
+        assert all("referer" not in headers for _, headers in opened)
+        shot(page, f"links-{screen}-{width}.png")
+        page.goto(server.origin + server.prefix + "tracker.html")
+        assert page.locator("a[href^='https://']").count() == 0
+
+
+def test_closed_shelf_explains_only_the_selected_ages_unmet_release(browser_page):
+    from test_tracker_logic_ui import check, snapshot
+    from test_tracker_stock import closed_world
+
+    from clawshot.tracker.logic import _stock_hint, _stock_rules
+    from clawshot.world import Search
+
+    page = browser_page
+    world = closed_world()
+    entry = check("KF Shop Item 1", None, (False, False, False))
+    entry["label"] = "Kokiri Shop Top Far-Left Shelf"
+    entry["kind"] = "shop"
+    entry["stock_release"] = _stock_hint(entry, Search(world), *_stock_rules(world)[entry["id"]])
+    snap = snapshot()
+    snap["state"]["areas"] = [
+        {
+            "name": "Kokiri Forest",
+            "collected": 0,
+            "total": 1,
+            "unknown": 1,
+            "checks": [entry],
+            "in_logic": dict.fromkeys(("child", "adult", "either"), 0),
+        }
+    ]
+    page.route("**/api/tracker", lambda route: route.fulfill(json=snap))
+    with running_server() as server:
+        page.goto(server.origin + server.prefix)
+        page.wait_for_function("() => document.documentElement.dataset.ready === 'true'")
+        page.get_by_role("button", name="No", exact=True).click()
+        page.locator("[data-screen='checks']").click()
+        page.locator("#tracker-age").select_option("child")
+        page.locator("[data-check='KF Shop Item 1']").hover()
+        details = page.locator("#check-details")
+        playwright.expect(details).to_contain_text("Opens after Mido lets you past.")
+        assert "Showed Mido Sword" not in details.inner_text()
+        assert "is_adult" not in details.inner_text()
+        shot(page, "shelf-child-release.png")
+        page.locator("#tracker-age").select_option("adult")
+        page.locator("[data-check='KF Shop Item 1']").hover()
+        playwright.expect(details).not_to_contain_text("Shelf release")
+        shot(page, "shelf-adult-route.png")

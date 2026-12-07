@@ -175,6 +175,12 @@ can be marked.
   saved Gohma completion; Keaton Mask access waits for the saved letter-show event, not merely the letter.
   An area blocked solely by one undone event can show an **After:** hint. Other story steps are worked
   out from the logic itself; the generator's reachability is unchanged.
+- **Shop shelf releases.** Point at an out-of-logic shelf to see **Shelf release** in the side
+  panel when its own stock-release requirement is unmet for the selected age. For example,
+  five Kokiri shelves say **Opens after Mido lets you past** as child. This note disappears
+  once the release is satisfied; a price or route failure alone does not blame the story.
+  Adult-only shelves, King Dodongo releases and the prior-Blue-Fire releases have their own
+  plain-language guidance. This changes no search result, availability, price or placement.
 - **Goron's Bracelet.** A child's Bracelet your save shows you own counts for child strength wherever
   you found it, including a chest. Adult Silver or Golden Gauntlets alone do not count as the child's
   Bracelet. This is a tracker-only adjustment: the seed's own logic still relies only on Darunia's gift.

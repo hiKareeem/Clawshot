@@ -25,10 +25,12 @@ uv run python -m clawshot.ui --no-open        # print a local URL; no window, br
 
 Python 3.12+, no JavaScript build step. The optional `ui` extra includes pywebview (BSD-3-Clause)
 and texture2ddecoder (MIT) for [local tracker icons](tracker.md#local-icons-and-fallback).
-The page, scripts and styles are local, and the page itself makes no external requests. Once running,
-Clawshot's only outside request is the opt-in [update check](#update-check), and only after you say Yes. A pywebview
-window needs its platform web engine (WebView2 on Windows; native WebKit on macOS; an appropriate
-system GTK/WebKit installation on Linux). The browser route needs no pywebview dependency.
+The page, scripts and styles are local; no external site is contacted just to show them.
+The always-visible **GitHub** and **Discord** links in the header open in your browser only when
+clicked, on the main screens and Tracker, never the OBS view. The opt-in [update check](#update-check)
+contacts GitHub only after you say Yes. A pywebview window needs its platform web engine
+(WebView2 on Windows; native WebKit on macOS; an appropriate system GTK/WebKit installation on Linux).
+The browser route needs no pywebview dependency.
 The browser's click-only Browse dialogs use standard-library tkinter, opened over the browser
 window, on Windows and Linux, and the system chooser through `osascript` on macOS; if neither is
 available, paste a path instead. No Qt/PySide dependency is added by Clawshot.
@@ -124,15 +126,16 @@ the pack's checked launch code. For **Hookshot and Longshot 3.x**, it starts the
 the folder-root launcher, with `HOS_MODS=output`, `--user output/user`, no `HOS_FS_OVERLAY`, and the game's
 update check off. For **Longshot 4**, Play starts the built version's `Longshot.exe` (Linux: `Longshot`)
 with the seed's own profile ([Longshot advanced setup](https://longshot.magicbean.dev/settings/advanced/)).
-It checks the build is up to date immediately before starting. Build a missing or stale version in the Longshot
-Launcher, then try Play again. A version change between the check and start, or a game-requested restart, can
-still open Longshot's normal build window; see the [seed-pack guide](seed-pack.md#longshot-4-play).
+It checks the build is up to date immediately before starting. If refused, start the game once from
+the Longshot Launcher, let it finish preparing, quit, then try Play again. Build it there first if
+it has never been built. A version change between the check and start, or a game-requested restart,
+can still open Longshot's normal build window; see the [seed-pack guide](seed-pack.md#longshot-4-play).
 Clawshot does not start an emulator.
 
-**After a Longshot or graphics driver update:** Play may say "Open the Longshot Launcher and build the game,
-then press Play again." Open the Longshot Launcher, start the game there once and let it finish preparing.
-Quit the game, then press **Play** in Clawshot again. It may only need to prepare shaders again, not rebuild
-the whole game. Clawshot does not run that preparation for you.
+**After a Longshot or graphics driver update:** Play may ask you to start the game once from the
+Longshot Launcher. Let it finish preparing, quit, then press **Play** in Clawshot again. If the game
+has never been built, build it in the launcher first. An already-built game may only need preparation
+after an update, not a full rebuild. Clawshot does not run that preparation for you.
 
 Each new output includes `clawshot-seed.json` with its seed number, settings, file digest,
 Clawshot version and supported game build. Play checks this record and the seed contents, not
@@ -388,6 +391,14 @@ files. Both shell entry points are executable in the zip; an existing release is
 
 ## Troubleshooting
 
+### Why does the page say it cannot refresh game and seed status?
+
+One missed status request is retried silently. After three consecutive misses, the main page
+shows a warning and keeps retrying, with pauses growing to 15 seconds. The next successful
+request clears that warning automatically; generation and the game are not restarted.
+Keep Clawshot's terminal open. If it closed, start Clawshot again and use the new page.
+The tracker polls independently, so it can keep working while main-page status reconnects.
+
 ### Where do I get the game, and which version do I need?
 
 Clawshot provides and downloads no game files. Dump your own Nintendo Switch 2 copy of *Ocarina
@@ -417,7 +428,8 @@ Not every item or route has been played.
   since 2026-11-13.
 - **Longshot 4:** get the Longshot Launcher from <https://longshot.magicbean.dev/download> and build the
   default version from your own dump. On Game, choose the launcher folder or its data folder and press
-  **Detect**. If the build is missing or stale, build it in the launcher, then retry.
+  **Detect**. If Play asks for preparation, start the game once there, let it finish preparing,
+  quit and try Play again. Build it there first if it has never been built.
 - **Longshot 3.x:** choose the game folder containing `bin/longshot.exe` on Windows or `bin/longshot`
   on Linux, or the 3.x launcher folder (see **Game** above), then press **Detect**.
 

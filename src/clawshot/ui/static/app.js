@@ -15,6 +15,7 @@ let settingsString = "CS1",
   revision = 0,
   timer,
   pollTimer;
+let pollMisses = 0;
 let shareString = "";
 let busy = false,
   resultShown = false,
@@ -1355,13 +1356,16 @@ function renderJob(state) {
 async function refreshJob() {
   clearTimeout(pollTimer);
   try {
-    renderJob(await api("job"));
+    const state = await api("job");
+    pollMisses = 0;
+    $("job-connection-warning").hidden = true;
+    renderJob(state);
     if (busy || playState.running)
       pollTimer = setTimeout(refreshJob, busy ? 500 : 1000);
-  } catch (e) {
-    error(
-      e.message + ". Check the local server terminal; reload to reconnect.",
-    );
+  } catch {
+    pollMisses = Math.min(pollMisses + 1, 5);
+    $("job-connection-warning").hidden = pollMisses < 3;
+    pollTimer = setTimeout(refreshJob, Math.min(1000 * 2 ** (pollMisses - 1), 15000));
   }
 }
 async function normalizePath(input) {

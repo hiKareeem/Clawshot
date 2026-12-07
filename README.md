@@ -41,7 +41,8 @@ that output. Clawshot is not affiliated with or endorsed by Nintendo.
    choose the launcher folder or its data folder. Play uses the default built 4 version even if the launcher also
    keeps 3.x builds; choosing a 3.x game folder containing `bin` directly still uses 3.x. For Hookshot, choose
    its game folder containing `bin`. Quit any running game and wait for any Longshot start or build to finish,
-   then press **Play**. If the Longshot 4 build is missing or stale, build it in the Longshot Launcher and retry.
+   then press **Play**. If Longshot 4 needs preparing, start the game once from the Longshot Launcher,
+   let it finish preparing, quit, then press **Play** again. Build it there first if it has never been built.
    Start a new game unless continuing this seed. Longshot 4 saves in this seed's own `profile/saves`; Hookshot
    and Longshot 3.x keep using `user`. [What Play copies and keeps](docs/seed-pack.md#longshot-4-play).
    **Emulator instead:** back up your normal saves, then **Copy to my emulator**, choose this game's
@@ -372,6 +373,15 @@ Kareem checked the tracker with prepared saves and the unmodified game, and chec
   remain untried ([played result](plans/rounds/r27-stable-obs.md#played-results)).
 
 Story-dialogue skipping is not available yet; it is withdrawn for 0.2.3.
+
+### Automated Great Fairy checks
+
+All six fountains have a completed automated heart-reward visit on **Longshot 3.2.0 with
+Clawshot 0.3.7**: Death Mountain summit, Hyrule Castle, Zora's Fountain, Desert Colossus,
+Death Mountain Crater and Ganondorf's Castle. The selected cases verified the award, healed
+hearts, farewell and return of movement. **These were not played by hand and were not run
+on Longshot 4.** Not every reward/age combination or approach route is covered
+([visit evidence and fixture limits](plans/rounds/r28-great-fairies.md)).
 
 ### Known issues
 

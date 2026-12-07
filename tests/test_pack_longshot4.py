@@ -416,16 +416,18 @@ def info_result(up_to_date=True, code=0, *, nested=True):
 def test_preflight_refuses_stale_missing_or_failed_builds_without_start(home4, seed, monkeypatch, up_to_date, code):
     plan = runtime.launch_plan(seed, home4.launcher)
     monkeypatch.setattr(runtime.subprocess, "Popen", lambda *a, **k: pytest.fail("must not start"))
-    with pytest.raises(PackError, match="Open the Longshot Launcher and build"):
+    with pytest.raises(PackError, match="Start the game once from the Longshot Launcher") as refusal:
         runtime.start_game(plan, process_lister=lambda: [], runner=lambda *a, **k: info_result(up_to_date, code))
     assert not Path(plan["log"]).exists()
+    assert "finish preparing, then quit and press Play again" in str(refusal.value)
+    assert "never been built" in str(refusal.value)
 
 
 @pytest.mark.parametrize("output", ["", "not-json", "[]", '{"info":null}', '{"build":{}}'])
 def test_preflight_without_valid_true_result_refuses(home4, seed, monkeypatch, output):
     plan = runtime.launch_plan(seed, home4.launcher)
     monkeypatch.setattr(runtime.subprocess, "Popen", lambda *a, **k: pytest.fail("must not start"))
-    with pytest.raises(PackError, match="Open the Longshot Launcher and build"):
+    with pytest.raises(PackError, match="Start the game once from the Longshot Launcher"):
         runtime.start_game(
             plan, process_lister=lambda: [], runner=lambda *a, **k: SimpleNamespace(returncode=0, stdout=output)
         )

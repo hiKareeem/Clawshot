@@ -1,4 +1,4 @@
-"""All sixteen native archives: replace only both Sheik tool lines and compose with stone text."""
+"""All native archives: repeat and first-arrival Sheik directions, with inverse checks and stone composition."""
 
 import pytest
 
@@ -25,15 +25,36 @@ def test_sheik_directions_in_every_language_preserve_all_other_messages(romfs):
         composed = text.stone_lines_transform({stone: "A separate synthetic rumor."})(data)
         before = sarc.read(composed)
         after = sarc.read(transform(composed))
-        expected = msbt.read(before[text.SHEIK_MESSAGES])
-        changed = msbt.read(after[text.SHEIK_MESSAGES])
-        for label in text.SHEIK_TOOL_LABELS:
-            shown = msbt.plain(changed.messages[label])
-            assert location in shown.replace("\n", " ")
-            assert "Hookshot" in shown
-            assert msbt.Tag(0, 3, text.HIGHLIGHT) in changed.messages[label]
-            assert msbt.Tag(0, 3, text.RESET) in changed.messages[label]
-            changed.messages[label] = expected.messages[label]
-        assert changed == expected
-        after[text.SHEIK_MESSAGES] = before[text.SHEIK_MESSAGES]
+        targets = {
+            text.SHEIK_MESSAGES: text.SHEIK_TOOL_LABELS,
+            text.SHEIK_ARRIVAL_MESSAGES: text.SHEIK_ARRIVAL_LABELS,
+        }
+        assert {file for file in before if before[file] != after[file]} == set(targets)
+        for file, labels in targets.items():
+            expected = msbt.read(before[file])
+            changed = msbt.read(after[file])
+            assert {label for label in expected.messages if expected.messages[label] != changed.messages[label]} == set(
+                labels
+            )
+            clue_labels = text.SHEIK_TOOL_LABELS if file == text.SHEIK_MESSAGES else ("Dm_TimeTemple_0055_0025",)
+            for label in labels:
+                shown = msbt.plain(changed.messages[label])
+                if label in clue_labels:
+                    assert location in shown.replace("\n", " ")
+                    assert "Hookshot" in shown
+                    assert msbt.Tag(0, 3, text.HIGHLIGHT) in changed.messages[label]
+                    assert msbt.Tag(0, 3, text.RESET) in changed.messages[label]
+                assert "Kakariko" not in shown
+                if file == text.SHEIK_ARRIVAL_MESSAGES:
+                    assert not any(
+                        isinstance(part, msbt.Tag) and (part.group, part.type) == (0, 0)
+                        for part in changed.messages[label]
+                    ), (path, label)
+                    if label in ("Dm_TimeTemple_0055_0024", "Dm_TimeTemple_0055_0028"):
+                        assert text.keep_style(changed.messages[label], []) == text._giver_style(
+                            expected.messages[label]
+                        )
+                changed.messages[label] = expected.messages[label]
+            assert changed == expected
+            after[file] = before[file]
         assert after == before
