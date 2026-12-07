@@ -57,24 +57,28 @@ The same seed and settings were independently built using the round-start 0.3.8 
 
 The first full-world comparison attempt hit its bounded tool deadline before writing output; its process exited. An empty shuffle was then refused by the existing progressive-item policy. The admitted test slice above is the completed comparison; neither failed setup is counted as evidence.
 
-## Private packets and hand acceptance
+## State at round close
 
-Four full natural seeds were rebuilt individually from the prior round's pinned recipes on the provisional product commit `108d506791fceca89e2bf56209675907bcc0d20c`. Every shuffled placement matched its stored inventory: **1,724 of 1,724** across the four outputs. Each build used one worker, BelowNormal priority, hidden windows and fresh fail-closed game-process checks. An earlier attempt was stopped by the guard when an operator-run game appeared; that interrupted attempt is not a completed build.
+**Built product head:** `108d506791fceca89e2bf56209675907bcc0d20c`; subsequent commits change this evidence record only. Method A remains provisional pending Kareem's confirmation. Four full natural seeds were rebuilt individually from the prior round's pinned recipes on that head. Every shuffled placement matched its stored inventory: **1,724 of 1,724** across the four outputs. Each build used one worker, BelowNormal priority, hidden windows and fresh fail-closed game-process checks. An earlier attempt was stopped by the guard when an operator-run game appeared; that interrupted attempt is not a completed build.
 
-Four replacement Longshot 4 rows are staged using the shared stager, revision 3, from the main checkout's interpreter. Each has its own copied seed, writable library-derived baseline, slot 03, pinned hashes and fresh-save reset on every start. Staging executed no runtime command and wrote nothing into an installed launcher or existing player profile. The operator must still check `info` and boot these replacement rows before they are player-ready.
+All four handover families and the native Hyrule Castle control now have an accepted **AUTOMATED PASS on Longshot 3.2.0**. The first Ganondorf's Castle and summit attempts remain separate UNCLEAR results, as does PREP.
+
+Four replacement Longshot 4 rows are staged using the shared stager, revision 3, from the main checkout's interpreter. Each has its own copied seed, writable library-derived baseline, slot 03, pinned hashes and fresh-save reset on every start. Staging executed no runtime command and wrote nothing into an installed launcher or existing player profile. Staging and profile boots alone do not qualify a fountain scene or replace hand acceptance.
 
 The operator's initial four profile boots did **not** load their saves: the native save list reported no usable slot record, and no map line followed. The stager had accepted descriptive baseline-folder names as account IDs. Those initial profiles remain untouched and retired; they establish no fountain behavior. Replacement profiles use byte-identical baseline copies under a canonical 32-hex account ID. The shared stager now rejects invalid account-folder names before writes. An independent check verified all four replacement seed/baseline pairings, source/copy/staged hashes, product commit and slot; the Hyrule baseline's historical “control” label is not a different reward fixture.
 
 | Hand row | Minutes | Acceptance focus |
 |---|---|---|
-| Hyrule Castle / ordinary family | 2 | Correct Container get and heal; no original Spin Attack explanation/card |
-| Crater / Wisdom | 2 | Correct get/heal, retained magic-gauge continuation; no doubled-magic claim |
-| Ganondorf's Castle / Courage | 2 | Correct get/heal, retained defense gauge; no original protection claim |
-| Summit / Din | 4 | Correct get/heal, no spell explanation; includes 2 minutes for Save/Continue and repeat summon |
+| `HC-HEART-v2` — Hyrule Castle / ordinary family | 2 | Correct Container get and heal; no original Spin Attack explanation/card |
+| `DMC-HEART-v2` — Crater / Wisdom | 2 | Correct get/heal, retained magic-gauge continuation; no doubled-magic claim |
+| `OGC-HEART-v2` — Ganondorf's Castle / Courage | 2 | Correct get/heal, retained defense gauge; no original protection claim |
+| `SUMMIT-HEART-v2` — summit / Din | 4 | Correct get/heal, no spell explanation; includes 2 minutes for Save/Continue and repeat summon |
 
 All four require the farewell, usable walking/camera/pause and at least **20 seconds after control returns** watching for a late card. Checklists require closing both game and launcher first. Setup overruns stop the clock; unknown pages are not permission for blind A presses. The Crater baseline remains an explicitly **deliberate edited arrival, not naturally played**. The summit uses the existing-magic fixture and does not qualify Din's separate no-magic branch.
 
 The optional duplicate native-control human visit is dropped first and is not staged; it belongs in the headless matrix. Do not drop a family to claim a complete check. The four-family budget is **10 minutes total**, not four independently expandable sessions. No hand row has been played.
+
+**Still unproven at close:** Kareem's hands and method confirmation; Longshot 4 fairy behavior; repeat visits, leaving/re-entry and saved once-only persistence; Din's zero-magic case; natural Crater arrival; all reward/language combinations. The ONCE grade proves one local award during a measured visit, not a second visit or reload. PREP remains UNCLEAR under the first driver; the revised warm rule has offline coverage but no reported live PREP pass. The original frozen drivers and their receipts stay unchanged.
 
 ## Headless driver handoff
 
@@ -86,7 +90,7 @@ The driver retains v6's complete-page/two-fresh-frame reading rule, independent 
 
 PREP is explicit and separate: **10 minutes maximum**, plus five visits at **7 minutes maximum each**, for **45 minutes total**. Its warm-cache rule accepts proved pipeline completion, first present, clean stop and confirmed exit with either a fresh nonempty cache or a preexisting nonempty unchanged cache and **no rebuild logged**. Synthetic missing/empty/rebuilt/incomplete/unclean cases cannot use that exemption. Before/after metadata and the literal decision are retained; the driver never touches the installed cache.
 
-**Still unproven:** Din-family candidate behavior (its first attempt reached no award); human acceptance and Longshot 4 fountain behavior; repeat summon/re-entry persistence in the headless matrix; all reward combinations/languages; natural Crater arrival; Din's no-magic branch. The automated visits below are distinct from human acceptance. A successful boot alone is not a fairy presentation pass.
+**Acceptance boundary:** the automated visits below are distinct from human acceptance. Remaining gaps are listed in [State at round close](#state-at-round-close); a successful boot alone is not a fairy presentation pass.
 
 No public option, runtime code, patch-composition edit or pack resource entry was added. The user-facing release line remains withheld pending Kareem's method confirmation.
 
@@ -109,11 +113,14 @@ The operator accepted readiness separately from that unchanged-cache evidence an
 | Ganondorf's Castle, attempt 1 | 199 | MaxLife 16→20 proved | Not established | UNCLEAR: three mid-typing farewell readings; no blind input |
 | Ganondorf's Castle, attempt 2 | 244 | MaxLife 16→20; exact 500 fee | 7.89 s | PASS; no post-event card observed, observation complete |
 | Hyrule Castle native control | 238 | Native magic flag 0→1; exact 50 fee | 15.22 s | PASS; native Spin Attack card observed |
-| Summit shuffled Container | 383 | No award reached | Not reached | UNCLEAR: driver whole-page reading limit |
+| Summit shuffled Container, attempt 1 / first driver | 383 | No award reached | Not reached | UNCLEAR: driver whole-page reading limit |
+| Summit shuffled Container, attempt 2 / second driver | 240 | MaxLife 16→20; exact 25 fee (78→53) | 8.38 s | PASS; one get page, ONCE grade, no post-event cards, observation complete |
 
 The operator viewed the first Ganondorf's Castle attempt's ordinary farewell image: no obsolete explanation or card. That observation does not establish control return for that attempt. The native control's lower-left `Msg_RotarySlash` card was visible over **5.593 seconds of sampled observations**, frames **13163–13499**; this is not an exact full UI lifetime.
 
-The summit attempt held its fully drawn pre-grant `Dm_FairyFountain_Din_0001_01`, page 2, with its continue arrow. Both OCR channels read the leading standalone first-person `I` as `l`; whole-page completion remained empty across 250 samples. Samples 76–79 preserve a partial last word followed by three complete cropped readings. This is a driver reading limitation, not a demonstrated game fault; the Din family remains unproven.
+The first summit attempt held its fully drawn pre-grant `Dm_FairyFountain_Din_0001_01`, page 2, with its continue arrow. Both OCR channels read the leading standalone first-person `I` as `l`; whole-page completion remained empty across 250 samples. Samples 76–79 preserve a partial last word followed by three complete cropped readings. This is a driver reading limitation, not a demonstrated game fault; that attempt reached no award.
+
+The separate second-driver summit run passed on 7 December, **02:53:40–02:57:40**, after the operator's copy passed its 77-case qualification. MaxLife rose at frame **11302**; farewell `Dm_FairyFountain_0403_03` was dismissed before the measured return of control. This completes the selected four-family automated presentation coverage on 3.2.0, not human acceptance or repeat-visit qualification.
 
 ## Second driver: narrow OCR and warm-start qualification
 
@@ -125,6 +132,6 @@ The other families were also exposed: Power's `Dm_FairyFountain_Power_0002_01` p
 
 Warm PREP now accepts the approved first-present/clean-stop/confirmed-exit evidence without a completion line only when the nonempty cache is unchanged and no rebuild or explicit incomplete work is logged. It retains `pipelines.complete=false` and no completion count when none was proved. Cold/fresh-cache startup still needs completion proof.
 
-After the final script edits, offline qualification passed **77 stdlib cases**, compilation of **20 scripts**, verification of **13 frozen readers**, shell/PowerShell syntax and **five unchanged real written-input contracts**. This includes the recorded-sample replay, symmetric one-letter boundaries, negative inside-word/other-letter cases, stale-frame refusal, a warm start with no completion/title line, and preserved failure gates for missing/empty/changed/rebuilt/incomplete caches and bad launch/stop/exit evidence. No game, live bridge/process query, pytest or seed build ran. Only the summit arm is requested again, with its unchanged seven-minute cap.
+After the final script edits, offline qualification passed **77 stdlib cases**, compilation of **20 scripts**, verification of **13 frozen readers**, shell/PowerShell syntax and **five unchanged real written-input contracts**. This includes the recorded-sample replay, symmetric one-letter boundaries, negative inside-word/other-letter cases, stale-frame refusal, a warm start with no completion/title line, and preserved failure gates for missing/empty/changed/rebuilt/incomplete caches and bad launch/stop/exit evidence. No game, live bridge/process query, pytest or seed build ran during that qualification. It preceded the separate summit-only operator rerun above, whose seven-minute cap was unchanged.
 
-The second packet is frozen with **3,942 file hashes**. All **3,938** pinned files in the first packet were verified unchanged, and the copied seeds, baselines and reader snapshots are byte-identical. The summit-only rerun is pending; none of the second driver's offline results relabels the original summit or PREP attempt.
+The second packet is frozen with **3,942 file hashes**. All **3,938** pinned files in the first packet were verified unchanged, and the copied seeds, baselines and reader snapshots are byte-identical. Its subsequent summit PASS is a separate attempt; neither offline qualification nor that rerun relabels the original summit or PREP attempt.
