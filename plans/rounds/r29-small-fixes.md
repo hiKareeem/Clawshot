@@ -5,7 +5,8 @@
 The [round overview](r29-overview.md) assigns seven decided repairs, followed by research-only
 Dampé digging questions. The Market Guard House relaxation is Kareem's decision, based on his
 6 December 2026 play on Clawshot 0.3.8 / Longshot 4.0.0. No new public option is introduced.
-Each decided item has a separate commit. Game-facing changes remain **built, not played**.
+Each decided item has a separate commit. The sections below were written before the gate and the
+play check; [Gate and play result](#gate-and-play-result) at the end records both.
 
 ## 1. Main-page status recovery
 
@@ -157,12 +158,12 @@ No preflight, launch, save-copy or refusal condition changes.
 - Combined focused command: `tests/test_pack_longshot4.py tests/test_app_play.py
   tests/test_tracker_stock.py tests/test_tracker_logic.py tests/test_tracker_logic_ui.py
   tests/test_ui_browser.py tests/test_ui_release.py`: **229 passed**.
-- Test launches were held by the player-process guard during the operator's load checks;
+- Test launches were held by the player-process guard during the maintainer's load checks;
   no pytest started then. No runtime preparation or game launch by this track.
 
 ## 6. Why a shop shelf is closed
 
-The orchestrator approved extending the file scope to the existing `data/shops.toml`
+The maintainer approved extending the file scope to the existing `data/shops.toml`
 availability rows and `tracker/logic.py`. Added guidance-only `after` strings beside the unchanged
 release rules. The tracker compiles those rules once with the world's normal item/helper facts;
 it annotates only open, out-of-logic shelves whose release is unmet. The side panel's **Shelf release**
@@ -248,7 +249,8 @@ The checklist closes the launcher too, resets the private copy on every start an
 arrival boxes, control return and free child return. The 3-minute cap includes walking/earlier scenes;
 an overrun or unattempted step is UNCLEAR, never a shortened PASS. No timing is claimed from human
 play. This is the only row; no optional row is requested ahead of it.
-The operator's exact-profile info/boot check and Kareem's reading remain pending.
+The row booted on Longshot 4.0.0 and Kareem played it on 7 December: see
+[Gate and play result](#gate-and-play-result).
 
 The two five-box columns for review are in [Arrival reading order](#arrival-reading-order-for-review).
 Dampé digging remains research-only until the separate question is answered.
@@ -300,3 +302,26 @@ facts. These rows are alternatives, not cumulative requests. The recommended pai
 11 minutes; drop the cap experiment first, then the arbitrary-soil experiment. The peer's optional
 ten extra dig checks are a separate feature and are not proposed: no new checks, pool or logic changes.
 All digging work stays research-only until the maintainer's question is answered.
+
+## Gate and play result
+
+**Gate, 7 December 2026, on the merge of this branch into main.** Format and lint clean. Synthetic tier
+7,133 passed, 1,079 skipped. Dump tier 1,060 passed, 3 skipped; native sample 1 passed. The three
+skips are the two standing ones (no 1.0.0 effect archive in the dump; the optional native reader is
+not built) and `tests/test_ui_browser.py`, which skips itself because the gate environment has no
+Playwright. That file was then run alone on the same commit with Playwright added: 9 passed. A later
+round should add Playwright to the gate's synthetic stage so those cases run inside it.
+
+**Seed sweeps against 0.3.8.** 500 seeds with the options off and 300 with dungeon entrances on: no
+seed failed, and no placement differs from 0.3.8 in any of the 800. The playthrough order changed in
+the 600 seeds of the two recipes that shuffle Gold Skulltula tokens: the Market Guard House token is
+reachable earlier in every one, every other changed location is also earlier, and nothing entered or
+left logic. That is the Guard House rule and nothing else.
+
+**PLAYED, Kareem, 7 December 2026, Longshot 4.0.0, the staged Sheik row.** "Sheik ok." The second
+arrival box read "Seek the Hookshot at Death Mountain Crater: Upper Grotto Chest." and fitted its box
+(his screenshot). That closes item 2. The other game-facing change, the Guard House rule, rests on his
+6 December play. The status-polling, link, Play-message and tracker changes are AUTOMATED only.
+
+**Dampé digging.** Kareem chose the guaranteed dig spot, built on its own branch; it is not part of
+this merge.
