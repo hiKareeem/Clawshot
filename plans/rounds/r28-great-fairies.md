@@ -100,7 +100,7 @@ Warm PREP completed in **19.266 seconds**, cleanly stopped in **24.047 seconds**
 
 ## Next round
 
-**Kareem's decision, 6 December 2026:** “Yeah we can tackle the Fairies next round”. Release **0.3.8 contains no fairy presentation repair** and lists the issue with a later-release fix planned. The approved direction is to skip the fairy's explanation of her original gift and the Spin Attack card when the reward is shuffled.
+**Kareem's decision, 6 December 2026:** “Yeah we can tackle the Fairies next round”. Release **0.3.8 contains no fairy presentation repair** and lists the issue with a later-release fix planned. The planned direction, to be confirmed with him when that round starts, is to skip the fairy's explanation of her original gift and the Spin Attack card when the reward is shuffled.
 
 ### Proposed files and options — not implemented here
 
