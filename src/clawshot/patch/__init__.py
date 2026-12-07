@@ -22,7 +22,7 @@ from clawshot.generate import Seed, Settings, from_placements, generate, key_fam
 from clawshot.generate import hints as stone_hints
 from clawshot.generate import names as location_names
 from clawshot.generate import tokens as token_policy
-from clawshot.generate.fill import SWORD_PEDESTAL_SOURCE, shuffled_locations
+from clawshot.generate.fill import SWORD_PEDESTAL_SOURCE, shuffled_locations, validate_generation_settings
 from clawshot.patch import (
     bags,
     big_poes,
@@ -116,6 +116,7 @@ def make_seed(
     the get line of every item the seed holds say "your" (``clawshot.patch.custom_items``); ``receive_event`` adds
     the event a runtime module requests to give an item with the game's own notice (``patch.receive_event``).
     A solo seed places neither custom item and sets neither switch, so none of this changes its output."""
+    validate_generation_settings(settings)
     spec = load_spec() if spec is None else spec
     validate_logic_overrides(spec, settings.logic)
     definitions = census_definitions.load()

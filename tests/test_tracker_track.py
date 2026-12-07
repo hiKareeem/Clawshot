@@ -188,6 +188,9 @@ class MemoryMarks:
     def __init__(self):
         self.data: dict[tuple[str, str, str], set[str]] = {}
 
+    def reload(self):
+        """Nothing is cached here: the session calls this when it enters another save folder."""
+
     def marks(self, seed_id, slot, *, table="marks"):
         return frozenset(self.data.get((table, seed_id, slot), ()))
 
