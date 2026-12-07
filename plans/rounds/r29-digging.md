@@ -89,3 +89,29 @@ These are private fixture corrections, not changes to admission or placement log
 
 Changed repository files: `src/clawshot/patch/digging.py`, the private keyword/composition in
 `src/clawshot/patch/__init__.py`, `tests/test_digging.py`, `tests/test_digging_dump.py`, and this record.
+
+## State at round close
+
+Built code head: `7696af46d82c728dd5c02cae680ba72955a91bf7` on `r29/digging`.
+The prototype remains private and default-off; the final disabled-output proof above still applies.
+
+| Immutable revision-3 row | Human cap | Required focus |
+|---|---|---|
+| `DIGGING-BOOMERANG-v1` | 4 minutes | Ordinary-soil control, first completed paid prize, correct appearance/removal, Save/Continue repeat |
+| `DIGGING-HAMMER-v1` | 4 minutes | Additional-payment decline, guaranteed prize on retry, correct appearance/removal, area re-entry repeat |
+
+The maintainer reports that both rows booted on **Longshot 4.0.0**, 7 December 2026,
+03:16–03:18: each mounted its private save and reached `Graveyard_Child`, with **zero crashes**
+and **zero player-file changes**. These are successful boot checks, not completed digging visits.
+
+Still unproven in game: the designated landmark, actual loading of the modified flow/carrier at a
+dig, guaranteed prize after completed payment or a declined-payment retry, visible model/rise/removal,
+correct single award, payment/refusal behavior, and persistence across Save/Continue or re-entry.
+Kareem has not played either row; no human low-funds result or natural-route proof is claimed.
+
+Open decision for Kareem: retain the provisional fixed-spot route, choose a first-valid-dig route,
+an attempt cap, or the native lottery instead; and whether the selected behavior should be always-on
+or a public option. Only the fixed-spot prototype is built. No alternative, public option name,
+wording or default is approved, and nothing here is release-admitted.
+
+This close is documentation only. No additional tests or builds were run while the gate held the lock.
