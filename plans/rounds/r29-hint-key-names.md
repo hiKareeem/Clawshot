@@ -2,7 +2,7 @@
 
 ## Status and scope
 
-Small released-option repair, independent of the hidden family-placement feature. Base: `71e2933be737713032b08a9fad6afb14e18470e5`. Written; automated verification is embargoed until the maintainer's explicit evening GAME CLOSED authorization, followed by a clean player-game guard. No game was started, no seed was built and no in-game acceptance is claimed.
+Small released-option repair, independent of the hidden family-placement feature. Base: `71e2933be737713032b08a9fad6afb14e18470e5`. Focused synthetic/native QA passed after the maintainer authorized the temporary game-closed window. Full packet comparison remains queued for separate GO. No game was started and no in-game acceptance is claimed.
 
 The maintainer requested this separate repair on 7 December after a read-only main name lookup confirmed the defect. No version bump, placement change, hint-selection change, settings change, source adapter or runtime change is included.
 
@@ -53,15 +53,27 @@ The GossipStone event flow, all placement files, actor packs, grants, receipt fl
 - The synthetic test compares all non-text spoiler fields and all non-text hint fields to the previous generic-name overlay; placements are identical. It also checks the play-note output.
 - Read-only dump test, both mask modes: run the real native name lookup and every available language transform; inverse-check all non-hint members/messages against the old hint transform; assert any mask-gate flow bytes are identical; print archive count and exact allocation deltas. This test creates no randomized seed or game output.
 
-## Verification — still to run
+## Focused verification
 
-A fresh process query while writing the placement feature found the player's game running. No Ruff/pytest/build was run for this repair yet. The maintainer's 11:12 instruction forbids all QA/builds until the explicit evening GAME CLOSED announcement, even if a gap's process query reads clean. No watcher or retry is running. The commands below remain queued; they also require the fresh guard and round load rules:
+The maintainer's later game-closed authorization allowed focused QA only, not seed builds, off proofs, fixture extension, drivers, sweeps or staging. Every command began with a successful process query showing zero game processes and was monitored to stop if one appeared. Runs were windowless, BelowNormal, `-n 2`, `CLAWSHOT_WORKERS=1`; every command finished within two minutes.
+
+- Final Ruff format/check: all three scoped Python files passed. Formatting and a wrapped test diagnostic only; no product behavior changed during QA.
+- Synthetic selection below: **30 passed in 3.00 s**.
+- Final native selection below: **2 passed in 1.71 s**, both mask modes, all **16** language archives. Every other archive member/message and the mask-gate flow bytes matched the old transform.
+- The text-only native fixture required these allocation increases in both mask modes:
+
+| Archive | Old allocation | New allocation |
+|---|---:|---:|
+| `Mals/CNzh.Product.110.sarc.zs` | 2308920 | 2309016 |
+| `Mals/TWzh.Product.110.sarc.zs` | 2296376 | 2296472 |
+
+Those entries belong to `System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs`. Other text edits in a complete seed may already require a larger allocation; the full seed's exact path/hash deltas remain unmeasured. The native inverse test is not a randomized seed build.
 
 ```sh
 uv run ruff format --check src/clawshot/patch/__init__.py tests/test_hint_dungeon_names.py tests/test_hint_dungeon_names_dump.py
 uv run ruff check src/clawshot/patch/__init__.py tests/test_hint_dungeon_names.py tests/test_hint_dungeon_names_dump.py
 uv run --with pytest-xdist pytest -n 2 -m 'not dump' tests/test_hint_dungeon_names.py tests/test_hints_text.py tests/test_hints_lines.py tests/test_item_display_names.py
-uv run --with pytest-xdist pytest -n 2 -s tests/test_hint_dungeon_names_dump.py
+uv run --with pytest-xdist pytest -n 2 -rP tests/test_hint_dungeon_names_dump.py
 ```
 
 The synthetic command has all dump variables unset; the dump command alone receives the round-approved three dump variables. `CLAWSHOT_WORKERS=1`, BelowNormal and windowless for focused runs.
@@ -70,4 +82,4 @@ Requested evening paired packet check: one private seed each under existing `any
 
 ## Integration
 
-The hidden placement branch must merge this repair after it is frozen rather than maintain a conditional copy. Its off-proof baseline is main plus this standalone repair, as approved by the maintainer; this repair itself is compared directly to the main base above.
+The hidden placement branch inherited the source repair by fast-forward merge, not a conditional copy, and passed its own integrated native cases. Its off-proof baseline is main plus this standalone repair, as approved by the maintainer; the standalone paired packet proof still compares directly to the main base above.

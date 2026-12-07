@@ -16,9 +16,11 @@ pytestmark = pytest.mark.dump
 def test_native_dungeon_qualifiers_reach_every_language_without_other_resource_edits(romfs, mask):
     full = hint_seed()
     labels = list(census.stone_labels().items())
-    seed = replace(full, settings=replace(full.settings, hints=mask), hints=tuple(
-        replace(hint, stone=labels[i][0], label=labels[i][1]) for i, hint in enumerate(full.hints)
-    ))
+    seed = replace(
+        full,
+        settings=replace(full.settings, hints=mask),
+        hints=tuple(replace(hint, stone=labels[i][0], label=labels[i][1]) for i, hint in enumerate(full.hints)),
+    )
     table = items.load()
     old_names = text.item_names(romfs, [hint.item for hint in seed.hints], table)
     names, repaired = hint_step(romfs, seed, table)
@@ -54,4 +56,7 @@ def test_native_dungeon_qualifiers_reach_every_language_without_other_resource_e
         if old_entry != new_entry:
             size_changes.append((path, old_entry, new_entry))
     assert set(changed) == archives
-    print(f"{mask}: {len(changed)} language archives differ only in GossipStone messages; allocation deltas={size_changes}")
+    print(
+        f"{mask}: {len(changed)} language archives differ only in GossipStone messages; "
+        f"allocation deltas={size_changes}"
+    )

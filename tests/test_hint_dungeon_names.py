@@ -6,8 +6,7 @@ import pytest
 
 from clawshot.census import hints as census
 from clawshot.formats import msbt, sarc, zsdic
-from clawshot.generate import Seed, Settings, play_note, spoiler
-from clawshot.generate import hints
+from clawshot.generate import Seed, Settings, hints, play_note, spoiler
 from clawshot.patch import hint_step, items, text
 from clawshot.world import build_world
 
@@ -20,18 +19,33 @@ FAMILIES = {
     "Map (Fire Temple)": "Map",
     "Compass (Fire Temple)": "Compass",
 }
-GENERIC = {"SmallKey": "Small Key", "HideoutSmallKey": "Small Key", "BossKey": "Boss Key",
-           "GanonBossKey": "Boss Key", "Map": "Dungeon Map", "Compass": "Compass", "Item": "Bendy Tool"}
+GENERIC = {
+    "SmallKey": "Small Key",
+    "HideoutSmallKey": "Small Key",
+    "BossKey": "Boss Key",
+    "GanonBossKey": "Boss Key",
+    "Map": "Dungeon Map",
+    "Compass": "Compass",
+    "Item": "Bendy Tool",
+}
 
 
 def hint_seed(mode="all_anywhere", kind="random"):
     specs = {item: {"type": family} for item, family in FAMILIES.items()} | {"Bow": {"type": "Item"}}
     placements = {f"Check {i}": item for i, item in enumerate(specs)}
     locations = {name: {"type": "Chest", "rule": "True", "vanilla": item} for name, item in placements.items()}
-    world = build_world({"start": "Field", "goal": "True", "items": specs,
-                         "regions": [{"name": "Field", "area": "Field", "locations": locations}]})
-    selected = tuple(hints.Hint(f"Stone {i}", f"Hint{i}", kind, "Hyrule Field", name, item)
-                     for i, (name, item) in enumerate(placements.items()))
+    world = build_world(
+        {
+            "start": "Field",
+            "goal": "True",
+            "items": specs,
+            "regions": [{"name": "Field", "area": "Field", "locations": locations}],
+        }
+    )
+    selected = tuple(
+        hints.Hint(f"Stone {i}", f"Hint{i}", kind, "Hyrule Field", name, item)
+        for i, (name, item) in enumerate(placements.items())
+    )
     settings = Settings(dungeon_items=mode, shuffle_hideout_keys=True, hints="mask")
     return Seed(world, 29, settings, placements, list(placements), [list(placements)], selected)
 
@@ -43,8 +57,9 @@ def legacy_hint_changes(romfs, seed, names):
 
 
 def shown(parts):
-    return " ".join("".join(part if isinstance(part, str) else " " if part == text.PAGE_BREAK else ""
-                            for part in parts).split())
+    return " ".join(
+        "".join(part if isinstance(part, str) else " " if part == text.PAGE_BREAK else "" for part in parts).split()
+    )
 
 
 @pytest.fixture
@@ -61,12 +76,15 @@ def synthetic_romfs(tmp_path, zsdic_pack):
         pouch[f"{actor}_Name"] = [GENERIC[family]]
         path = text.ACTOR_PACK.format(actor=actor)
         (root / path).write_bytes(dictionaries.compress(path, sarc.write({"Unrelated.bin": b"synthetic"})))
-    archive = sarc.write({
-        census.GOSSIP_MESSAGES: msbt.write(msbt.Msbt({**{f"Hint{i}": ["Old rumor"] for i in range(8)},
-                                                   "Untouched": ["Other rumor"]}, buckets=3)),
-        text.POUCH_TEXT: msbt.write(msbt.Msbt(pouch, buckets=3)),
-        "Unrelated.bin": b"synthetic archive member",
-    })
+    archive = sarc.write(
+        {
+            census.GOSSIP_MESSAGES: msbt.write(
+                msbt.Msbt({**{f"Hint{i}": ["Old rumor"] for i in range(8)}, "Untouched": ["Other rumor"]}, buckets=3)
+            ),
+            text.POUCH_TEXT: msbt.write(msbt.Msbt(pouch, buckets=3)),
+            "Unrelated.bin": b"synthetic archive member",
+        }
+    )
     for language in ("USen", "EUde"):
         path = text.archive_path(language)
         (root / path).write_bytes(dictionaries.compress(path, archive))
