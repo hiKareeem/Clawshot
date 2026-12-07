@@ -61,7 +61,14 @@ def test_dump_six_fairy_heart_grants_and_outer_preloads(romfs, context, heart):
         entry = shared.entry_point(grant.entry_point)
         call = shared.events[entry.main_event]
         assert entry.main_event in entry.sub_flow_events
-        assert call.next == native.events[original.main_event].next
+        if step.flow == "Dm_FairyFountain_Courage":
+            show = shared.events[call.next]
+            wait = shared.events[show.next]
+            assert show.params == {"IsDisplayHeartGauge": True}
+            assert wait.params == {"IsWaitEnd": True, "Frames": 100}
+            assert shared.events[wait.next].name == "Event143"
+        else:
+            assert call.next == native.events[original.main_event].next
         demo = shared.entry_point(call.entry_point)
         reached = reachable(shared, demo.main_event)
         external = [shared.events[i] for i in reached if getattr(shared.events[i], "flowchart", "")]
@@ -256,6 +263,8 @@ def test_dump_each_changed_flow_round_trips_and_differs_only_where_intended(romf
         extra_entries = after.entry_points[len(before.entry_points) :]
         expected_extra = {next(e for e in after.events if e.name == s.event).entry_point for s in specialized}
         expected_extra |= native_entries
+        if flow == gifts.bags.HANDOVER_FLOW:
+            expected_extra.add(gifts._DEFENSE_PREFIX + gifts._COURAGE_WRAPPER)
         if flow == "SimpleShop":
             for change in changes:
                 if change.rule.purchase and change.check in gifts.MERCHANT_SHOPS:
@@ -540,3 +549,31 @@ def test_dump_forty_token_reward_uses_native_bundle_and_preserves_threshold_and_
     assert changed.params["TakenRewardActor"] == "Item_Hammer"
     changed.params["TakenRewardActor"] = native.params["TakenRewardActor"]
     assert before == after  # Includes all thresholds, completion writes, repeats and other rewards.
+
+
+@pytest.mark.dump
+@pytest.mark.parametrize("item", ["Item_Hammer", "Obj_Heart_Container", "Obj_Heart_Piece"])
+def test_dump_courage_non_defense_handover_omits_only_defense_hud_and_keeps_native_cleanup(romfs, context, item):
+    dicts, files, changes = context
+    award = replace(next(c for c in changes if c.check == "OGC Great Fairy Reward"), item=item)
+    patches = gifts.file_changes([award], files)
+    path = files["Dm_SY_GetInEvent"]
+    raw = dicts.decompress(path, (romfs / path).read_bytes())
+    before = evfl.read(raw).flowchart
+    after = evfl.read(patches[path](raw)).flowchart
+    source_path = files["Dm_FairyFountain_Courage"]
+    source_raw = dicts.decompress(source_path, (romfs / source_path).read_bytes())
+    source = evfl.read(patches[source_path](source_raw)).flowchart
+    call = next(e for e in source.events if e.name == "Event144")
+    entry = after.entry_point(call.entry_point)
+    seen = reachable(after, entry.main_event)
+    operations = [
+        after.actors[e.actor].actions[e.action] for i in seen
+        if isinstance(e := after.events[i], evfl.ActionEvent)
+    ]
+    assert "EventTriggerReserveBornHeartGaugeDefence" not in operations
+    assert "EventBornHeartGaugeDefence" not in operations
+    assert "EventTriggerSetDisplayHeartGauge" in operations
+    assert {after.events[i].name for i in seen} >= {"Event143", "Event80", "Event82", "Event240", "Event243"}
+    assert after.events[:len(before.events)] == before.events
+    assert after.entry_points[:len(before.entry_points)] == before.entry_points
