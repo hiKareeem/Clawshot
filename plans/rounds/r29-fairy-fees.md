@@ -1,0 +1,125 @@
+# Great Fairy fees and defense display
+
+## Decisions and scope
+
+Built on the held [fairy-text repair](r29-fairy-text.md), starting at `89a9cfe5190acf31734c8ee8030beb8ccd9f421d`, not the later main. Its four hand rows were reported accepted by Kareem on 7 December; neither change here has been played.
+
+**Kareem, 7 December:** “Yeah same as the scrubs please”, answering whether to keep original fees by default or offer one chosen fixed fee. The option is public in the app beside scrub prices, CLI and CS1: `fairy_prices = vanilla|fixed`, default `vanilla`; `fairy_price = 0..1000`, initial fixed value 10. The earlier hidden/null-string proposal was withdrawn before verification or delivery; there is no private settings codec or tracker replay path.
+
+**Provisional application scope, proposed by the orchestrator; Kareem may overturn:** fixed prices affect **all six fountains even without Gift shuffle**, unlike scrubs, whose fixed fees affect only shuffled one-time sales. This is centralized in `world/fairy_prices.py:prices`, shared by logic and the writer. An affordable policy can reuse that effective-price calculation; no third choice exists now. **Provisional zero policy, approved by the orchestrator:** retain the native offering choice and display 0; no scene bypass.
+
+The fee option ships only after its three-minute hand row and a gate. Default fields are omitted from seed JSON/CS1; vanilla registers no fee transforms and returns the original world spec. The separately committed cosmetic repair intentionally changes a shuffled non-defense Courage handover even with vanilla fees; it is not part of the fee no-op claim. The roughly nine-second post-farewell original animation stays intact.
+
+## Native fee and payment evidence
+
+Supported build `e0f3ccfa`, read-only native Clawshot EVFL/BYML/MSBT readers. Each flow below is `Event/EventFlow/Dm_FairyFountain_<suffix>.bfevfl.zs`. `GameData/GameDataList.Product.110.byml.zs` stores each named display variable in `Data.Int`.
+
+| Fountain | Suffix | Fee | Display variable | Wallet comparison | Pay caller → continuation |
+|---|---|---:|---|---|---|
+| Death Mountain summit | Din | 25 | `GreatFairy_Price1` | `Event69` | `Event123` → `Event532` |
+| Hyrule Castle | Power | 50 | `GreatFairy_Price2` | `Event14` | `Event29` → `Event188` |
+| Zora's Fountain | Frore | 100 | `GreatFairy_Price3` | `Event17` | `Event24` → `Event189` |
+| Death Mountain Crater | Wisdom | 200 | `GreatFairy_Price4` | `Event17` | `Event23` → `Event129` |
+| Desert Colossus | Nayru | 300 | `GreatFairy_Price5` | `Event17` | `Event23` → `Event174` |
+| Ganondorf's Castle | Courage | 500 | `GreatFairy_Price6` | `Event18` | `Event24` → `Event130` |
+
+Total native first-gift fees: **1,175 rupees**. Every comparison is `PouchSystemActor:EventQueryHasRuppe(Value=fee)`. True case 0 calls `Pay(Value=-fee)`; false case 1 calls Din's `DontPay2`. Choice case 0 reaches the comparison; declining calls `DontPay1`. All six callers use Din's shared `Pay`: `Event120` calls `EventTriggerIncreaseRupee(Value=<argument>)`, then the existing 120-frame wait and display close. Fixed mode changes only six comparison values, six debit arguments and six display defaults; choices, refusal/shortfall edges, payment timing, grants, saved source flags, healing and scene exits stay native.
+
+Every display row has `I32(DefaultValue)`, `ResetTypeValue=8`, `SaveFileIndex=-1`: **unsaved**, not restored from a slot. No price-variable name appears in the 914 decompressed event resources inspected. **[INFERENCE]** a fresh process loads patched defaults even with an existing library-derived save; the driver must establish this in game. No flow initializer or save edit is added to the feature.
+
+## Existing logic
+
+These are local gift rules, in addition to region/entrance/age/traversal requirements:
+
+| Fountain | Existing local rule | Wallet term today |
+|---|---|---|
+| Summit, 25 | `can_play(Zeldas_Lullaby)` | None: starting capacity 200 |
+| Hyrule Castle, 50 | `can_play(Zeldas_Lullaby) and Dins_Fire` | None: starting capacity 200 |
+| Zora's Fountain, 100 | `can_play(Zeldas_Lullaby) and Dins_Fire` | None: starting capacity 200 |
+| Crater, 200 | `can_play(Zeldas_Lullaby) and Dins_Fire` | None: starting capacity 200 |
+| Colossus, 300 | `can_play(Zeldas_Lullaby) and Dins_Fire and Progressive_Wallet` | One upgrade: Adult capacity 500 |
+| Ganondorf's Castle, 500 | `can_play(Zeldas_Lullaby) and Dins_Fire and Progressive_Wallet` | One upgrade: Adult capacity 500 |
+
+Sources: existing `data/world/remake.toml` and per-area remake overrides. **No missing-wallet finding about released seeds:** both fees above 200 already require a wallet upgrade. These rules contain no rupee-source or spendable-balance predicate; the model assumes rupees can be replenished, as for shop/scrub wallet logic. It does not budget cumulative spending.
+
+Fixed mode replaces only the fee clause, using the existing `shops.toml` wallet table: 0–200 needs no upgrade, 201–500 one, 501–1000 two. Lullaby, Din's Fire, entrances and traversal stay intact. `generate.prepare` applies this once for generation and tracker reconstruction; vanilla returns the original spec. No fill-algorithm change is made.
+
+## Localized offers and directions
+
+All **480 amount-bearing messages** (five per fountain in each of 16 languages) live in `EventFlowMsg/Dm_FairyFountain_Din.msbt`. Every amount is a number control for `GreatFairy_Price1..6`, not literal digits. Polish has 18 dependent grammar tags across 17 messages; Russian has 30. Keeping those controls and changing the unsaved variables retains native number-dependent grammar. Neither mode rewrites any MSBT for prices. English's native wording may still say “1 rupees”; translation/wording repairs were not requested.
+
+Per fountain the five labels are first offer, three retries and shortfall. First offers are `Dm_FairyFountain_0009_01`, `0010`, `0011`, `0012`, `0013`, `0014`; retry families `0304_01..03` through `0309_01..03`; shortfalls `0601` through `0606`. The native choice remains “Make an offering” / “Don't offer anything”. Zero is therefore honest but awkward: the fairy still asks for an offering of 0. **The engine's accept path at zero balance is not played.**
+
+The all-language research found no separate numeric fee in fairy hints, actor names, item descriptions or journey text. `ChallengeMsg/Info_Meet_GreatFairy.msbt` mentions offerings without numbers. Clawshot's six native directions do embed literal fees: one shared formatter updates fixed-mode spoiler/play-note and shuffled/unshuffled tracker directions without editing canonical `location_names.toml` or native-mode output.
+
+## Cosmetic defense outline
+
+Courage calls `Dm_SY_GetInEvent:GetInEvent_GreatFairyCourge` after its grant. Its native continuation reserves the defense HUD at `Event176`, then unconditionally calls `UISystemActor:EventBornHeartGaugeDefence(IsWaitEnd=True)` at `Event245`. Those are display operations, not the defense item grant. **[INFERENCE]** this explains the old-heart outline with a shuffled Container; the files do not explain why pause clears it.
+
+For a non-defense replacement only, a guarded private wrapper copies three nodes: grant call → generic heart-gauge display → 100-frame wait → native `Event143`. It omits both the defense reservation and its consumer; retains the 30-frame wait, item-aware guide, effect/item cleanup fork and join, and the original scene continuation. Hearts still use exactly one native add/`CheckHeart` pair. Every native entry/node remains untouched; actual Double Defense retains the native path. No new external callee is introduced for ordinary replacements. Original C16 recovery/farewell and the C17 exit/animation remain unchanged. Omitting the HUD animation's own wait can shorten the earlier handover, not the post-farewell exit graph; exact runtime timing remains unproven.
+
+## Verification — still to run
+
+Product code and focused tests are written; **not yet verified**. No pytest, seed build, game or launcher has run by this track. The player-session rule permits only reading/writing while the game runs. No unrun check is a pass.
+
+After a fresh successful fail-closed process check, BelowNormal/windowless, `CLAWSHOT_WORKERS=1`, one focused run at a time, dump variables unset for synthetic:
+
+- Scoped `uv run ruff format --check` and `uv run ruff check` on changed Python files.
+- `uv run --with pytest-xdist pytest -n 2 tests/test_fairy_prices.py tests/test_fairy_prices_consumers.py tests/test_settings.py tests/test_shop_settings.py tests/test_app.py::test_schema_is_exhaustive_and_replay_preserves_values tests/test_tracker_logic.py tests/test_tracker_vanilla_rows.py`.
+- `uv run --with pytest-xdist pytest -n 2 tests/test_fairy_defense.py tests/test_fairy_heal.py tests/test_gifts.py tests/test_bags.py`.
+- Native: `uv run --with pytest-xdist pytest -n 2 tests/test_fairy_prices_dump.py tests/test_gifts_dump.py::test_dump_six_fairy_heart_grants_and_outer_preloads tests/test_gifts_dump.py::test_dump_fairy_presentation_preserves_every_other_scene_operation tests/test_gifts_dump.py::test_dump_each_changed_flow_round_trips_and_differs_only_where_intended tests/test_gifts_dump.py::test_dump_courage_non_defense_handover_omits_only_defense_hud_and_keeps_native_cleanup`, with the three approved dump variables set only on that command.
+- Headless actual settings-surface check: fairy policy adjacent to scrub fee, default vanilla, fixed amount enabled without Gift shuffle, 0/1000 accepted and replayed, rejected out-of-range input, default restoration.
+
+The new cases cover every fountain at 0/10/200/201/500/501/1000; all wallet boundaries, missing song/Din, unshuffled fees, unchanged entrances, stale payment/default contracts, all-language variable/grammar controls, public CLI/app/CS1 and tracker directions, and ordinary/Container/Piece/native-defense handovers. Existing recipe vectors retain the pre-feature encoder and the existing settings fixtures remain in the focused run.
+
+Full synthetic/dump gates and sweeps are not authorized. Same-seed/settings whole-output comparison and the private fixed packet require the requested evening build permission. The private proof tool supplies separate baseline/off/fixed/compare commands; receipts must exist before any DRIVER READY claim.
+
+## One hand row — another day, three minutes
+
+**Ganondorf's Castle, fixed fee 10, Longshot 4.0.0.** One copied library-derived adult baseline starts at 500 rupees, Din's Fire/Lullaby owned, four hearts and the source gift uncollected. One stored private placement fixture is revalidated for beatability; it is not a newly refilled natural seed. Private account and slot 03 only; stage using the shared revision-3 stager. No player save or installed runtime folder is modified.
+
+1. Summon once. Fairy must ask for **10**, not 500; accept the native offering choice.
+2. Exactly **10** is taken: **500→490**. The Heart Container follows once and heals to five hearts.
+3. Before pausing, watch for the reported false defense outline: none on the old four hearts or the new fifth. Then confirm farewell, walking/camera/pause and at least 20 seconds after control returns without a late card. Leave the original exit animation alone.
+
+This sole row covers both fee and cosmetic acceptance and is not dropped while claiming either. Setup overruns stop the row. It does not qualify zero at zero balance, high-fee wallet limits, all six locations, languages, repeat/re-entry/reload persistence or a natural full run. No additional hand row is requested.
+
+The copied operator driver is a single fixed-10 Courage visit on Longshot 3.2.0, at most seven minutes, distinct from this human Longshot 4 row. It must prove the exact mod load, resolved spoken amount, debit, one local grant/heal, farewell and post-control observation. No live result is claimed; its precursor's passes do not qualify the revised packet.
+
+## Held commits and operator handoff
+
+- Fee feature: `7263a7187efcddb421e1fe2bbe40097d1dca0115`.
+- Separate cosmetic repair: `eec1eddcbfb8f400daaa6c1d55ea60734e6419b3`.
+- Both are **written, not verified**, not release-ready. A fresh successful process query found a Longshot 4 launcher and game; verification stopped before Ruff, pytest or seed work. No automatic wait/retry was started. No merge, push, version bump or resource-table entry was made.
+- New tests written: **114 parametrized cases** across the fee/consumer/native/cosmetic tests, including three added native Courage cases. Run: **0**. Existing caller tests and all gates are also unrun.
+
+The private `run_qa.py` supplies fail-closed `format`, `lint`, `synthetic`, `cosmetic` and `native` stages, each invoked separately after a clean player-game check. It requests one worker, two pytest processes, BelowNormal/windowless execution and a 115-second total stage budget. It clears all dump variables except for `native`. No stage has run; a formatting stage is an edit, not verification.
+
+**Default-off proof commands**, from the private proof folder, after the requested build permission, one command at a time:
+
+```sh
+python -I -B build_proofs.py --head eec1eddcbfb8f400daaa6c1d55ea60734e6419b3 --stage baseline
+python -I -B build_proofs.py --head eec1eddcbfb8f400daaa6c1d55ea60734e6419b3 --stage off
+python -I -B build_proofs.py --head eec1eddcbfb8f400daaa6c1d55ea60734e6419b3 --stage compare
+python -I -B build_proofs.py --head eec1eddcbfb8f400daaa6c1d55ea60734e6419b3 --stage fixed
+```
+
+Use the installed project interpreter and the reviewed final product SHA if QA changes it. `baseline` uses the fairy-text parent. `off` and `compare` compare all paths and SHA-256s including both reports, using the same Chest-only first-dungeon slice. This is not a full-world or all-settings equivalence claim. The optional `--off-head 7263a7187efcddb421e1fe2bbe40097d1dca0115` comparison isolates the fee commit; it does not replace a final-head comparison. `fixed` validates all 431 stored private assignments and beatability before writing the single Courage packet. No build or comparison receipt exists yet.
+
+Shared seams to review: CLI flags/overrides; app price metadata; generator defaults and Settings fields/validation/conditional serialization; `generate.prepare` import/price transform; spoiler description formatter; patch composition; tracker vanilla directions; the metadata-derived hidden-set expectation in `test_app.py`. All fee seams are inactive at vanilla defaults. The cosmetic commit changes the Courage source call and shared handover only for a non-defense replacement, plus its synthetic/native caller assertions. No unrelated source, public location definitions, language resources, fill algorithm or runtime code was edited.
+
+| Shared file | Changed lines / blocks |
+|---|---|
+| `src/clawshot/__main__.py` | 178–182 flags; 278–279 overrides |
+| `src/clawshot/app/settings.toml` | 365–385 fairy policy/amount metadata; public order comes from Settings |
+| `src/clawshot/data/settings.toml` | 52–53 native defaults |
+| `src/clawshot/generate/fill.py` | 202–203 fields; 337–340 validation; 401–404 default-omitting JSON/CS1 fields |
+| `src/clawshot/generate/prepare.py` | 12 import; 87 shared fee compilation |
+| `src/clawshot/generate/__init__.py` | 38 import; 275–277 fixed-fee directions |
+| `src/clawshot/patch/__init__.py` | 490–493 fixed-only composition |
+| `src/clawshot/tracker/logic.py` | 59 import; 521–525 unshuffled fixed-fee directions |
+| `tests/test_app.py` | 5/14 imports; 119–123 metadata-derived hidden-set assertion |
+
+The private `visits-v1` packet is **prepared, not DRIVER READY**. Its explicit qualifier refuses to proceed without an actual fixed build receipt; the old inputs/receipts cannot qualify it. It uses the unchanged accepted Courage save copy, frozen readers, exact literal-10 offer matching and 500→490 payment checks, and retains source/grant/heal/farewell/control guards and scoped cleanup. A foreign game is declared only after three consecutive odd runtime audits; a clean audit resets the streak. Launch still requires a clean zero-game query and query failures stop immediately. Three new driver-only debounce cases are written, not run. Screenshots support human outline review; the heart counter does not grade defense outlines.
+
+After the fixed build, run `python -I -B visits-v1/qualify.py --head <reviewed product SHA>` from the private proof folder. Only a successful real-input qualification permits `bash arm.sh OGC-HEART` from the visit folder and a DRIVER READY post. Staging the three-minute Longshot 4 row remains deferred. The separate temporary `serve_ui.py` isolates UI preferences for a future headless check; no server/browser has been started and no screenshots exist.
