@@ -1,11 +1,12 @@
-"""Opt-in full adult-trade inventory cells; no ownership aliases or native slot removal.
+"""Opt-in adult-trade quick-select entries, with the native Items grid unchanged.
 
-The writer splits native variant records and extends their actual UIL parts. It does not
-release trade sources/items into the pool or implement hand-ins, timers or quest progress.
+Each actor has a real table row and a bound but hidden pause widget. The native strip
+uses those rows independently; no ownership aliases, pool admission or public option.
 """
 
 import copy
 import hashlib
+import struct
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -66,35 +67,30 @@ def table_transform(data: bytes) -> bytes:
     return encoded
 
 
-def layout_transform(data: bytes, *, expected_sha256: str) -> bytes:
+def layout_transform(data: bytes, *, expected_sha256: str, enabled: bool = False) -> bytes:
+    if not enabled:
+        return data
     # Opaque animation/material records contain serialized pointers: qualify the exact input.
     actual = hashlib.sha256(data).hexdigest()
     if actual != expected_sha256:
         raise PatchError(f"{MEMBER}: unqualified layout input {actual}, expected {expected_sha256}")
     layout = bffh.Layout(data)
-    original = [p for p in layout.panes if p.name.startswith("Pa_ItemIcon_")]
-    if len(original) != 24 or {p.name for p in original} != {f"Pa_ItemIcon_{i:02d}" for i in range(25) if i != 13}:
-        raise PatchError(f"{MEMBER}: expected the 24 canonical item parts")
+    old_count = len(layout.panes)
     layout.append_parts_panes("Pa_ItemIcon_23", PANES)
-    # Fit 35 independently focusable parts into the original item-area bounds; no new font/texture.
-    left, right = min(p.x for p in original), max(p.x for p in original)
-    bottom, top = min(p.y for p in original), max(p.y for p in original)
-    dx, dy = (right - left) / 6, (top - bottom) / 4
-    scale = min(dx / max(p.width for p in original), dy / max(p.height for p in original)) * 0.9
-    if scale <= 0:
-        raise PatchError(f"{MEMBER}: invalid native grid bounds {left, right, bottom, top}")
-    names = [*(p.name for p in original), *PANES]
-    for i, name in enumerate(names):
-        row, col = divmod(i, 7)
-        layout.set_transform(name, x=left + col * dx, y=top - row * dy, scale=scale)
-    rebuilt = layout.to_bytes()
-    readback = bffh.Layout(rebuilt)
-    if len(readback.panes) != len(bffh.Layout(data).panes) + 11:
-        raise PatchError(f"{MEMBER}: appended pane count did not read back")
-    return rebuilt
+    rebuilt = bytearray(layout.to_bytes())
+    # UIL206 initial-visible is bit0 at pane+0x38. Keep native widget bindings, but
+    # skip drawing/navigation of the new parts just like native hidden equipment.
+    # Stock refresh opens the child layout, not this hidden parent parts pane.
+    for pane in layout.panes[old_count:]:
+        struct.pack_into("<I", rebuilt, pane.offset + 56, layout.u32(pane.offset + 56) & ~1)
+    return bytes(rebuilt)
 
 
-def build(romfs: str | Path) -> Build:
+def build(romfs: str | Path | None = None, *, enabled: bool = False) -> Build:
+    if not enabled:
+        return Build({}, (), 0, 0)
+    if romfs is None:
+        raise PatchError("enabled trade selector requires a native RomFS")
     romfs = Path(romfs)
     dictionaries = zsdic.Dictionaries.from_romfs(romfs)
     table_data = (romfs / TABLE).read_bytes()
@@ -105,7 +101,7 @@ def build(romfs: str | Path) -> Build:
     if MEMBER not in native:
         raise PatchError(f"{ARCHIVE}: missing {MEMBER}")
     files = dict(native)
-    files[MEMBER] = layout_transform(native[MEMBER], expected_sha256=LAYOUT_SHA256)
+    files[MEMBER] = layout_transform(native[MEMBER], expected_sha256=LAYOUT_SHA256, enabled=True)
     rebuilt = sarc.write(files)
     if sarc.read(rebuilt) != files:
         raise PatchError(f"{ARCHIVE}: selector archive does not read back")

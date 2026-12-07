@@ -1,4 +1,4 @@
-"""Read-only canonical UI oracles plus isolated resource output for the full selector."""
+"""Read-only canonical strip oracles, preserving the native visible Items grid."""
 
 import pytest
 
@@ -32,9 +32,9 @@ def test_every_common_native_layout_supports_a_transform_and_exact_inverse(nativ
         assert changed.to_bytes() == data, name
 
 
-def test_full_selector_extends_only_its_layout_member_and_preserves_every_native_binding(romfs, native):
+def test_strip_extends_only_hidden_bindings_and_preserves_every_native_pane(romfs, native):
     dictionaries, archive = native
-    built = selector.build(romfs)
+    built = selector.build(romfs, enabled=True)
     written = sarc.read(dictionaries.decompress(selector.ARCHIVE, built.files[0].content))
     assert written.keys() == archive.keys()
     assert {name: data for name, data in written.items() if name != selector.MEMBER} == {
@@ -43,22 +43,19 @@ def test_full_selector_extends_only_its_layout_member_and_preserves_every_native
     old = bffh.Layout(archive[selector.MEMBER])
     new = bffh.Layout(written[selector.MEMBER])
     parts = new.name_map(new.root + 0xC0)
+    template = next(p for p in old.panes if p.name == "Pa_ItemIcon_23")
     for name in old.pane_map.names:
         before = next(p for p in old.panes if p.name == name)
         after = next(p for p in new.panes if p.name == name)
         assert before.parent == after.parent and before.parts_index == after.parts_index
+        expected = bytearray(archive[selector.MEMBER][before.offset : before.offset + old.PANE_SIZE])
+        expected[52:56] = written[selector.MEMBER][after.offset + 52 : after.offset + 56]
+        assert written[selector.MEMBER][after.offset : after.offset + new.PANE_SIZE] == expected
     for name in selector.PANES:
         pane = next(p for p in new.panes if p.name == name)
         assert parts.names[pane.parts_index] == name
         assert new.u32(parts.values[pane.parts_index] + 64) == new.pane_map.names.index(name)
-    # New focusable rectangles are distinct and do not overlap within their row/column.
-    cells = [p for p in new.panes if p.name.startswith("Pa_ItemIcon_")]
-    for i, a in enumerate(cells):
-        for b in cells[i + 1 :]:
-            assert (
-                abs(a.x - b.x) >= (a.width * a.scale_x + b.width * b.scale_x) / 2
-                or abs(a.y - b.y) >= (a.height * a.scale_y + b.height * b.scale_y) / 2
-            )
+        assert new.u32(pane.offset + 56) == old.u32(template.offset + 56) & ~1
     assert built.files[0].new_size <= built.files[0].size
     assert built.files[0].new_size <= built.files[0].entry
 
@@ -82,7 +79,7 @@ def test_native_pouch_table_scope_and_parsed_allocation_match_the_game(romfs, na
 
 def test_selector_folder_write_changes_only_its_native_allocation(romfs, native, tmp_path):
     dictionaries, _ = native
-    built = selector.build(romfs)
+    built = selector.build(romfs, enabled=True)
     written = write(Plan([], [], []), romfs, tmp_path, extra_changes=(built.changes,), fast_start_files=built.files)
     assert {file.path for file in written} == {selector.TABLE, selector.ARCHIVE, rstb.TABLE_PATH}
     table_data = (tmp_path / "romfs" / selector.TABLE).read_bytes()
@@ -92,3 +89,10 @@ def test_selector_folder_write_changes_only_its_native_allocation(romfs, native,
     expected.set(selector.TABLE, rstb.pouch_table_size(len(table_data), byml.read(table_data)))
     assert actual.hashes == expected.hashes and actual.names == expected.names
     assert actual.get(selector.ARCHIVE) == built.files[0].entry
+
+
+def test_disabled_selector_writes_no_resources(romfs, tmp_path):
+    built = selector.build(enabled=False)
+    written = write(Plan([], [], []), romfs, tmp_path, extra_changes=(built.changes,), fast_start_files=built.files)
+    assert written == []
+    assert not list(tmp_path.rglob("*"))

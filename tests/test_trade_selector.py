@@ -1,10 +1,13 @@
 """Synthetic native-shaped pouch tables; actor IDs only, no game-derived fixture."""
 
+import hashlib
+import struct
 from copy import deepcopy
 
 import pytest
+from test_bffh import layout_fixture
 
-from clawshot.formats import byml
+from clawshot.formats import bffh, byml
 from clawshot.patch import trade_selector as selector
 from clawshot.patch.plan import PatchError
 
@@ -69,3 +72,48 @@ def test_an_unqualified_native_binding_fails_instead_of_hiding_a_slot(damage):
         table["ItemArray"].append({"Actor": [], "BtnName": "Extra"})
     with pytest.raises(PatchError):
         selector.table_transform(byml.write(table))
+
+
+def test_disabled_selector_needs_no_sources_and_preserves_opaque_layout():
+    raw = b"opaque disabled UI"
+    assert selector.layout_transform(raw, expected_sha256="absent") is raw
+    result = selector.build()
+    assert result.changes == {} and result.files == ()
+    assert result.member_size == result.new_member_size == 0
+
+
+def test_hidden_trade_widgets_preserve_native_geometry_flags_and_bindings():
+    raw, offsets, _, _ = layout_fixture("Pa_ItemIcon_23")
+    source = bytearray(raw)
+    struct.pack_into("<I", source, offsets[1] + 56, 0x02555313)
+    raw = bytes(source)
+    old = bffh.Layout(raw)
+    output = selector.layout_transform(raw, expected_sha256=hashlib.sha256(raw).hexdigest(), enabled=True)
+    new = bffh.Layout(output)
+    # The sole native record change is its ancestor's required subtree end.
+    assert output[offsets[0] : offsets[0] + 52] == raw[offsets[0] : offsets[0] + 52]
+    assert new.panes[0].end == len(new.panes)
+    assert output[offsets[0] + 56 : offsets[0] + 68] == raw[offsets[0] + 56 : offsets[0] + 68]
+    assert output[offsets[1] : offsets[1] + 68] == raw[offsets[1] : offsets[1] + 68]
+    template = old.panes[1]
+    parts = new.name_map(new.root + 0xC0)
+    assert [pane.name for pane in new.panes[2:]] == list(selector.PANES)
+    for pane in new.panes[2:]:
+        assert (pane.parent, pane.x, pane.y, pane.scale_x, pane.scale_y, pane.width, pane.height) == (
+            template.parent,
+            template.x,
+            template.y,
+            template.scale_x,
+            template.scale_y,
+            template.width,
+            template.height,
+        )
+        assert new.u32(pane.offset + 56) == 0x02555312
+        assert parts.names[pane.parts_index] == pane.name
+        assert new.u32(parts.values[pane.parts_index] + 64) == new.panes.index(pane)
+
+
+def test_changed_layout_source_is_refused_before_using_opaque_offsets():
+    raw, *_ = layout_fixture("Pa_ItemIcon_23")
+    with pytest.raises(PatchError, match="unqualified layout input"):
+        selector.layout_transform(raw, expected_sha256="different", enabled=True)

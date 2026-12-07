@@ -7,7 +7,7 @@ import pytest
 from clawshot.formats.bffh import BffhError, Layout, _short_name_hash
 
 
-def layout_fixture():
+def layout_fixture(template="PaneSeed"):
     root = 0x100
     data = bytearray(0x300)
     for relative in (0x20, 0x40, 0x60, 0x80, 0xA0, 0xC0, 0xE0, 0x100, 0x140, 0x160, 0x180):
@@ -35,8 +35,8 @@ def layout_fixture():
 
     maps = []
     for relative, names, values in (
-        (0x20, ("RootPane", "PaneSeed"), pane_offsets),
-        (0xC0, ("PaneSeed",), [part]),
+        (0x20, ("RootPane", template), pane_offsets),
+        (0xC0, (template,), [part]),
     ):
         name_array, value_array, hash_array = (
             allocate(len(names) * 8),
@@ -55,7 +55,7 @@ def layout_fixture():
         strings.extend(text.encode() + b"\0")
         return at
 
-    addresses = {text: string(text) for text in ("RootPane", "PaneSeed", "PartBase", "Pattern0", "Layout00")}
+    addresses = {text: string(text) for text in ("RootPane", template, "PartBase", "Pattern0", "Layout00")}
     for names, name_array, hash_array in maps:
         for i, name in enumerate(names):
             struct.pack_into("<Q", data, name_array + i * 8, addresses[name])
@@ -68,8 +68,8 @@ def layout_fixture():
     struct.pack_into("<Q", data, root + 16, binary_at)
     strings.extend(binary)
     # Legal scalar bytes deliberately resemble an offset: never treat pane/hash POD as pointers.
-    struct.pack_into("<Q", data, pane_offsets[1], addresses["PaneSeed"])
-    struct.pack_into("<Q", data, maps[0][2], addresses["PaneSeed"])
+    struct.pack_into("<Q", data, pane_offsets[1], addresses[template])
+    struct.pack_into("<Q", data, maps[0][2], addresses[template])
     data.extend(strings)
     data[:4] = b"BFFH"
     struct.pack_into("<IIQIIQ", data, 8, len(data), 8, 0x80, 2, 0x28, root)
