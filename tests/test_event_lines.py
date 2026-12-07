@@ -226,9 +226,18 @@ marks.USen = { fingerprint = "0123456789abcdef", at = [[9, 2], [0, 3]] }
             event_lines.loads(bad)
 
 
+def test_fairy_pre_gift_name_changes_only_when_the_reward_moves():
+    lines = [line for line in event_lines.load() if line.check.endswith(" Great Fairy Reward")]
+    (line,) = lines
+    vanilla = {line.check: "Magic Meter"}
+    assert event_lines.moved_lines(lines, vanilla, vanilla, str) == {}
+    assert event_lines.moved_lines(lines, {line.check: "Boomerang"}, vanilla, lambda _: "Item_Boomerang") == {
+        (line.file, line.label): [(line, "Item_Boomerang")]
+    }
+
+
 def test_the_marks_data_holds_positions_only_for_known_checks():
     lines = event_lines.load()
-    assert len(lines) == 166
     checks = set(gifts.load()) | set(catalog()["slots"]) | {d.name for d in definitions.load()}
     assert sorted({line.check for line in lines} - checks) == []
     keys = {(line.check, line.file, line.label) for line in lines}
@@ -236,21 +245,12 @@ def test_the_marks_data_holds_positions_only_for_known_checks():
     # (Q5) and Ruto's line (plan 10b).
     assert ("Queen Gohma", "LayoutMsg/ImportantMenu_01.msbt", "T_Message_00") in keys
     assert ("Barinade", "EventFlowMsg/Dm_InsideJabu_Jabu_0030.msbt", "Dm_InsideJabu_Jabu_0030_0019") in keys
-    # BBender, final run 2026-11-28: the Great Fairies' lines that name the spell just given are replaced (F19, F25:
-    # overrides Q8 and decision C for them); the castle fairy's line about strengthening the spin attack changes what
-    # Link already has, so it stays (F18).
-    assert ("DMT Great Fairy Reward", "EventFlowMsg/Dm_FairyFountain_Din.msbt", "Dm_FairyFountain_Din_0006_01") in keys
-    assert (
-        "ZF Great Fairy Reward",
-        "EventFlowMsg/Dm_FairyFountain_Frore.msbt",
-        "Dm_FairyFountain_Frore_0004_01",
-    ) in keys
-    assert (
-        "Colossus Great Fairy Reward",
-        "EventFlowMsg/Dm_FairyFountain_Nayru.msbt",
-        "Dm_FairyFountain_Nayru_0004",
-    ) in keys
-    assert not any(label == "Dm_FairyFountain_Power_0004" for _, _, label in keys)
+    # Shuffled fairies no longer speak their original-gift explanations. Only Wisdom's
+    # still-spoken pre-gift name needs a rewrite; the generic get message names the reward.
+    fairy_lines = [line for line in lines if line.check.endswith(" Great Fairy Reward")]
+    assert [(line.check, line.label) for line in fairy_lines] == [
+        ("DMC Great Fairy Reward", "Dm_FairyFountain_Wisdom_0002_01")
+    ]
     # Dropped by decision D (a replacement shield, not the gift): the Kokiri shopkeeper's Talk_0102.
     assert not any(label == "Talk_0102" and "Kokiri_001" in file for _, file, label in keys)
     # No game text (AGENTS.md rule 1): every value is a name, a hex fingerprint or numbers.
