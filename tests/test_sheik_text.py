@@ -8,9 +8,17 @@ from clawshot.patch import text
 from clawshot.patch.plan import PatchError
 
 
-def archive(labels=("Talk_01", "Talk_03", "Talk_00")):
-    messages = Msbt({label: [Tag(0, 2, b"P\0"), f"Synthetic {label}"] for label in labels}, buckets=3)
-    return sarc.write({text.SHEIK_MESSAGES: msbt.write(messages), "Other.bin": b"unrelated"})
+def archive(labels=("Talk_01", "Talk_03", "Talk_00"), arrival_labels=text.SHEIK_ARRIVAL_LABELS):
+    def messages(names):
+        return msbt.write(Msbt({label: [Tag(0, 2, b"P\0"), f"Synthetic {label}"] for label in names}, buckets=3))
+
+    return sarc.write(
+        {
+            text.SHEIK_MESSAGES: messages(labels),
+            text.SHEIK_ARRIVAL_MESSAGES: messages((*arrival_labels, "Unrelated")),
+            "Other.bin": b"unrelated",
+        }
+    )
 
 
 def apply(tmp_path, locations):
@@ -31,12 +39,22 @@ def test_both_directions_name_actual_location_and_preserve_other_messages(tmp_pa
         assert Tag(0, 3, text.RESET) in messages[label]
     assert messages["Talk_00"] == msbt.read(sarc.read(source)[text.SHEIK_MESSAGES]).messages["Talk_00"]
     assert files["Other.bin"] == b"unrelated"
+    arrival = msbt.read(files[text.SHEIK_ARRIVAL_MESSAGES]).messages
+    assert "Synthetic Hill Chest" in msbt.plain(arrival["Dm_TimeTemple_0055_0025"]).replace("\n", " ")
+    for label in text.SHEIK_ARRIVAL_LABELS:
+        assert "Kakariko" not in msbt.plain(arrival[label])
+        assert all(len(row) <= 40 for part in arrival[label] if isinstance(part, str) for row in part.split("\n"))
+    assert arrival["Unrelated"] == msbt.read(sarc.read(source)[text.SHEIK_ARRIVAL_MESSAGES]).messages["Unrelated"]
 
 
 def test_no_hookshot_in_slice_omits_false_tool_directions(tmp_path):
     files = sarc.read(apply(tmp_path, [])(archive()))
     for label in text.SHEIK_TOOL_LABELS:
         line = msbt.plain(msbt.read(files[text.SHEIK_MESSAGES]).messages[label])
+        assert "Hookshot" not in line
+        assert "Kakariko" not in line
+    for label in text.SHEIK_ARRIVAL_LABELS:
+        line = msbt.plain(msbt.read(files[text.SHEIK_ARRIVAL_MESSAGES]).messages[label])
         assert "Hookshot" not in line
         assert "Kakariko" not in line
 
@@ -54,3 +72,9 @@ def test_multiple_real_sources_select_same_true_location_in_any_order(tmp_path):
 def test_missing_native_tool_line_refuses_instead_of_leaving_wrong_directions(tmp_path):
     with pytest.raises(PatchError):
         apply(tmp_path, ["Hill"])(archive(("Talk_01", "Talk_00")))
+
+
+@pytest.mark.parametrize("missing", text.SHEIK_ARRIVAL_LABELS)
+def test_missing_arrival_direction_refuses_instead_of_retaining_false_context(tmp_path, missing):
+    with pytest.raises(PatchError, match=missing):
+        apply(tmp_path, ["Hill"])(archive(arrival_labels=tuple(x for x in text.SHEIK_ARRIVAL_LABELS if x != missing)))

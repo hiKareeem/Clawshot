@@ -1113,10 +1113,11 @@ source/target combination or a complete playthrough.
 Gossip Stones give English hints in all 16 language archives. `--hints always` is the default;
 `--hints mask` restores the Mask of Truth requirement. The balanced distribution includes required-route,
 barren-area and item hints. Location hints never name junk. The no-mask lines and corrected highlight
-reset were observed in game; that is not certification of every distribution. Both native Sheik
-Hookshot-direction lines are replaced with a seed location holding the Hookshot or a Progressive
-Hookshot (any copy is the Hookshot while none is owned), or omit the tool if none exists in a
-partial world. This text is built/read-back-tested, not separately player-accepted.
+reset were observed in game; that is not certification of every distribution. Sheik's two repeat
+Hookshot directions and the first adult-arrival passage point to a seed location holding the Hookshot
+or a Progressive Hookshot (any copy is the Hookshot while none is owned), or omit the tool if none
+exists in a partial world. This also covers free time travel, when Sheik leaves after the arrival
+scene. The arrival correction is built/read-back-tested, not separately player-accepted.
 
 The generator also accepts `--hint-distribution strong`, `very_strong` and `useless`.
 Strong favors required routes and barren areas; Very strong raises those weights and

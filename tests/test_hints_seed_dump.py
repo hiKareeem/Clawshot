@@ -69,3 +69,7 @@ def test_dump_the_stones_say_the_spoiler_hints(output, romfs, tmp_path):
         for label in text.SHEIK_TOOL_LABELS:
             said = " ".join(msbt.plain(sheik[label]).split())
             assert any(location in said for location in hookshot_locations), (path, label, said)
+        arrival = msbt.read(archive[text.SHEIK_ARRIVAL_MESSAGES]).messages
+        said = " ".join(msbt.plain(arrival["Dm_TimeTemple_0055_0025"]).split())
+        assert any(location in said for location in hookshot_locations), (path, said)
+        assert all("Kakariko" not in msbt.plain(arrival[label]) for label in text.SHEIK_ARRIVAL_LABELS)

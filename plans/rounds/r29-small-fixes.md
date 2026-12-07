@@ -36,3 +36,31 @@ Verification after the final edit:
 - Viewed private screenshots `screenshots/job-disconnected.png` and `screenshots/job-recovered.png`:
   readable warning, automatic disappearance, unrelated action error retained; 1280 × 860.
 - No full suite, full dump gate, seed, game, launcher or visible browser was run.
+
+## 2. Sheik's first adult arrival
+
+Read-only native trace: `AllSage` Event9 calls `Dm_TimeTemple_0050`, then Event0 calls
+`Dm_TimeTemple_0055`. The misleading direction spans **five** messages, not one:
+`Dm_TimeTemple_0055` Event113/115/116/117/118 show `Dm_TimeTemple_0055_0024`–`0028`.
+They introduce Kakariko, describe it, place the tool there, recommend asking around, and send Link
+there. All five must change to remove the false contextual clue.
+
+The same deterministic Hookshot-source choice and neutral no-source rule now cover that passage.
+The second message names the source; the other four give neutral exploration advice. Arrival pages
+use 40 columns / two rows, retaining the existing style/highlight helpers. Both repeat hints remain.
+No flow, grant, actor, travel gate, setting, or resource-list entry changes.
+
+- Scoped Ruff format/lint: pass.
+- `tests/test_sheik_text.py tests/test_hints_lines.py`: **13 passed** (including five missing-arrival-label
+  refusals, neutral slice and deterministic actual-source coverage).
+- Dump `tests/test_sheik_text_dump.py`: **1 passed**, all 16 archives; exact changed-label set,
+  full parsed inverse and unrelated stone composition.
+- Dump `tests/test_hints_seed_dump.py -k the_stones`: **2 passed, 2 deselected**; actual written
+  seed archives retain stone text and identify a real Hookshot-family source in both hint modes.
+  The broader initial caller run hit its 60-second command deadline; it is not counted as a pass.
+  The narrowed output-only run above completed in 79.38 seconds.
+- No human reading or game launch. Required Longshot 4 row: **3 minutes**, first adult arrival
+  with free time travel enabled; read the whole revised passage, check the named source against
+  the private packet expectation, then finish the scene and confirm walking / pedestal return.
+  Require the patched `Mals/USen.Product.110.sarc.zs` load evidence. This is the only required
+  human row; do not substitute repeat NPC talks for arrival coverage.
