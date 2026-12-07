@@ -87,8 +87,8 @@ The diagnostic's native fortress-side Gerudo Valley entrance anchor is checked
 against both its Banc placement and baked StartPos table. Its library baseline
 preserves natural carpenter introduction/rescue state and the Claim timestamp.
 Only eleven stock/history pairs and the saved map/position/yaw change; metadata,
-placement flags and caption remain untouched. Actual Continue spawn and hand-in
-remain unplayed until the maintainer runs the packet.
+placement flags and caption remain untouched. Maintainer-run Longshot 3.2.0 attempts
+confirmed the initial world spawn; Save/Continue after an exchange remains unproven.
 
 | Minutes | Action and required observation |
 | --- | --- |
@@ -148,11 +148,15 @@ by this diagnostic or its headless counterpart.
 - Earlier guard refusals during maintainer runs executed no pytest/build and
   are not code failures. The first private lint pass printed eight style
   diagnostics; those were fixed before the clean checks and 16-case run.
+- Later private driver-only synthetic cases: **36 passed for v2; 63 passed for v3**.
+  These exercise protocol decisions, not game acceptance. The v3 revision also
+  passed scoped Ruff format/check and Python compilation on six files, shell
+  parsing on one entrypoint and PowerShell parsing on three scripts.
 
-No game has been started by this track. Full suite, broad dump sweep, all other
-native trade test files, NUP/cache/full-pack checks, generation batches and the
-complete 0.3.8 off-output comparison were **not run this round**. Historical
-proof is attributed only to the linked earlier records.
+The runtime attempts below were maintainer-run. Full suite, broad dump sweep, all
+other native trade test files, NUP/cache/full-pack checks, generation batches and
+the complete 0.3.8 off-output comparison were **not run by this track this round**.
+Historical proof is attributed only to the linked earlier records.
 
 ## Private handover and admission state
 
@@ -162,8 +166,8 @@ trade diagnostic, not trade-item pool admission. No source dump, generated mod,
 save, log or screenshot was added to this repository.
 
 The Longshot 3.2.0 driver has one command and its own copied mod/library-derived
-save. It checks Saw selection, post-selection Items Back, refusal, one five-rupee
-exchange, repeat Talk, native Save/Title/Continue and another repeat Talk. It
+save. It is written to check Saw selection, post-selection Items Back, refusal, one
+five-rupee exchange, repeat Talk, native Save/Title/Continue and another repeat Talk. It
 requires actual loading receipts and fresh world/stock/check readings; it never
 writes selection, inventory, story flags or the Claim stamp directly. Native
 menu/Show/Save actions own all changes.
@@ -178,15 +182,68 @@ odd ownership readings. Inputs pause on an odd reading; a clean reading resets
 the count. The small race in the external loader's own title presses is recorded
 in the private README, not hidden as a per-press guarantee.
 
-The maintainer copied 158 files byte-identically, repointed only the shell
-entrypoint to that copy, and reviewed the full driver before its scheduled run.
-The combined Longshot 4 row is staged for the single 15-minute checklist above;
-its maintainer boot is in progress at this handoff.
-**Neither queued execution nor staging is a runtime/player pass.**
-No screenshots or played results are claimed by this track.
+The maintainer reviewed and ran private copies of three driver versions. Earlier
+versions and their copies remain immutable. These are automated diagnostic runs,
+not Kareem's hands-on acceptance. The staged Longshot 4 profile/input checks above
+do not establish a boot or player result.
 
-Next admission step: review those actual runtime receipts and Kareem's combined
-row before allocating later natural-acquisition/loss/minigame, hatch, native
-Claim-wait and provisional Lost Woods rows. Then complete the public integration
-and full off-output oracle. The app/settings-string option stays absent, the
-native Claim wait stays 72 game hours, and the presence design remains rejectable.
+## Automated attempts — Longshot 3.2.0
+
+- **AUTOMATED v1 — UNCLEAR, footer reading.** After holding the quick-select strip,
+  stepping to Saw and releasing, the world assignment was observed to change to
+  Saw. The run opened Items but stopped because OCR joined a key glyph to the
+  footer's Back label. Maintainer shot review identified the Items page; the driver
+  had not recognised it.
+- **AUTOMATED v2 — UNCLEAR, approach budget.** Bounded glyph tolerance recognised
+  the Items page after Saw selection. The menu closed and the carpenter approach
+  made progress on every step, but its twelve-pulse budget ended about 1.01 m from
+  the pinned placement with prompt Empty. No carpenter interaction was reached.
+- **AUTOMATED v3 — UNCLEAR, no Talk at the pinned anchor.** The extended,
+  progress-guarded approach reached about 0.02 m from the pin with steady height
+  and prompt Empty. Three readings without a new best distance stopped the arm.
+  In the retained shot, maintainer review saw the carpenter roughly 6–8 m farther
+  on near the cooking tripod, not at the pin. Reaching the anchor is not reaching
+  a conversation or proving a hand-in.
+
+### Carpenter placement finding
+
+The native `Banc/GerudoValley/GerudoValley_Adult_Static.bcett.byml.zs` record
+identifies the pin as `Npc_Hylia_012_Adult`, coincident with its referenced
+`AnchorAction1`. The same actor references `AnchorAction2` about 13.5 m away
+horizontally. Its approximately 13.56 m movement radius matches the anchors'
+three-dimensional separation. A saved placement is therefore not sufficient
+evidence of the live carpenter position.
+
+These are configured movement/action anchors, **not proof of the active schedule,
+time-of-day condition or live position**. The observed displacement is consistent
+with movement, but the precise runtime cause cannot be established from this
+offline evidence. The documented 3.2.0 interface supplies Link's position, not a
+live actor-position query. No guessed second leg or v4 driver was supplied; the
+approach remains with the player's row.
+
+## State at round close
+
+**Held, not released.** Built packet/product source head:
+`f50dfd89dfe3fe8df3b62ae77df7adcc77c77c71`. This closeout changes documentation
+only; it does not rebuild or alter the frozen packet or drivers.
+
+**Staged row:** `TRADE-C-v1`, Longshot 4.0.0, **15 minutes maximum**, using the
+combined checklist above. The player approaches the actual carpenter by sight.
+Staging and the three automated UNCLEAR attempts are not a row pass.
+
+**Unproven:** carpenter refusal, hand-in, once-only reward, held models and native
+Save/Continue after the exchange; all trade runtime behaviour on Longshot 4 and
+all by-hand acceptance. The broader natural-acquisition, C loss/minigame, hatch,
+Claim and provisional Lost Woods rows, public integration and complete off-output
+oracle also remain owed. No automated result substitutes for them.
+
+**Next driver prerequisite:** a qualified live carpenter position, or a verified
+fixture time/state at which he sits at the first anchor. Do not infer that state
+from the placement, lighting or movement radius alone. Retain Talk as the only
+interaction arrival and the existing safety guards; otherwise keep the approach
+manual within the same 15-minute row.
+
+The app/settings-string option stays absent until its rows are played. Claim's
+native wait stays **72 game hours**, and the Lost Woods presence design remains
+provisional and rejectable. No tests or game run were needed or performed for this
+documentation-only closeout.
