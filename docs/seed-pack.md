@@ -108,8 +108,10 @@ ordinary logs, caches and recordings can also be written outside the seed profil
   it is shared across profiles, and the build keeps five logs. Keep the one for your run before another start
   ([Longshot folder guide](https://longshot.magicbean.dev/saves/#where-the-files-go)).
 
-Longshot 4 Play is **built, not played**. A headless 4.0.0 title boot showed that a seed's files load from
-an explicitly enabled local mod in the profile; that does not verify gameplay.
+On Longshot 4.0.0, Kareem made a new seed and used app **Play** to start, save and continue it; the tracker
+followed his tested chests (2026-12-06, private test build). The separate pack setup and manual-loading
+workflows were not part of that hand check. Moving a Longshot 3 seed, including its manual marks and skips,
+was tested by automated runs, not played by hand. Linux Play remains unplayed.
 
 ### Hookshot manual mods route
 
