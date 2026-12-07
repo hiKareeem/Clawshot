@@ -2,7 +2,7 @@
 
 ## Status and scope
 
-Small released-option repair, independent of the hidden family-placement feature. Base: `71e2933be737713032b08a9fad6afb14e18470e5`. Written; automated verification is pending a clear player-game guard. No game was started, no seed was built and no in-game acceptance is claimed.
+Small released-option repair, independent of the hidden family-placement feature. Base: `71e2933be737713032b08a9fad6afb14e18470e5`. Written; automated verification is embargoed until the maintainer's explicit evening GAME CLOSED authorization, followed by a clean player-game guard. No game was started, no seed was built and no in-game acceptance is claimed.
 
 The maintainer requested this separate repair on 7 December after a read-only main name lookup confirmed the defect. No version bump, placement change, hint-selection change, settings change, source adapter or runtime change is included.
 
@@ -55,7 +55,7 @@ The GossipStone event flow, all placement files, actor packs, grants, receipt fl
 
 ## Verification — still to run
 
-A fresh process query while writing the placement feature found the player's game running. No Ruff/pytest/build was run for this repair yet. Run only after the round's clean guard and load rules permit it:
+A fresh process query while writing the placement feature found the player's game running. No Ruff/pytest/build was run for this repair yet. The maintainer's 11:12 instruction forbids all QA/builds until the explicit evening GAME CLOSED announcement, even if a gap's process query reads clean. No watcher or retry is running. The commands below remain queued; they also require the fresh guard and round load rules:
 
 ```sh
 uv run ruff format --check src/clawshot/patch/__init__.py tests/test_hint_dungeon_names.py tests/test_hint_dungeon_names_dump.py
