@@ -227,9 +227,7 @@ def game_actor_info_transform(model: str):
     return transform
 
 
-def changes(
-    romfs: str | Path, placements: Mapping[str, str], table: ItemActors, *, mode: str = "fixed"
-) -> FileChanges:
+def changes(romfs: str | Path, placements: Mapping[str, str], table: ItemActors, *, mode: str = "fixed") -> FileChanges:
     routes = {"fixed": prize_spot, "scenes": prize_scenes, "experiment": prize_experiment}
     if mode not in routes:
         raise PatchError(f"{CHECK}: unknown private digging mode {mode!r}")

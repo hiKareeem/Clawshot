@@ -23,9 +23,12 @@ def native_context(romfs):
 
 @pytest.mark.parametrize("reward", ["Progressive Hookshot", "Megaton Hammer"])
 @pytest.mark.parametrize(
-    "transform,selected", [(digging.prize_spot, (9,)), (digging.prize_scenes, (8, 9, 10)), (digging.prize_experiment, (0,))]
+    "transform,selected",
+    [(digging.prize_spot, (9,)), (digging.prize_scenes, (8, 9, 10)), (digging.prize_experiment, (0,))],
 )
-def test_dump_digging_preserves_true_award_once_guard_fees_and_cleanup(romfs, native_context, reward, transform, selected):
+def test_dump_digging_preserves_true_award_once_guard_fees_and_cleanup(
+    romfs, native_context, reward, transform, selected
+):
     dictionaries, files, census = native_context
     actor = items.load().actor(reward)
     plan = gifts.plan({digging.CHECK: actor}, census, definitions.load(), gifts.load())

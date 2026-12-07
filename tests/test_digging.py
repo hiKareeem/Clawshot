@@ -165,9 +165,7 @@ def test_unrecognized_or_already_changed_tour_refuses(mutation):
         digging.prize_spot(evfl.write(document))
 
 
-@pytest.mark.parametrize(
-    "transform,selected", [(digging.prize_scenes, (8, 9, 10)), (digging.prize_experiment, (0,))]
-)
+@pytest.mark.parametrize("transform,selected", [(digging.prize_scenes, (8, 9, 10)), (digging.prize_experiment, (0,))])
 def test_private_modes_cover_every_soil_roll_and_paid_once_fallback(transform, selected):
     document = evfl.read(transform(evfl.write(tour())))
     for soil in range(11):
@@ -175,15 +173,13 @@ def test_private_modes_cover_every_soil_roll_and_paid_once_fallback(transform, s
             expected = (85, True, ["Item_SyntheticPrize"]) if soil in selected else (95, False, [])
             assert play(document, soil=soil, roll=roll) == expected
             assert play(document, soil=soil, roll=roll, claimed=True) == (95, True, [])
-            for retry_roll in (range(10) if soil in selected and transform is digging.prize_experiment else (6, 7)):
+            for retry_roll in range(10) if soil in selected and transform is digging.prize_experiment else (6, 7):
                 expected = (95, True, ["Item_SyntheticPrize"]) if soil in selected else (105, False, [])
                 assert play(document, soil=soil, roll=retry_roll, retry=True) == expected
                 assert play(document, soil=soil, roll=retry_roll, retry=True, claimed=True) == (105, True, [])
 
 
-@pytest.mark.parametrize(
-    "transform,selected", [(digging.prize_scenes, (8, 9, 10)), (digging.prize_experiment, (0,))]
-)
+@pytest.mark.parametrize("transform,selected", [(digging.prize_scenes, (8, 9, 10)), (digging.prize_experiment, (0,))])
 @pytest.mark.parametrize("fee", [5, 10, 20])
 def test_decline_low_funds_interruption_and_new_tour_keep_unclaimed_prize(transform, selected, fee):
     document = evfl.read(transform(evfl.write(tour())))
@@ -194,28 +190,36 @@ def test_decline_low_funds_interruption_and_new_tour_keep_unclaimed_prize(transf
         assert (cash, claimed, prize) == (90, False, [])
         assert play(document, soil=soil, retry=True, roll=7, rupees=fee - 1, extra_fee=fee) == (fee - 1, False, [])
         assert play(document, soil=soil, retry=True, roll=7, rupees=cash, accept=False, extra_fee=fee) == (
-            cash, False, []
+            cash,
+            False,
+            [],
         )
         # Stop before the award, then begin another tour with the returned ownership state.
         cash, claimed, prize = play(document, soil=soil, stop_before="Give", extra_fee=fee)
         assert (cash, claimed, prize) == (90 - fee, False, [])
         for next_soil in selected:
             assert play(document, soil=next_soil, rupees=cash, claimed=claimed, extra_fee=fee) == (
-                cash - 10 - fee, True, ["Item_SyntheticPrize"]
+                cash - 10 - fee,
+                True,
+                ["Item_SyntheticPrize"],
             )
         assert play(document, soil=soil, retry=True, roll=7, rupees=90, extra_fee=fee) == (
-            90 - fee, True, ["Item_SyntheticPrize"]
+            90 - fee,
+            True,
+            ["Item_SyntheticPrize"],
         )
 
 
 @pytest.mark.parametrize("missing", ["Soil_BigHit_A", "Soil_BigHit_C"])
 def test_three_scene_mode_refuses_missing_or_duplicate_scene_soil(missing):
     document = tour()
-    prep = next(event for event in document.flowchart.events if (getattr(event, "params", None) or {}).get(
-        "SoilInstanceName"
-    ) == missing)
+    prep = next(
+        event
+        for event in document.flowchart.events
+        if (getattr(event, "params", None) or {}).get("SoilInstanceName") == missing
+    )
     prep.params["SoilInstanceName"] = digging.SOIL
-    with pytest.raises(PatchError, match=missing):
+    with pytest.raises(PatchError, match="preparation case"):
         digging.prize_scenes(evfl.write(document))
 
 

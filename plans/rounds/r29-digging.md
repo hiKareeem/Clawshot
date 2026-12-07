@@ -7,10 +7,11 @@ subject to Kareem's decision after waking. His requested outcome was a first-try
 Heart Piece appearance. The [small-fixes research](r29-small-fixes.md#8-dampé-digging-research--decision-pending)
 is the evidence base. The small-fixes gate candidate stays frozen; this is a separate held branch.
 
-Private Python generator keyword only, default false. No app/CLI option, settings field or settings-string
-change. No extra dig checks, arbitrary-first-dig route, attempt counter, pool or logic changes.
+Private Python generator keywords only, default false. No app/CLI option, settings field or settings-string
+change. No extra dig checks, all-soil feature, attempt counter, pool or logic changes.
 A disabled build must have the same complete written tree as the same seed/settings at `75246ac5`.
-No game, launcher or viewer is run by this work. All new game behavior remains **built, not played**.
+No game, launcher or viewer is run by this work. Fixed B is now **played OK** on Longshot 4 for the
+reported observations below; the three-soil extension and ordinary-soil experiment remain **built, not played**.
 
 ## Native route and appearance
 
@@ -61,7 +62,7 @@ it is night; Dampe's tour only runs at night”; its extra time stays inside eac
 Stager revision 3 only; the maintainer boots the rows. No gameplay claim follows from static or
 headless browser/unit checks. Nothing here is release-admitted until Kareem decides and plays it.
 
-## Frozen verification
+## Fixed-prototype verification before the extension
 
 After the final product edit:
 
@@ -237,97 +238,110 @@ textual order of C's branch events is not a reversed pairing: choice 0 puts Damp
 choice 1 Dampé Left/Link Right for all three. No further difference has been established in the
 inspected data; this is not proof of equal presentation in game.
 
-Three revised Longshot 4 checklists are prepared, **4 minutes each, 12 minutes total**:
+Three revised Longshot 4 rows are staged with actual revision-3 receipts, **4 minutes each,
+12 minutes total**. Their boot checks and human play are pending:
 
-| Proposed row | Focus |
+| Immutable staged row | Focus |
 |---|---|
 | `DIGGING-THREE-C-v2` | Private C approach; first completed C dig, actual item rise/credit/cleanup/control, Continue repeat |
 | `DIGGING-THREE-A-v2` | Decline at B, accept at different scene A, actual prize, leave/re-enter and ordinary repeat |
 | `DIGGING-ORDINARY-EXPERIMENT-v2` | Private ordinary-A approach; decline then same-soil retry; record both actors' moves, shovel/rise/camera positions, which soil becomes dug, and whether ordinary A remains diggable without a duplicate |
 
-Drop the EXPERIMENT row first if reducing human time. Each requires its own private packet and
-save copy, account ending `0001`, slot 03, shared revision-3 staging and a maintainer boot check.
+Drop the EXPERIMENT row first if reducing human time. Each has its own private packet and
+save copy, account ending `0001`, slot 03, and shared revision-3 staging. A maintainer boot check
+is required before play.
 The C/ordinary-A approach copies change only typed `SavePos` from the provenance-recorded private
 baseline; rupees, Sun's Song, unclaimed reward and clock are not reset or guessed. A private placement
 schematic distinguishes ordinary A from scene A; it is not a verified walking route or screenshot.
 The experiment is labelled disposable and may expose a wrong camera, wrong dug patch or stuck event.
 It is not offered on player saves or as a feature acceptance row.
 
-Five serial private builds were requested for a guarded GO window: two scene rows, experiment,
-fresh disabled output versus the pinned baseline, and fresh fixed-B output versus the original
-fixed packet. Whole-tree comparisons must include every path, not only RomFS.
+The approved serial run built all five packets: two scene rows, experiment, fresh disabled output
+and fresh fixed-B output. Every build wrote 196 resources, with 240 shuffled checks and 16 beatability
+spheres. Enabled private placements preserved the item multiset and passed explicit beatability search.
 
-### Verification of revised candidate — WRITTEN, NOT VERIFIED
+### Verification of revised candidate
 
-The read-only native probes both exited 0; source hashes/decoded evidence remain private.
-Five new synthetic test functions (12 parametrized cases) are written for all eleven soils,
-both lotteries, ordinary retry outcomes, decline, each 5/10/20 extra fee, insufficient funds,
-a pre-grant stop, repeated/new-tour ownership and mutually exclusive keywords.
-The native inverse now has six mode/reward cases, plus a new soil/preparation/side-pairing case;
-the two existing appearance cases remain. None simulates native camera/prop internals.
+The initial `32ac4feec9` commit was explicitly **written, not verified** while Kareem played.
+After the maintainer supplied the game-closed QA/build window, final scoped format/lint passed on
+all four Python files; `test_digging.py`, `test_placed_models.py` and `test_gifts.py` gave
+**90 passed**; dump `test_digging_dump.py` gave **9 passed**.
+Five new synthetic functions contribute 12 parametrized cases; the native inverse covers six
+mode/reward cases, plus one soil/preparation/side-pairing case and two appearance cases.
+The coverage includes all eleven soils, both lotteries, ordinary retry outcomes, decline, each
+5/10/20 extra fee, insufficient funds, a pre-grant stop, repeated/new-tour ownership and exclusive
+keywords. None simulates native camera/prop internals.
 
-The fresh process guard found a running Longshot 4 row and refused **before Ruff**.
-**Zero revised-candidate QA commands, tests, seed builds or staging commands ran.**
-The maintainer directed this explicitly unverified commit while play continues. Formatting,
-lint, focused synthetic/native tests, five builds and fresh compatibility proofs are deferred
-to the requested two-minute QA and ten-minute build window. No guard polling or game launch.
-The guard is checked before each authorized command; failed/empty queries refuse.
-Existing rows and proof files remain untouched.
+The first synthetic run printed one assertion failure: replacing C with B correctly diagnoses
+duplicate B before missing C. A permitted one-line test correction matches the preparation-case
+error category rather than requiring the missing-soil name. No product fix was needed.
+The final format/lint and both focused runs above followed that edit.
 
-The inherited default-off proof records **198 baseline and 198 candidate files, no differences**,
-against `75246ac5528a0181a1590c83b8284418af9d5fb4`. That proof predates the revised candidate and is
-not a fresh proof of it. To compare complete fresh output trees after the approved builds, set
-`BASELINE_PACKET` and `CANDIDATE_PACKET` to approved same-seed/settings builds from the pinned
-baseline and candidate trees, then run:
+Fresh process guards were clear before every authorized QA, build, qualification and staging step.
+Everything ran serially, windowless/BelowNormal, one generator worker. Existing rows/proofs were
+not overwritten. No full suite, gate, sweep, game, launcher or headless gameplay driver ran.
+Written-packet qualification passed selected-soil routing, genuine grant guard, private model/rise
+dependencies, resource allocations, unchanged ordinary Heart Piece row and item multiset.
+The three shared-stager dry runs and three actual stagings succeeded; no Longshot command was executed.
+
+Fresh complete-tree proofs passed:
+
+- Disabled candidate versus the retained same-seed/settings `75246ac5528a0181a1590c83b8284418af9d5fb4`
+  baseline: **198/198 files**, every path and SHA-256 identical, empty differences.
+- Fixed-B candidate versus the original Boomerang packet: **199/199 files**, including provenance,
+  every path and SHA-256 identical, empty differences.
+
+The GO runner executed `uv run --no-sync python -B "$PRIVATE/v2/qualify.py"` with the private work
+root supplied by its absolute path. The qualifier compared both whole trees, not only RomFS.
+The equivalent stand-alone comparison below was not separately rerun; set `BASELINE_PACKET` and
+`CANDIDATE_PACKET` to the appropriate approved pair:
 
 ```sh
 python -c 'import hashlib,os; from pathlib import Path; a,b=(Path(os.environ[n]) for n in ("BASELINE_PACKET","CANDIDATE_PACKET")); h=lambda r:{p.relative_to(r).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in r.rglob("*") if p.is_file()}; x,y=h(a),h(b); d=sorted(k for k in x.keys()|y.keys() if x.get(k)!=y.get(k)); print(len(x),len(y),d); assert x and x==y'
 ```
 
-This command was **not run** in this study. Do not overwrite the old packets/proofs.
-Still to run after the required game-closed/process guard:
+Old packets/proofs and staged rows remain immutable. Final QA commands run after the last
+source/test edit (the guarded runner supplied the prescribed native dump paths):
 
 ```sh
-uv run ruff format --check src/clawshot/patch/digging.py src/clawshot/patch/__init__.py tests/test_digging.py tests/test_digging_dump.py
-uv run ruff check src/clawshot/patch/digging.py src/clawshot/patch/__init__.py tests/test_digging.py tests/test_digging_dump.py
+uv run --no-sync ruff format --check src/clawshot/patch/digging.py src/clawshot/patch/__init__.py tests/test_digging.py tests/test_digging_dump.py
+uv run --no-sync ruff check src/clawshot/patch/digging.py src/clawshot/patch/__init__.py tests/test_digging.py tests/test_digging_dump.py
 CLAWSHOT_WORKERS=1 uv run --with pytest-xdist pytest -n 2 -q --tb=short tests/test_digging.py tests/test_placed_models.py tests/test_gifts.py
 CLAWSHOT_WORKERS=1 OOT_ROMFS="$ROMFS" OOT_NUP="$NUP" OOT_DUMP="$DUMP" uv run --with pytest-xdist pytest -n 2 -q --tb=short tests/test_digging_dump.py
 ```
 
-The private guarded runner supplies the prescribed dump paths only for the final command, removes
-all three dump variables for synthetic, and runs each command windowless/BelowNormal.
-Every seed build, or focused run exceeding two minutes, requires a separate GO.
+The runner removed all three dump variables for synthetic and supplied them only for the native
+command. The five-build/qualification/staging sequence exited successfully within its approved
+ten-minute window. No check/build process remains; subsequent game boots belong to the maintainer.
 
 ## State at round close
 
-**WRITTEN, NOT VERIFIED.** Private implementation and tests are committed at the maintainer's
-direction before the authorized QA/build window; this is not a tested or release-ready freeze.
-
+**Verified privately and staged; new modes built, not played.** The previously unverified freeze
+is superseded by scoped QA, all five builds, fresh whole-tree fixed/off proofs and actual staging.
 The private candidate on `r29/digging` includes fixed B, the three-scene mode and one ordinary-A
-EXPERIMENT. The original fixed code reference is `7696af46d82c728dd5c02cae680ba72955a91bf7`;
-fresh whole-tree fixed/off compatibility proofs are requested but not yet run.
-All keywords default off; no public/CLI/settings field, resource entry, logic or pool change.
+EXPERIMENT. Fixed output is byte-identical to the original played prototype.
+All keywords remain default off; no public/CLI/settings field, resource entry, logic or pool change.
 
 The all-eleven-soil feature remains unproved. The three scene soils have equal structural support;
 the ordinary-A experiment deliberately measures the unresolved native scene/state contract.
 Direct handover remains a description, not implemented.
 
-| Existing immutable revision-3 row | Human cap | Required focus |
-|---|---|---|
-| `DIGGING-BOOMERANG-v1` | 4 minutes | Ordinary-soil control, first completed paid B prize, correct appearance/removal, Save/Continue repeat |
-| `DIGGING-HAMMER-v1` | 4 minutes | Additional-payment decline, guaranteed B prize on retry, correct appearance/removal, area re-entry repeat |
+The maintainer reported Kareem's fixed-B plays on **Longshot 4**, 7 December 2026:
 
-The maintainer reported that both existing rows booted on **Longshot 4.0.0**, 7 December 2026,
-03:16–03:18: private save mounted, `Graveyard_Child` reached, zero crashes and zero player-file
-changes. No new human result was supplied to this study. Neither boot proves digging.
+| Existing immutable row | Reported observation |
+|---|---|
+| `DIGGING-BOOMERANG-v1` | A rupee on the first dig at another soil; Boomerang at the Hylian Shield soil. |
+| `DIGGING-HAMMER-v1` | “Perfect”: declined then accepted; Megaton Hammer rose and Dampé named it. |
 
-Still unproven in game: landmark, modified flow/carrier loading at a dig, completed-payment and
-declined-payment retry awards, model/rise/removal, usable single award, native fees/refusals,
-Save/Continue/re-entry persistence, interruption and later-night behavior.
+Fixed B is **PLAYED OK for those reported observations**, not merely booted. The report does not
+separately establish Save/Continue, low-funds refusal, later-night behavior or every loading-log
+requirement; none is inferred from “Perfect.” Earlier successful boots remain boot-only evidence.
 
-The revised three 4-minute checklists are not yet staged or runnable; five private builds and
-focused QA await authorization. Existing fixed rows above stay immutable, not replaced in place.
-Nothing is release-admitted. No revised-candidate QA/build/game result is claimed.
+Still unproven: the new three-scene and ordinary-A rows' in-game presentation, actual loading and
+grant/once behavior, scene relocation/dug-soil contract, Save/Continue/re-entry and interruption.
+
+The three new immutable staged rows are listed above, 4 minutes each; boot checks and human play
+remain pending. Their checklists must not be treated as passes. Nothing new is release-admitted.
 Changed repository files: `src/clawshot/patch/digging.py`, the additional private keywords and
 mode composition in `src/clawshot/patch/__init__.py`, `tests/test_digging.py`,
 `tests/test_digging_dump.py` and this record. No shared settings or resource entry.
