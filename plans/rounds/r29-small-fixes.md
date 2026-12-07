@@ -64,3 +64,25 @@ No flow, grant, actor, travel gate, setting, or resource-list entry changes.
   the private packet expectation, then finish the scene and confirm walking / pedestal return.
   Require the patched `Mals/USen.Product.110.sarc.zs` load evidence. This is the only required
   human row; do not substitute repeat NPC talks for arrival coverage.
+
+## 3. Market Guard House Skulltula
+
+Applied Kareem's approved `is_child and can_break_crate` rule only to this check.
+Lon Lon Ranch, Zora's Fountain, Kakariko and the bean-patch rules are unchanged.
+The source and player logic guide credit his 6 December pot kill / walked-in token.
+
+Native read-only confirmation: `Banc/Market/Market_Child_Static.bcett.byml.zs` contains
+44 `Obj_Pot_A_01` actors in the room around Skulltula Hash `8942465719711548237`.
+For example pot Hash `2165030477346767192` is at approximately (17.23, 102.87, 61.83).
+`Pack/Actor/Obj_Pot_A_01.pack.zs` contains `Pot` / `Pot_S` LiftableParam components,
+the SimpleCarriable grab attention client and `Obj_Pot` AttackParam (base attack 2).
+That agrees with the world's 44 child pot rows; the actual killing method is played
+evidence, not a deduction from a pot's drop table.
+
+- Scoped Ruff format/lint: pass.
+- `tests/test_child_gs_kills.py tests/test_baba_drops.py tests/test_world_token_routes.py`:
+  **31 passed**. The unarmed child accesses the crate token; adult is refused; both tree
+  tokens still need a child attack. The adult-sword regression no longer incorrectly
+  counts this room's pot kill as a carried-weapon requirement.
+- No new game play or placement sweep. This changes the logic model under the explicitly
+  approved exception; it does not patch the crate, enemy, pot, token or game save.
