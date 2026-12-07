@@ -65,7 +65,7 @@ An edit to another track's file is asked for on the round thread first.
 | Track | Outcome | Played or evaluated scope | Record on main |
 |---|---|---|---|
 | Longshot 4 | Released in 0.3.8: Launcher 2 detection, seed-local profile Play and profile-aware tracker saves; copies the seed's earlier saves and manual marks/skips once. Direct Longshot 3 and Hookshot plans retain their earlier save route. | **Kareem, Longshot 4.0.0, Windows:** new seed start, save, Continue and the tested chest readings passed on private build `f24ea8ca`. He also met the preparation refusal after a driver update and successfully retried after starting through the launcher. **Release operator, automated 4.0.0:** migration and release-profile boot passed; neither is human migration acceptance. | [Longshot 4](r28-longshot4.md) |
-| Seed-building fixes | Released native-creation refusals for unsupported hand-edited shuffle selections and earlier refusal of unknown skip names; app choices are unchanged. Kareem chose to retain the existing fill and ten attempts: no fill-order, restriction or placement change was made. | Automated validation, app-choice contract and integration checks passed; the release operator's generation comparison matched 0.3.7. These are build-stage checks, not Longshot gameplay; no runtime play row was required. | [Seed-building fixes](r28-seed-fixes.md) |
+| Seed-building fixes | Released native-creation refusals for unsupported hand-edited shuffle selections and earlier refusal of unknown fast-start entries; app choices are unchanged. Kareem chose to retain the existing fill and ten attempts: no fill-order, restriction or placement change was made. | Automated validation, app-choice contract and integration checks passed; the release operator's generation comparison matched 0.3.7. These are build-stage checks, not Longshot gameplay; no runtime play row was required. | [Seed-building fixes](r28-seed-fixes.md) |
 | Great Fairies | Evidence only: all ten selected arms across all six fountains passed. No product, setting, placement, logic or fairy-presentation change shipped. The original-gift explanations and Hyrule Castle's Spin Attack card remain. | **Release operator, automated Clawshot 0.3.7 / Longshot 3.2.0:** award, healing, farewell and control-return checks passed. Crater arrivals used explicitly edited private fixtures, not natural traversal. No fountain has human acceptance or Longshot 4 qualification. | [Great Fairy evidence](r28-great-fairies.md) |
 
 The first Longshot 4 windowed start ended before title with GPU device loss on the old driver. It did not
@@ -129,7 +129,7 @@ player's files. This is a boot result, not a human gameplay or Continue check of
    from the current Longshot profile, not the old seed's settings file; its successful automated run does
    not close these human rows ([played scope](r28-longshot4.md#played-results)).
 3. **Preparation message:** reword Play's instruction to “build the game” after a Longshot or graphics
-   driver update; the observed remedy sometimes required only preparation. Keep the refusal and the
+   driver update; in the one case observed, only preparation was needed. Keep the refusal and the
    instructions to start once through the launcher and then retry.
 4. **Closed shop shelves:** add a tracker explanation for why a shelf is closed, including the Kokiri shop
    shelves that wait for Mido to let the player past. This is missing guidance, not a changed shuffle or
@@ -159,6 +159,6 @@ player's files. This is a boot result, not a human gameplay or Continue check of
    remaining Poe/trial counts; site-specific dungeon tool/range alternatives; hint branches, later owl
    skips and languages. Retain the outstanding play limits and conservative rules rather than loosening
    them without evidence.
-10. **Gerudo Valley waterfall report:** the missing/incorrect pickup presentation after a nearby reload
+10. **Gerudo Valley waterfall report:** the shuffled item found missing once after loading a save made beside it
     remains unreproduced by the maintainers. No repair or generally reliable workaround is established.
 11. **Open issue #17:** remains outside 0.3.8's completed work and is carried forward.
