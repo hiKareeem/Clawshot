@@ -1,14 +1,19 @@
 # Round 28 — Longshot 4 Play and tracker
 
+**Status:** shipped in [Clawshot 0.3.8](https://github.com/hiKareeem/Clawshot/releases/tag/v0.3.8).
+Windows new-seed Play, save/Continue and tracker checks are **PLAYED** on Longshot 4.0.0 with a private
+test build. Migration and the release boot are **AUTOMATED**, not human acceptance; Linux Play and the
+remaining human checks are **PENDING**. See [Played results](#played-results) for code and receipt scopes.
+
 ## Plan and scope
 
-- cs28a implements the [round scope](r28-overview.md): isolated per-seed profiles for Play and profile-aware tracker discovery; generation and patches are unchanged.
+- Implementation follows the [round scope](r28-overview.md): isolated per-seed profiles for Play and profile-aware tracker discovery; generation and patches are unchanged.
 - At round start the code used only `HOS_MODS` and `<output>/user`. Legacy direct-game plan dictionaries remain unchanged; the intended differences are mixed-home default precedence, recognition of running frontends and the one-way profile upgrade refusal.
 - Kareem chose one profile per seed. The orchestrator chose `<output>/profile`, the version frontend, default-version precedence and one-time copying of that seed's earlier saves.
-- Engineering choice (cs28a): publish a complete profile by rename; refuse changed copied mod files rather than repair them. Refresh only profile build-selection keys on subsequent Plays.
+- Engineering choice: publish a complete profile by rename; refuse changed copied mod files rather than repair them. Refresh only profile build-selection keys on subsequent Plays.
 - Credit: **Goggles of Truth (Abyss)** showed the explicit profile-entry approach. Only the requested summary was consulted; no source or text copied.
 
-## Longshot 4 evidence
+## Implementation evidence before player checks
 
 Every Longshot 4 claim below is classified; automated Clawshot checks and human play are separate.
 
@@ -23,9 +28,9 @@ Every Longshot 4 claim below is classified; automated Clawshot checks and human 
 - **TESTED** (orchestrator): game logs are shared by profiles of the version, at `builds/default/diagnostics/logs/longshot_log.txt`, with five retained. The app points to that live game log; it never truncates it as a capture file.
 - **DOCUMENTED**: `--output user` permits player-facing windows/error boxes; `json` has no windows. Player starts use explicit `user`; preflight uses `json`. In user mode a duplicate profile start focuses the existing window and exits 0. Status 123 reports profile-in-use only in text/JSON/recomplauncher modes; the refusal mapping is retained if returned, not claimed as the user-mode guarantee. Status 121 is build/start failure and 120 no game copy. [Build command and output](https://git.magicbean.dev/MagicBeanDev/Longshot/src/tag/v4.0.0/docs/dev/reference/build.md).
 - **DOCUMENTED**: inherited switches override profile/build switch files. Only named routing/load overrides are removed, with individual reasons in `pack/runtime.py`: `HOS_FS_OVERLAY`, `HOS_ENV_FILE`, `HOS_MODS`, `HOS_HEADLESS`, `LONGSHOT_PROFILE`, `LONGSHOT_PROFILE_DIR`, `LONGSHOT_DEV_MODS`, `LONGSHOT_SAFE_START`, `LONGSHOT_GAME_MODULE`, `LONGSHOT_MOD_STORE`, `LONGSHOT_BUILDER_CHANNEL`, `LONGSHOT_BUILDS_DIR`, `LONGSHOT_BUILDER_EXE`, `LONGSHOT_ROOT`. All other inherited variables pass through, including `HOS_SANDBOX`, SDL controller mappings and tuning. [Switch contracts](https://git.magicbean.dev/MagicBeanDev/Longshot/src/tag/v4.0.0/docs/dev/reference/switches.md), [profile routing](https://git.magicbean.dev/MagicBeanDev/Longshot/src/tag/v4.0.0/docs/dev/reference/profiles.md), [builder overrides](https://git.magicbean.dev/MagicBeanDev/Longshot/src/tag/v4.0.0/docs/dev/reference/build.md).
-- **DOCUMENTED**: a profile switch file cannot name paths, but can force scripted/headless modes. Engineering choice (cs28a): create an empty `longshot_env.txt` rather than silently inherit those modes or the build-folder fallback. Tuning can be added deliberately to the seed's file. Optional `system/*` switches, including Discord status, copy from the source profile only at creation. [File limits and precedence](https://git.magicbean.dev/MagicBeanDev/Longshot/src/tag/v4.0.0/docs/dev/reference/switches.md).
-- **UNTESTED** in game: Clawshot app Play and the tracker following its live profile. Implementation and synthetic checks do not certify these.
-- **TESTED** (orchestrator, 2026-12-06, private headless production-preparation driver): detection chose the real library default and profile interface; prepared build keys matched the source profile; `info` reported current and preflight passed. The run loaded `local/seed` with 215 RomFS files, mounted the private save directory and ran without a crash for 31 seconds. Only account/options remained, no slots; the copied mod still matched, and original launcher/profile files were unchanged. This proves preparation plus title boot, not the production windowed start.
+- **DOCUMENTED**: a profile switch file cannot name paths, but can force scripted/headless modes. Engineering choice: create an empty `longshot_env.txt` rather than silently inherit those modes or the build-folder fallback. Tuning can be added deliberately to the seed's file. Optional `system/*` switches, including Discord status, copy from the source profile only at creation. [File limits and precedence](https://git.magicbean.dev/MagicBeanDev/Longshot/src/tag/v4.0.0/docs/dev/reference/switches.md).
+- **UNTESTED at implementation freeze**: app Play and the tracker following its live profile. The later Windows results below supersede this pre-play status only for the cases actually exercised.
+- **TESTED** (automated, 2026-12-06, private headless production-preparation driver): detection chose the real library default and profile interface; prepared build keys matched the source profile; `info` reported current and preflight passed. The run loaded the seed mod, mounted the private save directory and ran without a crash for 31 seconds. Only account/options remained, no slots; the copied mod still matched, and original launcher/profile files were unchanged. This proved preparation plus title boot, not the production windowed start.
 
 ## Engineering decisions
 
@@ -34,11 +39,13 @@ Every Longshot 4 claim below is classified; automated Clawshot checks and human 
 - **UNTESTED** in app play, orchestrator's call: an open launcher window does not block Play. A running game or version frontend/build does. The duplicate-profile behavior of explicit `--output user` is the documented focus-existing-window behavior, not a guaranteed 123 refusal.
 - **DOCUMENTED**, accepted residual (orchestrator, 2026-12-06): keep `play --profile`, not the untested `game` form. All preparation and running-process checks precede `info`; stale info refuses, and successful info is the last operation before spawning the frontend. No atomic no-rebuild guarantee is claimed: changing the version/build inputs between calls, or a game-requested restart with different choices, can invoke Longshot's ordinary visible builder. [Play and restarts](https://git.magicbean.dev/MagicBeanDev/Longshot/src/tag/v4.0.0/docs/dev/reference/build.md).
 - **DOCUMENTED**: the runtime also owns shared build logs/caches and profile-external recordings. Clawshot does not modify the player's launcher/profile/save files; this does not promise that a normal Longshot process writes only inside the seed. [Profile storage](https://git.magicbean.dev/MagicBeanDev/Longshot/src/tag/v4.0.0/docs/dev/reference/profiles.md).
-- **UNTESTED** in game, orchestrator's call: when copying the seed's own legacy saves, snapshot both manual marks and skips once before publishing the new profile. The verified seed digest and exact account-folder paths identify the namespaces without ambiguity. Existing profiles never copy again; the old namespace stays independent. cs28a's implementation reloads a watching tracker's marks cache on a namespace change. A failed marks write leaves the new profile unpublished and legacy saves unchanged.
+- **AUTOMATED**, not hand-played: copying a seed's own legacy saves snapshots both manual marks and skips once before publishing the new profile. The verified seed digest and exact account-folder paths identify the namespaces without ambiguity. Existing profiles never copy again; the old namespace stays independent. The tracker reloads its marks cache on a namespace change. A failed marks write leaves the new profile unpublished and legacy saves unchanged. The later production migration receipt is recorded below.
 
-## Verification
+## Verification before player checks
 
-**TESTED** (synthetic, cs28a, primary integration): `uv run ruff format --check` passed (766 files) and `uv run ruff check` passed. The focused command below passed **314 tests, 1 skipped**, in 30.41 seconds. Fresh fail-closed Windows process checks preceded the run; children ran windowless at BelowNormal priority, `CLAWSHOT_WORKERS=1`, with all three dump variables unset.
+These are historical implementation checks, not new executions for this closure or the release gate.
+
+**TESTED** (synthetic, primary integration): `uv run ruff format --check` passed (766 files) and `uv run ruff check` passed. The focused command below passed **314 tests, 1 skipped**, in 30.41 seconds. Fresh fail-closed Windows process checks preceded the run; children ran windowless at BelowNormal priority, `CLAWSHOT_WORKERS=1`, with all three dump variables unset.
 
 ```sh
 uv run --with pytest-xdist pytest -n 2 \
@@ -58,9 +65,9 @@ uv run --with pytest-xdist pytest -n 2 tests/test_tracker_state.py \
   tests/test_tracker_audit.py tests/test_tracker_logic.py
 ```
 
-**TESTED** (headless Chrome, synthetic stub installation and injected runners): Game detected the profile route, Play prepared the seed profile and showed its save/shared-log paths, and changing the copied mod produced a visible refusal without another start. Zero JavaScript errors. Inspected private captures (not checked in): `game-longshot4.png`, `play-longshot4.png`, `play-mod-refused.png`. No game or launcher was started by cs28a.
+**TESTED** (headless Chrome, synthetic stub installation and injected runners): Game detected the profile route, Play prepared the seed profile and showed its save/shared-log paths, and changing the copied mod produced a visible refusal without another start. Zero JavaScript errors. Inspected private captures (not checked in): `game-longshot4.png`, `play-longshot4.png`, `play-mod-refused.png`. These checks started no game or launcher.
 
-**NOT RUN:** full suite/gate (no GO), dump tests (no format/census change), actual Linux-host execution, native game/windowed frontend, interactive pack setup, or a generated native seed by cs28a. **UNTESTED** in game: production windowed Play, a new seed save and live tracker following; the maintainer checklist below remains required.
+**NOT RUN for the implementation handoff:** full suite/gate, dump tests, actual Linux-host execution, native game/windowed frontend, interactive pack setup or a generated native seed. Subsequent human checks and automated game runs are recorded separately below; these exclusions are not the published release's gate results.
 
 ## Changed files
 
@@ -73,7 +80,10 @@ uv run --with pytest-xdist pytest -n 2 tests/test_tracker_state.py \
 
 No generator, patch, release/version, resource-list or seed-content changes.
 
-## Maintainer play checklist (about 10 minutes; not staged)
+## Original maintainer play checklist
+
+This is the pre-play scope, not the current status. The later results below identify which parts were
+actually exercised; optional migration and extended-slot cases are not implied by the new-seed checks.
 
 1. **UNTESTED** (2 min): with the game/frontend closed (the launcher window may remain open), choose a built Launcher 2 home on Game and Detect. View an existing unchanged seed and press Play. Expect the frontend's normal player UI, the seed mod enabled and the loading log naming this seed's profile mod path.
 2. **UNTESTED** (4 min): start a new game, observe a known non-spoiler seed effect, save and quit. Confirm progress lives only in this output's `profile/saves`, and the original launcher profile/saves are unchanged.
@@ -83,7 +93,7 @@ No generator, patch, release/version, resource-list or seed-content changes.
 ## Player wording for maintainer review
 
 The orchestrator authorized changes to these four existing side-panel strings.
-**UNTESTED** in app play; these describe the implemented Longshot 4 route, not a played claim.
+The strings describe the implemented route. The later Windows player checks and still-pending cases are distinguished in Played results below.
 
 The orchestrator also approved two wording-only corrections in `tracker/audit.py`: its docstring and existing `--save-folder` help now describe the seed's own profile/user saves, newest save first. No option or default changed.
 
@@ -106,11 +116,11 @@ The orchestrator also approved two wording-only corrections in `tracker/audit.py
 | S5, Linux fixtures | Fixed: fixtures select native binary suffixes, with a simulated Linux frontend-start case. Actual Linux-host execution is not claimed. |
 | S6, migrated marks | Fixed: snapshot both tables for each migrated seed account before publication; unchanged source namespaces and no later recopy. Existing trackers reload on the save-namespace switch. |
 
-**UNTESTED** in game: these follow-up changes still require the maintainer's frozen-head driver and windowed play checklist. No new game run by cs28a.
+The follow-up's pre-play checks are recorded below. Later production migration and human new-seed checks are recorded in Played results; they do not certify every workflow or platform.
 
 ### Follow-up verification
 
-**TESTED** (synthetic, cs28a, after the last product/test edit): format check passed for 766 files and Ruff lint passed. The focused command below passed **386 tests, 1 skipped**, in **34.12 seconds**. A fresh fail-closed CIM check reported zero matching player processes. The run used windowless BelowNormal children, `CLAWSHOT_WORKERS=1`, two pytest workers and no dump variables.
+**TESTED** (synthetic, after the last product/test edit): format check passed for 766 files and Ruff lint passed. The focused command below passed **386 tests, 1 skipped**, in **34.12 seconds**. A fresh fail-closed CIM check reported zero matching player processes. The run used windowless BelowNormal children, `CLAWSHOT_WORKERS=1`, two pytest workers and no dump variables.
 
 ```sh
 uv run --with pytest-xdist pytest -n 2 \
@@ -127,4 +137,34 @@ uv run --with pytest-xdist pytest -n 2 \
 
 Follow-up files: `src/clawshot/pack/hookshot.py`, `src/clawshot/pack/runtime.py`, `src/clawshot/tracker/marks.py`, `src/clawshot/tracker/saves.py`; `tests/test_pack_longshot4.py`, `tests/test_tracker_marks.py`, `tests/test_tracker_saves.py`, `tests/test_ui_games.py`; `docs/seed-pack.md`, `docs/ui.md`, `docs/tracker.md`; this record. The earlier approved `tracker/audit.py` wording and four side-panel strings are retained unchanged by this follow-up.
 
-**UNTESTED** in game: the follow-up's migrated tracker marks/skips still need the maintainer's upgrade/replay check alongside the existing 2/4/2/2-minute play rows. Full/dump gates and an actual Linux host were not run. No resources-list entry was added.
+**PENDING** human acceptance: migration of an already-played Longshot 3 seed, the return-to-3 refusal and Linux Play. Production migration and release boot evidence are **AUTOMATED**, not substitutes for those human checks. No resources-list entry was added.
+
+## Played results
+
+All dated receipts below are from **2026-12-06**. Sources are the release-preparation played ledger and
+its maintainer receipts: the **15:12** new-seed report, **18:52** driver/preparation retest, **14:25**
+production migration and **19:46 “0.3.8 PUBLISHED”** release-chain record. No private artifacts or seed
+contents are reproduced here.
+
+Code keys:
+
+- **Private test build**: `f24ea8cacd3b04cf8643cbb1779d38cd7c025e43`, whose app still displayed 0.3.7.
+  It is included in the released history; it was not the published 0.3.8 download.
+- **Release**: `4daf2e3a9c0645858b1890bb39dd6e1f7fe5eff5`, tag `v0.3.8`.
+- A **PENDING** row names the released implementation, not a head on which that case was played.
+
+| Check and operator | What was seen and its limit | Longshot build | Code | Receipt | Status |
+|---|---|---|---|---|---|
+| Kareem — Game detection | Game recognised the built runtime. | 4.0.0, Windows | Private test build | 15:12 report, check 1 | PLAYED |
+| Kareem — new seed start and save | After the unsuccessful first start recorded below, another start loaded normally and a new game saved. | 4.0.0, Windows | Private test build | 15:12 report, check 2 | PLAYED |
+| Kareem — Play again, Continue and tracker | Play continued the seed's save; Checks and the tracker followed the tested chests after saving. This is not every source, item or slot. | 4.0.0, Windows | Private test build | 15:12 report, check 3 | PLAYED |
+| Kareem — launcher-preparation refusal after a graphics driver update | Play asked him to open the Longshot Launcher and build, then try Play again. He opened the launcher and started the normal game there once, which let Longshot finish preparing; he closed it, and Play then worked. Clawshot started no build. | 4.0.0, Windows | Private test build | 18:52 report and preparation reading | PLAYED |
+| Kareem — first-start GPU device loss and later retest | The first start on NVIDIA 621.24 ended before title with GPU device loss. It did not repeat in four starts on 621.47: one normal-profile launcher start and three seed starts. Cause not established. | 4.0.0, Windows | Private test build for seed starts; normal-profile launcher control | 15:12 crash reading; 18:52 retest and log readings | PLAYED |
+| Automated run — production migration and second preparation | Copied the seed's own 3.2.0 saves, current Longshot profile settings, manual marks and skips once. A second preparation changed no profile files; the original user folder remained unchanged. The tracker followed the profile saves and copied marks/skips. | 3.2.0 save → 4.0.0 | Private test build | 14:25 production migration receipt | AUTOMATED |
+| Automated run — migrated save load | The copied 3.2.0 save loaded on 4.0.0 without a crash. Title bypass was a test-only shortcut, not Clawshot Play behavior. No human migration play is claimed. | 4.0.0, headless | Private test build | 14:25 production migration receipt | AUTOMATED |
+| Automated run — published release boot | Reached a mounted save through the release code's own prepared profile on 4.0.0; no crash or fatal error was recorded and the player's files were unchanged. This was a boot check, not a windowed gameplay or Continue check of the release download. | 4.0.0, headless | Release | 19:46 “0.3.8 PUBLISHED” release-chain receipt | AUTOMATED |
+| Human migration from Longshot 3 | No hand-play acceptance of the save/settings/marks/skips move; the evidence above remains automated only. | 3.2.0 → 4.0.0, not hand-played | Release implementation; no played head | Played ledger, migration pending row | PENDING |
+| Human return-to-3 refusal | No hand-play check of the refusal or deliberate profile removal; earlier user saves are not rewritten by the implementation. | Longshot 3, not played for this case | Release implementation; no played head | Played ledger, return-refusal pending row | PENDING |
+| Linux Play | No native Linux Play acceptance. Synthetic binary-name/layout cases do not establish Linux gameplay. | Linux, not played | Release implementation; no Linux run head | Played ledger, Linux pending row | PENDING |
+
+No pytest, seed build, browser driver or game was run for this record-only closure.
