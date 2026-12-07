@@ -252,3 +252,51 @@ The operator's exact-profile info/boot check and Kareem's reading remain pending
 
 The two five-box columns for review are in [Arrival reading order](#arrival-reading-order-for-review).
 Dampé digging remains research-only until the separate question is answered.
+
+## 8. Dampé digging research — decision pending
+
+No digging patch, setting, packet, driver or seed was built. No game was started for this research.
+Read-only evidence comes from the active `Npc_Hylia_Dampe_001.110` flow, its NPC pack, the dedicated
+digging-prize pack, the child Graveyard placement files and the current gift writer.
+
+The ordinary dig reaches the NPC's custom lottery after preparation. Its rupee-rate input is 95;
+that is not proof of a universal 5% heart chance. Separate results check the native completion flag,
+with claimed rewards falling back to rupees; response memory, further payment and the prize/rock
+scenes also matter. No explicit attempt counter or ten-dig guarantee was found in the inspected
+flow or gameplay/blackboard parameters. The custom selector's internal RNG/odds remain unknown;
+the game executable was not inspected. Merely changing the rate is not a proven first-dig fix.
+
+Credit: **Goggles of Truth (Abyss)**, Apache-2.0, approved reading at tag **0.8.8**, commit
+`75a49f7f417c48da7e3006bd5a8003d487b420db`; `src/generator/qol.zig` lines 806–925 and 1028–1132,
+and `src/generator/patches.zig` lines 354–369. Its project link is in the [README credits](../../README.md).
+The mechanism below is restated independently; no source code or prose was copied. No ootrr source
+was read; its release-note comparison alone is not used to infer an implementation.
+
+The peer routes one prepared soil to the existing unclaimed-prize path before the ordinary lottery,
+and keeps random prize-candidate results elsewhere on the native rupee fallback. Native confirmation:
+`Event433` identifies eleven prepared soils; case 9 names `Soil_BigHit_B` and its matching big-hit
+camera/warp anchors. `Event93` is the ordinary lottery's sole direct predecessor. The matching soil
+and anchors exist in the child Static file. This supports a **first completed paid dig at a specified
+spot**, not an arbitrary first dig anywhere. The peer calls it the spot by the Hylian Shield grave;
+that visual landmark still needs confirmation by a person on Longshot 4.
+
+The rising heart is separate from the true award. The NPC holds `Obj_Heart_Piece_Digging_Hole`
+under a fixed holder key, starts its `Act_Dig` animation, and removes that same prop on a parallel
+short-wait branch beside the real get-item call. A model-only change on this carrier can show the reward
+without changing its lifecycle or globally reskinning ordinary heart pieces. The peer reports
+Hookshot/Hammer visual checks; those are not Clawshot or Longshot 4 proof. Our dump confirms the
+holder, model, animation and removal contract. Arbitrary spawn-actor substitution is not equivalent.
+The existing actual grant, completion guard, payment/refusal and cleanup paths must remain intact.
+
+| Decision alternative | Player result and principal risk | Proposed human cap |
+|---|---|---|
+| Keep lottery; repair only the rising model | Same random wait; correct appearance must rise and disappear. No win within the row means UNCLEAR. | 6 minutes |
+| Guaranteed specified spot plus correct model — recommended | One completed paid dig there gives the prize; other spots stay ordinary. Confirm landmark, fees/refusal, two appearances, one grant, cleanup and Save/Continue/re-entry. | Two 4-minute rows |
+| First valid dig anywhere plus correct model | Removes the landmark search; ordinary-soil/camera/response-state compatibility is not yet proved. | 8 minutes after a reviewed design |
+| Cap paid attempts plus correct model | Needs an agreed count and per-visit versus saved-counter semantics; reload, fee, refusal and off-by-one risks. | 10 minutes after those decisions |
+
+The arbitrary-first-dig and counter routes are **inferences/design candidates**, not built or played
+facts. These rows are alternatives, not cumulative requests. The recommended pair plus Sheik totals
+11 minutes; drop the cap experiment first, then the arbitrary-soil experiment. The peer's optional
+ten extra dig checks are a separate feature and are not proposed: no new checks, pool or logic changes.
+All digging work stays research-only until the maintainer's question is answered.
