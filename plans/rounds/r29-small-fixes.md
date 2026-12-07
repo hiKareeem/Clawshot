@@ -323,5 +323,4 @@ arrival box read "Seek the Hookshot at Death Mountain Crater: Upper Grotto Chest
 (his screenshot). That closes item 2. The other game-facing change, the Guard House rule, rests on his
 6 December play. The status-polling, link, Play-message and tracker changes are AUTOMATED only.
 
-**Dampé digging.** Kareem chose the guaranteed dig spot, built on its own branch; it is not part of
-this merge.
+**Dampé digging.** The dig fix is being built on its own branch and is not part of this merge.
