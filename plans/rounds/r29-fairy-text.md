@@ -86,7 +86,7 @@ The driver retains v6's complete-page/two-fresh-frame reading rule, independent 
 
 PREP is explicit and separate: **10 minutes maximum**, plus five visits at **7 minutes maximum each**, for **45 minutes total**. Its warm-cache rule accepts proved pipeline completion, first present, clean stop and confirmed exit with either a fresh nonempty cache or a preexisting nonempty unchanged cache and **no rebuild logged**. Synthetic missing/empty/rebuilt/incomplete/unclean cases cannot use that exemption. Before/after metadata and the literal decision are retained; the driver never touches the installed cache.
 
-**Still unproven:** candidate fountain behavior on either runtime; human acceptance; repeat summon/re-entry persistence in the headless matrix; all reward combinations/languages; natural Crater arrival; Din's no-magic branch. No candidate live-visit screenshots were produced by this track. The operator runs the driver; Kareem alone completes the hand rows. A successful boot alone is not a fairy presentation pass.
+**Still unproven:** Din-family candidate behavior (its first attempt reached no award); human acceptance and Longshot 4 fountain behavior; repeat summon/re-entry persistence in the headless matrix; all reward combinations/languages; natural Crater arrival; Din's no-magic branch. The automated visits below are distinct from human acceptance. A successful boot alone is not a fairy presentation pass.
 
 No public option, runtime code, patch-composition edit or pack resource entry was added. The user-facing release line remains withheld pending Kareem's method confirmation.
 
@@ -96,4 +96,35 @@ No public option, runtime code, patch-composition edit or pack resource entry wa
 
 The operator accepted readiness separately from that unchanged-cache evidence and two recent Longshot 3.2.0 shop visits, then started the five visits directly. This override neither relabels PREP nor establishes any fountain result. The frozen driver and its receipts remain untouched.
 
-**Approved by the orchestrator for the next driver version:** a preexisting nonempty cache with unchanged size/mtime and no rebuild logged may qualify startup from first present plus clean stop and confirmed owned-process exit, without a pipeline-completion line. Missing/empty caches, rebuilds without the required fresh cache, explicit incomplete startup and unclean/unconfirmed exits remain ineligible. This revised rule is recorded only; it is not applied retroactively or implemented in the frozen packet.
+**Approved by the orchestrator for the next driver version:** a preexisting nonempty cache with unchanged size/mtime and no rebuild logged may qualify startup from first present plus clean stop and confirmed owned-process exit, without a pipeline-completion line. Missing/empty caches, rebuilds without the required fresh cache, explicit incomplete startup and unclean/unconfirmed exits remain ineligible. The revision is implemented only in the new second driver below; the first frozen packet and its UNCLEAR result remain unchanged.
+
+## Automated visits on the provisional repair
+
+**AUTOMATED on Longshot 3.2.0**, operator-run against product commit `108d506791fceca89e2bf56209675907bcc0d20c`. Attempts are kept separate. These results are not Kareem's play or Longshot 4 fairy qualification.
+
+| Arm / attempt | Total seconds | Award / payment | Control after last text | Result |
+|---|---|---|---|---|
+| Hyrule Castle shuffled Container | 230 | MaxLife 16→20; exact 50 fee | 8.05 s; farewell dismissed | PASS |
+| Crater shuffled Container | 232 | MaxLife 16→20; exact 200 fee | 7.86 s | PASS |
+| Ganondorf's Castle, attempt 1 | 199 | MaxLife 16→20 proved | Not established | UNCLEAR: three mid-typing farewell readings; no blind input |
+| Ganondorf's Castle, attempt 2 | 244 | MaxLife 16→20; exact 500 fee | 7.89 s | PASS; no post-event card observed, observation complete |
+| Hyrule Castle native control | 238 | Native magic flag 0→1; exact 50 fee | 15.22 s | PASS; native Spin Attack card observed |
+| Summit shuffled Container | 383 | No award reached | Not reached | UNCLEAR: driver whole-page reading limit |
+
+The operator viewed the first Ganondorf's Castle attempt's ordinary farewell image: no obsolete explanation or card. That observation does not establish control return for that attempt. The native control's lower-left `Msg_RotarySlash` card was visible over **5.593 seconds of sampled observations**, frames **13163–13499**; this is not an exact full UI lifetime.
+
+The summit attempt held its fully drawn pre-grant `Dm_FairyFountain_Din_0001_01`, page 2, with its continue arrow. Both OCR channels read the leading standalone first-person `I` as `l`; whole-page completion remained empty across 250 samples. Samples 76–79 preserve a partial last word followed by three complete cropped readings. This is a driver reading limitation, not a demonstrated game fault; the Din family remains unproven.
+
+## Second driver: narrow OCR and warm-start qualification
+
+The second private packet copies the frozen first driver without changing its product, seeds, baselines, presses or timing. Only whole-page comparison equates the complete normalized one-letter words `i` and `l`, symmetrically. There is no inside-word substitution, other-letter correction, fuzzy matching, prefix completion or stitched reading. Recognition windows, choices and ocarina controls remain exact.
+
+The regression built from recorded summit samples **76–79** keeps the partial final word incomplete at 76. Samples 77 and 78 are the first fresh complete pair; the independent crop at 78 qualifies despite its noisy full-frame channel. A repeated frame still cannot complete a pair. Raw OCR words remain intact in evidence.
+
+The other families were also exposed: Power's `Dm_FairyFountain_Power_0002_01` page **1**, Wisdom's `Dm_FairyFountain_Wisdom_0002_01` page **1**, and Courage's `Dm_fairyFountain_Courage_0002_01` page **3** each contain standalone `I`. Their accepted earlier attempts remain passes, not retroactively failed runs. The native Power control also has standalone `I` in that pre-gift page, its original explanation page 0 and two Navi pages. Din's reported page 2 and following page 3 are exposed too. Shared Din advice/repeat pages appear in every OCR inventory; inventory presence is not execution proof. No audited written page contains standalone `l`.
+
+Warm PREP now accepts the approved first-present/clean-stop/confirmed-exit evidence without a completion line only when the nonempty cache is unchanged and no rebuild or explicit incomplete work is logged. It retains `pipelines.complete=false` and no completion count when none was proved. Cold/fresh-cache startup still needs completion proof.
+
+After the final script edits, offline qualification passed **77 stdlib cases**, compilation of **20 scripts**, verification of **13 frozen readers**, shell/PowerShell syntax and **five unchanged real written-input contracts**. This includes the recorded-sample replay, symmetric one-letter boundaries, negative inside-word/other-letter cases, stale-frame refusal, a warm start with no completion/title line, and preserved failure gates for missing/empty/changed/rebuilt/incomplete caches and bad launch/stop/exit evidence. No game, live bridge/process query, pytest or seed build ran. Only the summit arm is requested again, with its unchanged seven-minute cap.
+
+The second packet is frozen with **3,942 file hashes**. All **3,938** pinned files in the first packet were verified unchanged, and the copied seeds, baselines and reader snapshots are byte-identical. The summit-only rerun is pending; none of the second driver's offline results relabels the original summit or PREP attempt.
