@@ -2,7 +2,7 @@
 
 ## Status and scope
 
-Small released-option repair, independent of the hidden family-placement feature. Base: `71e2933be737713032b08a9fad6afb14e18470e5`. Focused synthetic/native QA passed after the maintainer authorized the temporary game-closed window. Full packet comparison remains queued for separate GO. No game was started and no in-game acceptance is claimed.
+Small released-option repair, independent of the hidden family-placement feature. Base: `71e2933be737713032b08a9fad6afb14e18470e5`. Focused synthetic/native QA and the separately authorized one-seed paired packet proof passed. The proof built `138331e60159d81193343748bb7c07fb497e6dde` against that base. No game was started and no in-game acceptance is claimed.
 
 The maintainer requested this separate repair on 7 December after a read-only main name lookup confirmed the defect. No version bump, placement change, hint-selection change, settings change, source adapter or runtime change is included.
 
@@ -67,7 +67,7 @@ The maintainer's later game-closed authorization allowed focused QA only, not se
 | `Mals/CNzh.Product.110.sarc.zs` | 2308920 | 2309016 |
 | `Mals/TWzh.Product.110.sarc.zs` | 2296376 | 2296472 |
 
-Those entries belong to `System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs`. Other text edits in a complete seed may already require a larger allocation; the full seed's exact path/hash deltas remain unmeasured. The native inverse test is not a randomized seed build.
+Those entries belong to `System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs`. These are the native text-only fixture's allocations; the separately authorized complete seed has its own measured deltas below. The native inverse test itself is not a randomized seed build.
 
 ```sh
 uv run ruff format --check src/clawshot/patch/__init__.py tests/test_hint_dungeon_names.py tests/test_hint_dungeon_names_dump.py
@@ -78,7 +78,45 @@ uv run --with pytest-xdist pytest -n 2 -rP tests/test_hint_dungeon_names_dump.py
 
 The synthetic command has all dump variables unset; the dump command alone receives the round-approved three dump variables. `CLAWSHOT_WORKERS=1`, BelowNormal and windowless for focused runs.
 
-Requested evening paired packet check: one private seed each under existing `anywhere` and `all_anywhere`, baseline versus this branch, same settings/seed/dump. Require exact placement/sphere/settings/plan equality, inspect the exact generated path/hash deltas and permit only the output boundary above. No full suite or whole seed sweep is claimed; those await the maintainer's gate.
+The original paired-packet proposal covered both released anywhere modes. The later authorization allowed only one fixed seed on main and on the repair, so the complete packet proof below uses `all_anywhere`; no additional `anywhere` packet was built. Synthetic cases still cover all three released modes, and native text tests cover both mask modes.
+
+## Authorized paired packet proof
+
+One fixed private seed, identical `all_anywhere`, balanced hints, always-readable hints and read-only layered input: main built in **72.73 s**, repair in **71.05 s**. Builds were serial, windowless, BelowNormal, one worker, under the assigned lock. Each began with zero game processes; the runner monitored processes and had a slot deadline. The lock was released after comparison. No product code changed for this proof.
+
+Both output trees contain **132 files**: **113 byte-identical**, **19 changed**. The complete file SHA-256 manifests and decoded inverse-comparison receipt are private. Settings, settings string, placements, spheres, hint targets/kinds/areas and every other spoiler field matched exactly. Only fourteen hint messages and eight display-overlay item entries changed. Replaying the same play-note renderer with the old versus new verified overlay reproduced each actual note exactly.
+
+| Changed output file | Permitted difference |
+|---|---|
+| `spoiler.json` | `hints[].text` and `item_names` only |
+| `play-note.md` | Those same display names and hint text only |
+| `romfs/System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs` | Only the sixteen text-archive allocation entries below |
+| `romfs/Mals/CNzh.Product.110.sarc.zs` | Fourteen GossipStone messages; allocation +256 |
+| `romfs/Mals/EUde.Product.110.sarc.zs` | Same messages; allocation +256 |
+| `romfs/Mals/EUen.Product.110.sarc.zs` | Same messages; allocation +256 |
+| `romfs/Mals/EUes.Product.110.sarc.zs` | Same messages; allocation +256 |
+| `romfs/Mals/EUfr.Product.110.sarc.zs` | Same messages; allocation +224 |
+| `romfs/Mals/EUit.Product.110.sarc.zs` | Same messages; allocation +256 |
+| `romfs/Mals/EUnl.Product.110.sarc.zs` | Same messages; allocation +224 |
+| `romfs/Mals/EUpl.Product.110.sarc.zs` | Same messages; allocation +256 |
+| `romfs/Mals/EUru.Product.110.sarc.zs` | Same messages; allocation +224 |
+| `romfs/Mals/JPja.Product.110.sarc.zs` | Same messages; allocation +256 |
+| `romfs/Mals/KRko.Product.110.sarc.zs` | Same messages; allocation +256 |
+| `romfs/Mals/TWzh.Product.110.sarc.zs` | Same messages; allocation +256 |
+| `romfs/Mals/USen.Product.110.sarc.zs` | Same messages; allocation +224 |
+| `romfs/Mals/USes.Product.110.sarc.zs` | Same messages; allocation +224 |
+| `romfs/Mals/USfr.Product.110.sarc.zs` | Same messages; allocation +224 |
+| `romfs/Mals/USpt.Product.110.sarc.zs` | Same messages; allocation +256 |
+
+For each language archive, only `EventFlowMsg/GossipStone.msbt` differed. Its label set, attributes and every other message were equal after restoring those fourteen messages; the repaired visible text matched the spoiler's qualified lines. Every other archive member was byte-identical. Restoring only the listed text-archive allocations made the resource tables equal: no gameplay resource entry changed. Thus the extra resource-table file is necessary text-size bookkeeping, not a placement or runtime change. This is a passing text/overlay-only proof, not an in-game result or a placement sweep.
+
+## Future display row
+
+A four-minute row-input folder is prepared for a Temple of Time Gossip Stone, using the private paired-proof packet and a byte-identical copy of the library's `child-temple-of-time-entrance` account, slot 03. Its no-game command passed: all 132 packet hashes, all three save hashes, library-copy equality and the documented GameData hash matched. Hints are `always`, so this row does not require an unproven Mask of Truth inventory.
+
+The checklist requires readable dungeon-qualified text, closing and rereading the stone, then Save and Continue within the session and another visit. Obtain the runtime's selected-language mod-loaded proof and screenshots. Dropping the persistence revisit is the first time-saving cut and leaves persistence unproven.
+
+Not staged, booted or played. Shared Longshot 4 staging and an orchestrator boot/load confirmation are still required before offering the row to a player; runtime logs and human readability/clipping/persistence observations do not yet exist. No custom launcher, headless driver, game start or staging command was run. The hidden placement feature's sweep remains unrun.
 
 ## Integration
 
