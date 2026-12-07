@@ -121,3 +121,32 @@ No preflight, launch, save-copy or refusal condition changes.
   tests/test_ui_browser.py tests/test_ui_release.py`: **229 passed**.
 - Test launches were held by the player-process guard during the operator's load checks;
   no pytest started then. No runtime preparation or game launch by this track.
+
+## 6. Why a shop shelf is closed
+
+The orchestrator approved extending the file scope to the existing `data/shops.toml`
+availability rows and `tracker/logic.py`. Added guidance-only `after` strings beside the unchanged
+release rules. The tracker compiles those rules once with the world's normal item/helper facts;
+it annotates only open, out-of-logic shelves whose release is unmet. The side panel's **Shelf release**
+row follows the selected age, never prints a rule expression, and does not blame a story requirement
+that is already satisfied. “Either age” considers the ages that can reach the shop.
+
+Covered releases: the five child Kokiri shelves (“Opens after Mido lets you past”), adult-only
+Goron/Zora shelves, King Dodongo's stock releases, and the prior-Blue-Fire releases.
+No search, stock rule, price, pool or placement changes.
+
+- Scoped Ruff format/lint: pass.
+- The final stock-edit focus was the **229 passed** command in item 5: seven new stock cases,
+  one new real-browser shelf case, existing tracker logic/renderer callers, Play and release tests.
+- The first focus printed three failures: the isolated shop start bypassed the world's starting-age
+  gate, and the new guidance compiler omitted bottle facts. Printed the actual reachable ages,
+  rule reads and Blue Fire helper; restored complete item facts and an age-gated test start,
+  with a real bottle in the Blue Fire fixture. The cause-directed final focus passed.
+- Dump `tests/test_tracker_stock_dump.py`: **1 passed**. The same bounded Kokiri/Lost Woods/Deku
+  seed was generated serially with and without all guidance strings. Placements, every location
+  rule and every path/SHA-256 in both complete written output trees matched.
+- The synthetic oracle additionally proves the entire loaded world spec, including availability
+  and price rules, is equal without the strings; search results are unchanged before/after guidance.
+- Viewed `screenshots/shelf-child-release.png` and `screenshots/shelf-adult-route.png` privately:
+  the child sees the Mido release; changing to adult removes that story claim while retaining the
+  separate route/age failure. Headless Chromium only; no gameplay or collected-state claim.

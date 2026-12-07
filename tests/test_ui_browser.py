@@ -169,3 +169,46 @@ def test_project_links_are_visible_open_separately_and_never_enter_obs(browser_p
         shot(page, f"links-{screen}-{width}.png")
         page.goto(server.origin + server.prefix + "tracker.html")
         assert page.locator("a[href^='https://']").count() == 0
+
+
+def test_closed_shelf_explains_only_the_selected_ages_unmet_release(browser_page):
+    from test_tracker_logic_ui import check, snapshot
+    from test_tracker_stock import closed_world
+
+    from clawshot.tracker.logic import _stock_hint, _stock_rules
+    from clawshot.world import Search
+
+    page = browser_page
+    world = closed_world()
+    entry = check("KF Shop Item 1", None, (False, False, False))
+    entry["label"] = "Kokiri Shop Top Far-Left Shelf"
+    entry["kind"] = "shop"
+    entry["stock_release"] = _stock_hint(entry, Search(world), *_stock_rules(world)[entry["id"]])
+    snap = snapshot()
+    snap["state"]["areas"] = [
+        {
+            "name": "Kokiri Forest",
+            "collected": 0,
+            "total": 1,
+            "unknown": 1,
+            "checks": [entry],
+            "in_logic": dict.fromkeys(("child", "adult", "either"), 0),
+        }
+    ]
+    page.route("**/api/tracker", lambda route: route.fulfill(json=snap))
+    with running_server() as server:
+        page.goto(server.origin + server.prefix)
+        page.wait_for_function("() => document.documentElement.dataset.ready === 'true'")
+        page.get_by_role("button", name="No", exact=True).click()
+        page.locator("[data-screen='checks']").click()
+        page.locator("#tracker-age").select_option("child")
+        page.locator("[data-check='KF Shop Item 1']").hover()
+        details = page.locator("#check-details")
+        playwright.expect(details).to_contain_text("Opens after Mido lets you past.")
+        assert "Showed Mido Sword" not in details.inner_text()
+        assert "is_adult" not in details.inner_text()
+        shot(page, "shelf-child-release.png")
+        page.locator("#tracker-age").select_option("adult")
+        page.locator("[data-check='KF Shop Item 1']").hover()
+        playwright.expect(details).not_to_contain_text("Shelf release")
+        shot(page, "shelf-adult-route.png")

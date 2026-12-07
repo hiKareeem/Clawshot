@@ -1779,74 +1779,92 @@ rule = "(Progressive_Wallet, 2)"
 [availability."GC Shop Item 4"]
 rule = "is_adult"
 source = "ShopParam release + DisplayShop availability, build e0f3ccfa; r5-shops.md"
+after = "This shelf opens as adult."
 
 [availability."KF Shop Item 1"]
 rule = "is_adult or 'Showed Mido Sword & Shield'"
 source = "ShopParam release + DisplayShop availability, build e0f3ccfa; r5-shops.md"
+after = "Opens after Mido lets you past."
 
 [availability."KF Shop Item 2"]
 rule = "is_adult or 'Showed Mido Sword & Shield'"
 source = "ShopParam release + DisplayShop availability, build e0f3ccfa; r5-shops.md"
+after = "Opens after Mido lets you past."
 
 [availability."KF Shop Item 4"]
 rule = "is_adult or 'Showed Mido Sword & Shield'"
 source = "ShopParam release + DisplayShop availability, build e0f3ccfa; r5-shops.md"
+after = "Opens after Mido lets you past."
 
 [availability."KF Shop Item 5"]
 rule = "is_adult or 'Showed Mido Sword & Shield'"
 source = "ShopParam release + DisplayShop availability, build e0f3ccfa; r5-shops.md"
+after = "Opens after Mido lets you past."
 
 [availability."KF Shop Item 6"]
 rule = "is_adult or 'Showed Mido Sword & Shield'"
 source = "ShopParam release + DisplayShop availability, build e0f3ccfa; r5-shops.md"
+after = "Opens after Mido lets you past."
 
 [availability."Market Bombchu Shop Item 1"]
 rule = "'Defeat King Dodongo'"
 source = "ShopParam release + DisplayShop availability, build e0f3ccfa; r5-shops.md"
+after = "Opens after defeating King Dodongo."
 
 [availability."Market Bombchu Shop Item 2"]
 rule = "'Defeat King Dodongo'"
 source = "ShopParam release + DisplayShop availability, build e0f3ccfa; r5-shops.md"
+after = "Opens after defeating King Dodongo."
 
 [availability."Market Bombchu Shop Item 3"]
 rule = "'Defeat King Dodongo'"
 source = "ShopParam release + DisplayShop availability, build e0f3ccfa; r5-shops.md"
+after = "Opens after defeating King Dodongo."
 
 [availability."Market Bombchu Shop Item 4"]
 rule = "'Defeat King Dodongo'"
 source = "ShopParam release + DisplayShop availability, build e0f3ccfa; r5-shops.md"
+after = "Opens after defeating King Dodongo."
 
 [availability."Market Bombchu Shop Item 5"]
 rule = "'Defeat King Dodongo'"
 source = "ShopParam release + DisplayShop availability, build e0f3ccfa; r5-shops.md"
+after = "Opens after defeating King Dodongo."
 
 [availability."Market Bombchu Shop Item 6"]
 rule = "'Defeat King Dodongo'"
 source = "ShopParam release + DisplayShop availability, build e0f3ccfa; r5-shops.md"
+after = "Opens after defeating King Dodongo."
 
 [availability."Market Bombchu Shop Item 7"]
 rule = "'Defeat King Dodongo'"
 source = "ShopParam release + DisplayShop availability, build e0f3ccfa; r5-shops.md"
+after = "Opens after defeating King Dodongo."
 
 [availability."Market Bombchu Shop Item 8"]
 rule = "'Defeat King Dodongo'"
 source = "ShopParam release + DisplayShop availability, build e0f3ccfa; r5-shops.md"
+after = "Opens after defeating King Dodongo."
 
 [availability."ZD Shop Item 4"]
 rule = "is_adult"
 source = "ShopParam release + DisplayShop availability, build e0f3ccfa; r5-shops.md"
+after = "This shelf opens as adult."
 
 [availability."Market Bazaar Item 5"]
 rule = "'Defeat King Dodongo'"
 source = "Npc_Hylia_018_Shop GoodsList[4].Release.SoldOutGameData=Get_StoneOfFire_IsCompleted_Exp; DisplayShop Event67/Event372"
+after = "Opens after defeating King Dodongo."
 
 [availability."Market Potion Shop Item 5"]
 rule = "Blue_Fire"
 source = "Npc_Hylia_020_Shop GoodsList[4].Release.SoldOutGameData=IsGet.Item_Bottle_BlueFire; DisplayShop Event108; conservative acquired-Blue-Fire gate"
+after = "Opens after acquiring Blue Fire."
 
 [availability."Kak Potion Shop Item 5"]
 rule = "Blue_Fire"
 source = "Npc_Hylia_020_Shop GoodsList[4].Release.SoldOutGameData=IsGet.Item_Bottle_BlueFire; DisplayShop Event108; conservative acquired-Blue-Fire gate"
+after = "Opens after acquiring Blue Fire."
 
 [item_locations]
 # DisplayShop Event108: Potion merchants also gate the selected Blue Fire item on prior acquisition.
