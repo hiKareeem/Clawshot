@@ -13,6 +13,7 @@ Each decided item has a separate commit. Game-facing changes remain **built, not
 1 s game polling). It now retries after 1, 2, 4, 8 and then at most 15 seconds, warns only after
 three consecutive misses, and clears its own warning on success. A separate action error survives.
 A recovered idle state stops polling; generating and playing resume their normal cadence.
+If the server stays gone, retries continue indefinitely at up to 15-second intervals. This is intended.
 
 The code does **not establish why the reported fetch failed**. `Player.start` holds its lock while
 preparing/starting Play, including the up-to-30-second build preflight; `Player.snapshot` takes the
@@ -45,10 +46,14 @@ Read-only native trace: `AllSage` Event9 calls `Dm_TimeTemple_0050`, then Event0
 They introduce Kakariko, describe it, place the tool there, recommend asking around, and send Link
 there. All five must change to remove the false contextual clue.
 
-The same deterministic Hookshot-source choice and neutral no-source rule now cover that passage.
-The second message names the source; the other four give neutral exploration advice. Arrival pages
-use 40 columns / two rows, retaining the existing style/highlight helpers. Both repeat hints remain.
-No flow, grant, actor, travel gate, setting, or resource-list entry changes.
+The same deterministic Hookshot-source choice and neutral no-source rule cover that passage.
+When a location exists, the five boxes continue the native explanation that the Forest Temple's
+steps have crumbled. This is the maintainer review's provisional wording, subject to Kareem's veto.
+With no source, all five original neutral replacements remain unchanged. The production caller
+also supplies no source when any Hookshot-family upgrade is already in the starting inventory,
+even if another progressive copy is placed. The diary uses the same starting-family check.
+Arrival pages use 40 columns / two rows, retaining the existing style/highlight helpers. Both repeat
+hints remain. No flow, grant, actor, travel gate, setting, or resource-list entry changes.
 
 - Scoped Ruff format/lint: pass.
 - `tests/test_sheik_text.py tests/test_hints_lines.py`: **13 passed** (including five missing-arrival-label
@@ -71,13 +76,13 @@ Actual transform output, using the fictitious **Example Hill Chest**, never a pl
 Line breaks below are the 40-column wrapping; bold marks the source highlight. Both columns
 retain all five native message steps, in order.
 
-| Box / label suffix | With a Hookshot location | No Hookshot location in the slice |
+| Box / label suffix | With a Hookshot location | No Hookshot location, or a starting Hookshot upgrade |
 |---|---|---|
-| 1 / 0024 | The road ahead may lead far from the old<br>paths. | The road ahead may lead far from the old<br>paths. |
+| 1 / 0024 | Link, you will need a tool to reach it. | The road ahead may lead far from the old<br>paths. |
 | 2 / 0025 | Seek the Hookshot at **Example Hill Chest**. | There are many paths ahead. Choose your<br>next destination with care. |
-| 3 / 0026 | Use the equipment you find to explore. | Use the equipment you find to explore. |
-| 4 / 0027 | A new tool can open paths you could not<br>take before. | A new tool can open paths you could not<br>take before. |
-| 5 / 0028 | Choose your next destination with care. | Choose your next destination with care. |
+| 3 / 0026 | It will carry you across the broken<br>steps. | Use the equipment you find to explore. |
+| 4 / 0027 | It may open other paths as well. | A new tool can open paths you could not<br>take before. |
+| 5 / 0028 | Your first order of business is to find<br>it. | Choose your next destination with care. |
 
 ### Native Japanese ruby boundary
 
@@ -87,13 +92,14 @@ Arrival messages now use the existing bounded NPC formatter, which strips replac
 while preserving speaker/style tags. Repeat messages are unchanged. The five visible boxes above
 are unchanged by this correction.
 
-After the final product edit, scoped Ruff format/lint passed; `test_sheik_text.py`,
-`test_giver_hints.py`, `test_hints_lines.py`: **26 passed**. Native Sheik all-language inverse
-plus the thirteen-message-writer composition oracle: **2 passed** (only those cases selected).
-The synthetic regression preserves a voice tag while removing stale ruby; the native oracle
-requires no ruby on every edited arrival label in all 16 archives.
+The review correction's scoped Ruff format/lint passed for all seven changed code/test files.
+The **167-pass** synthetic/browser focus includes both exact five-box sets, the source-only
+condition and preservation of the leading animation/prompt tags on `0024` and `0028`.
+The **3-pass** native focus covers the all-language inverse, thirteen-writer composition, and
+the real production caller with a starting Hookshot and another progressive copy still placed.
+The native oracle checks the `0024`/`0028` prefix tags and requires no stale ruby in all 16 archives.
 
-The final private production packet was rebuilt into a new v2 folder, never over v1:
+The final private production packet was rebuilt into a new v3 folder, never over v1 or v2:
 **178 shuffled checks, 19 spheres, 134 written resources**. Free time travel and open Door/forest
 are explicit. This is a normal production seed, not a pinned placement or game result.
 
@@ -207,7 +213,7 @@ not played, apart from the explicitly credited earlier player reports.
 Changed files:
 
 - UI: `src/clawshot/ui/static/app.js`, `index.html`, `style.css`, `tracker.js`.
-- Game text / logic: `src/clawshot/patch/text.py`,
+- Game text / logic: `src/clawshot/patch/text.py`, `src/clawshot/patch/__init__.py`,
   `src/clawshot/data/world/remake/child_gs_kills.toml`.
 - Play: `src/clawshot/pack/runtime.py`, `src/clawshot/pack/templates/READ ME FIRST.txt`.
 - Tracker metadata / projection: `src/clawshot/data/shops.toml`, `src/clawshot/tracker/logic.py`.
@@ -218,18 +224,19 @@ Changed files:
   `tests/test_baba_drops.py`, `tests/test_pack_longshot4.py`, `tests/test_tracker_stock.py`,
   `tests/test_tracker_stock_dump.py`.
 
-Final relevant checks: scoped Ruff format/lint pass; stock/UI/Play/release focus **229 passed**;
-final text/helper focus **26 passed**, final native text/composition **2 passed**. Earlier focused
-rule checks **31 passed**, actual written-hint outputs **2 passed**, and stock-guidance same-output
-native oracle **1 passed**. These scopes overlap; they are not a whole-suite total.
+After review, scoped Ruff format/lint passed; synthetic/browser focus **167 passed** and native
+arrival/caller/composition **3 passed**. Earlier stock/UI/Play/release focus **229 passed**,
+rule checks **31 passed**, actual written-hint outputs **2 passed**, and stock-guidance
+same-output native oracle **1 passed**. These scopes overlap; they are not a whole-suite total.
 
-**SHEIK-ARRIVAL-v2, Longshot 4.0.0, 3 minutes:** staged with the checked shared stager, using the
+**SHEIK-ARRIVAL-v3, Longshot 4.0.0, 3 minutes:** staged with shared stager revision 3, using the
 main environment, final private production packet and a fresh writable copy of the library's
-child Temple-of-Time entrance checkpoint, slot 03. The copied progress/account/caption hashes match
-the original; no inventory or story edits. First-pull, 0050 and 0055 histories are false.
+child Temple-of-Time entrance checkpoint, slot 03, under the approved private account identifier.
+The three progress/account/caption hashes match both the original and the previous private copy;
+no inventory or story edits. First-pull, 0050 and 0055 histories are false. Dry-run and actual staging
+passed without executing Longshot. The older staged rows remain immutable and must not be booted.
 All 16 written arrival passages were read back; the private checklist holds the actual expectation.
-The v1/v2 output trees differ only in the Japanese message archive, not placements, reports or flows.
-
+The v2/v3 output trees differ only in the 16 message archives, not placements, reports or flows.
 The checklist closes the launcher too, resets the private copy on every start and requests all five
 arrival boxes, control return and free child return. The 3-minute cap includes walking/earlier scenes;
 an overrun or unattempted step is UNCLEAR, never a shortened PASS. No timing is claimed from human

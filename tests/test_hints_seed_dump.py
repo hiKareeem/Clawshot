@@ -73,3 +73,27 @@ def test_dump_the_stones_say_the_spoiler_hints(output, romfs, tmp_path):
         said = " ".join(msbt.plain(arrival["Dm_TimeTemple_0055_0025"]).split())
         assert any(location in said for location in hookshot_locations), (path, said)
         assert all("Kakariko" not in msbt.plain(arrival[label]) for label in text.SHEIK_ARRIVAL_LABELS)
+
+
+@pytest.mark.dump
+def test_starting_hookshot_keeps_arrival_neutral_even_with_another_copy_placed(romfs):
+    output = make_seed(romfs, 29010003, Settings(shuffle=("Chest",), starting_items=("Hookshot",)))
+    assert {"Hookshot", "Longshot", "Progressive Hookshot"}.intersection(output.seed.world.start_items)
+    assert any(item in ("Hookshot", "Progressive Hookshot") for item in output.seed.placements.values())
+    dictionaries = zsdic.Dictionaries.from_romfs(romfs)
+    path = text.archive_path("USen")
+    written = dictionaries.decompress(path, (romfs / path).read_bytes())
+    for step in output.extra_changes:
+        if transform := step.get(path):
+            written = transform(written)
+    archive = sarc.read(written)
+    arrival = msbt.read(archive[text.SHEIK_ARRIVAL_MESSAGES]).messages
+    assert [" ".join(msbt.plain(arrival[label]).split()) for label in text.SHEIK_ARRIVAL_LABELS] == [
+        "The road ahead may lead far from the old paths.",
+        "There are many paths ahead. Choose your next destination with care.",
+        "Use the equipment you find to explore.",
+        "A new tool can open paths you could not take before.",
+        "Choose your next destination with care.",
+    ]
+    repeat = msbt.read(archive[text.SHEIK_MESSAGES]).messages
+    assert all("Hookshot" not in msbt.plain(repeat[label]) for label in text.SHEIK_TOOL_LABELS)

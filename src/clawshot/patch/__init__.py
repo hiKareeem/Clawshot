@@ -412,11 +412,15 @@ def make_seed(
         item_names, hint_changes = hint_step(romfs, out, table)
         changes += (hint_changes,)
     catalog = location_names.load()
-    hookshot_locations = [
-        catalog[name].name if name in catalog else name
-        for name, item in sorted(out.placements.items())
-        if item in ("Hookshot", "Progressive Hookshot")
-    ]
+    hookshot_locations = (
+        []
+        if {"Hookshot", "Longshot", "Progressive Hookshot"}.intersection(out.world.start_items)
+        else [
+            catalog[name].name if name in catalog else name
+            for name, item in sorted(out.placements.items())
+            if item in ("Hookshot", "Progressive Hookshot")
+        ]
+    )
     changes += (text.sheik_hint_changes(romfs, hookshot_locations),)
     changes += (trials.changes(romfs, seed=seed, count=settings.trials_count),)
     fast_files = (

@@ -50,6 +50,10 @@ def test_sheik_directions_in_every_language_preserve_all_other_messages(romfs):
                         isinstance(part, msbt.Tag) and (part.group, part.type) == (0, 0)
                         for part in changed.messages[label]
                     ), (path, label)
+                    if label in ("Dm_TimeTemple_0055_0024", "Dm_TimeTemple_0055_0028"):
+                        assert text.keep_style(changed.messages[label], []) == text._giver_style(
+                            expected.messages[label]
+                        )
                 changed.messages[label] = expected.messages[label]
             assert changed == expected
             after[file] = before[file]

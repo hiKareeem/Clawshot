@@ -416,21 +416,26 @@ def sheik_hint_changes(romfs: str | Path, hookshot_locations: Sequence[str]) -> 
     else:
         line = "There are many paths ahead. Choose your next destination with care."
 
+    arrival_lines = (
+        (
+            "Link, you will need a tool to reach it.",
+            line,
+            "It will carry you across the broken steps.",
+            "It may open other paths as well.",
+            "Your first order of business is to find it.",
+        )
+        if hookshot_locations
+        else (
+            "The road ahead may lead far from the old paths.",
+            line,
+            "Use the equipment you find to explore.",
+            "A new tool can open paths you could not take before.",
+            "Choose your next destination with care.",
+        )
+    )
     lines = {
         SHEIK_MESSAGES: dict.fromkeys(SHEIK_TOOL_LABELS, line),
-        SHEIK_ARRIVAL_MESSAGES: dict(
-            zip(
-                SHEIK_ARRIVAL_LABELS,
-                (
-                    "The road ahead may lead far from the old paths.",
-                    line,
-                    "Use the equipment you find to explore.",
-                    "A new tool can open paths you could not take before.",
-                    "Choose your next destination with care.",
-                ),
-                strict=True,
-            )
-        ),
+        SHEIK_ARRIVAL_MESSAGES: dict(zip(SHEIK_ARRIVAL_LABELS, arrival_lines, strict=True)),
     }
 
     def transform(data: bytes) -> bytes:

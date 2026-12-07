@@ -10,7 +10,14 @@ from clawshot.patch.plan import PatchError
 
 def archive(labels=("Talk_01", "Talk_03", "Talk_00"), arrival_labels=text.SHEIK_ARRIVAL_LABELS):
     def messages(names):
-        return msbt.write(Msbt({label: [Tag(0, 2, b"P\0"), f"Synthetic {label}"] for label in names}, buckets=3))
+        parts = {label: [Tag(0, 2, b"P\0"), f"Synthetic {label}"] for label in names}
+        for label, tag in {
+            "Dm_TimeTemple_0055_0024": Tag(4, 0, b"synthetic arrival animation"),
+            "Dm_TimeTemple_0055_0028": Tag(4, 0, b"synthetic final prompt"),
+        }.items():
+            if label in parts:
+                parts[label].insert(0, tag)
+        return msbt.write(Msbt(parts, buckets=3))
 
     return sarc.write(
         {
@@ -91,4 +98,38 @@ def test_arrival_discards_ruby_for_replaced_words_but_keeps_speaker_style(tmp_pa
     parts = msbt.read(changed[text.SHEIK_ARRIVAL_MESSAGES]).messages[label]
     assert voice in parts
     assert not any(isinstance(part, Tag) and (part.group, part.type) == (0, 0) for part in parts)
-    assert "new tool" in msbt.plain(parts)
+    assert msbt.plain(parts) == "It may open other paths as well."
+
+
+@pytest.mark.parametrize(
+    "sources,expected",
+    [
+        (
+            ["Example Hill Chest"],
+            [
+                "Link, you will need a tool to reach it.",
+                "Seek the Hookshot at Example Hill Chest.",
+                "It will carry you across the broken steps.",
+                "It may open other paths as well.",
+                "Your first order of business is to find it.",
+            ],
+        ),
+        (
+            [],
+            [
+                "The road ahead may lead far from the old paths.",
+                "There are many paths ahead. Choose your next destination with care.",
+                "Use the equipment you find to explore.",
+                "A new tool can open paths you could not take before.",
+                "Choose your next destination with care.",
+            ],
+        ),
+    ],
+)
+def test_arrival_tool_advice_requires_a_location_and_preserves_animation_and_prompt(tmp_path, sources, expected):
+    source = archive()
+    before = msbt.read(sarc.read(source)[text.SHEIK_ARRIVAL_MESSAGES]).messages
+    after = msbt.read(sarc.read(apply(tmp_path, sources)(source))[text.SHEIK_ARRIVAL_MESSAGES]).messages
+    assert [" ".join(msbt.plain(after[label]).split()) for label in text.SHEIK_ARRIVAL_LABELS] == expected
+    for label in ("Dm_TimeTemple_0055_0024", "Dm_TimeTemple_0055_0028"):
+        assert text.keep_style(after[label], []) == text.keep_style(before[label], [])
