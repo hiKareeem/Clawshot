@@ -568,12 +568,11 @@ def test_dump_courage_non_defense_handover_omits_only_defense_hud_and_keeps_nati
     entry = after.entry_point(call.entry_point)
     seen = reachable(after, entry.main_event)
     operations = [
-        after.actors[e.actor].actions[e.action] for i in seen
-        if isinstance(e := after.events[i], evfl.ActionEvent)
+        after.actors[e.actor].actions[e.action] for i in seen if isinstance(e := after.events[i], evfl.ActionEvent)
     ]
     assert "EventTriggerReserveBornHeartGaugeDefence" not in operations
     assert "EventBornHeartGaugeDefence" not in operations
     assert "EventTriggerSetDisplayHeartGauge" in operations
     assert {after.events[i].name for i in seen} >= {"Event143", "Event80", "Event82", "Event240", "Event243"}
-    assert after.events[:len(before.events)] == before.events
-    assert after.entry_points[:len(before.entry_points)] == before.entry_points
+    assert after.events[: len(before.events)] == before.events
+    assert after.entry_points[: len(before.entry_points)] == before.entry_points

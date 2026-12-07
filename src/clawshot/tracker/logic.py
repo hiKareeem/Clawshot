@@ -521,7 +521,9 @@ def vanilla_rows(seed: Seed, world: World, scope: str | None = None) -> tuple[Va
                 where=(
                     fairy_prices.describe(name, described.where, world.settings["fairy_sale_prices"][name])
                     if described and name in world.settings.get("fairy_sale_prices", {})
-                    else described.where if described else ""
+                    else described.where
+                    if described
+                    else ""
                 ),
                 area=place.area if place else OTHER_AREA,
                 dungeon=place.dungeon if place else world.regions[loc.region].dungeon,

@@ -16,29 +16,45 @@ WRAPPER = "GetInEvent_GreatFairyCourge"
 def shared():
     return evfl.Flowchart(
         SHARED,
-        [evfl.Actor("UISystemActor", actions=["EventTriggerReserveBornHeartGaugeDefence",
-            "EventTriggerSetDisplayHeartGauge", "EventBornHeartGaugeDefence"]),
-         evfl.Actor("EventSystemActor", actions=["EventWait"])],
-        [evfl.SubFlowEvent("Event11", "", DEMO, 1, ARG),
-         evfl.ActionEvent("Event176", 0, 0, 2),
-         evfl.ActionEvent("Event173", 0, 1, 3, {"IsDisplayHeartGauge": True}),
-         evfl.ActionEvent("Event247", 1, 0, 4, {"IsWaitEnd": True, "Frames": 100}),
-         evfl.ActionEvent("Event245", 0, 2, 5, {"IsWaitEnd": True}),
-         evfl.ActionEvent("Event143", 1, 0, 6, {"IsWaitEnd": True, "Frames": 30}),
-         evfl.SubFlowEvent("Event111", "ActionGuide", "ActionGuide", 7, ARG),
-         evfl.ForkEvent("Event80", 10, [8, 9]),
-         evfl.SubFlowEvent("CleanupA", "Native", "DeleteShownItem"),
-         evfl.SubFlowEvent("CleanupB", "Native", "StopEffect"),
-         evfl.JoinEvent("CleanupJoin", 11),
-         evfl.SubFlowEvent("SceneEnd", "Native", "ReturnToCinematic"),
-         evfl.SubFlowEvent("Event3", "GetPouchContent", "GetPouchContentByActorName", params=ARG)],
+        [
+            evfl.Actor(
+                "UISystemActor",
+                actions=[
+                    "EventTriggerReserveBornHeartGaugeDefence",
+                    "EventTriggerSetDisplayHeartGauge",
+                    "EventBornHeartGaugeDefence",
+                ],
+            ),
+            evfl.Actor("EventSystemActor", actions=["EventWait"]),
+        ],
+        [
+            evfl.SubFlowEvent("Event11", "", DEMO, 1, ARG),
+            evfl.ActionEvent("Event176", 0, 0, 2),
+            evfl.ActionEvent("Event173", 0, 1, 3, {"IsDisplayHeartGauge": True}),
+            evfl.ActionEvent("Event247", 1, 0, 4, {"IsWaitEnd": True, "Frames": 100}),
+            evfl.ActionEvent("Event245", 0, 2, 5, {"IsWaitEnd": True}),
+            evfl.ActionEvent("Event143", 1, 0, 6, {"IsWaitEnd": True, "Frames": 30}),
+            evfl.SubFlowEvent("Event111", "ActionGuide", "ActionGuide", 7, ARG),
+            evfl.ForkEvent("Event80", 10, [8, 9]),
+            evfl.SubFlowEvent("CleanupA", "Native", "DeleteShownItem"),
+            evfl.SubFlowEvent("CleanupB", "Native", "StopEffect"),
+            evfl.JoinEvent("CleanupJoin", 11),
+            evfl.SubFlowEvent("SceneEnd", "Native", "ReturnToCinematic"),
+            evfl.SubFlowEvent("Event3", "GetPouchContent", "GetPouchContentByActorName", params=ARG),
+        ],
         [evfl.EntryPoint(WRAPPER, 0, [0, 6]), evfl.EntryPoint(DEMO, 12, [12])],
     )
 
 
 def change(item):
-    step = replace(transforms_step(), id="Dm_FairyFountain_Courage/Event144", flow="Dm_FairyFountain_Courage",
-                   event="Event144", call=f"{SHARED}:{WRAPPER}", vanilla_item=DEFENSE)
+    step = replace(
+        transforms_step(),
+        id="Dm_FairyFountain_Courage/Event144",
+        flow="Dm_FairyFountain_Courage",
+        event="Event144",
+        call=f"{SHARED}:{WRAPPER}",
+        vanilla_item=DEFENSE,
+    )
     return gifts.GiftChange(gifts.Rule("OGC Great Fairy Reward", "swap"), (step,), item)
 
 
@@ -60,6 +76,7 @@ def operations(chart, entry):
                 index = event.join
                 continue
             index = event.next
+
     return list(walk(chart.entry_point(entry).main_event))
 
 
@@ -76,15 +93,23 @@ def test_replacement_uses_one_correct_grant_and_keeps_both_waits_and_native_clea
     assert not any("Defence" in operation for _, operation, _ in result)
     assert ("UISystemActor", "EventTriggerSetDisplayHeartGauge", {"IsDisplayHeartGauge": True}) in result
     assert [params["Frames"] for _, operation, params in result if operation == "EventWait"] == [100, 30]
-    assert result[-3:] == [("Native", "DeleteShownItem", None), ("Native", "StopEffect", None),
-                           ("Native", "ReturnToCinematic", None)]
+    assert result[-3:] == [
+        ("Native", "DeleteShownItem", None),
+        ("Native", "StopEffect", None),
+        ("Native", "ReturnToCinematic", None),
+    ]
     grants = [(owner, operation, params) for owner, operation, params in result if owner == "GetPouchContent"]
     heart = item.startswith("Obj_Heart_")
-    assert grants == [("GetPouchContent", "GetPouchContentByActorName_ForGetInEvent" if heart else
-                       "GetPouchContentByActorName", {**ARG, "IsGetInEvent": True} if heart else ARG)]
+    assert grants == [
+        (
+            "GetPouchContent",
+            "GetPouchContentByActorName_ForGetInEvent" if heart else "GetPouchContentByActorName",
+            {**ARG, "IsGetInEvent": True} if heart else ARG,
+        )
+    ]
     assert sum(owner == "Dm_SY_Get" and operation == "CheckHeart" for owner, operation, _ in result) == int(heart)
-    assert handover.events[:len(before.events)] == before.events
-    assert handover.entry_points[:len(before.entry_points)] == before.entry_points
+    assert handover.events[: len(before.events)] == before.events
+    assert handover.entry_points[: len(before.entry_points)] == before.entry_points
     assert source.events[3:8] == scene(FAIRIES[0], DEFENSE).events[3:8]  # Cinematic/heal/farewell untouched.
     document = evfl.EventFlowFile(SHARED, flowchart=handover)
     assert evfl.read(evfl.write(document)) == document
@@ -99,7 +124,9 @@ def test_actual_defense_gift_retains_native_reservation_animation_and_entry():
     assert chart == before
     assert SHARED not in gifts.flows_changed([award])
     assert [op for _, op, _ in operations(chart, WRAPPER) if "Defence" in op] == [
-        "EventTriggerReserveBornHeartGaugeDefence", "EventBornHeartGaugeDefence"]
+        "EventTriggerReserveBornHeartGaugeDefence",
+        "EventBornHeartGaugeDefence",
+    ]
 
 
 @pytest.mark.parametrize("damage", ["reserve", "animate", "edge", "wait"])

@@ -176,7 +176,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--scrub-price", type=int, help="fixed scrub fee, 0..1000 rupees (default 10)")
     parser.add_argument(
-        "--fairy-prices", choices=("vanilla", "fixed"),
+        "--fairy-prices",
+        choices=("vanilla", "fixed"),
         help="fee policy for all six Great Fairies, even without Gift shuffle (unlike scrub prices)",
     )
     parser.add_argument("--fairy-price", type=int, help="fixed Great Fairy fee, 0..1000 rupees (default 10)")

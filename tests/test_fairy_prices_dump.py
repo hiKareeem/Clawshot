@@ -63,7 +63,8 @@ def test_dump_all_six_price_variables_drive_all_sixteen_languages_without_rewrit
             assert all(parts.count(msbt.Tag(2, 1, payload)) == 1 for parts in matches)
         grammar[language] = sum(
             isinstance(part, msbt.Tag) and (part.group, part.type) == (201, 6)
-            for parts in messages.values() for part in parts
+            for parts in messages.values()
+            for part in parts
             if any(isinstance(p, msbt.Tag) and p.group == 2 and b"GreatFairy_Price" in p.params for p in parts)
         )
     assert grammar["EUpl"] == 18

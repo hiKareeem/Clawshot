@@ -16,14 +16,26 @@ from clawshot.world.fairy_prices import catalog
 
 def spec():
     return {
-        "start": "Root", "goal": "True", "settings": {"starting_age": "child"},
+        "start": "Root",
+        "goal": "True",
+        "settings": {"starting_age": "child"},
         "helpers": {"can_play(song)": "Ocarina and song"},
-        "items": {"Ocarina": {}, "Zeldas Lullaby": {}, "Dins Fire": {}, "Progressive Wallet": {},
-                  "Rupees (5)": {"class": "normal"}},
-        "regions": [{"name": "Root", "locations": {
-            name: {"rule": site["vanilla_rule"], "type": "Chest", "vanilla": "Rupees (5)"}
-            for name, site in catalog()["fountain"].items()
-        }}],
+        "items": {
+            "Ocarina": {},
+            "Zeldas Lullaby": {},
+            "Dins Fire": {},
+            "Progressive Wallet": {},
+            "Rupees (5)": {"class": "normal"},
+        },
+        "regions": [
+            {
+                "name": "Root",
+                "locations": {
+                    name: {"rule": site["vanilla_rule"], "type": "Chest", "vanilla": "Rupees (5)"}
+                    for name, site in catalog()["fountain"].items()
+                },
+            }
+        ],
     }
 
 
@@ -37,7 +49,9 @@ def test_public_fee_round_trips_through_cli_app_and_existing_cs1_codec(price, ca
     assert Settings.from_string(form.to_string()) == form
     rows = {row["key"]: row for row in schema()}
     assert rows["fairy_prices"]["default"] == "vanilla"
-    assert [row["key"] for row in schema()].index("fairy_prices") == [row["key"] for row in schema()].index("scrub_price") + 1
+    assert [row["key"] for row in schema()].index("fairy_prices") == [row["key"] for row in schema()].index(
+        "scrub_price"
+    ) + 1
     assert form.shuffle == Settings().shuffle  # No Gift requirement, unlike fixed scrub sales.
 
 

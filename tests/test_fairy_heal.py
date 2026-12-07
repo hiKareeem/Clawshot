@@ -40,8 +40,13 @@ def scene(fairy, actor):
             evfl.Actor("GameDataActor", actions=["EventTriggerSetGameDataBool"], queries=["EventQueryIsGameDataBool"]),
         ],
         [
-            evfl.SubFlowEvent(grant, SHARED, gifts._COURAGE_WRAPPER if suffix == "Courage" else WRAPPER,
-                              7 if suffix == "Power" else evfl.NONE, {"ActorName": actor}),
+            evfl.SubFlowEvent(
+                grant,
+                SHARED,
+                gifts._COURAGE_WRAPPER if suffix == "Courage" else WRAPPER,
+                7 if suffix == "Power" else evfl.NONE,
+                {"ActorName": actor},
+            ),
             evfl.ForkEvent(fork, 4, [2, 3]),
             evfl.ActionEvent(talk, 0, 0, params={"MessageId": f"EventFlowMsg/{flow}:{label}"}),
             evfl.SubFlowEvent("Animation", "Native", "Animate"),
@@ -122,8 +127,13 @@ def test_fairy_replaces_immediate_effect_with_one_native_in_event_award(actor):
 def test_shuffled_explanation_is_removed_without_losing_award_flag_heal_or_farewell(fairy, actor):
     before = scene(fairy, "NativePrize")
     chart = deepcopy(before)
-    step = replace(transforms_step(), id=f"{chart.name}/{fairy[1]}", flow=chart.name, event=fairy[1],
-                   call=f"{SHARED}:{chart.events[0].entry_point}")
+    step = replace(
+        transforms_step(),
+        id=f"{chart.name}/{fairy[1]}",
+        flow=chart.name,
+        event=fairy[1],
+        call=f"{SHARED}:{chart.events[0].entry_point}",
+    )
     rule = gifts.Rule("Synthetic Fairy", "rewrite", given=(f"{chart.name}/Gate",))
     change = gifts.GiftChange(rule, (step,), actor)
     gifts.patch_flowchart(chart, chart.name, [change])
@@ -157,8 +167,13 @@ def transforms_step():
 def test_unshuffled_fairy_needs_no_transform_and_keeps_native_scene_bytes(fairy):
     chart = scene(fairy, "NativePrize")
     original = evfl.write(evfl.EventFlowFile(chart.name, flowchart=chart))
-    grant = replace(transforms_step(), id=f"{chart.name}/{fairy[1]}", flow=chart.name, event=fairy[1],
-                    call=f"{SHARED}:{chart.events[0].entry_point}")
+    grant = replace(
+        transforms_step(),
+        id=f"{chart.name}/{fairy[1]}",
+        flow=chart.name,
+        event=fairy[1],
+        call=f"{SHARED}:{chart.events[0].entry_point}",
+    )
     check = "Synthetic Fairy"
     rule = gifts.Rule(check, "rewrite", given=(f"{chart.name}/Gate",))
     definitions = [Definition(grant.id, "npc_gift", "", "Fairy", "NativePrize", check)]

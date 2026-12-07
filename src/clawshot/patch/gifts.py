@@ -599,8 +599,12 @@ def _fairy_defense_wrapper(fc: evfl.Flowchart, *, heart: bool) -> None:
     prefix = _DEFENSE_PREFIX + (_HEART_PREFIX if heart else "")
     fc.events.extend(
         [
-            replace(root, name=prefix + root.name, next=start + 1,
-                    entry_point=(_HEART_PREFIX if heart else "") + root.entry_point),
+            replace(
+                root,
+                name=prefix + root.name,
+                next=start + 1,
+                entry_point=(_HEART_PREFIX if heart else "") + root.entry_point,
+            ),
             replace(show, name=prefix + show.name, next=start + 2),
             replace(wait, name=prefix + wait.name, next=indices[5]),
         ]
@@ -671,7 +675,9 @@ def _set_item(fc: evfl.Flowchart, step: Gift, item: str) -> None:
             raise GiftPatchError(f"{step.id}: unexpected fairy grant {event!r}")
         if no_defense and event.entry_point != _COURAGE_WRAPPER:
             raise GiftPatchError(f"{step.id}: unexpected Courage handover {event!r}")
-        event.entry_point = (_DEFENSE_PREFIX if no_defense else "") + (_HEART_PREFIX if heart else "") + event.entry_point
+        event.entry_point = (
+            (_DEFENSE_PREFIX if no_defense else "") + (_HEART_PREFIX if heart else "") + event.entry_point
+        )
 
 
 def _set_flag_after(fc: evfl.Flowchart, step: Gift, flag: str) -> None:

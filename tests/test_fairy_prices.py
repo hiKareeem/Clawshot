@@ -54,9 +54,19 @@ def test_native_policy_retains_all_existing_rules_and_requires_no_dump_or_copy()
         assert rule({**inventory, "Progressive Wallet": 1}, "child", 1)
 
 
-@pytest.mark.parametrize("field,value", [("fairy_prices", "affordable"), ("fairy_prices", None),
-    ("fairy_price", -1), ("fairy_price", 1001), ("fairy_price", True), ("fairy_price", 10.0),
-    ("fairy_price", "10"), ("fairy_price", None)])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("fairy_prices", "affordable"),
+        ("fairy_prices", None),
+        ("fairy_price", -1),
+        ("fairy_price", 1001),
+        ("fairy_price", True),
+        ("fairy_price", 10.0),
+        ("fairy_price", "10"),
+        ("fairy_price", None),
+    ],
+)
 def test_invalid_fee_is_refused(field, value):
     with pytest.raises(ValueError, match=field):
         Settings(**{field: value})
@@ -73,14 +83,17 @@ def test_fee_recipe_replays_publicly_without_adding_fields_to_default_recipes():
     assert Settings.from_string(inactive.to_string()) == inactive
 
 
-@pytest.mark.parametrize("payload", [
-    {},
-    {"shop_slots": 1, "scrub_prices": "fixed", "scrub_price": 500},
-    {"dungeon_items": "anywhere", "fast_start": []},
-    {"shuffle": ["Chest", "Gift"], "logic": {"free_time_travel": True}, "fast_start": ["intro", "saria"]},
-    {"gerudo_fortress": "fast", "big_poe_count": 1},
-    {"shuffle_100_token_reward": True, "shuffle": ["Chest", "Gift"]},
-])
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {},
+        {"shop_slots": 1, "scrub_prices": "fixed", "scrub_price": 500},
+        {"dungeon_items": "anywhere", "fast_start": []},
+        {"shuffle": ["Chest", "Gift"], "logic": {"free_time_travel": True}, "fast_start": ["intro", "saria"]},
+        {"gerudo_fortress": "fast", "big_poe_count": 1},
+        {"shuffle_100_token_reward": True, "shuffle": ["Chest", "Gift"]},
+    ],
+)
 def test_existing_recipe_vectors_keep_the_exact_legacy_wire_encoding(payload):
     # Frozen pre-feature algorithm, independent of Settings.to_string/from_string.
     raw = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
@@ -113,8 +126,13 @@ def fee_chart(site):
         [
             evfl.SwitchEvent(site["choice"], 0, 0, [(0, 1), (1, 4)]),
             evfl.SwitchEvent(site["check"], 1, 0, [(0, 2), (1, 5)], {"Value": site["price"]}),
-            evfl.SubFlowEvent(site["pay"], "" if site["flow"].endswith("_Din") else "Dm_FairyFountain_Din",
-                              "Pay", 3, {"Value": -site["price"]}),
+            evfl.SubFlowEvent(
+                site["pay"],
+                "" if site["flow"].endswith("_Din") else "Dm_FairyFountain_Din",
+                "Pay",
+                3,
+                {"Value": -site["price"]},
+            ),
             evfl.SubFlowEvent(site["pay_next"], "Invented", "GrantAndFinish"),
             evfl.SubFlowEvent("Decline", "Dm_FairyFountain_Din", "DontPay1"),
             evfl.SubFlowEvent("Shortfall", "Dm_FairyFountain_Din", "DontPay2"),
@@ -133,7 +151,8 @@ def test_payment_writer_changes_only_check_and_debit_not_choice_failure_or_succe
     before = fee_chart(site)
     original = evfl.write(evfl.EventFlowFile(site["flow"], flowchart=before))
     transform = writer.changes(Settings(fairy_prices="fixed", fairy_price=price))[
-        f"Event/EventFlow/{site['flow']}.bfevfl.zs"]
+        f"Event/EventFlow/{site['flow']}.bfevfl.zs"
+    ]
     after = evfl.read(transform(original)).flowchart
     assert after.events[1].params == {"Value": price}
     assert after.events[2].params == {"Value": -price}
@@ -176,8 +195,12 @@ def test_display_defaults_are_unsaved_and_only_the_six_numbers_change(price):
     from clawshot.save import murmur3_32
 
     rows = [
-        {"Hash": byml.U32(murmur3_32(site["variable"].encode())), "DefaultValue": byml.I32(site["price"]),
-         "ResetTypeValue": byml.I32(8), "SaveFileIndex": byml.I32(-1)}
+        {
+            "Hash": byml.U32(murmur3_32(site["variable"].encode())),
+            "DefaultValue": byml.I32(site["price"]),
+            "ResetTypeValue": byml.I32(8),
+            "SaveFileIndex": byml.I32(-1),
+        }
         for site in catalog()["fountain"].values()
     ]
     original = {"Data": {"Int": rows, "Bool": [{"Synthetic": True}]}, "Synthetic": "preserved"}
@@ -197,10 +220,18 @@ def test_saved_price_rows_cannot_silently_replace_localized_unsaved_defaults():
     from clawshot.patch.plan import PatchError
     from clawshot.save import murmur3_32
 
-    data = {"Data": {"Int": [
-        {"Hash": byml.U32(murmur3_32(site["variable"].encode())), "DefaultValue": byml.I32(site["price"]),
-         "ResetTypeValue": byml.I32(8), "SaveFileIndex": byml.I32(0)}
-        for site in catalog()["fountain"].values()
-    ]}}
+    data = {
+        "Data": {
+            "Int": [
+                {
+                    "Hash": byml.U32(murmur3_32(site["variable"].encode())),
+                    "DefaultValue": byml.I32(site["price"]),
+                    "ResetTypeValue": byml.I32(8),
+                    "SaveFileIndex": byml.I32(0),
+                }
+                for site in catalog()["fountain"].values()
+            ]
+        }
+    }
     with pytest.raises(PatchError, match="stale unsaved"):
         writer.changes(Settings(fairy_prices="fixed"))[GAME_DATA_LIST](byml.write(data))

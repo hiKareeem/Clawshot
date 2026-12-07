@@ -50,6 +50,7 @@ def with_fairy_prices(spec: Mapping[str, Any], policy: str, fixed: int) -> Mappi
             if native not in (site["vanilla_rule"], rule):
                 raise ValueError(f"{name}: fairy fee rule changed: {native!r}")
             rules[name] = {
+                **({} if isinstance(old, str) else old),
                 "rule": rule,
                 "source": f"fairy_prices.toml: fixed {effective[name]} rupees; {site['source']}",
             }
