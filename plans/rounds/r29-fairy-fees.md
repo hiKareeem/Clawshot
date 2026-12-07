@@ -60,9 +60,9 @@ For a non-defense replacement only, a guarded private wrapper copies three nodes
 
 ## Verification — still to run
 
-Product code and focused tests are written; **not yet verified**. No pytest, seed build, game or launcher has run by this track. The player-session rule permits only reading/writing while the game runs. No unrun check is a pass.
+Product code and focused tests are written; **not yet verified**. No pytest, seed build, game or launcher has run by this track. The player-session rule and subsequent evening embargo prohibit verification now. No unrun check is a pass.
 
-After a fresh successful fail-closed process check, BelowNormal/windowless, `CLAWSHOT_WORKERS=1`, one focused run at a time, dump variables unset for synthetic:
+After the actual evening **GAME CLOSED** instruction, not a clean inter-session gap, and then a fresh successful fail-closed process check: BelowNormal/windowless, `CLAWSHOT_WORKERS=1`, one focused run at a time, dump variables unset for synthetic:
 
 - Scoped `uv run ruff format --check` and `uv run ruff check` on changed Python files.
 - `uv run --with pytest-xdist pytest -n 2 tests/test_fairy_prices.py tests/test_fairy_prices_consumers.py tests/test_settings.py tests/test_shop_settings.py tests/test_app.py::test_schema_is_exhaustive_and_replay_preserves_values tests/test_tracker_logic.py tests/test_tracker_vanilla_rows.py`.
@@ -98,10 +98,10 @@ The private `run_qa.py` supplies fail-closed `format`, `lint`, `synthetic`, `cos
 **Default-off proof commands**, from the private proof folder, after the requested build permission, one command at a time:
 
 ```sh
-python -I -B build_proofs.py --head eec1eddcbfb8f400daaa6c1d55ea60734e6419b3 --stage baseline
-python -I -B build_proofs.py --head eec1eddcbfb8f400daaa6c1d55ea60734e6419b3 --stage off
-python -I -B build_proofs.py --head eec1eddcbfb8f400daaa6c1d55ea60734e6419b3 --stage compare
-python -I -B build_proofs.py --head eec1eddcbfb8f400daaa6c1d55ea60734e6419b3 --stage fixed
+python -I -B build_proofs.py --game-closed-authorized --head eec1eddcbfb8f400daaa6c1d55ea60734e6419b3 --stage baseline
+python -I -B build_proofs.py --game-closed-authorized --head eec1eddcbfb8f400daaa6c1d55ea60734e6419b3 --stage off
+python -I -B build_proofs.py --game-closed-authorized --head eec1eddcbfb8f400daaa6c1d55ea60734e6419b3 --stage compare
+python -I -B build_proofs.py --game-closed-authorized --head eec1eddcbfb8f400daaa6c1d55ea60734e6419b3 --stage fixed
 ```
 
 Use the installed project interpreter and the reviewed final product SHA if QA changes it. `baseline` uses the fairy-text parent. `off` and `compare` compare all paths and SHA-256s including both reports, using the same Chest-only first-dungeon slice. This is not a full-world or all-settings equivalence claim. The optional `--off-head 7263a7187efcddb421e1fe2bbe40097d1dca0115` comparison isolates the fee commit; it does not replace a final-head comparison. `fixed` validates all 431 stored private assignments and beatability before writing the single Courage packet. No build or comparison receipt exists yet.
@@ -122,4 +122,10 @@ Shared seams to review: CLI flags/overrides; app price metadata; generator defau
 
 The private `visits-v1` packet is **prepared, not DRIVER READY**. Its explicit qualifier refuses to proceed without an actual fixed build receipt; the old inputs/receipts cannot qualify it. It uses the unchanged accepted Courage save copy, frozen readers, exact literal-10 offer matching and 500→490 payment checks, and retains source/grant/heal/farewell/control guards and scoped cleanup. A foreign game is declared only after three consecutive odd runtime audits; a clean audit resets the streak. Launch still requires a clean zero-game query and query failures stop immediately. Three new driver-only debounce cases are written, not run. Screenshots support human outline review; the heart counter does not grade defense outlines.
 
-After the fixed build, run `python -I -B visits-v1/qualify.py --head <reviewed product SHA>` from the private proof folder. Only a successful real-input qualification permits `bash arm.sh OGC-HEART` from the visit folder and a DRIVER READY post. Staging the three-minute Longshot 4 row remains deferred. The separate temporary `serve_ui.py` isolates UI preferences for a future headless check; no server/browser has been started and no screenshots exist.
+After the fixed build, run `python -I -B visits-v1/qualify.py --game-closed-authorized --head <reviewed product SHA>` from the private proof folder. Only a successful real-input qualification permits `bash arm.sh OGC-HEART` from the visit folder and a DRIVER READY post. Staging the three-minute Longshot 4 row remains deferred. The separate temporary `serve_ui.py` isolates UI preferences for a future headless check; no server/browser has been started and no screenshots exist.
+
+### Evening execution embargo
+
+The orchestrator's 11:12 instruction supersedes the earlier clean-gap allowance: **no pytest, Ruff-with-tests, QA or build until the actual evening GAME CLOSED instruction, even if a process check is briefly clean**. Reading, writing and Git only. The private QA/UI/build/qualifier commands now require explicit `--game-closed-authorized` before any query, check or build; builds still need their separate GO. No watcher, timer or waiting loop is active. Everything remains written-not-verified; this is a deferral, not a pass.
+
+The copied local loader already had strict prefix/blank-query refusal, but its runtime path still aborted on one foreign reading. It now reuses the packet's three-reading decision, holding title inputs and loaded-map promotion during the first two odd readings. The shared loader outside this private packet is untouched. Four loader regressions are written in addition to the three outer-guard cases; all seven are unrun.
