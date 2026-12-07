@@ -4,7 +4,7 @@
 
 Built on the held [fairy-text repair](r29-fairy-text.md), starting at `89a9cfe5190acf31734c8ee8030beb8ccd9f421d`, not the later main. Its four hand rows were reported accepted by Kareem on 7 December; neither change here has been played.
 
-**Current product head:** `9ed4c17e73284b9cc084829c1a602aa7b8cbcb8a`. Authorized focused QA passed: fee/settings/tracker, cosmetic callers and native oracles, plus scoped format/lint. Still **not played or release-ready**; no seed build, default-off tree proof, driver execution/qualification, sweep or staging has run.
+**Current product head:** `9ed4c17e73284b9cc084829c1a602aa7b8cbcb8a`. Focused product QA, three serial builds, bounded default-off whole-tree comparison and no-game driver qualification passed. Still **not played or release-ready**: no live driver, staging, human row or full gate ran.
 
 **Kareem, 7 December:** “Yeah same as the scrubs please”, answering whether to keep original fees by default or offer one chosen fixed fee. The option is public in the app beside scrub prices, CLI and CS1: `fairy_prices = vanilla|fixed`, default `vanilla`; `fairy_price = 0..1000`, initial fixed value 10. The earlier hidden/null-string proposal was withdrawn before verification or delivery; there is no private settings codec or tracker replay path.
 
@@ -154,3 +154,26 @@ These include all **114 newly written parametrized cases**, plus callers; every 
 **QA product commit:** `9ed4c17e73284b9cc084829c1a602aa7b8cbcb8a`, one semantic line in `world/fairy_prices.py` plus scoped Ruff formatting. The earlier separate cosmetic commit remains distinct. The initial seam line-number table predates formatting; the correction adds the old mapping expansion beside `rule`/`source`.
 
 **Still restricted/unproven:** full gates, same-seed whole-output vanilla comparison, real fixed packet, private driver qualification/execution, staged row and human Longshot 4 result. The prepared packet/proof examples above still name the earlier unverified product pin; **replace that pin with the reviewed QA head before any separately authorized future build**. No fixture or driver was extended or run during this QA window. The one combined three-minute fixed-10 Courage/outline row remains for another day.
+
+## Authorized serial build proof and no-game qualification
+
+The orchestrator authorized three serial builds and their proofs on 7 December, under the shared exclusive gate lock and a ten-minute slot, followed by no-game preparation only. The lock was acquired atomically with an owner record, held for the three builds and comparison, then released. Each build used strict fresh/in-flight/post-build zero-game checks, one generator worker, BelowNormal and windowless execution. No product code changed.
+
+| Build at the reviewed committed source | Build time | Result |
+|---|---|---|
+| Fairy-text parent `89a9cfe5190acf31734c8ee8030beb8ccd9f421d` | 33.69 s | Built |
+| Default-off `9ed4c17e73284b9cc084829c1a602aa7b8cbcb8a` | 33.67 s | Built; entire 67-file output identical to parent |
+| Fixed-10 private Courage packet at the same head | 164.72 s | Built; 284 RomFS files, all 431 stored natural placements equal, beatability passed |
+
+The bounded Chest-only comparison includes `spoiler.json` and `play-note.md`, with identical stored settings strings, seed and generator identity; no report normalization. Added/missing/changed path sets were empty. Both complete seed trees hash to `e29ac2b10dc1e7609247c9bd5ee67c59c67357200e31a5f92e0d2726bdfce3a1`. This proves this specified first-dungeon recipe, **not** every setting/whole-world seed or an unchanged cosmetic path when a gift is shuffled. The actual fixed RomFS tree hashes to `2109f73d4002a7ba33b11551d0a0174163a18d209914cc8232f904e09a42b4e6`. Private build and comparison receipts retain every relative file hash.
+
+**Offline driver qualification passed after the lock was released:** real packet hashes/settings/placements, the unchanged library-derived private save copy, written-text extraction, all six unsaved defaults at 10, the literal offer variable, wallet check 10 and payment −10. The written Courage route reaches the one native Heart Container add/heal pair and unchanged cleanup, without the defense reservation/animation. This is file evidence, not proof that a runtime loaded or charged it.
+
+Two private preparation faults were diagnosed from printed values, with no unchanged retries:
+
+- A blanket comparison of the entire shared native graph rejected the Broad recipe's already-existing bag/ocarina guards in six **non-fairy** nodes. The proof now compares all three original fairy entries, all **84** native events reachable from them and unchanged actor/operation bindings. Five synthetic corruption cases require rejection of changed cleanup, entry routing/preloads and actor operation/identity.
+- Three final-observation regressions constructed an incomplete object with `__new__`, omitting the real constructor's visual-review state. The fixture now uses the real constructor and closes it; no runtime fallback or weakened assertion was added.
+
+After the last private code fix: **91 synthetic self-checks passed**, **20 Python files compiled**, **13 frozen reader hashes matched**, shell syntax passed and three PowerShell scripts parsed. Real offline input/source inspection passed again. The no-launch receipt pins the actual committed source and all four input receipts. The prepared visit is one seven-minute Longshot 3.2.0 operator arm; the separate Longshot 4 checklist remains one three-minute human row for another day. False defense outlines still require human pre-pause inspection.
+
+**Handoff limit:** no driver/PREP execution, game/launcher, bridge input, staging or full gate was started. The packet is ready for separate operator review/permission, not played. The old preparation pin/embargo status in the history above is superseded by this completed build and qualification record. Actual app-surface browser verification remains unrun.
