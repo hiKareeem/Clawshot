@@ -103,3 +103,21 @@ target with `noopener noreferrer`. The OBS HTML contains neither link.
 - Viewed `screenshots/links-game-1280.png` and `screenshots/links-tracker-620.png`; also retained
   `screenshots/links-game-620.png` and `screenshots/links-tracker-1280.png` privately.
 - Native pywebview / OS-browser handoff is not separately launched; no game row needed.
+
+## 5. Play's preparation advice
+
+The unchanged refusal now says: “Start the game once from the Longshot Launcher and let it
+finish preparing, then quit and press Play again. If it has never been built, build it in the
+launcher first.” The README, UI guide, seed-pack guide and pack READ ME give the same sequence.
+This distinguishes an unbuilt game from an existing game needing preparation after an update.
+No preflight, launch, save-copy or refusal condition changes.
+
+- Scoped Ruff format/lint: pass.
+- The final combined focus below included all `tests/test_pack_longshot4.py` and
+  `tests/test_app_play.py` cases: all passed. Refused preflights still start no process;
+  the existing tests now check preparation, quit/retry and never-built advice.
+- Combined focused command: `tests/test_pack_longshot4.py tests/test_app_play.py
+  tests/test_tracker_stock.py tests/test_tracker_logic.py tests/test_tracker_logic_ui.py
+  tests/test_ui_browser.py tests/test_ui_release.py`: **229 passed**.
+- Test launches were held by the player-process guard during the operator's load checks;
+  no pytest started then. No runtime preparation or game launch by this track.

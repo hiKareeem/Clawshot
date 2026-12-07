@@ -44,7 +44,10 @@ PROFILE_UNSET_SWITCHES = (
     "LONGSHOT_BUILDER_EXE",  # Selects another builder executable.
     "LONGSHOT_ROOT",  # Selects another tree for the builder's game.
 )
-BUILD_REQUIRED = "Open the Longshot Launcher and build the game, then press Play again."
+BUILD_REQUIRED = (
+    "Start the game once from the Longshot Launcher and let it finish preparing, "
+    "then quit and press Play again. If it has never been built, build it in the launcher first."
+)
 
 
 def profile_exit_refusal(code: int | None) -> str | None:
