@@ -27,7 +27,8 @@ YOU NEED
   (The first build needs internet to fetch Python and Clawshot's libraries.)
 - For Play: a Hookshot that can load mods (tested on 2.0.13), or Longshot
   (v3.0.0-rc.2 app Play passed a Windows check with options, shuffled reward and reload;
-  later checks were played on 3.0.0 and 3.2.0). Longshot 4 Play is built, not played.
+  later checks were played on 3.0.0 and 3.2.0).
+  On Longshot 4.0.0, app Play started, saved and continued a new seed.
 
 STEPS
 1. Unzip into its own new folder, outside your game, Hookshot and Longshot folders.

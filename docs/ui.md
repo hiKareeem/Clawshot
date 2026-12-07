@@ -76,6 +76,12 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
   dump folder with `base/` and `updates/`, or a `.nup` or `.nx` that includes the update.
   While a check runs, a "Checking your game files" dialog blocks the page; Cancel (or Esc) drops
   the check's answer, and nothing from it is remembered.
+
+  **Before cleaning up an old Longshot 3 build:** if **Game dump** points inside that build's folder,
+  choose another copy of your dump and press **Check** first. In the Longshot Launcher,
+  **Versions → Previous launcher files → Clean up** removes old builds and caches, including that dump.
+  See [Longshot's migration guide](https://longshot.magicbean.dev/saves/#moving-from-launcher-1x).
+
 - **Settings:** Defaults restores generator defaults. Recommended selects Chest, Shop, Gift,
   Scrub and BossHeart, with the remaining generator defaults. Every control and choice comes
   from the app schema. Cards explain their coverage and actual gameplay evidence. Unavailable
@@ -122,6 +128,12 @@ It checks the build is up to date immediately before starting. Build a missing o
 Launcher, then try Play again. A version change between the check and start, or a game-requested restart, can
 still open Longshot's normal build window; see the [seed-pack guide](seed-pack.md#longshot-4-play).
 Clawshot does not start an emulator.
+
+**After a Longshot or graphics driver update:** Play may say "Open the Longshot Launcher and build the game,
+then press Play again." Open the Longshot Launcher, start the game there once and let it finish preparing.
+Quit the game, then press **Play** in Clawshot again. It may only need to prepare shaders again, not rebuild
+the whole game. Clawshot does not run that preparation for you.
+
 Each new output includes `clawshot-seed.json` with its seed number, settings, file digest,
 Clawshot version and supported game build. Play checks this record and the seed contents, not
 the old dump path. Saves and logs are outside the hashed seed folder.
@@ -174,8 +186,10 @@ isolated saves, game options including Ocarina controls, shuffled rewards, Xbox 
 Later gameplay checks passed on **Longshot 3.0.0** and **3.2.0**, including story-scene rewards on
 2026-11-25 ([played results](../plans/rounds/r22-scenes.md#v2-played-acceptance-and-withdrawn-equipment-intervention)).
 Not every item or route has been played.
-Longshot 4 Play is **built, not played**; a headless title boot on 4.0.0 showed that an explicitly enabled
-seed mod loads from its profile, not that gameplay or save reloads work through Clawshot.
+On **Longshot 4.0.0**, Kareem made a new seed, started it through **Play**, saved and continued it, and
+the tracker followed his tested chests (2026-12-06, private test build). Moving an existing Longshot 3 seed,
+including its manual marks and skips, was tested by automated runs, not played by hand. Linux Play remains
+unplayed; this does not certify every item, slot or manual-loading workflow.
 
 ## Update check
 

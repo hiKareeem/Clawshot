@@ -56,8 +56,9 @@ Xbox prompts displayed correctly, and progress survived reload. His later in-gam
 On **Longshot 3.2.0**, focused story-scene checks passed on 2026-11-25: the moat and Saria gave one Heart Piece
 and healed, and Talon's shuffled first prize worked without the milk prop or bottle wording. Not every runtime/item
 combination is played.
-Longshot 4 Play is **built, not played**. A headless title boot on 4.0.0 showed that a seed's files load
-from an enabled mod in its own profile; that does not verify gameplay or reloads through Clawshot.
+On **Longshot 4.0.0**, Kareem made a new seed, started it through **Play**, saved and continued it,
+and the tracker followed his tested chests (2026-12-06, private test build). Moving an existing
+Longshot 3 seed to 4 was tested by automated runs, not played by hand. Linux Play remains unplayed.
 
 Keep the terminal open. **My seeds** finds your earlier seeds after a restart. Copy the number,
 settings and short hash to share a seed recipe, never the generated game files. **On Discord, use
@@ -69,8 +70,8 @@ The [Tracker tab](docs/tracker.md) reads saved inventory and per-dungeon keys, w
 It also highlights the open checks that are in logic for what your save holds, for seeds made by the same
 Clawshot version, and lets you mark checks the save cannot show (shop items, a few gifts) as done; the OBS view
 shows neither. It reads many gifts from the game's own records: ten of them read as collected after Kareem got
-them in game. The maintainers' in-game check of in-logic and marks is still pending
-([design record](plans/tracker-in-logic.md)).
+them in game. Kareem checked Darunia's gift and Zora's River bean readings on Longshot 3.2.0, and tested
+chests on 4.0.0. Other in-logic routes and manual marks remain unplayed ([tracker scope](docs/tracker.md)).
 
 <table>
   <tr>
@@ -212,6 +213,14 @@ Evidence: [the roadmap index](https://github.com/hiKareeem/Clawshot/blob/main/pl
 plus the linked play records, and [playtest answers](https://github.com/hiKareeem/Clawshot/blob/main/plans/playtest/answers.md).
 
 ### Recent in-game checks
+
+**Longshot 4.0.0 (2026-12-06), private test build:**
+
+- **Play and the tracker:** Kareem made a new seed, started it in a window, saved and continued through Play.
+  The tracker followed his tested chests. Moving a Longshot 3 seed and Linux Play remain unplayed by hand.
+- **After a graphics driver update:** Play asked him to open the Longshot Launcher. After its preparation
+  finished and he started the game there once, Play worked again. Clawshot started no build.
+
 
 In-game checks are credited to the people who reported them.
 
@@ -433,9 +442,9 @@ profile and explicitly enable the seed as a local mod through the launcher's **M
 On [Longshot 3.x](docs/seed-pack.md#longshot-manual-mods-route), manual loading uses your normal saves:
 back them up first.
 
-Hookshot, Longshot 3.x app Play and Lichii have recorded loading/play results. Longshot 4 Play is built,
-not played. Other emulator/console layouts remain unverified in game. Use the current mod-loading
-instructions, not an older overlay launcher. Keep packs in separate new folders and preserve your saves.
+Hookshot, Longshot 3.x app Play and Lichii have recorded loading/play results. On Longshot 4.0.0, Kareem
+started, saved and continued a new seed through app Play. Other emulator/console layouts remain unverified
+in game. Use current mod-loading instructions, not an older overlay launcher. Keep packs separate and preserve saves.
 Emulator New Game replaces this game's save progress: back up the entire save folder first. The pack's
 isolated saves do not isolate emulator saves.
 
