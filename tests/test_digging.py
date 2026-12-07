@@ -1,9 +1,15 @@
-"""Synthetic tour semantics: fees/refusal, exactly one award, ordinary soils and private appearance."""
+"""Synthetic tour semantics: fees/refusal, exactly one award, safe scene soils and honest appearance."""
+
+import copy
+import struct
 
 import pytest
+from synthetic_effects import HEART_ACTION_USERS, build_table
 
-from clawshot.formats import byml, evfl, sarc
-from clawshot.patch import actor_packs, digging, placed_models
+from clawshot.census.gifts import FLOW_VERSIONS
+from clawshot.formats import byml, elink, evfl, msbt, sarc, zsdic
+from clawshot.patch import actor_packs, custom_items, digging, getitem, placed_models, songs, text
+from clawshot.patch.items import ItemActors
 from clawshot.patch.plan import PatchError
 
 
@@ -165,24 +171,26 @@ def test_unrecognized_or_already_changed_tour_refuses(mutation):
         digging.prize_spot(evfl.write(document))
 
 
-@pytest.mark.parametrize("transform,selected", [(digging.prize_scenes, (8, 9, 10)), (digging.prize_experiment, (0,))])
-def test_private_modes_cover_every_soil_roll_and_paid_once_fallback(transform, selected):
-    document = evfl.read(transform(evfl.write(tour())))
+@pytest.mark.parametrize("selected", [(8,), (9,), (10,), (8, 9, 10)])
+def test_scene_routes_cover_every_soil_roll_and_paid_once_fallback(selected):
+    soils = tuple(digging.SCENE_SOILS[code - 8] for code in selected)
+    document = evfl.read(digging.prize_spot(evfl.write(tour()), soils=soils))
     for soil in range(11):
         for roll in range(10):
             expected = (85, True, ["Item_SyntheticPrize"]) if soil in selected else (95, False, [])
             assert play(document, soil=soil, roll=roll) == expected
             assert play(document, soil=soil, roll=roll, claimed=True) == (95, True, [])
-            for retry_roll in range(10) if soil in selected and transform is digging.prize_experiment else (6, 7):
+            for retry_roll in (6, 7):
                 expected = (95, True, ["Item_SyntheticPrize"]) if soil in selected else (105, False, [])
                 assert play(document, soil=soil, roll=retry_roll, retry=True) == expected
                 assert play(document, soil=soil, roll=retry_roll, retry=True, claimed=True) == (105, True, [])
 
 
-@pytest.mark.parametrize("transform,selected", [(digging.prize_scenes, (8, 9, 10)), (digging.prize_experiment, (0,))])
+@pytest.mark.parametrize("selected", [(8,), (9,), (10,), (8, 9, 10)])
 @pytest.mark.parametrize("fee", [5, 10, 20])
-def test_decline_low_funds_interruption_and_new_tour_keep_unclaimed_prize(transform, selected, fee):
-    document = evfl.read(transform(evfl.write(tour())))
+def test_decline_low_funds_interruption_and_new_tour_keep_unclaimed_prize(selected, fee):
+    soils = tuple(digging.SCENE_SOILS[code - 8] for code in selected)
+    document = evfl.read(digging.prize_spot(evfl.write(tour()), soils=soils))
     for soil in selected:
         assert play(document, soil=soil, rupees=9, extra_fee=fee) == (9, False, [])
         assert play(document, soil=soil, rupees=fee + 9, extra_fee=fee) == (fee - 1, False, [])
@@ -220,28 +228,13 @@ def test_three_scene_mode_refuses_missing_or_duplicate_scene_soil(missing):
     )
     prep.params["SoilInstanceName"] = digging.SOIL
     with pytest.raises(PatchError, match="preparation case"):
-        digging.prize_scenes(evfl.write(document))
+        digging.prize_spot(evfl.write(document), soils=digging.SCENE_SOILS)
 
 
-def test_experiment_does_not_hide_other_soils_native_retry_errors():
-    document = evfl.read(digging.prize_experiment(evfl.write(tour())))
-    for soil in range(1, 11):
-        for roll in (0, 1, 2, 3, 4, 5, 8, 9):
-            with pytest.raises(AssertionError, match="Native retry error"):
-                play(document, soil=soil, roll=roll, retry=True)
-
-
-def test_private_generator_modes_refuse_combination_before_reading_dump(tmp_path):
-    from clawshot.generate import Settings
-    from clawshot.patch import make_seed
-
-    for enabled in (
-        {"dampe_digging": True, "dampe_digging_scenes": True},
-        {"dampe_digging": True, "dampe_digging_experiment": True},
-        {"dampe_digging_scenes": True, "dampe_digging_experiment": True},
-    ):
-        with pytest.raises(PatchError, match="mutually exclusive"):
-            make_seed(tmp_path, 1, Settings(), **enabled)
+@pytest.mark.parametrize("soil", [f"Soil_{letter}" for letter in "ABCDEFGH"])
+def test_ordinary_soils_cannot_be_routed_to_the_crashing_prize_scene(soil):
+    with pytest.raises(PatchError, match="only native big-hit soils"):
+        digging.prize_spot(evfl.write(tour()), soils=(soil,))
 
 
 def appearance():
@@ -330,9 +323,176 @@ def test_carrier_rows_keep_identity_lifecycle_and_both_libraries_but_show_the_to
     assert game[1:] == rows[1:]
 
 
-def test_an_unmodeled_song_names_the_item_and_source_instead_of_showing_a_heart(tmp_path):
-    from clawshot.patch.items import ItemActors
+def start_tour():
+    document = tour()
+    chart = document.flowchart
+    starter = len(chart.actors)
+    chart.actors.append(evfl.Actor("Npc_EventStarter", actions=["EventTalk", "EventFadeOut"]))
+    fade = len(chart.events) + 1
+    chart.events.extend(
+        [
+            evfl.ActionEvent(
+                "Event144", starter, 0, fade,
+                {"MessageId": f"EventFlowMsg/{digging.FLOW}:Talk_33", "ChoiceNumber": 0, "IsWaitEnd": True},
+            ),
+            evfl.ActionEvent("Event387", starter, 1),
+        ]
+    )
+    chart.entry_points.append(evfl.EntryPoint("StartTour", fade - 1))
+    return document
 
-    actor = next(iter(digging.getitem.SONG_MODELS))
-    with pytest.raises(PatchError, match="Graveyard Dampe.*Synthetic Song"):
-        digging.changes(tmp_path, {digging.CHECK: "Synthetic Song"}, ItemActors({"Synthetic Song": actor}, {}))
+
+def test_tour_start_says_native_line_then_directions_then_fades_without_losing_any_native_node():
+    before = evfl.read(evfl.write(start_tour()))
+    after = evfl.read(digging.instruction_flow(evfl.write(before)))
+    chart = after.flowchart
+    at = chart.entry_point("StartTour").main_event
+    shown = []
+    while at != evfl.NONE:
+        event = chart.events[at]
+        shown.append((chart.actors[event.actor].actions[event.action], (event.params or {}).get("MessageId")))
+        at = event.next
+    assert shown == [
+        ("EventTalk", f"EventFlowMsg/{digging.FLOW}:Talk_33"),
+        ("EventTalk", f"EventFlowMsg/{digging.FLOW}:{digging.INSTRUCTION_LABEL}"),
+        ("EventFadeOut", None),
+    ]
+    next(event for event in chart.events if event.name == "Event144").next = before.flowchart.events[-2].next
+    chart.events.pop()
+    assert after == before
+
+
+def test_directions_are_bounded_english_in_all_languages_and_every_original_message_survives(tmp_path):
+    languages = "CNzh EUde EUen EUes EUfr EUit EUnl EUpl EUru JPja KRko TWzh USen USes USfr USpt".split()
+    (tmp_path / "Mals").mkdir()
+    for language in languages:
+        (tmp_path / text.archive_path(language)).write_bytes(b"")
+    voice = msbt.Tag(3, 0, b"\x0f\x00\x00")
+    original = msbt.Msbt({"Talk_33": [voice, "Native tour promise."], "Talk_26": ["Native reward line."]}, 7)
+    native = {digging.MESSAGES: msbt.write(original), "Unrelated.bin": b"untouched"}
+    raw = sarc.write(native)
+    changes = digging.instruction_changes(tmp_path)
+    assert set(changes) == {text.archive_path(language) for language in languages}
+    for path, transform in changes.items():
+        archive = sarc.read(transform(raw))
+        document = msbt.read(archive[digging.MESSAGES])
+        parts = document.messages.pop(digging.INSTRUCTION_LABEL)
+        shown = " ".join(" ".join(part.replace("\n", " ") for part in parts if isinstance(part, str)).split())
+        assert shown == digging.INSTRUCTION, path
+        assert parts[0] == voice
+        pages = [""]
+        for part in parts:
+            if part == text.PAGE_BREAK:
+                pages.append("")
+            elif isinstance(part, str):
+                pages[-1] += part
+        assert all(1 <= len(page.split("\n")) <= 2 for page in pages), (path, pages)
+        assert all(text._columns(row) <= 40 for page in pages for row in page.split("\n")), (path, pages)
+        assert msbt.write(document) == native[digging.MESSAGES]
+        archive[digging.MESSAGES] = native[digging.MESSAGES]
+        assert sarc.write(archive) == raw
+
+
+@pytest.mark.parametrize("song", getitem.SONG_MODELS)
+def test_song_rise_uses_the_correct_effect_outside_ui_and_keeps_existing_users(song):
+    effects = songs.load_effects()
+    raw = songs.patch_elink(build_table(HEART_ACTION_USERS), effects=effects)
+    before = elink.decode(raw)
+    after = elink.decode(digging.song_effect_transform(song, effects)(raw))
+    for user in before.user_names():
+        assert after.user_data(user) == before.user_data(user)
+    user = digging.song_user(song)
+    calls = after.calls(user)
+    wait_index = next(i for i, call in enumerate(calls) if call.key == "Wait")
+    slots, actions, triggers = after._action_table(user, after.user_data(user))
+    lower = next(slot for slot in slots if after.name_at(slot[0]) == "AS[Lower]")
+    action = next(row for row in actions[lower[1]:lower[2] + 1] if after.name_at(row[0]) == "Act_Dig")
+    assert len(triggers[action[1]:action[2] + 1]) == 1
+    assert struct.unpack_from("<Q", triggers[action[1]], 8)[0] // elink.CALL.size == wait_index
+    effect = effects.songs[song]
+    if isinstance(effect, songs.WarpEffect):
+        children = [(i, call) for i, call in enumerate(calls) if call.parent == wait_index]
+        expected = songs.warp_children(effect, effect.floor)
+        assert len(children) == len(expected) == 9
+        for (index, call), wanted in zip(children, expected, strict=True):
+            assert call.condition == effects.floor_condition != effects.get_pose_condition
+            params = after.call_params(user, index)
+            assert params["Bone"] == "Skl_Root"
+            for key, value in wanted.items():
+                assert params[key] == (pytest.approx(value) if isinstance(value, float) else value)
+    else:
+        params = after.call_params(user, "Wait")
+        assert params["RuntimeAssetName"] == effect.effect
+        assert params["Scale"] == pytest.approx(effect.scale)
+        assert params["Bone"] == "Skl_Root"
+
+
+@pytest.mark.parametrize(
+    "reward,actor",
+    [
+        ("Piece of Heart", "Obj_Heart_Piece"),
+        ("Rupees (5)", "Obj_Rupee_Green"),
+        ("Nothing", custom_items.NOTHING),
+        ("Archipelago Item", custom_items.FOREIGN.format(index=7)),
+        ("Fairy Ocarina", getitem.FAIRY),
+        ("Song of Time", "Item_Melody_TimeSong"),
+    ],
+)
+def test_vanilla_excluded_filler_and_custom_rewards_show_their_donor_without_changing_the_grant(
+    tmp_path, zsdic_pack, reward, actor
+):
+    model = getitem.model_actor(actor)
+    source = {
+        actor_packs.actor_member(model): byml.write({"Components": {"ModelInfoRef": "?Model.bgyml"}}),
+        "Model.bgyml": byml.write({"FmdbName": f"Visible_{model}", "ModelProjectName": "Synthetic"}),
+    }
+    carrier = appearance()[0]
+    param = actor_packs.actor_member(digging.CARRIER)
+    own = byml.read(carrier[param])
+    own["Components"]["ASRef"] = "?AS/Obj_Heart_Piece.root.asb"
+    carrier[param] = byml.write(own)
+    carrier["NativeRiseInfo"] = byml.write({"AutoPlayASName": "Act_Dig"})
+    dictionaries = zsdic.Dictionaries.from_pack(zsdic_pack)
+    document = start_tour()
+    next(event for event in document.flowchart.events if event.name == "Give").params["ActorName"] = actor
+    flow_path = f"Event/EventFlow/{digging.FLOW}.bfevfl.zs"
+    files = {
+        "Pack/ZsDic.pack.zs": zsdic_pack,
+        getitem.pack_path(model): dictionaries.compress(getitem.pack_path(model), sarc.write(source)),
+        FLOW_VERSIONS: dictionaries.compress(FLOW_VERSIONS, byml.write({"Versions": {}})),
+        flow_path: dictionaries.compress(flow_path, evfl.write(document)),
+        text.archive_path("USen"): b"",
+    }
+    for name, data in files.items():
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    table = ItemActors({reward: "UnavailableCustomActor" if reward == "Archipelago Item" else actor}, {})
+    custom = {digging.CHECK: actor} if reward == "Archipelago Item" else None
+    changes = digging.changes(tmp_path, {digging.CHECK: reward}, table, actors=custom)
+    shown = sarc.read(changes[getitem.pack_path(digging.CARRIER)](sarc.write(carrier)))
+    assert byml.read(shown[placed_models.member_name(digging.CARRIER)])["FmdbName"] == f"Visible_{model}"
+    changed_flow = evfl.read(changes[flow_path](evfl.write(document)))
+    assert play(changed_flow) == (85, True, [actor])
+    assert play(changed_flow, claimed=True) == (95, True, [])
+    if model in getitem.OCARINAS:
+        libraries = byml.read(shown[digging.ANIMATION])["AnimationResources"]
+        assert all(row in libraries for row in byml.read(getitem.animation_param(model))["AnimationResources"])
+    if actor in getitem.SONG_MODELS:
+        assert byml.read(shown[digging.ELINK_MEMBER])["UserName"] == digging.song_user(actor)
+
+
+def test_carrier_registry_copies_color_frame_and_song_user_without_altering_identity():
+    model = getitem.FAIRY
+    native = [
+        {"__RowId": digging.CARRIER, "ActorName": digging.CARRIER, "ELinkUserName": "NativeHeart"},
+        {"__RowId": model, "ModelVariationFmabName": "Color", "ModelVariationFmabFrame": byml.F32(3.0)},
+    ]
+    original = copy.deepcopy(native)
+    out = byml.read(digging.actor_info_transform(model, elink_user="UniqueSong")(byml.write(native)))
+    assert out[0]["ActorName"] == digging.CARRIER
+    assert out[0]["ELinkUserName"] == "UniqueSong"
+    assert out[0]["ModelVariationFmabName"] == "Color"
+    assert out[0]["ModelVariationFmabFrame"] == byml.F32(3.0)
+    assert out[1:] == original[1:]
+

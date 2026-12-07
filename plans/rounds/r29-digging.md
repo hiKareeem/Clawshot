@@ -1,17 +1,27 @@
-# Round 29 — private Dampé digging
+# Round 29 — Dampé digging
 
 ## Decision and boundary
 
-The maintainer provisionally selected a guaranteed designated soil and a correct visible prize,
-subject to Kareem's decision after waking. His requested outcome was a first-try dig and no misleading
-Heart Piece appearance. The [small-fixes research](r29-small-fixes.md#8-dampé-digging-research--decision-pending)
-is the evidence base. The small-fixes gate candidate stays frozen; this is a separate held branch.
+Kareem selected **always on, without a setting** on 7 December 2026: “Always on, agree.”
+His final spot decision is **one fixed B soil**, the Hylian Shield-grave soil by the middle grave
+in the seven-grave row viewed from the Royal Tomb. The proposed switch to A and its confirmation
+row were withdrawn. The single internal `SOIL` constant selects B; the three-scene variant remains
+test coverage only, not a generator mode. All private digging keywords and the ordinary-soil
+experiment are removed.
 
-Private Python generator keywords only, default false. No app/CLI option, settings field or settings-string
-change. No extra dig checks, all-soil feature, attempt counter, pool or logic changes.
-A disabled build must have the same complete written tree as the same seed/settings at `75246ac5`.
-No game, launcher or viewer is run by this work. Fixed B is now **played OK** on Longshot 4 for the
-reported observations below; the three-soil extension and ordinary-soil experiment remain **built, not played**.
+The guarantee applies whether Gift shuffle is on or off and whether the check is excluded:
+the first completed paid dig at B gives the check's assigned reward once. Unshuffled, that is the
+vanilla Piece of Heart; an excluded shuffled check gives its assigned non-progression reward.
+Normal fees, refusal, native grant/once state and cleanup remain; every other soil and later dig
+has an ordinary result. No check, pool, settings field, settings string, placement or logic change
+is intended. Nothing is added to the spoiler's optional-step list.
+
+The [small-fixes research](r29-small-fixes.md#8-dampé-digging-research--decision-pending) remains
+the evidence base. The private/default-off work below is history, not the current API or release bar.
+Its off proof is superseded by the requested same-seed comparison with main `71e2933b`.
+The new always-on integration, instruction and song appearance are **written, not verified**:
+the maintainer explicitly deferred tests, builds and fixture extension until evening GAME CLOSED.
+No game, launcher or viewer is run by this work.
 
 ## Native route and appearance
 
@@ -34,11 +44,15 @@ This matters for the Hookshot: merely stripping its pose or replacing the carrie
 would discard native behavior. Only the carrier's ActorInfo/GameActorInfo rows take the appearance;
 ordinary Heart Piece parents and all other rows stay unchanged. Heaps budget both libraries.
 Private ModelInfo sizing follows the existing placed-model convention; AnimationParam uses the
-common writer's measured formula. No `resources.toml` entry is added for this private full-dump route.
+common writer's measured formula. The always-on version adds
+`Pack/Actor/Obj_Heart_Piece_Digging_Hole.pack.zs` to `pack/resources.toml`; a new private layered
+fixture is required before the next NUP/dump matrix.
 
-A missing actor/model is a named source/item refusal. Songs currently refuse with their item name:
-an ocarina without the song's identifying effect would not be an honest appearance. No silent Heart
-Piece substitute is allowed. The existing actual grant policy remains responsible for item credit.
+The model is resolved through the established item-display donor policy. Nothing and foreign
+items use Zelda's Letter without changing their actual grants. Ocarinas retain the rise library
+and use their common/item animation libraries. The carrier registry also copies the native colour
+variation frame. Songs use their instrument and a dedicated identifying effect user, described
+below; a valid song must not fail generation merely because its raw actor looks like a rupee.
 
 Credit: **Goggles of Truth (Abyss)**, Apache-2.0, tag `0.8.8`, commit
 `75a49f7f417c48da7e3006bd5a8003d487b420db`: the selected-soil and retained-held-carrier mechanisms,
@@ -91,7 +105,7 @@ These are private fixture corrections, not changes to admission or placement log
 Changed repository files: `src/clawshot/patch/digging.py`, the private keyword/composition in
 `src/clawshot/patch/__init__.py`, `tests/test_digging.py`, `tests/test_digging_dump.py`, and this record.
 
-## First dig anywhere
+## First dig anywhere — prototype history
 
 Kareem prefers the **first completed paid dig at any soil**, if it can be made playable and proved;
 the fixed spot is the fallback (7 December 2026). The initial study could not establish a safe
@@ -212,7 +226,7 @@ A Longshot 3.2.0 headless proof would require, in order:
 
 No headless driver was written or run.
 
-### Maintainer-directed bounded prototypes
+### Maintainer-directed bounded prototypes — historical
 
 The maintainer approved three steps in order: implement the three scene soils, make one bounded
 ordinary-soil experiment if isolated to a throwaway row, and describe direct handover without
@@ -314,34 +328,127 @@ The runner removed all three dump variables for synthetic and supplied them only
 command. The five-build/qualification/staging sequence exited successfully within its approved
 ten-minute window. No check/build process remains; subsequent game boots belong to the maintainer.
 
+## Always on and approved directions
+
+The final maintainer relay on 7 December selects B and approves this exact sentence:
+
+> Go to the Royal Tomb, face out, and dig just past the middle grave in the first row of seven.
+
+The wording is **approved, not pending**. It is one constant, independent of item placement.
+It follows Dampé's existing **Talk_33, Event144**, then the original **Event387** tour-start fade.
+A new no-choice, wait-until-finished talk is appended on that edge; no existing line is replaced
+or lost. Native acceptance/repeat/explanation routes still converge on the original start talk.
+The new message copies that language's donor voice/style, discards ruby tied to native words,
+and uses the existing generated-hint convention: English in all sixteen language archives,
+at most forty display columns and two rows per page. Inverse tests remove the new label and
+require every original message/file/archive to be identical.
+
+The read-only placement study supports the Royal Tomb viewpoint, the seven-grave row and B
+directly beyond its middle grave, calibrated by the earlier [grave identification](r7-play.md).
+The tour's placed NPC and action anchors are not at the Royal Tomb; the start flow does not
+move Link there before Talk_33. The instruction therefore explicitly says **Go to**, rather
+than treating the player's starting view as the Tomb view. Exact tour-start player pose,
+night visibility and a rendered instance of the new line were not measured. The A-distance
+investigation was stopped when B was restored; “closest to Dampé's grave” is not claimed.
+
+The approved README and settings text explains the every-seed guarantee, ordinary fees,
+vanilla/excluded rewards and ordinary later results. There is no option to expose in the app,
+CLI or settings catalogue.
+
+### Appearance coverage and limits
+
+Native models retain the played fixed-B writer: private carrier ModelInfo/animation libraries,
+unchanged AI/AS/autoplay/removal and private registry appearance. Nothing/foreign rewards use
+the established Letter donor; their actual item/recipient notice remains the custom-item step's.
+The newly explicit ocarina libraries and colour frame have synthetic coverage written.
+
+The legal songs-anywhere case is implemented rather than refused. A song gets its Fairy/Time
+Ocarina model and a private ELink user copied from the existing Heart Container donor. Native
+carrier evidence is **AS[Lower]/Act_Dig starts Wait**, with autoplay `Act_Dig`; the added user
+uses that exact action/slot and the existing native `Rotate_Obj` trigger template. Its Wait
+effect follows `Skl_Root`: the song's native lesson effect, or the existing nine tinted warp
+children with the non-UI floor condition. It composes after the existing song ELink/static
+edits, retains all earlier users, and never replaces the rise AS or adds a runtime hook.
+Twelve-song synthetic/native cases, instrument libraries and the native action contract are
+written, **not yet run**. No song rise was played. The maintainer accepts this unplayed label;
+if it cannot pass tonight's testing, retain the previous native heart prop for songs in an
+explicit follow-up cut rather than refuse valid seeds or hold the played fixed-B fix.
+
+### Native inputs and deferred commands
+
+A read-only source inventory, not a product test or build, found the carrier in both the real
+RomFS and NUP: **36,275 bytes**, identical SHA-256
+`018a1694993a8cd36840d16cd28d768a46463ab72d77d9ac9a55f424afb1c7e6`.
+The old shared layered fixture is never modified. The provided fixture-extension tool must
+create a **new private folder**, then its carrier bytes must match that inventory. Its destination
+and guarded commands are supplied privately to the maintainer. **That folder is not built yet**;
+the next `test_pack_nup_dump.py` mode matrix must use the extended fixture, not the old one.
+
+After explicit evening GAME CLOSED and GO, the prepared guarded entrypoint runs these commands
+serially, windowless/BelowNormal, with one generator worker. `$EXTENDED_DUMP` means the new fixture,
+and `$ROMFS`/`$NUP` mean the prescribed native sources; no local paths are recorded here.
+
+```sh
+uv run --no-sync ruff format src/clawshot/patch/digging.py src/clawshot/patch/__init__.py tests/test_digging.py tests/test_digging_dump.py
+uv run --no-sync ruff format --check src/clawshot/patch/digging.py src/clawshot/patch/__init__.py tests/test_digging.py tests/test_digging_dump.py
+uv run --no-sync ruff check src/clawshot/patch/digging.py src/clawshot/patch/__init__.py tests/test_digging.py tests/test_digging_dump.py
+CLAWSHOT_WORKERS=1 uv run --with pytest-xdist pytest -n 2 -q --tb=short tests/test_digging.py tests/test_placed_models.py tests/test_gifts.py tests/test_songs.py
+CLAWSHOT_WORKERS=1 OOT_ROMFS="$ROMFS" OOT_NUP="$NUP" OOT_DUMP="$EXTENDED_DUMP" uv run --with pytest-xdist pytest -n 2 -q --tb=short tests/test_digging_dump.py
+```
+
+All three dump variables are unset for synthetic tests. These new commands are **NOT RUN**.
+The new tests cover each safe scene soil and the combined three-scene route (test-only), all
+eleven soil codes, both lottery calls, decline/retry, 5/10/20 extra fees, insufficient money,
+pre-award interruption, claimed/new-tour fallback, and refusal of every ordinary-soil scene
+route. Appearance/message cases cover vanilla, filler, custom/foreign rewards, all languages,
+colour/ocarina libraries, the native-model catalogue and the twelve identifying song effects.
+The earlier **90 synthetic / 9 dump passed** counts belong only to `9be839f8`, not this change.
+
+Six serial builds have been requested, not run: main `71e2933b` versus this candidate for the
+same fixed private seed with Gift off, Gift on, and the tour excluded. The prepared comparison
+records **every** output path/SHA-256 and exact added/removed/changed lists, while requiring
+identical placements, shuffled list, entire spoiler and the generation/rule/world/data source
+fingerprints. It also compares sphere counts. The global gate lock and the maintainer-added
+queue line are required; no retry loop or output overwrite is permitted.
+**No exact main/candidate output-difference list or unchanged-placement/spoiler/logic proof is
+claimed until those builds run.** The old disabled-output proof no longer answers this question.
+
 ## State at round close
 
-**Verified privately and staged; new modes built, not played.** The previously unverified freeze
-is superseded by scoped QA, all five builds, fresh whole-tree fixed/off proofs and actual staging.
-The private candidate on `r29/digging` includes fixed B, the three-scene mode and one ordinary-A
-EXPERIMENT. Fixed output is byte-identical to the original played prototype.
-All keywords remain default off; no public/CLI/settings field, resource entry, logic or pool change.
+**Written, not verified, on the held branch.** Always-on fixed B, approved directions, expanded
+appearance support and tests are written after `9be839f8`. Format/lint, focused tests, new seed
+comparisons, fixture extension and tonight's batch gate remain deferred by the maintainer's
+explicit evening GAME CLOSED instruction. Nothing new is represented as tested or release-ready.
 
-The all-eleven-soil feature remains unproved. The three scene soils have equal structural support;
-the ordinary-A experiment deliberately measures the unresolved native scene/state contract.
-Direct handover remains a description, not implemented.
+The maintainer reported these plays on **Longshot 4.0.0**, 7 December 2026:
 
-The maintainer reported Kareem's fixed-B plays on **Longshot 4**, 7 December 2026:
-
-| Existing immutable row | Reported observation |
+| Immutable row | Reported observation |
 |---|---|
-| `DIGGING-BOOMERANG-v1` | A rupee on the first dig at another soil; Boomerang at the Hylian Shield soil. |
-| `DIGGING-HAMMER-v1` | “Perfect”: declined then accepted; Megaton Hammer rose and Dampé named it. |
+| `DIGGING-BOOMERANG-v1` | Ordinary first dig elsewhere gave a rupee; B gave Boomerang. |
+| `DIGGING-HAMMER-v1` | “Perfect”: declined, then accepted; Megaton Hammer rose and Dampé named it. |
+| `DIGGING-THREE-C-v2` | “Worked perfectly”: C paid on its first dig, at the marked grave. |
+| `DIGGING-THREE-A-v2` | “Worked perfectly”: declined at B, then accepted at A; the row passed as described. |
+| `DIGGING-ORDINARY-EXPERIMENT-v2` | **PLAYED, FAILED:** declined at ordinary Soil_A, asked again, accepted, then crashed. |
 
-Fixed B is **PLAYED OK for those reported observations**, not merely booted. The report does not
-separately establish Save/Continue, low-funds refusal, later-night behavior or every loading-log
-requirement; none is inferred from “Perfect.” Earlier successful boots remain boot-only evidence.
+Fixed B and the A/C three-scene rows are **PLAYED OK for those reported observations**.
+They do not prove a new always-on build or the new instruction/song effects. No A-only mode
+is shipped or separately claimed played, and the proposed A-only confirmation row was withdrawn.
+No new human row is staged or requested by this revision.
 
-Still unproven: the new three-scene and ordinary-A rows' in-game presentation, actual loading and
-grant/once behavior, scene relocation/dug-soil contract, Save/Continue/re-entry and interruption.
+The failed experiment's flow and carrier loaded (maintainer-supplied private loading proof,
+log lines 953–1304). The crash was an access violation, guest read at `0x18`, thread
+`BaseProcExecutor5`, after decline/retry/accept. Ray tracing was enabled; its cause was not
+established and is not assigned to rendering. One observed failure does not prove that every
+ordinary soil must crash, but it disqualifies this forced-scene experiment: the keyword,
+ordinary-soil routing code and its permissive tests are removed, and every ordinary soil is
+explicitly refused by the scene-route writer. Old packets, rows, logs and proofs stay immutable.
 
-The three new immutable staged rows are listed above, 4 minutes each; boot checks and human play
-remain pending. Their checklists must not be treated as passes. Nothing new is release-admitted.
-Changed repository files: `src/clawshot/patch/digging.py`, the additional private keywords and
-mode composition in `src/clawshot/patch/__init__.py`, `tests/test_digging.py`,
-`tests/test_digging_dump.py` and this record. No shared settings or resource entry.
+Every-soil digging remains unsupported; direct handover remains a description, not implemented.
+Save/Continue, mid-scene interruption, low-funds gameplay and later-night boundaries retain
+their earlier unplayed limits. No new runtime, game launch, headless gameplay driver, full
+suite, NUP resource-mode matrix, sweep or seed build ran for this revision.
+
+Repository changes: `patch/digging.py`, unconditional composition in `patch/__init__.py`,
+the carrier input in `pack/resources.toml`, both digging test files, README, settings docs and
+this record. No public option, settings field, version bump, merge or push.
+

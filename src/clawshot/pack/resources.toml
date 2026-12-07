@@ -14,6 +14,7 @@ files = [
     "Pack/Actor/Item_ZeldaLetter.pack.zs", # the custom items' donor pack
     "Pack/Actor/Weapon_Sword_Master.pack.zs", # R19: shuffled canonical sword, chest display/name input
     "Pack/Actor/Item_Bomb.pack.zs", # R22: opt-in bag-bomb lift requirement
+    "Pack/Actor/Obj_Heart_Piece_Digging_Hole.pack.zs", # Dampé's always-on held prize appearance
     "Event/EventFlow/EventFlowFileEntry.Product.110.byml.zs",
     "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs",
     "Component/AIScheduleParam/Npc_Kokiri_Mido_Child.game__component__AIScheduleParam.bgyml", # R18: kept-Mido schedule guard

@@ -149,9 +149,16 @@ unchanged. Kareem played both on Longshot 3.2.0 (2026-11-25), including after a 
 ([recent checks](#recent-in-game-checks), [play record](plans/rounds/r22-games.md)).
 
 **With Gift shuffle:** the child Market Potion Shop bottle tutorial and Dampé's graveyard
-digging prize give shuffled rewards. Both passed their in-game checks on 2026-11-10
-([play records](plans/playtest/answers.md)). The shop's corrected swap passed re-entry and shopping;
-Dampé still shows a heart prize but gives the shuffled item.
+digging prize give shuffled rewards. The shop's corrected swap passed re-entry and shopping
+([play records](plans/playtest/answers.md)).
+
+**In every seed, Dampé's first completed paid dig at the instructed spot gives its prize once,
+with the correct appearance; normal fees still apply.** He gives directions when the tour starts:
+go to the Royal Tomb, face out, and dig just past the middle grave in the first row of seven.
+Without Gift shuffle the prize is the vanilla Piece of Heart; an excluded shuffled check gives
+its assigned non-progression reward. Other soils and later digs retain ordinary results.
+Kareem played the fixed spot with Boomerang and Megaton Hammer on Longshot 4.0.0; song appearances
+are built, not played ([digging coverage](plans/rounds/r29-digging.md)).
 
 With **Gift** on, **Medigoron, Granny and the Wasteland carpet seller** each sell one shuffled
 item once at their normal price, then return to normal sales. Granny refills an existing empty

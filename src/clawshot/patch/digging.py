@@ -1,4 +1,4 @@
-"""Private, default-off Dampé tour repair. No new checks or native grant/fee changes.
+"""Dampé's first completed paid dig at the designated soil wins, without changing checks, grants or fees.
 
 The selected-soil route and held-carrier approach were researched in Goggles of
 Truth (Abyss), tag 0.8.8; this implementation uses Clawshot's own format/model APIs.
@@ -9,8 +9,8 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from clawshot.census.hints import flow_path
-from clawshot.formats import byml, evfl, sarc, zsdic
-from clawshot.patch import actor_packs, getitem, placed_models
+from clawshot.formats import byml, elink, evfl, msbt, sarc, zsdic
+from clawshot.patch import actor_packs, getitem, placed_models, songs, text
 from clawshot.patch.items import ItemActorError, ItemActors
 from clawshot.patch.plan import PatchError
 from clawshot.patch.shops import member_path
@@ -21,17 +21,26 @@ FLOW = "Npc_Hylia_Dampe_001"
 CARRIER = "Obj_Heart_Piece_Digging_Hole"
 FLAG = "GraveYard_DiggingHoleTour_Drop_HeartPiece"
 SOIL = "Soil_BigHit_B"
-SCENE_SOILS = ("Soil_BigHit_A", SOIL, "Soil_BigHit_C")
-EXPERIMENT_SOIL = "Soil_A"
+SCENE_SOILS = ("Soil_BigHit_A", "Soil_BigHit_B", "Soil_BigHit_C")
 SPOT_QUERY = "EventQueryMiniGameDiggingHoleFindNearPoint"
 LOTTERY = "EventQueryMiniGameDiggingHoleLottery"
 ADDED = "ClawshotDampePrizeSoil"
 RETRY = "ClawshotDampeRetrySoil"
 ANIMATION = f"Component/AnimationParam/{CARRIER}_Clawshot.engine__component__AnimationParam.bgyml"
+ELINK_MEMBER = f"Component/ELink/{CARRIER}_Clawshot.engine__component__ELinkParam.bgyml"
+RISE_ACTION = "Act_Dig"
+INSTRUCTION_EVENT = "ClawshotDampeDirections"
+INSTRUCTION_LABEL = "ClawshotDiggingDirections"
+MESSAGES = f"EventFlowMsg/{FLOW}.msbt"
+INSTRUCTION = (
+    "Go to the Royal Tomb, face out, and dig just past the middle grave in the first row of seven."
+)
 
 
-def prize_spot(data: bytes, *, soils: tuple[str, ...] = (SOIL,), experimental_retry: bool = False) -> bytes:
-    """Selected prepared soils enter the native prize check; the default remains exactly fixed B."""
+def prize_spot(data: bytes, *, soils: tuple[str, ...] = (SOIL,)) -> bytes:
+    """Only native scene soils may enter the prize scene; production selects fixed B."""
+    if not soils or any(soil not in SCENE_SOILS for soil in soils):
+        raise PatchError(f"{CHECK}: only native big-hit soils can safely enter the prize scene: {soils!r}")
     document = evfl.read(data)
     chart = document.flowchart
     if chart is None or chart.name != FLOW:
@@ -107,36 +116,89 @@ def prize_spot(data: bytes, *, soils: tuple[str, ...] = (SOIL,), experimental_re
         )
     )
     shortcut.cases = [(value, retry if value in (6, 7) else target) for value, target in shortcut.cases]
-    if experimental_retry:
-        # Ordinary soil may return non-big-hit results even after a forced response was declined.
-        # Route those results only for the experimental soil; keep every other soil's native target.
-        for i, (result, target) in enumerate(shortcut.cases):
-            if result in (6, 7):
-                continue
-            selector = len(chart.events)
-            chart.events.append(
-                evfl.SwitchEvent(
-                    f"{RETRY}{result}",
-                    preparation.actor,
-                    preparation.query,
-                    [(value, targets[6] if value in spot else target) for value, _ in preparation.cases],
-                )
-            )
-            shortcut.cases[i] = (result, selector)
     written = evfl.write(document)
     if evfl.read(written) != document:
         raise PatchError(f"{CHECK}: selected-soil flow failed read-back")
     return written
 
 
-def prize_scenes(data: bytes) -> bytes:
-    """First completed paid dig at any of the three native big-hit scene soils."""
-    return prize_spot(data, soils=SCENE_SOILS)
+def instruction_flow(data: bytes) -> bytes:
+    """Append one no-choice line after Talk_33, before the existing tour-start fade."""
+    document = evfl.read(data)
+    chart = document.flowchart
+    if chart is None or chart.name != FLOW:
+        raise PatchError(f"{CHECK}: no {FLOW} flowchart for tour directions")
+    events = {event.name: event for event in chart.events}
+    talk = events.get("Event144")
+    if INSTRUCTION_EVENT in events:
+        raise PatchError(f"{CHECK}: tour directions already exist")
+    if (
+        not isinstance(talk, evfl.ActionEvent)
+        or chart.actors[talk.actor].actions[talk.action] != "EventTalk"
+        or (talk.params or {}).get("MessageId") != f"EventFlowMsg/{FLOW}:Talk_33"
+        or talk.params.get("ChoiceNumber") != 0
+        or talk.params.get("IsWaitEnd") is not True
+        or talk.next == evfl.NONE
+        or chart.events[talk.next].name != "Event387"
+    ):
+        raise PatchError(f"{CHECK}: unexpected tour-start talk {talk!r}")
+    added = copy.deepcopy(talk)
+    added.name = INSTRUCTION_EVENT
+    added.params["MessageId"] = f"EventFlowMsg/{FLOW}:{INSTRUCTION_LABEL}"
+    talk.next = len(chart.events)
+    chart.events.append(added)
+    written = evfl.write(document)
+    if evfl.read(written) != document:
+        raise PatchError(f"{CHECK}: tour directions failed flow read-back")
+    return written
 
 
-def prize_experiment(data: bytes) -> bytes:
-    """Private throwaway-row experiment: ordinary A enters the native nearest-demo scene."""
-    return prize_spot(data, soils=(EXPERIMENT_SOIL,), experimental_retry=True)
+def instruction_changes(romfs: str | Path) -> FileChanges:
+    """English in every archive follows the existing generated-hint convention."""
+
+    def transform(data: bytes) -> bytes:
+        archive = sarc.read(data)
+        if MESSAGES not in archive:
+            raise PatchError(f"{CHECK}: no {MESSAGES} for tour directions")
+        messages = msbt.read(archive[MESSAGES]).messages
+        if "Talk_33" not in messages:
+            raise PatchError(f"{CHECK}: no Talk_33 donor for tour directions")
+        parts = text._giver_line(messages["Talk_33"], INSTRUCTION)
+        return text.add_messages({MESSAGES: {INSTRUCTION_LABEL: parts}})(data)
+
+    return {text.archive_path(language): transform for language in text.languages(romfs)}
+
+
+def song_user(song: str) -> str:
+    return f"Clawshot_Dampe_{song}"
+
+
+def song_effect_transform(song: str, effects: songs.SongEffects):
+    """Start the existing song floor effect from the carrier's native AS[Lower]/Act_Dig -> Wait contract."""
+    effect = effects.songs[song]
+    user = song_user(song)
+
+    def transform(data: bytes) -> bytes:
+        try:
+            table = elink.decode(data)
+            table.add_user_copy(songs.EFFECT_DONOR, user)
+            values = {"Bone": songs.EVENT_BONE, "PositionY": 0.0}
+            if isinstance(effect, songs.WarpEffect):
+                values["RuntimeAssetName"] = songs.CHARGE
+            else:
+                values.update(RuntimeAssetName=effect.effect, Scale=effect.scale)
+            table.set_call_params(user, "Wait", values)
+            if isinstance(effect, songs.WarpEffect):
+                table.make_container(user, "Wait", songs.warp_children(effect, effect.floor), effects.floor_condition)
+            table.add_action_triggers(user, songs.SCENE_SLOT, [RISE_ACTION], "Rotate_Obj")
+            written = table.encode()
+            if elink.decode(written).encode() != written:
+                raise PatchError(f"{CHECK}: song effect failed read-back")
+        except elink.ElinkError as error:
+            raise PatchError(f"{CHECK}: {songs.ELINK}: {error}") from error
+        return written
+
+    return transform
 
 
 def _resources(*rows: Mapping) -> list:
@@ -148,7 +210,7 @@ def _resources(*rows: Mapping) -> list:
     return result
 
 
-def carrier_transform(model_pack: Mapping[str, bytes], model: str):
+def carrier_transform(model_pack: Mapping[str, bytes], model: str, *, elink_user: str | None = None):
     """Keep the held actor's AI/AS/lifecycle; privately supply the model and both animation libraries."""
     source = actor_packs.resolve([model_pack], actor_packs.actor_member(model))[0].get("Components", {})
     if not source.get("ModelInfoRef"):
@@ -156,11 +218,12 @@ def carrier_transform(model_pack: Mapping[str, bytes], model: str):
     info = actor_packs.resolve_node([model_pack], member_path(source["ModelInfoRef"]))
     if not info.get("FmdbName") or not info.get("ModelProjectName"):
         raise PatchError(f"{model}: empty model for the digging carrier")
-    animation = (
-        actor_packs.resolve_node([model_pack], member_path(source["AnimationRef"]))
-        if source.get("AnimationRef")
-        else {}
-    )
+    if model in getitem.OCARINAS:
+        animation = byml.read(getitem.animation_param(model))
+    elif source.get("AnimationRef"):
+        animation = actor_packs.resolve_node([model_pack], member_path(source["AnimationRef"]))
+    else:
+        animation = {}
 
     def transform(data: bytes) -> bytes:
         pack = sarc.read(data)
@@ -178,6 +241,17 @@ def carrier_transform(model_pack: Mapping[str, bytes], model: str):
         own["AnimationRef"] = "?" + ANIMATION
         pack[model_member] = byml.write(info)
         pack[ANIMATION] = byml.write(rise)
+        if elink_user is not None:
+            if ELINK_MEMBER in pack:
+                raise PatchError(f"{CHECK}: private effect member already exists")
+            if (
+                native.get("ASRef") != "?AS/Obj_Heart_Piece.root.asb"
+                or byml.read(pack[member_path(native["ASInfoRef"])]).get("AutoPlayASName") != RISE_ACTION
+            ):
+                raise PatchError(f"{CHECK}: carrier no longer plays native {RISE_ACTION}")
+            own["ELinkRef"] = "?" + ELINK_MEMBER
+            own["XLinkRef"] = songs.XLINK
+            pack[ELINK_MEMBER] = byml.write({"UserName": elink_user})
         pack[actor_packs.actor_member(CARRIER)] = byml.dump(document)
         written = sarc.write(pack)
         if sarc.read(written) != pack:
@@ -187,14 +261,17 @@ def carrier_transform(model_pack: Mapping[str, bytes], model: str):
     return transform
 
 
-def actor_info_transform(model: str):
+def actor_info_transform(model: str, *, elink_user: str | None = None):
     def transform(data: bytes) -> bytes:
         document, rows = placed_models._rows(data, placed_models.ACTOR_INFO)
         if CARRIER not in rows or model not in rows:
             raise PatchError(f"{CHECK}: missing carrier/model ActorInfo row for {model}")
         carrier, source = rows[CARRIER], rows[model]
-        carrier["AnimationResources"] = _resources(carrier, source)
-        for field in (*getitem.MODEL_FIELDS, "ModelVariationFmabName"):
+        animation = byml.read(getitem.animation_param(model)) if model in getitem.OCARINAS else {}
+        carrier["AnimationResources"] = _resources(carrier, source, animation)
+        if elink_user is not None:
+            carrier["ELinkUserName"] = elink_user
+        for field in (*getitem.MODEL_FIELDS, "ModelVariationFmabName", "ModelVariationFmabFrame"):
             if field in source:
                 carrier[field] = copy.deepcopy(source[field])
             else:
@@ -227,33 +304,44 @@ def game_actor_info_transform(model: str):
     return transform
 
 
-def changes(romfs: str | Path, placements: Mapping[str, str], table: ItemActors, *, mode: str = "fixed") -> FileChanges:
-    routes = {"fixed": prize_spot, "scenes": prize_scenes, "experiment": prize_experiment}
-    if mode not in routes:
-        raise PatchError(f"{CHECK}: unknown private digging mode {mode!r}")
+def changes(
+    romfs: str | Path,
+    placements: Mapping[str, str],
+    table: ItemActors,
+    *,
+    actors: Mapping[str, str] | None = None,
+) -> FileChanges:
     reward = placements.get(CHECK)
     if reward is None:
-        raise PatchError(f"{CHECK}: private digging needs this reward in the seed")
+        raise PatchError(f"{CHECK}: digging needs this reward in the seed")
     try:
-        actor = table.actor(reward)
+        actor = actors[CHECK] if actors and CHECK in actors else table.actor(reward)
     except ItemActorError as error:
         raise PatchError(f"{CHECK}: cannot model {reward!r}: {error}") from None
-    if actor in getitem.SONG_MODELS:
-        raise PatchError(f"{CHECK}: cannot model {reward!r}: a song needs its own effect lifecycle")
+    model = getitem.model_actor(actor)
+    effect_user = song_user(actor) if actor in getitem.SONG_MODELS else None
     root = Path(romfs)
     dictionaries = zsdic.Dictionaries.from_romfs(root)
-    path = getitem.pack_path(actor)
+    path = getitem.pack_path(model)
     if not (root / path).is_file():
         raise PatchError(f"{CHECK}: cannot model {reward!r}: no {path}")
     pack = sarc.read(dictionaries.decompress(path, (root / path).read_bytes()))
     try:
-        carrier = carrier_transform(pack, actor)
+        carrier = carrier_transform(pack, model, elink_user=effect_user)
     except PatchError as error:
         raise PatchError(f"{CHECK}: cannot model {reward!r}: {error}") from None
     path = flow_path(root, FLOW)
-    return {
-        path: routes[mode],
+
+    def flow(data: bytes) -> bytes:
+        return instruction_flow(prize_spot(data))
+
+    result = {
+        path: flow,
         getitem.pack_path(CARRIER): carrier,
-        placed_models.ACTOR_INFO: actor_info_transform(actor),
-        placed_models.GAME_ACTOR_INFO: game_actor_info_transform(actor),
+        placed_models.ACTOR_INFO: actor_info_transform(model, elink_user=effect_user),
+        placed_models.GAME_ACTOR_INFO: game_actor_info_transform(model),
+        **instruction_changes(root),
     }
+    if effect_user is not None:
+        result[songs.ELINK] = song_effect_transform(actor, songs.load_effects())
+    return result

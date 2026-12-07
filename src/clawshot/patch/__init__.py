@@ -107,9 +107,6 @@ def make_seed(
     possessive_text: bool = False,
     receive_event: bool = False,
     event_models: Collection[str] | None = None,
-    dampe_digging: bool = False,
-    dampe_digging_scenes: bool = False,
-    dampe_digging_experiment: bool = False,
 ) -> SeedOutput:
     """Fill a seed; kind-specific steps turn placements into decompressed file transforms.
 
@@ -119,8 +116,6 @@ def make_seed(
     the get line of every item the seed holds say "your" (``clawshot.patch.custom_items``); ``receive_event`` adds
     the event a runtime module requests to give an item with the game's own notice (``patch.receive_event``).
     A solo seed places neither custom item and sets neither switch, so none of this changes its output."""
-    if sum((dampe_digging, dampe_digging_scenes, dampe_digging_experiment)) > 1:
-        raise PatchError("Private Dampé digging modes are mutually exclusive")
     validate_generation_settings(settings)
     spec = load_spec() if spec is None else spec
     validate_logic_overrides(spec, settings.logic)
@@ -494,12 +489,10 @@ def make_seed(
             raise PatchError(f"another step and the world pickups both create {overlap}")
         new_files.update(world_delivery.new_files)
         steps.append(WORLD_PICKUPS)
-    if dampe_digging or dampe_digging_scenes or dampe_digging_experiment:
-        from clawshot.patch import digging
+    from clawshot.patch import digging
 
-        mode = "fixed" if dampe_digging else "scenes" if dampe_digging_scenes else "experiment"
-        changes += (digging.changes(romfs, out.placements, table, mode=mode),)
-        steps.append("dampe_digging" if mode == "fixed" else f"dampe_digging_{mode}")
+    if digging.CHECK in out.placements:
+        changes += (digging.changes(romfs, out.placements, table, actors=custom.actors),)
     # Last on both Fortress arrival flows: preserve Door, Sword, fast-start and scene-handoff edits.
     changes += (fortress.changes(romfs, mode=settings.gerudo_fortress),)
     return SeedOutput(out, links, plan, changes, fast_files, item_names, new_files, token_rows, tuple(steps))
