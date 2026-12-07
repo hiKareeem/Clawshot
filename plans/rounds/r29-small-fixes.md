@@ -65,6 +65,38 @@ No flow, grant, actor, travel gate, setting, or resource-list entry changes.
   Require the patched `Mals/USen.Product.110.sarc.zs` load evidence. This is the only required
   human row; do not substitute repeat NPC talks for arrival coverage.
 
+### Arrival reading order for review
+
+Actual transform output, using the fictitious **Example Hill Chest**, never a played seed.
+Line breaks below are the 40-column wrapping; bold marks the source highlight. Both columns
+retain all five native message steps, in order.
+
+| Box / label suffix | With a Hookshot location | No Hookshot location in the slice |
+|---|---|---|
+| 1 / 0024 | The road ahead may lead far from the old<br>paths. | The road ahead may lead far from the old<br>paths. |
+| 2 / 0025 | Seek the Hookshot at **Example Hill Chest**. | There are many paths ahead. Choose your<br>next destination with care. |
+| 3 / 0026 | Use the equipment you find to explore. | Use the equipment you find to explore. |
+| 4 / 0027 | A new tool can open paths you could not<br>take before. | A new tool can open paths you could not<br>take before. |
+| 5 / 0028 | Choose your next destination with care. | Choose your next destination with care. |
+
+### Native Japanese ruby boundary
+
+The native Japanese `0027` message begins with ruby attached to the old village word.
+The generic stone formatter would retain that obsolete reading on the new English line.
+Arrival messages now use the existing bounded NPC formatter, which strips replaced-word ruby
+while preserving speaker/style tags. Repeat messages are unchanged. The five visible boxes above
+are unchanged by this correction.
+
+After the final product edit, scoped Ruff format/lint passed; `test_sheik_text.py`,
+`test_giver_hints.py`, `test_hints_lines.py`: **26 passed**. Native Sheik all-language inverse
+plus the thirteen-message-writer composition oracle: **2 passed** (only those cases selected).
+The synthetic regression preserves a voice tag while removing stale ruby; the native oracle
+requires no ruby on every edited arrival label in all 16 archives.
+
+The final private production packet was rebuilt into a new v2 folder, never over v1:
+**178 shuffled checks, 19 spheres, 134 written resources**. Free time travel and open Door/forest
+are explicit. This is a normal production seed, not a pinned placement or game result.
+
 ## 3. Market Guard House Skulltula
 
 Applied Kareem's approved `is_child and can_break_crate` rule only to this check.

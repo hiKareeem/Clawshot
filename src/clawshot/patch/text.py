@@ -444,7 +444,9 @@ def sheik_hint_changes(romfs: str | Path, hookshot_locations: Sequence[str]) -> 
             if missing:
                 raise PatchError(f"{file}: no message labelled {missing}")
             edits[file] = {
-                label: stone_line(messages[label], words, width=40 if file == SHEIK_ARRIVAL_MESSAGES else HINT_WIDTH)
+                label: _giver_line(messages[label], words)
+                if file == SHEIK_ARRIVAL_MESSAGES
+                else stone_line(messages[label], words)
                 for label, words in labels.items()
             }
         return edit_messages(edits)(data)

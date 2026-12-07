@@ -45,6 +45,11 @@ def test_sheik_directions_in_every_language_preserve_all_other_messages(romfs):
                     assert msbt.Tag(0, 3, text.HIGHLIGHT) in changed.messages[label]
                     assert msbt.Tag(0, 3, text.RESET) in changed.messages[label]
                 assert "Kakariko" not in shown
+                if file == text.SHEIK_ARRIVAL_MESSAGES:
+                    assert not any(
+                        isinstance(part, msbt.Tag) and (part.group, part.type) == (0, 0)
+                        for part in changed.messages[label]
+                    ), (path, label)
                 changed.messages[label] = expected.messages[label]
             assert changed == expected
             after[file] = before[file]

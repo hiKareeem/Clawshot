@@ -78,3 +78,17 @@ def test_missing_native_tool_line_refuses_instead_of_leaving_wrong_directions(tm
 def test_missing_arrival_direction_refuses_instead_of_retaining_false_context(tmp_path, missing):
     with pytest.raises(PatchError, match=missing):
         apply(tmp_path, ["Hill"])(archive(arrival_labels=tuple(x for x in text.SHEIK_ARRIVAL_LABELS if x != missing)))
+
+
+def test_arrival_discards_ruby_for_replaced_words_but_keeps_speaker_style(tmp_path):
+    files = sarc.read(archive())
+    messages = msbt.read(files[text.SHEIK_ARRIVAL_MESSAGES])
+    label = "Dm_TimeTemple_0055_0027"
+    voice = Tag(4, 0, b"synthetic voice")
+    messages.messages[label] = [voice, Tag(0, 0, b"synthetic ruby"), "Synthetic old word"]
+    files[text.SHEIK_ARRIVAL_MESSAGES] = msbt.write(messages)
+    changed = sarc.read(apply(tmp_path, ["Hill"])(sarc.write(files)))
+    parts = msbt.read(changed[text.SHEIK_ARRIVAL_MESSAGES]).messages[label]
+    assert voice in parts
+    assert not any(isinstance(part, Tag) and (part.group, part.type) == (0, 0) for part in parts)
+    assert "new tool" in msbt.plain(parts)
