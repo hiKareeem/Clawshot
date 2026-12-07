@@ -107,6 +107,7 @@ def make_seed(
     possessive_text: bool = False,
     receive_event: bool = False,
     event_models: Collection[str] | None = None,
+    dampe_digging: bool = False,
 ) -> SeedOutput:
     """Fill a seed; kind-specific steps turn placements into decompressed file transforms.
 
@@ -489,6 +490,11 @@ def make_seed(
             raise PatchError(f"another step and the world pickups both create {overlap}")
         new_files.update(world_delivery.new_files)
         steps.append(WORLD_PICKUPS)
+    if dampe_digging:
+        from clawshot.patch import digging
+
+        changes += (digging.changes(romfs, out.placements, table),)
+        steps.append("dampe_digging")
     # Last on both Fortress arrival flows: preserve Door, Sword, fast-start and scene-handoff edits.
     changes += (fortress.changes(romfs, mode=settings.gerudo_fortress),)
     return SeedOutput(out, links, plan, changes, fast_files, item_names, new_files, token_rows, tuple(steps))
