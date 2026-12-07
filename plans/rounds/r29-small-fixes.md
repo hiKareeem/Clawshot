@@ -150,3 +150,17 @@ No search, stock rule, price, pool or placement changes.
 - Viewed `screenshots/shelf-child-release.png` and `screenshots/shelf-adult-route.png` privately:
   the child sees the Mido release; changing to adult removes that story claim while retaining the
   separate route/age failure. Headless Chromium only; no gameplay or collected-state claim.
+
+## 7. Bundled Great Fairy evidence
+
+README and the settings guide now identify all six fountains' completed automated heart-reward
+visits on **Clawshot 0.3.7 / Longshot 3.2.0**, explicitly not human play or Longshot 4 qualification.
+The prose distinguishes selected reward/age cases from every combination and natural access;
+the guide explicitly qualifies the deliberately adjusted Crater arrival fixture.
+The [round 28 coverage table](r28-great-fairies.md#coverage-and-fixtures) is the evidence, not a new run.
+
+No literal “other fountains have no completed visit” sentence was found in this checkout's README
+or bundled docs. Added the missing current, bounded evidence rather than inventing a removed quote.
+Only verification prose changed for this item; no new test pins mutable wording.
+The three existing bundled-release tests passed in the **229-pass** focused run above.
+No fairy runtime experiment or human check was repeated for this documentation update.

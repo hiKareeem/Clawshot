@@ -374,6 +374,15 @@ Kareem checked the tracker with prepared saves and the unmodified game, and chec
 
 Story-dialogue skipping is not available yet; it is withdrawn for 0.2.3.
 
+### Automated Great Fairy checks
+
+All six fountains have a completed automated heart-reward visit on **Longshot 3.2.0 with
+Clawshot 0.3.7**: Death Mountain summit, Hyrule Castle, Zora's Fountain, Desert Colossus,
+Death Mountain Crater and Ganondorf's Castle. The selected cases verified the award, healed
+hearts, farewell and return of movement. **These were not played by hand and were not run
+on Longshot 4.** Not every reward/age combination or approach route is covered
+([visit evidence and fixture limits](plans/rounds/r28-great-fairies.md)).
+
 ### Known issues
 
 - **Crater safety limits:** the summit-side Hammer descent is counted only with the Goron Tunic.
