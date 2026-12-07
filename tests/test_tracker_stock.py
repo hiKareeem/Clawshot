@@ -94,3 +94,55 @@ def test_guidance_strings_leave_world_rules_prices_availability_and_search_uncha
             expected = entry, {age: search.locations(age) for age in (CHILD, ADULT)}
         else:
             assert (entry, {age: search.locations(age) for age in (CHILD, ADULT)}) == expected
+
+
+def test_handmade_seed_without_a_stock_helper_loads_and_keeps_other_shelf_guidance(tmp_path, monkeypatch):
+    from test_tracker_logic import entries, write_seed
+    from test_tracker_state import parse
+
+    from clawshot.tracker import TrackerSession, build_state, load_seed, seeds
+    from clawshot.tracker.seeds import Place
+
+    names = ("Market Bombchu Shop Item 1", "KF Shop Item 1")
+    spec = {
+        "start": "Root",
+        "goal": "True",
+        "settings": {"starting_age": CHILD},
+        "helpers": {"is_starting_age": "age == starting_age"},
+        "items": {"Rupees (5)": {"class": "normal"}},
+        "regions": [
+            {
+                "name": "Root",
+                "exits": {"Shop": "is_starting_age"},
+                "events": {"Defeat King Dodongo": "False"},
+            },
+            {
+                "name": "Shop",
+                "locations": {
+                    names[0]: {
+                        "type": "Shop",
+                        "rule": "'Defeat King Dodongo'",
+                        "vanilla": "Rupees (5)",
+                    },
+                    names[1]: {"type": "Shop", "rule": "False", "vanilla": "Rupees (5)"},
+                },
+            },
+        ],
+    }
+    monkeypatch.setattr(logic, "world_spec", lambda: spec)
+    monkeypatch.setattr(seeds, "location_index", lambda: {name: Place("Shop", None, "Shop") for name in names})
+    root = write_seed(
+        tmp_path,
+        placements=dict.fromkeys(names, "Rupees (5)"),
+        settings_string=Settings(shuffle=("Chest",)).to_string(),
+    )
+    session = TrackerSession()
+    session.configure(root)
+    assert session.snapshot()["state"]["logic"]["available"]
+    seed = load_seed(root)
+    loaded = logic.load_world(seed)
+    assert loaded.available and all(event.name != "Showed Mido Sword & Shield" for event in loaded.world.events)
+    view = build_state(seed, parse({"Sequence_IsChildhood": True}), logic=logic.SeedLogic(loaded))
+    rows = entries(view)
+    assert rows[names[0]]["stock_release"][CHILD] == ["Opens after defeating King Dodongo."]
+    assert "stock_release" not in rows[names[1]]

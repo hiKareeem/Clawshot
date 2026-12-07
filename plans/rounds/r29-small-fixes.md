@@ -189,6 +189,13 @@ No search, stock rule, price, pool or placement changes.
   the child sees the Mido release; changing to adult removes that story claim while retaining the
   separate route/age failure. Headless Chromium only; no gameplay or collected-state claim.
 
+Review compatibility correction: if one optional release rule cannot compile, omit only that
+shelf's guidance. A `RuleError` must not prevent `SeedLogic` or the tracker session from loading,
+and successfully compiled shelves retain their notes. Search and availability stay untouched.
+The new handmade-spoiler regression omits the Mido event and native age helper, opens through
+`TrackerSession`, and still shows King Dodongo's note for the other closed shelf. It passed in the
+final **167-pass** focused synthetic/browser run, alongside the existing tracker and HTTP callers.
+
 ## 7. Bundled Great Fairy evidence
 
 README and the settings guide now identify all six fountains' completed automated heart-reward

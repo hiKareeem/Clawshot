@@ -58,7 +58,7 @@ from clawshot.tracker.seeds import DUNGEON_INFO, OTHER_AREA, Seed, installed_ver
 from clawshot.tracker.state import _Reader, skip_fields
 from clawshot.world.load import load_spec
 from clawshot.world.model import Event, Location, World
-from clawshot.world.rules import ADULT, ALL_TIMES, CHILD, Compiler, ItemFacts, Rule
+from clawshot.world.rules import ADULT, ALL_TIMES, CHILD, Compiler, ItemFacts, Rule, RuleError
 from clawshot.world.search import Search
 
 CHILDHOOD = "Sequence_IsChildhood"
@@ -984,10 +984,15 @@ def _stock_rules(world: World) -> dict[str, tuple[Rule, str]]:
         {name: value if isinstance(value, str) else value["rule"] for name, value in helpers.items()},
         world.settings,
     )
-    return {
-        name: (compiler.compile(row["rule"], world.locations[name].region, "tracker shelf release"), row["after"])
-        for name, row in releases.items()
-    }
+    result = {}
+    for name, row in releases.items():
+        try:
+            rule = compiler.compile(row["rule"], world.locations[name].region, "tracker shelf release")
+        except RuleError:
+            # Guidance is optional: a handmade/partial world's unknown name must not prevent seed loading.
+            continue
+        result[name] = (rule, row["after"])
+    return result
 
 
 def _stock_hint(entry: Mapping[str, Any], search: Search, rule: Rule, after: str) -> dict[str, list[str]]:
