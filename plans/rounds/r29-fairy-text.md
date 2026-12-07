@@ -89,3 +89,11 @@ PREP is explicit and separate: **10 minutes maximum**, plus five visits at **7 m
 **Still unproven:** candidate fountain behavior on either runtime; human acceptance; repeat summon/re-entry persistence in the headless matrix; all reward combinations/languages; natural Crater arrival; Din's no-magic branch. No candidate live-visit screenshots were produced by this track. The operator runs the driver; Kareem alone completes the hand rows. A successful boot alone is not a fairy presentation pass.
 
 No public option, runtime code, patch-composition edit or pack resource entry was added. The user-facing release line remains withheld pending Kareem's method confirmation.
+
+## Operator PREP result and next-driver rule
+
+**7 December 2026, Longshot 3.2.0, operator-run PREP: UNCLEAR.** First present was reached, but the frozen driver did not qualify startup because the warm launch logged no pipeline-completion/title proof. Its cache assessment did qualify the unchanged warm cache: **1,346,260,613 bytes**, unchanged size and modification time, no rebuild lines, and a clean stop. This is not a PREP pass.
+
+The operator accepted readiness separately from that unchanged-cache evidence and two recent Longshot 3.2.0 shop visits, then started the five visits directly. This override neither relabels PREP nor establishes any fountain result. The frozen driver and its receipts remain untouched.
+
+**Approved by the orchestrator for the next driver version:** a preexisting nonempty cache with unchanged size/mtime and no rebuild logged may qualify startup from first present plus clean stop and confirmed owned-process exit, without a pipeline-completion line. Missing/empty caches, rebuilds without the required fresh cache, explicit incomplete startup and unclean/unconfirmed exits remain ineligible. This revised rule is recorded only; it is not applied retroactively or implemented in the frozen packet.
