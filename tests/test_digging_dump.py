@@ -23,9 +23,7 @@ def native_context(romfs):
 
 @pytest.mark.parametrize("reward", ["Piece of Heart", "Rupees (5)", "Progressive Hookshot", "Megaton Hammer"])
 @pytest.mark.parametrize("selected", [(8,), (9,), (10,), (8, 9, 10)])
-def test_dump_digging_preserves_true_award_once_guard_fees_and_cleanup(
-    romfs, native_context, reward, selected
-):
+def test_dump_digging_preserves_true_award_once_guard_fees_and_cleanup(romfs, native_context, reward, selected):
     dictionaries, files, census = native_context
     actor = items.load().actor(reward)
     plan = gifts.plan({digging.CHECK: actor}, census, definitions.load(), gifts.load())
@@ -177,9 +175,7 @@ def test_dump_all_catalogue_model_donors_keep_carrier_lifecycle_and_render_the_r
         assert all(after[name] == data for name, data in before.items() if name != actor), model
 
 
-def test_dump_tour_directions_follow_talk_33_and_preserve_every_native_message_in_all_languages(
-    romfs, native_context
-):
+def test_dump_tour_directions_follow_talk_33_and_preserve_every_native_message_in_all_languages(romfs, native_context):
     dictionaries, files, _ = native_context
     path = files[digging.FLOW]
     native = dictionaries.decompress(path, (romfs / path).read_bytes())
@@ -234,7 +230,7 @@ def test_dump_song_effect_uses_carriers_native_act_dig_and_skl_root_outside_ui(r
     native = elink.decode(original)
     slots, actions, _ = native._action_table("Obj_Heart_Piece", native.user_data("Obj_Heart_Piece"))
     lower = next(slot for slot in slots if native.name_at(slot[0]) == "AS[Lower]")
-    assert digging.RISE_ACTION in [native.name_at(row[0]) for row in actions[lower[1]:lower[2] + 1]]
+    assert digging.RISE_ACTION in [native.name_at(row[0]) for row in actions[lower[1] : lower[2] + 1]]
     path = getitem.pack_path(digging.CARRIER)
     carrier = sarc.read(dictionaries.decompress(path, (romfs / path).read_bytes()))
     components = placed_models.effective_components(carrier, digging.CARRIER)
@@ -246,13 +242,13 @@ def test_dump_song_effect_uses_carriers_native_act_dig_and_skl_root_outside_ui(r
     own = byml.read(shown[actor_packs.actor_member(digging.CARRIER)])["Components"]
     assert own["XLinkRef"] == songs.XLINK
     assert byml.read(shown[member_path(own["ELinkRef"])])["UserName"] == digging.song_user(song)
-    assert all(shown[name] == data for name, data in carrier.items() if name != actor_packs.actor_member(digging.CARRIER))
+    assert all(
+        shown[name] == data for name, data in carrier.items() if name != actor_packs.actor_member(digging.CARRIER)
+    )
     wait = next(i for i, call in enumerate(table.calls(digging.song_user(song))) if call.key == "Wait")
     effect = effects.songs[song]
     if isinstance(effect, songs.WarpEffect):
-        children = [
-            (i, call) for i, call in enumerate(table.calls(digging.song_user(song))) if call.parent == wait
-        ]
+        children = [(i, call) for i, call in enumerate(table.calls(digging.song_user(song))) if call.parent == wait]
         assert len(children) == 9
         assert all(call.condition == effects.floor_condition for _, call in children)
         assert all(table.call_params(digging.song_user(song), i)["Bone"] == "Skl_Root" for i, _ in children)

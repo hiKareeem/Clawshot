@@ -19,8 +19,9 @@ is intended. Nothing is added to the spoiler's optional-step list.
 The [small-fixes research](r29-small-fixes.md#8-dampé-digging-research--decision-pending) remains
 the evidence base. The private/default-off work below is history, not the current API or release bar.
 Its off proof is superseded by the requested same-seed comparison with main `71e2933b`.
-The new always-on integration, instruction and song appearance are **written, not verified**:
-the maintainer explicitly deferred tests, builds and fixture extension until evening GAME CLOSED.
+The new always-on integration, instruction and song appearance passed focused format/lint,
+**193 synthetic and 33 native cases** after the 14:52 focused-QA authorization. Builds, fixture
+extension and whole-output comparison still await separate authorization after play ends.
 No game, launcher or viewer is run by this work.
 
 ## Native route and appearance
@@ -360,7 +361,7 @@ CLI or settings catalogue.
 Native models retain the played fixed-B writer: private carrier ModelInfo/animation libraries,
 unchanged AI/AS/autoplay/removal and private registry appearance. Nothing/foreign rewards use
 the established Letter donor; their actual item/recipient notice remains the custom-item step's.
-The newly explicit ocarina libraries and colour frame have synthetic coverage written.
+The explicit ocarina libraries and colour frame now have passing synthetic coverage.
 
 The legal songs-anywhere case is implemented rather than refused. A song gets its Fairy/Time
 Ocarina model and a private ELink user copied from the existing Heart Container donor. Native
@@ -369,12 +370,11 @@ uses that exact action/slot and the existing native `Rotate_Obj` trigger templat
 effect follows `Skl_Root`: the song's native lesson effect, or the existing nine tinted warp
 children with the non-UI floor condition. It composes after the existing song ELink/static
 edits, retains all earlier users, and never replaces the rise AS or adds a runtime hook.
-Twelve-song synthetic/native cases, instrument libraries and the native action contract are
-written, **not yet run**. No song rise was played. The maintainer accepts this unplayed label;
-if it cannot pass tonight's testing, retain the previous native heart prop for songs in an
-explicit follow-up cut rather than refuse valid seeds or hold the played fixed-B fix.
+Twelve-song synthetic/native cases, instrument libraries and the native action contract
+**passed focused QA**. No song rise was played; these checks establish the written format,
+effect selection and trigger contract, not an in-game visual pass.
 
-### Native inputs and deferred commands
+### Native inputs and focused QA
 
 A read-only source inventory, not a product test or build, found the carrier in both the real
 RomFS and NUP: **36,275 bytes**, identical SHA-256
@@ -384,20 +384,28 @@ create a **new private folder**, then its carrier bytes must match that inventor
 and guarded commands are supplied privately to the maintainer. **That folder is not built yet**;
 the next `test_pack_nup_dump.py` mode matrix must use the extended fixture, not the old one.
 
-After explicit evening GAME CLOSED and GO, the prepared guarded entrypoint runs these commands
-serially, windowless/BelowNormal, with one generator worker. `$EXTENDED_DUMP` means the new fixture,
-and `$ROMFS`/`$NUP` mean the prescribed native sources; no local paths are recorded here.
+The maintainer's 14:52 authorization permitted only focused QA. These commands ran serially,
+windowless/BelowNormal, with one generator worker and a fresh clear player-game guard before
+every command. `$ROMFS` means the prescribed native source; no local paths are recorded here.
 
 ```sh
 uv run --no-sync ruff format src/clawshot/patch/digging.py src/clawshot/patch/__init__.py tests/test_digging.py tests/test_digging_dump.py
 uv run --no-sync ruff format --check src/clawshot/patch/digging.py src/clawshot/patch/__init__.py tests/test_digging.py tests/test_digging_dump.py
 uv run --no-sync ruff check src/clawshot/patch/digging.py src/clawshot/patch/__init__.py tests/test_digging.py tests/test_digging_dump.py
 CLAWSHOT_WORKERS=1 uv run --with pytest-xdist pytest -n 2 -q --tb=short tests/test_digging.py tests/test_placed_models.py tests/test_gifts.py tests/test_songs.py
-CLAWSHOT_WORKERS=1 OOT_ROMFS="$ROMFS" OOT_NUP="$NUP" OOT_DUMP="$EXTENDED_DUMP" uv run --with pytest-xdist pytest -n 2 -q --tb=short tests/test_digging_dump.py
+CLAWSHOT_WORKERS=1 OOT_ROMFS="$ROMFS" uv run --with pytest-xdist pytest -n 2 -q --tb=short tests/test_digging_dump.py
 ```
 
-All three dump variables are unset for synthetic tests. These new commands are **NOT RUN**.
-The new tests cover each safe scene soil and the combined three-scene route (test-only), all
+All three dump variables were unset for synthetic tests; native used only `OOT_ROMFS`.
+Final format-check and lint passed for all four Python files. Synthetic gave **193 passed in
+4.27 seconds**; native gave **33 passed in 14.02 seconds**. Each guarded command finished well
+under two minutes. The initial lint printed `SIM905` for the language-name string split;
+replacing it with the same explicit list fixed that test-only style issue. Formatting changed
+layout only; no product behavior or assertion was changed to make these tests pass. Both final
+test runs followed the last code/test edit. No fixture extension, seed build, proof build,
+driver, sweep or staging command was authorized or run during this gap.
+
+The tests cover each safe scene soil and the combined three-scene route (test-only), all
 eleven soil codes, both lottery calls, decline/retry, 5/10/20 extra fees, insufficient money,
 pre-award interruption, claimed/new-tour fallback, and refusal of every ordinary-soil scene
 route. Appearance/message cases cover vanilla, filler, custom/foreign rewards, all languages,
@@ -415,10 +423,12 @@ claimed until those builds run.** The old disabled-output proof no longer answer
 
 ## State at round close
 
-**Written, not verified, on the held branch.** Always-on fixed B, approved directions, expanded
-appearance support and tests are written after `9be839f8`. Format/lint, focused tests, new seed
-comparisons, fixture extension and tonight's batch gate remain deferred by the maintainer's
-explicit evening GAME CLOSED instruction. Nothing new is represented as tested or release-ready.
+**Focused QA green, held branch; builds and gameplay still limited.** Always-on fixed B,
+approved directions, expanded appearance support and tests follow `9be839f8` and the written
+freeze `199d4613b1`. Format/lint passed; focused synthetic/native gave **193/33 passed**.
+Only formatter layout and a test-list lint fix were needed, with no product behavior change.
+New seed comparisons, fixture extension and the batch gate remain separately deferred.
+The new instruction/song effects are not played, and no new seed is claimed built or release-ready.
 
 The maintainer reported these plays on **Longshot 4.0.0**, 7 December 2026:
 

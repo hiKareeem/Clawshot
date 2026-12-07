@@ -32,9 +32,7 @@ RISE_ACTION = "Act_Dig"
 INSTRUCTION_EVENT = "ClawshotDampeDirections"
 INSTRUCTION_LABEL = "ClawshotDiggingDirections"
 MESSAGES = f"EventFlowMsg/{FLOW}.msbt"
-INSTRUCTION = (
-    "Go to the Royal Tomb, face out, and dig just past the middle grave in the first row of seven."
-)
+INSTRUCTION = "Go to the Royal Tomb, face out, and dig just past the middle grave in the first row of seven."
 
 
 def prize_spot(data: bytes, *, soils: tuple[str, ...] = (SOIL,)) -> bytes:

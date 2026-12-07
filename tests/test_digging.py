@@ -332,7 +332,10 @@ def start_tour():
     chart.events.extend(
         [
             evfl.ActionEvent(
-                "Event144", starter, 0, fade,
+                "Event144",
+                starter,
+                0,
+                fade,
                 {"MessageId": f"EventFlowMsg/{digging.FLOW}:Talk_33", "ChoiceNumber": 0, "IsWaitEnd": True},
             ),
             evfl.ActionEvent("Event387", starter, 1),
@@ -363,7 +366,24 @@ def test_tour_start_says_native_line_then_directions_then_fades_without_losing_a
 
 
 def test_directions_are_bounded_english_in_all_languages_and_every_original_message_survives(tmp_path):
-    languages = "CNzh EUde EUen EUes EUfr EUit EUnl EUpl EUru JPja KRko TWzh USen USes USfr USpt".split()
+    languages = [
+        "CNzh",
+        "EUde",
+        "EUen",
+        "EUes",
+        "EUfr",
+        "EUit",
+        "EUnl",
+        "EUpl",
+        "EUru",
+        "JPja",
+        "KRko",
+        "TWzh",
+        "USen",
+        "USes",
+        "USfr",
+        "USpt",
+    ]
     (tmp_path / "Mals").mkdir()
     for language in languages:
         (tmp_path / text.archive_path(language)).write_bytes(b"")
@@ -406,8 +426,8 @@ def test_song_rise_uses_the_correct_effect_outside_ui_and_keeps_existing_users(s
     wait_index = next(i for i, call in enumerate(calls) if call.key == "Wait")
     slots, actions, triggers = after._action_table(user, after.user_data(user))
     lower = next(slot for slot in slots if after.name_at(slot[0]) == "AS[Lower]")
-    action = next(row for row in actions[lower[1]:lower[2] + 1] if after.name_at(row[0]) == "Act_Dig")
-    assert len(triggers[action[1]:action[2] + 1]) == 1
+    action = next(row for row in actions[lower[1] : lower[2] + 1] if after.name_at(row[0]) == "Act_Dig")
+    assert len(triggers[action[1] : action[2] + 1]) == 1
     assert struct.unpack_from("<Q", triggers[action[1]], 8)[0] // elink.CALL.size == wait_index
     effect = effects.songs[song]
     if isinstance(effect, songs.WarpEffect):
@@ -495,4 +515,3 @@ def test_carrier_registry_copies_color_frame_and_song_user_without_altering_iden
     assert out[0]["ModelVariationFmabName"] == "Color"
     assert out[0]["ModelVariationFmabFrame"] == byml.F32(3.0)
     assert out[1:] == original[1:]
-
