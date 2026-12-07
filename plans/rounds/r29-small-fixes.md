@@ -196,3 +196,45 @@ or bundled docs. Added the missing current, bounded evidence rather than inventi
 Only verification prose changed for this item; no new test pins mutable wording.
 The three existing bundled-release tests passed in the **229-pass** focused run above.
 No fairy runtime experiment or human check was repeated for this documentation update.
+
+## Decided-fix freeze and human row
+
+Items 1–7 have separate commits; the native ruby boundary has one additional scoped correction.
+No version bump, push, merge, full gate or placement sweep was run. No resource-list entry was added.
+No game, launcher or visible browser was started by this track. Runtime behavior remains built,
+not played, apart from the explicitly credited earlier player reports.
+
+Changed files:
+
+- UI: `src/clawshot/ui/static/app.js`, `index.html`, `style.css`, `tracker.js`.
+- Game text / logic: `src/clawshot/patch/text.py`,
+  `src/clawshot/data/world/remake/child_gs_kills.toml`.
+- Play: `src/clawshot/pack/runtime.py`, `src/clawshot/pack/templates/READ ME FIRST.txt`.
+- Tracker metadata / projection: `src/clawshot/data/shops.toml`, `src/clawshot/tracker/logic.py`.
+- Player docs: `README.md`, `docs/ui.md`, `docs/settings.md`, `docs/logic.md`,
+  `docs/seed-pack.md`, `docs/tracker.md`; this round record.
+- Regression files: `tests/test_ui_browser.py`, `tests/test_sheik_text.py`,
+  `tests/test_sheik_text_dump.py`, `tests/test_hints_seed_dump.py`, `tests/test_child_gs_kills.py`,
+  `tests/test_baba_drops.py`, `tests/test_pack_longshot4.py`, `tests/test_tracker_stock.py`,
+  `tests/test_tracker_stock_dump.py`.
+
+Final relevant checks: scoped Ruff format/lint pass; stock/UI/Play/release focus **229 passed**;
+final text/helper focus **26 passed**, final native text/composition **2 passed**. Earlier focused
+rule checks **31 passed**, actual written-hint outputs **2 passed**, and stock-guidance same-output
+native oracle **1 passed**. These scopes overlap; they are not a whole-suite total.
+
+**SHEIK-ARRIVAL-v2, Longshot 4.0.0, 3 minutes:** staged with the checked shared stager, using the
+main environment, final private production packet and a fresh writable copy of the library's
+child Temple-of-Time entrance checkpoint, slot 03. The copied progress/account/caption hashes match
+the original; no inventory or story edits. First-pull, 0050 and 0055 histories are false.
+All 16 written arrival passages were read back; the private checklist holds the actual expectation.
+The v1/v2 output trees differ only in the Japanese message archive, not placements, reports or flows.
+
+The checklist closes the launcher too, resets the private copy on every start and requests all five
+arrival boxes, control return and free child return. The 3-minute cap includes walking/earlier scenes;
+an overrun or unattempted step is UNCLEAR, never a shortened PASS. No timing is claimed from human
+play. This is the only row; no optional row is requested ahead of it.
+The operator's exact-profile info/boot check and Kareem's reading remain pending.
+
+The two five-box columns for review are in [Arrival reading order](#arrival-reading-order-for-review).
+Dampé digging remains research-only until the separate question is answered.
