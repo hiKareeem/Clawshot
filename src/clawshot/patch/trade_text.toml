@@ -1,0 +1,285 @@
+# Approved C-reachable USen/EUen clauses; other languages stay native.
+# Native messages are not included: encoded-message SHA-256 prefix and part-local spans only.
+# at = [text-part index, code-point start, code-point length]; every control tag is retained.
+
+[[line]]
+file = "ActorMsg/PouchContent.msbt"
+label = "Item_EyeDrop_Caption"
+fingerprint = "7c8975868e1dd129"
+replace = [
+    { at = [0, 0, 115], with = "Eye drops for Biggoron's irritated eyes.\nTake them to him on Death Mountain.\nThey won't spoil." },
+]
+
+[[line]]
+file = "ActorMsg/PouchContent.msbt"
+label = "Item_EyeDrop_GetCaption"
+fingerprint = "fbf3a2550c0c3c84"
+replace = [
+    { at = [0, 0, 91], with = "Eye drops for Biggoron's irritated eyes.\nTake them to him on Death Mountain.\nThey won't spoil." },
+]
+
+[[line]]
+file = "ActorMsg/PouchContent.msbt"
+label = "Item_EyeballFrog_Caption"
+fingerprint = "fe06456bbb426d33"
+replace = [
+    { at = [0, 0, 117], with = "An ingredient for eye drops.\nTake it to the Lakeside Laboratory\nat Lake Hylia. It won't spoil." },
+]
+
+[[line]]
+file = "ActorMsg/PouchContent.msbt"
+label = "Item_EyeballFrog_GetCaption"
+fingerprint = "111201ed9df5d7b3"
+replace = [
+    { at = [0, 0, 100], with = "An ingredient for eye drops.\nTake it to the Lakeside Laboratory\nat Lake Hylia. It won't spoil." },
+]
+
+[[line]]
+file = "ActorMsg/PouchContent.msbt"
+label = "Item_OddMushroom_Caption"
+fingerprint = "824a914e4d589505"
+replace = [
+    { at = [0, 0, 90], with = "A mushroom from the Lost Woods.\nTake it to Granny in Kakariko Village.\nIt won't spoil." },
+]
+
+[[line]]
+file = "ActorMsg/PouchContent.msbt"
+label = "Item_OddMushroom_GetCaption"
+fingerprint = "45687f0cd83b8d34"
+replace = [
+    { at = [0, 0, 117], with = "A mushroom from the Lost Woods.\nTake it to Granny in Kakariko Village.\nIt won't spoil." },
+]
+
+[[line]]
+file = "ChallengeMsg/Info_SubEvent_GetSwordBigGoron.msbt"
+label = "Step04_NextAction"
+fingerprint = "94186d2cc47f20a9"
+replace = [
+    { at = [0, 0, 9], with = "Take the mushroom to " },
+]
+
+[[line]]
+file = "ChallengeMsg/Info_SubEvent_GetSwordBigGoron.msbt"
+label = "Step08_01"
+fingerprint = "3561647ace1e516c"
+replace = [
+    { at = [0, 101, 97], with = "It won't spoil.\nTake it to the scientist at the Lakeside Laboratory\nat Lake Hylia." },
+]
+
+[[line]]
+file = "ChallengeMsg/Info_SubEvent_GetSwordBigGoron.msbt"
+label = "Step09"
+fingerprint = "3561647ace1e516c"
+replace = [
+    { at = [0, 101, 97], with = "It won't spoil.\nTake it to the scientist at the Lakeside Laboratory\nat Lake Hylia." },
+]
+
+[[line]]
+file = "ChallengeMsg/Info_SubEvent_GetSwordBigGoron.msbt"
+label = "Step09_01"
+fingerprint = "c123ffe1671bc42c"
+replace = [
+    { at = [0, 99, 68], with = "They won't spoil.\nTake them to Biggoron." },
+]
+
+[[line]]
+file = "ChallengeMsg/Info_SubEvent_GetSwordBigGoron.msbt"
+label = "Step09_NextAction"
+fingerprint = "3ed755b86dbc2ca2"
+replace = [
+    { at = [0, 0, 13], with = "Visit the " },
+]
+
+[[line]]
+file = "ChallengeMsg/Info_SubEvent_GetSwordBigGoron.msbt"
+label = "Step10"
+fingerprint = "c123ffe1671bc42c"
+replace = [
+    { at = [0, 99, 68], with = "They won't spoil.\nTake them to Biggoron." },
+]
+
+[[line]]
+file = "ChallengeMsg/Info_SubEvent_GetSwordBigGoron.msbt"
+label = "Step10_NextAction"
+fingerprint = "b53daf8ccfec5677"
+replace = [
+    { at = [0, 0, 9], with = "Visit " },
+]
+
+[[line]]
+file = "EventFlowMsg/NaviChat.msbt"
+label = "Near_GetSwordBigGoron_006"
+fingerprint = "636e3f71991aac71"
+replace = [
+    { at = [0, 0, 17], with = "We can take our time." },
+]
+
+[[line]]
+file = "EventFlowMsg/NaviChat.msbt"
+label = "Near_GetSwordBigGoron_016"
+fingerprint = "334c4621cfe58ae3"
+replace = [
+    { at = [0, 0, 25], with = "Let's deliver this when we're ready." },
+]
+
+[[line]]
+file = "EventFlowMsg/Npc_Goron_Biggoron_Adult.msbt"
+label = "Talk_209"
+fingerprint = "65b7d9171154b3aa"
+replace = [
+    { at = [10, 0, 22], with = " for my itching eyes!" },
+]
+
+[[line]]
+file = "EventFlowMsg/Npc_Hylia_017_Adult.msbt"
+label = "Talk_02"
+fingerprint = "7902f47e233ce6a2"
+replace = [
+    { at = [1, 0, 23], with = "Can you take it to Granny?" },
+    { at = [3, 0, 47], with = " She's in Kakariko Village." },
+]
+
+[[line]]
+file = "EventFlowMsg/Npc_Hylia_017_Adult.msbt"
+label = "Talk_110"
+fingerprint = "5e194fd253dce714"
+replace = [
+    { at = [7, 0, 29], with = "Take it when you're ready." },
+]
+
+[[line]]
+file = "EventFlowMsg/Npc_Hylia_017_Adult.msbt"
+label = "Talk_27"
+fingerprint = "25ef269c3af5d698"
+replace = [
+    { at = [13, 0, 16], with = "\nwhen you're ready." },
+]
+
+[[line]]
+file = "EventFlowMsg/Npc_Hylia_045_Adult.msbt"
+label = "Talk_115"
+fingerprint = "ebeb8537df228c2c"
+replace = [
+    { at = [1, 0, 41], with = "I can make good use of " },
+    { at = [5, 0, 15], with = "! Please " },
+]
+
+[[line]]
+file = "EventFlowMsg/Npc_Hylia_045_Adult.msbt"
+label = "Talk_118"
+fingerprint = "12546592cd9c3d02"
+replace = [
+    { at = [1, 0, 28], with = "When you're ready, " },
+]
+
+[[line]]
+file = "EventFlowMsg/Npc_Hylia_045_Adult.msbt"
+label = "Talk_130"
+fingerprint = "b17d2895e63933a8"
+replace = [
+    { at = [10, 0, 21], with = "Take them to the " },
+    { at = [14, 0, 19], with = "\nwhen you're ready." },
+]
+
+[[line]]
+file = "EventFlowMsg/Npc_Hylia_045_Adult.msbt"
+label = "Talk_131"
+fingerprint = "7f32e346ebf58c8a"
+replace = [
+    { at = [2, 0, 48], with = "Those eye drops are for the mountain summit.\n" },
+    { at = [4, 0, 42], with = "Take them there when you're ready." },
+]
+
+[[line]]
+file = "EventFlowMsg/Npc_Hylia_045_Adult.msbt"
+label = "Talk_132"
+fingerprint = "4f703b5a2702cf64"
+replace = [
+    { at = [7, 0, 67], with = "You can hand yours over\nwhenever you're ready." },
+]
+
+[[line]]
+file = "EventFlowMsg/Npc_Hylia_045_Adult.msbt"
+label = "Talk_135"
+fingerprint = "fe3e89f29130c20a"
+replace = [
+    { at = [1, 0, 68], with = "Biggoron is waiting on Death Mountain.\n" },
+    { at = [3, 0, 50], with = "Take this to him when you're ready." },
+]
+
+[[line]]
+file = "EventFlowMsg/Npc_Hylia_045_Adult.msbt"
+label = "Talk_136"
+fingerprint = "0d662c229f7a2f2b"
+replace = [
+    { at = [2, 0, 4], with = "And " },
+    { at = [4, 0, 10], with = "TAKE CARE!" },
+]
+
+[[line]]
+file = "EventFlowMsg/Npc_Hylia_045_Adult.msbt"
+label = "Talk_137"
+fingerprint = "67f19eb596d37ab3"
+replace = [
+    { at = [5, 10, 40], with = "Plan your route before you go." },
+]
+
+[[line]]
+file = "EventFlowMsg/Npc_Zora_KingZora_adult.msbt"
+label = "Talk_103"
+fingerprint = "ec9773ce2d79601f"
+replace = [
+    { at = [1, 0, 34], with = "Take it to the " },
+    { at = [3, 0, 5], with = "Lakeside Laboratory" },
+    { at = [5, 0, 1], with = "\nwhen you're ready." },
+]
+
+[[line]]
+file = "EventFlowMsg/Npc_Zora_KingZora_adult.msbt"
+label = "Talk_107"
+fingerprint = "89ac97454603539c"
+replace = [
+    { at = [1, 0, 73], with = "The scientist at the Lakeside Laboratory\ncan help with the delivery." },
+]
+
+[[line]]
+file = "EventFlowMsg/Npc_Zora_KingZora_adult.msbt"
+label = "Talk_118"
+fingerprint = "b49d2cb7b58483d4"
+replace = [
+    { at = [5, 0, 32], with = " at Lake Hylia." },
+]
+
+[[line]]
+file = "EventFlowMsg/Npc_Zora_KingZora_adult.msbt"
+label = "Talk_120"
+fingerprint = "fca7ab7a71432915"
+replace = [
+    { at = [3, 0, 59], with = " That frog is an ingredient\nfor eye drops." },
+    { at = [5, 0, 37], with = "You can give it to the " },
+]
+
+[[line]]
+file = "EventFlowMsg/Npc_Zora_KingZora_adult.msbt"
+label = "Talk_121"
+fingerprint = "f8d90549771eb437"
+replace = [
+    { at = [3, 0, 76], with = " I told you the lakeside scientist\ncan use that frog." },
+    { at = [5, 0, 40], with = "You can go give it to the " },
+]
+
+[[line]]
+file = "EventFlowMsg/Npc_Zora_KingZora_adult.msbt"
+label = "Talk_127"
+fingerprint = "e28eacd245ef7c77"
+replace = [
+    { at = [6, 0, 41], with = " You can plan your\nroute before you go." },
+]
+
+[[line]]
+file = "EventFlowMsg/Npc_Zora_KingZora_adult.msbt"
+label = "Talk_129"
+fingerprint = "02b62a940e6cc524"
+replace = [
+    { at = [2, 0, 6], with = "Take care!" },
+]

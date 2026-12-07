@@ -166,6 +166,8 @@ def _entry_for(path: str, data: bytes) -> int:
     try:
         if path.endswith(rstb.BANC_PARAM):
             return rstb.game_banc_param_size(len(data), byml.read(data))
+        if path == rstb.POUCH_TABLE:
+            return rstb.pouch_table_size(len(data), byml.read(data))
         return rstb.required_size(path, len(data), components, resources=resources)
     except RstbError as error:
         raise PatchError(f"{path}: {error}") from error
