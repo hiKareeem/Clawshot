@@ -22,7 +22,10 @@ def native_context(romfs):
 
 
 @pytest.mark.parametrize("reward", ["Progressive Hookshot", "Megaton Hammer"])
-def test_dump_digging_preserves_true_award_once_guard_fees_and_cleanup(romfs, native_context, reward):
+@pytest.mark.parametrize(
+    "transform,selected", [(digging.prize_spot, (9,)), (digging.prize_scenes, (8, 9, 10)), (digging.prize_experiment, (0,))]
+)
+def test_dump_digging_preserves_true_award_once_guard_fees_and_cleanup(romfs, native_context, reward, transform, selected):
     dictionaries, files, census = native_context
     actor = items.load().actor(reward)
     plan = gifts.plan({digging.CHECK: actor}, census, definitions.load(), gifts.load())
@@ -30,33 +33,78 @@ def test_dump_digging_preserves_true_award_once_guard_fees_and_cleanup(romfs, na
     path = files[digging.FLOW]
     original = dictionaries.decompress(path, (romfs / path).read_bytes())
     given = evfl.read(transforms[path](original))
-    changed = evfl.read(digging.prize_spot(evfl.write(given)))
+    changed = evfl.read(transform(evfl.write(given)))
     before, after = given.flowchart, changed.flowchart
     old = {event.name: event for event in before.events}
     new = {event.name: event for event in after.events}
     assert new["Event628"].params["ActorName"] == actor
     assert new["Event628"].next == old["Event628"].next
     assert old["Event449"] == new["Event449"]
-    assert len(after.events) == len(before.events) + 2
+    experimental = transform is digging.prize_experiment
+    assert len(after.events) == len(before.events) + (10 if experimental else 2)
     selector = new[digging.ADDED]
-    selected = dict(selector.cases)
-    assert set(selected) == {value for value, _ in old["Event433"].cases}
-    assert selected[9] == before.events.index(old["Event119"])
-    assert all(target == before.events.index(old["Event219"]) for soil, target in selector.cases if soil != 9)
+    routes = dict(selector.cases)
+    assert set(routes) == {value for value, _ in old["Event433"].cases}
+    assert all(
+        target == before.events.index(old["Event119"] if soil in selected else old["Event219"])
+        for soil, target in selector.cases
+    )
     assert dict(new["Event219"].cases)[6] == dict(old["Event119"].cases)[0]
     assert dict(new["Event219"].cases)[7] == dict(old["Event132"].cases)[0]
     retry = new[digging.RETRY]
-    assert dict(retry.cases)[9] == dict(old["Event155"].cases)[6]
-    assert all(target == dict(old["Event119"].cases)[0] for soil, target in retry.cases if soil != 9)
+    assert all(
+        target == (dict(old["Event155"].cases)[6] if soil in selected else dict(old["Event119"].cases)[0])
+        for soil, target in retry.cases
+    )
     for result in (6, 7):
         assert dict(new["Event155"].cases)[result] == after.events.index(retry)
+    if experimental:
+        for result, target in old["Event155"].cases:
+            if result in (6, 7):
+                continue
+            extra = after.events[dict(new["Event155"].cases)[result]]
+            assert isinstance(extra, evfl.SwitchEvent)
+            assert all(
+                destination == (dict(old["Event155"].cases)[6] if soil in selected else target)
+                for soil, destination in extra.cases
+            )
     # Restore exactly the allowed route changes. Every fee, refusal, grant, flag and parallel cleanup stays native.
     new["Event93"].next = old["Event93"].next
     new["Event219"].cases = copy.deepcopy(old["Event219"].cases)
     new["Event155"].cases = copy.deepcopy(old["Event155"].cases)
-    after.events.pop()
-    after.events.pop()
+    del after.events[len(before.events) :]
     assert changed == given
+
+
+def test_dump_all_soils_prepared_and_only_three_have_matching_native_scene_anchors(romfs, native_context):
+    dictionaries, files, _ = native_context
+    path = files[digging.FLOW]
+    chart = evfl.read(dictionaries.decompress(path, (romfs / path).read_bytes())).flowchart
+    events = {event.name: event for event in chart.events}
+    bank = read_romfs_byml(romfs, dictionaries, "Banc/Graveyard/Graveyard_Child_Static.bcett.byml.zs")
+    actors = {actor["Name"]: actor for actor in bank["Actors"] if actor.get("Name")}
+    assert [value for value, _ in events["Event433"].cases] == list(range(11))
+    expected = tuple(f"Soil_{letter}" for letter in "ABCDEFGH") + digging.SCENE_SOILS
+    for code, target in events["Event433"].cases:
+        params = chart.events[target].params
+        assert params["SoilInstanceName"] == expected[code]
+        assert all(name in actors for name in params.values())
+        soil = actors[expected[code]]
+        assert soil["Gyaml"] == "Obj_Graveyard_DiggingHoleSoil_A_01"
+        if code >= 8:
+            assert soil["Dynamic"]["SoilType"] == 2
+            letter = "ABC"[code - 8]
+            assert params["LocatorInstanceName"] == f"Dm_Locator_Soil_{letter}"
+            assert all(f"Dm_Anchor_Locator_Soil_{letter}_{side}" in actors for side in ("Left", "Center", "Right"))
+    # A/B/C use the same effective side pairing, despite differing event order and world transforms.
+    for demo_code, side_index in events["Event286"].cases:
+        side = chart.events[side_index]
+        for choice, scene_index in side.cases:
+            params = chart.events[scene_index].params
+            prefix = f"Dm_Anchor_Locator_Soil_{'ABC'[demo_code]}_"
+            assert params["DestinationAnchorNameCenter"] == prefix + "Center"
+            assert params["DestinationAnchorNameDampe"] == prefix + ("Right" if choice == 0 else "Left")
+            assert params["DestinationAnchorNamePlayer"] == prefix + ("Left" if choice == 0 else "Right")
 
 
 @pytest.mark.parametrize("reward", ["Progressive Hookshot", "Megaton Hammer"])

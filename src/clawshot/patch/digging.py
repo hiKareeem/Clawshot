@@ -21,6 +21,8 @@ FLOW = "Npc_Hylia_Dampe_001"
 CARRIER = "Obj_Heart_Piece_Digging_Hole"
 FLAG = "GraveYard_DiggingHoleTour_Drop_HeartPiece"
 SOIL = "Soil_BigHit_B"
+SCENE_SOILS = ("Soil_BigHit_A", SOIL, "Soil_BigHit_C")
+EXPERIMENT_SOIL = "Soil_A"
 SPOT_QUERY = "EventQueryMiniGameDiggingHoleFindNearPoint"
 LOTTERY = "EventQueryMiniGameDiggingHoleLottery"
 ADDED = "ClawshotDampePrizeSoil"
@@ -28,8 +30,8 @@ RETRY = "ClawshotDampeRetrySoil"
 ANIMATION = f"Component/AnimationParam/{CARRIER}_Clawshot.engine__component__AnimationParam.bgyml"
 
 
-def prize_spot(data: bytes) -> bytes:
-    """One prepared soil enters the native prize check; all other lottery prizes become rupees."""
+def prize_spot(data: bytes, *, soils: tuple[str, ...] = (SOIL,), experimental_retry: bool = False) -> bytes:
+    """Selected prepared soils enter the native prize check; the default remains exactly fixed B."""
     document = evfl.read(data)
     chart = document.flowchart
     if chart is None or chart.name != FLOW:
@@ -49,14 +51,17 @@ def prize_spot(data: bytes) -> bytes:
 
     lottery = query("Event219", FLOW, LOTTERY)
     preparation = query("Event433", FLOW, SPOT_QUERY)
-    spot = [
-        value
-        for value, target in preparation.cases
-        if isinstance(chart.events[target], evfl.SubFlowEvent)
-        and (chart.events[target].params or {}).get("SoilInstanceName") == SOIL
-    ]
-    if len(spot) != 1:
-        raise PatchError(f"{CHECK}: expected one {SOIL} preparation case, found {spot}")
+    spot = []
+    for soil in soils:
+        matches = [
+            value
+            for value, target in preparation.cases
+            if isinstance(chart.events[target], evfl.SubFlowEvent)
+            and (chart.events[target].params or {}).get("SoilInstanceName") == soil
+        ]
+        if len(matches) != 1:
+            raise PatchError(f"{CHECK}: expected one {soil} preparation case, found {matches}")
+        spot.append(matches[0])
     fallback = {}
     prize = None
     for result in (6, 7):
@@ -83,7 +88,7 @@ def prize_spot(data: bytes) -> bytes:
             ADDED,
             preparation.actor,
             preparation.query,
-            [(value, prize if value == spot[0] else index) for value, _ in preparation.cases],
+            [(value, prize if value in spot else index) for value, _ in preparation.cases],
         )
     )
     lottery.cases = [(value, fallback.get(value, target)) for value, target in lottery.cases]
@@ -98,14 +103,40 @@ def prize_spot(data: bytes) -> bytes:
             RETRY,
             preparation.actor,
             preparation.query,
-            [(value, targets[6] if value == spot[0] else fallback[6]) for value, _ in preparation.cases],
+            [(value, targets[6] if value in spot else fallback[6]) for value, _ in preparation.cases],
         )
     )
     shortcut.cases = [(value, retry if value in (6, 7) else target) for value, target in shortcut.cases]
+    if experimental_retry:
+        # Ordinary soil may return non-big-hit results even after a forced response was declined.
+        # Route those results only for the experimental soil; keep every other soil's native target.
+        for i, (result, target) in enumerate(shortcut.cases):
+            if result in (6, 7):
+                continue
+            selector = len(chart.events)
+            chart.events.append(
+                evfl.SwitchEvent(
+                    f"{RETRY}{result}",
+                    preparation.actor,
+                    preparation.query,
+                    [(value, targets[6] if value in spot else target) for value, _ in preparation.cases],
+                )
+            )
+            shortcut.cases[i] = (result, selector)
     written = evfl.write(document)
     if evfl.read(written) != document:
         raise PatchError(f"{CHECK}: selected-soil flow failed read-back")
     return written
+
+
+def prize_scenes(data: bytes) -> bytes:
+    """First completed paid dig at any of the three native big-hit scene soils."""
+    return prize_spot(data, soils=SCENE_SOILS)
+
+
+def prize_experiment(data: bytes) -> bytes:
+    """Private throwaway-row experiment: ordinary A enters the native nearest-demo scene."""
+    return prize_spot(data, soils=(EXPERIMENT_SOIL,), experimental_retry=True)
 
 
 def _resources(*rows: Mapping) -> list:
@@ -196,7 +227,12 @@ def game_actor_info_transform(model: str):
     return transform
 
 
-def changes(romfs: str | Path, placements: Mapping[str, str], table: ItemActors) -> FileChanges:
+def changes(
+    romfs: str | Path, placements: Mapping[str, str], table: ItemActors, *, mode: str = "fixed"
+) -> FileChanges:
+    routes = {"fixed": prize_spot, "scenes": prize_scenes, "experiment": prize_experiment}
+    if mode not in routes:
+        raise PatchError(f"{CHECK}: unknown private digging mode {mode!r}")
     reward = placements.get(CHECK)
     if reward is None:
         raise PatchError(f"{CHECK}: private digging needs this reward in the seed")
@@ -218,7 +254,7 @@ def changes(romfs: str | Path, placements: Mapping[str, str], table: ItemActors)
         raise PatchError(f"{CHECK}: cannot model {reward!r}: {error}") from None
     path = flow_path(root, FLOW)
     return {
-        path: prize_spot,
+        path: routes[mode],
         getitem.pack_path(CARRIER): carrier,
         placed_models.ACTOR_INFO: actor_info_transform(actor),
         placed_models.GAME_ACTOR_INFO: game_actor_info_transform(actor),

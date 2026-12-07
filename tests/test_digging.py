@@ -11,7 +11,7 @@ def tour():
     npc = evfl.Actor(digging.FLOW, queries=[digging.LOTTERY, digging.SPOT_QUERY])
     data = evfl.Actor("GameDataActor", queries=["EventQueryIsGameDataBool"], actions=["SetClaimed"])
     pouch = evfl.Actor("PouchSystemActor", queries=["HasMoney"], actions=["Pay", "Rupee", "Give"])
-    system = evfl.Actor("EventSystemActor", actions=["EventWait"], queries=["Accept"])
+    system = evfl.Actor("EventSystemActor", actions=["EventWait", "Error"], queries=["Accept"])
     events = [
         evfl.ActionEvent("Event93", 3, 0, "Event219", {"Frames": 60}),
         evfl.SwitchEvent(
@@ -20,7 +20,9 @@ def tour():
         evfl.SwitchEvent("Event119", 1, 0, [(0, "Rupee"), (1, "ExtraFunds")], {"GameDataName": digging.FLAG}),
         evfl.SwitchEvent("Event132", 1, 0, [(0, "Rupee"), (1, "ExtraFunds")], {"GameDataName": digging.FLAG}),
         evfl.SwitchEvent("Event433", 0, 1, [(v, f"Prepare{v}") for v in range(11)]),
-        evfl.SwitchEvent("Event155", 0, 0, [(6, "ExtraFunds"), (7, "Rock")]),
+        evfl.SwitchEvent(
+            "Event155", 0, 0, [(v, "ExtraFunds" if v == 6 else "Rock" if v == 7 else "Error") for v in range(10)]
+        ),
         evfl.SwitchEvent("RetryGuard", 1, 0, [(0, "Rupee"), (1, "Event155")], {"GameDataName": digging.FLAG}),
         evfl.ActionEvent("Rock", 2, 2, params={"ActorName": "Rock"}),
         evfl.SwitchEvent("Funds", 2, 0, [(0, "Pay"), (1, evfl.NONE)], {"Value": 10}),
@@ -31,9 +33,13 @@ def tour():
         evfl.ActionEvent("Give", 2, 2, "Claimed", {"ActorName": "Item_SyntheticPrize"}),
         evfl.ActionEvent("Claimed", 1, 0),
         evfl.ActionEvent("Rupee", 2, 1, params={"Value": 5}),
+        evfl.ActionEvent("Error", 3, 1),
         *[
             evfl.SubFlowEvent(
-                f"Prepare{v}", "", "Preparation", params={"SoilInstanceName": digging.SOIL if v == 9 else f"Soil_{v}"}
+                f"Prepare{v}",
+                "",
+                "Preparation",
+                params={"SoilInstanceName": f"Soil_{chr(65 + v)}" if v < 8 else digging.SCENE_SOILS[v - 8]},
             )
             for v in range(11)
         ],
@@ -61,7 +67,9 @@ def tour():
     )
 
 
-def play(document, *, soil=9, roll=0, rupees=100, claimed=False, accept=True, retry=False):
+def play(
+    document, *, soil=9, roll=0, rupees=100, claimed=False, accept=True, retry=False, extra_fee=5, stop_before=None
+):
     chart = document.flowchart
     at = chart.entry_point("Retry" if retry else "Talk").main_event
     awarded = []
@@ -69,6 +77,8 @@ def play(document, *, soil=9, roll=0, rupees=100, claimed=False, accept=True, re
         if at == evfl.NONE:
             return rupees, claimed, awarded
         event = chart.events[at]
+        if event.name == stop_before:
+            return rupees, claimed, awarded
         actor = chart.actors[event.actor]
         if isinstance(event, evfl.SwitchEvent):
             query = actor.queries[event.query]
@@ -76,18 +86,22 @@ def play(document, *, soil=9, roll=0, rupees=100, claimed=False, accept=True, re
                 digging.LOTTERY: roll,
                 digging.SPOT_QUERY: soil,
                 "EventQueryIsGameDataBool": 0 if claimed else 1,
-                "HasMoney": 0 if rupees >= (event.params or {}).get("Value", 0) else 1,
+                "HasMoney": 0
+                if rupees >= (extra_fee if event.name == "ExtraFunds" else (event.params or {}).get("Value", 0))
+                else 1,
                 "Accept": 0 if accept else 1,
             }[query]
             at = dict(event.cases)[value]
         else:
             action = actor.actions[event.action]
             if action in ("Pay", "Rupee"):
-                rupees += event.params["Value"]
+                rupees += -extra_fee if event.name == "ExtraPay" else event.params["Value"]
             elif action == "Give":
                 awarded.append(event.params["ActorName"])
             elif action == "SetClaimed":
                 claimed = True
+            elif action == "Error":
+                raise AssertionError(f"Native retry error reached for soil {soil}, roll {roll}")
             at = event.next
     raise AssertionError("Synthetic tour did not finish")
 
@@ -149,6 +163,81 @@ def test_unrecognized_or_already_changed_tour_refuses(mutation):
         document = changed()
     with pytest.raises(PatchError, match="Graveyard Dampe"):
         digging.prize_spot(evfl.write(document))
+
+
+@pytest.mark.parametrize(
+    "transform,selected", [(digging.prize_scenes, (8, 9, 10)), (digging.prize_experiment, (0,))]
+)
+def test_private_modes_cover_every_soil_roll_and_paid_once_fallback(transform, selected):
+    document = evfl.read(transform(evfl.write(tour())))
+    for soil in range(11):
+        for roll in range(10):
+            expected = (85, True, ["Item_SyntheticPrize"]) if soil in selected else (95, False, [])
+            assert play(document, soil=soil, roll=roll) == expected
+            assert play(document, soil=soil, roll=roll, claimed=True) == (95, True, [])
+            for retry_roll in (range(10) if soil in selected and transform is digging.prize_experiment else (6, 7)):
+                expected = (95, True, ["Item_SyntheticPrize"]) if soil in selected else (105, False, [])
+                assert play(document, soil=soil, roll=retry_roll, retry=True) == expected
+                assert play(document, soil=soil, roll=retry_roll, retry=True, claimed=True) == (105, True, [])
+
+
+@pytest.mark.parametrize(
+    "transform,selected", [(digging.prize_scenes, (8, 9, 10)), (digging.prize_experiment, (0,))]
+)
+@pytest.mark.parametrize("fee", [5, 10, 20])
+def test_decline_low_funds_interruption_and_new_tour_keep_unclaimed_prize(transform, selected, fee):
+    document = evfl.read(transform(evfl.write(tour())))
+    for soil in selected:
+        assert play(document, soil=soil, rupees=9, extra_fee=fee) == (9, False, [])
+        assert play(document, soil=soil, rupees=fee + 9, extra_fee=fee) == (fee - 1, False, [])
+        cash, claimed, prize = play(document, soil=soil, accept=False, extra_fee=fee)
+        assert (cash, claimed, prize) == (90, False, [])
+        assert play(document, soil=soil, retry=True, roll=7, rupees=fee - 1, extra_fee=fee) == (fee - 1, False, [])
+        assert play(document, soil=soil, retry=True, roll=7, rupees=cash, accept=False, extra_fee=fee) == (
+            cash, False, []
+        )
+        # Stop before the award, then begin another tour with the returned ownership state.
+        cash, claimed, prize = play(document, soil=soil, stop_before="Give", extra_fee=fee)
+        assert (cash, claimed, prize) == (90 - fee, False, [])
+        for next_soil in selected:
+            assert play(document, soil=next_soil, rupees=cash, claimed=claimed, extra_fee=fee) == (
+                cash - 10 - fee, True, ["Item_SyntheticPrize"]
+            )
+        assert play(document, soil=soil, retry=True, roll=7, rupees=90, extra_fee=fee) == (
+            90 - fee, True, ["Item_SyntheticPrize"]
+        )
+
+
+@pytest.mark.parametrize("missing", ["Soil_BigHit_A", "Soil_BigHit_C"])
+def test_three_scene_mode_refuses_missing_or_duplicate_scene_soil(missing):
+    document = tour()
+    prep = next(event for event in document.flowchart.events if (getattr(event, "params", None) or {}).get(
+        "SoilInstanceName"
+    ) == missing)
+    prep.params["SoilInstanceName"] = digging.SOIL
+    with pytest.raises(PatchError, match=missing):
+        digging.prize_scenes(evfl.write(document))
+
+
+def test_experiment_does_not_hide_other_soils_native_retry_errors():
+    document = evfl.read(digging.prize_experiment(evfl.write(tour())))
+    for soil in range(1, 11):
+        for roll in (0, 1, 2, 3, 4, 5, 8, 9):
+            with pytest.raises(AssertionError, match="Native retry error"):
+                play(document, soil=soil, roll=roll, retry=True)
+
+
+def test_private_generator_modes_refuse_combination_before_reading_dump(tmp_path):
+    from clawshot.generate import Settings
+    from clawshot.patch import make_seed
+
+    for enabled in (
+        {"dampe_digging": True, "dampe_digging_scenes": True},
+        {"dampe_digging": True, "dampe_digging_experiment": True},
+        {"dampe_digging_scenes": True, "dampe_digging_experiment": True},
+    ):
+        with pytest.raises(PatchError, match="mutually exclusive"):
+            make_seed(tmp_path, 1, Settings(), **enabled)
 
 
 def appearance():
