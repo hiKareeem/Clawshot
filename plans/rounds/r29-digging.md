@@ -20,8 +20,8 @@ The [small-fixes research](r29-small-fixes.md#8-dampé-digging-research--decisio
 the evidence base. The private/default-off work below is history, not the current API or release bar.
 Its off proof is superseded by the requested same-seed comparison with main `71e2933b`.
 The new always-on integration, instruction and song appearance passed focused format/lint,
-**193 synthetic and 33 native cases** after the 14:52 focused-QA authorization. Builds, fixture
-extension and whole-output comparison still await separate authorization after play ends.
+**193 synthetic and 33 native cases** after the 14:52 focused-QA authorization. A later authorized
+locked run extended the private fixture and passed all six builds/three main-output comparisons.
 No game, launcher or viewer is run by this work.
 
 ## Native route and appearance
@@ -379,10 +379,11 @@ effect selection and trigger contract, not an in-game visual pass.
 A read-only source inventory, not a product test or build, found the carrier in both the real
 RomFS and NUP: **36,275 bytes**, identical SHA-256
 `018a1694993a8cd36840d16cd28d768a46463ab72d77d9ac9a55f424afb1c7e6`.
-The old shared layered fixture is never modified. The provided fixture-extension tool must
-create a **new private folder**, then its carrier bytes must match that inventory. Its destination
-and guarded commands are supplied privately to the maintainer. **That folder is not built yet**;
-the next `test_pack_nup_dump.py` mode matrix must use the extended fixture, not the old one.
+The old shared layered fixture was not modified. The provided extension tool created a **new
+private folder**: **1,387 required working files**, one formerly missing carrier added to its base
+layer, **zero still missing**. Its carrier is byte-identical to the real RomFS/NUP inventory.
+The new path and proof were supplied privately to the maintainer. The next `test_pack_nup_dump.py`
+mode matrix must use that extended fixture; the matrix itself has not run here.
 
 The maintainer's 14:52 authorization permitted only focused QA. These commands ran serially,
 windowless/BelowNormal, with one generator worker and a fresh clear player-game guard before
@@ -412,23 +413,69 @@ route. Appearance/message cases cover vanilla, filler, custom/foreign rewards, a
 colour/ocarina libraries, the native-model catalogue and the twelve identifying song effects.
 The earlier **90 synthetic / 9 dump passed** counts belong only to `9be839f8`, not this change.
 
-Six serial builds have been requested, not run: main `71e2933b` versus this candidate for the
-same fixed private seed with Gift off, Gift on, and the tour excluded. The prepared comparison
-records **every** output path/SHA-256 and exact added/removed/changed lists, while requiring
-identical placements, shuffled list, entire spoiler and the generation/rule/world/data source
-fingerprints. It also compares sphere counts. The global gate lock and the maintainer-added
-queue line are required; no retry loop or output overwrite is permitted.
-**No exact main/candidate output-difference list or unchanged-placement/spoiler/logic proof is
-claimed until those builds run.** The old disabled-output proof no longer answers this question.
+### Authorized main-output comparison
+
+On the later explicit build authorization, one atomic global lock covered the fresh fixture and
+all six builds. Only this run's matching owner token released it. The run was serial,
+windowless/BelowNormal, one generator worker, with a fresh clear game guard before each build.
+It finished in about eleven minutes, below the eighteen-minute allowance. No product change or
+failed build was needed; completed inputs/outputs and earlier proofs were not overwritten.
+
+Main `71e2933be737713032b08a9fad6afb14e18470e5` and code head
+`8a37683cb3daf04479f7f4764406b60c2595bbfa` built the same fixed private seed/settings in each pair:
+
+| Pair | Main files | Candidate files | Added | Changed | Spheres, both |
+|---|---:|---:|---:|---:|---:|
+| Gift off | 145 | 147 | 2 | 18 | 29 |
+| Gift on | 198 | 199 | 1 | 20 | 16 |
+| Gift on, tour excluded | 200 | 201 | 1 | 20 | 17 |
+
+**All three pairs passed:** settings, placements, shuffled list, complete spoiler bytes,
+generation/rule/world/data source fingerprints and sphere counts were unchanged. Both
+`spoiler.json` and `play-note.md` are byte-identical within each pair; no output file was removed.
+The private report contains every path and SHA-256, not merely these totals.
+
+The **complete differing-path set** is:
+
+- `romfs/Pack/Actor/Obj_Heart_Piece_Digging_Hole.pack.zs`: added in all three pairs.
+- `romfs/Event/EventFlow/Npc_Hylia_Dampe_001.110.bfevfl.zs`: added with Gift off, changed otherwise.
+- `romfs/RSDB/ActorInfo.Product.111.rstbl.byml.zs`: changed in all three.
+- `romfs/RSDB/GameActorInfo.Product.111.rstbl.byml.zs`: changed with Gift on/excluded; unchanged with Gift off.
+- `romfs/System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs`: changed in all three.
+- Exactly sixteen `romfs/Mals/<language>.Product.110.sarc.zs` archives, changed in all three:
+  `CNzh`, `EUde`, `EUen`, `EUes`, `EUfr`, `EUit`, `EUnl`, `EUpl`, `EUru`, `JPja`, `KRko`,
+  `TWzh`, `USen`, `USes`, `USfr`, `USpt`.
+
+Nothing else differs. This supersedes the old disabled-output release proof for the always-on
+change; it is not a claim about every possible seed/settings combination.
+
+### New row inputs, not staging
+
+After releasing the build lock, the requested no-game preparation completed for
+`DIGGING-ALWAYS-B-v3`, an optional **four-minute** Gift-off confirmation of the new direction
+line, first completed paid B award and in-session Save/Continue ordinary-result fallback.
+It uses the already built Gift-off packet; no seventh seed was built.
+
+Self-checks passed: all **147 packet hashes** match the comparison snapshot; B alone enters
+the prize route; the native grant/model and written English instruction are correct. A fresh
+private copy matches all three approved baseline hashes, with prize unclaimed, Sun's Song
+owned and 80 rupees. Zero save/clock edits were made and source hashes remained unchanged.
+The shared revision-3 stager **dry run passed** under the persistent main interpreter, and its
+intended staging output remained absent.
+
+This is an input/checklist folder, **not a staged or playable row**. Separate staging approval,
+actual shared staging, maintainer boot/loading proof and human play remain. No additional human
+time is requested now; the maintainer controls whether this optional follow-up enters the queue.
+It does not cover song rise: a song-specific play packet would need separate build authorization.
 
 ## State at round close
 
-**Focused QA green, held branch; builds and gameplay still limited.** Always-on fixed B,
-approved directions, expanded appearance support and tests follow `9be839f8` and the written
-freeze `199d4613b1`. Format/lint passed; focused synthetic/native gave **193/33 passed**.
-Only formatter layout and a test-list lint fix were needed, with no product behavior change.
-New seed comparisons, fixture extension and the batch gate remain separately deferred.
-The new instruction/song effects are not played, and no new seed is claimed built or release-ready.
+**Focused QA and whole-output proofs green; built, with gameplay limits.** Always-on fixed B,
+approved directions and expanded appearance support passed format/lint, **193 synthetic /
+33 native cases**, fresh fixture extension and **six builds / three main comparisons**.
+Only prior formatter layout and a test-list lint fix were needed; this build run changed no product
+code. The new fixture is ready for the separately authorized NUP matrix/batch gate.
+The new instruction/song effects are still not played, so the new integration is not a gameplay pass.
 
 The maintainer reported these plays on **Longshot 4.0.0**, 7 December 2026:
 
@@ -441,9 +488,9 @@ The maintainer reported these plays on **Longshot 4.0.0**, 7 December 2026:
 | `DIGGING-ORDINARY-EXPERIMENT-v2` | **PLAYED, FAILED:** declined at ordinary Soil_A, asked again, accepted, then crashed. |
 
 Fixed B and the A/C three-scene rows are **PLAYED OK for those reported observations**.
-They do not prove a new always-on build or the new instruction/song effects. No A-only mode
-is shipped or separately claimed played, and the proposed A-only confirmation row was withdrawn.
-No new human row is staged or requested by this revision.
+Those observations do not prove the new always-on integration or new instruction/song effects.
+No A-only mode is shipped or separately claimed played, and its proposed confirmation row was
+withdrawn. New B-only row inputs passed no-game checks, but no row was staged or played here.
 
 The failed experiment's flow and carrier loaded (maintainer-supplied private loading proof,
 log lines 953–1304). The crash was an access violation, guest read at `0x18`, thread
@@ -456,7 +503,7 @@ explicitly refused by the scene-route writer. Old packets, rows, logs and proofs
 Every-soil digging remains unsupported; direct handover remains a description, not implemented.
 Save/Continue, mid-scene interruption, low-funds gameplay and later-night boundaries retain
 their earlier unplayed limits. No new runtime, game launch, headless gameplay driver, full
-suite, NUP resource-mode matrix, sweep or seed build ran for this revision.
+suite, NUP resource-mode matrix, sweep or actual staging ran for this revision.
 
 Repository changes: `patch/digging.py`, unconditional composition in `patch/__init__.py`,
 the carrier input in `pack/resources.toml`, both digging test files, README, settings docs and
