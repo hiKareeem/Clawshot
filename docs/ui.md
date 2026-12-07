@@ -388,6 +388,14 @@ files. Both shell entry points are executable in the zip; an existing release is
 
 ## Troubleshooting
 
+### Why does the page say it cannot refresh game and seed status?
+
+One missed status request is retried silently. After three consecutive misses, the main page
+shows a warning and keeps retrying, with pauses growing to 15 seconds. The next successful
+request clears that warning automatically; generation and the game are not restarted.
+Keep Clawshot's terminal open. If it closed, start Clawshot again and use the new page.
+The tracker polls independently, so it can keep working while main-page status reconnects.
+
 ### Where do I get the game, and which version do I need?
 
 Clawshot provides and downloads no game files. Dump your own Nintendo Switch 2 copy of *Ocarina

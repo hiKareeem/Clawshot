@@ -1,0 +1,127 @@
+"""Optional real Chromium regressions: synthetic HTTP fixtures, no native actions or game.
+
+Run with ``uv run --with playwright --with pytest-xdist pytest -n 2 tests/test_ui_browser.py``.
+Windows uses installed Edge; elsewhere install Playwright Chromium. CLAWSHOT_CHROMIUM can pin an executable.
+"""
+
+import os
+import sys
+from pathlib import Path
+
+import pytest
+from test_ui import running_server
+
+playwright = pytest.importorskip("playwright.sync_api")
+
+
+@pytest.fixture
+def browser_page():
+    with playwright.sync_playwright() as driver:
+        options = {"headless": True, "args": ["--headless=new"]}
+        if executable := os.environ.get("CLAWSHOT_CHROMIUM"):
+            options["executable_path"] = executable
+        elif sys.platform == "win32":
+            options["channel"] = "msedge"
+        browser = driver.chromium.launch(**options)
+        page = browser.new_page(viewport={"width": 1280, "height": 860})
+        try:
+            yield page
+        finally:
+            browser.close()
+
+
+def shot(page, name):
+    if folder := os.environ.get("CLAWSHOT_UI_SHOTS"):
+        target = Path(folder)
+        target.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=target / name, full_page=True)
+
+
+@pytest.mark.parametrize("status,playing", [("running", False), ("idle", True), ("idle", False)])
+def test_missed_status_retries_backs_off_and_recovers_without_reload(browser_page, status, playing):
+    page = browser_page
+    with running_server() as server:
+        misses = 0
+        recovering = False
+
+        def job(route):
+            nonlocal misses
+            if not recovering:
+                misses += 1
+                route.abort("failed")
+            else:
+                state = server.app.job_view()
+                state["status"] = status
+                state["play"] = {"running": playing}
+                route.fulfill(json=state)
+
+        page.clock.install(time=1_000_000)
+        page.clock.pause_at(1_001_000)
+        page.route("**/api/job", job)
+        page.goto(server.origin + server.prefix)
+        page.wait_for_function("() => document.documentElement.dataset.ready === 'true'")
+        page.get_by_role("button", name="No", exact=True).click()
+        warning = page.locator("#job-connection-warning")
+        assert misses == 1 and warning.is_hidden()
+        for delay, expected in [(1000, 2), (2000, 3), (4000, 4), (8000, 5), (15000, 6)]:
+            page.clock.run_for(delay - 1)
+            assert misses == expected - 1
+            page.clock.run_for(1)
+            page.wait_for_function(f"() => pollMisses === {min(expected, 5)}")
+            assert misses == expected
+            assert warning.is_visible() == (expected >= 3)
+        assert "restart Clawshot" in warning.inner_text()
+        shot(page, "job-disconnected.png")
+        # A separate application error must survive a successful status response.
+        page.evaluate("error('Synthetic action refused')")
+        recovering = True
+        page.clock.run_for(15000)
+        page.wait_for_function("() => pollMisses === 0")
+        assert warning.is_hidden()
+        assert page.locator("#alert").inner_text() == "Synthetic action refused"
+        assert (
+            page.locator("#job-state")
+            .inner_text()
+            .startswith("Working locally" if status == "running" else "Your current game")
+        )
+        shot(page, "job-recovered.png")
+        requests = []
+        page.on("request", lambda request: requests.append(request.url) if request.url.endswith("/api/job") else None)
+        interval = 500 if status == "running" else 1000
+        page.clock.run_for(interval - 1)
+        assert not requests
+        if status == "running" or playing:
+            with page.expect_request("**/api/job"):
+                page.clock.run_for(1)
+            assert len(requests) == 1
+        else:
+            page.clock.run_for(1000)
+            page.evaluate("() => document.readyState")
+            assert not requests
+
+
+def test_single_missed_status_never_warns_and_next_success_resets_the_streak(browser_page):
+    page = browser_page
+    with running_server() as server:
+        count = 0
+
+        def job(route):
+            nonlocal count
+            count += 1
+            if count in (1, 3):
+                route.abort("failed")
+            else:
+                state = server.app.job_view()
+                state["play"] = {"running": True}
+                route.fulfill(json=state)
+
+        page.clock.install(time=1_000_000)
+        page.clock.pause_at(1_001_000)
+        page.route("**/api/job", job)
+        page.goto(server.origin + server.prefix)
+        page.wait_for_function("() => document.documentElement.dataset.ready === 'true'")
+        for expected in (2, 3, 4):
+            page.clock.run_for(1000)
+            page.wait_for_function(f"() => pollMisses === {1 if expected == 3 else 0}")
+            assert count == expected
+            assert page.locator("#job-connection-warning").is_hidden()
