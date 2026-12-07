@@ -90,28 +90,191 @@ These are private fixture corrections, not changes to admission or placement log
 Changed repository files: `src/clawshot/patch/digging.py`, the private keyword/composition in
 `src/clawshot/patch/__init__.py`, `tests/test_digging.py`, `tests/test_digging_dump.py`, and this record.
 
+## First dig anywhere
+
+Kareem prefers the **first completed paid dig at any soil**, if it can be made playable and proved;
+the fixed spot is the fallback (7 December 2026). This study does **not** establish a safe anywhere
+route. No second mode, new keyword, product edit, test, packet or launchable row was added.
+This is an evidence blocker, not a claim that a RomFS-only implementation is impossible.
+
+### Soil and scene evidence
+
+Fresh read-only decoding of the supported dump confirms 11 preparation cases in
+`Npc_Hylia_Dampe_001.110`: eight ordinary soils and three big-hit soils. Each preparation resolves
+its named soil, destination anchor and locator in `Graveyard_Child_Static`. The colocated `_02`
+and `_04` presentation actors are not additional independently selected patches.
+
+| Preparation case | Soil | Effective soil type | Own complete prize-scene set |
+|---|---|---|---|
+| 0 | `Soil_A` | 1 | No |
+| 1 | `Soil_B` | 0, actor default | No |
+| 2 | `Soil_C` | 1 | No |
+| 3 | `Soil_D` | 1 | No |
+| 4 | `Soil_E` | 0, actor default | No |
+| 5 | `Soil_F` | 1 | No |
+| 6 | `Soil_G` | 0, actor default | No |
+| 7 | `Soil_H` | 1 | No |
+| 8 | `Soil_BigHit_A` | 2 | A |
+| 9 | `Soil_BigHit_B` | 2 | B |
+| 10 | `Soil_BigHit_C` | 2 | C |
+
+The soil actor's instance `SoilType` defaults to 0; omitted placement overrides are not guessed.
+Ordinary soils have `Anchor_Soil_X`, `Anchor_Soil_X_Warp` and `Locator_Soil_X`. The prize demo
+instead selects only `Dm_Locator_Soil_A/B/C` and their Left/Center/Right destination triplets.
+It warps Dampé to Center and Link to one side, runs a Dampé-relative dig camera, changes soil
+state at the shovel trigger, then moves Dampé to the other side. Smoke, player look and subsequent
+camera queries also select among those three demo sets.
+
+The rising prop action receives an actor name, not a spawn position. Its holder supplies the
+dedicated rise carrier; the actual inventory grant remains separate. The NPC AI exposes named
+native operations for nearest-demo data, lottery results, stored three-way response, soil messaging
+and learned dug points. Their implementations do not appear in the inspected RomFS graphs.
+In particular, the data does not settle:
+
+- Whether an ordinary-soil call returns a valid demo choice, including any distance/failure limit.
+- Whether repeated demo queries agree before and after the scene warps.
+- Whether the prop spawns at the paid soil, the demo soil or another actor-derived position.
+- Which soil is marked dug/learned after relocation, and whether a declined retry retains valid state.
+
+The missing eight scene sets alone do **not** prove that eight new anchor sets are necessary.
+A nearest-set route might work, but it must prove those state relationships rather than infer them
+from a query's name or geometric distance.
+
+### What the alternatives would show
+
+- **Reuse a nearby complete demo:** [INFERENCE] Link and Dampé would relocate to one of the three
+  staged big-hit scenes rather than show a local rise at the requested ordinary patch. The native
+  lookup, soil marking and actual prop position remain unproved.
+- **Ordinary shovel animation, then item-get:** the ordinary item-get presentation avoids the
+  big-hit camera anchors, but would omit the rising-soil prize. It needs a validated paid-completion
+  splice, genuine once guard, correct soil/control/tour tail and no cleanup of an uncreated prop.
+  Jumping directly to the grant is not that implementation; selecting a fixed response or fee to
+  avoid native stored state would also change the payment behavior.
+- **Any of the three big-hit soils:** these have complete native scene sets, making this the nearest
+  structurally prepared extension. It is not built or played and is not a substitute labelled “anywhere.”
+- **Existing fixed B:** the only implemented guaranteed route; retained unchanged, still built,
+  not played. The earlier boot checks do not prove a completed dig.
+
+### First-dig and persistence contract
+
+“First” must mean the first completed eligible paid award, not a click, initial fee, lottery call
+or shovel start. No attempt counter should consume an unclaimed reward.
+
+| Case | Required behavior and evidence limit |
+|---|---|
+| Initial funds below 10 rupees | Native refusal precedes debit/preparation; no award or completion write. |
+| Extra payment declined | Initial fee remains spent; no award. The next eligible completion must still qualify. Native refusal learns the response point. |
+| Extra payment unaffordable | No award; preserve the fee-specific refusal/learned-response path. Heart-route extra fees are 5/10/20, not always 5. |
+| Same-soil retry after decline | Separate `Event155` lottery; native valid 6/7 paths read stored response state. A different soil can instead take `Event219`. Both routes need proof. |
+| Leaving mid-dig | Do not consume the reward before the real grant. Whether departure/cancel/save is available during the event, and how interruption returns, is not settled by the files. No crash/refund guarantee is claimed. |
+| Save and Continue before award | Unclaimed reward remains obtainable; an earlier debit is not collection. |
+| Save and Continue after award | Inventory and completion persist; no second grant at any soil. |
+| Graveyard re-entry or later-night tour | Unclaimed stays available; claimed stays ordinary, independent of transient tour/learned state. |
+
+`GameDataList` assigns the completion flag to save index 0, which its metadata names as
+`slot_%02d/progress.sav`; its default is false and reset value is 8. `Played` is saved too.
+`Start`, `End` and `DigFromTalk` are unsaved. Learned response/dug pointers have `IsRecord=false`.
+This supports separating lifetime reward ownership from tour state; it does not prove reset timing
+or atomicity between inventory credit and a separate flag action.
+
+Clawshot's existing genuine-grant guard checks that saved completion flag inside `Event449` and
+writes it immediately after the item-get returns; native `Event357` writes it again in the later
+closing tail. An anywhere mode must retain that guard and restore ordinary native result handling
+after payment, not merely force a prize branch forever. Interruption between separate actions remains
+a runtime question, including for the held fixed prototype.
+
+### Conditional proof rows and next action
+
+Two **unstaged, conditional** Longshot 4 checklists are prepared privately, 4 minutes each:
+
+1. First completed paid dig at an identified ordinary patch far from the Hylian Shield grave;
+   actual prize presentation/inventory, ordinary repeat, then Save and Continue repeat.
+2. Decline extra payment at one patch, accept at a different patch, then leave/re-enter and
+   verify ordinary results with no duplicate.
+
+They reuse the provenance-recorded private Royal Tomb baseline, account ending `0001`, slot 03:
+child Graveyard B approach, Sun's Song owned, 80 rupees, no clock edit. Walking away from B and
+making night count inside the caps. They require an annotated ordinary-soil approach reference,
+a reviewed route, approved seed builds, shared revision-3 staging and a maintainer boot check
+before being offered to Kareem. No such packet or staging receipt exists.
+Drop row 2 first only for triage; decline/re-entry then remain unproved. The different-soil row
+does not itself prove the same-soil learned shortcut. Two rows also do not certify all eleven soils,
+low funds, mid-dig interruption or a later night.
+
+**Next evidence needed:** establish the native nearest-demo/prop/dug-soil relationship on an
+ordinary patch, or validate a complete ordinary-dig handover design without relying on that scene.
+The observed row must show the paid patch, any relocation, shovel/prop/camera agreement, wallet
+changes, exactly one usable inventory award, cleanup and control return, plus the runtime's
+modified-flow/carrier loading evidence. A guessed route and synthetic query results are not proof.
+No seed-build GO was requested for an unsupported implementation.
+
+A Longshot 3.2.0 headless proof would require, in order:
+
+1. A reviewed private packet and copied library account/slot.
+2. A verified night setup using owned Sun's Song, not a guessed clock field.
+3. Confirmation that Dampé is present in the digging schedule.
+4. Screenshot/prompt and position-guided travel to an identified ordinary soil.
+5. Bounded movement that stops on unexpected prompts, position or height.
+6. Read-before-press handling of initial and extra payment, including a separate decline arm.
+7. Modified-resource loading evidence and captures of shovel, prize and control return.
+8. Private saved inventory/completion comparison after a clean stop.
+9. Reload/revisit evidence of no second grant.
+10. The shared foreign-game guard and orchestration lock, with a finite cap.
+
+No headless driver was written or run.
+
+### Verification for this study
+
+Only read-only native-data probes and evidence reads ran; both probes exited 0. Source hashes and
+decoded evidence remain private. No product/test file changed, so no new test was written or run;
+no Ruff, pytest, seed build, gate, sweep, game or launcher ran during the day restriction.
+Existing rows and proof files remain untouched.
+
+The inherited default-off proof records **198 baseline and 198 candidate files, no differences**,
+against `75246ac5528a0181a1590c83b8284418af9d5fb4`. That proof was run before this study, not
+regenerated here; product code has not changed. To compare complete fresh output trees after any
+future implementation, set `BASELINE_PACKET` and `CANDIDATE_PACKET` to approved same-seed/settings
+builds from the pinned baseline and candidate trees, then run:
+
+```sh
+python -c 'import hashlib,os; from pathlib import Path; a,b=(Path(os.environ[n]) for n in ("BASELINE_PACKET","CANDIDATE_PACKET")); h=lambda r:{p.relative_to(r).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in r.rglob("*") if p.is_file()}; x,y=h(a),h(b); d=sorted(k for k in x.keys()|y.keys() if x.get(k)!=y.get(k)); print(len(x),len(y),d); assert x and x==y'
+```
+
+This command was **not run** in this study. Do not overwrite the old packets/proofs.
+For a future product edit, still to run after the required game-closed/process guard:
+scoped Ruff format/lint; synthetic `test_digging.py`, `test_placed_models.py`, `test_gifts.py`
+with `--with pytest-xdist pytest -n 2`, one generator worker and dump variables unset; then
+`test_digging_dump.py` with the three prescribed dump variables only on that command.
+Every seed build, or focused run exceeding two minutes, requires a separate GO.
+
 ## State at round close
 
-Built code head: `7696af46d82c728dd5c02cae680ba72955a91bf7` on `r29/digging`.
-The prototype remains private and default-off; the final disabled-output proof above still applies.
+Built code head remains `7696af46d82c728dd5c02cae680ba72955a91bf7` on `r29/digging`.
+This close changes only this record. The fixed-B prototype remains private and default-off;
+its earlier disabled-output proof still applies. No anywhere mode or new public/CLI/settings
+field, resource-list entry, logic or pool change was added.
 
-| Immutable revision-3 row | Human cap | Required focus |
+Kareem's preference is now first completed paid dig anywhere if playable/provable, with fixed B
+as fallback. The [study above](#first-dig-anywhere) could not establish the ordinary-soil native
+scene/state contract, so anywhere remains **blocked on evidence**, not built. The three big-hit
+soils have scene-complete bindings, but an any-of-three extension is also unbuilt.
+
+| Existing immutable revision-3 row | Human cap | Required focus |
 |---|---|---|
-| `DIGGING-BOOMERANG-v1` | 4 minutes | Ordinary-soil control, first completed paid prize, correct appearance/removal, Save/Continue repeat |
-| `DIGGING-HAMMER-v1` | 4 minutes | Additional-payment decline, guaranteed prize on retry, correct appearance/removal, area re-entry repeat |
+| `DIGGING-BOOMERANG-v1` | 4 minutes | Ordinary-soil control, first completed paid B prize, correct appearance/removal, Save/Continue repeat |
+| `DIGGING-HAMMER-v1` | 4 minutes | Additional-payment decline, guaranteed B prize on retry, correct appearance/removal, area re-entry repeat |
 
-The maintainer reports that both rows booted on **Longshot 4.0.0**, 7 December 2026,
-03:16–03:18: each mounted its private save and reached `Graveyard_Child`, with **zero crashes**
-and **zero player-file changes**. These are successful boot checks, not completed digging visits.
+The maintainer reported that both existing rows booted on **Longshot 4.0.0**, 7 December 2026,
+03:16–03:18: private save mounted, `Graveyard_Child` reached, zero crashes and zero player-file
+changes. No new human result was supplied to this study. Neither boot proves digging.
 
-Still unproven in game: the designated landmark, actual loading of the modified flow/carrier at a
-dig, guaranteed prize after completed payment or a declined-payment retry, visible model/rise/removal,
-correct single award, payment/refusal behavior, and persistence across Save/Continue or re-entry.
-Kareem has not played either row; no human low-funds result or natural-route proof is claimed.
+Still unproven in game: landmark, modified flow/carrier loading at a dig, completed-payment and
+declined-payment retry awards, model/rise/removal, usable single award, native fees/refusals,
+Save/Continue/re-entry persistence, interruption and later-night behavior.
 
-Open decision for Kareem: retain the provisional fixed-spot route, choose a first-valid-dig route,
-an attempt cap, or the native lottery instead; and whether the selected behavior should be always-on
-or a public option. Only the fixed-spot prototype is built. No alternative, public option name,
-wording or default is approved, and nothing here is release-admitted.
+Two conditional anywhere checklists total 8 minutes but are **not staged or runnable** and must
+not be confused with the existing fixed rows. No new build/test/game result is claimed.
+Nothing is release-admitted. Whether any eventual behavior is always-on or public remains undecided.
 
-This close is documentation only. No additional tests or builds were run while the gate held the lock.
+This close is documentation only; no gates ran. The day restriction prohibited new pytest/builds,
+and no unsupported route was implemented merely to produce a test packet.
