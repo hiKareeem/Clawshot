@@ -13,7 +13,7 @@ note = "Keep the number, settings and Clawshot version if you want to make the s
 [runtime]
 label = "Hookshot or Longshot folder (optional)"
 help = "Only needed for Play. For Longshot 4, build the game in the Longshot Launcher first, then choose its launcher folder or data folder. For Longshot 3 or Hookshot, choose the game folder containing bin; a Longshot 3 launcher folder works too. Emulator players can skip this."
-note = "Play uses a built Longshot 4 default when the launcher also keeps Longshot 3. Choosing a Longshot 3 game folder itself still uses Longshot 3. Each seed keeps separate saves: profile/saves on Longshot 4, user on Longshot 3 or Hookshot."
+note = "Clawshot plays the Longshot 4 version your current launcher profile uses, or the launcher's default version when the profile names none. If that version is not built, Clawshot says so and does not switch to another one. Choosing a Longshot 3 game folder itself still uses Longshot 3. Each seed keeps separate saves: profile/saves on Longshot 4, user on Longshot 3 or Hookshot."
 [dump]
 label = "Game dump"
 help = "Choose the extracted romfs folder, full .nup or .nx for your copy of the game. Clawshot checks that it is the supported game version."

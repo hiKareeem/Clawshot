@@ -38,9 +38,10 @@ that output. Clawshot is not affiliated with or endorsed by Nintendo.
    leave them alone for a first seed, then choose **Generate seed**. Wait for **Seed ready**.
    **Play note (spoilers)** is optional: it reveals item locations and all shuffled rewards; it does not open automatically.
 5. **Hookshot or Longshot:** on Game, select your runtime and press **Detect**. For **Longshot 4** (Launcher 2),
-   choose the launcher folder or its data folder. Play uses the default built 4 version even if the launcher also
-   keeps 3.x builds; choosing a 3.x game folder containing `bin` directly still uses 3.x. For Hookshot, choose
-   its game folder containing `bin`. Quit any running game and wait for any Longshot start or build to finish,
+   choose the launcher folder or its data folder. Play uses the Longshot 4 version your current launcher profile
+   uses (the one the launcher's own Play starts), or the launcher's default version when the profile names none,
+   even if the launcher also keeps 3.x builds; choosing a 3.x game folder containing `bin` directly still uses 3.x.
+   For Hookshot, choose its game folder containing `bin`. Quit any running game and wait for any Longshot start or build to finish,
    then press **Play**. If Longshot 4 needs preparing, start the game once from the Longshot Launcher,
    let it finish preparing, quit, then press **Play** again. Build it there first if it has never been built.
    Start a new game unless continuing this seed. Longshot 4 saves in this seed's own `profile/saves`; Hookshot
