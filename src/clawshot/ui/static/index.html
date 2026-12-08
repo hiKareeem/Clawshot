@@ -14,6 +14,10 @@
     <header class="top-band">
       <div class="wordmark">
         Clawshot <span id="version">Local generator</span>
+        <div class="project-links" aria-label="Project and community">
+          <a href="https://github.com/hiKareeem/Clawshot" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://discord.gg/7R5ZXPcJqn" target="_blank" rel="noopener noreferrer">Discord</a>
+        </div>
       </div>
       <nav aria-label="Screens">
         <kbd>Q</kbd
@@ -28,6 +32,10 @@
     </header>
     <div class="workspace">
       <main class="main-panel">
+        <div id="job-connection-warning" class="alert" role="alert" hidden>
+          Can't refresh game and seed status. Retrying automatically. Keep Clawshot's
+          terminal open; if it closed, restart Clawshot and use the new page.
+        </div>
         <div id="alert" class="alert" role="alert" hidden></div>
         <p id="preferences-warning" class="help" role="status" hidden></p>
         <section id="release-banner" class="release-banner" role="status" hidden>

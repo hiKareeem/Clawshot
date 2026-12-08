@@ -56,6 +56,10 @@ RESET = b"\xff\xff"
 PAGE_BREAK = Tag(0, 4, b"")
 SHEIK_MESSAGES = "EventFlowMsg/Npc_Hylia_Sheik_Adult.msbt"
 SHEIK_TOOL_LABELS = ("Talk_01", "Talk_03")
+SHEIK_ARRIVAL_MESSAGES = "EventFlowMsg/Dm_TimeTemple_0055.msbt"
+# AllSage Event9 -> Event0 runs 0050 then 0055. Event113/115/116/117/118 show this whole
+# Kakariko/tool passage; changing only its final direction leaves the earlier false clue.
+SHEIK_ARRIVAL_LABELS = tuple(f"Dm_TimeTemple_0055_{number:04}" for number in range(24, 29))
 ALTAR_MESSAGES = "EventFlowMsg/SignboardWood.msbt"
 ALTAR_LABEL = "TempleOfTime_000"
 DIARY_MESSAGES = "EventFlowMsg/Diary_Hylia_Dampe_Adult.msbt"
@@ -401,10 +405,10 @@ def hint_changes(
 
 
 def sheik_hint_changes(romfs: str | Path, hookshot_locations: Sequence[str]) -> FileChanges:
-    """Replace both vanilla tool directions with a true seed location (or omit the tool for a slice).
+    """Replace repeat and first-adult-arrival tool directions with a true location (or neutral slice text).
 
     English in all language archives follows D26, independently of Gossip Stone mode or free travel.
-    Only the placed NPC's two tool messages change; his dialogue flow and the Prelude scene stay native.
+    Only text changes; the arrival, NPC dialogue and Prelude flows stay native.
     """
     if hookshot_locations:
         location = min(hookshot_locations)
@@ -412,16 +416,45 @@ def sheik_hint_changes(romfs: str | Path, hookshot_locations: Sequence[str]) -> 
     else:
         line = "There are many paths ahead. Choose your next destination with care."
 
+    arrival_lines = (
+        (
+            "Link, you will need a tool to reach it.",
+            line,
+            "It will carry you across the broken steps.",
+            "It may open other paths as well.",
+            "Your first order of business is to find it.",
+        )
+        if hookshot_locations
+        else (
+            "The road ahead may lead far from the old paths.",
+            line,
+            "Use the equipment you find to explore.",
+            "A new tool can open paths you could not take before.",
+            "Choose your next destination with care.",
+        )
+    )
+    lines = {
+        SHEIK_MESSAGES: dict.fromkeys(SHEIK_TOOL_LABELS, line),
+        SHEIK_ARRIVAL_MESSAGES: dict(zip(SHEIK_ARRIVAL_LABELS, arrival_lines, strict=True)),
+    }
+
     def transform(data: bytes) -> bytes:
         archive = sarc.read(data)
-        if SHEIK_MESSAGES not in archive:
-            raise PatchError(f"no message file {SHEIK_MESSAGES} in the archive")
-        messages = msbt.read(archive[SHEIK_MESSAGES]).messages
-        missing = sorted(set(SHEIK_TOOL_LABELS) - messages.keys())
-        if missing:
-            raise PatchError(f"{SHEIK_MESSAGES}: no message labelled {missing}")
-        edits = {label: stone_line(messages[label], line) for label in SHEIK_TOOL_LABELS}
-        return edit_messages({SHEIK_MESSAGES: edits})(data)
+        edits = {}
+        for file, labels in lines.items():
+            if file not in archive:
+                raise PatchError(f"no message file {file} in the archive")
+            messages = msbt.read(archive[file]).messages
+            missing = sorted(labels.keys() - messages.keys())
+            if missing:
+                raise PatchError(f"{file}: no message labelled {missing}")
+            edits[file] = {
+                label: _giver_line(messages[label], words)
+                if file == SHEIK_ARRIVAL_MESSAGES
+                else stone_line(messages[label], words)
+                for label, words in labels.items()
+            }
+        return edit_messages(edits)(data)
 
     return {archive_path(language): transform for language in languages(romfs)}
 

@@ -45,8 +45,10 @@ STEPS
 3. Quit the game and wait for any Longshot start or build to finish. Run
    "Play seed.bat". Start a NEW GAME unless you are continuing this seed.
    Longshot 4: Play uses this pack's "profile" folder; saved progress lives in
-   profile\saves. Build or rebuild the default version in the Longshot Launcher
-   if Play asks, then retry. The launcher window itself may stay open.
+   profile\saves. If Play asks, start the game once from the Longshot Launcher,
+   let it finish preparing, quit and retry Play. Build it there first if it has
+   never been built. An existing build may only need preparation after an update.
+   The launcher window itself may stay open.
    First Play copies the seed's RomFS and your current Longshot settings once.
    It copies this seed's earlier user\save progress if upgrading; otherwise it
    copies option.sav and account.sav if present, never your ordinary progress.

@@ -412,11 +412,15 @@ def make_seed(
         item_names, hint_changes = hint_step(romfs, out, table)
         changes += (hint_changes,)
     catalog = location_names.load()
-    hookshot_locations = [
-        catalog[name].name if name in catalog else name
-        for name, item in sorted(out.placements.items())
-        if item in ("Hookshot", "Progressive Hookshot")
-    ]
+    hookshot_locations = (
+        []
+        if {"Hookshot", "Longshot", "Progressive Hookshot"}.intersection(out.world.start_items)
+        else [
+            catalog[name].name if name in catalog else name
+            for name, item in sorted(out.placements.items())
+            if item in ("Hookshot", "Progressive Hookshot")
+        ]
+    )
     changes += (text.sheik_hint_changes(romfs, hookshot_locations),)
     changes += (trials.changes(romfs, seed=seed, count=settings.trials_count),)
     fast_files = (
@@ -444,6 +448,11 @@ def make_seed(
     if ocarina_delivery is not None and ocarina_delivery.receipt:
         changes += (ocarina_pickup.receipt_changes(romfs),)
     changes += (ocarina.changes(romfs, prior_changes=changes),)
+    # The carrier's own row/pack precede the ocarina and song cosmetic finalizers.
+    from clawshot.patch import digging
+
+    if digging.CHECK in out.placements:
+        changes += (digging.changes(romfs, out.placements, table, actors=custom.actors),)
     # Cosmetic get-display steps follow settings, not actual placements (PR #41 option 2).
     # Gift-only settings also need the ocarina model: display hand-overs crash with native packs (r22 arms07–09).
     steps: list[str] = []
@@ -550,6 +559,12 @@ def hint_step(romfs: str | Path, seed: Seed, table: item_actors.ItemActors) -> t
     """The seed's hints as text changes: every language archive's stone lines (English: D26) and, with
     ``hints = "always"``, the flow that lets stones speak without the Mask of Truth. Returns the item names used."""
     names = text.item_names(romfs, [hint.item for hint in seed.hints if hint.item], table)
+    # Dungeon families share actor text, so its generic noun loses the key/map's owner.
+    names.update(
+        (item, item)
+        for item in names
+        if seed.world.items[item].type in {"SmallKey", "HideoutSmallKey", "BossKey", "GanonBossKey", "Map", "Compass"}
+    )
     catalog = location_names.load()
     lines = {
         hint.label: stone_hints.text(

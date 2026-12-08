@@ -179,6 +179,22 @@ in chests only; see [Progressive items](#progressive-items).
 | `Token` | All 100 native Gold Skulltulas, off in both presets; needs `Chest` (Token alone is refused). Admitted rewards: native tokens, fixed Boomerang/Hammer, shields/swords/boots/tunics, new empty/Milk bottles, all rupee colours, Heart Pieces/Containers, fixed Nut/Stick capacity, ordinary arrow/bomb/nut/stick bundles, Bombchus, magic jars/spells/arrows, Lens, Echo Gem, Double Defense, Scrub Business Seed, both ocarinas and (with `--songs anywhere`) the twelve songs. Core, packets 1–3 and the separate first-Time-ocarina part passed on rc.3; each catalogue member still needs its own native structural check, not every member/boundary was played. See `src/clawshot/data/token_rewards.toml`. Tokens spill only into shuffled chests; non-token grants add no token. The Field tree works by day, the ranch tower needs night/retrieval, and wetlands needs the child wall kill before the adult crate. |
 | `Rupee` | **Freestanding rupees (experimental)**: off by default and in both presets. All 109 ordinary green/blue/red/purple sources keep their saved `Hash` across all 167 child/adult/Alternative copies; completion is the source, never `IsGet.<reward>`. Pots, crates, enemy/scrub drops and silver rupees stay unchanged. The full delivery palette is the floor palette below, plus all rupee colours; **not arbitrary raw major-item actors such as Hookshot**. Every source admits that palette on every surface class (dry, shallow and deep water, river current, Dampé's race, the scripted Lake letter pair). Kareem's five source/body-family sessions and BBender's phase-2 item plays are not a played pass of every source/reward pair. “Native rupee colours only” means rupee rewards only, not a rupee model secretly granting another item. Missing/held/uncatalogued sources block global admission before native I/O; area slices may contain fewer checks only after global admission. [Source-family evidence and session limits](../plans/rounds/r24-rupees.md), [phase-2 pickup plays](../plans/world-pickups.md#first-phase-2-run-wp13-2026-12-03). |
 
+**Great Fairy heart rewards:** all six fountains have a completed automated visit using
+Clawshot **0.3.7 on Longshot 3.2.0**: Death Mountain summit, Hyrule Castle, Zora's Fountain,
+Desert Colossus, Death Mountain Crater and Ganondorf's Castle. Selected Container/Piece cases
+verified one award, healed hearts, farewell and movement afterward. These are **automated,
+not played by hand; none ran on Longshot 4**. They do not prove every reward/age combination
+or natural access route; Crater used a deliberately adjusted private arrival fixture.
+[Detailed coverage](../plans/rounds/r28-great-fairies.md).
+
+**Dampé's digging tour, in every seed:** his first completed paid dig at the instructed spot
+gives its prize once, with the correct appearance; normal fees still apply. There is no setting.
+At tour start he directs you to the Royal Tomb: face out and dig just past the middle grave
+in the first row of seven. Without Gift shuffle this is the vanilla Piece of Heart; if the
+shuffled check is excluded it gives its assigned non-progression reward. Other soils and
+later digs have ordinary results. Fixed-spot Boomerang/Hammer plays passed on Longshot 4.0.0;
+song appearances remain built, not played ([coverage](../plans/rounds/r29-digging.md)).
+
 **Dampé's race:** rupees you take stay gone, so you can rerun the race to collect the rest.
 
 **Zora's River current:** in Kareem's session, rewards lying in the current stayed where they were
@@ -1121,10 +1137,11 @@ source/target combination or a complete playthrough.
 Gossip Stones give English hints in all 16 language archives. `--hints always` is the default;
 `--hints mask` restores the Mask of Truth requirement. The balanced distribution includes required-route,
 barren-area and item hints. Location hints never name junk. The no-mask lines and corrected highlight
-reset were observed in game; that is not certification of every distribution. Both native Sheik
-Hookshot-direction lines are replaced with a seed location holding the Hookshot or a Progressive
-Hookshot (any copy is the Hookshot while none is owned), or omit the tool if none exists in a
-partial world. This text is built/read-back-tested, not separately player-accepted.
+reset were observed in game; that is not certification of every distribution. Sheik's two repeat
+Hookshot directions and the first adult-arrival passage point to a seed location holding the Hookshot
+or a Progressive Hookshot (any copy is the Hookshot while none is owned), or omit the tool if none
+exists in a partial world. This also covers free time travel, when Sheik leaves after the arrival
+scene. The arrival correction is built/read-back-tested, not separately player-accepted.
 
 The generator also accepts `--hint-distribution strong`, `very_strong` and `useless`.
 Strong favors required routes and barren areas; Very strong raises those weights and

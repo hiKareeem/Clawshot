@@ -1,10 +1,9 @@
 # Round 21 (cs21d): child Gold Skulltulas whose OoT Randomizer rule has no kill. Remake build e0f3ccfa.
-# Kareem, 2026-11-22, in game: the Lon Lon Ranch tree and Market guard-house Gold Skulltulas pop out after the
-# bonk/crate and still need killing; many early child tokens need a sword, Slingshot or Boomerang. In the dump each
-# is an Enemy_Skulltula_Gold with Enemy_Skulltula_Gold_AppearPopOut, the enemy whose death creates the token
-# (patch/tokens.py check_source: LifeDepleted drops it). The kill uses can_child_attack, as the other child token
-# rules do (KF GS Know It All House, ZR GS Ladder, LH GS Small Island). Kakariko's four night tokens get the same
-# in remake/child_kakariko.toml. Audit and list: plans/rounds/r21-sticks.md.
+# Kareem, 2026-11-22, in game: pop-out Gold Skulltulas still need killing. The tree rules retain
+# can_child_attack; Market's crate has a played local-pot exception below. In the dump each is an
+# Enemy_Skulltula_Gold with Enemy_Skulltula_Gold_AppearPopOut, whose death creates the token.
+# Kakariko's four night tokens retain the kill in remake/child_kakariko.toml.
+# Audit and list: plans/rounds/r21-sticks.md.
 
 [locations."LLR GS Tree"]
 rule = "is_child and can_bonk and can_child_attack"
@@ -12,9 +11,9 @@ was = "is_child and can_bonk"
 source = "Overworld.json:2798. Kareem, 2026-11-22, in game: the Gold Skulltula pops out of the tree after the bonk and must be killed. HyruleField Child/Adult Static Enemy_Skulltula_Gold Hash 341792603838029977 (-40,158,201), AppearPopOut. plans/rounds/r21-sticks.md."
 
 [locations."Market GS Guard House"]
-rule = "is_child and can_break_crate and can_child_attack"
+rule = "is_child and can_break_crate"
 was = "is_child and can_break_crate"
-source = "Overworld.json:1528. Kareem, 2026-11-22, in game: the Gold Skulltula pops out of the crate and must be killed. Market_Child_Static Enemy_Skulltula_Gold Hash 8942465719711548237 (17,102,58), AppearPopOut. plans/rounds/r21-sticks.md."
+source = "Overworld.json:1528. PLAYED: Kareem, 2026-12-06, Clawshot 0.3.8 / Longshot 4.0.0: broke the crate, killed the popped-out Skulltula with a pot thrown from the same room, walked into its token. Market_Child_Static Enemy_Skulltula_Gold Hash 8942465719711548237; 44 nearby Obj_Pot_A_01 placements, with liftable/grab and attack components in their actor pack. No carried weapon required. plans/rounds/r29-small-fixes.md."
 
 [locations."ZF GS Tree"]
 rule = "is_child and can_bonk and can_child_attack"

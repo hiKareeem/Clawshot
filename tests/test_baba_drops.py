@@ -40,7 +40,9 @@ def test_early_adult_sword_no_longer_arms_weaponless_child_skulltulas():
     search = Search(world, ["Met Child Zelda", "Master Sword"])
     assert search.can_reach("KF Outside Deku Tree", ADULT)
     assert not search.inventory(CHILD).get("Deku Stick Drop")
-    targets = ("HF GS Lone Tree", "LLR GS Tree", "Market GS Guard House", "HC GS Tree")
+    # Market's crate token uses a pot from its own room, not a carried child weapon.
+    assert search.can_access(world.locations["Market GS Guard House"], CHILD)
+    targets = ("HF GS Lone Tree", "LLR GS Tree", "HC GS Tree")
     for name in targets:
         assert not search.can_access(world.locations[name], CHILD), name
     search.collect("Buy Deku Stick (1)")

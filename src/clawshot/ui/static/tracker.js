@@ -836,6 +836,7 @@ function parseDungeonNames(fragment) {
     const add = (term, value) => { if (value) list.append(node("dt", "", term), node("dd", "", value)); };
     add("State", stateWords(state, noSaveNow));
     add("In logic", logicWords(entry));
+    if (state.inLogic === false) add("Shelf release", (check.stock_release?.[view.key] || []).join(" "));
     // In logic can ride on silver-rupee puzzles the save shows unsolved but the route can clear on the way: name
     // them for the selected age. Wording only — no marker, and never a claim the check or a puzzle is collected.
     const puzzles = state.inLogic === true ? check.after_puzzles?.[view.key] || [] : [];

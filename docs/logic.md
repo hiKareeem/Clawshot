@@ -114,11 +114,13 @@ by chance). Loose sticks outside pots (Deku Tree grass, a Lake Hylia floor stick
 The tracker's in-logic view rebuilds the same world, so it follows.
 [Pot-source evidence](../plans/rounds/r21-sticks.md), [Baba drop audit](../plans/rounds/r22-tracker.md).
 
-**Child Gold Skulltulas need a kill (0.2.6).** A token is the death drop of its Gold Skulltula, so a
-child token needs `can_child_attack` like the rest: `LLR GS Tree` and `Market GS Guard House` (Kareem, in
-game: the Skulltula pops out of the tree or crate and must be killed), `ZF GS Tree` and Kakariko's four
-night tokens (`remake/child_gs_kills.toml`, `remake/child_kakariko.toml`) were the OoT Randomizer rules
-without one. [Audit](../plans/rounds/r21-sticks.md).
+**Child Gold Skulltulas need a kill.** The Lon Lon Ranch and Zora's Fountain tree tokens and
+Kakariko's four night tokens retain `can_child_attack` (`remake/child_gs_kills.toml`,
+`remake/child_kakariko.toml`; [audit](../plans/rounds/r21-sticks.md)).
+**Market Guard House is the local-pot exception:** Kareem broke its crate, killed the popped-out
+Skulltula with a pot thrown from the same room, and walked into the token (2026-12-06, Clawshot
+0.3.8 / Longshot 4.0.0). It requires only `is_child and can_break_crate`, not a carried weapon.
+The native child room contains 44 liftable pots; this does not loosen either tree rule.
 
 Inside the Graveyard's Shield Grave, child Link can open the chest from the side past the living
 ReDead without a weapon.

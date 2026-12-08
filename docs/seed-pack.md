@@ -79,9 +79,11 @@ Longshot 4 has the build-check limit below.
 ### Longshot 4 Play
 
 Play uses the built default version in Launcher 2. It checks that the build is up to date with the version's
-`Longshot.exe` (Linux: `Longshot`) using `info --profile <absolute profile path> --output json`. If it's unbuilt
-or stale, build it in the Longshot Launcher and retry. Wait for any Longshot start or build to finish and quit
-the game first; the launcher window itself may stay open. Play starts the version's frontend, not the inner
+`Longshot.exe` (Linux: `Longshot`) using `info --profile <absolute profile path> --output json`.
+If refused, start the game once from the Longshot Launcher, let it finish preparing, quit and
+retry Play. Build it there first if it has never been built; an existing build may only need
+preparation after an update. Wait for any start or build to finish and quit the game first;
+the launcher window itself may stay open. Play starts the version's frontend, not the inner
 game executable, with `play --profile <absolute profile path> --output user`
 ([Longshot advanced setup](https://longshot.magicbean.dev/settings/advanced/)).
 

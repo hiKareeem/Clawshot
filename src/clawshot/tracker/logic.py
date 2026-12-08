@@ -57,8 +57,9 @@ from clawshot.tracker import beans, seeds, silver, state
 from clawshot.tracker.seeds import DUNGEON_INFO, OTHER_AREA, Seed, installed_version
 from clawshot.tracker.state import _Reader, skip_fields
 from clawshot.world import fairy_prices
+from clawshot.world.load import load_spec
 from clawshot.world.model import Event, Location, World
-from clawshot.world.rules import ADULT, CHILD
+from clawshot.world.rules import ADULT, ALL_TIMES, CHILD, Compiler, ItemFacts, Rule, RuleError
 from clawshot.world.search import Search
 
 CHILDHOOD = "Sequence_IsChildhood"
@@ -963,6 +964,58 @@ class _RestockLogic:
         return result
 
 
+@cache
+def _stock_releases() -> dict[str, dict[str, str]]:
+    with shops.SHOPS_TOML.open("rb") as stream:
+        return tomllib.load(stream)["availability"]
+
+
+def _stock_rules(world: World) -> dict[str, tuple[Rule, str]]:
+    """Compile the catalog's existing stock-release rules for guidance, never for the search."""
+    releases = {
+        name: row
+        for name, row in _stock_releases().items()
+        if row.get("after") and name in world.locations and world.locations[name].type == "Shop"
+    }
+    if not releases:
+        return {}
+    spec = world_spec()
+    helpers = (load_spec() if spec is None else spec).get("helpers", {})
+    compiler = Compiler(
+        ItemFacts(
+            frozenset(world.items),
+            tuple(name for name, item in world.items.items() if item.bottle),
+            tuple(name for name, item in world.items.items() if item.medallion),
+            tuple(name for name, item in world.items.items() if item.stone),
+        ),
+        {name: value if isinstance(value, str) else value["rule"] for name, value in helpers.items()},
+        world.settings,
+    )
+    result = {}
+    for name, row in releases.items():
+        try:
+            rule = compiler.compile(row["rule"], world.locations[name].region, "tracker shelf release")
+        except RuleError:
+            # Guidance is optional: a handmade/partial world's unknown name must not prevent seed loading.
+            continue
+        result[name] = (rule, row["after"])
+    return result
+
+
+def _stock_hint(entry: Mapping[str, Any], search: Search, rule: Rule, after: str) -> dict[str, list[str]]:
+    """Only an unmet release, for the viewed age; wallet/route failures must not invent a story blocker."""
+    flags = entry.get("in_logic")
+    if not flags:
+        return {}
+    unmet = {age: not rule(search.inventory(age), age, ALL_TIMES) for age in (CHILD, ADULT)}
+    notes = {age: [after] for age in (CHILD, ADULT) if not flags[age] and unmet[age]}
+    region = search.world.locations[entry["id"]].region
+    reachable = [age for age in (CHILD, ADULT) if search.can_reach(region, age)]
+    if not flags["either"] and reachable and all(unmet[age] for age in reachable):
+        notes["either"] = [after]
+    return notes
+
+
 class SeedLogic:
     """One loaded seed's logic, kept by the tracker session for as long as the seed stays loaded. The search is
     rebuilt only when the inventory changes (3.5)."""
@@ -976,6 +1029,7 @@ class SeedLogic:
         self._bean_key: frozenset[str] | None = None
         self._bean_world: World | None = None
         world = loaded.world
+        self._stock = _stock_rules(world) if world is not None else {}
         mapping = load_mapping()
         self._puzzles = (
             silver.Collection(
@@ -1180,6 +1234,12 @@ class SeedLogic:
             after = self._after_events(area["checks"], inv, area["in_logic"])
             if any(after.values()):
                 area["after_events"] = after
+            for entry in area["checks"]:
+                if entry["id"] in self._stock and not any(entry.get(key) for key in ("collected", "marked", "skipped")):
+                    rule, after = self._stock[entry["id"]]
+                    notes = _stock_hint(entry, search, rule, after)
+                    if notes:
+                        entry["stock_release"] = notes
 
 
 def _flag_open(

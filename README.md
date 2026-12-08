@@ -41,7 +41,8 @@ that output. Clawshot is not affiliated with or endorsed by Nintendo.
    choose the launcher folder or its data folder. Play uses the default built 4 version even if the launcher also
    keeps 3.x builds; choosing a 3.x game folder containing `bin` directly still uses 3.x. For Hookshot, choose
    its game folder containing `bin`. Quit any running game and wait for any Longshot start or build to finish,
-   then press **Play**. If the Longshot 4 build is missing or stale, build it in the Longshot Launcher and retry.
+   then press **Play**. If Longshot 4 needs preparing, start the game once from the Longshot Launcher,
+   let it finish preparing, quit, then press **Play** again. Build it there first if it has never been built.
    Start a new game unless continuing this seed. Longshot 4 saves in this seed's own `profile/saves`; Hookshot
    and Longshot 3.x keep using `user`. [What Play copies and keeps](docs/seed-pack.md#longshot-4-play).
    **Emulator instead:** back up your normal saves, then **Copy to my emulator**, choose this game's
@@ -148,9 +149,16 @@ unchanged. Kareem played both on Longshot 3.2.0 (2026-11-25), including after a 
 ([recent checks](#recent-in-game-checks), [play record](plans/rounds/r22-games.md)).
 
 **With Gift shuffle:** the child Market Potion Shop bottle tutorial and Dampé's graveyard
-digging prize give shuffled rewards. Both passed their in-game checks on 2026-11-10
-([play records](plans/playtest/answers.md)). The shop's corrected swap passed re-entry and shopping;
-Dampé still shows a heart prize but gives the shuffled item.
+digging prize give shuffled rewards. The shop's corrected swap passed re-entry and shopping
+([play records](plans/playtest/answers.md)).
+
+**In every seed, Dampé's first completed paid dig at the instructed spot gives its prize once,
+with the correct appearance; normal fees still apply.** He gives directions when the tour starts:
+go to the Royal Tomb, face out, and dig just past the middle grave in the first row of seven.
+Without Gift shuffle the prize is the vanilla Piece of Heart; an excluded shuffled check gives
+its assigned non-progression reward. Other soils and later digs retain ordinary results.
+Kareem played the fixed spot with Boomerang and Megaton Hammer on Longshot 4.0.0; song appearances
+are built, not played ([digging coverage](plans/rounds/r29-digging.md)).
 
 With **Gift** on, **Medigoron, Granny and the Wasteland carpet seller** each sell one shuffled
 item once at their normal price, then return to normal sales. Granny refills an existing empty
@@ -372,6 +380,15 @@ Kareem checked the tracker with prepared saves and the unmodified game, and chec
   remain untried ([played result](plans/rounds/r27-stable-obs.md#played-results)).
 
 Story-dialogue skipping is not available yet; it is withdrawn for 0.2.3.
+
+### Automated Great Fairy checks
+
+All six fountains have a completed automated heart-reward visit on **Longshot 3.2.0 with
+Clawshot 0.3.7**: Death Mountain summit, Hyrule Castle, Zora's Fountain, Desert Colossus,
+Death Mountain Crater and Ganondorf's Castle. The selected cases verified the award, healed
+hearts, farewell and return of movement. **These were not played by hand and were not run
+on Longshot 4.** Not every reward/age combination or approach route is covered
+([visit evidence and fixture limits](plans/rounds/r28-great-fairies.md)).
 
 ### Known issues
 
