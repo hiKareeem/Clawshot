@@ -54,8 +54,10 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
   - for **Longshot 4 (Launcher 2)**, the launcher's program folder or its data folder: by default
     `%LOCALAPPDATA%\Longshot\data` on Windows, `Longshot/data` beside the portable launcher, or
     `~/.local/share/longshot` on Linux ([Longshot folder guide](https://longshot.magicbean.dev/saves/#where-the-files-go)).
-    A mixed launcher folder uses the default built Longshot 4 version rather than a 3.x build. If it isn't
-    built, build it in the launcher and Detect again;
+    Clawshot plays the Longshot 4 version your current launcher profile uses, or the launcher's default version when the profile names none. If that version is not built, Clawshot says so and does not switch to another one.
+    Build it in the launcher and Detect again. Each Play follows that choice even for a seed already
+    started on another 4.x version; keep your current launcher profile on 4.0.0 to stay there.
+    Recorded Play checks used 4.0.0; 4.1.0 is not tested;
   - a Hookshot or Longshot 3.x game folder holding `bin` (`bin/hookshot.exe` or `bin/longshot.exe` on
     Windows, `bin/hookshot` or `bin/longshot` on Linux). Selecting a 3.x game folder directly still uses 3.x;
   - a Longshot 3.x launcher folder: the portable program folder or its `LongshotLauncher-data`, the installed
@@ -190,9 +192,9 @@ Later gameplay checks passed on **Longshot 3.0.0** and **3.2.0**, including stor
 2026-11-25 ([played results](../plans/rounds/r22-scenes.md#v2-played-acceptance-and-withdrawn-equipment-intervention)).
 Not every item or route has been played.
 On **Longshot 4.0.0**, Kareem made a new seed, started it through **Play**, saved and continued it, and
-the tracker followed his tested chests (2026-12-06, private test build). Moving an existing Longshot 3 seed,
+the tracker followed his tested chests (2026-12-06, a Clawshot test build, not the published 0.3.8 download). Moving an existing Longshot 3 seed,
 including its manual marks and skips, was tested by automated runs, not played by hand. Linux Play remains
-unplayed; this does not certify every item, slot or manual-loading workflow.
+unplayed; this does not certify every item, slot or manual-loading workflow. Longshot 4.1.0 is not tested.
 
 ## Update check
 
@@ -426,10 +428,13 @@ Not every item or route has been played.
   or `bin/hookshot` on Linux, then press **Detect**. Update or repair Hookshot if refused. A Linux
   source-build folder without `bin/hookshot` is not enough. Hookshot's GitHub repository has been offline
   since 2026-11-13.
-- **Longshot 4:** get the Longshot Launcher from <https://longshot.magicbean.dev/download> and build the
-  default version from your own dump. On Game, choose the launcher folder or its data folder and press
+- **Longshot 4:** get the Longshot Launcher from <https://longshot.magicbean.dev/download>.
+  Clawshot plays the Longshot 4 version your current launcher profile uses, or the launcher's default version when the profile names none. If that version is not built, Clawshot says so and does not switch to another one.
+  Build that version from your own dump. On Game, choose the launcher folder or its data folder and press
   **Detect**. If Play asks for preparation, start the game once there, let it finish preparing,
   quit and try Play again. Build it there first if it has never been built.
+  The seed's save and settings files are kept. Its Longshot version, language, upscaler and game copy follow your current launcher profile each time you press Play.
+  Recorded Play checks used 4.0.0; 4.1.0 is not tested.
 - **Longshot 3.x:** choose the game folder containing `bin/longshot.exe` on Windows or `bin/longshot`
   on Linux, or the 3.x launcher folder (see **Game** above), then press **Detect**.
 
@@ -522,10 +527,7 @@ give the version, OS and whole UI error text (terminal error if it never opens).
   a fresh seed with a newer Clawshot and start a new game; keep the old folder and saves.
   Newer versions never put keys there while dungeon items stay home; with **Small keys
   anywhere** a hand chest can hold a small key named to its own dungeon, so it is not lost.
-- Saria's own ocarina looks doubled or mirrored in her farewell when it plays before Gohma, which only an open
-  forest (Forest: closed_deku or open) allows. The unmodified game does the same; Defaults (forest closed) never
-  reach it. It is only cosmetic; **Skip Saria's bridge farewell** skips the movie.
-- Dampé's digging prize and Bombchu Bowling prizes show the original prize but give the seed's item.
+- Bombchu Bowling prizes show the original prize but give the seed's item.
 - **Saves started with older builds:** Save and Continue after an age-unusable pickup before using other
   items; changing areas does not clear the old item-bar jam. New games initialize an empty nut slot (0/20);
   child Bow first followed by Boomerang use without a reload passed Kareem's 2026-11-12 check.

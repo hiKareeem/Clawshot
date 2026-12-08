@@ -34,8 +34,8 @@ STEPS
 1. Unzip into its own new folder, outside your game, Hookshot and Longshot folders.
 2. Run "Make seed.bat". Give it the full .nup or .nx filename OR your romfs folder.
    For Longshot 4 (Launcher 2), choose the launcher folder or its data folder.
-   A mixed launcher folder uses the default built Longshot 4 version. To use
-   Longshot 3.x instead, choose its game folder containing "bin". For Hookshot,
+   Clawshot plays the Longshot 4 version your current launcher profile uses, or the launcher's default version when the profile names none. If that version is not built, Clawshot says so and does not switch to another one.
+   To use Longshot 3.x instead, choose its game folder containing "bin". For Hookshot,
    choose its game folder containing "bin". Leave it empty for emulators.
    It reads your dump without changing it, checks the game version first, then
    builds the seed into the "seed" folder. Wait for "Verified seed".

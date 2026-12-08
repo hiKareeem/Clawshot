@@ -42,7 +42,7 @@ makes them true. The same policy applies to CLI settings strings, app validation
 and native seed generation; new imported OoT keys are not implicitly supported.
 The CS1 codec and standalone logic-model APIs remain generic for research.
 
-**Adult Rolling Goron Din's Fire trick withdrawn (0.3.1).** Kareem's candidate check on
+**Adult Rolling Goron Din's Fire trick withdrawn (0.3.1).** Kareem's in-game check on
 Longshot3.2.0 failed: the cast was too slow even to hit the rolling Goron. The logic no longer
 counts it. `logic_link_goron_dins=true` was already refused by0.3.0's CLI/app/native seed policy
 with “isn't supported in the remake yet”; there was no UI switch to enable it. Explicit `false`
@@ -136,7 +136,7 @@ On-mode spoilers and play notes include a versioned complete map, including reci
 supported ages and native blue-warp landings. Tracker reconstruction validates it against the seed,
 settings and generator; a missing/mismatched map disables in-logic, not ordinary item tracking.
 The Checks tab shows connections only after **Show locations and entrances (spoilers)** is confirmed.
-OBS never receives this map. [Implementation and pending play](../plans/rounds/r25-entrances.md).
+OBS never receives this map. [Played front-door checks and remaining limits](../plans/rounds/r25-entrances.md).
 
 Use a complete, unmodified supported game dump. Before writing a swapped front, the writer
 refuses altered native arrival/start/intro contracts and front-preload resource identities;
@@ -177,7 +177,7 @@ in chests only; see [Progressive items](#progressive-items).
 | `BossHeart` | Eight boss-heart checks, off by default. Limited to the floor palette below. King Dodongo's Hylian Shield grant/no-respawn was observed; not every combination. |
 | `Freestanding` | Fourteen anchored floor Heart Pieces, off by default; the same floor palette below. The Fairy Ocarina is admitted again: the Kakariko Impa's-house Heart Piece spot that gave an empty roof as original child in an earlier build passed on 2026-12-02. Ranch tower Hylian Shield collected/equipped with its saved Hash set; other surfaces, underwater pickup and complete reload coverage are not all verified. |
 | `Token` | All 100 native Gold Skulltulas, off in both presets; needs `Chest` (Token alone is refused). Admitted rewards: native tokens, fixed Boomerang/Hammer, shields/swords/boots/tunics, new empty/Milk bottles, all rupee colours, Heart Pieces/Containers, fixed Nut/Stick capacity, ordinary arrow/bomb/nut/stick bundles, Bombchus, magic jars/spells/arrows, Lens, Echo Gem, Double Defense, Scrub Business Seed, both ocarinas and (with `--songs anywhere`) the twelve songs. Core, packets 1–3 and the separate first-Time-ocarina part passed on rc.3; each catalogue member still needs its own native structural check, not every member/boundary was played. See `src/clawshot/data/token_rewards.toml`. Tokens spill only into shuffled chests; non-token grants add no token. The Field tree works by day, the ranch tower needs night/retrieval, and wetlands needs the child wall kill before the adult crate. |
-| `Rupee` | **Freestanding rupees (experimental)**: off by default and in both presets. All 109 ordinary green/blue/red/purple sources keep their saved `Hash` across all 167 child/adult/Alternative copies; completion is the source, never `IsGet.<reward>`. Pots, crates, enemy/scrub drops and silver rupees stay unchanged. The full delivery palette is the floor palette below, plus all rupee colours; **not arbitrary raw major-item actors such as Hookshot**. Every source admits that palette on every surface class (dry, shallow and deep water, river current, Dampé's race, the scripted Lake letter pair). Kareem's five source/body-family sessions and BBender's phase-2 item plays are not a played pass of every source/reward pair. “Native rupee colours only” means rupee rewards only, not a rupee model secretly granting another item. Missing/held/uncatalogued sources block global admission before native I/O; area slices may contain fewer checks only after global admission. [Source-family evidence and session limits](../plans/rounds/r24-rupees.md), [phase-2 pickup plays](../plans/world-pickups.md#first-phase-2-run-wp13-2026-12-03). |
+| `Rupee` | **Freestanding rupees (experimental)**: off by default and in both presets. All 109 ordinary green/blue/red/purple sources keep their saved `Hash` across all 167 child/adult/Alternative copies; completion is the source, never `IsGet.<reward>`. Pots, crates, enemy/scrub drops and silver rupees stay unchanged. The full delivery palette is the floor palette below, plus all rupee colours; **not arbitrary raw major-item actors such as Hookshot**. Every source admits that palette on every surface class (dry, shallow and deep water, river current, Dampé's race, the scripted Lake letter pair). Kareem's five source/body-family sessions and BBender's later item plays are not a played pass of every source/reward pair. “Native rupee colours only” means rupee rewards only, not a rupee model secretly granting another item. Missing/held/uncatalogued sources block global admission before native I/O; area slices may contain fewer checks only after global admission. [Source-family evidence and session limits](../plans/rounds/r24-rupees.md), [later pickup plays](../plans/world-pickups.md#first-phase-2-run-wp13-2026-12-03). |
 
 **Great Fairy heart rewards:** all six fountains have a completed automated visit using
 Clawshot **0.3.7 on Longshot 3.2.0**: Death Mountain summit, Hyrule Castle, Zora's Fountain,
@@ -187,13 +187,19 @@ not played by hand; none ran on Longshot 4**. They do not prove every reward/age
 or natural access route; Crater used a deliberately adjusted private arrival fixture.
 [Detailed coverage](../plans/rounds/r28-great-fairies.md).
 
+Kareem later accepted shuffled Heart Container visits at the summit, Hyrule Castle, Crater and
+Ganondorf's Castle on Longshot 4.0.0 (2026-12-07). The summit did not repeat its reward on a second
+visit. Ganondorf's Castle still showed a false Double Defense outline on the older hearts until pause.
+Zora's Fountain, Desert Colossus, other rewards/languages and natural Crater travel are not thereby played. [Played visits](../plans/rounds/r29-fairy-text.md#played-results).
+
 **Dampé's digging tour, in every seed:** his first completed paid dig at the instructed spot
 gives its prize once, with the correct appearance; normal fees still apply. There is no setting.
 At tour start he directs you to the Royal Tomb: face out and dig just past the middle grave
 in the first row of seven. Without Gift shuffle this is the vanilla Piece of Heart; if the
 shuffled check is excluded it gives its assigned non-progression reward. Other soils and
-later digs have ordinary results. Fixed-spot Boomerang/Hammer plays passed on Longshot 4.0.0;
-song appearances remain built, not played ([coverage](../plans/rounds/r29-digging.md)).
+later digs have ordinary results. Kareem checked the directions, an unshuffled Piece of Heart and an
+ordinary result after Save and Continue on Longshot 4.0.0 (2026-12-08). Earlier Boomerang/Hammer appearances passed;
+song appearances and the remaining payment/interruption cases are unplayed ([coverage](../plans/rounds/r29-digging.md#played-results-on-the-shipped-flow)).
 
 **Dampé's race:** rupees you take stay gone, so you can rerun the race to collect the rest.
 
@@ -443,7 +449,7 @@ With `Gift` selected, the child Market Potion Shop bottle tutorial and Dampé's 
 digging prize give shuffled rewards. Both passed their in-game checks on 2026-11-10
 ([play records](../plans/playtest/answers.md)). Accept the shop owner's offer by day; the shuffled
 gift skips the bug-catching lesson. Without `Gift`, the free bottle and lesson stay unchanged,
-and logic still counts that bottle. Digging still shows a heart prize but awards the shuffled item.
+and logic still counts that bottle. The digging prize now uses the appearance described above.
 Market expert wins pay 30 rupees and Kakariko expert wins 70, including the first win. Clawshot's
 held first-expert-check experiment would add a new once-only prize; it is off under every setting.
 
@@ -757,12 +763,13 @@ Whatever the setting, these texts name the given item when a check is shuffled a
 and the Zelda's Notes target of Saria's farewell and the moat, the Deku Tree's farewell and the Key Items screen after
 it, Ruto's line in Jabu-Jabu's Belly, and the marked NPC lines that name the item as the gift or prize, such as the
 shooting galleries', bowling's and Anju's. Song lessons change only marked lines naming the song taught, among them the
-closing lines of Requiem's and Nocturne's lessons. A Great Fairy who gives a spell (Din's Fire, Farore's Wind, Nayru's
-Love) names the given item in the line explaining it; fairy lines about strengthening what Link already has (spin
-attack, magic, defence) and a fairy naming what her sisters give keep their text, as do other lines that only
-describe, remind of or re-offer an item. In each language only the marked words naming the vanilla item are replaced,
-with no grammar fix and no re-wrapping around them; a language whose line does not name the item (it uses a pronoun,
-or names it only in another box) keeps that line.
+closing lines of Requiem's and Nocturne's lessons. When a Great Fairy gives a different shuffled
+reward, her separate explanation of the original gift is omitted; Hyrule Castle's forced Spin Attack
+card is omitted too. Her grant, other animation, recovery and farewell remain. Sister advice keeps
+its words, as do other lines that only describe, remind of or re-offer an item. Elsewhere, only the
+marked words naming the vanilla item are replaced in each language, with no grammar fix or
+re-wrapping; a language whose line does not name the item (it uses a pronoun, or names it only in
+another box) keeps that line.
 
 Not renamed on purpose: Medigoron, Granny and the Wasteland carpet seller say the same lines for their shuffled first
 sale and their native repeat sales, so their offers keep their own words. When Talon's Cucco prize moves, his lines
@@ -787,7 +794,8 @@ the moat (Piece of Heart: Zelda's throw, the moat object's glow and pickup, Link
 Emerald), Impa's and Nabooru's awakenings (Zora's Sapphire, Shadow Medallion) and the Light Arrows scene (Bolero of
 Fire: the ocarina spins with Bolero's effect); unchanged with their vanilla item: Darunia, Zelda's Letter, King Dodongo
 and Phantom Ganon's rewards. BBender's final run (2026-11-28, setting on and off) passed 29 of 30 checks, and his
-reruns passed the Great Fairy lines above. Not played: Biggoron, the Eyedrops trade, Volvagia's and Morpha's rewards
+reruns passed the earlier Great Fairy item-name edits, not the later explanation removal. Not played:
+Biggoron, the Eyedrops trade, Volvagia's and Morpha's rewards
 with another item; they are checked against the written files only ([record](../plans/event-items.md)).
 
 ## Dungeon rewards and Ganon's Castle bridge
@@ -960,9 +968,9 @@ It requires two existing settings ([Master Sword play record](../plans/rounds/r1
   logic has `free_time_travel=true`. `--print-settings` only encodes the string and does not check
   this requirement, so a printed string can still be refused when you generate.
 
-**Candidate v4 played pass, Longshot 3.0.0 stable, 2026-11-20 at 16:21.**
+**Played pass, Longshot 3.0.0 stable, 2026-11-20 at 16:21.**
 Kareem completed the first pull without Master Sword,
-returned to child, then passed the second unowned pull that froze in v3. Zora's River chest granted
+returned to child, then passed the second unowned pull that had frozen in an earlier test build. Zora's River chest granted
 and immediately equipped a usable Master Sword; the owned child/adult round trip also passed.
 Exactly two unowned pulls were played, not three; the maintainer accepted the repeated-path coverage.
 The main v4 control also passed. These checks do not certify a full playthrough or finale refusal.
@@ -991,7 +999,7 @@ closed mode when shuffled songs allow stones before Zelda. The native courtyard 
 early-mode post-pull callbacks do not roll the completed Door quest back.
 Kareem passed the open-mode send-off gate, early-pull escape/moat order repair and immediate
 child-return clock clear on Longshot rc.7, and reports the day/night clock working as expected in his later
-seeds (2026-11-21). The first-arrival lighting repair below has no separate staged v5 check;
+seeds (2026-11-21). The first-arrival lighting repair below has not been checked separately in game;
 the [evidence review](../plans/rounds/r18-docs.md#review-corrections-after-3e31f160cb) retracted the broader pass claim.
 The late first Forest-exit ordering (send-off before the first bridge departure, panorama never played) has
 no separate played check ([time record](../plans/rounds/r16-time.md#late-first-forest-exit-guard)).
@@ -1013,7 +1021,7 @@ courtyard/Impa sequence in logic, even if ocarinas or songs were shuffled elsewh
 (`Met Child Zelda` models the completed send-off). Zelda's Letter stays at Zelda (D31); no child-Zelda
 skip or quest-precompletion patch is offered. The native-data trace is
 [section 46](../plans/03-game-data.md#46-round-14-child-story-and-field-music).
-Kareem passed the staged Longshot story controls on 2026-11-13, including Saria before Darunia and escape/reload.
+Kareem passed the Longshot story checks on 2026-11-13, including Saria before Darunia and escape/reload.
 
 With the return guarantee enabled, native-entrance Chest-only seeds with `song_only` or
 `open` are refused: the return-kit bound needs movable ocarinas and Saria's Song, but those
@@ -1075,8 +1083,8 @@ under every setting ([floor-key record](../plans/rounds/r19-keys.md)).
 Normally four jail keys take part; Rescue one has one. A key can move to a shuffled chest or stay at its guard.
 A replacement on the floor is a red rupee that still looks like a key and keeps the key's get-event/window,
 not silent rupee collection. Each guard's drop, staged event pickup and resting pickup remain one check.
-That completion writes the source's native once-only Bool; the initial silent candidate repeated
-after re-entry and is superseded. Kareem passed one guard/rescue and the repaired 20-rupee drop,
+That completion writes the source's native once-only Bool; an earlier silent replacement repeated
+after re-entry and was repaired. Kareem passed one guard/rescue and the repaired 20-rupee drop,
 including leaving/returning and Continue, on Longshot rc.7 on 2026-11-19. Chest keys credit only
 Fortress inventory, not guard defeat, source collection, carpenter rescues or Spirit progress.
 Talk to the Valley carpenter boss and answer Yes before the jailed carpenters; this enabled the
@@ -1088,6 +1096,8 @@ That is a bounded check, not a full playthrough, so it stays experimental. The c
 The jail sources use stable native actor/Hash identities. The four-fight logic applies only in normal
 Fortress; Rescue one needs only its one-torch guard fight before relying on that shuffled jail-floor reward.
 Native jail-door spending remains unchanged.
+**Known issue:** [a guard's reward can be lost](../README.md#known-issues); leave
+**Fortress jail keys (experimental)** off for new seeds until a fix is available.
 
 The experimental `--dungeon-items all_anywhere` (UI: **All dungeon items anywhere**) also
 releases maps, compasses and boss keys, including Ganon's Castle's boss key, into supported
@@ -1139,9 +1149,11 @@ Gossip Stones give English hints in all 16 language archives. `--hints always` i
 barren-area and item hints. Location hints never name junk. The no-mask lines and corrected highlight
 reset were observed in game; that is not certification of every distribution. Sheik's two repeat
 Hookshot directions and the first adult-arrival passage point to a seed location holding the Hookshot
-or a Progressive Hookshot (any copy is the Hookshot while none is owned), or omit the tool if none
-exists in a partial world. This also covers free time travel, when Sheik leaves after the arrival
-scene. The arrival correction is built/read-back-tested, not separately player-accepted.
+or a Progressive Hookshot (any copy is the Hookshot while none is owned). With a Hookshot-family
+starting item, or no placed copy in a partial world, the directions are neutral. This also covers free
+time travel, when Sheik leaves after the arrival scene. Kareem checked the useful-area arrival line
+on Longshot 4.0.0 (2026-12-07); it fitted its box ([played check](../plans/rounds/r29-small-fixes.md#gate-and-play-result)). Neutral/start-item branches and other languages
+remain unplayed.
 
 The generator also accepts `--hint-distribution strong`, `very_strong` and `useless`.
 Strong favors required routes and barren areas; Very strong raises those weights and
@@ -1164,7 +1176,7 @@ English in every language; spoken audio and all event timing remain native.
 Each reward and region stays on one complete altar line. Door requirements form one
 cumulative sentence across pages, followed by the Rainbow Bridge condition; these
 condition lines are at most36 characters. Page breaks never split a reward/region.
-Kareem passed the staged Fairy refusals, House advice (including after the cure),
+Kareem passed the Fairy refusals, House advice (including after the cure),
 legible Ganondorf subtitle, and bridge-scrub price/grant. On Longshot 3.0.0 (2026-11-21)
 the other three scrub offers (Lost Woods grotto front, Hyrule Field password, Death Mountain
 Crater ledge) also named their real items, and the revised altar passed: one reward per line,
