@@ -92,6 +92,15 @@ _FAIRY_GRANTS = {
     "Dm_FairyFountain_Power": "Event141",
     "Dm_FairyFountain_Wisdom": "Event144",
 }
+# The explanation is a terminal parallel branch in C16, not the recovery/farewell sequence.
+_FAIRY_EXPLANATIONS = {
+    "Dm_FairyFountain_Courage": ("Event116", "Event34", "Dm_fairyFountain_Courage_0004"),
+    "Dm_FairyFountain_Din": ("Event206", "Event44", "Dm_FairyFountain_Din_0006_01"),
+    "Dm_FairyFountain_Frore": ("Event126", "Event31", "Dm_FairyFountain_Frore_0004_01"),
+    "Dm_FairyFountain_Nayru": ("Event109", "Event34", "Dm_FairyFountain_Nayru_0004"),
+    "Dm_FairyFountain_Power": ("Event126", "Event33", "Dm_FairyFountain_Power_0004"),
+    "Dm_FairyFountain_Wisdom": ("Event106", "Event34", "Dm_FairyFountain_Wisdom_0004"),
+}
 _HEART_PREFIX = "ClawshotHeart"
 
 BOWLING_FLOW = "MiniGame_BombchuBowling"
@@ -507,6 +516,35 @@ def _gallery_expert(fc: evfl.Flowchart, step: Gift, item: str) -> None:
         )
     )
     mode.cases = [(case, gate_index if case == 0 else target) for case, target in mode.cases]
+
+
+def _fairy_presentation(fc: evfl.Flowchart, step: Gift) -> None:
+    """Omit only the original gift's explanation and Power's forced Spin Attack guide."""
+    fork_name, talk_name, label = _FAIRY_EXPLANATIONS[step.flow]
+    fork = fc.events[_index(fc, step.flow, fork_name)]
+    talk_index = _index(fc, step.flow, talk_name)
+    talk = fc.events[talk_index]
+    if not (
+        isinstance(talk, evfl.ActionEvent)
+        and fc.actors[talk.actor].actions[talk.action] == "EventTalk"
+        and (talk.params or {}).get("MessageId") == f"EventFlowMsg/{step.flow}:{label}"
+        and talk.next == evfl.NONE
+        and isinstance(fork, evfl.ForkEvent)
+        and fork.forks.count(talk_index) == 1
+        and len(fork.forks) > 1
+    ):
+        raise GiftPatchError(f"{step.flow}: unexpected fairy explanation branch: {fork!r}, {talk!r}")
+    # Keep every sibling branch and the native join: they animate, recover and finish the scene.
+    fork.forks.remove(talk_index)
+    if step.flow == "Dm_FairyFountain_Power":
+        grant = fc.events[_index(fc, step.flow, step.event)]
+        guide_index = _index(fc, step.flow, "Event35")
+        guide = fc.events[guide_index]
+        if grant.next != guide_index or guide != evfl.SubFlowEvent(
+            "Event35", "ActionGuide", "OpenActionGuideSceenForce", params={"ActionGuideType": 5}
+        ):
+            raise GiftPatchError(f"{step.flow}: unexpected Spin Attack guide: {grant!r}, {guide!r}")
+        grant.next = evfl.NONE
 
 
 def _fairy_heart(step: Gift, item: str) -> bool:
@@ -1010,6 +1048,8 @@ def patch_flowchart(fc: evfl.Flowchart, flow: str, changes: Sequence[GiftChange]
             _purchase(fc, flow, change)
         for step in change.steps:
             if step.flow == flow:
+                if _FAIRY_GRANTS.get(flow) == step.event and change.item != step.vanilla_item:
+                    _fairy_presentation(fc, step)
                 _set_item(fc, step, change.item)
                 if change.dungeon_grant is not None:
                     _set_flag_after(fc, step, change.dungeon_grant.field)
