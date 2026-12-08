@@ -12,74 +12,9 @@
 #          per mark in that raw text, in code points, a declined-forms tag counting as its form's length.
 #          A language with no marks keeps its line (it names the item in an earlier box, or nowhere).
 #
-# 166 lines, 2359 line-languages with 2381 marks; from 2403 sheet rows, of
-# which 60 name the item in an earlier box and 42 name it nowhere.
-
-[[line]]
-check = "DMT Great Fairy Reward"
-item = "Item_DinFire"
-file = "EventFlowMsg/Dm_FairyFountain_Din.msbt"
-label = "Dm_FairyFountain_Din_0006_01"
-marks.CNzh = { fingerprint = "f1d1af399f5b8a64", at = [[16, 4]] }
-marks.EUde = { fingerprint = "842ce16128871c33", at = [[44, 17]] }
-marks.EUen = { fingerprint = "2646e5a8f71e2452", at = [[68, 10]] }
-marks.EUes = { fingerprint = "7f54bd769ea768f5", at = [[62, 12]] }
-marks.EUfr = { fingerprint = "faa715e6bddba51a", at = [[53, 10]] }
-marks.EUit = { fingerprint = "e728fd1c7e8c18fc", at = [[64, 12]] }
-marks.EUnl = { fingerprint = "670f7f8e9657405c", at = [[48, 9]] }
-marks.EUpl = { fingerprint = "673e97598091aeb8", at = [[65, 11]] }
-marks.EUru = { fingerprint = "f49cd08726ab629d", at = [[64, 9]] }
-marks.JPja = { fingerprint = "a4069cbbb01a0ef1", at = [[20, 5]] }
-marks.KRko = { fingerprint = "45578a5cf9dc6904", at = [[18, 5]] }
-marks.TWzh = { fingerprint = "90255dbec28dffba", at = [[18, 4]] }
-marks.USen = { fingerprint = "2646e5a8f71e2452", at = [[68, 10]] }
-marks.USes = { fingerprint = "1d59c6befbf16f44", at = [[62, 12]] }
-marks.USfr = { fingerprint = "ba530344a7a0b826", at = [[52, 10]] }
-marks.USpt = { fingerprint = "5cb40720165181ed", at = [[74, 12]] }
-
-[[line]]
-check = "ZF Great Fairy Reward"
-item = "Item_FaroreWind"
-file = "EventFlowMsg/Dm_FairyFountain_Frore.msbt"
-label = "Dm_FairyFountain_Frore_0004_01"
-marks.CNzh = { fingerprint = "f20463f58d59d0d4", at = [[6, 4]] }
-marks.EUde = { fingerprint = "e6fc966444fe4de2", at = [[42, 19]] }
-marks.EUen = { fingerprint = "de350c60ab888705", at = [[12, 13]] }
-marks.EUes = { fingerprint = "c70e91a9bd4d94af", at = [[15, 16]] }
-marks.EUfr = { fingerprint = "29b6d1944f2f0224", at = [[20, 14]] }
-marks.EUit = { fingerprint = "bcb18f12302650bc", at = [[14, 15]] }
-marks.EUnl = { fingerprint = "867370f9b0418381", at = [[40, 12]] }
-marks.EUpl = { fingerprint = "bf635948a47b7c3d", at = [[0, 15]] }
-marks.EUru = { fingerprint = "be3060b381f9036a", at = [[23, 12]] }
-marks.JPja = { fingerprint = "3eba70192e1b36f6", at = [[0, 5]] }
-marks.KRko = { fingerprint = "d276959428e2efcc", at = [[0, 5]] }
-marks.TWzh = { fingerprint = "a3d53c71d094739c", at = [[13, 4]] }
-marks.USen = { fingerprint = "de350c60ab888705", at = [[12, 13]] }
-marks.USes = { fingerprint = "6a199b29121cba8b", at = [[15, 16]] }
-marks.USfr = { fingerprint = "29b6d1944f2f0224", at = [[20, 14]] }
-marks.USpt = { fingerprint = "c1dbc51dc8b540af", at = [[19, 15]] }
-
-[[line]]
-check = "Colossus Great Fairy Reward"
-item = "Item_NayruLove"
-file = "EventFlowMsg/Dm_FairyFountain_Nayru.msbt"
-label = "Dm_FairyFountain_Nayru_0004"
-marks.CNzh = { fingerprint = "377ce68070d26474", at = [[14, 4]] }
-marks.EUde = { fingerprint = "6a69070354da4ca3", at = [[34, 15]] }
-marks.EUen = { fingerprint = "af8f5db7b2b5be7b", at = [[34, 12]] }
-marks.EUes = { fingerprint = "1c1722aa874c9b02", at = [[41, 13]] }
-marks.EUfr = { fingerprint = "f55588522c87149d", at = [[64, 14]] }
-marks.EUit = { fingerprint = "92afd931348dd232", at = [[41, 14]] }
-marks.EUnl = { fingerprint = "b1232a4e5a8a1dc3", at = [[41, 14]] }
-marks.EUpl = { fingerprint = "06d58b90c3003657", at = [[38, 12]] }
-marks.EUru = { fingerprint = "352147eeb27c4155", at = [[39, 12]] }
-marks.JPja = { fingerprint = "3d83641a2e0b6286", at = [[11, 5]] }
-marks.KRko = { fingerprint = "54ad6fcf3332584c", at = [[10, 5]] }
-marks.TWzh = { fingerprint = "6089aa2d8c56eaed", at = [[16, 4]] }
-marks.USen = { fingerprint = "af8f5db7b2b5be7b", at = [[34, 12]] }
-marks.USes = { fingerprint = "c29583a1faa71688", at = [[42, 13]] }
-marks.USfr = { fingerprint = "7bc42285cac5f687", at = [[64, 14]] }
-marks.USpt = { fingerprint = "4bc3df20030f98c8", at = [[38, 13]] }
+# 163 active lines. Original reading: 166 lines, 2359 line-languages with 2381 marks;
+# three post-gift fairy lines are no longer spoken with shuffled rewards.
+# The reading had 2403 sheet rows; 60 named an earlier box and 42 named nothing.
 
 [[line]]
 check = "DMC Great Fairy Reward"

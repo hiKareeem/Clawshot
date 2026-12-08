@@ -81,6 +81,52 @@ def test_dump_six_fairy_heart_grants_and_outer_preloads(romfs, context, heart):
     assert sites <= {row["__RowId"] for row in after}
 
 
+@pytest.mark.dump
+@pytest.mark.parametrize("actor", [NEW_ITEM, "Obj_Heart_Container", "Obj_Heart_Piece"])
+def test_dump_fairy_presentation_preserves_every_other_scene_operation(romfs, context, actor):
+    dicts, files, changes = context
+    awards = [replace(c, item=actor) for c in changes if c.check.endswith(" Great Fairy Reward")]
+    patches = gifts.file_changes(awards, files)
+    for change in awards:
+        (step,) = change.steps
+        path = files[step.flow]
+        raw = dicts.decompress(path, (romfs / path).read_bytes())
+        native = evfl.read(raw)
+        written = evfl.read(patches[path](raw))
+        before, after = native.flowchart, written.flowchart
+        index = {e.name: i for i, e in enumerate(before.events)}
+        fork_name, talk_name, label = gifts._FAIRY_EXPLANATIONS[step.flow]
+        fork, talk = index[fork_name], index[talk_name]
+        assert before.events[talk].params["MessageId"] == f"EventFlowMsg/{step.flow}:{label}"
+        assert after.events[fork] == replace(
+            before.events[fork], forks=[i for i in before.events[fork].forks if i != talk]
+        )
+        assert talk not in reachable(after, after.entry_point("C16").main_event)
+        assert after.events[before.events[fork].join] == before.events[before.events[fork].join]
+        grant = after.events[index[step.event]]
+        setter = after.events[grant.next]
+        assert setter.params == {"GameDataName": change.flag, "Index": -1, "Value": True}
+        assert setter.next == evfl.NONE
+        # Only the grant, saved-source reads and explanation fork may differ. This includes
+        # all recovery/farewell/animation operations, repeats, and the Din no-magic branch.
+        allowed = {
+            fork,
+            index[step.event],
+            *(index[r.split("/")[1]] for award in awards for r in award.rule.given if r.split("/")[0] == step.flow),
+        }
+        unexpected = [
+            (a, b)
+            for i, (a, b) in enumerate(zip(before.events, after.events, strict=False))
+            if i not in allowed and a != b
+        ]
+        assert not unexpected, (step.flow, unexpected)
+        assert after.actors == before.actors
+        assert after.entry_points == before.entry_points
+        assert written.timeline == native.timeline
+        if step.flow == "Dm_FairyFountain_Power":
+            assert index["Event35"] not in reachable(after, after.entry_point("C15-01").main_event)
+
+
 def _intended(fc: evfl.Flowchart, flow: str, changes) -> set[int]:
     """Indices of the game's events a change may touch in ``flow``: the steps, the given reads, the display-only
     windows and Notes targets, and whatever led to a skipped step."""
@@ -88,6 +134,9 @@ def _intended(fc: evfl.Flowchart, flow: str, changes) -> set[int]:
     out = set()
     for change in changes:
         out |= {index[s.event] for s in change.steps if s.flow == flow}
+        if flow in gifts._FAIRY_GRANTS and any(s.flow == flow for s in change.steps):
+            fork_name, _, _ = gifts._FAIRY_EXPLANATIONS[flow]
+            out.add(index[fork_name])
         out |= {
             index[r.split("/")[1]]
             for r in (*change.rule.given, *change.rule.writes, *change.rule.once, *change.rule.display)
@@ -409,6 +458,15 @@ def test_dump_gift_shuffle_moves_great_fairies_through_their_new_flags(romfs):
     _, world = prepare(spec, settings)
     placements = {name: loc.vanilla for name, loc in world.locations.items()}
     baseline = step(placements)  # admitted merchants normalize their saved checks even when unmoved
+    dicts = zsdic.Dictionaries.from_romfs(romfs)
+    versions = {str(k): str(v) for k, v in read_romfs_byml(romfs, dicts, FLOW_VERSIONS)["Versions"].items()}
+    files = flow_files(romfs, versions)
+    assert all(
+        files[s.flow] not in baseline
+        for steps in gifts.check_steps(scan_gifts(romfs), definitions.load()).values()
+        for s in steps
+        if s.flow in gifts._FAIRY_GRANTS
+    )
     placements["DMT Great Fairy Reward"], placements["ZF Great Fairy Reward"] = "Farores Wind", "Dins Fire"
     transforms = step(placements)
     dicts = zsdic.Dictionaries.from_romfs(romfs)
