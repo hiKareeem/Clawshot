@@ -4094,3 +4094,11 @@ where = "Zora's River: riverbed upstream of the Field entrance rocks, in the cha
 oot_randomizer_name = ""
 source = "Native build e0f3ccfa, r24 S0/S2; Banc/ZoraRiver/ZoraRiver_Adult_Dynamic.bcett.byml.zs, Banc/ZoraRiver/ZoraRiver_Child_Dynamic.bcett.byml.zs; Hash 18049114647202169539; Obj_Rupee_Green"
 ids = ["18049114647202169539"]
+
+[[location]]
+location = "ZR GS Ladder"
+name = "Zora River: Waterfall Ivy Skulltula"
+where = "Zora's River: on the wall beside the climbable ivy near the waterfall to Zora's Domain."
+oot_randomizer_name = "ZR GS Ladder"
+source = "Kareem, 2026-12-08: on a wall by the vine climb, still by the waterfall, not a ladder; data/world/remake/child_zora_river.toml: Enemy_Skulltula_Gold_Nocturnal 8695975724114049706 by the climbable ivy near the Domain waterfall (build e0f3ccfa)."
+ids = ["8695975724114049706"]
