@@ -121,3 +121,16 @@ Not staged, booted or played. Shared Longshot 4 staging and an orchestrator boot
 ## Integration
 
 The hidden placement branch inherited the source repair by fast-forward merge, not a conditional copy, and passed its own integrated native cases. Its off-proof baseline is main plus this standalone repair, as approved by the maintainer; the standalone paired packet proof still compares directly to the main base above.
+
+## Played results
+
+**PLAYED, Kareem, 7 December 2026, Longshot 4.0.0, the staged Temple of Time stone row, on product
+head `138331e60159d81193343748bb7c07fb497e6dde`** (merged to main in `ccedd4bb`). The row was staged
+and booted after the section above was written; "Not staged, booted or played" no longer holds for it.
+
+He read the right-hand stone: its hint named a Small Key together with its dungeon, legibly and inside
+the box. His words: "I honestly thought the 'small key' hints were the 'garbage' tier hints lmao, this
+is so much more useful".
+
+Still unplayed: boss keys, the final boss key, maps and compasses, other hint kinds, other languages,
+and rereading the stone after Save and Continue (he did not report that step).

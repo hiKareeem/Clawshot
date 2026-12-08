@@ -304,8 +304,9 @@ and their copied marks without restarting Clawshot.
 Finished slots are `slot_00` through `slot_99` under `profile/saves/save/<uid>/` on Longshot 4 or
 `user/save/<uid>/` on Longshot 3.x. Neither `save-work` nor `modstore` is a save slot; the tracker skips
 both. On Longshot 4.0.0, Kareem saved and continued a new seed and the tracker followed his tested chests
-(2026-12-06, private test build). Moving Longshot 3 saves, settings, manual marks and skips to the profile
-was tested by automated runs, not played by hand. Linux Play and its profile-tracking workflow remain unplayed.
+(2026-12-06, a Clawshot test build, not the published 0.3.8 download). Moving Longshot 3 saves,
+settings, manual marks and skips to the profile was tested by automated runs, not played by hand.
+Linux Play and its profile-tracking workflow remain unplayed. Longshot 4.1.0 is not tested.
 
 For an emulator, choose this game's save folder (containing `slot_NN`), or its enclosing
 user/save folder. Nested user-ID/title-ID folders are searched. Multiple profiles can contain
@@ -456,5 +457,5 @@ available in this mode. The tracker never starts a game, writes a save, or chang
 it writes only its manual-marks file in the preferences folder.
 
 The automated evidence uses synthetic saves, read-only copies of real saves and headless browser
-captures. Those checks do not prove in-game pickup/update behavior; the maintainers' staged
-Longshot acceptance checklist is in `plans/rounds/r14-tracker.md`.
+captures. Those checks do not prove in-game pickup/update behavior; the maintainers' in-game
+Longshot checklist is in `plans/rounds/r14-tracker.md`.

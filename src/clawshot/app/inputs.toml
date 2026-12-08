@@ -12,8 +12,8 @@ help = "Make a new seed while the menu stays usable. Cancel stops this seed with
 note = "Keep the number, settings and Clawshot version if you want to make the same seed again."
 [runtime]
 label = "Hookshot or Longshot folder (optional)"
-help = "Only needed for Play. For Longshot 4, build the game in the Longshot Launcher first, then choose its launcher folder or data folder. For Longshot 3 or Hookshot, choose the game folder containing bin; a Longshot 3 launcher folder works too. Emulator players can skip this."
-note = "Play uses a built Longshot 4 default when the launcher also keeps Longshot 3. Choosing a Longshot 3 game folder itself still uses Longshot 3. Each seed keeps separate saves: profile/saves on Longshot 4, user on Longshot 3 or Hookshot."
+help = "Only needed for Play. For Longshot 4, build the game in the Longshot Launcher first, then choose its launcher folder or data folder. For Longshot 3 or Hookshot, choose the game folder containing bin; a Longshot 3 launcher folder works too. Emulator players can skip this. Recorded Play checks used Longshot 4.0.0; Longshot 4.1.0 is not tested."
+note = "Clawshot plays the Longshot 4 version your current launcher profile uses, or the launcher's default version when the profile names none. If that version is not built, Clawshot says so and does not switch to another one. Choosing a Longshot 3 game folder itself still uses Longshot 3. Each seed keeps separate saves: profile/saves on Longshot 4, user on Longshot 3 or Hookshot."
 [dump]
 label = "Game dump"
 help = "Choose the extracted romfs folder, full .nup or .nx for your copy of the game. Clawshot checks that it is the supported game version."
@@ -54,7 +54,7 @@ label = "Finish the new seed folder"
 help = "Move the finished seed into your new output folder. If another seed is already there, stop instead of replacing it."
 [play]
 label = "Play"
-help = "Play gives this seed separate saves. Longshot 4 copies your current Longshot settings only when it creates profile. If this seed already has Longshot 3 saves in user, it copies those once and leaves user unchanged; otherwise it carries over only your game options, not normal progress. Longshot 3 and Hookshot keep saves in user and copy game options only when that folder is created."
+help = "Play gives this seed separate saves. Longshot 4 copies your current Longshot settings only when it creates profile. If this seed already has Longshot 3 saves in user, it copies those once and leaves user unchanged; otherwise it carries over only your game options, not normal progress. Longshot 3 and Hookshot keep saves in user and copy game options only when that folder is created. The seed's save and settings files are kept. Its Longshot version, language, upscaler and game copy follow your current launcher profile each time you press Play. The launcher default is used when your current profile names no version. Play does not switch to another built version if the selected one is unbuilt. Recorded Play checks used 4.0.0; 4.1.0 is not tested."
 note = "Wait for any Longshot start or build to finish and quit any running game before Play. Longshot 4 must be built in the Longshot Launcher first. Later Plays keep the seed's saves and settings. Play needs Windows or Linux."
 [seeds]
 label = "My seeds"

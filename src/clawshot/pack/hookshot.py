@@ -64,6 +64,7 @@ class GameInfo:
     reason: str
     start_form: str = "legacy"  # legacy bin/<game> --user, or version frontend play --profile
     player_profile: Path | None = None
+    version_id: str | None = None  # Launcher 2 library id, not the release label or a resolved folder's name
 
     @property
     def folders(self) -> tuple[Path, ...]:
@@ -117,54 +118,98 @@ def _child_name(value, what: str) -> str:
 
 
 def _profile_location(selected: Path) -> tuple[Path, Path, Path] | None:
-    """Launcher 2 data, its default version, and current profile; no binaries or saves read.
+    """Launcher data, library record and current profile; no binaries or saves read.
 
-    DOCUMENTED defaults: longshot.magicbean.dev/saves/#where-the-files-go. OBSERVED portable Launcher 2 also keeps
-    its library in LongshotLauncher-data; launcher-settings.json names currentProfile and optional dataFolder.
-    A directly chosen legacy bin/ build remains pinned, even beside a new library.
+    DOCUMENTED: Launcher paths.md puts library.json in launcher settings and versions/profiles in data.
+    https://git.magicbean.dev/MagicBeanDev/LongshotLauncher/src/branch/main/docs/paths.md
+    Settings-directed homes win. Otherwise the documented settings-root registry wins over legacy
+    data-root registries; the documented portable data layout precedes the retained older portable layout.
+    A directly chosen legacy bin/ build stays pinned.
     """
     if _binary(selected):
         return None
-    candidates = [selected, selected / LAUNCHER_DATA, selected / "Longshot/data"]
-    settings_folders = [selected, selected / LAUNCHER_DATA, selected / "Longshot/data", selected / "launcher"]
+    layouts = [
+        (selected / "launcher", selected),
+        (selected / "Longshot/data", selected / "Longshot/data"),
+        (selected / LAUNCHER_DATA, selected / LAUNCHER_DATA),
+        (selected, selected),
+    ]
     if selected.parent.name.casefold() == "programs" and (selected / "LongshotLauncher.exe").is_file():
         local = selected.parent.parent
-        candidates.append(local / "Longshot/data")
-        settings_folders.append(local / "LongshotLauncher")
+        layouts.insert(0, (local / "LongshotLauncher", local / "Longshot/data"))
     elif selected.name.casefold() == "longshotlauncher":
-        candidates.append(selected.parent / "Longshot/data")
+        layouts.insert(0, (selected, selected.parent / "Longshot/data"))
     if selected.name.casefold() == "data" and selected.parent.name.casefold() == "longshot":
-        settings_folders.append(selected.parent.parent / "LongshotLauncher")
-    for folder in settings_folders:
-        settings_file = folder / "launcher-settings.json"
-        if settings_file.is_file():
-            try:
-                settings = _object(settings_file)
-            except (OSError, UnicodeError, ValueError):
-                continue  # Legacy detection never depended on these newer settings.
-            for key in ("dataFolder", "portableHome"):
-                value = settings.get(key)
-                if isinstance(value, str) and value.strip():
-                    home = (folder / value).resolve()
-                    candidates.extend((home, home / "data"))
-    data = next((folder.resolve() for folder in candidates if (folder / "library.json").is_file()), None)
-    if data is None:
+        layouts.insert(0, (selected.parent.parent / "LongshotLauncher", selected))
+    if selected.name.casefold() == "launcher":
+        layouts.insert(0, (selected, selected.parent))
+    if selected.is_dir():
+        for home in sorted(selected.glob("*.AppImage.home")):
+            data = home / ".local/share/longshot"
+            layouts.append((data / "launcher", data))
+            layouts.append((home, home))
+    data = selected / ".local/share/longshot"
+    layouts.append((data / "launcher", data))
+    choice = None
+    for settings_root in dict.fromkeys(root for root, _ in layouts):
+        settings_file = settings_root / "launcher-settings.json"
+        if not settings_file.is_file():
+            continue
+        try:
+            settings = _object(settings_file)
+        except ValueError:
+            continue  # An active layout's unreadable settings are reported below, not used to redirect.
+        for key in ("dataFolder", "portableHome"):
+            value = settings.get(key)
+            if not isinstance(value, str) or not value.strip():
+                continue
+            home = (settings_root / value).resolve()
+            # Retain both observed forms: an explicit data directory, or a portable root containing data/.
+            homes = (home, home / "data")
+            data = next(
+                (
+                    folder
+                    for folder in homes
+                    if any((folder / name).exists() for name in ("library.json", "versions", "profiles"))
+                ),
+                home,
+            )
+            library = settings_root / "library.json"
+            if not library.is_file():
+                library = data / "library.json"
+            if library.is_file():
+                choice = data, library, settings_root
+                break
+        if choice is not None:
+            break
+    if choice is None:
+        # A separate settings-root registry is the documented current format, even if an old data registry survives.
+        choice = next(
+            (
+                (data, root / "library.json", root)
+                for root, data in layouts
+                if root != data and (root / "library.json").is_file()
+            ),
+            None,
+        )
+    if choice is None:
+        choice = next(
+            ((data, data / "library.json", root) for root, data in layouts if (data / "library.json").is_file()),
+            None,
+        )
+    if choice is None:
         return None
-    version = _child_name(_object(data / "library.json").get("default"), "default version")
-    settings = next(
-        (
-            _object(folder / "launcher-settings.json")
-            for folder in (data, *settings_folders)
-            if (folder / "launcher-settings.json").is_file()
-        ),
-        {},
-    )
+    data, library, settings_root = choice
+    settings_file = settings_root / "launcher-settings.json"
+    if not settings_file.is_file():
+        settings_file = data / "launcher-settings.json"
+    settings = _object(settings_file) if settings_file.is_file() else {}
     profile = _child_name(settings.get("currentProfile", "default"), "current profile")
-    return data, (data / "versions" / version).resolve(), (data / "profiles" / profile).resolve()
+    return data.resolve(), library.resolve(), (data / "profiles" / profile).resolve()
 
 
-def _profile_installation(selected: Path, location: tuple[Path, Path, Path]) -> GameInfo:
-    data, version_folder, profile = location
+def _profile_build(version_folder: Path) -> tuple[Path, str | None, bool]:
+    """The version's frontend, label and whether its default game has been built."""
     suffixes = ("", ".exe") if native_suffix() == "" else (".exe", "")
     exe = next(
         (
@@ -177,17 +222,60 @@ def _profile_installation(selected: Path, location: tuple[Path, Path, Path]) -> 
     build = version_folder / "builds/default"
     binary = build / f"longshot-game{exe.suffix}"
     version = _version(build, "Longshot")
+    return exe, version, exe.is_file() and binary.is_file() and bool(version)
+
+
+def _profile_installation(selected: Path, location: tuple[Path, Path, Path]) -> GameInfo:
+    data, library_file, profile = location
+    library = _object(library_file)
+    record = _object(profile / "profile.json") if (profile / "profile.json").is_file() else None
+    # DOCUMENTED: Profiles reference, profile.json v1: version is this profile's choice; none means library default.
+    # https://git.magicbean.dev/MagicBeanDev/Longshot/src/branch/main/docs/dev/reference/profiles.md
+    choice = record.get("version") if record is not None else None
+    version_id = (
+        _child_name(choice, "profile version")
+        if choice is not None
+        else _child_name(library.get("default"), "default version")
+    )
+    version_folder = (data / "versions" / version_id).resolve()
+    exe, version, built = _profile_build(version_folder)
     reason = ""
-    if not exe.is_file() or not binary.is_file() or not version:
-        reason = "Build the game in the Longshot Launcher, then check again. Its default version is not built yet."
-    elif not (profile / "profile.json").is_file():
+    if not built:
+        reason = (
+            "Build the game in the Longshot Launcher, then check again. This version is not built yet. "
+            f"Clawshot looked at {version_folder}."
+        )
+        for other in _subfolders(data / "versions"):
+            if other.resolve() == version_folder:
+                continue
+            try:
+                other_built = _profile_build(other)[2]
+            except (OSError, UnicodeError):
+                continue  # An unreadable alternative cannot be offered as a built game.
+            if other_built:
+                reason += (
+                    f" A built game was found in {other}: choose that version for your current profile "
+                    "in the Longshot Launcher, then check again."
+                )
+                break
+    elif record is None:
         reason = "Open the Longshot Launcher and choose your current profile, then check again."
-    else:
-        record = _object(profile / "profile.json")
-        if record.get("v", 1) != 1 or not isinstance(record.get("game"), str) or not record["game"].strip():
-            reason = "Check your current profile's game copy in the Longshot Launcher, then check again."
+    elif record.get("v", 1) != 1 or not isinstance(record.get("game"), str) or not record["game"].strip():
+        reason = "Check your current profile's game copy in the Longshot Launcher, then check again."
     return GameInfo(
-        "Longshot", selected, data, version_folder, exe, version, None, (), not reason, reason, "profile", profile
+        "Longshot",
+        selected,
+        data,
+        version_folder,
+        exe,
+        version,
+        None,
+        (),
+        not reason,
+        reason,
+        "profile",
+        profile,
+        version_id,
     )
 
 
@@ -279,8 +367,8 @@ def _guess(folder: Path) -> str:
 def detect(folder: Path | str) -> GameInfo:
     """Inspect a chosen folder without starting anything.
 
-    Legacy bin/ builds require HOS_MODS. Launcher 2 uses its library's default built version and the profile start
-    interface instead; the inner game's HOS_MODS bytes do not admit or refuse that layout.
+    Legacy bin/ builds require HOS_MODS. Launcher 2 uses the current profile's version (otherwise the library default)
+    and the profile start interface instead; the inner game's HOS_MODS bytes do not admit or refuse that layout.
     """
     selected = Path(folder).resolve()
     launcher, game_folder, listed = None, selected, None

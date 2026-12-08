@@ -38,13 +38,17 @@ that output. Clawshot is not affiliated with or endorsed by Nintendo.
    leave them alone for a first seed, then choose **Generate seed**. Wait for **Seed ready**.
    **Play note (spoilers)** is optional: it reveals item locations and all shuffled rewards; it does not open automatically.
 5. **Hookshot or Longshot:** on Game, select your runtime and press **Detect**. For **Longshot 4** (Launcher 2),
-   choose the launcher folder or its data folder. Play uses the default built 4 version even if the launcher also
-   keeps 3.x builds; choosing a 3.x game folder containing `bin` directly still uses 3.x. For Hookshot, choose
-   its game folder containing `bin`. Quit any running game and wait for any Longshot start or build to finish,
+   choose the launcher folder or its data folder. Play uses the Longshot 4 version your current launcher profile
+   uses (the one the launcher's own Play starts), or the launcher's default version when the profile names none,
+   even if the launcher also keeps 3.x builds; choosing a 3.x game folder containing `bin` directly still uses 3.x.
+   For Hookshot, choose its game folder containing `bin`. Quit any running game and wait for any Longshot start or build to finish,
    then press **Play**. If Longshot 4 needs preparing, start the game once from the Longshot Launcher,
    let it finish preparing, quit, then press **Play** again. Build it there first if it has never been built.
    Start a new game unless continuing this seed. Longshot 4 saves in this seed's own `profile/saves`; Hookshot
    and Longshot 3.x keep using `user`. [What Play copies and keeps](docs/seed-pack.md#longshot-4-play).
+   Each Play follows that launcher-profile choice, including a seed you already started; it does not
+   keep the first Longshot 4 version for that seed. To stay on 4.0.0, keep that version selected in
+   your current launcher profile. Recorded Play checks used 4.0.0; **4.1.0 is not tested**.
    **Emulator instead:** back up your normal saves, then **Copy to my emulator**, choose this game's
    mod folder and enable only that seed. Existing copies are never replaced.
 
@@ -58,7 +62,7 @@ On **Longshot 3.2.0**, focused story-scene checks passed on 2026-11-25: the moat
 and healed, and Talon's shuffled first prize worked without the milk prop or bottle wording. Not every runtime/item
 combination is played.
 On **Longshot 4.0.0**, Kareem made a new seed, started it through **Play**, saved and continued it,
-and the tracker followed his tested chests (2026-12-06, private test build). Moving an existing
+and the tracker followed his tested chests (2026-12-06, a Clawshot test build, not the published 0.3.8 download). Moving an existing
 Longshot 3 seed to 4 was tested by automated runs, not played by hand. Linux Play remains unplayed.
 
 Keep the terminal open. **My seeds** finds your earlier seeds after a restart. Copy the number,
@@ -157,8 +161,9 @@ with the correct appearance; normal fees still apply.** He gives directions when
 go to the Royal Tomb, face out, and dig just past the middle grave in the first row of seven.
 Without Gift shuffle the prize is the vanilla Piece of Heart; an excluded shuffled check gives
 its assigned non-progression reward. Other soils and later digs retain ordinary results.
-Kareem played the fixed spot with Boomerang and Megaton Hammer on Longshot 4.0.0; song appearances
-are built, not played ([digging coverage](plans/rounds/r29-digging.md)).
+Kareem checked the directions, an unshuffled Piece of Heart and an ordinary result after Save and Continue
+on Longshot 4.0.0 (2026-12-08). Earlier Boomerang and Megaton Hammer appearances passed on 4.0.0;
+song appearances and the remaining interruption/payment cases are not played ([digging coverage](plans/rounds/r29-digging.md#played-results-on-the-shipped-flow)).
 
 With **Gift** on, **Medigoron, Granny and the Wasteland carpet seller** each sell one shuffled
 item once at their normal price, then return to normal sales. Granny refills an existing empty
@@ -170,14 +175,15 @@ Kareem passed the purchases, saved returns and repeat sales on Longshot 3.2.0 (2
 the intact-Knife “come back if it breaks” line is not another purchase offer.
 [Merchant prices and requirements](docs/settings.md#gifts-enabled-versus-held).
 
-Expert galleries and some Skulltula House rewards stay unchanged.
+Expert galleries keep their native repeatable rupee prizes.
+With **Gifts and songs**, the House’s one-time rewards are shuffled. The first 100-token reward holds only junk unless its separate option is enabled. Not every threshold or replacement has been played.
 The 10- and 40-token reward swaps have been observed; the separate 100-token opt-in also passed
-([100-token reward checks](plans/rounds/r19-tokens.md)). This does not certify every threshold or replacement.
+([100-token reward checks](plans/rounds/r19-tokens.md)).
 The Door of Time's earlier song-only and open modes passed a first door/sword-pull check.
 Both wait for Field-arrival clock state and Zelda/Impa's real send-off. The open-mode gate and
 later escape/moat order repair and immediate child-return clock clear passed on Longshot rc.7.
 Kareem reports the Hyrule Field day/night clock working as expected in his seeds since then (2026-11-21); the
-first-arrival lighting repair has no separate staged v5 check. For new seeds; no save-repair or older-seed compatibility guarantee.
+first-arrival lighting repair has not been checked separately in game. For new seeds; no save-repair or older-seed compatibility guarantee.
 
 Cows remain **research only; nothing shipped** ([cow research](plans/rounds/r19-cows.md)).
 Cows, pots and crates are not shuffled. Dungeon reward shuffle is a separate experimental option, off by default; it does not move rewards outside their nine slots.
@@ -222,12 +228,24 @@ plus the linked play records, and [playtest answers](https://github.com/hiKareee
 
 ### Recent in-game checks
 
-**Longshot 4.0.0 (2026-12-06), private test build:**
+**Longshot 4.0.0 (2026-12-06), a Clawshot test build, not the published 0.3.8 download:**
 
 - **Play and the tracker:** Kareem made a new seed, started it in a window, saved and continued through Play.
   The tracker followed his tested chests. Moving a Longshot 3 seed and Linux Play remain unplayed by hand.
 - **After a graphics driver update:** Play asked him to open the Longshot Launcher. After its preparation
   finished and he started the game there once, Play worked again. Clawshot started no build.
+
+**Longshot 4.0.0 (2026-12-07 and 08):**
+
+- **Sheik's first adult arrival:** his Hookshot-area direction fitted its box ([played check](plans/rounds/r29-small-fixes.md#gate-and-play-result)).
+- **Great Fairies:** shuffled Heart Container visits passed at the summit, Hyrule Castle,
+  Death Mountain Crater and Ganondorf's Castle. The summit's second visit only healed and gave
+  sister advice. Ganondorf's Castle's false Double Defense outline is still a cosmetic issue below; other fountains,
+  rewards and languages are not all played ([played visits](plans/rounds/r29-fairy-text.md#played-results)).
+- **Dungeon-name hints:** one Temple of Time stone named a Small Key's dungeon legibly ([played check](plans/rounds/r29-hint-key-names.md#played-results)).
+- **Dampé's dig:** his Royal Tomb directions were readable; the first completed paid dig at the
+  instructed spot gave the native Piece of Heart. After Save and Continue, another soil gave an
+  ordinary result. Earlier checks also showed the Boomerang and Megaton Hammer correctly ([played results](plans/rounds/r29-digging.md#played-results-on-the-shipped-flow)).
 
 
 In-game checks are credited to the people who reported them.
@@ -390,8 +408,34 @@ hearts, farewell and return of movement. **These were not played by hand and wer
 on Longshot 4.** Not every reward/age combination or approach route is covered
 ([visit evidence and fixture limits](plans/rounds/r28-great-fairies.md)).
 
+Later human checks on Longshot 4.0.0 covered four fountains as listed above; they do not turn these
+older automated visits into hand play or qualify Zora's Fountain, Desert Colossus or every reward.
+
 ### Known issues
 
+- **Fortress jail keys (experimental): leave it off for new seeds until a fix is available.**
+  On one 0.3.8 seed played on Longshot 4.0.0, the last guard beaten gave no visible reward and no
+  payment, then the game counted it as collected. That reward was a 20-rupee stand-in, so that
+  seed was not harmed. The cause is traced in the game files, not confirmed in play; a real key
+  could be lost the same way in another seed and leave the Gerudo card out of reach. **0.3.9 does
+  not fix this.** No workaround for a seed already in progress is known.
+- **Longshot 4.1.0 is not tested; recorded Play checks used 4.0.0.** Play follows your current
+  launcher profile's chosen version, or the launcher's default if the profile names none,
+  even for a seed already started on another 4.x version. It neither chooses the newest version
+  nor switches to another built one when the selected version is unbuilt. Keep your launcher
+  profile on 4.0.0 to continue using it. The new detection was checked read-only on one 4.0.0
+  installation, not on the reporting player's unavailable folders or a real Launcher 2.1 setup.
+  The seed's save and settings files are kept. Its Longshot version, language, upscaler and game copy follow your current launcher profile each time you press Play.
+- **Ganondorf's Castle Great Fairy (cosmetic):** with a shuffled Heart Container, a false Double
+  Defense outline appeared on the older hearts, not the new one, and cleared after pausing.
+  The explanation repair does not fix that outline. Her reward was still given.
+- **Great Fairy coverage:** the four human Heart Container visits above do not qualify the new
+  explanation repair at Zora's Fountain or Desert Colossus, every reward, other languages or all
+  reloads. The Crater visit did not test getting there normally. The summit visit started with magic
+  already owned; taking its reward before owning magic has not been played.
+- **Dampé coverage:** songs and other untried rising appearances, insufficient money, leaving
+  mid-dig and later-night tours remain unplayed. The final unshuffled test covered Save/Continue
+  after the award, not every interruption or decline/retry branch.
 - **Crater safety limits:** the summit-side Hammer descent is counted only with the Goron Tunic.
   The Tunic condition is a conservative logic decision after Kareem's no-Tunic heat report.
   The descent wearing the Tunic in a seed and the bean exits remain unplayed.
@@ -460,7 +504,7 @@ On [Longshot 3.x](docs/seed-pack.md#longshot-manual-mods-route), manual loading 
 back them up first.
 
 Hookshot, Longshot 3.x app Play and Lichii have recorded loading/play results. On Longshot 4.0.0, Kareem
-started, saved and continued a new seed through app Play. Other emulator/console layouts remain unverified
+started, saved and continued a new seed through app Play. Longshot 4.1.0 is not tested. Other emulator/console layouts remain unverified
 in game. Use current mod-loading instructions, not an older overlay launcher. Keep packs separate and preserve saves.
 Emulator New Game replaces this game's save progress: back up the entire save folder first. The pack's
 isolated saves do not isolate emulator saves.

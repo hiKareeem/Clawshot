@@ -19,8 +19,9 @@ player-facing summary (steps, known issues, the Discord link); this file has the
    unique to that pack. Do not extract over an old pack.
 4. Run `Make seed.bat`. It asks once for your **`.nup` or `.nx` file, or extracted RomFS folder** and an
    **optional** Hookshot or Longshot folder. For **Longshot 4 (Launcher 2)**, choose the launcher folder or
-   its [data folder](https://longshot.magicbean.dev/saves/#where-the-files-go). Play uses the launcher's
-   default built 4 version even if it also holds 3.x builds. For Hookshot or to stay on Longshot 3.x, choose
+   its [data folder](https://longshot.magicbean.dev/saves/#where-the-files-go).
+   Clawshot plays the Longshot 4 version your current launcher profile uses, or the launcher's default version when the profile names none. If that version is not built, Clawshot says so and does not switch to another one.
+   For Hookshot or to stay on Longshot 3.x, choose
    the game's folder containing `bin`. A 3.x launcher folder also works: Play prefers its recorded default
    build, otherwise the newest.
    Leave it **empty for emulator loading**; Make needs no Hookshot or Longshot installation or executable.
@@ -78,7 +79,8 @@ Longshot 4 has the build-check limit below.
 
 ### Longshot 4 Play
 
-Play uses the built default version in Launcher 2. It checks that the build is up to date with the version's
+Clawshot plays the Longshot 4 version your current launcher profile uses, or the launcher's default version when the profile names none. If that version is not built, Clawshot says so and does not switch to another one.
+It checks that the build is up to date with the version's
 `Longshot.exe` (Linux: `Longshot`) using `info --profile <absolute profile path> --output json`.
 If refused, start the game once from the Longshot Launcher, let it finish preparing, quit and
 retry Play. Build it there first if it has never been built; an existing build may only need
@@ -100,8 +102,13 @@ ordinary logs, caches and recordings can also be written outside the seed profil
   into the new profile once and leaves `user` unchanged. That account's manual tracker marks and skips are
   copied too; the old and new tracker records are independent afterwards. For a new seed, it copies only
   `option.sav` and `account.sav` from the current profile when present, never its progress slots. Missing files
-  are skipped and reported. On later Plays, only the keys needed to select the build are refreshed; the seed
-  profile's saves, game settings, appearance and mod list are kept.
+  are skipped and reported. The seed's save and settings files are kept. Its Longshot version, language, upscaler and game copy follow your current launcher profile each time you press Play.
+  The seed profile's appearance and mod list are kept.
+- **Runtime version:** each Play uses the Longshot 4 version your current launcher profile selects,
+  or the launcher's default when the profile names none. A seed started on 4.0.0 follows a later
+  selection too; it is not pinned to its first version. Keep the profile on 4.0.0 to stay there.
+  An unbuilt choice is refused, not replaced by another built version. Recorded Play checks used
+  4.0.0; **4.1.0 is not tested**.
 - **The move is one-way unless you delete the seed profile.** Once the pack has a Longshot 4 seed profile,
   Play on Longshot 3.x or Hookshot refuses. To go back deliberately, back up and delete this pack's `profile`
   folder yourself. That removes its Longshot 4 saves; the earlier `user` saves remain unchanged.
@@ -111,9 +118,9 @@ ordinary logs, caches and recordings can also be written outside the seed profil
   ([Longshot folder guide](https://longshot.magicbean.dev/saves/#where-the-files-go)).
 
 On Longshot 4.0.0, Kareem made a new seed and used app **Play** to start, save and continue it; the tracker
-followed his tested chests (2026-12-06, private test build). The separate pack setup and manual-loading
+followed his tested chests (2026-12-06, a Clawshot test build, not the published 0.3.8 download). The separate pack setup and manual-loading
 workflows were not part of that hand check. Moving a Longshot 3 seed, including its manual marks and skips,
-was tested by automated runs, not played by hand. Linux Play remains unplayed.
+was tested by automated runs, not played by hand. Linux Play remains unplayed. Longshot 4.1.0 is not tested.
 
 ### Hookshot manual mods route
 
