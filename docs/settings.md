@@ -620,7 +620,10 @@ Great Fairy prices replay through CS1 and use the same 200/500/1000 wallet capac
 Fixed fees retain Lullaby, Din's Fire and entrance requirements; logic assumes rupees can be replenished,
 not a cumulative spending budget. A fee of 0 keeps the native offering choice and displays 0.
 The number is shared by the localized offer, shortfall message, wallet check and actual payment.
-The fixed-fee option is **built, not played** and stays on its feature branch until the played row and gate pass.
+At Courage (Ganon's Castle), Kareem played a fixed fee of 10 on Longshot 4.0.0 on 8 December:
+10 was asked and taken, a heart was awarded without a card or defense outline, and control returned.
+Other fees (including the fee-0 prompt) and other fountains remain unplayed. The option stays on its
+feature branch until its release gate passes; random fees are not implemented.
 
 **Potion shops:** Kareem's 0.2.6 report of a Kakariko Potion Shop shelf that would not sell a shuffled Deku
 Shield, with no prompt, has not been reproduced. On Longshot 3.2.0 (2026-11-25), with no potion-shop change,
