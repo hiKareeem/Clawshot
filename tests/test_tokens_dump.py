@@ -8,6 +8,7 @@ import functools
 from pathlib import PurePosixPath
 
 import pytest
+from test_digging_composition import CARRIER_ROW, expected_carrier_row
 
 from clawshot.census.scan import GAME_DATA_LIST, GOLD_SKULLTULA, scan
 from clawshot.formats import byml, rstb, sarc, zsdic
@@ -16,7 +17,7 @@ from clawshot.generate import tokens as token_policy
 from clawshot.patch import (
     actor_packs,
     containers,
-    event_props,
+    digging,
     getitem,
     items,
     make_seed,
@@ -425,10 +426,15 @@ def test_custom_chest_items_and_token_pickups_write_one_valid_set_of_tables(romf
     before = {path: original(path) for path in TABLES}
     out = tmp_path / "combined"
     write_seed(output, romfs, out)
+    # Gift is off, so the tour still displays its native Piece of Heart; no cosmetic song effect applies.
+    assert output.seed.placements[digging.CHECK] == "Piece of Heart"
+    model = items.load().actor("Piece of Heart")
     for path in TABLES:
         native = {row["__RowId"]: row for row in byml.read(before[path])}
-        # A seed whose settings can put an ocarina in a chest also carries the ocarina get model, its only change to
-        # native rows.
+        if path in (tokens.ACTOR_INFO, tokens.GAME_ACTOR_INFO):
+            native[CARRIER_ROW] = expected_carrier_row(native, path, model)
+        # Gift-capable settings also carry the ocarina get model's native CalcPriority correction;
+        # the separately named digging carrier expectation above accounts for its own appearance.
         if path == getitem.ACTOR_INFO and any(
             step.get(path) is getitem.patch_ocarina_actor_info for step in output.extra_changes
         ):
@@ -440,9 +446,8 @@ def test_custom_chest_items_and_token_pickups_write_one_valid_set_of_tables(romf
         ids = [row["__RowId"] for row in rows]
         assert ids == sorted(set(ids))
         # event-items: the bridge Saria's own actor (every seed) and the event containers of moved gifts add rows;
-        # the placed objects (moat, Ruto's stone) take their shown model's fields in their own native rows.
+        # their own rows only. Gift shuffle is off here, so no native event prop should change.
         event_rows = {saria_farewell.FAREWELL} | {i for i in ids if i.startswith(containers.PREFIX)}
-        placed = {prop.actor for prop in event_props.load().props if prop.part == event_props.PLACEMENT}
         assert set(ids) == native.keys() | expected | (event_rows & set(ids))
         assert saria_farewell.FAREWELL in ids or path not in (getitem.ACTOR_INFO, tokens.GAME_ACTOR_INFO), path
         actual = {row["__RowId"]: row for row in rows}
@@ -450,7 +455,8 @@ def test_custom_chest_items_and_token_pickups_write_one_valid_set_of_tables(romf
             for actor in pickup_builder.large_get_actors():
                 assert actual[actor]["PouchGetType"] == pickup_builder.LARGE  # the Ocarina of Time natively
                 native[actor]["PouchGetType"] = pickup_builder.LARGE
-        assert all(byml.same(row, actual[name]) for name, row in native.items() if name not in placed), path
+        for name, row in native.items():
+            assert byml.same(row, actual[name]), (path, name, byml.difference(row, actual[name]))
         assert original(path) == before[path]
     old_sizes = rstb.read(original(rstb.TABLE_PATH))
     sizes = rstb.read(original(rstb.TABLE_PATH, out / "romfs"))
