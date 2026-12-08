@@ -696,3 +696,20 @@ This follow-up changes the writer registry/audit, native writer-union recipes, t
 composition modules and this record; pinned hint/fairy dependencies were merged as noted above.
 No new manifest entry, public option, settings field, version bump, merge to main or push.
 
+## Played results on the shipped flow
+
+**PLAYED, Kareem, 8 December 2026, Longshot 4.0.0, the staged `DIGGING-ALWAYS-B-v4` row, on product
+head `fb541689e4650840e0fa09616f1f91e0750ae2aa`** (merged to main in `ccedd4bb`): "worked as expected".
+The row's checklist covers Dampé's directions at the tour's start, the first completed paid dig at the
+instructed spot giving one rising Piece of Heart, control returning, then Save and Continue and an
+ordinary result at another soil. This is the pass on the shipped code; it supersedes the "fresh
+four-minute replay remains the maintainer's check" lines above.
+
+The evening before (7 December, Longshot 4.0.0, product head
+`8a37683cb3daf04479f7f4764406b60c2595bbfa`) he played the earlier always-on row: "Dampe's text looks
+good, understandable, first dig rewarded the HP". The flow's step order and one declaration changed
+after that play, which is why the row was repeated on the final head.
+
+Still unplayed on the final flow: a shuffled item at the spot (Boomerang and Megaton Hammer were played
+on the earlier fixed-spot flow only), songs and other get presentations, the decline-then-ask-again
+path, too few rupees, leaving mid-scene, a later night, and other languages.

@@ -135,3 +135,21 @@ Warm PREP now accepts the approved first-present/clean-stop/confirmed-exit evide
 After the final script edits, offline qualification passed **77 stdlib cases**, compilation of **20 scripts**, verification of **13 frozen readers**, shell/PowerShell syntax and **five unchanged real written-input contracts**. This includes the recorded-sample replay, symmetric one-letter boundaries, negative inside-word/other-letter cases, stale-frame refusal, a warm start with no completion/title line, and preserved failure gates for missing/empty/changed/rebuilt/incomplete caches and bad launch/stop/exit evidence. No game, live bridge/process query, pytest or seed build ran during that qualification. It preceded the separate summit-only operator rerun above, whose seven-minute cap was unchanged.
 
 The second packet is frozen with **3,942 file hashes**. All **3,938** pinned files in the first packet were verified unchanged, and the copied seeds, baselines and reader snapshots are byte-identical. Its subsequent summit PASS is a separate attempt; neither offline qualification nor that rerun relabels the original summit or PREP attempt.
+
+## Played results
+
+**PLAYED, Kareem, 7 December 2026, Longshot 4.0.0, the four staged rows, on product head
+`108d506791fceca89e2bf56209675907bcc0d20c`** (merged to main in `ccedd4bb`). He had approved the
+method the same morning ("if a is working, sounds good"). This replaces "built, not played" and
+"No hand row has been played" above for these four rows only.
+
+| Hand row | What he reported |
+|---|---|
+| `HC-HEART-v2` | "anim but no explanation, looks good": the Heart Container was handed over with its animation and without the original gift's explanation. |
+| `DMC-HEART-v2` | "Looks good". The arrival was the edited one described above, so the natural route to that fountain stays unplayed. |
+| `OGC-HEART-v2` | The reward and handover were accepted. The Double Defense border was drawn over the first four hearts but not over the new Heart Container, and was gone after a pause: "Not a big deal". This cosmetic fault is **open**; nothing in this repair addresses it. |
+| `SUMMIT-HEART-v2` | "Perfect, no repeat on second visit, just the heal and hint text sending to HC Fairy". The second visit is the one played repeat. |
+
+Still unplayed: Zora's Fountain and Desert Colossus with this repair, the natural Crater arrival, the
+summit without magic, other rewards and both Piece of Heart transitions, other languages, and
+leaving, re-entering or reloading at any fountain other than the summit's one repeat visit.
