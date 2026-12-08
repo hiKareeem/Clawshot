@@ -8,15 +8,40 @@ import math
 import os
 import subprocess
 import sys
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
+from test_digging_composition import CARRIER_ROW, SONG, SONG_REWARD, expected_carrier_row
+from test_digging_text_composition import DAMPE_SITE, LANGUAGES, assert_directions
 from test_elink_dump import decoded_users
+from test_getitem_ocarina_dump import assert_ocarina_pack, step_module
+from test_hint_dungeon_names import shown
+from test_songs import users_snapshot
 
-from clawshot.formats import byml, elink, rstb, sarc, vfx, zsdic
+from clawshot.census.hints import flow_path
+from clawshot.formats import byml, elink, evfl, msbt, rstb, sarc, vfx, zsdic
 from clawshot.generate import Settings
-from clawshot.patch import OCARINA_GET_MODEL, SONG_GET_EFFECTS, getitem, gifts, make_seed, songs, write_seed
+from clawshot.generate.fill import FillError, allowed, check_beatable
+from clawshot.patch import (
+    OCARINA_GET_MODEL,
+    SONG_GET_EFFECTS,
+    actor_packs,
+    digging,
+    event_lines,
+    getitem,
+    gifts,
+    make_seed,
+    placed_models,
+    saria_farewell,
+    songs,
+    text,
+    write_seed,
+)
 from clawshot.patch import items as item_actors
+from clawshot.patch import (
+    ocarina as ocarina_receipt,
+)
 from clawshot.patch.plan import PatchError, Plan
 from clawshot.patch.shops import actor_path, member_path
 from clawshot.patch.write import write
@@ -122,6 +147,49 @@ def test_dump_pickup_packs_and_rows(applied):
         assert byml.read(pack[songs.elink_member(songs.pickup_name(song))]) == {"UserName": songs.user_name(song)}
 
 
+def _pin_digging_song(seed):
+    """Move the song without inventing or losing items, and keep the tour reachable in a beatable fill."""
+    placements = {name: seed.placements[name] for name in seed.shuffled}
+    target = digging.CHECK
+    source = next(name for name, item in placements.items() if item == SONG_REWARD)
+    displaced = placements[target]
+    assert allowed(seed.world, seed.settings, target, SONG_REWARD)
+
+    def candidates():
+        if allowed(seed.world, seed.settings, source, displaced):
+            yield {source: displaced, target: SONG_REWARD}
+        # A restricted source (or a reward needed before it) can use an early filler check as a third slot.
+        for sphere in seed.spheres:
+            for via in sphere:
+                if via in (source, target) or via not in placements:
+                    continue
+                filler = placements[via]
+                if (
+                    not seed.world.items[filler].progression
+                    and allowed(seed.world, seed.settings, source, filler)
+                    and allowed(seed.world, seed.settings, via, displaced)
+                ):
+                    yield {source: filler, via: displaced, target: SONG_REWARD}
+
+    failures = []
+    for swap in candidates():
+        try:
+            spheres = check_beatable(seed.world, seed.placements | swap)
+        except FillError as error:
+            failures.append((swap, str(error)))
+            continue
+        if any(target in sphere for sphere in spheres):
+            pinned = placements | swap
+            assert Counter(pinned.values()) == Counter(placements.values())
+            return pinned
+        failures.append((swap, "the tour is out of logic"))
+    pytest.fail(f"Cannot put {SONG_REWARD} at the tour from {source!r}, replacing {displaced!r}: {failures}")
+
+
+def _romfs_reader(romfs, dictionaries):
+    return lambda path: dictionaries.decompress(path, (romfs / path).read_bytes())
+
+
 @pytest.fixture(scope="module")
 def song_seed(romfs, tmp_path_factory):
     out = tmp_path_factory.mktemp("song-seed")
@@ -129,6 +197,10 @@ def song_seed(romfs, tmp_path_factory):
     settings = Settings(shuffle=("Chest", "Gift"), songs="anywhere")
     spec, settings, step = gifts.seed_setup(romfs, load_spec(), settings)
     output = make_seed(romfs, 4242, settings, spec, extra_steps=[step])
+    if output.seed.placements[digging.CHECK] != SONG_REWARD:
+        placements = _pin_digging_song(output.seed)
+        output = make_seed(romfs, 4242, settings, spec, extra_steps=[step], placements=placements)
+    assert output.seed.placements[digging.CHECK] == SONG_REWARD
     written = write_seed(output, romfs, out)
     return output, {info.path: info for info in written}, out
 
@@ -143,13 +215,13 @@ def test_dump_a_gift_seed_writes_every_feature_file_and_no_pickup(romfs, song_se
     assert set(FEATURE_FILES) <= set(files)
     assert not set(PICKUP_FILES) & (set(files) | set(output.new_files))
     assert "ELink2/elink2.Product.100.belnk.zs" not in files
-    # Last on ActorInfo and the song packs: the song step is found by its own table, since later steps may follow
-    # it (the Fortress arrival flows, an empty set when gerudo_fortress is normal), and none may touch its files.
-    writers = [i for i, step in enumerate(output.extra_changes) if songs.ELINK in step]
-    assert writers, "no step writes the song effects' table"
-    song_step = output.extra_changes[writers[-1]]
-    assert not any(song_step.keys() & step.keys() for step in output.extra_changes[writers[-1] + 1 :])
-    assert {songs.GAME_ACTOR_INFO, songs.POUCH_ACTOR_INFO}.isdisjoint(song_step)
+    # Identify the song step by its ActorInfo writer, not by whichever step happens to end up last on ELink.
+    (song_index,) = [
+        i for i, step in enumerate(output.extra_changes) if step.get(songs.ACTOR_INFO) is songs.patch_actor_info
+    ]
+    song_step = output.extra_changes[song_index]
+    assert song_step.keys() == {songs.ACTOR_INFO, *FEATURE_FILES}
+    assert not any(song_step.keys() & step.keys() for step in output.extra_changes[song_index + 1 :])
     dicts = zsdic.Dictionaries.from_romfs(romfs)
     for path in files:
         if path.startswith("Banc/") or path in (songs.ACTOR_INFO, songs.GAME_ACTOR_INFO, songs.POUCH_ACTOR_INFO):
@@ -157,6 +229,151 @@ def test_dump_a_gift_seed_writes_every_feature_file_and_no_pickup(romfs, song_se
     table = rstb.read(dicts.decompress(rstb.TABLE_PATH, (out / "romfs" / rstb.TABLE_PATH).read_bytes()))
     static = files[songs.STATIC]
     assert table.get(songs.STATIC) == rstb.required_size(songs.STATIC, static.new_size)  # own formula, no margin
+
+
+@pytest.mark.dump
+def test_dump_song_digging_keeps_the_award_and_every_language_message(romfs, song_seed):
+    _, files, out = song_seed
+    dictionaries = zsdic.Dictionaries.from_romfs(romfs)
+    native = _romfs_reader(romfs, dictionaries)
+    written = _romfs_reader(out / "romfs", dictionaries)
+    path = flow_path(romfs, digging.FLOW)
+    chart = evfl.read(written(path)).flowchart
+    events = {event.name: event for event in chart.events}
+    grant = events["Event628"]
+    assert grant.params["ActorName"] == SONG
+    assert chart.events[grant.next].params == {"GameDataName": digging.FLAG, "Index": -1, "Value": True}
+    assert chart.events[events["Event93"].next] == events[digging.ADDED]
+    assert {soil: chart.events[i].name for soil, i in events[digging.ADDED].cases} == {
+        soil: "Event119" if soil == 9 else "Event219" for soil in range(11)
+    }
+    direction = chart.events[events["Event144"].next]
+    assert direction.params["MessageId"] == f"EventFlowMsg/{digging.FLOW}:{digging.INSTRUCTION_LABEL}"
+    assert chart.events[direction.next].name == "Event387"
+
+    assert {path for path in files if path.startswith("Mals/")} == {text.archive_path(lang) for lang in LANGUAGES}
+    key = text.read_text_key(romfs, SONG, dictionaries)
+    reward_member, reward_label = DAMPE_SITE
+    (marks,) = [
+        line.marks
+        for line in event_lines.load()
+        if line.check == digging.CHECK and (line.file, line.label) == DAMPE_SITE
+    ]
+    refusal_name, refusal_label = text.REFUSAL_MESSAGE.split(":")
+    refusal_member = f"{refusal_name}.msbt"
+    for language in LANGUAGES:
+        path = text.archive_path(language)
+        before, after = sarc.read(native(path)), sarc.read(written(path))
+        assert_directions(before, after, language)
+        old, new = (msbt.read(archive[reward_member]).messages for archive in (before, after))
+        pouch = msbt.read(before[text.POUCH_TEXT])
+        prize = event_lines.raw_text(text.item_name(pouch, key))
+        expected = event_lines.raw_text(old[reward_label])
+        for start, length in reversed(marks[language].spans):
+            expected = expected[:start] + prize + expected[start + length :]
+        assert expected != event_lines.raw_text(old[reward_label]), language
+        assert event_lines.raw_text(new[reward_label]) == expected, language
+        assert {label: parts for label, parts in new.items() if label != digging.INSTRUCTION_LABEL} == {
+            **old,
+            reward_label: new[reward_label],
+        }, language
+        refusal = msbt.read(after[refusal_member]).messages[refusal_label]
+        plain = " ".join(text.DAMPE_REFUSAL[language]).replace("[", "").replace("]", "")
+        expected_refusal = " ".join(plain.split())
+        assert shown(refusal) == expected_refusal, language
+
+
+@pytest.mark.dump
+def test_dump_song_digging_composes_with_both_cosmetic_writers(romfs, song_seed, applied):
+    output, _, out = song_seed
+    dictionaries = zsdic.Dictionaries.from_romfs(romfs)
+    native = _romfs_reader(romfs, dictionaries)
+    written = _romfs_reader(out / "romfs", dictionaries)
+    steps = output.extra_changes
+    receipt = max(
+        i for i, step in enumerate(steps) if any(step_module(t) == ocarina_receipt.__name__ for t in step.values())
+    )
+    (dig_index,) = [
+        i
+        for i, step in enumerate(steps)
+        if songs.ACTOR_INFO in step and step_module(step[songs.ACTOR_INFO]) == digging.__name__
+    ]
+    (get_index,) = [i for i, step in enumerate(steps) if step.get(songs.ACTOR_INFO) is getitem.patch_ocarina_actor_info]
+    (song_index,) = [i for i, step in enumerate(steps) if step.get(songs.ACTOR_INFO) is songs.patch_actor_info]
+    assert receipt + 1 == dig_index < get_index < song_index
+
+    def peers_only(path, data):
+        for i, step in enumerate(steps):
+            if i != dig_index and path in step:
+                data = step[path](data)
+        return data
+
+    model = getitem.FAIRY  # Song of Time uses the Fairy Ocarina, not the native song's rupee body.
+    for path in saria_farewell.TABLES:
+        raw = native(path)
+        rows = {row["__RowId"]: row for row in byml.read(raw)}
+        carrier = expected_carrier_row(rows, path, model, song=SONG)
+        expected = [carrier if row["__RowId"] == CARRIER_ROW else row for row in byml.read(peers_only(path, raw))]
+        final_rows = byml.read(written(path))
+        assert byml.same(final_rows, expected), (path, byml.difference(final_rows, expected))
+        final = {row["__RowId"]: row for row in final_rows}
+        farewell = saria_farewell.FAREWELL
+        assert byml.same(final[farewell], {**rows[saria_farewell.SARIA], "__RowId": farewell}), path
+        if path == songs.ACTOR_INFO:
+            assert all("CalcPriority" not in final[actor] for actor in getitem.OCARINAS)
+            assert final[getitem.SARIA_PROP]["CalcPriority"] == "After"
+            for song, donor in getitem.SONG_MODELS.items():
+                assert final[song]["FmdbName"] == rows[donor]["FmdbName"] != rows[song]["FmdbName"]
+                assert final[song]["ELinkUserName"] == songs.user_name(song)
+
+    path = songs.ELINK
+    baseline = elink.decode(peers_only(path, native(path)))
+    final = elink.decode(written(path))
+    user = f"Clawshot_Dampe_{SONG}"
+    assert set(final.user_names()) == {*baseline.user_names(), user}
+    assert users_snapshot(final, baseline.user_names()) == users_snapshot(baseline, baseline.user_names())
+    for song in getitem.SONG_MODELS:
+        get_user = songs.user_name(song)
+        assert final.action_triggers(get_user) == baseline.action_triggers(get_user)
+    assert ("AS[Lower]", "Act_Dig", ["Wait"]) in final.action_triggers(user)
+    wait = final.call_params(user, "Wait")
+    assert wait["RuntimeAssetName"] == EFFECTS.songs[SONG].effect
+    assert wait["Scale"] == pytest.approx(EFFECTS.songs[SONG].scale)
+    assert wait["Bone"] == "Skl_Root" and wait["PositionY"] == 0.0
+
+    for instrument in getitem.OCARINAS:
+        assert_ocarina_pack(native, written, instrument)
+    _, _, songs_alone = applied
+    for path in (songs.STATIC, *(getitem.pack_path(song) for song in getitem.SONG_MODELS)):
+        assert written(path) == songs_alone[path], path
+
+    path = getitem.pack_path(CARRIER_ROW)
+    before, after = sarc.read(native(path)), sarc.read(written(path))
+    param = actor_packs.actor_member(CARRIER_ROW)
+    old_components = placed_models.effective_components(before, CARRIER_ROW)
+    donor = sarc.read(native(getitem.pack_path(model)))
+    donor_components = placed_models.effective_components(donor, model)
+    model_member = placed_models.member_name(CARRIER_ROW)
+    expected_param = byml.read(before[param])
+    expected_param["Components"].update(
+        ModelInfoRef=f"?{model_member}",
+        AnimationRef=f"?{digging.ANIMATION}",
+        ELinkRef=f"?{digging.ELINK_MEMBER}",
+        XLinkRef=songs.XLINK,
+    )
+    assert byml.same(byml.read(after[param]), expected_param)
+    assert set(after) - set(before) == {model_member, digging.ANIMATION, digging.ELINK_MEMBER}
+    assert {name for name in before if before[name] != after[name]} == {param}
+    expected_model = actor_packs.resolve_node([donor], member_path(donor_components["ModelInfoRef"]))
+    assert byml.same(byml.read(after[model_member]), expected_model)
+    rise = actor_packs.resolve_node([before], member_path(old_components["AnimationRef"]))
+    library = rise["AnimationResources"]
+    for name in ("Item_Common_Animation", f"{model}_Animation"):
+        resource = {"ModelProjectName": name}
+        if resource not in library:
+            library.append(resource)
+    assert byml.same(byml.read(after[digging.ANIMATION]), rise)
+    assert byml.read(after[digging.ELINK_MEMBER]) == {"UserName": user}
 
 
 @pytest.mark.dump

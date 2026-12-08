@@ -562,6 +562,7 @@ _EVERY_RECIPE = _modules(
     "dampe_first_race",
     "dampe_safety",
     "darunia",
+    "digging",
     "door_story",
     "equipment",
     "gamedata",

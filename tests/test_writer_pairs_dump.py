@@ -4,6 +4,7 @@ from functools import lru_cache
 from itertools import combinations
 
 import pytest
+from test_digging_composition import CARRIER_ROW, expected_carrier_row
 from test_songs import users_snapshot
 from writer_pair_registry import EXCLUSIVE_FILE_PAIRS, FILES, FLOW_PROFILE_OTHER_WITNESSES
 from writer_pair_support import preserve_edits, reaches, snapshot
@@ -48,7 +49,6 @@ from clawshot.patch import (
     ocarina,
     ocarina_pickup,
     pickup_builder,
-    placed_models,
     progressive,
     progressive_bonus,
     receive_event,
@@ -275,11 +275,11 @@ def registry_writers(romfs, native_census):
         ("floor_keys", floor.changes),
         ("event_models", models),
         ("saria_farewell", farewell),
+        ("digging", digging_changes),
         ("getitem", getitem.ocarina_changes(romfs)),
         ("songs", song.changes),
         ("ocarina_pickups", ocarinas.changes),
         ("world_pickups", world.changes),
-        ("digging", digging_changes),
     ]
 
 
@@ -309,13 +309,9 @@ def test_real_registry_writers_preserve_the_union_of_every_producers_rows(romfs,
         assert edited, (owner, path)
         assert not edited.keys() & owners.keys(), (owner, path, edited.keys() & owners.keys())
         if owner == "digging":
-            assert set(edited) == {digging.CARRIER}, path
-            carrier = edited[digging.CARRIER]
-            donor = original[items.load().actor(DIGGING_REGISTRY_REWARD)]
-            if path == tokens.ACTOR_INFO:
-                assert carrier["FmdbName"] == donor["FmdbName"]
-            else:
-                assert carrier.get(placed_models.VARIATION) == donor.get(placed_models.VARIATION)
+            assert set(edited) == {CARRIER_ROW}, path
+            carrier = expected_carrier_row(original, path, items.load().actor(DIGGING_REGISTRY_REWARD))
+            assert byml.same(edited[CARRIER_ROW], carrier), (path, byml.difference(edited[CARRIER_ROW], carrier))
         owners.update(dict.fromkeys(edited, owner))
         expected.update(edited)
         active.append(owner)
@@ -387,7 +383,7 @@ def test_event_song_and_both_pickup_effect_users_survive_in_one_native_table(rom
         expected.update(users_snapshot(isolated, added))
         written = changes[path](written)
         active.append(owner)
-    assert active == ["event_models", "songs", "ocarina_pickups", "world_pickups", "digging"]
+    assert active == ["event_models", "digging", "songs", "ocarina_pickups", "world_pickups"]
     table = elink.decode(written)
     assert set(table.user_names()) == expected.keys()
     assert users_snapshot(table, table.user_names()) == expected

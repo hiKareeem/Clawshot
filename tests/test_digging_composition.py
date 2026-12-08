@@ -20,6 +20,48 @@ CARRIER_PACK = getitem.pack_path(digging.CARRIER)
 SONG_REWARD = "Song of Time"
 SONG = "Item_Melody_TimeSong"
 
+# Name the one native row this feature owns, independently of which row the writer selects.
+CARRIER_ROW = "Obj_Heart_Piece_Digging_Hole"
+
+
+def expected_carrier_row(native, path, model, *, song=None):
+    """Build the expected row from the dump's carrier and model, not from a digging transform."""
+    original, donor = native[CARRIER_ROW], native[model]
+    expected = dict(original)
+    if path == songs.GAME_ACTOR_INFO:
+        if "ModelVariationAnims" in donor:
+            expected["ModelVariationAnims"] = donor["ModelVariationAnims"]
+        else:
+            expected.pop("ModelVariationAnims", None)
+        return expected
+
+    assert path == songs.ACTOR_INFO, path
+    for field in (
+        "FmdbName",
+        "ModelProjectName",
+        "ModelAabbMin",
+        "ModelAabbMax",
+        "ModelVariationFmabName",
+        "ModelVariationFmabFrame",
+    ):
+        if field in donor:
+            expected[field] = donor[field]
+        else:
+            expected.pop(field, None)
+    for field in ("InstanceHeapSize", "PreActorRenderInfoHeapSize"):
+        if field in original and field in donor:
+            expected[field] = type(original[field])(original[field] + donor[field])
+    for field in ("CalcRadius", "DisplayRadius", "LoadRadius"):
+        if field in original and field in donor:
+            expected[field] = type(original[field])(max(original[field], donor[field]))
+    resources = [*original.get("AnimationResources", []), *donor.get("AnimationResources", [])]
+    if model in getitem.OCARINAS:
+        resources += [{"ModelProjectName": "Item_Common_Animation"}, {"ModelProjectName": f"{model}_Animation"}]
+    expected["AnimationResources"] = [resource for i, resource in enumerate(resources) if resource not in resources[:i]]
+    if song is not None:
+        expected["ELinkUserName"] = f"Clawshot_Dampe_{song}"
+    return expected
+
 
 def _with_award():
     document = start_tour()
@@ -214,26 +256,26 @@ def song_composition(tmp_path, zsdic_pack):
     )
 
 
-def test_digging_table_and_effect_writers_keep_both_edits(song_composition):
+@pytest.mark.parametrize("digging_first", [True, False], ids=["production-order", "former-order"])
+def test_digging_table_and_effect_writers_keep_both_edits(song_composition, digging_first):
     _, files, _, song_step, digging_step = song_composition
-    actor_info = song_step[songs.ACTOR_INFO](files[songs.ACTOR_INFO])
-    earlier = {row["__RowId"]: row for row in byml.read(actor_info)}
-    final = {row["__RowId"]: row for row in byml.read(digging_step[songs.ACTOR_INFO](actor_info))}
-    expected_carrier = earlier.pop(digging.CARRIER)
-    carrier = final.pop(digging.CARRIER)
+    steps = (digging_step, song_step) if digging_first else (song_step, digging_step)
     model = getitem.model_actor(SONG)
-    assert final[SONG]["FmdbName"] == model
-    assert final[SONG]["ELinkUserName"] == songs.user_name(SONG)
-    assert byml.same(final, earlier), byml.difference(earlier, final)
-    assert carrier["ActorName"] == expected_carrier["ActorName"]
-    assert carrier["AnimationResources"] == [
-        *expected_carrier["AnimationResources"],
-        *byml.read(getitem.animation_param(model))["AnimationResources"],
-    ]
-    assert carrier["FmdbName"] == model and carrier["ELinkUserName"] == digging.song_user(SONG)
+    for path in (songs.ACTOR_INFO, songs.GAME_ACTOR_INFO):
+        native = {row["__RowId"]: row for row in byml.read(files[path])}
+        baseline = song_step[path](files[path]) if path in song_step else files[path]
+        expected = {row["__RowId"]: row for row in byml.read(baseline)}
+        expected[CARRIER_ROW] = expected_carrier_row(native, path, model, song=SONG)
+        actual = files[path]
+        for step in steps:
+            if path in step:
+                actual = step[path](actual)
+        rows = {row["__RowId"]: row for row in byml.read(actual)}
+        assert byml.same(rows, expected), byml.difference(rows, expected)
 
-    baseline = song_step[songs.ELINK](files[songs.ELINK])
-    before, after = elink.decode(baseline), elink.decode(digging_step[songs.ELINK](baseline))
+    path = songs.ELINK
+    before = elink.decode(song_step[path](files[path]))
+    after = elink.decode(steps[1][path](steps[0][path](files[path])))
     user = digging.song_user(SONG)
     assert set(after.user_names()) == {*before.user_names(), user}
     assert users_snapshot(after, before.user_names()) == users_snapshot(before, before.user_names())
@@ -241,13 +283,14 @@ def test_digging_table_and_effect_writers_keep_both_edits(song_composition):
     rise = after.call_params(user, "Wait")
     assert rise["RuntimeAssetName"] == previous["RuntimeAssetName"] == songs.load_effects().songs[SONG].effect
     assert previous["Bone"] == "Root" and rise["Bone"] == "Skl_Root"
+    assert ("AS[Lower]", "Act_Dig", ["Wait"]) in after.action_triggers(user)
 
 
 def _round32(length):
     return (length + 31) // 32 * 32
 
 
-def _assert_earlier_song_members(read, final, original, files):
+def _assert_song_members(read, final, original, files):
     for song in getitem.SONG_MODELS:
         path = getitem.pack_path(song)
         old, new = sarc.read(files[path]), sarc.read(read(path))
@@ -289,7 +332,7 @@ def test_common_writer_keeps_digging_and_prior_allocations(song_composition, tmp
 
     prior_root, final_root = tmp_path / "earlier", tmp_path / "combined"
     write(Plan([], [], []), romfs, prior_root, extra_changes=prior_steps)
-    write(Plan([], [], []), romfs, final_root, extra_changes=(*prior_steps, digging_step))
+    write(Plan([], [], []), romfs, final_root, extra_changes=(refusal_step, digging_step, song_step))
 
     def read(path, root=final_root):
         return dictionaries.decompress(path, (root / "romfs" / path).read_bytes())
@@ -313,7 +356,7 @@ def test_common_writer_keeps_digging_and_prior_allocations(song_composition, tmp
         assert final.get(path) == max(original.get(path), rstb.required_size(path, len(data))), path
     for path in (songs.ELINK, MALS_PATH, songs.ACTOR_INFO):
         assert final.get(path) > prior.get(path), path  # Both writers' growth must fit the shared file.
-    _assert_earlier_song_members(read, final, original, files)
+    _assert_song_members(read, final, original, files)
 
     old, carrier = sarc.read(files[CARRIER_PACK]), sarc.read(read(CARRIER_PACK))
     components = byml.read(carrier[carrier_param])["Components"]

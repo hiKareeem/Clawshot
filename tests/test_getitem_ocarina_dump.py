@@ -8,6 +8,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 import pytest
+from test_digging_composition import CARRIER_ROW, expected_carrier_row
 
 from clawshot.census import definitions
 from clawshot.formats import byml, rstb, sarc, zsdic
@@ -17,6 +18,7 @@ from clawshot.patch import (
     OCARINA_GET_MODEL,
     OCARINA_PICKUPS,
     SONG_GET_EFFECTS,
+    digging,
     getitem,
     gifts,
     make_seed,
@@ -35,7 +37,7 @@ SETTINGS = Settings(shuffle=("Chest", "Gift", "Token"))
 # Both ocarinas go to these chests (swapped with what the fill put there), whatever the fill chose.
 CHESTS = {"KF Midos Top Left Chest": "Fairy Ocarina", "KF Midos Top Right Chest": "Ocarina of Time"}
 HAND_OVERS = {"Market Shooting Gallery Reward": "Fairy Ocarina", "LW Skull Kid": "Ocarina of Time"}
-# Steps allowed to change ActorInfo rows besides the ocarina step: they add rows of their own.
+# Named writers allowed to edit their own ActorInfo rows before the ocarina step.
 ROW_STEPS = {
     "clawshot.patch.event_models",  # event-items: container and placed-object rows (models in events)
     "clawshot.patch.containers",  # event-items: the container actors' own rows (models in events)
@@ -44,6 +46,7 @@ ROW_STEPS = {
     "clawshot.patch.custom_items",
     "clawshot.patch.floor_keys",
     "clawshot.patch.jail_keys",
+    digging.__name__,  # The always-on held carrier updates only its own appearance row, audited independently below.
 }
 
 
@@ -249,10 +252,23 @@ def test_actor_info_differs_from_the_dump_only_by_the_calc_priorities_and_named_
     print(f"ActorInfo row steps before the ocarina step: {names}")
     assert set(names) <= ROW_STEPS, names
     expected = native(getitem.ACTOR_INFO)
+    before = {row["__RowId"]: row for row in byml.read(expected)}
+    reward = output.seed.placements.get(digging.CHECK)  # The synthetic Gift-only world has no tour check.
+    assert sum(step_module(transform) == digging.__name__ for transform in other) == int(reward is not None)
     for transform in other:
-        expected = transform(expected)
+        if step_module(transform) == digging.__name__:
+            actor = item_actors.load().actor(reward)
+            model = getitem.model_actor(actor)
+            song = actor if actor in getitem.SONG_MODELS else None
+            document = byml.load(expected)
+            carrier = next(row for row in document.root if row["__RowId"] == CARRIER_ROW)
+            assert byml.same(carrier, before[CARRIER_ROW])
+            carrier.clear()
+            carrier.update(expected_carrier_row(before, getitem.ACTOR_INFO, model, song=song))
+            expected = byml.dump(document)
+        else:
+            expected = transform(expected)
     expected_rows = byml.read(expected)
-    before = {row["__RowId"] for row in byml.read(native(getitem.ACTOR_INFO))}
     if "Token" in output.seed.settings.shuffle:
         assert [row["__RowId"] for row in expected_rows if row["__RowId"] not in before], "Token pickups add rows"
     for row in expected_rows:
@@ -277,6 +293,10 @@ def test_actor_info_differs_from_the_dump_only_by_the_calc_priorities_and_named_
 @pytest.mark.parametrize("actor", getitem.OCARINAS)
 def test_ocarina_pack_differs_from_native_only_by_the_get_model(seed, actor):
     _, _, native, written = seed
+    assert_ocarina_pack(native, written, actor)
+
+
+def assert_ocarina_pack(native, written, actor):
     path = getitem.pack_path(actor)
     before, data = sarc.read(native(path)), written(path)
     after = sarc.read(data)

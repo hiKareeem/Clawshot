@@ -448,6 +448,11 @@ def make_seed(
     if ocarina_delivery is not None and ocarina_delivery.receipt:
         changes += (ocarina_pickup.receipt_changes(romfs),)
     changes += (ocarina.changes(romfs, prior_changes=changes),)
+    # The carrier's own row/pack precede the ocarina and song cosmetic finalizers.
+    from clawshot.patch import digging
+
+    if digging.CHECK in out.placements:
+        changes += (digging.changes(romfs, out.placements, table, actors=custom.actors),)
     # Cosmetic get-display steps follow settings, not actual placements (PR #41 option 2).
     # Gift-only settings also need the ocarina model: display hand-overs crash with native packs (r22 arms07–09).
     steps: list[str] = []
@@ -489,10 +494,6 @@ def make_seed(
             raise PatchError(f"another step and the world pickups both create {overlap}")
         new_files.update(world_delivery.new_files)
         steps.append(WORLD_PICKUPS)
-    from clawshot.patch import digging
-
-    if digging.CHECK in out.placements:
-        changes += (digging.changes(romfs, out.placements, table, actors=custom.actors),)
     # Last on both Fortress arrival flows: preserve Door, Sword, fast-start and scene-handoff edits.
     changes += (fortress.changes(romfs, mode=settings.gerudo_fortress),)
     return SeedOutput(out, links, plan, changes, fast_files, item_names, new_files, token_rows, tuple(steps))

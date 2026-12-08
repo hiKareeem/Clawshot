@@ -533,16 +533,99 @@ released the gate; no foreign lock was taken, retried or removed. Private receip
 successful log and the complete importer-file grouping. No new seed build, full suite, NUP
 resource-mode matrix, sweep, runtime, game, driver or staging ran for this follow-up.
 
+## Dump-gate corrective follow-up
+
+The maintainer reported the combined `76ab0f78` gate on 8 December: fast tier **7,240 passed**,
+both **300-seed** sweeps had **zero placement moves and zero sphere changes**, and the native
+sample passed. The dump tier had **13 failed, 1,086 passed, 3 skipped**. These are reported
+batch results, not a new run by this branch. The failures expose a real registration omission
+and outdated integration assertions; they are not dismissed as fixture-only.
+
+The shortcut's new ordinary-result route reaches native `Event56` from an existing entry
+without that entry declaring the call. The fix records each entry's original reachable calls,
+then appends only newly reachable sub-flow dependencies after rewiring, in event-index order.
+It preserves entry points, prior declaration order, already-declared calls and inherited debt.
+Synthetic cases cover ordinary and returning sub-flow calls, the retry entry and unrelated
+native debt. The native route inverse also verifies the exact `Event56` declaration addition
+before restoring it for its unchanged-fees/grant/guard/cleanup comparison. No exemption is added.
+
+Digging now composes immediately after the keep-Time receipt guard, before the ocarina and
+song cosmetic finalizers. Their last-writer contracts remain intact: the ocarina's native
+`CalcPriority` correction and get-pose packs must not be overwritten. Digging's donor copies
+model/animation/budget fields, not `CalcPriority`; it owns the separate native
+`Obj_Heart_Piece_Digging_Hole` carrier row and pack. The token integration expectation must
+name that row and independently calculate its permitted fields, not skip arbitrary native rows.
+
+**Product files changed:** `patch/digging.py` (entry dependency declarations) and
+`patch/__init__.py` (step order). The resource manifest is unchanged. The maintainer identifies
+`8a37683c` as the played product baseline; that pass does not prove this changed flow.
+A fresh fixed-B packet and the same four-minute replay checklist are required in a new private
+v4 row folder. No staging or game run is authorized here.
+
+The exact native-row contract is checked from the original carrier and original donor,
+independently of the digging transform:
+
+| Table / carrier field | Permitted change |
+|---|---|
+| ActorInfo `FmdbName`, `ModelProjectName`, `ModelAabbMin`, `ModelAabbMax`, `ModelVariationFmabName`, `ModelVariationFmabFrame` | Match the donor's named fields, removing only fields absent from that donor |
+| ActorInfo `AnimationResources` | Ordered unique union of native carrier, donor and any required ocarina animation libraries |
+| ActorInfo `InstanceHeapSize`, `PreActorRenderInfoHeapSize` | Native carrier plus donor, retaining the native value type |
+| ActorInfo `CalcRadius`, `DisplayRadius`, `LoadRadius` | Maximum of native carrier and donor, retaining the native value type |
+| ActorInfo `ELinkUserName` | Dedicated digging user only for a song reward |
+| GameActorInfo `ModelVariationAnims` | Copy the donor value, or remove only this field if the donor lacks it |
+
+The full native row remains compared, including every unlisted field. The token test also
+compares every other native row; it no longer exempts whole event-prop rows. The coherent
+production song-at-Dampé case checks both final actor tables, all sixteen message archives,
+ELink users, the private carrier, and the unchanged ocarina/song packs against their own
+writers' expected output. This does not infer a gameplay pass.
+
+After the final import fix, scoped format/lint passed and **273 focused synthetic cases passed**.
+Initial whole-file native results are **17 passed** for registration and **24 passed** for
+ocarina integration, covering eleven of the thirteen reported failures. Their shared window
+left only 127 seconds for songs, which was terminated at the window deadline after four
+completed cases, not a case failure. The allocation was corrected to a fresh full window
+for songs and separate windows thereafter; completed passing files are not rerun unchanged.
+The full song file then passed **11 cases** in its own window, including the new final-output
+song-at-Dampé proofs. This resolves the song last-writer failure without allowing digging
+after that writer.
+
+The maintainer then narrowed branch QA to the six original whole files, delegating the other
+38 files to the merged batch gate rather than running them twice. Final results, all on the
+same product/test source fingerprint with the extended fixture:
+
+| Complete file | Passed |
+|---|---:|
+| `test_event_registration.py` | 17 |
+| `test_getitem_ocarina_dump.py` | 24 |
+| `test_songs_dump.py` | 11 |
+| `test_tokens_dump.py` | 10 |
+| `test_digging_dump.py` | 33 |
+| `test_digging_text_composition_dump.py` | 1 |
+| **Total whole-file cases** | **96** |
+
+This includes the registration file's unmarked synthetic cases; it is not a dump-only total.
+The **273 focused synthetic cases** and ten-file format/lint checks also pass.
+The already queued writer-pair file had started before the scope change; only its verified
+owned bootstrap was cancelled. Its Windows Job terminated descendants and the matching lock
+was released. That partial run is not a pass. No other extra production file was started.
+No new sweep or complete dump tier is claimed here.
+
+The v4 replay baseline, original provenance and unchanged four-minute checklist are prepared
+from the approved private lineage, without another save or clock edit. A guarded fresh packet
+build and read-back follow the source freeze, in one separately limited ten-minute window.
+The maintainer still supplies staging, native loading proof and the four-minute played result.
+
 ## State at round close
 
-**Writer-audit follow-up verified and frozen; fixed B remains the shipped choice.**
-The missing factory declaration now passes with explicit per-pair and per-file witnesses:
-format/lint, **4,478 importer synthetic cases** (including the **116-case** focused subset)
-and **47 focused native cases** are green. The new instruction/song effects remain unplayed.
-The earlier code head `8a37683cb3` separately passed **193 synthetic / 33 native cases**,
-fresh fixture extension and **six builds / three main comparisons**. Those packet proofs
-remain evidence for that code head, not an output proof for the newly merged hint/fairy
-dependencies. This follow-up makes no new digging product edit and adds no resource entry.
+**Dump-gate correction verified within the revised six-file scope; frozen for the merged gate.**
+Changed product files are `patch/digging.py` and `patch/__init__.py`; the resource manifest
+is unchanged. Scoped format/lint, **273 focused synthetic cases** and **96 complete-file
+cases across all six requested files** pass after the last code edit. The broader dump gate
+and fresh four-minute replay remain the maintainer's checks, not inferred passes.
+Fixed B, prize policy, payment, once flag and approved wording remain unchanged.
+The older `8a37683cb3` packet proofs and `7e81fbe5` scoped results stay historical; they do
+not prove this changed flow. The fresh v4 packet must be built/read back after this freeze.
 
 The maintainer reported these plays on **Longshot 4.0.0**, 7 December 2026:
 

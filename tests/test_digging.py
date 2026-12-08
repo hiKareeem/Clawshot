@@ -6,7 +6,7 @@ import struct
 import pytest
 from synthetic_effects import HEART_ACTION_USERS, build_table
 
-from clawshot.census.gifts import FLOW_VERSIONS
+from clawshot.census.gifts import FLOW_VERSIONS, reachable
 from clawshot.formats import byml, elink, evfl, msbt, sarc, zsdic
 from clawshot.patch import actor_packs, custom_items, digging, getitem, placed_models, songs, text
 from clawshot.patch.items import ItemActors
@@ -114,6 +114,42 @@ def play(
 
 def changed():
     return evfl.read(digging.prize_spot(evfl.write(tour())))
+
+
+@pytest.mark.parametrize("call_type", [evfl.SubFlowEvent, evfl.SubFlowSwitchEvent])
+def test_retry_registers_newly_reachable_native_calls_without_repairing_unrelated_debt(call_type):
+    document = tour()
+    chart = document.flowchart
+    indices = {event.name: index for index, event in enumerate(chart.events)}
+    ordinary = len(chart.events)
+    chart.events.append(call_type("OrdinaryGet", "SyntheticGet", "Main"))
+    chart.events[indices["Rupee"]].next = ordinary
+    chart.entry_points.append(evfl.EntryPoint("BigHitChance_ShortCut1", indices["Event155"]))
+    calls = (evfl.SubFlowEvent, evfl.SubFlowSwitchEvent)
+    for entry in chart.entry_points:
+        entry.sub_flow_events = [
+            index for index in sorted(reachable(chart, entry.main_event)) if isinstance(chart.events[index], calls)
+        ]
+    assert chart.entry_point("BigHitChance_ShortCut1").sub_flow_events == []
+    legacy = len(chart.events)
+    chart.events.append(evfl.SubFlowEvent("LegacyMissing", "SyntheticLegacy", "Main"))
+    chart.entry_points.append(evfl.EntryPoint("UnrelatedNativeDebt", legacy))
+    # A native, declared but currently unreachable dependency must not be pruned either.
+    chart.entry_point("Talk").sub_flow_events.append(legacy)
+    before = copy.deepcopy(chart)
+    after = evfl.read(digging.prize_spot(evfl.write(document))).flowchart
+    assert after.entry_point("BigHitChance_ShortCut1").sub_flow_events == [ordinary]
+    assert after.entry_point("UnrelatedNativeDebt").sub_flow_events == []
+    for original, written in zip(before.entry_points, after.entry_points, strict=True):
+        previous = reachable(before, original.main_event)
+        added = [
+            index
+            for index in sorted(reachable(after, written.main_event) - previous)
+            if isinstance(after.events[index], calls) and index not in original.sub_flow_events
+        ]
+        expected = copy.deepcopy(original)
+        expected.sub_flow_events.extend(added)
+        assert written == expected, (original.name, written, expected)
 
 
 def test_first_completed_b_dig_wins_independently_of_roll_and_repeat_only_gives_rupees():

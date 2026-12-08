@@ -5,7 +5,7 @@ import copy
 import pytest
 
 from clawshot.census import definitions
-from clawshot.census.gifts import FLOW_VERSIONS, flow_files, scan_gifts
+from clawshot.census.gifts import FLOW_VERSIONS, flow_files, reachable, scan_gifts
 from clawshot.census.scan import read_romfs_byml
 from clawshot.formats import byml, elink, evfl, msbt, sarc, zsdic
 from clawshot.patch import actor_packs, custom_items, digging, getitem, gifts, items, placed_models, songs, text
@@ -59,7 +59,22 @@ def test_dump_digging_preserves_true_award_once_guard_fees_and_cleanup(romfs, na
     )
     for result in (6, 7):
         assert dict(new["Event155"].cases)[result] == after.events.index(retry)
-    # Restore exactly the allowed route changes. Every fee, refusal, grant, flag and parallel cleanup stays native.
+    added_calls = set()
+    calls = (evfl.SubFlowEvent, evfl.SubFlowSwitchEvent)
+    for original_entry, written_entry in zip(before.entry_points, after.entry_points, strict=True):
+        previous = reachable(before, original_entry.main_event)
+        additions = [
+            index
+            for index in sorted(reachable(after, written_entry.main_event) - previous)
+            if isinstance(after.events[index], calls) and index not in original_entry.sub_flow_events
+        ]
+        expected = copy.deepcopy(original_entry)
+        expected.sub_flow_events.extend(additions)
+        assert written_entry == expected, (original_entry.name, written_entry, expected)
+        added_calls.update(after.events[index].name for index in additions)
+        written_entry.sub_flow_events = list(original_entry.sub_flow_events)
+    assert added_calls == {"Event56"}, added_calls
+    # Invert exactly the proven route/dependency changes; fees, grant, once flag and cleanup stay native.
     new["Event93"].next = old["Event93"].next
     new["Event219"].cases = copy.deepcopy(old["Event219"].cases)
     new["Event155"].cases = copy.deepcopy(old["Event155"].cases)

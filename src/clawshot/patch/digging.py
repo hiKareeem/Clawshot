@@ -8,6 +8,7 @@ import copy
 from collections.abc import Mapping
 from pathlib import Path
 
+from clawshot.census.gifts import reachable
 from clawshot.census.hints import flow_path
 from clawshot.formats import byml, elink, evfl, msbt, sarc, zsdic
 from clawshot.patch import actor_packs, getitem, placed_models, songs, text
@@ -46,6 +47,11 @@ def prize_spot(data: bytes, *, soils: tuple[str, ...] = (SOIL,)) -> bytes:
     events = {event.name: event for event in chart.events}
     if ADDED in events:
         raise PatchError(f"{CHECK}: the selected-soil route is already present")
+    calls = (evfl.SubFlowEvent, evfl.SubFlowSwitchEvent)
+    prior_calls = [
+        {index for index in reachable(chart, entry.main_event) if isinstance(chart.events[index], calls)}
+        for entry in chart.entry_points
+    ]
 
     def query(name: str, actor: str, method: str) -> evfl.SwitchEvent:
         event = events.get(name)
@@ -114,6 +120,14 @@ def prize_spot(data: bytes, *, soils: tuple[str, ...] = (SOIL,)) -> bytes:
         )
     )
     shortcut.cases = [(value, retry if value in (6, 7) else target) for value, target in shortcut.cases]
+    # A retry's ordinary fallback can newly reach an existing call (native Event56).
+    # Declare only the dependencies this splice adds; preserve inherited declarations and debt.
+    for entry, prior in zip(chart.entry_points, prior_calls, strict=True):
+        entry.sub_flow_events.extend(
+            index
+            for index in sorted(reachable(chart, entry.main_event) - prior)
+            if isinstance(chart.events[index], calls) and index not in entry.sub_flow_events
+        )
     written = evfl.write(document)
     if evfl.read(written) != document:
         raise PatchError(f"{CHECK}: selected-soil flow failed read-back")
