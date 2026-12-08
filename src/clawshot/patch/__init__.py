@@ -554,6 +554,12 @@ def hint_step(romfs: str | Path, seed: Seed, table: item_actors.ItemActors) -> t
     """The seed's hints as text changes: every language archive's stone lines (English: D26) and, with
     ``hints = "always"``, the flow that lets stones speak without the Mask of Truth. Returns the item names used."""
     names = text.item_names(romfs, [hint.item for hint in seed.hints if hint.item], table)
+    # Dungeon families share actor text, so its generic noun loses the key/map's owner.
+    names.update(
+        (item, item)
+        for item in names
+        if seed.world.items[item].type in {"SmallKey", "HideoutSmallKey", "BossKey", "GanonBossKey", "Map", "Compass"}
+    )
     catalog = location_names.load()
     lines = {
         hint.label: stone_hints.text(
