@@ -161,7 +161,8 @@ Four kinds of one-time Deku Scrub sale are enabled; not every shuffled sale has 
 With Gift shuffle, the child Market Potion Shop bottle tutorial and Dampé's graveyard digging
 prize now give shuffled rewards. Both passed their in-game checks on 2026-11-10
 ([play records](../../plans/playtest/answers.md)); the corrected shop swap passed re-entry and shopping.
-Digging still shows a heart prize but gives the shuffled item.
+In every seed, the first completed paid dig at Dampé's Royal Tomb-directed spot gives its prize
+once with its own appearance. Other soils and later digs are ordinary; normal fees still apply.
 
 With **Gift** on, Medigoron, Granny and the Wasteland carpet seller each sell one shuffled item
 once at their normal price, then return to normal sales. Granny refills an existing empty bottle
@@ -172,28 +173,30 @@ Clawshot counts Hover Boots or the Longshot for the sand crossing. Kareem passed
 and normal repeats after saved returns on Longshot 3.2.0 (2026-11-27). An intact-Knife “come back
 if it breaks” line is not a purchase prompt. See [merchant prices and requirements](../settings.md#gifts-enabled-versus-held).
 
-Some Skulltula House rewards stay unchanged until tested.
+With **Gifts and songs**, the House’s one-time rewards are shuffled. The first 100-token reward holds only junk unless its separate option is enabled. Not every threshold or replacement has been played.
 The Door of Time's song-only and open modes passed a first check each.
 
 Gold Skulltula shuffle is optional, off in both presets and requires chests: all 100 native sources
-are admitted after the three-route packet passed. Additional reward families remain held for play. The core packet passed Boomerang/Shield
-delivery, recovery, chest tokens and House 10. Cows, dungeon completion rewards, pots, crates and loose
-rupees are not shuffled. Small keys can leave their dungeon only through the opt-in **Small keys anywhere** choice (any shuffled
-chest, named to the key's own dungeon; boss keys, maps and compasses always stay home); wider
-keysanity, entrance shuffle and Archipelago are not supported for play. All eight upgrade chains
-are always progressive; copies are chest-only. Native tier name/text and grant follow ownership,
-while the rising model stays the base item. This progressive route is built and data-tested,
-not yet player-accepted; its staged check uses Longshot. See the [README](../../README.md) and
-[settings reference](../settings.md) for exact limits.
+are admitted. Boomerang/Shield delivery, recovery, chest tokens and House 10 have played evidence;
+not every reward, capacity or source combination does. See the current reward catalogue in the
+[settings reference](../settings.md#what-enters-the-shuffle). Cows, pots and crates stay unchanged.
+**Freestanding rupees (experimental)** and **Dungeon reward shuffle (experimental)** are separate
+opt-ins. **Small keys anywhere** moves small keys to shuffled chests; **All dungeon items anywhere
+(experimental)** also moves boss keys, maps and compasses. **Dungeon entrances (experimental)**
+swaps only Forest and Fire; other entrance shuffle and Archipelago are unsupported.
+All eight upgrade chains are always progressive, with copies chest-only. Native tier name/text and
+grant follow ownership, while the rising model stays the base item. Kareem passed Hookshot/Scale
+chests and a separate-chest retest of the other top tiers on Longshot rc.2; not every collection order
+is played. See the [README](../../README.md) for the current scope and limits.
 
 New games initialize an empty nut slot (0/20); child Bow first followed by Boomerang use without a
 reload passed Kareem's 2026-11-12 check. Saves started with older builds are unchanged: after an
 age-unusable pickup, Save and Continue before using other items; changing areas does not clear that jam.
-Known issues: a song found in a chest shows a green rupee (it works normally); with an open forest, Saria's own ocarina looks doubled in her farewell if it plays before Gohma, as in the unmodified game (cosmetic; Defaults never reach it; the farewell skip avoids it). Hookshot 2.0.12+
+Known issues and safe settings: see the [README](../../README.md#known-issues), including the warning for **Fortress jail keys (experimental)**. Hookshot 2.0.12+
 loads seeds as mods, not through the crashing overlay route; Hookshot 2.1.0 text uses Switch icons.
 Play also supports Longshot (https://longshot.magicbean.dev/download). Its v3.0.0-rc.2 app check passed
 on 2026-11-13, including game options, Xbox prompts, shuffled rewards and save/reload. Later checks were
-played on Longshot 3.0.0 and 3.2.0.
+played on Longshot 3.0.0 and 3.2.0, with app Play/save/Continue and the newer checks on 4.0.0. Longshot 4.1.0 is not tested.
 Paste settings strings inside single backticks (or use Copy for Discord): Discord drops their `_` otherwise.
 
 Full disclosure: Kareem directs AI coding agents building Clawshot. Automated checks test formats,

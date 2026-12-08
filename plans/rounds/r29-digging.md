@@ -616,16 +616,51 @@ from the approved private lineage, without another save or clock edit. A guarded
 build and read-back follow the source freeze, in one separately limited ten-minute window.
 The maintainer still supplies staging, native loading proof and the four-minute played result.
 
+## AUTOMATED gate pass; replay STAGED, PENDING
+
+The maintainer reported **AUTOMATED PASS** for merged batch `94fbc3af`, containing product
+`fb541689`, on 8 December:
+
+| Automated check | Reported result |
+|---|---|
+| Fast tier | 7,243 passed |
+| Both 300-seed sweeps | Zero placements moved; zero spheres changed in each sweep |
+| Dump tier | 1,101 passed, 3 skipped |
+| Native sample | 1 passed |
+| Browser | 9 passed |
+
+`DIGGING-ALWAYS-B-v4` is **STAGED, PENDING** its four-minute human replay. The maintainer
+built the fresh 147-file packet and staged it, then reported a Longshot 4.0.0 boot with
+145 RomFS files, `slot_03`, `Graveyard_Child`, and crash count zero. This is automated boot
+evidence, not an in-game digging result. Merge remains held for the replay.
+
+### The newly declared retry dependency is not a proven manual play step
+
+Static flow evidence: the retry entry requires a learned response point (`Event98`).
+Decline or insufficient extra funds can learn one (`Event108` / `Event237`). In fixed-B
+mode, only B reaches that extra-payment response from the ordinary dig; non-B prize-candidate
+results are redirected to ordinary results. Decline at B, then retry and accept at B, should
+award the Piece of Heart: the retry selector sends soil 9 to the original prize continuation,
+not `Event56`. Once the prize flag is set, `Event55` bypasses the learned-response check.
+
+`Event56` under the retry instead needs the engine to report a learned retry while the soil
+selector reports a non-B soil. **[INFERENCE]** Those results may be inconsistent with the
+fresh fixed-B tour's learned state. The engine query implementations were not inspected, so
+this is not a proof of impossibility. There is **no established, reliably forceable screen
+sequence for that exact edge** in this row. Declining B and moving elsewhere must not be
+reported as proof that the edge ran. The dependency audit conservatively covers the graph
+edge regardless of this runtime uncertainty. Do not spend the row's 80 rupees hunting it;
+leave checklist steps 3 and 4 unchanged, with no added purported `Event56` proof step.
+
 ## State at round close
 
-**Dump-gate correction verified within the revised six-file scope; frozen for the merged gate.**
-Changed product files are `patch/digging.py` and `patch/__init__.py`; the resource manifest
-is unchanged. Scoped format/lint, **273 focused synthetic cases** and **96 complete-file
-cases across all six requested files** pass after the last code edit. The broader dump gate
-and fresh four-minute replay remain the maintainer's checks, not inferred passes.
-Fixed B, prize policy, payment, once flag and approved wording remain unchanged.
-The older `8a37683cb3` packet proofs and `7e81fbe5` scoped results stay historical; they do
-not prove this changed flow. The fresh v4 packet must be built/read back after this freeze.
+**AUTOMATED merged gate passed; fixed-B v4 replay STAGED, PENDING.**
+Changed product files remain `patch/digging.py` and `patch/__init__.py` at `fb541689`;
+the resource manifest is unchanged. Branch format/lint, **273 focused synthetic cases**
+and **96 whole-file cases** passed; the maintainer's broader passing batch is recorded above.
+The new packet is built and staged, with automated boot proof. The four-minute human
+digging replay is still required before merge. Fixed B, prize policy, payment, once flag
+and approved wording remain unchanged. No forced manual `Event56` route is claimed.
 
 The maintainer reported these plays on **Longshot 4.0.0**, 7 December 2026:
 
@@ -639,8 +674,8 @@ The maintainer reported these plays on **Longshot 4.0.0**, 7 December 2026:
 
 Fixed B and the A/C three-scene rows are **PLAYED OK for those reported observations**.
 Those observations do not prove the new always-on integration or new instruction/song effects.
-No A-only mode is shipped or separately claimed played, and its proposed confirmation row was
-withdrawn. New B-only row inputs passed no-game checks, but no row was staged or played here.
+No A-only mode is shipped or separately claimed played; its proposed confirmation row was withdrawn.
+The maintainer has now built and staged v4; its boot passed, but its human digging replay is pending.
 
 The failed experiment's flow and carrier loaded (maintainer-supplied private loading proof,
 log lines 953–1304). The crash was an access violation, guest read at `0x18`, thread
@@ -651,9 +686,9 @@ ordinary-soil routing code and its permissive tests are removed, and every ordin
 explicitly refused by the scene-route writer. Old packets, rows, logs and proofs stay immutable.
 
 Every-soil digging remains unsupported; direct handover remains a description, not implemented.
-Save/Continue, mid-scene interruption, low-funds gameplay and later-night boundaries retain
-their earlier unplayed limits. No new runtime, game launch, headless gameplay driver, full
-suite, NUP resource-mode matrix, sweep or actual staging ran for this revision.
+Save/Continue, mid-scene interruption, low-funds and later-night observations must be scoped
+to the actual played row; a successful boot does not prove them for v4. This branch launched
+no game or driver. The reported full gate, packet build, staging and boot were the maintainer's.
 
 Earlier feature changes: `patch/digging.py`, unconditional composition in `patch/__init__.py`,
 the carrier input in `pack/resources.toml`, both digging test files, README and settings docs.
@@ -661,3 +696,20 @@ This follow-up changes the writer registry/audit, native writer-union recipes, t
 composition modules and this record; pinned hint/fairy dependencies were merged as noted above.
 No new manifest entry, public option, settings field, version bump, merge to main or push.
 
+## Played results on the shipped flow
+
+**PLAYED, Kareem, 8 December 2026, Longshot 4.0.0, the staged `DIGGING-ALWAYS-B-v4` row, on product
+head `fb541689e4650840e0fa09616f1f91e0750ae2aa`** (merged to main in `ccedd4bb`): "worked as expected".
+The row's checklist covers Dampé's directions at the tour's start, the first completed paid dig at the
+instructed spot giving one rising Piece of Heart, control returning, then Save and Continue and an
+ordinary result at another soil. This is the pass on the shipped code; it supersedes the "fresh
+four-minute replay remains the maintainer's check" lines above.
+
+The evening before (7 December, Longshot 4.0.0, product head
+`8a37683cb3daf04479f7f4764406b60c2595bbfa`) he played the earlier always-on row: "Dampe's text looks
+good, understandable, first dig rewarded the HP". The flow's step order and one declaration changed
+after that play, which is why the row was repeated on the final head.
+
+Still unplayed on the final flow: a shuffled item at the spot (Boomerang and Megaton Hammer were played
+on the earlier fixed-spot flow only), songs and other get presentations, the decline-then-ask-again
+path, too few rupees, leaving mid-scene, a later night, and other languages.

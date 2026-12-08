@@ -126,6 +126,161 @@ def test_launcher2_custom_data_folder_and_current_profile(tmp_path):
     assert home.data in game_folders(selected)
 
 
+@pytest.mark.parametrize("default_built,profile_built", [(True, True), (False, True), (True, False), (False, False)])
+def test_profile_version_wins_without_silently_using_another_built_game(home4, seed, default_built, profile_built):
+    other = home4.data / "versions/profile-choice"
+    exe = put(other / home4.exe.name)
+    if profile_built:
+        put(other / "builds/default" / ("longshot-game" + exe.suffix))
+        put(other / "builds/default/longshot_version.txt", b"version=v4.0.1\n")
+    if not default_built:
+        (home4.build / ("longshot-game" + exe.suffix)).unlink()
+        (home4.build / "longshot_version.txt").unlink()
+    player = json.loads((home4.player / "profile.json").read_text())
+    player["version"] = other.name
+    write_json(home4.player / "profile.json", player)
+    before = files(home4.launcher)
+    info = detect(home4.launcher)
+    assert info.folder == other and info.exe == exe
+    assert info.supports_mods == profile_built
+    assert files(home4.launcher) == before
+    if profile_built:
+        plan = runtime.launch_plan(seed, home4.launcher)
+        assert plan["command"][0] == str(exe) and plan["cwd"] == str(other)
+        assert plan["version_id"] == other.name
+        runtime.prepare_profile(plan)
+        assert json.loads((seed / "profile/profile.json").read_text())["version"] == other.name
+        assert plan["user"] == str(seed / "profile/saves")
+    else:
+        assert str(other) in info.reason
+        assert ("A built game was found" in info.reason) == default_built
+        if default_built:
+            assert str(home4.version) in info.reason and "current profile" in info.reason
+        with pytest.raises(PackError, match="not built yet"):
+            runtime.launch_plan(seed, home4.launcher)
+        assert not (seed / "profile").exists()
+    assert files(home4.launcher) == before
+
+
+@pytest.mark.parametrize("selection", ["missing", None])
+def test_profile_without_version_uses_default_for_both_frontend_and_seed(home4, seed, selection):
+    player = json.loads((home4.player / "profile.json").read_text())
+    if selection == "missing":
+        del player["version"]
+    else:
+        player["version"] = selection
+    write_json(home4.player / "profile.json", player)
+    info = detect(home4.launcher)
+    assert info.supports_mods and info.folder == home4.version
+    plan = runtime.launch_plan(seed, home4.launcher)
+    runtime.prepare_profile(plan)
+    assert plan["command"][0] == str(home4.exe)
+    assert json.loads((seed / "profile/profile.json").read_text())["version"] == home4.version.name
+
+
+@pytest.mark.parametrize("key,nested", [("dataFolder", False), ("portableHome", False), ("portableHome", True)])
+def test_settings_directed_library_and_profile_win_over_stale_candidates(tmp_path, key, nested):
+    stale = launcher4(tmp_path / "stale")
+    live = launcher4(tmp_path / "live", layout="portable")
+    (live.data / "launcher-settings.json").unlink()
+    target = live.data.parent if nested else live.data
+    write_json(stale.launcher / "launcher-settings.json", {key: str(target), "currentProfile": "chosen"})
+    before = files(tmp_path)
+    info = detect(stale.launcher)
+    assert info.supports_mods and not info.reason
+    assert (info.launcher, info.exe, info.player_profile) == (live.data, live.exe, live.player)
+    assert live.data in game_folders(stale.launcher)
+    assert files(tmp_path) == before
+
+
+def test_explicit_profile_version_does_not_require_a_usable_library_default(home4):
+    write_json(home4.data / "library.json", {"format": 1, "default": "../unused"})
+    info = detect(home4.launcher)
+    assert info.supports_mods and info.version_id == "stable4" and info.folder == home4.version
+
+
+@pytest.mark.parametrize("layout", ["installed", "linux"])
+@pytest.mark.parametrize("libraries", ["modern-only", "legacy-only", "both-built", "old-unbuilt"])
+def test_settings_root_library_precedes_legacy_data_library_without_a_named_home(tmp_path, layout, libraries):
+    home = launcher4(tmp_path, layout=layout)
+    settings = tmp_path / "Local/LongshotLauncher" if layout == "installed" else home.data / "launcher"
+    settings.mkdir(parents=True, exist_ok=True)
+    (home.data / "launcher-settings.json").rename(settings / "launcher-settings.json")
+    player = json.loads((home.player / "profile.json").read_text())
+    del player["version"]  # These cases must use the authoritative library's default.
+    write_json(home.player / "profile.json", player)
+    old = home.data / "versions/old-choice"
+    put(old / home.exe.name)
+    if libraries != "old-unbuilt":
+        put(old / "builds/default" / ("longshot-game" + home.exe.suffix))
+        put(old / "builds/default/longshot_version.txt", b"version=v4.0.2\n")
+    if libraries != "legacy-only":
+        write_json(settings / "library.json", {"format": 1, "default": "stable4"})
+    if libraries == "modern-only":
+        (home.data / "library.json").unlink()
+    else:
+        write_json(home.data / "library.json", {"format": 1, "default": old.name})
+    expected = old if libraries == "legacy-only" else home.version
+    before = files(tmp_path)
+    for chosen in (home.launcher, home.data, settings):
+        info = detect(chosen)
+        assert not info.reason and info.supports_mods, info
+        assert (info.folder, info.version_id, info.player_profile, info.launcher) == (
+            expected,
+            expected.name,
+            home.player,
+            home.data,
+        )
+    assert files(tmp_path) == before
+
+
+@pytest.mark.parametrize("key,nested", [("dataFolder", False), ("portableHome", True)])
+def test_settings_root_library_resolves_versions_and_profiles_in_named_data_home(tmp_path, key, nested):
+    stale = launcher4(tmp_path / "stale", layout="installed")
+    live = launcher4(tmp_path / "live", layout="portable")
+    settings = tmp_path / "stale/Local/LongshotLauncher"
+    target = live.data.parent if nested else live.data
+    write_json(settings / "launcher-settings.json", {key: str(target), "currentProfile": "chosen"})
+    write_json(settings / "library.json", {"format": 1, "default": "stable4"})
+    (live.data / "library.json").unlink()  # The data home no longer needs its own registry.
+    (live.data / "launcher-settings.json").unlink()
+    before = files(tmp_path)
+    for chosen in (stale.launcher, settings):
+        info = detect(chosen)
+        assert info.supports_mods and not info.reason, info
+        assert (info.folder, info.launcher, info.player_profile) == (live.version, live.data, live.player)
+    assert files(tmp_path) == before
+
+
+@pytest.mark.parametrize("bad", ["../escape", r"..\escape", "C:escape", "/absolute", ".", "..", "", 17])
+def test_profile_version_refuses_unusable_ids_without_printing_profile_contents(home4, bad):
+    player = json.loads((home4.player / "profile.json").read_text())
+    player["version"] = bad
+    write_json(home4.player / "profile.json", player)
+    before = files(home4.launcher)
+    info = detect(home4.launcher)
+    assert not info.supports_mods and "no usable profile version" in info.reason
+    assert "synthetic-receipt" not in info.reason and "own-game.nup" not in info.reason
+    assert files(home4.launcher) == before
+
+
+def test_profile_read_error_refuses_without_replacing_or_disclosing_it(home4, monkeypatch):
+    path = home4.player / "profile.json"
+    read_text = Path.read_text
+
+    def unreadable(self, *args, **kwargs):
+        if self == path:
+            raise PermissionError("synthetic access denial")
+        return read_text(self, *args, **kwargs)
+
+    before = files(home4.launcher)
+    monkeypatch.setattr(Path, "read_text", unreadable)
+    info = detect(home4.launcher)
+    assert not info.supports_mods and str(path) in info.reason and "backup" in info.reason
+    assert "synthetic-receipt" not in info.reason and "own-game.nup" not in info.reason
+    assert files(home4.launcher) == before
+
+
 def test_installed_data_and_settings_folder_use_current_profile_from_launcher_settings(tmp_path):
     home = launcher4(tmp_path, layout="installed")
     settings = tmp_path / "Local/LongshotLauncher"
@@ -162,6 +317,9 @@ def test_launcher2_missing_build_or_profile_is_actionable_not_legacy_fallback(ho
     put(home4.data / "builds/v3/bin/longshot.exe", b"HOS_MODS\0")
     if missing == "library-default":
         write_json(home4.data / "library.json", {"format": 1, "default": "../escape"})
+        player = json.loads((home4.player / "profile.json").read_text())
+        del player["version"]  # Exercise the default only when this profile actually uses it.
+        write_json(home4.player / "profile.json", player)
     else:
         paths[missing].unlink()
     result = detect(home4.launcher)
@@ -270,7 +428,7 @@ def test_profile_repeated_play_refreshes_only_build_keys_and_preserves_seed_stat
     assert runtime.prepare_profile(plan)["copied"] == []
     refreshed = json.loads((profile / "profile.json").read_text())
     assert refreshed["game"] == str(home4.player / "relative.nup")
-    assert refreshed["language"] == "fr" and refreshed["version"] == "changed"
+    assert refreshed["language"] == "fr" and refreshed["version"] == plan["version_id"]
     assert "streamline" not in refreshed and "prepare_shaders" not in refreshed
     build_keys = {"game", "language", "licenses", "upscalers", "version", "streamline", "prepare_shaders"}
     assert refreshed["color"] == "#654321"

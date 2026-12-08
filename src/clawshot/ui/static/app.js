@@ -1192,7 +1192,7 @@ async function detect(kind, fillDump = true) {
       gameLabel = info.game;
       gameProfile = info.start_form === "profile";
       field.value = info.selected_folder;
-      // A Longshot 4 library starts its default built version from a profile; HOS_MODS is not read there.
+      // Longshot 4 uses the current profile's version, or the library default if none; HOS_MODS is not read there.
       status.textContent =
         gameLabel + " " +
         (info.version || "unknown version") +

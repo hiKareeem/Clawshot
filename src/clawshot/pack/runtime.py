@@ -302,6 +302,7 @@ def _profile_plan(root: Path, installation: GameInfo) -> dict:
         "game": installation.game,
         "version": installation.version,
         "start_form": "profile",
+        "version_id": installation.version_id,
         "command": [str(installation.exe), "play", "--profile", str(profile), "--output", "user"],
         "info_command": [str(installation.exe), "info", "--profile", str(profile), "--output", "json"],
         "cwd": str(installation.folder),
@@ -406,6 +407,7 @@ def prepare_profile(plan: dict, *, marks_store=None) -> dict:
     source = Path(plan["player_profile"])
     player = _profile_record(source / "profile.json")
     keys = {key: player[key] for key in PROFILE_BUILD_KEYS if key in player}
+    keys["version"] = plan["version_id"]
     if isinstance(keys.get("game"), str):
         # Profile-relative inputs must still point at the same game after copying the profile elsewhere.
         keys["game"] = str((source / keys["game"]).resolve())
