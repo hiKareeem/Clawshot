@@ -19,8 +19,9 @@ player-facing summary (steps, known issues, the Discord link); this file has the
    unique to that pack. Do not extract over an old pack.
 4. Run `Make seed.bat`. It asks once for your **`.nup` or `.nx` file, or extracted RomFS folder** and an
    **optional** Hookshot or Longshot folder. For **Longshot 4 (Launcher 2)**, choose the launcher folder or
-   its [data folder](https://longshot.magicbean.dev/saves/#where-the-files-go). Play uses the launcher's
-   default built 4 version even if it also holds 3.x builds. For Hookshot or to stay on Longshot 3.x, choose
+   its [data folder](https://longshot.magicbean.dev/saves/#where-the-files-go).
+   Clawshot plays the Longshot 4 version your current launcher profile uses, or the launcher's default version when the profile names none. If that version is not built, Clawshot says so and does not switch to another one.
+   For Hookshot or to stay on Longshot 3.x, choose
    the game's folder containing `bin`. A 3.x launcher folder also works: Play prefers its recorded default
    build, otherwise the newest.
    Leave it **empty for emulator loading**; Make needs no Hookshot or Longshot installation or executable.
@@ -78,7 +79,8 @@ Longshot 4 has the build-check limit below.
 
 ### Longshot 4 Play
 
-Play uses the built default version in Launcher 2. It checks that the build is up to date with the version's
+Clawshot plays the Longshot 4 version your current launcher profile uses, or the launcher's default version when the profile names none. If that version is not built, Clawshot says so and does not switch to another one.
+It checks that the build is up to date with the version's
 `Longshot.exe` (Linux: `Longshot`) using `info --profile <absolute profile path> --output json`.
 If refused, start the game once from the Longshot Launcher, let it finish preparing, quit and
 retry Play. Build it there first if it has never been built; an existing build may only need

@@ -54,8 +54,8 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
   - for **Longshot 4 (Launcher 2)**, the launcher's program folder or its data folder: by default
     `%LOCALAPPDATA%\Longshot\data` on Windows, `Longshot/data` beside the portable launcher, or
     `~/.local/share/longshot` on Linux ([Longshot folder guide](https://longshot.magicbean.dev/saves/#where-the-files-go)).
-    A mixed launcher folder uses the default built Longshot 4 version rather than a 3.x build. If it isn't
-    built, build it in the launcher and Detect again;
+    Clawshot plays the Longshot 4 version your current launcher profile uses, or the launcher's default version when the profile names none. If that version is not built, Clawshot says so and does not switch to another one.
+    Build it in the launcher and Detect again;
   - a Hookshot or Longshot 3.x game folder holding `bin` (`bin/hookshot.exe` or `bin/longshot.exe` on
     Windows, `bin/hookshot` or `bin/longshot` on Linux). Selecting a 3.x game folder directly still uses 3.x;
   - a Longshot 3.x launcher folder: the portable program folder or its `LongshotLauncher-data`, the installed
@@ -426,8 +426,9 @@ Not every item or route has been played.
   or `bin/hookshot` on Linux, then press **Detect**. Update or repair Hookshot if refused. A Linux
   source-build folder without `bin/hookshot` is not enough. Hookshot's GitHub repository has been offline
   since 2026-11-13.
-- **Longshot 4:** get the Longshot Launcher from <https://longshot.magicbean.dev/download> and build the
-  default version from your own dump. On Game, choose the launcher folder or its data folder and press
+- **Longshot 4:** get the Longshot Launcher from <https://longshot.magicbean.dev/download>.
+  Clawshot plays the Longshot 4 version your current launcher profile uses, or the launcher's default version when the profile names none. If that version is not built, Clawshot says so and does not switch to another one.
+  Build that version from your own dump. On Game, choose the launcher folder or its data folder and press
   **Detect**. If Play asks for preparation, start the game once there, let it finish preparing,
   quit and try Play again. Build it there first if it has never been built.
 - **Longshot 3.x:** choose the game folder containing `bin/longshot.exe` on Windows or `bin/longshot`
