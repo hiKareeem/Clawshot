@@ -468,14 +468,81 @@ actual shared staging, maintainer boot/loading proof and human play remain. No a
 time is requested now; the maintainer controls whether this optional follow-up enters the queue.
 It does not cover song rise: a song-specific play packet would need separate build authorization.
 
+## Registered-writer composition follow-up
+
+The maintainer's merged fast tier found a missing declaration for `digging.changes` in the
+writer-pair audit. The failure was the registration audit, not a played digging failure.
+It was not rerun merely to confirm the reported result. The repair declares the factory,
+its direct footprints and explicit composition witnesses without removing any old pair,
+weakening an assertion or adding a branch exemption.
+
+The requested hint-key-names dependency `0b390041` and the actual fairy-text repair `89a9cfe5`
+were merged for integration coverage. Digging does not directly edit the fairy repair's
+`gifts.py` or `event_marks.toml`; their output overlaps in Mals through `event_lines`.
+The repaired Wisdom pre-grant name must coexist with Dampé's reward-name edit and new
+instruction; the obsolete fairy explanation stays disconnected in its own scene flow.
+The dungeon-qualified hint uses the real merged `hint_step`, not a literal substitute.
+
+The declared direct units are Dampé's active flow, the dedicated carrier pack, all sixteen
+language archives, ActorInfo, GameActorInfo and conditional song ELink. The size table is
+declared separately as a derived output owned by the common writer: a factory cannot return
+an RSTB transform because `write._patch_path` rejects it. Its named common-writer test checks
+both producers' allocations and every prior/unrelated allocation, including private pack members.
+The resource manifest is **unchanged** by this follow-up.
+
+The legacy per-pair registry now names all **22 distinct digging peers**. Supplementary
+per-file witnesses enumerate all **36 direct shared-file pairs** explicitly; a new peer
+cannot silently inherit an old witness. The synthetic and native text recipes require a real,
+nonempty edit from all thirteen other Mals producers, preserve the per-label union and
+unrelated members, and permit only the documented Big Poe count/name predecessor overlap.
+They cover all sixteen languages and the old/new lines in Dampé's same message file.
+
+Actor registries retain their strict disjoint-row/union checks. A coherent Farore's Wind
+recipe forces the registry variation edit; a separate coherent Song of Time recipe forces
+the ELink user, rather than pretending a no-op exercised that pair. Native flow recipes
+retain the gift's real saved once guard, both lotteries and the new instruction.
+
+After the power interruption, all six older packet trees matched their completed snapshots
+(**1,090 file hashes**), the extended fixture carrier matched its completed proof, and the
+baseline source archive remained readable with **1,007 members**. No write was in flight
+when the process lost power; old evidence was not overwritten.
+
+The follow-up adds **seven test functions**: three non-text composition tests, two synthetic
+all-language text tests, one native all-language text test and one per-file registry audit.
+One initial native attempt exposed a witness-local gossip-label variable shadowed by the
+inner fairy-label loop; distinct local names fixed that test error without changing product code.
+The final rerun passed all sixteen languages.
+
+| Final check | Result |
+|---|---|
+| Scoped format and lint | Passed, thirteen Python files |
+| Focused synthetic composition/dependencies | **116 passed**, a subset of the importer run below |
+| Patch-importer synthetic selection | **4,478 passed**, 213 files in 22 serial batches |
+| Focused native text, registries/ELink, both flow recipes, digging and dependencies | **47 passed** |
+
+Importer discovery used `git grep -l -E 'clawshot\.patch' -- tests`, plus the new test modules.
+The synthetic selection excluded `dump`; native coverage is the separate 47-case selection,
+not every discovered native test. Invented-ROMFS key bindings, scene handoff, scene gifts and
+event registration all passed. Six existing pytest iterable-parametrization warnings from
+the door tests were not changed.
+
+Every pytest command used `CLAWSHOT_WORKERS=1 uv run --with pytest-xdist pytest -n 2`,
+BelowNormal/windowless, with a fresh game check and a free gate; the longest was 103.22 seconds.
+Two occupied-gate stops happened before QA started. Work resumed after the authorized sweep
+released the gate; no foreign lock was taken, retried or removed. Private receipts pin every
+successful log and the complete importer-file grouping. No new seed build, full suite, NUP
+resource-mode matrix, sweep, runtime, game, driver or staging ran for this follow-up.
+
 ## State at round close
 
-**Focused QA and whole-output proofs green; built, with gameplay limits.** Always-on fixed B,
-approved directions and expanded appearance support passed format/lint, **193 synthetic /
-33 native cases**, fresh fixture extension and **six builds / three main comparisons**.
-Only prior formatter layout and a test-list lint fix were needed; this build run changed no product
-code. The new fixture is ready for the separately authorized NUP matrix/batch gate.
-The new instruction/song effects are still not played, so the new integration is not a gameplay pass.
+**Writer-audit follow-up verified and frozen; fixed B remains the shipped choice.**
+The missing factory declaration now passes with explicit per-pair and per-file witnesses:
+format/lint, **4,478 importer synthetic cases** (including the **116-case** focused subset)
+and **47 focused native cases** are green. The new instruction/song effects remain unplayed.
+The earlier code head `8a37683cb3` separately passed **193 synthetic / 33 native cases**,
+fresh fixture extension and **six builds / three main comparisons**. Those packet proofs
+remain evidence for that code head, not an output proof for the newly merged hint/fairy
+dependencies. This follow-up makes no new digging product edit and adds no resource entry.
 
 The maintainer reported these plays on **Longshot 4.0.0**, 7 December 2026:
 
@@ -505,7 +572,9 @@ Save/Continue, mid-scene interruption, low-funds gameplay and later-night bounda
 their earlier unplayed limits. No new runtime, game launch, headless gameplay driver, full
 suite, NUP resource-mode matrix, sweep or actual staging ran for this revision.
 
-Repository changes: `patch/digging.py`, unconditional composition in `patch/__init__.py`,
-the carrier input in `pack/resources.toml`, both digging test files, README, settings docs and
-this record. No public option, settings field, version bump, merge or push.
+Earlier feature changes: `patch/digging.py`, unconditional composition in `patch/__init__.py`,
+the carrier input in `pack/resources.toml`, both digging test files, README and settings docs.
+This follow-up changes the writer registry/audit, native writer-union recipes, three new
+composition modules and this record; pinned hint/fairy dependencies were merged as noted above.
+No new manifest entry, public option, settings field, version bump, merge to main or push.
 

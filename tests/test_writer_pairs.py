@@ -10,9 +10,11 @@ from writer_pair_registry import (
     BASELINE_TESTS,
     CALLER_PRODUCERS,
     COMPOSITION_TESTS,
+    DERIVED_FILES,
     EXCLUSIVE_FILE_PAIRS,
     EXTERNAL_FACTORY_WRITERS,
     EXTERNAL_WRITERS,
+    FILE_COMPOSITION_TESTS,
     FILES,
     FLOW_PROFILE_OTHER_WITNESSES,
     NON_WRITING_CALLS,
@@ -159,3 +161,27 @@ def test_public_callers_declare_their_external_patch_factories():
         factories.update(actual)
     assert factories == EXTERNAL_FACTORY_WRITERS.keys()
     assert set(EXTERNAL_WRITERS) == set().union(*EXTERNAL_FACTORY_WRITERS.values())
+
+
+def test_file_witnesses_cover_each_direct_and_derived_output_and_every_shared_peer():
+    audited = {writer for writer, _ in FILE_COMPOSITION_TESTS}
+    assert set(DERIVED_FILES) <= audited
+    producers = set(EXTERNAL_WRITERS).union(*PRODUCER_WRITERS.values())
+    assert audited <= producers
+    for writer in audited:
+        direct = {path for path, owners in FILES.items() if writer in owners} | set(SINGLE_TARGETS.get(writer, ()))
+        derived = DERIVED_FILES.get(writer, {})
+        assert not direct & derived.keys(), (writer, "derived outputs are not direct factory transforms")
+        declared = {path for owner, path in FILE_COMPOSITION_TESTS if owner == writer}
+        assert declared == direct | derived.keys(), (writer, declared ^ (direct | derived.keys()))
+        for path in sorted(declared):
+            peers, witnesses = FILE_COMPOSITION_TESTS[writer, path]
+            expected = {derived[path]} if path in derived else set(FILES.get(path, ())) - {writer}
+            assert len(peers) == len(set(peers)) and set(peers) == expected, (writer, path, peers, expected)
+            assert witnesses, (writer, path, "name a real composition witness")
+            for node in witnesses:
+                file, function = node.split("::")
+                function = function.split("[", 1)[0]
+                assert file.startswith("tests/") and function.startswith("test_"), node
+                tree = ast.parse((ROOT / file).read_text(encoding="utf-8"))
+                assert any(isinstance(entry, ast.FunctionDef) and entry.name == function for entry in tree.body), node

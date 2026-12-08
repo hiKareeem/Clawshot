@@ -25,6 +25,7 @@ from clawshot.patch import (
     dampe_first_race,
     dampe_safety,
     darunia,
+    digging,
     door,
     drops,
     entrances,
@@ -47,6 +48,7 @@ from clawshot.patch import (
     ocarina,
     ocarina_pickup,
     pickup_builder,
+    placed_models,
     progressive,
     progressive_bonus,
     receive_event,
@@ -72,6 +74,11 @@ from clawshot.patch.write import patch_tree
 from clawshot.world.load import load_spec
 
 pytestmark = pytest.mark.dump
+
+
+DIGGING_REGISTRY_REWARD = "Farores Wind"  # Native variation is an actual GameActorInfo edit.
+DIGGING_FLOW = f"Event/EventFlow/{digging.FLOW}.110.bfevfl.zs"
+DIGGING_GIFT_REWARD = "Boomerang"
 
 
 def test_public_generation_passes_nondefault_poe_count_to_the_moved_reward_writer(romfs, public_handoff):
@@ -250,6 +257,16 @@ def registry_writers(romfs, native_census):
         },
     )
     farewell, _ = saria_farewell.changes(romfs)
+    digging_changes = digging.changes(romfs, {digging.CHECK: DIGGING_REGISTRY_REWARD}, items.load())
+    archives = {text.archive_path(language) for language in text.languages(romfs)}
+    assert len(archives) == 16
+    assert digging_changes.keys() == {
+        DIGGING_FLOW,
+        getitem.pack_path(digging.CARRIER),
+        tokens.ACTOR_INFO,
+        tokens.GAME_ACTOR_INFO,
+        *archives,
+    }
     return [
         ("large_get", pickup_builder.large_get_changes()),
         ("tokens", token.changes),
@@ -262,6 +279,7 @@ def registry_writers(romfs, native_census):
         ("songs", song.changes),
         ("ocarina_pickups", ocarinas.changes),
         ("world_pickups", world.changes),
+        ("digging", digging_changes),
     ]
 
 
@@ -290,6 +308,14 @@ def test_real_registry_writers_preserve_the_union_of_every_producers_rows(romfs,
         }
         assert edited, (owner, path)
         assert not edited.keys() & owners.keys(), (owner, path, edited.keys() & owners.keys())
+        if owner == "digging":
+            assert set(edited) == {digging.CARRIER}, path
+            carrier = edited[digging.CARRIER]
+            donor = original[items.load().actor(DIGGING_REGISTRY_REWARD)]
+            if path == tokens.ACTOR_INFO:
+                assert carrier["FmdbName"] == donor["FmdbName"]
+            else:
+                assert carrier.get(placed_models.VARIATION) == donor.get(placed_models.VARIATION)
         owners.update(dict.fromkeys(edited, owner))
         expected.update(edited)
         active.append(owner)
@@ -306,6 +332,7 @@ def test_real_registry_writers_preserve_the_union_of_every_producers_rows(romfs,
             "songs",
             "ocarina_pickups",
             "world_pickups",
+            "digging",
         },
         tokens.GAME_ACTOR_INFO: {
             "tokens",
@@ -316,6 +343,7 @@ def test_real_registry_writers_preserve_the_union_of_every_producers_rows(romfs,
             "songs",
             "ocarina_pickups",
             "world_pickups",
+            "digging",
         },
         tokens.POUCH_ACTOR_INFO: {
             "large_get",
@@ -334,22 +362,32 @@ def test_real_registry_writers_preserve_the_union_of_every_producers_rows(romfs,
 
 def test_event_song_and_both_pickup_effect_users_survive_in_one_native_table(romfs, registry_writers):
     path = songs.ELINK
+    # The registry witness needs a donor with a native colour variant; this effect witness needs a song.
+    actors = items.load()
+    song_reward = "Song of Time"
+    digging_song = digging.changes(romfs, {digging.CHECK: song_reward}, actors)
+    user = digging.song_user(actors.actor(song_reward))
     dictionaries = zsdic.Dictionaries.from_romfs(romfs)
     native = dictionaries.decompress(path, (romfs / path).read_bytes())
     before = elink.decode(native)
     expected = users_snapshot(before, before.user_names())
     written, active = native, []
     for owner, changes in registry_writers:
+        if owner == "digging":
+            changes = digging_song
         if path not in changes:
             continue
         isolated = elink.decode(changes[path](native))
         added = set(isolated.user_names()) - set(before.user_names())
         assert added and not added & expected.keys(), owner
+        if owner == "digging":
+            assert added == {user}
+            assert isolated.call_params(user, "Wait")["Bone"] == "Skl_Root"
         assert users_snapshot(isolated, before.user_names()) == users_snapshot(before, before.user_names())
         expected.update(users_snapshot(isolated, added))
         written = changes[path](written)
         active.append(owner)
-    assert active == ["event_models", "songs", "ocarina_pickups", "world_pickups"]
+    assert active == ["event_models", "songs", "ocarina_pickups", "world_pickups", "digging"]
     table = elink.decode(written)
     assert set(table.user_names()) == expected.keys()
     assert users_snapshot(table, table.user_names()) == expected
@@ -464,6 +502,7 @@ def flow_writers(request, romfs, public_handoff):
             talon.CHECK: "Boomerang",
             master_sword.PEDESTAL: "Rupees (20)",
             gifts.GRANNY_CHECK: "Boomerang",
+            digging.CHECK: DIGGING_GIFT_REWARD,
         }
     )
     reward_slots = rewards.catalog()["slots"]
@@ -543,6 +582,7 @@ def flow_writers(request, romfs, public_handoff):
     steps.extend([("progressive", changes), ("bags", bags.changes(romfs))])
     steps.append(("ocarina_receipt", ocarina_pickup.receipt_changes(romfs)))
     steps.append(("ocarina", ocarina.changes(romfs, prior_changes=prior())))
+    steps.append(("digging", digging.changes(romfs, placements, table)))
     steps.append(("fortress", fortress.changes(romfs, mode="fast")))
     return request.param, [(owner, cached_changes(changes)) for owner, changes in steps]
 
@@ -588,6 +628,25 @@ def test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units(ro
                 assert written["MetaData"][field][0] == native["MetaData"][field][0] + 8 * added
             for field in ("AllDataSaveOffset", "AllDataSaveSize"):
                 assert written["MetaData"][field] == native["MetaData"][field] + 8 * added
+        if path == DIGGING_FLOW:
+            assert active == ["gifts", "digging"]
+            chart = evfl.read(data).flowchart
+            events = {event.name: event for event in chart.events}
+            grant = events["Event628"]
+            fork = events["Event449"]
+            guard = chart.events[fork.forks[0]]
+            saved = chart.events[grant.next]
+            assert grant.params["ActorName"] == items.load().actor(DIGGING_GIFT_REWARD)
+            assert guard.params["GameDataName"] == saved.params["GameDataName"] == digging.FLAG
+            assert dict(guard.cases) == {0: evfl.NONE, 1: chart.events.index(grant)}
+            assert saved.params["Value"] is True
+            assert chart.events[events["Event93"].next].name == digging.ADDED
+            retry = chart.events.index(events[digging.RETRY])
+            assert all(dict(events["Event155"].cases)[result] == retry for result in (6, 7))
+            line = chart.events[events["Event144"].next]
+            assert line.name == digging.INSTRUCTION_EVENT
+            assert line.params["MessageId"] == f"EventFlowMsg/{digging.FLOW}:{digging.INSTRUCTION_LABEL}"
+            assert chart.events[line.next].name == "Event387"
     required = {
         tuple(sorted(pair))
         for path, writers in FILES.items()
