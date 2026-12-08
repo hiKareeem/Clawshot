@@ -448,6 +448,11 @@ def make_seed(
     if ocarina_delivery is not None and ocarina_delivery.receipt:
         changes += (ocarina_pickup.receipt_changes(romfs),)
     changes += (ocarina.changes(romfs, prior_changes=changes),)
+    # The carrier's own row/pack precede the ocarina and song cosmetic finalizers.
+    from clawshot.patch import digging
+
+    if digging.CHECK in out.placements:
+        changes += (digging.changes(romfs, out.placements, table, actors=custom.actors),)
     # Cosmetic get-display steps follow settings, not actual placements (PR #41 option 2).
     # Gift-only settings also need the ocarina model: display hand-overs crash with native packs (r22 arms07–09).
     steps: list[str] = []

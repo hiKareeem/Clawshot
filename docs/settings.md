@@ -187,6 +187,14 @@ not played by hand; none ran on Longshot 4**. They do not prove every reward/age
 or natural access route; Crater used a deliberately adjusted private arrival fixture.
 [Detailed coverage](../plans/rounds/r28-great-fairies.md).
 
+**Dampé's digging tour, in every seed:** his first completed paid dig at the instructed spot
+gives its prize once, with the correct appearance; normal fees still apply. There is no setting.
+At tour start he directs you to the Royal Tomb: face out and dig just past the middle grave
+in the first row of seven. Without Gift shuffle this is the vanilla Piece of Heart; if the
+shuffled check is excluded it gives its assigned non-progression reward. Other soils and
+later digs have ordinary results. Fixed-spot Boomerang/Hammer plays passed on Longshot 4.0.0;
+song appearances remain built, not played ([coverage](../plans/rounds/r29-digging.md)).
+
 **Dampé's race:** rupees you take stay gone, so you can rerun the race to collect the rest.
 
 **Zora's River current:** in Kareem's session, rewards lying in the current stayed where they were

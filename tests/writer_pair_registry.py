@@ -64,7 +64,7 @@ FILES = {
     "Banc/ZoraRiver/ZoraRiver_Adult_Static.bcett.byml.zs": ("freestanding", "tokens"),
     "Banc/ZoraRiver/ZoraRiver_Child_Dynamic.bcett.byml.zs": ("chests", "rupees"),
     "Banc/ZoraRiver/ZoraRiver_Child_Static.bcett.byml.zs": ("freestanding", "tokens"),
-    "ELink2/elink2.Product.110.belnk.zs": ("event_models", "songs", "ocarina_pickups", "world_pickups"),
+    "ELink2/elink2.Product.110.belnk.zs": ("event_models", "songs", "ocarina_pickups", "world_pickups", "digging"),
     "Event/EventFlow/AllSage.bfevfl.zs": ("reward_bridge", "master_sword", "scene_handoff"),
     "Event/EventFlow/Dm_Awake_Fire_Get.110.bfevfl.zs": ("rewards", "event_models"),
     "Event/EventFlow/Dm_Awake_Forest_Get.110.bfevfl.zs": ("rewards", "event_models"),
@@ -105,6 +105,7 @@ FILES = {
     "Event/EventFlow/Npc_Goron_Biggoron_Adult.bfevfl.zs": ("gifts", "event_models"),
     "Event/EventFlow/Npc_Hylia_009_Adult.bfevfl.zs": ("gifts", "start_items", "scene_handoff"),
     "Event/EventFlow/Npc_Hylia_048_BottleShop.bfevfl.zs": ("gifts", "big_poes"),
+    "Event/EventFlow/Npc_Hylia_Dampe_001.110.bfevfl.zs": ("gifts", "digging"),
     "Event/EventFlow/Npc_SkullKid_Child_02.bfevfl.zs": ("skull_kid", "gifts"),
     "Event/EventFlow/ReplaceEquipmentForEraChange.bfevfl.zs": ("equipment", "master_sword"),
     "GameData/GameDataList.Product.110.byml.zs": (
@@ -130,6 +131,7 @@ FILES = {
         "sheik_hint",
         "trials",
         "keys",
+        "digging",
     ),
     "RSDB/ActorInfo.Product.111.rstbl.byml.zs": (
         "tokens",
@@ -142,6 +144,7 @@ FILES = {
         "songs",
         "ocarina_pickups",
         "world_pickups",
+        "digging",
     ),
     "RSDB/EventSetting.Product.111.rstbl.byml.zs": ("receive_event", "scene_handoff", "keys", "progressive"),
     "RSDB/GameActorInfo.Product.111.rstbl.byml.zs": (
@@ -153,6 +156,7 @@ FILES = {
         "songs",
         "ocarina_pickups",
         "world_pickups",
+        "digging",
     ),
     "RSDB/GameAnalyzedEventInfo.Product.111.rstbl.byml.zs": (
         "gifts",
@@ -366,6 +370,133 @@ BASELINE_TESTS = {
 }
 
 COMPOSITION_TESTS = {
+    (
+        "big_poes",
+        "digging",
+    ): (
+        "tests/test_digging_text_composition_dump.py::"
+        "test_digging_and_all_text_writers_preserve_edits_in_every_language"
+    ),
+    (
+        "custom_items",
+        "digging",
+    ): (
+        "tests/test_digging_text_composition_dump.py::"
+        "test_digging_and_all_text_writers_preserve_edits_in_every_language"
+    ),
+    (
+        "dampe_refusal",
+        "digging",
+    ): (
+        "tests/test_digging_text_composition_dump.py::"
+        "test_digging_and_all_text_writers_preserve_edits_in_every_language"
+    ),
+    (
+        "digging",
+        "event_lines",
+    ): (
+        "tests/test_digging_text_composition_dump.py::"
+        "test_digging_and_all_text_writers_preserve_edits_in_every_language"
+    ),
+    (
+        "digging",
+        "event_models",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "digging",
+        "floor_keys",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "digging",
+        "getitem",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "digging",
+        "giver_hint",
+    ): (
+        "tests/test_digging_text_composition_dump.py::"
+        "test_digging_and_all_text_writers_preserve_edits_in_every_language"
+    ),
+    (
+        "digging",
+        "gifts",
+    ): (
+        "tests/test_digging_text_composition_dump.py::"
+        "test_digging_and_all_text_writers_preserve_edits_in_every_language"
+    ),
+    (
+        "digging",
+        "gossip_hint",
+    ): (
+        "tests/test_digging_text_composition_dump.py::"
+        "test_digging_and_all_text_writers_preserve_edits_in_every_language"
+    ),
+    (
+        "digging",
+        "jail_keys",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "digging",
+        "keys",
+    ): (
+        "tests/test_digging_text_composition_dump.py::"
+        "test_digging_and_all_text_writers_preserve_edits_in_every_language"
+    ),
+    (
+        "digging",
+        "ocarina_pickups",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "digging",
+        "saria_farewell",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "digging",
+        "scrub_hint",
+    ): (
+        "tests/test_digging_text_composition_dump.py::"
+        "test_digging_and_all_text_writers_preserve_edits_in_every_language"
+    ),
+    (
+        "digging",
+        "sheik_hint",
+    ): (
+        "tests/test_digging_text_composition_dump.py::"
+        "test_digging_and_all_text_writers_preserve_edits_in_every_language"
+    ),
+    (
+        "digging",
+        "songs",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "digging",
+        "static_hint",
+    ): (
+        "tests/test_digging_text_composition_dump.py::"
+        "test_digging_and_all_text_writers_preserve_edits_in_every_language"
+    ),
+    (
+        "digging",
+        "talon",
+    ): (
+        "tests/test_digging_text_composition_dump.py::"
+        "test_digging_and_all_text_writers_preserve_edits_in_every_language"
+    ),
+    (
+        "digging",
+        "tokens",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "digging",
+        "trials",
+    ): (
+        "tests/test_digging_text_composition_dump.py::"
+        "test_digging_and_all_text_writers_preserve_edits_in_every_language"
+    ),
+    (
+        "digging",
+        "world_pickups",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
     (
         "age",
         "door",
@@ -1326,6 +1457,7 @@ PRODUCER_CALLS = {
     "dampe_first_race.changes": 1,
     "dampe_safety.changes": 1,
     "darunia.changes": 1,
+    "digging.changes": 1,
     "door.build": 1,
     "door.changes": 1,
     "drops.seed_setup": 1,
@@ -1423,6 +1555,7 @@ PRODUCER_WRITERS = {
     "dampe_first_race.changes": ("dampe_first_race",),
     "dampe_safety.changes": ("dampe_safety",),
     "darunia.changes": ("darunia",),
+    "digging.changes": ("digging",),
     "door.build": ("door",),
     "door.changes": ("door",),
     "drops.seed_setup": ("drops",),
@@ -1475,7 +1608,102 @@ PRODUCER_WRITERS = {
 
 EXTERNAL_WRITERS = ("gifts",)  # CLI/app supply gifts.seed_setup through extra_steps.
 
-SINGLE_TARGETS = {"bombs": ("Pack/Actor/Item_Bomb.pack.zs",)}
+SINGLE_TARGETS = {
+    "bombs": ("Pack/Actor/Item_Bomb.pack.zs",),
+    "digging": ("Pack/Actor/Obj_Heart_Piece_Digging_Hole.pack.zs",),
+}
+
+# Factories cannot return an RSTB transform (write._patch_path rejects it). The common
+# writer derives its allocations from all composed outputs; audit this extra output
+# explicitly rather than pretending it is a direct FileChanges producer.
+DERIVED_FILES = {
+    "digging": {
+        "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
+    },
+}
+
+# Per-file witnesses supplement, never replace, the legacy per-pair audit above.
+# Explicit peer lists prevent a new writer from inheriting an old witness silently.
+# A sole direct writer has no peers; derived output names its actual finalizer.
+FILE_COMPOSITION_TESTS = {
+    ("digging", "Event/EventFlow/Npc_Hylia_Dampe_001.110.bfevfl.zs"): (
+        ("gifts",),
+        (
+            "tests/test_digging_composition.py::test_digging_and_gifts_keep_award_guard_and_routes",
+            "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+        ),
+    ),
+    ("digging", "Pack/Actor/Obj_Heart_Piece_Digging_Hole.pack.zs"): (
+        (),
+        (
+            "tests/test_digging.py::test_only_private_carrier_references_change_and_native_rise_and_model_pose_libraries_survive",
+        ),
+    ),
+    ("digging", "Mals/<language>.Product.110.sarc.zs"): (
+        (
+            "gifts",
+            "custom_items",
+            "dampe_refusal",
+            "talon",
+            "big_poes",
+            "scrub_hint",
+            "static_hint",
+            "giver_hint",
+            "event_lines",
+            "gossip_hint",
+            "sheik_hint",
+            "trials",
+            "keys",
+        ),
+        (
+            "tests/test_digging_text_composition.py::test_digging_text_composes_with_every_message_writer_in_every_language",
+            "tests/test_digging_text_composition.py::test_digging_directions_keep_dungeon_qualified_hints",
+            "tests/test_digging_text_composition_dump.py::test_digging_and_all_text_writers_preserve_edits_in_every_language",
+        ),
+    ),
+    ("digging", "RSDB/ActorInfo.Product.111.rstbl.byml.zs"): (
+        (
+            "tokens",
+            "custom_items",
+            "jail_keys",
+            "floor_keys",
+            "event_models",
+            "saria_farewell",
+            "getitem",
+            "songs",
+            "ocarina_pickups",
+            "world_pickups",
+        ),
+        (
+            "tests/test_digging_composition.py::test_digging_table_and_effect_writers_keep_both_edits",
+            "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+        ),
+    ),
+    ("digging", "RSDB/GameActorInfo.Product.111.rstbl.byml.zs"): (
+        (
+            "tokens",
+            "custom_items",
+            "floor_keys",
+            "event_models",
+            "saria_farewell",
+            "songs",
+            "ocarina_pickups",
+            "world_pickups",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",),
+    ),
+    ("digging", "ELink2/elink2.Product.110.belnk.zs"): (
+        ("event_models", "songs", "ocarina_pickups", "world_pickups"),
+        (
+            "tests/test_digging_composition.py::test_digging_table_and_effect_writers_keep_both_edits",
+            "tests/test_writer_pairs_dump.py::test_event_song_and_both_pickup_effect_users_survive_in_one_native_table",
+        ),
+    ),
+    ("digging", "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs"): (
+        ("write.write",),
+        ("tests/test_digging_composition.py::test_common_writer_keeps_digging_and_prior_allocations",),
+    ),
+}
 
 CALLER_PRODUCERS = {
     "src/clawshot/__main__.py": {"gifts.seed_setup": 1},
