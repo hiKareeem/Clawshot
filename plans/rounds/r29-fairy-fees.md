@@ -2,15 +2,15 @@
 
 ## Decisions and scope
 
-Built on the held [fairy-text repair](r29-fairy-text.md), starting at `89a9cfe5190acf31734c8ee8030beb8ccd9f421d`, not the later main. Its four hand rows were reported accepted by Kareem on 7 December; neither change here has been played.
+Built on the held [fairy-text repair](r29-fairy-text.md), starting at `89a9cfe5190acf31734c8ee8030beb8ccd9f421d`, not the later main. Its four hand rows were reported accepted by Kareem on 7 December. This branch's fixed-fee and cosmetic row was subsequently played on 8 December, as recorded below.
 
-**Current product head:** `9ed4c17e73284b9cc084829c1a602aa7b8cbcb8a`, unchanged. V3 has 132 passing no-game cases and an operator-reported **AUTOMATED PASS on Longshot 3.2.0** at one fountain with fixed fee 10: 150→140, one Heart Container/heal, farewell and return to control. This is not human acceptance; the visible defense outline remains unverified. The replacement three-minute hand row uses the v3 native-wallet baseline.
+**Current product head:** `9ed4c17e73284b9cc084829c1a602aa7b8cbcb8a`, unchanged. V3 has 132 passing no-game cases and an automated Longshot 3.2.0 pass. Kareem's fixed-10 Courage row on Longshot 4.0.0 is now **PLAYED**, including the visible defense-outline check; acceptance is limited to that row. The release gate remains outstanding.
 
 **Kareem, 7 December:** “Yeah same as the scrubs please”, answering whether to keep original fees by default or offer one chosen fixed fee. The option is public in the app beside scrub prices, CLI and CS1: `fairy_prices = vanilla|fixed`, default `vanilla`; `fairy_price = 0..1000`, initial fixed value 10. The earlier hidden/null-string proposal was withdrawn before verification or delivery; there is no private settings codec or tracker replay path.
 
 **Provisional application scope, proposed by the orchestrator; Kareem may overturn:** fixed prices affect **all six fountains even without Gift shuffle**, unlike scrubs, whose fixed fees affect only shuffled one-time sales. This is centralized in `world/fairy_prices.py:prices`, shared by logic and the writer. An affordable policy can reuse that effective-price calculation; no third choice exists now. **Provisional zero policy, approved by the orchestrator:** retain the native offering choice and display 0; no scene bypass.
 
-The fee option ships only after its three-minute hand row and a gate. Default fields are omitted from seed JSON/CS1; vanilla registers no fee transforms and returns the original world spec. The separately committed cosmetic repair intentionally changes a shuffled non-defense Courage handover even with vanilla fees; it is not part of the fee no-op claim. The roughly nine-second post-farewell original animation stays intact.
+The fee option ships only after its three-minute hand row and a gate; the fixed-10 hand row is now accepted, while the gate remains outstanding. Default fields are omitted from seed JSON/CS1; vanilla registers no fee transforms and returns the original world spec. The separately committed cosmetic repair intentionally changes a shuffled non-defense Courage handover even with vanilla fees; it is not part of the fee no-op claim. The roughly nine-second post-farewell original animation stays intact.
 
 ## Native fee and payment evidence
 
@@ -221,4 +221,19 @@ No product tests were rerun and no new product build was made for this private-d
 | Exit and control | Event ended; control returned 7.5 seconds after the last text; stick moved Link 0.34 m |
 | Post-event cards | None observed |
 
-This proves the automated fixed-10 visit at one fountain on Longshot 3.2.0, not other fees, fountains, languages or Longshot 4 human acceptance. The defense outline on the hearts still needs Kareem's visual review before pausing. The operator reports restaging the replacement three-minute human row as `OGC-FEE10-v2` from the v3 native-wallet baseline; staging completion and human acceptance are not claimed here. The feature still requires its hand row and release gate.
+This automated run proves the fixed-10 visit at one fountain on Longshot 3.2.0, not other fees, fountains, languages or human acceptance. It did not establish the visible defense outline; the separate Longshot 4 human result below records that observation. The release gate remains required.
+
+## Human fixed-10 row — PLAYED
+
+**PLAYED**, Kareem, 8 December at approximately 09:22, Longshot **4.0.0**, row `OGC-FEE10-v2`, crash count **0**. One fountain: Courage at Ganon's Castle, fixed fee **10**, product `9ed4c17e73284b9cc084829c1a602aa7b8cbcb8a`.
+
+Kareem's words:
+
+> "asked for 10, took 10, got a heart, no card or outline, regained control."
+
+This accepts the fixed-10 row and its cosmetic observation only; it does not extend the automated or human evidence to other settings.
+
+Still unplayed: fixed fees other than 10, including the fee-0 offering prompt, and the other five fountains.
+Random fees are also unplayed and are not implemented; the public modes remain `vanilla|fixed`.
+
+This update records the reported result only. No tests, builds, game runs or staging were performed; further runs await authorization. The release gate remains outstanding.
