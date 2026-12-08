@@ -4,7 +4,7 @@
 
 Built on the held [fairy-text repair](r29-fairy-text.md), starting at `89a9cfe5190acf31734c8ee8030beb8ccd9f421d`, not the later main. Its four hand rows were reported accepted by Kareem on 7 December; neither change here has been played.
 
-**Current product head:** `9ed4c17e73284b9cc084829c1a602aa7b8cbcb8a`, unchanged. The operator observed the fixed-10 offer and one Heart Container/heal (MaxLife 16→20), but the edited v2 fixture retained a 200-rupee numeric capacity despite a 500 balance. The old hand row needs restaging. V3 is offline-qualified: 132 regression cases, a native-wallet 150-rupee baseline, and complete recorded-image OCR through the production reader. Its live 150→140 debit, farewell dismissal and outline remain unplayed; no new product build was needed.
+**Current product head:** `9ed4c17e73284b9cc084829c1a602aa7b8cbcb8a`, unchanged. V3 has 132 passing no-game cases and an operator-reported **AUTOMATED PASS on Longshot 3.2.0** at one fountain with fixed fee 10: 150→140, one Heart Container/heal, farewell and return to control. This is not human acceptance; the visible defense outline remains unverified. The replacement three-minute hand row uses the v3 native-wallet baseline.
 
 **Kareem, 7 December:** “Yeah same as the scrubs please”, answering whether to keep original fees by default or offer one chosen fixed fee. The option is public in the app beside scrub prices, CLI and CS1: `fairy_prices = vanilla|fixed`, default `vanilla`; `fairy_price = 0..1000`, initial fixed value 10. The earlier hidden/null-string proposal was withdrawn before verification or delivery; there is no private settings codec or tracker replay path.
 
@@ -206,4 +206,19 @@ Actual offline OCR of the completed final screenshot exposed a further issue: th
 
 **Final no-game verification after the last reader edit:** the guarded OCR stage passed in 1.42 seconds and qualification passed in 5.47 seconds. All **132 cases** passed: the previous 105 plus 11 payment, nine farewell and seven completed-image cases. Qualification compiled 26 Python files, verified 13 frozen readers, pinned four input receipts, checked the unchanged fixed-price packet and validated the native-wallet baseline (150 rupees, numeric capacity 200, Small selector and every wallet field unchanged). Both stages required fresh zero-game checks with the shared gate absent.
 
-No product tests were rerun for this private-driver repair; no game, driver visit, product build or staging was started. V3 is **offline-qualified, not played**. The operator must replace the old hand row with the native-wallet baseline and **150→140** checklist; its three-minute human row and visible defense-outline review are still required.
+No product tests were rerun and no new product build was made for this private-driver repair. The repair itself started no game or staging; the subsequent automated visit below was run by the operator from a separate copy.
+
+## Automated v3 visit — not human acceptance
+
+**AUTOMATED PASS**, reported by the operator for the 7 December 22:42–22:46 run on Longshot 3.2.0, using a separate copy of the frozen v3 packet. One Courage fountain, fixed fee 10; this is **not PLAYED** evidence from Kareem.
+
+| Observation | Automated result |
+| --- | --- |
+| Offering | Offer read; one offering input |
+| Payment | 150→140; delta 10, `exact=True`, flag watch at frame 13009 |
+| Local award | `ONCE`; MaxLife 16→20 at frame 11119; Life/MaxLife 9/16→20/20 |
+| Farewell | Recognized and dismissed `Dm_FairyFountain_0403_03` |
+| Exit and control | Event ended; control returned 7.5 seconds after the last text; stick moved Link 0.34 m |
+| Post-event cards | None observed |
+
+This proves the automated fixed-10 visit at one fountain on Longshot 3.2.0, not other fees, fountains, languages or Longshot 4 human acceptance. The defense outline on the hearts still needs Kareem's visual review before pausing. The operator reports restaging the replacement three-minute human row as `OGC-FEE10-v2` from the v3 native-wallet baseline; staging completion and human acceptance are not claimed here. The feature still requires its hand row and release gate.
