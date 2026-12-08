@@ -3,10 +3,13 @@
 from copy import deepcopy
 
 import pytest
+from test_digging_text_composition import LANGUAGES, assert_composition, composition_seed, message_writers
+from test_fairy_prices_composition import assert_fee_operands, fixed_seed, number_control
 
+from clawshot.census.hints import stone_labels
 from clawshot.formats import byml, evfl, msbt, sarc, zsdic
 from clawshot.generate import Settings
-from clawshot.patch import fairy_prices, text
+from clawshot.patch import digging, event_lines, fairy_prices, items, text
 from clawshot.patch.gamedata import GAME_DATA_LIST
 from clawshot.save import murmur3_32
 from clawshot.world.fairy_prices import catalog
@@ -69,3 +72,32 @@ def test_dump_all_six_price_variables_drive_all_sixteen_languages_without_rewrit
         )
     assert grammar["EUpl"] == 18
     assert grammar["EUru"] == 30
+
+
+@pytest.mark.dump
+def test_dump_fees_and_all_message_writers_preserve_localized_price_controls(romfs, dictionaries):
+    table = items.load()
+    stone, label = next(iter(stone_labels().items()))
+    seed = fixed_seed(composition_seed(stone, label), 10)
+    fees = fairy_prices.changes(seed.settings)
+    writers = message_writers(
+        romfs, seed, table, event_lines.load(), digging.changes(romfs, seed.placements, table)
+    )
+    assert_fee_operands(
+        lambda path: fees[path](dictionaries.decompress(path, (romfs / path).read_bytes())), 10
+    )
+    assert tuple(text.languages(romfs)) == LANGUAGES
+    member = "EventFlowMsg/Dm_FairyFountain_Din.msbt"
+    for language in LANGUAGES:
+        path = text.archive_path(language)
+        before, after = assert_composition(
+            dictionaries.decompress(path, (romfs / path).read_bytes()), writers, language
+        )
+        native = msbt.read(before[member]).messages
+        written = msbt.read(after[member]).messages
+        for site in catalog()["fountain"].values():
+            control = number_control(site["variable"])
+            labels = [label for label, parts in native.items() if control in parts]
+            assert len(labels) == 5, (language, site["variable"])
+            for label in labels:
+                assert written[label] == native[label], (language, site["variable"], label)

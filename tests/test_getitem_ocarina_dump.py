@@ -33,7 +33,7 @@ from clawshot.patch.plan import PatchError
 from clawshot.patch.shops import actor_path, member_path
 from clawshot.world.load import load_spec
 
-SETTINGS = Settings(shuffle=("Chest", "Gift", "Token"))
+SETTINGS = Settings(shuffle=("Chest", "Gift", "Token"), fairy_prices="fixed", fairy_price=10)
 # Both ocarinas go to these chests (swapped with what the fill put there), whatever the fill chose.
 CHESTS = {"KF Midos Top Left Chest": "Fairy Ocarina", "KF Midos Top Right Chest": "Ocarina of Time"}
 HAND_OVERS = {"Market Shooting Gallery Reward": "Fairy Ocarina", "LW Skull Kid": "Ocarina of Time"}
@@ -210,15 +210,18 @@ def step_module(transform):
 
 
 def ocarina_step(output) -> int:
-    """The index of the ocarina get model's step. Only the song get effects (Gift shuffle lets songs move, so the seed
-    gets them; song-get-effects) and the ocarina world actors (Gift and Token: ``ocarina_pickup.pickups_for``)
-    may follow it, each adding rows of its own to ActorInfo; neither touches the ocarina packs."""
+    """Find the get-model writer; constrain later writers only on the registries/packs it owns."""
     steps = [{step_module(t) for t in step.values()} for step in output.extra_changes]
     index = max(i for i, modules in enumerate(steps) if getitem.__name__ in modules)
     assert steps[index] == {getitem.__name__}, steps[index]
-    # pickup_builder: the generated pickups' rows and the Large get on the songs' and Fairy Ocarina's own pouch rows
+    # A later fee or other unrelated writer is harmless; retain the strict audit on the actual ocarina files.
+    protected = {getitem.ACTOR_INFO, *map(getitem.pack_path, getitem.OCARINAS)}
     after = {songs.__name__, ocarina_pickup.__name__, pickup_builder.__name__}
-    assert all(modules <= after for modules in steps[index + 1 :]), steps[index + 1 :]
+    later = [
+        {step_module(transform) for path, transform in step.items() if path in protected}
+        for step in output.extra_changes[index + 1 :]
+    ]
+    assert all(modules <= after for modules in later), later
     return index
 
 
@@ -234,8 +237,7 @@ def test_settings_selected_ocarina_step_is_last_on_its_files(seed):
             path,
             [step_module(output.extra_changes[i][path]) for i in touching],
         )
-    # It comes after ocarina.changes (the Time-stays-equipped receipts) in the recipe; only the song and ocarina
-    # pickup steps follow.
+    # It follows ocarina.changes (the Time-stays-equipped receipts); later steps leave the ocarina packs alone.
     steps = [{step_module(t) for t in step.values()} for step in output.extra_changes]
     assert max(i for i, m in enumerate(steps) if ocarina.__name__ in m) < ocarina_step(output)
     for step in output.extra_changes[ocarina_step(output) + 1 :]:

@@ -4,7 +4,7 @@
 
 Built on the held [fairy-text repair](r29-fairy-text.md), starting at `89a9cfe5190acf31734c8ee8030beb8ccd9f421d`, not the later main. Its four hand rows were reported accepted by Kareem on 7 December. This branch's fixed-fee and cosmetic row was subsequently played on 8 December, as recorded below.
 
-**Current product head:** `9ed4c17e73284b9cc084829c1a602aa7b8cbcb8a`, unchanged. V3 has 132 passing no-game cases and an automated Longshot 3.2.0 pass. Kareem's fixed-10 Courage row on Longshot 4.0.0 is now **PLAYED**, including the visible defense-outline check; acceptance is limited to that row. The release gate remains outstanding.
+**Played product baseline:** `9ed4c17e73284b9cc084829c1a602aa7b8cbcb8a`. V3 has 132 passing no-game cases and an automated Longshot 3.2.0 pass. Kareem's fixed-10 Courage row on Longshot 4.0.0 is **PLAYED**, including the visible defense-outline check; acceptance is limited to that row. The integration branch now includes main and the coverage corrections below; their new verification and the release gate remain outstanding.
 
 **Kareem, 7 December:** “Yeah same as the scrubs please”, answering whether to keep original fees by default or offer one chosen fixed fee. The option is public in the app beside scrub prices, CLI and CS1: `fairy_prices = vanilla|fixed`, default `vanilla`; `fairy_price = 0..1000`, initial fixed value 10. The earlier hidden/null-string proposal was withdrawn before verification or delivery; there is no private settings codec or tracker replay path.
 
@@ -237,3 +237,39 @@ Still unplayed: fixed fees other than 10, including the fee-0 offering prompt, a
 Random fees are also unplayed and are not implemented; the public modes remain `vanilla|fixed`.
 
 This update records the reported result only. No tests, builds, game runs or staging were performed; further runs await authorization. The release gate remains outstanding.
+
+## Batch integration coverage correction
+
+The maintainer reported three synthetic-tier failures on merged tree `51c922a6` (7,372 passed): the new price factory lacked a writer declaration, and two historical-settings tests still expected no newly added controls. Main at `ccedd4bb` was merged into this branch as `9b2e084`, retaining both tracker imports (`fairy_prices`, then `load_spec`).
+
+### Writer ownership and composition
+
+`fairy_prices.changes` directly writes six fairy flows and `GameDataList`, **not message archives or actor registries**. Localized fee text reads the six unsaved `GreatFairy_Price` defaults. The registry now declares all seven direct files and the common writer's derived resource-size table, with named witnesses for all seven GameDataList peers and the gift writer on every fairy flow. The gift writer's shared `Dm_SY_GetInEvent` footprint also names its Courage-wrapper interaction with the existing scrub, model, bag and ocarina writers.
+
+Coverage written:
+
+- A public fixed-10 seed forces all six fairy rewards to Heart Containers, checks displayed-price defaults and check/debit operands, retains the repaired explanation forks and source setters, and verifies the Courage wrapper omits defense display while preserving native cleanup.
+- The native flow/table composition recipe enables fixed fees and preserves earlier edits from every shared GameDataList writer.
+- Synthetic fees 0, 10 and 1000 compose with every message writer across all 16 languages; a native counterpart verifies all localized price controls survive alongside hints and reward-name changes.
+- A common-writer test retains the fee outputs, earlier hint edits and prior resource allocations.
+
+### Carry-over classification
+
+Both failures are **decided reporting behavior, not regressions**. `test_real_earlier_release_string_and_omitted_defaults_use_the_tagged_oracle` uses the 0.3.3 snapshot; `test_supplied_release_settings_remain_strict_and_survive_preset_restart` uses a supplied 0.3.4 string. Each now requires exactly these two added-default rows, in order, while retaining the other report and replay assertions:
+
+- `Great Fairy prices: Vanilla prices (default).`
+- `Fixed Great Fairy fee: 10 (default).`
+
+The historical release snapshots remain untouched. The earlier new-control precedent is `e26bab8f`; exact supplied-report expectations were tightened in `10af96ff`. Published-tag snapshots record what those releases knew, so adding unreleased fairy controls to an old snapshot would incorrectly hide the additions.
+
+### Registration, ordering and native inverse audit
+
+| Audit | Finding and correction |
+| --- | --- |
+| Event registration | The broad recipe now enables fixed fairy prices and includes the fee module in its writer set. Price edits add no actor/action/query bindings. The Courage wrapper's changed call closure remains subject to the native registration oracle. |
+| Step ordering | No dump test used literal `extra_changes[-1]`. The ocarina helper nevertheless rejected every unrelated later module. It now constrains only its actual actor registry and ocarina packs, and its normal fixture enables fixed-10 fees. Song/receipt adjacency and production step order are unchanged. |
+| ActorInfo | Fees write no ActorInfo, GameActorInfo or PouchActorInfo rows. Existing row expectations and allowed row writers are unchanged; no actor-table exemption was added. |
+| Whole-flow inverse | Existing fee dump tests restore both numeric flow operands before native equality and verify all six default rows. Gift inverse tests already account for the explanation forks and Courage wrapper; their direct gift transforms do not invoke the price step. Message inverses are unaffected because prices write no archives. No inverse exemption was needed. |
+| Packed resources | The existing songs/prices recipe now enables fixed fairy fees of 201. Existing GameDataList and event-flow resource rules already cover the outputs; no resource manifest entry was added. |
+
+The requested import-derived focus contains 223 test files, including all app/UI tests and 86 native candidates; it also follows local test-helper imports and the readers of the changed settings data. The synthetic tier is divided into eight-file chunks, native candidates into individual files, all with two pytest workers and one Clawshot worker. These new checks are **not yet run**: verification awaits the maintainer's explicit lock-release authorization, with fresh zero-game checks and the shared lock absent.

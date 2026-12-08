@@ -372,7 +372,12 @@ def test_real_earlier_release_string_and_omitted_defaults_use_the_tagged_oracle(
     assert loaded["values"]["shop_slots"] == 3
     assert loaded["values"]["cheap_deku_shield"] is False
     assert list(loaded["values"]["fast_start"]) == []
-    assert not any(loaded["report"].values())
+    # v0.3.3 had no Great Fairy controls: its tagged snapshot reports exactly those two at their Defaults.
+    assert loaded["report"]["added"] == [
+        "Great Fairy prices: Vanilla prices (default).",
+        "Fixed Great Fairy fee: 10 (default).",
+    ]
+    assert not any(value for key, value in loaded["report"].items() if key != "added")
     oldest = carry_string("Clawshot-0.1.1:CS1", spec=synthetic_spec())
     assert oldest["valid"], oldest
     assert oldest["values"]["starting_full_wallet"] is False
@@ -402,8 +407,13 @@ def test_supplied_release_settings_remain_strict_and_survive_preset_restart(tmp_
     payload = carry_string(SUPPLIED_STRING)
     assert payload["valid"] and payload["share_string"] == current_share
     report = payload["report"]
-    for key in ("lost", "renamed", "added", "missing"):
+    for key in ("lost", "renamed", "missing"):
         assert report[key] == []
+    # The supplied 0.3.4 choices predate the Great Fairy controls: both are reported at their Defaults.
+    assert report["added"] == [
+        "Great Fairy prices: Vanilla prices (default).",
+        "Fixed Great Fairy fee: 10 (default).",
+    ]
     assert report["notice"] == ""
     assert report["details"] == ["Logic overrides: Free time travel (experimental): On."]
     path = tmp_path / "preferences/paths.json"
