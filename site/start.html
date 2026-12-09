@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="What you need, how to make your first Clawshot seed and how to play it with separate saves.">
+<meta name="color-scheme" content="dark">
+<title>Get started · Clawshot</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="wordmark" href="index.html" aria-label="Clawshot home">
+<span class="brand-mark" aria-hidden="true"></span>Clawshot</a>
+<nav class="primary" aria-label="Main">
+<a href="index.html">Home</a>
+<a href="start.html" aria-current="page">Get started</a>
+<a href="shuffle.html">What it shuffles</a>
+<a href="tracker.html">Tracker</a>
+<a href="help.html">Help</a>
+</nav>
+</header>
+<main id="main">
+<div class="reading-layout">
+<nav class="contents" aria-label="On this page">
+<p>On this page</p>
+<a href="#need">What you need</a>
+<a href="#download">Download</a>
+<a href="#generate">First seed</a>
+<a href="#play">Longshot or Hookshot</a>
+<a href="#emulator">Emulators</a>
+<a href="#keep">Continue or share</a>
+</nav>
+<div class="prose">
+<div class="page-intro">
+<h1>Your first seed</h1>
+<p class="lead">Start with your own game, let Clawshot check it, then make a separate seed folder.</p>
+</div>
+<section id="need">
+<h2>What you need</h2>
+<ul>
+<li>Your own copy of the remake: <strong>Version 1.1.1, update v131072</strong>, build <code>e0f3ccfa</code>. The base game alone and later updates are not supported.</li>
+<li>A complete, unmodified game dump: an extracted <code>romfs</code> folder, a <code>.nup</code>, a <code>.nx</code>, or a folder holding the base game and update. Clawshot reads it without changing it.</li>
+<li>Internet for the app’s first-start tools, Python and dependencies. No administrator access is needed.</li>
+<li>A way to play the resulting mod: <a href="https://longshot.magicbean.dev/download">install Longshot</a>, use an existing Hookshot setup that supports mods, or use an emulator’s mod support.</li>
+</ul>
+<p>Clawshot’s Play has been used on Windows. <strong>Linux Play has not yet been tried in game. macOS is untested</strong> and has no Longshot or Hookshot Play support. The Clawshot app uses keyboard and mouse; gamepad and Steam Deck controller input are not available.</p>
+<p>Before choosing or updating Longshot, read the <a href="help.html#runtime">current compatibility notes</a>. Play follows your current launcher profile’s version each time, including for a seed you have already started.</p>
+</section>
+<section id="download">
+<h2>Download and open</h2>
+<p>
+<a class="button" href="https://github.com/hiKareeem/Clawshot/releases/latest">Download</a>
+</p>
+<p>Choose the <strong>Clawshot-&lt;version&gt;.zip</strong> release attachment, not GitHub’s Source code files. Unzip the whole folder outside your game, dump, Hookshot and Longshot folders.</p>
+<ul>
+<li>
+<strong>Windows:</strong> double-click <code>Clawshot.bat</code>.</li>
+<li>
+<strong>Linux:</strong> run <code>clawshot.sh</code>.</li>
+<li>
+<strong>macOS, untested:</strong> first right-click <code>Clawshot.command</code> and choose Open because it is unsigned.</li>
+</ul>
+<p>Keep the terminal open while using Clawshot. The first start may download its tools and dependencies, never a game.</p>
+<p>The app asks whether it may check for new versions. Either answer is remembered. Yes allows at most one GitHub request a day; no player, game or seed data is sent and nothing is installed. This is separate from first-start downloads.</p>
+</section>
+<section id="generate">
+<h2>Check the game. Make the seed.</h2>
+<ol class="steps">
+<li>On <strong>Game</strong>, Browse to your dump and choose <strong>Check</strong>. If your update is separate, tick <strong>Update is a separate folder, .nup or .nx</strong> and choose it too.</li>
+<li>Go to <strong>Generate</strong>. Recommended settings, a random seed number and a new Documents folder are ready. Leave them as they are for a first seed.</li>
+<li>Choose <strong>Generate seed</strong> and wait for <strong>Seed ready</strong>. Existing seeds are never overwritten.</li>
+</ol>
+<figure class="app-shot">
+<a href="images/app-generate.png">
+<img src="images/app-generate.png" width="703" height="217" loading="lazy" alt="Generate a seed, with a seed number and a separate output folder entered.">
+</a>
+<figcaption>Choose a number and a new folder. This example has not generated a seed.</figcaption>
+</figure>
+<p>
+<strong>Play note (spoilers)</strong> and the spoiler file reveal item locations. Neither opens automatically. Leave them closed if you want surprises.</p>
+</section>
+<section id="play">
+<h2>Play with Longshot or Hookshot</h2>
+<ol class="steps">
+<li>On <strong>Game</strong>, choose your runtime folder and press <strong>Detect</strong>. For <strong>Longshot 4 / Launcher 2</strong>, choose the launcher folder or its data folder. For <strong>Hookshot or Longshot 3</strong>, choose the game folder containing <code>bin</code>.</li>
+<li>Build the game in the Longshot Launcher first if needed. Quit any running game and wait for all starting or building to finish. If Play asks for preparation, start the game once in the Longshot Launcher, let preparation finish, quit, then try Clawshot’s <strong>Play</strong> again.</li>
+<li>At Seed ready, press <strong>Play</strong>. Start a <strong>new game</strong> unless continuing this same seed.</li>
+</ol>
+<p>Clawshot’s Play keeps this seed’s saves separate: <code>profile/saves</code> for Longshot 4; <code>user</code> for Hookshot and Longshot 3. Keep the seed’s entire output folder to continue it.</p>
+<p>On Longshot 4, the seed’s saves and settings files are kept, but its runtime version, language, upscaler and game copy follow your current launcher profile on each Play. Moving an existing Longshot 3 seed to 4 is still untried by hand: keep the original folder and saves. Once moved, Play refuses the older runtime.</p>
+<p>Manual mod loading has different save risks. Use the <a href="https://github.com/hiKareeem/Clawshot/blob/main/docs/seed-pack.md#longshot-4-manual-mods-route">manual-loading guide</a> rather than copying into the game folder on Longshot 4.</p>
+</section>
+<section id="emulator">
+<h2>Using an emulator instead</h2>
+<p>
+<strong>Back up this game’s entire emulator save folder before New Game.</strong> The seed’s Play saves do not isolate an emulator’s saves.</p>
+<p>Choose <strong>Copy to my emulator</strong>, select this game’s mod folder and enable only that seed. Existing copies are never replaced. Start the emulator yourself; Clawshot does not start it.</p>
+<p>Lichii has been used to play a seed. Other emulator and console layouts have not been tried in game. See the <a href="https://github.com/hiKareeem/Clawshot/blob/main/docs/seed-pack.md#emulator--console-loading">emulator guide</a> for layout details.</p>
+</section>
+<section id="keep">
+<h2>Continue or share</h2>
+<p>
+<strong>My seeds</strong> finds your finished seeds after a restart. Use Play there to continue. Finish a seed with the Clawshot version that made it; an update does not repair or rewrite existing seeds and saves.</p>
+<p>Share the seed number, whole settings string and short hash, not the generated files. Use <strong>Copy for Discord</strong>: ordinary pasted strings can lose underscores to Discord formatting.</p>
+<p>
+<a href="help.html">Something not working?</a>
+</p>
+</section>
+</div>
+</div>
+</main>
+<footer class="site-footer">
+<div>
+<a class="footer-name" href="index.html">Clawshot</a>
+<p>An unofficial item randomizer. Bring your own game.</p>
+</div>
+<nav aria-label="More">
+<a href="credits.html">Credits and licence</a>
+<a href="https://github.com/hiKareeem/Clawshot">GitHub</a>
+<a href="https://discord.gg/7R5ZXPcJqn">Discord</a>
+</nav>
+<p class="legal">No game files included. Nintendo owns the game and its trademarks.<br>Not affiliated with Nintendo, Longshot or Hookshot.</p>
+</footer>
+</body>
+</html>
