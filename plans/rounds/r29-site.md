@@ -11,8 +11,18 @@ from the app's [own CSS](../../src/clawshot/ui/static/style.css).
 
 The main action links to the latest GitHub release. The site makes no changes
 to generator behavior, settings, game files or the app. No game artwork is used.
-**The abstract link/claw mark and text wordmark are placeholders for Kareem to
-accept or replace. Design acceptance is still pending.**
+Kareem accepted the design direction on 9 December. The existing placeholder
+mark is retained unchanged, with no further drawn artwork planned.
+
+## Replaceable placeholder
+
+The only drawn SVG on the site is [site/mark.svg](../../site/mark.svg).
+There are no other decorative SVGs or inline illustrations; the route sketch
+was removed before design acceptance. No new artwork was added after acceptance.
+Replace `site/mark.svg` with a community-made SVG to change the mark. Its one
+runtime file reference is the `.brand-mark` rule in [style.css](../../site/style.css);
+all page headers use that class. The favicon is deliberately empty, not a second
+logo reference. The current mark's shape and colours have not changed.
 
 ## Content evidence and choices
 
@@ -167,4 +177,4 @@ mobile navigation scrolling, responsive tracker crops and keyboard focus.
 The eight current text/ground pairings measured 6.27:1 to 16.03:1.
 No product gates were run. The separate README proposal is unchanged.
 Actual GitHub Actions deployment, domain/DNS and HTTPS remain untested until
-maintainer setup; design acceptance is still pending.
+maintainer setup; design is accepted, but final content review is still pending.

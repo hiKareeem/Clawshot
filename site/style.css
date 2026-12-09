@@ -57,6 +57,13 @@ main, .site-footer { max-width: 1200px; margin-inline: auto; padding-inline: 40p
   text-decoration: none;
   white-space: nowrap;
 }
+.brand-mark {
+  display: inline-block;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  background: url("mark.svg") center / contain no-repeat;
+}
 .primary { display: flex; gap: 1.25rem; }
 .primary a { color: inherit; font-size: .92rem; padding-block: .35rem; text-decoration: none; }
 .primary a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .4em; }
