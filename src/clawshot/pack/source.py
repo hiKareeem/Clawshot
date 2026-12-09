@@ -2,12 +2,14 @@
 
 import argparse
 import hashlib
+import json
+import os
 import struct
 import sys
 import tomllib
 from contextlib import ExitStack, contextmanager
-from pathlib import Path
-from tempfile import TemporaryDirectory
+from pathlib import Path, PurePosixPath
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 import zstandard
 
@@ -18,6 +20,161 @@ from clawshot.pack._nx import read as nx
 
 # A game's update has its own title ID: the base's plus 0x800. Both share the application ID (the upper bits).
 APPLICATION_ID_MASK = ~0xFFF
+
+SOURCE_INDEX = ".clawshot-source-names.jsonl"
+CACHE_MARKER = ".clawshot-working-set"
+INDEX_HEADER = b"CLAWshot source names v1\n"
+MAX_INDEX_BYTES = 64 * 1024 * 1024
+MAX_INDEX_NAMES = 1_000_000
+MAX_INDEX_LINE = 16 * 1024
+REBUILD_INDEX = (
+    "This working set has no valid original RomFS filename index. "
+    "Choose the original .nup/.nx or complete extracted dump and generate again; do not select the cache folder."
+)
+
+
+def _index_name(name: str) -> bool:
+    try:
+        name.encode("utf-8")
+    except UnicodeError:
+        return False
+    path = PurePosixPath(name)
+    return (
+        bool(name)
+        and not any(c in name for c in ("\\", ":", "\0", "\r", "\n"))
+        and bool(path.parts)
+        and not path.is_absolute()
+        and ".." not in path.parts
+        and path.as_posix() == name
+    )
+
+
+def _read_source_names(root: Path):
+    index = root / SOURCE_INDEX
+    try:
+        with index.open("rb") as stream:
+            if os.fstat(stream.fileno()).st_size > MAX_INDEX_BYTES:
+                raise PackError(f"{REBUILD_INDEX} Index exceeds {MAX_INDEX_BYTES} bytes.")
+            if stream.readline(MAX_INDEX_LINE + 1) != INDEX_HEADER:
+                raise PackError(f"{REBUILD_INDEX} Unsupported index format.")
+            digest, count, previous, consumed = hashlib.sha256(), 0, None, len(INDEX_HEADER)
+            while line := stream.readline(MAX_INDEX_LINE + 1):
+                consumed += len(line)
+                if len(line) > MAX_INDEX_LINE or consumed > MAX_INDEX_BYTES:
+                    raise PackError(f"{REBUILD_INDEX} Index size limit exceeded.")
+                node = json.loads(line)
+                if isinstance(node, dict):
+                    if (
+                        set(node) != {"count", "sha256"}
+                        or type(node["count"]) is not int
+                        or node["count"] != count
+                        or node["sha256"] != digest.hexdigest()
+                        or stream.read(1)
+                    ):
+                        raise PackError(f"{REBUILD_INDEX} Index checksum/count/trailer mismatch.")
+                    return
+                if not isinstance(node, str) or not _index_name(node) or (previous is not None and node <= previous):
+                    raise PackError(f"{REBUILD_INDEX} Index names must be safe, sorted and unique.")
+                count += 1
+                if count > MAX_INDEX_NAMES:
+                    raise PackError(f"{REBUILD_INDEX} Too many index names.")
+                digest.update(line)
+                previous = node
+                yield node
+    except PackError:
+        raise
+    except (OSError, ValueError) as error:
+        raise PackError(f"{REBUILD_INDEX} {error}") from error
+    raise PackError(f"{REBUILD_INDEX} Truncated index (no checksum trailer).")
+
+
+def source_names(source):
+    """Sorted original native filenames, including files intentionally omitted from a working set.
+
+    The same index is accepted on a cache or on a pre-trimmed layered fixture. An unmarked folder remains the
+    caller's claimed complete RomFS; an arbitrarily renamed partial folder cannot be distinguished from one.
+    """
+    root = getattr(source, "root", None)
+    if root is not None:
+        root = Path(root)
+        if (root / SOURCE_INDEX).exists():
+            yield from _read_source_names(root)
+            return
+        if (
+            (root / CACHE_MARKER).exists()
+            or root.name.startswith(".romfs-")
+            or (root.name == "romfs" and root.parent.name.startswith(".romfs-"))
+        ):
+            raise PackError(REBUILD_INDEX)
+    if isinstance(source, StackedRomfs):
+        names = set()
+        for layer in source.sources:
+            names.update(source_names(layer))
+        yield from sorted(names)
+    else:
+        yield from sorted(source.files)
+
+
+def _source_roots(source):
+    if root := getattr(source, "root", None):
+        yield Path(root).resolve()
+    for layer in getattr(source, "sources", ()):
+        yield from _source_roots(layer)
+
+
+def record_source_names(source, root: Path) -> dict:
+    """Atomically write only original filenames to ``root``; no game payload is read or copied.
+
+    Also used by fixture preparation: record_source_names(full_romfs_source, new_layered_fixture).
+    """
+    root = Path(root)
+    if any(root.resolve().is_relative_to(origin) for origin in _source_roots(source)):
+        raise PackError("The filename index must be written outside the read-only source.")
+    root.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile("wb", dir=root, prefix=SOURCE_INDEX + ".", suffix=".tmp", delete=False) as stream:
+        temporary = Path(stream.name)
+        try:
+            stream.write(INDEX_HEADER)
+            digest, count, size = hashlib.sha256(), 0, len(INDEX_HEADER)
+            for name in source_names(source):
+                if not _index_name(name):
+                    raise PackError(f"Invalid original RomFS filename {name!r}")
+                line = (json.dumps(name, ensure_ascii=True) + "\n").encode("ascii")
+                count += 1
+                size += len(line)
+                if count > MAX_INDEX_NAMES or len(line) > MAX_INDEX_LINE or size > MAX_INDEX_BYTES:
+                    raise PackError("Original RomFS filename index exceeds its size limits.")
+                stream.write(line)
+                digest.update(line)
+            info = {"count": count, "sha256": digest.hexdigest()}
+            trailer = (json.dumps(info, sort_keys=True) + "\n").encode("ascii")
+            if size + len(trailer) > MAX_INDEX_BYTES:
+                raise PackError("Original RomFS filename index exceeds its size limit.")
+            stream.write(trailer)
+            stream.close()
+            os.replace(temporary, root / SOURCE_INDEX)
+        finally:
+            stream.close()
+            temporary.unlink(missing_ok=True)
+    return info
+
+
+def materialize_working_set(source, root: Path, spec: dict | None = None) -> dict:
+    """The product's cache maker: selected payloads plus complete original filename provenance."""
+    root = Path(root)
+    if any(root.resolve().is_relative_to(origin) for origin in _source_roots(source)):
+        raise PackError("The working set must be written outside the read-only source.")
+    root.mkdir(parents=True, exist_ok=True)
+    if any(root.iterdir()):
+        raise PackError(f"The working-set destination must be empty: {root}")
+    (root / CACHE_MARKER).write_text("1\n", encoding="ascii")
+    wanted = working_files(source, resource_spec() if spec is None else spec)
+    for relative in sorted(wanted):
+        target = root / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(source.read(relative))
+    index = record_source_names(source, root)
+    return {"selected_files": len(wanted), "source_names": index["count"], "index_sha256": index["sha256"]}
 
 
 class NupRomfs:
@@ -137,9 +294,11 @@ class FolderRomfs:
     def files(self) -> dict[str, Path]:
         if self._files is None:
             self._files = {
-                file.relative_to(self.root).as_posix(): file
+                relative.as_posix(): file
                 for file in self.root.rglob("*")
-                if file.is_file() and not any(is_os_metadata(p) for p in file.relative_to(self.root).parts)
+                if file.is_file()
+                and (relative := file.relative_to(self.root)).as_posix() not in (SOURCE_INDEX, CACHE_MARKER)
+                and not any(is_os_metadata(p) for p in relative.parts)
             }
         return self._files
 
@@ -195,6 +354,7 @@ class LayeredRomfs(StackedRomfs):
         if layers is None:
             raise PackError(f"not a dump folder (no base/romfs): {path}")
         self.layers = layers
+        self.root = path
         super().__init__(FolderRomfs(layer) for layer in layers)
 
     def read(self, relative: str) -> bytes:
@@ -363,11 +523,8 @@ def local_romfs(path: Path, parent: Path | None, update: Path | None = None):
 
     check_version(path, update)  # before creating even an empty cache
     with open_source(path, update) as source, TemporaryDirectory(prefix=".romfs-", dir=parent) as temporary:
-        root = Path(temporary)
-        for relative in sorted(working_files(source, resource_spec())):
-            target = root / relative
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(source.read(relative))
+        root = Path(temporary) / "romfs"
+        materialize_working_set(source, root)
         yield root
 
 

@@ -1108,10 +1108,11 @@ def test_the_app_working_set_holds_the_catch_donor():
 
 @pytest.mark.parametrize("case", [*(name for name in BUILDER_TYPES if not name.startswith("custom")), *PHASE_THREE])
 @pytest.mark.parametrize("contract", TABLE.pickup_contracts())
-def test_the_app_working_set_covers_new_pickup_member_inputs(case, contract):
+def test_the_app_working_set_covers_new_pickup_member_inputs(case, contract, tmp_path):
     from types import SimpleNamespace
 
-    from clawshot.pack.source import resource_spec, working_files
+    from clawshot.pack.source import record_source_names, resource_spec, working_files
+    from clawshot.patch.write import _CrcOwners
 
     if case in BUILDER_TYPES:
         actor, item, arrow = BUILDER_TYPES[case]
@@ -1131,7 +1132,11 @@ def test_the_app_working_set_covers_new_pickup_member_inputs(case, contract):
     wanted = working_files(source, resource_spec())
     new_members = set(sarc.read(file.data)) - set(file.copied)
     required = {rstb.TABLE_PATH, "Pack/ZsDic.pack.zs", *file.copied.values()}
-    required.update(
-        path for path in source.files if any(rstb.path_hash(path) == rstb.path_hash(member) for member in new_members)
-    )
+    cache = tmp_path / "names"
+    record_source_names(source, cache)
+    owners = _CrcOwners(cache)
+    for member in new_members:
+        for path in source.files:
+            if rstb.path_hash(path) == rstb.path_hash(member):
+                assert rstb.resource_path(path) in owners.others(member), (member, path)
     assert required <= wanted, (case, contract, sorted(required - wanted))

@@ -14,8 +14,9 @@ from test_pickup_builder import arrow_members, item_pack
 from test_songs import catch_pack
 
 from clawshot.formats import byml, rstb, sarc
-from clawshot.pack.source import FolderRomfs, resource_spec, working_files
+from clawshot.pack.source import FolderRomfs, record_source_names
 from clawshot.patch import actor_packs, custom_items, getitem, pickup_builder, pickup_table
+from clawshot.patch.write import _CrcOwners
 
 PROBE = "Obj_Clawshot_WorkingSetProbe"
 
@@ -70,15 +71,24 @@ def generated_paths():
 
 
 @pytest.mark.dump
-def test_dump_all_generated_pickup_crc_owners_are_selected(romfs):
+def test_dump_all_generated_pickup_crc_owners_are_selected(romfs, tmp_path):
     source = FolderRomfs(romfs)
-    wanted = working_files(source, resource_spec())
+    cache = tmp_path / "names-only-cache"
+    record_source_names(source, cache)
+    cached = _CrcOwners(cache)._romfs_files()
     generated = defaultdict(list)
     for path in sorted(set(generated_paths())):
         generated[rstb.path_hash(path)].append(path)
-    missing = []
-    for native in source.files:  # FolderRomfs indexes names; source.read is deliberately never called.
+    expected = defaultdict(set)
+    for native in source.files:  # Only native filenames, never payloads/dictionaries/the native size table.
         crc = rstb.path_hash(native)
-        if crc in generated and native not in wanted:
-            missing.append((f"0x{crc:08x}", native, sorted(generated[crc])))
-    assert not missing, f"Working set omits native CRC owners (CRC, native file, generated paths): {sorted(missing)}"
+        if crc in generated:
+            expected[crc].add(rstb.resource_path(native))
+    differences = [
+        (f"0x{crc:08x}", sorted(expected.get(crc, set())), sorted(cached.get(crc, [])), generated[crc])
+        for crc in generated
+        if expected.get(crc, set()) != set(cached.get(crc, []))
+    ]
+    assert not differences, (
+        f"Working-set name provenance differs (CRC, full owners, cached owners, generated): {differences}"
+    )

@@ -2,7 +2,6 @@
 game does not have (:class:`NewFile`), and the resource size table when a changed file needs a bigger entry or a new
 resource needs one, through ``clawshot.formats``. Nothing under the romfs is written."""
 
-import os
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
@@ -11,6 +10,8 @@ from typing import TYPE_CHECKING
 from clawshot.census.scan import DEFAULT_CHEST_DROP, GAME_DATA_LIST
 from clawshot.formats import byml, rstb, sarc, zsdic
 from clawshot.formats.rstb import RstbError
+from clawshot.pack import PackError
+from clawshot.pack.source import SOURCE_INDEX, FolderRomfs, source_names
 from clawshot.patch import placed_models
 from clawshot.patch.getitem import member_growth as getitem_member_growth
 from clawshot.patch.plan import DROP_KEY, EVENT_KEY, SUBSTITUTE_KEY, PatchError, Plan
@@ -143,16 +144,23 @@ class _CrcOwners:
         self._romfs = romfs
         self._files: dict[int, list[str]] | None = None
         self._added: dict[int, list[str]] = {}
+        self.indexed = (romfs / SOURCE_INDEX).exists()
 
     def _romfs_files(self) -> dict[int, list[str]]:
         if self._files is None:
-            self._files = {}
-            for folder, _, files in os.walk(self._romfs):
-                prefix = Path(folder).relative_to(self._romfs).as_posix()
-                for name in files:
-                    resource = rstb.resource_path(name if prefix == "." else f"{prefix}/{name}")
-                    self._files.setdefault(rstb.path_hash(resource), []).append(resource)
+            files: dict[int, list[str]] = {}
+            try:
+                for name in source_names(FolderRomfs(self._romfs)):
+                    resource = rstb.resource_path(name)
+                    files.setdefault(rstb.path_hash(resource), []).append(resource)
+            except PackError as error:
+                raise PatchError(str(error)) from error
+            self._files = files
         return self._files
+
+    def has_native(self, path: str) -> bool:
+        resource = rstb.resource_path(path)
+        return resource in self._romfs_files().get(rstb.path_hash(resource), ())
 
     def others(self, path: str) -> list[str]:
         """The romfs files and added paths other than ``path`` that share its CRC32, sorted."""
@@ -181,6 +189,8 @@ def _absent(romfs: Path, table: rstb.ResourceSizeTable, owners: _CrcOwners, path
     for candidate in (resource, resource + ".zs"):
         if (romfs / PurePosixPath(candidate)).exists():
             raise PatchError(f"{what} {path}: the romfs already has {candidate}")
+    if owners.indexed and owners.has_native(path):
+        raise PatchError(f"{what} {path}: the original romfs already has {resource} (source filename index)")
     if table.get(path) is None:
         return None
     crc = rstb.path_hash(path)
