@@ -26,14 +26,19 @@ logo reference. The current mark's shape and colours have not changed.
 
 ## Content evidence and choices
 
-The player-facing sources are [README](../../README.md),
+Functional claims are checked against the original base revision
+`818885f17d714a95c6e43325cbf1e21ab3a684fc`: its [README](../../README.md),
 [settings](../../docs/settings.md), [tracker](../../docs/tracker.md),
-[UI](../../docs/ui.md), [seed packs](../../docs/seed-pack.md), the public labels
-and help in [settings metadata](../../src/clawshot/app/settings.toml),
-[NOTICE](../../NOTICE), and the published
-[release notes](https://github.com/hiKareeem/Clawshot/releases/latest).
-The latest published release at writing was newer than the initial brief's
-baseline; the site follows the published release, not that older baseline.
+[UI](../../docs/ui.md), [seed packs](../../docs/seed-pack.md), and the public
+[app labels/help](../../src/clawshot/app/settings.toml). The source audit uses
+that revision's full README, not the optional shortened proposal.
+
+The private claims table records 586 current sentence/atomic-claim rows, with
+source files and exact line ranges. All cited excerpts were checked against
+immutable source snapshots, and all 184 rendered factual, caption, metadata,
+list and definition blocks are covered. Website-only observations are labelled
+separately; they do not prove game behavior. The release refresh will recheck
+changed facts after the maintainer's main-branch update.
 
 The only release-version maintenance point in site text is
 [Help, release-baseline](../../site/help.html#release-baseline). On release,
@@ -50,10 +55,14 @@ The working settings metadata includes Great Fairy fee controls without a
 matching claim in the selected published release notes. This overview omits
 those controls rather than asserting they have shipped. **Maintainers should
 confirm their release status before adding player-facing fee instructions.**
-No other documentation files were edited. Credits preserve the people and
-projects named in README and NOTICE. Goggles of Truth (Abyss) is additionally
-credited for the digging approach as in the published release notes; no code
-or text was copied from that project for this website.
+Credits preserve every person and project named in README and [NOTICE](../../NOTICE).
+The maintainer approved NOTICE as an attribution-source exception and the
+brief's no-affiliation/own-copy declarations as legal-source exceptions.
+Goggles of Truth (Abyss)'s digging acknowledgment cites the
+[digging docstring](../../src/clawshot/patch/digging.py) and
+[research attribution](r29-digging.md): it was research informing an independent
+implementation, not copied digging code. No game-behavior claim uses these
+attribution exceptions.
 
 ## Design and review
 
@@ -172,7 +181,7 @@ credits/licence sections are unchanged.
 Initial verification passed six HTML structures, image dimensions, SVG files,
 CNAME and the main-only official-actions Pages workflow, all 12 page/width
 cases, local links/fragments and README evidence preservation. Revised static
-and headless verification passed all 12 page/width cases, 132 local references,
+and headless verification passed all 12 page/width cases, 120 local references,
 mobile navigation scrolling, responsive tracker crops and keyboard focus.
 The eight current text/ground pairings measured 6.27:1 to 16.03:1.
 No product gates were run. The separate README proposal is unchanged.
