@@ -14,7 +14,7 @@ These new source adapters and their played tracker updates still await in-game a
 New seeds call the waterfall-wall Skulltula **Zora River: Waterfall Ivy Skulltula**; seeds made
 before 0.3.10 keep their generated names. Kareem accepted this proposed name and the Blue Fire
 bottle wording on 9 December 2026. He reviewed one Checks-tab screenshot, not a game; the renamed
-row has not been checked in a newly generated Token seed
+check has not been checked in a newly generated seed with **Gold Skulltula tokens** on
 ([app review](../plans/rounds/r29-names-wording.md#kareems-app-review--9-december-2026)).
 
 ## Start tracking
