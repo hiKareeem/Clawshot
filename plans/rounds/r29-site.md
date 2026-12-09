@@ -134,3 +134,18 @@ It links players to the site and retains run-from-source, contributions and
 credits/licence material. The former At a glance, Status, Recent in-game checks,
 automated checks and Known issues are retained in a separate record under plans;
 relative links are rebased for the new location rather than discarded.
+
+The optional README is reduced from 573 to 88 lines. The 391 original lines
+from At a glance through Known issues are preserved in
+[player-status.md](../player-status.md), in order, with only relative link
+targets changed. A private line-by-line comparison resolved old and new links
+to the same files and confirmed no record text was lost. Run-from-source and
+credits/licence sections are unchanged.
+
+Post-change verification: the private static check passed six HTML structures,
+four image dimensions, two SVG files, CNAME and the official-actions,
+main-only Pages workflow. The second headless capture passed all 12 page/width
+cases and 116 local links/fragments. The README preservation check passed all
+391 moved lines and 74 local documentation file links. These are static and
+browser checks, not product test gates. The actual GitHub Actions deployment,
+domain/DNS and HTTPS remain untested until maintainer setup.
