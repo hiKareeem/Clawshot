@@ -299,6 +299,7 @@ def test_published_release_catalog_recovers_every_supported_omitted_default():
         "0.3.6",
         "0.3.7",
         "0.3.8",
+        "0.3.9",
     )
     catalog = carryover.release_snapshots()
     assert set(catalog["versions"]) == set(releases)
@@ -321,6 +322,11 @@ def test_published_release_catalog_recovers_every_supported_omitted_default():
         "tag": "v0.3.8",
         "commit": "4daf2e3a9c0645858b1890bb39dd6e1f7fe5eff5",
         "snapshot": catalog["versions"]["0.3.7"]["snapshot"],
+    }
+    assert catalog["versions"]["0.3.9"] == {
+        "tag": "v0.3.9",
+        "commit": "9de2b5369671becdec721d45c04f0f7c1747e8a7",
+        "snapshot": catalog["versions"]["0.3.8"]["snapshot"],
     }
     for source in releases:
         loaded = carry_string(f"Clawshot-{source}:CS1", spec=synthetic_spec())
@@ -413,6 +419,20 @@ def test_published_038_default_recipe_adds_only_fairy_controls_and_survives_rest
     assert restarted["valid"], restarted
     assert restarted["share_string"] == loaded["share_string"]
     assert restarted["report"]["added"] == []
+
+
+def test_039_omitted_choices_use_published_defaults_on_a_newer_build(monkeypatch):
+    monkeypatch.setattr(carryover, "version", lambda _: "0.3.10")
+    monkeypatch.setattr("clawshot.app.sharing.version", lambda _: "0.3.10")
+    future_defaults = Settings(shop_slots=1, starting_full_wallet=True)
+    monkeypatch.setattr(carryover, "Settings", lambda: future_defaults)
+    loaded = carry_string("Clawshot-0.3.9:CS1", spec=synthetic_spec())
+    assert loaded["valid"], loaded
+    assert loaded["values"]["shop_slots"] == 8
+    assert loaded["values"]["starting_full_wallet"] is False
+    assert loaded["share_string"].startswith("Clawshot-0.3.10:")
+    assert loaded["report"]["notice"] == ""
+    assert loaded["report"]["missing"] == []
 
 
 def test_previous_patch_release_has_bundled_defaults():
