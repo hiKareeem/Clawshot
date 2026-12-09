@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+<path d="M45 70H300Q340 70 340 110V160Q340 200 380 200H550M45 330H210Q250 330 250 290V250Q250 210 210 210H150Q110 210 110 170V155Q110 125 140 125H490" stroke="#24657A" stroke-width="12"/>
+<path d="M45 70H125M490 125H550M45 330H100" stroke="#183642" stroke-width="12"/>
+<g fill="#F4F7F8" stroke="#183642" stroke-width="8"><circle cx="45" cy="70" r="15"/><circle cx="550" cy="200" r="15"/><circle cx="45" cy="330" r="15"/></g>
+<g fill="#183642" font-family="Segoe UI,system-ui,sans-serif" font-size="23" font-weight="600"><text x="40" y="35">A familiar check</text><text x="356" y="250">An unexpected item</text><text x="40" y="380">A different route</text></g>
+</svg>

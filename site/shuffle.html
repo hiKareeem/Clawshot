@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Player explanations of Clawshot shuffle settings, keys, hints, presets and experimental options.">
+<meta name="color-scheme" content="light">
+<title>What it shuffles · Clawshot</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="wordmark" href="index.html" aria-label="Clawshot home">
+<img src="mark.svg" width="34" height="34" alt="">Clawshot</a>
+<nav class="primary" aria-label="Main">
+<a href="index.html">Home</a>
+<a href="start.html">Get started</a>
+<a href="shuffle.html" aria-current="page">What it shuffles</a>
+<a href="tracker.html">Tracker</a>
+<a href="help.html">Help</a>
+</nav>
+</header>
+<main id="main">
+<div class="reading-layout">
+<nav class="contents" aria-label="On this page">
+<p>On this page</p>
+<a href="#presets">Presets</a>
+<a href="#items">What can move</a>
+<a href="#keys">Keys and rewards</a>
+<a href="#world">World and routes</a>
+<a href="#hints">Hints and convenience</a>
+<a href="#start-items">Starting inventory</a>
+</nav>
+<div class="prose">
+<div class="page-intro">
+<h1>What it shuffles</h1>
+<p class="lead">Choose the places that change, then decide how much of the familiar route to keep.</p>
+</div>
+<section id="presets">
+<h2>Start with a preset</h2>
+<p>
+<strong>Recommended</strong> is selected when the app opens. It shuffles chests, shop shelves, gifts and songs, one-time scrub sales, and boss Heart Containers. <strong>Defaults</strong> shuffles chests only.</p>
+<p>Both leave Gold Skulltulas, floor Heart Pieces and freestanding rupees off, and keep dungeon items in their own dungeon. Recommended is a starting point, not a claim that every item combination has been played.</p>
+<p>You can save named presets in Settings. They keep your choices, not a seed number or game files. When reusing older choices, review <strong>Settings carried over</strong>. Reusing choices in a newer version does not reproduce the old seed. Presets and carry-over have browser checks, not hands-on acceptance.</p>
+<figure class="app-shot">
+<a href="images/ui-settings.png">
+<img src="images/ui-settings.png" width="1120" height="522" loading="lazy" alt="The Settings screen with presets and choices for shuffled items and dungeon item placement.">
+</a>
+<figcaption>Earlier app layout; the app’s help describes the current choices.</figcaption>
+</figure>
+</section>
+<section id="items">
+<h2>Places to find different items</h2>
+<dl>
+<dt>Chests</dt>
+<dd>Items move among supported chests across the world. Some duplicate, repeat and unsafe checks stay unchanged. Upgrade chains are always progressive: another copy gives the next tier. These copies stay in chests; their rising model still shows the first tier.</dd>
+<dt>Shop shelves</dt>
+<dd>Ordinary shops exchange items they can display properly. Shops do not sell arbitrary major items or songs. Refills, ammunition and bottle contents sold by shops stay on shelves. A shuffled potion-shop item may fail to offer a purchase; try another shop that stocks it. Mask loans stay unchanged.</dd>
+<dt>Gifts and songs</dt>
+<dd>Supported character gifts, Great Fairies, minigames, frog prizes and the first purchases from Medigoron, Granny and the Wasteland carpet seller. Later merchant sales keep their usual goods. Not every gift or replacement has been played; some dialogue still describes the original reward. Great Fairy explanations are repaired, but two fountains and other rewards still lack hand-play checks. <a href="help.html#known">Fairy and digging limits</a>.</dd>
+<dt>Song placement</dt>
+<dd>Keep shuffled songs at song rewards or choose <strong>Anywhere supported</strong> to let them appear at other eligible shuffled checks. Shops never sell songs. Some song and destination combinations are accepted by analogy, not individually played.</dd>
+<dt>One-time scrub sales</dt>
+<dd>Four kinds of one-time Deku Scrub purchase can give different items. Repeat vendors stay unchanged. Not every reward and age combination has been played.</dd>
+<dt>Boss Heart Containers and floor Heart Pieces</dt>
+<dd>Find other supported rewards at these spots, not any item without restriction. Both are optional; Recommended includes boss hearts. For a shuffled Goron or Zora Tunic, walk into it; use your configured pick-up action for the other newer gear rewards. Save before unfamiliar pickups: not every surface, reward or reload has been played. The waterfall Heart Piece has a <a href="help.html#pickups">known missing-item case</a>.</dd>
+<dt>Gold Skulltula tokens</dt>
+<dd>Optional, off in both presets; requires shuffled chests. All 100 sources take part, and tokens can move into chests. A defeated Skulltula can drop another supported reward. Not every reward or collection order has been played. An Ocarina of Time pickup can retain Fairy’s appearance and sound until Save and Continue, without losing Time or its song use.</dd>
+<dt>Freestanding rupees — experimental</dt>
+<dd>Off in both presets. Loose ordinary rupees can hold supported rewards too. Pots, crates, enemies, scrub drops and silver rupees stay unchanged. Not every spot and reward pair was played; an item can blend into water or the floor. Save before trying an unfamiliar pickup.</dd>
+</dl>
+<p>
+<strong>Not shuffled:</strong> cows, pots, crates, silver-rupee puzzles and trading items. Other entrance shuffle and Archipelago are unsupported.</p>
+<p>
+<strong>Excluded locations</strong> lets you search for checks by area and keep required items out of them. They still hold rewards. Choices that leave too little room for required items are refused.</p>
+</section>
+<section id="keys">
+<h2>Keys and dungeon rewards</h2>
+<dl>
+<dt>Own dungeon</dt>
+<dd>Keep small keys, boss keys, maps and compasses in their dungeon.</dd>
+<dt>Small keys anywhere</dt>
+<dd>Small keys can be in any supported shuffled chest, including other dungeons and the overworld. This includes the Well floor key; Shadow’s floor key stays in place. Requires shuffled chests. The floor replacement still looks like a key. Pickup text names the receiving dungeon; the game’s counter shows your current dungeon.</dd>
+<dt>All dungeon items anywhere — experimental</dt>
+<dd>Also lets boss keys, maps and compasses travel to shuffled chests. Off by default. Correct credit, door use and map displays have played checks, not every combination or a full playthrough.</dd>
+<dt>Fortress jail keys — experimental</dt>
+<dd>
+<strong>Leave this off for new seeds.</strong> A defeated guard’s reward can fail to appear and still count as collected, potentially losing a key and blocking the membership card. No workaround for an affected seed is known. Earlier rescue checks do not clear this issue.</dd>
+<dt>Dungeon reward shuffle — experimental</dt>
+<dd>Off by default. The three Stones and six medallions shuffle among their nine usual rewards, including Rauru’s. They do not enter ordinary chests. First-pull delivery and the owned-Stones Door have individual played checks, not a full shuffled playthrough. Boss completion still controls blue warps and story scenes.</dd>
+<dt>100-token reward — experimental</dt>
+<dd>Off by default; needs Gifts and songs. Allows the first 100-token House reward to hold an item you need to finish. Without this option it holds only non-required items. A first reward and later repeating payout were played, not every replacement.</dd>
+</dl>
+</section>
+<section id="world">
+<h2>Change the route</h2>
+<p>World options can change what the seed expects you to do. Experimental options are not a promise of a fully played route.</p>
+<dl>
+<dt>Kokiri Forest and Door of Time</dt>
+<dd>Open only the forest bridge or also let you past Mido. For the Door, keep the usual requirements, require the Song of Time and either ocarina, or open it after Impa’s send-off. Both early modes still require meeting Zelda and completing that send-off.</dd>
+<dt>Free time travel — experimental</dt>
+<dd>Off by default. Return to child after Sheik’s first adult scene, before completing Forest Temple. The seed can expect those earlier trips. Individual return and age-change checks passed; old seeds and saves are not repaired.</dd>
+<dt>Master Sword shuffle — experimental</dt>
+<dd>Off by default; requires shuffled chests and free time travel. Find the sword in a chest while the pedestal still changes age. Earlier sword checks passed, but the pedestal’s newer stick/nut bag repair and an unrelated reward remain unplayed. Arrow refills give no quiver and can be lost without a Bow.</dd>
+<dt>Dungeon entrances — experimental</dt>
+<dd>Off by default. Only Forest and Fire front entrances can swap, with paired returns. Boss doors, blue warps and every other entrance stay unchanged. Blue warps return to their usual places, not the swapped front. Adult front routes and Save and Continue were played; boss-clear travel, death restarts and a full shuffled playthrough were not. Use a complete, unmodified supported dump.</dd>
+<dt>Ganon’s Castle bridge and trials — experimental</dt>
+<dd>Keep the normal bridge story or require a count of Stones, medallions, combined rewards or tokens. This does not clear trials. Separately choose zero to six remaining trials. Medallion and token thresholds have played checks. Zero trials was checked on an adjusted save, one end to end using new-game and adjusted castle saves, and two for its first trial. Counts three to five remain unplayed.</dd>
+<dt>Rescue one carpenter — experimental</dt>
+<dd>Shorten the Fortress to its yard-level rescue. One rescue and reload were played; other arrival and continuation routes were not. An existing save with a carpenter already rescued still needs all four.</dd>
+<dt>Big Poe count — experimental</dt>
+<dd>Choose one to nine sales before the bottle reward. Five is normal. Only count one has a new individual play check; counts two to nine do not.</dd>
+</dl>
+</section>
+<section id="hints">
+<h2>Hints and less waiting</h2>
+<p>Gossip Stones speak without the Mask of Truth by default. You can require the mask, or choose Balanced, Strong, Very strong or deliberately Useless hints. Custom clues are English in every language; not every text branch has been read in game.</p>
+<p>Fast start can shorten the opening movie and selected introductions. Owl skips are experimental, with some scenes still unplayed. The separate experimental bridge-farewell skip is off by default; Saria can briefly pop in.</p>
+<p>
+<strong>Show shuffled items in events</strong> changes scene appearances, not rewards. Large items can clip; Sun’s Song’s effect can stay behind as the item moves. Some dialogue and original spoken lines remain unchanged.</p>
+<p>Choose 10-rupee shuffled shop shelves, a fixed fee for one-time scrub sales, or a 10-rupee Deku Shield when the Kokiri shop stocks one. The shield discount does not place a shield there.</p>
+<p>
+<strong>Bag bombs without the Bracelet</strong> is experimental and off by default. It still needs the Bomb Bag; Bomb Flowers still need strength. Bag-bomb use and reload were played, not every newly opened route.</p>
+</section>
+<section id="start-items">
+<h2>Start with more</h2>
+<p>Starting inventory is experimental and empty by default. Choose supported items, songs, extra hearts, a full wallet, and maps or compasses for New Game only. Starting copies leave the shuffled pool as non-required items. Unsafe choices are refused.</p>
+<p>A broad starting loadout has a played check, not every individual choice. Starting items do not finish their source quests: you still need story steps such as Zelda and Impa’s send-off.</p>
+<p>For every limit and individual option, use the <a href="https://github.com/hiKareeem/Clawshot/blob/main/docs/settings.md">full settings reference</a> and <a href="https://github.com/hiKareeem/Clawshot/releases/latest">release notes</a>.</p>
+</section>
+</div>
+</div>
+</main>
+<footer class="site-footer">
+<div>
+<a class="footer-name" href="index.html">Clawshot</a>
+<p>An unofficial item randomizer. Bring your own game.</p>
+</div>
+<nav aria-label="More">
+<a href="credits.html">Credits and licence</a>
+<a href="https://github.com/hiKareeem/Clawshot">GitHub</a>
+<a href="https://discord.gg/7R5ZXPcJqn">Discord</a>
+</nav>
+<p class="legal">No game files included. Nintendo owns the game and its trademarks.<br>Not affiliated with Nintendo, Longshot or Hookshot.</p>
+</footer>
+</body>
+</html>

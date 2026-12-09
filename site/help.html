@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Known Clawshot issues, setup problems, safe reports and Discord support.">
+<meta name="color-scheme" content="light">
+<title>Help · Clawshot</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="wordmark" href="index.html" aria-label="Clawshot home">
+<img src="mark.svg" width="34" height="34" alt="">Clawshot</a>
+<nav class="primary" aria-label="Main">
+<a href="index.html">Home</a>
+<a href="start.html">Get started</a>
+<a href="shuffle.html">What it shuffles</a>
+<a href="tracker.html">Tracker</a>
+<a href="help.html" aria-current="page">Help</a>
+</nav>
+</header>
+<main id="main">
+<div class="reading-layout">
+<nav class="contents" aria-label="On this page">
+<p>On this page</p>
+<a href="#known">Known issues</a>
+<a href="#pickups">Missing floor reward</a>
+<a href="#common">Common problems</a>
+<a href="#report">Ask or report</a>
+</nav>
+<div class="prose">
+<div class="page-intro">
+<h1>When something looks wrong</h1>
+<p class="lead">Keep your seed folder and saves. Read the warning before rebuilding, updating or trying another runtime.</p>
+</div>
+<section id="known">
+<h2>Known issues</h2>
+<p id="release-baseline">
+<strong>Checked against published Clawshot 0.3.9.</strong> Read the <a href="https://github.com/hiKareeem/Clawshot/releases/latest">latest release notes</a> for the complete issue list and any later changes. Updating the app does not repair an existing seed.</p>
+<aside class="notice warning">
+<strong>Fortress jail keys: leave it off for new seeds.</strong>
+<p>A beaten guard’s reward can fail to appear and still count as collected. That could lose a key and block the membership card. This release does not fix it. No workaround for an affected seed in progress is known.</p>
+</aside>
+<h3>Longshot</h3>
+<p>Recorded Play checks used 4.0.0; <strong>4.1.0 is not tested</strong>. Every Play follows your current launcher profile’s runtime version, or its default when none is named. It does not switch to another built version for you. Keep 4.0.0 selected to continue on it.</p>
+<p>The detector was checked read-only on one Launcher 2.0 setup. Other real folder layouts and Launcher 2.1 remain unplayed. Linux Play and manual-loading workflows have no hand-play acceptance.</p>
+<h3>Great Fairies</h3>
+<p>The changed reward explanations have Heart Container play checks at four fountains. Zora’s Fountain, Desert Colossus, other rewards, languages and all reload cases remain unplayed. The Crater check used a prepared arrival; the summit already owned magic. Sister advice still describes the original gifts.</p>
+<p>At Ganondorf’s Castle, a shuffled Heart Container can draw a false Double Defense outline on older hearts. Pausing cleared it in the played check; the heart was still given.</p>
+<h3>Dampé’s digging tour</h3>
+<p>Only the instructed plot guarantees the first prize. At tour start, follow his directions: face out from the Royal Tomb and dig just past the middle grave in the first row of seven. Normal fees apply.</p>
+<p>The released flow was played with the unshuffled Piece of Heart and Save and Continue, not every reward, insufficient-money case, interruption, decline/retry or later tour. Earlier Boomerang and Hammer appearance checks were on development versions.</p>
+<h3>Before becoming adult</h3>
+<p>Learn Epona’s Song as a child before your first adult trip: the supported game update has a bug that can prevent Malon teaching it. Wake Talon and show Zelda’s Letter before taking Anju’s adult Pocket Egg; adult trade items can hide the child’s Cucco in the shared slot.</p>
+<h3>Crater routes and experimental settings</h3>
+<p>Keep an earlier safe save outside the Crater. The summit-side Hammer descent wearing the Goron Tunic in a seed, and bean exits, remain unplayed. Experimental settings have individual checks, not full playthrough guarantees. Read their limits on <a href="shuffle.html">What it shuffles</a>.</p>
+<p>Custom hints and some dialogue remain English in every language. Some original lines, voice-over and scene models still describe the old reward.</p>
+</section>
+<section id="pickups">
+<h2>A floor reward is missing</h2>
+<p>Save before visiting an unfamiliar floor pickup. At the Gerudo Valley waterfall Heart Piece spot, a Light Arrows reward disappeared after a nearby save was loaded; leaving the Valley and returning brought it back in that test. Try leaving and returning if that spot is empty. Do not assume the reward is optional.</p>
+<p>A Death Mountain Trail roof reward once returned after restarting the game; the cause is unknown. Rupee replacements can blend into water or floors and have no added underwater marker. Not every reward, age, surface or reload has been played.</p>
+<p>Walk into a replacement Goron or Zora Tunic. For the other newer gear rewards, use your configured pick-up action. Counter Zora’s River’s current before using that action. During Dampé’s race, collected rupees stay collected; run the race again for the rest.</p>
+</section>
+<section id="common">
+<h2>Common problems</h2>
+<details open>
+<summary>Play says Longshot needs preparation</summary>
+<p>Start the game once from the Longshot Launcher. Let preparation finish, quit, then press Play in Clawshot again. If that version has never been built, build it there first. Do not update or change build settings while starting a seed. Wait for any start or build to finish.</p>
+</details>
+<details>
+<summary>The game dump is refused</summary>
+<p>Use the complete supported game with Version 1.1.1 applied, or select its separate update in Game. A base-only dump and newer unsupported updates are refused. Keep the error text; do not bypass the check or modify your dump to make it pass.</p>
+<p>Before using the Longshot Launcher’s cleanup for old builds, move Clawshot’s Game dump selection to another copy and Check it. Cleanup can remove the old build holding that dump.</p>
+</details>
+<details>
+<summary>A shared settings string will not load</summary>
+<p>Use the whole string, from the exact Clawshot version that made it. On Discord use Copy for Discord or wrap it in single backticks; otherwise formatting can drop underscores. To reuse choices in a new version, choose Use these settings in this version and review its report. That makes a new recipe, not the original seed.</p>
+</details>
+<details>
+<summary>The tracker missed my pickup</summary>
+<p>Save and Continue, then choose Newest saved slot. Check that the seed and save folder match. A question mark means unknown, not zero; some checks need a manual mark. See <a href="tracker.html">Tracker</a>. Marks never add an item to your inventory.</p>
+</details>
+<details>
+<summary>An item will not sell at a potion shop</summary>
+<p>Try another shop that stocks it. The missing purchase prompt was not reproduced in later checks; no fix is claimed.</p>
+</details>
+<details>
+<summary>I updated, but my seed still has an old problem</summary>
+<p>Existing seed files and saves are not rewritten or repaired. Finish a seed with the Clawshot version that made it. Do not replace a played seed’s mod and assume the save is compatible; keep the old folder and saves.</p>
+</details>
+<details>
+<summary>Can I load other mods with the seed?</summary>
+<p>Keep only the intended seed enabled. Other mods can replace the same files and lose either mod’s changes. Manual loading can use normal saves rather than Play’s separate saves: back up the entire playthrough before New Game. Disabling a mod does not restore saves.</p>
+</details>
+</section>
+<section id="report">
+<h2>Ask or report</h2>
+<p>Ask in <a href="https://discord.gg/7R5ZXPcJqn">Clawshot Discord</a> if you are unsure. For a reproducible problem, choose the matching report:</p>
+<ul>
+<li>
+<a href="https://github.com/hiKareeem/Clawshot/issues/new?template=bug_report.yml">Something wrong in the game</a>: include Clawshot version, seed number, whole settings string, hash, runtime and version, operating system, steps, and expected versus actual result.</li>
+<li>
+<a href="https://github.com/hiKareeem/Clawshot/issues/new?template=clawshot.yml">Clawshot, generation or game-check error</a>: paste the app’s error text, without attachments.</li>
+</ul>
+<p>For an in-game report, attach only the whole runtime log for that run. Logs can expose folder paths and your user name. On Longshot 4, use the launcher’s Versions → Open folder for the selected version, then <code>builds/default/diagnostics/logs/longshot_log.txt</code>. Keep it before another start replaces the log.</p>
+<aside class="notice warning">
+<strong>Never upload game files, generated seed folders, saves, keys or icon caches.</strong>
+<p>Do not attach spoiler files or play notes. Share the recipe, not the generated game files. Use Copy for Discord to preserve the settings string.</p>
+</aside>
+<p>
+<a href="https://github.com/hiKareeem/Clawshot/blob/main/docs/seed-pack.md">Detailed runtime and log guide</a>
+</p>
+</section>
+</div>
+</div>
+</main>
+<footer class="site-footer">
+<div>
+<a class="footer-name" href="index.html">Clawshot</a>
+<p>An unofficial item randomizer. Bring your own game.</p>
+</div>
+<nav aria-label="More">
+<a href="credits.html">Credits and licence</a>
+<a href="https://github.com/hiKareeem/Clawshot">GitHub</a>
+<a href="https://discord.gg/7R5ZXPcJqn">Discord</a>
+</nav>
+<p class="legal">No game files included. Nintendo owns the game and its trademarks.<br>Not affiliated with Nintendo, Longshot or Hookshot.</p>
+</footer>
+</body>
+</html>

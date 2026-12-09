@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Understand saved inventory, key counts, in-logic checks, manual marks and OBS in Clawshot.">
+<meta name="color-scheme" content="light">
+<title>Tracker · Clawshot</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="wordmark" href="index.html" aria-label="Clawshot home">
+<img src="mark.svg" width="34" height="34" alt="">Clawshot</a>
+<nav class="primary" aria-label="Main">
+<a href="index.html">Home</a>
+<a href="start.html">Get started</a>
+<a href="shuffle.html">What it shuffles</a>
+<a href="tracker.html" aria-current="page">Tracker</a>
+<a href="help.html">Help</a>
+</nav>
+</header>
+<main id="main">
+<div class="reading-layout">
+<nav class="contents" aria-label="On this page">
+<p>On this page</p>
+<a href="#track">Start tracking</a>
+<a href="#keys">Dungeon keys</a>
+<a href="#marks">Marks and symbols</a>
+<a href="#logic">In logic</a>
+<a href="#obs">OBS</a>
+<a href="#spoilers">Spoilers</a>
+</nav>
+<div class="prose">
+<div class="page-intro">
+<h1>Read your next move.</h1>
+<p class="lead">The tracker follows your saved inventory and dungeon keys. It does not read live, unsaved pickups.</p>
+</div>
+<section id="track">
+<h2>Start tracking</h2>
+<ol class="steps">
+<li>Generate a seed, or choose <strong>View seed</strong> under <strong>My seeds</strong>.</li>
+<li>Open <strong>Tracker</strong> and choose <strong>Use selected seed</strong>. Or choose the seed’s output folder and press <strong>Track seed</strong>.</li>
+<li>Leave <strong>Save folder</strong> empty for saves made through Clawshot’s Play. For manual loading or an emulator, choose the save folder that run actually uses.</li>
+<li>Save in the game. The tracker checks about once a second. Use <strong>Newest saved slot</strong> to follow saves, or pin a slot yourself.</li>
+</ol>
+<p>Before the first save, <strong>No save loaded yet</strong> is expected. A <strong>?</strong> means unknown, not zero. If an item is missing, use Save and Continue and follow Newest saved slot; restarting Clawshot cannot reveal an unsaved pickup.</p>
+<p>Confirm you selected the right seed and save. A save does not reliably identify its seed; similar inventory is not proof they match. Tracking does not change your game files or saves. Manual marks are stored separately.</p>
+</section>
+<section id="keys">
+<h2>Held is not found</h2>
+<dl>
+<dt>Held</dt>
+<dd>Small keys you can spend now.</dd>
+<dt>Found / total</dt>
+<dd>Keys already acquired, including spent keys, out of the total in this seed.</dd>
+<dt>Boss key, map and compass</dt>
+<dd>Separate saved ownership. A key found outside its dungeon still belongs to the correct dungeon’s row.</dd>
+</dl>
+<p>The token number is your saved Gold Skulltula token count. <strong>Skulltula checks</strong> counts Skulltula rewards collected instead: a non-token drop finishes a check without adding a token. Killing one without picking up its reward does not finish it.</p>
+</section>
+<section id="marks">
+<h2>What the check marks mean</h2>
+<p>Open <strong>Checks</strong>. Point at a check, or move to it with the up/down keys, to read the route and the reason for its state. Rewards you have not visited stay hidden by default.</p>
+<ul class="legend">
+<li>
+<span class="symbol" aria-hidden="true">●</span>
+<span>
+<strong>Filled green dot: collected.</strong> Your save records the reward.</span>
+</li>
+<li>
+<span class="symbol amber" aria-hidden="true">●</span>
+<span>
+<strong>Filled amber dot: marked by you.</strong> You said it was done; that is not a saved collection record.</span>
+</li>
+<li>
+<span class="symbol" aria-hidden="true">○</span>
+<span>
+<strong>Ring: open.</strong> Green and highlighted means in logic; dimmed means out of logic.</span>
+</li>
+<li>
+<span class="symbol" aria-hidden="true">□</span>
+<span>
+<strong>Square: mark it yourself.</strong> The save cannot confirm this check yet. Click after collecting, then click again to undo.</span>
+</li>
+<li>
+<span class="symbol" aria-hidden="true">—</span>
+<span>
+<strong>Struck-through name: skipped.</strong> You chose to leave that check out of your open list. It does not count as collected.</span>
+</li>
+<li>
+<span class="symbol amber" aria-hidden="true">◇</span>
+<span>
+<strong>Hollow amber diamond: needs supplies.</strong> In logic once you fetch what the details panel names.</span>
+</li>
+<li>
+<span class="symbol amber" aria-hidden="true">◆</span>
+<span>
+<strong>Filled amber diamond: supplies on hand.</strong> The route uses stock you hold now; spending it can change the result.</span>
+</li>
+</ul>
+<p>Marks never grant items or reveal hidden rewards. They follow this seed and save folder across save slots and survive restarting Clawshot. If you marked the wrong check and it vanished, choose <strong>All checks</strong> and click it again. <strong>Clear my marks</strong> removes marks and skips after asking.</p>
+<p>Some automatic gift readings and floor-key/guard readings still await played acceptance. A manual mark is not proof the game awarded an item.</p>
+</section>
+<section id="logic">
+<h2>In logic is guidance</h2>
+<p>In logic means the seed’s rules can reach the check with the items your save holds, possibly after fetching supplies or doing the puzzle named in the details. It does not look ahead at the shuffled reward. Choose Either age, Follow save, Child or Adult to see the matching routes.</p>
+<p>
+<strong>Needs supplies</strong> can mean sticks, nuts, beans, rupees or a reachable refill source. Read the side panel before setting out. <strong>All in logic</strong> does not mean every supply is on hand or that an area can be cleared in one trip.</p>
+<p>Silver-rupee guidance can count an entire reachable puzzle before your save records its completion. This may open a route in the list; it never marks that puzzle or check collected. A missing field is treated cautiously, not assumed owned.</p>
+<p>In-logic needs a seed made by this installed Clawshot version with compatible world data. If the rules cannot be rebuilt, the reason is shown and ordinary item tracking continues.</p>
+<aside class="notice">
+<strong>Played coverage is limited.</strong>
+<p>Darunia’s gift and one Zora’s River bean plot have played tracker checks. Other bean plots, the Bracelet-from-a-chest adjustment and silver-rupee guidance have browser checks, not in-game acceptance. Other in-logic routes and manual marks remain unplayed. Report a disagreement with your saved progress.</p>
+</aside>
+</section>
+<section id="obs">
+<h2>Put the inventory on stream</h2>
+<ol>
+<li>Keep Clawshot running and tracking the right seed and save.</li>
+<li>Choose the OBS sections and layout, then <strong>Copy URL</strong>.</li>
+<li>Add an OBS <strong>Browser Source</strong> on the same computer and paste that URL. Check the picture before streaming.</li>
+</ol>
+<p>The OBS view shows inventory and counts, not check names, hidden locations, entrance connections or manual marks. It does not show the app’s warnings: check those in Tracker.</p>
+<p>Keep the URL private. The default link survives an app restart and changing seeds. If OBS opened it while Clawshot was closed, refresh the source after restarting Clawshot. Changing the port or resetting the link means copying the new URL into OBS.</p>
+<p>The default link was checked in OBS through a restart and a change of seed. Other layouts and port changes remain untried in OBS. See the <a href="https://github.com/hiKareeem/Clawshot/blob/main/docs/tracker.md#obs-browser-source">OBS guide</a> for sizing and two-source layouts.</p>
+</section>
+<section id="spoilers">
+<h2>Keep surprises intact</h2>
+<p>
+<strong>Show locations and entrances (spoilers)</strong> asks before revealing rewards and shuffled connections. The play note and spoiler file also reveal locations. Do not share those with players avoiding spoilers.</p>
+<p>Item pictures, when available, are read locally from your own checked dump; they are not included with Clawshot. Text fallbacks work without them. Do not share the extracted icon cache.</p>
+<p>
+<a href="https://github.com/hiKareeem/Clawshot/blob/main/docs/tracker.md">Full tracker reference</a>
+</p>
+</section>
+</div>
+</div>
+</main>
+<footer class="site-footer">
+<div>
+<a class="footer-name" href="index.html">Clawshot</a>
+<p>An unofficial item randomizer. Bring your own game.</p>
+</div>
+<nav aria-label="More">
+<a href="credits.html">Credits and licence</a>
+<a href="https://github.com/hiKareeem/Clawshot">GitHub</a>
+<a href="https://discord.gg/7R5ZXPcJqn">Discord</a>
+</nav>
+<p class="legal">No game files included. Nintendo owns the game and its trademarks.<br>Not affiliated with Nintendo, Longshot or Hookshot.</p>
+</footer>
+</body>
+</html>
