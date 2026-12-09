@@ -102,6 +102,8 @@ _FAIRY_EXPLANATIONS = {
     "Dm_FairyFountain_Wisdom": ("Event106", "Event34", "Dm_FairyFountain_Wisdom_0004"),
 }
 _HEART_PREFIX = "ClawshotHeart"
+_DEFENSE_PREFIX = "ClawshotNoDefense"
+_COURAGE_WRAPPER = "GetInEvent_GreatFairyCourge"
 
 BOWLING_FLOW = "MiniGame_BombchuBowling"
 BOWLING_FIRST = "Market Bombchu Bowling First Prize"
@@ -551,6 +553,67 @@ def _fairy_heart(step: Gift, item: str) -> bool:
     return item in ("Obj_Heart_Container", "Obj_Heart_Piece") and _FAIRY_GRANTS.get(step.flow) == step.event
 
 
+def _fairy_without_defense(step: Gift, item: str) -> bool:
+    return (
+        step.flow == "Dm_FairyFountain_Courage"
+        and step.event == _FAIRY_GRANTS[step.flow]
+        and item != "Item_FairyBless_DefenseDouble"
+    )
+
+
+def _fairy_defense_wrapper(fc: evfl.Flowchart, *, heart: bool) -> None:
+    """Omit the defense-only HUD pair; retain generic HUD, explicit waits and the shared scene end."""
+    names = ("Event11", "Event176", "Event173", "Event247", "Event245", "Event143", "Event111")
+    if any(sum(event.name == name for event in fc.events) != 1 for name in names):
+        raise GiftPatchError("fairy defense: missing or duplicate HUD anchors")
+    indices = [_index(fc, fc.name, name) for name in names]
+    root, reserve, show, wait, animate, tail_wait, guide = (fc.events[i] for i in indices)
+    entry = fc.entry_point(_COURAGE_WRAPPER)
+    actor = {"ActorName": evfl.Argument("ActorName")}
+    if (
+        root != evfl.SubFlowEvent("Event11", "", "GetInEvent_DemoNotLookAtTurnOff", indices[1], actor)
+        or not isinstance(root.params["ActorName"], evfl.Argument)
+        or entry.main_event != indices[0]
+        or entry.sub_flow_events != [indices[0], indices[-1]]
+        or entry.variables
+        or guide != evfl.SubFlowEvent("Event111", "ActionGuide", "ActionGuide", _index(fc, fc.name, "Event80"), actor)
+    ):
+        raise GiftPatchError(f"fairy defense: stale Courage wrapper: {root!r}, {entry!r}, {guide!r}")
+    for event, owner, operation, params, successor in (
+        (reserve, "UISystemActor", "EventTriggerReserveBornHeartGaugeDefence", None, indices[2]),
+        (show, "UISystemActor", "EventTriggerSetDisplayHeartGauge", {"IsDisplayHeartGauge": True}, indices[3]),
+        (wait, "EventSystemActor", "EventWait", {"IsWaitEnd": True, "Frames": 100}, indices[4]),
+        (animate, "UISystemActor", "EventBornHeartGaugeDefence", {"IsWaitEnd": True}, indices[5]),
+        (tail_wait, "EventSystemActor", "EventWait", {"IsWaitEnd": True, "Frames": 30}, indices[6]),
+    ):
+        if (
+            not isinstance(event, evfl.ActionEvent)
+            or fc.actors[event.actor].name != owner
+            or fc.actors[event.actor].entry_point != evfl.NONE
+            or fc.actors[event.actor].actions[event.action] != operation
+            or event.params != params
+            or event.next != successor
+        ):
+            raise GiftPatchError(f"fairy defense: stale HUD operation: {event!r}")
+    start = len(fc.events)
+    prefix = _DEFENSE_PREFIX + (_HEART_PREFIX if heart else "")
+    fc.events.extend(
+        [
+            replace(
+                root,
+                name=prefix + root.name,
+                next=start + 1,
+                entry_point=(_HEART_PREFIX if heart else "") + root.entry_point,
+            ),
+            replace(show, name=prefix + show.name, next=start + 2),
+            replace(wait, name=prefix + wait.name, next=indices[5]),
+        ]
+    )
+    fc.entry_points.append(
+        replace(entry, name=prefix + _COURAGE_WRAPPER, main_event=start, sub_flow_events=[start, indices[-1]])
+    )
+
+
 def _fairy_heart_wrappers(fc: evfl.Flowchart, wrappers: set[str]) -> None:
     """Use the native NPC get pair *instead of* the immediate add. The latter plus CheckHeart awards twice."""
     demo = "GetInEvent_DemoNotLookAtTurnOff"
@@ -603,12 +666,18 @@ def _set_item(fc: evfl.Flowchart, step: Gift, item: str) -> None:
             f"{step.id}: {step.param} is {params.get(step.param)!r}, the census said {step.vanilla_item!r}"
         )
     params[step.param] = item
-    if _fairy_heart(step, item):
+    heart = _fairy_heart(step, item)
+    no_defense = _fairy_without_defense(step, item)
+    if heart or no_defense:
         if not isinstance(event, evfl.SubFlowEvent) or (
             event.flowchart != bags.HANDOVER_FLOW or step.call != f"{event.flowchart}:{event.entry_point}"
         ):
             raise GiftPatchError(f"{step.id}: unexpected fairy grant {event!r}")
-        event.entry_point = _HEART_PREFIX + event.entry_point
+        if no_defense and event.entry_point != _COURAGE_WRAPPER:
+            raise GiftPatchError(f"{step.id}: unexpected Courage handover {event!r}")
+        event.entry_point = (
+            (_DEFENSE_PREFIX if no_defense else "") + (_HEART_PREFIX if heart else "") + event.entry_point
+        )
 
 
 def _set_flag_after(fc: evfl.Flowchart, step: Gift, flag: str) -> None:
@@ -1037,9 +1106,13 @@ def _dampe_reward(fc: evfl.Flowchart, step: Gift) -> None:
 def patch_flowchart(fc: evfl.Flowchart, flow: str, changes: Sequence[GiftChange]) -> None:
     """Apply ``changes``' edits that fall in ``flow`` to its flowchart, in place."""
     if flow == bags.HANDOVER_FLOW:
-        wrappers = {s.call.split(":")[-1] for c in changes for s in c.steps if _fairy_heart(s, c.item)}
-        if wrappers:
+        hearts = [s for c in changes for s in c.steps if _fairy_heart(s, c.item)]
+        wrappers = {s.call.split(":")[-1] for s in hearts if s.flow != "Dm_FairyFountain_Courage"}
+        if hearts:
             _fairy_heart_wrappers(fc, wrappers)
+        courage = [c for c in changes if any(_fairy_without_defense(s, c.item) for s in c.steps)]
+        if courage:
+            _fairy_defense_wrapper(fc, heart=any(_fairy_heart(s, c.item) for c in courage for s in c.steps))
     if flow == BOWLING_FLOW and any(c.check in BOWLING_CHECKS for c in changes):
         _bowling_order(fc)
     for change in changes:
@@ -1086,7 +1159,7 @@ def flows_changed(changes: Iterable[GiftChange]) -> list[str]:
     out = set()
     for change in changes:
         out |= {step.flow for step in change.steps}
-        if any(_fairy_heart(s, change.item) for s in change.steps):
+        if any(_fairy_heart(s, change.item) or _fairy_without_defense(s, change.item) for s in change.steps):
             out.add(bags.HANDOVER_FLOW)
         out |= {
             ref.split("/")[0]

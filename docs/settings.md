@@ -606,6 +606,8 @@ uses the early caller handoff described below ([scene checks](../plans/rounds/r1
 | `--shop-slots 0..8` | Default 8: first N native shelf indices in each ordinary shop; remaining stock unchanged. |
 | `--scrub-prices vanilla` | Default: retain the supported one-time sales' 40/100-rupee fees. |
 | `--scrub-prices fixed --scrub-price 10` | Exact selected fee, range 0–1000, for the four supported shuffled once-sales only. |
+| `--fairy-prices vanilla` | Default: retain the six Great Fairy fees, 25/50/100/200/300/500 rupees. |
+| `--fairy-prices fixed --fairy-price 10` | One fee, 0–1000 rupees, at **all six fountains**, even without Gift shuffle. Unlike scrubs, unshuffled fairy gifts change too. |
 
 Exact prices replace conditional discounts. Affordable prices affect selected shelves only; the
 independent cheap shield rule still applies with zero shuffled shelves. Logic uses the patched wallet
@@ -613,6 +615,15 @@ requirement and the native 200/500/1000 wallet capacities, retaining release, re
 gates. These fields replay through CS1. The 10-rupee Kokiri shield/nuts purchase and restock were
 observed (R6-PRICES); partial shelves and fixed scrub fees are built/tested, not independently
 certified in game by that observation.
+
+Great Fairy prices replay through CS1 and use the same 200/500/1000 wallet capacities.
+Fixed fees retain Lullaby, Din's Fire and entrance requirements; logic assumes rupees can be replenished,
+not a cumulative spending budget. A fee of 0 keeps the native offering choice and displays 0.
+The number is shared by the localized offer, shortfall message, wallet check and actual payment.
+At Courage (Ganon's Castle), Kareem played a fixed fee of 10 on Longshot 4.0.0 on 8 December:
+10 was asked and taken, a heart was awarded without a card or defense outline, and control returned.
+Other fees (including the fee-0 prompt) and other fountains remain unplayed. The option stays on its
+feature branch until its release gate passes; random fees are not implemented.
 
 **Potion shops:** Kareem's 0.2.6 report of a Kakariko Potion Shop shelf that would not sell a shuffled Deku
 Shield, with no prompt, has not been reproduced. On Longshot 3.2.0 (2026-11-25), with no potion-shop change,
@@ -1090,6 +1101,11 @@ Fortress; Rescue one needs only its one-torch guard fight before relying on that
 Native jail-door spending remains unchanged.
 **Known issue:** [a guard's reward can be lost](../README.md#known-issues); leave
 **Fortress jail keys (experimental)** off for new seeds until a fix is available.
+
+A candidate repair isolates each guard's reward from other guard packs' load order,
+without changing the pool, access rules or native pickup-only completion.
+It remains **unplayed on Longshot 4.0.0**; earlier once-only checks do not prove it.
+[File evidence and pending play rows](../plans/rounds/r29-fortress-guards.md).
 
 The experimental `--dungeon-items all_anywhere` (UI: **All dungeon items anywhere**) also
 releases maps, compasses and boss keys, including Ganon's Castle's boss key, into supported

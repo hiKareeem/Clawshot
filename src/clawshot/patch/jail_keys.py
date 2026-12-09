@@ -4,6 +4,11 @@ The source's actor file name, root AI, physics, animations and event performer r
 native. Its reward identity grants rupees, but its native large-get completion is
 retained: the root writes its collected Bool only for PickedUp (death reason 10),
 not the rupee's silent fade-delete. Per-source pouch members keep this policy local.
+
+Sources 02-04 natively inherit source 01 and embed its actor parameter member.
+When 01 is retargeted, detach those children from that shared member first, including
+children retaining a real key. Otherwise packs disagree under one resource path:
+load order can replace 01's reward or make a real-key child inherit its rupee grant.
 """
 
 import copy
@@ -23,6 +28,7 @@ RESCUE = "Event/EventFlow/SageOfSpirit_RescueCarpenter.bfevfl.zs"
 KEY = "Small Key (Thieves Hideout)"
 REWARD = "Rupees (20)"
 DONOR = "Obj_Rupee_Red"
+SHARED_PARENT = "Obj_Dungeon_SmallKey_GerudoFortress_01"
 # Resting copy, event copy, and native level group: one source identity, not two checks.
 SOURCE_IDS = {
     "Obj_Dungeon_SmallKey_GerudoFortress_01": (14727159573379044362, 5126034700935231136, 11882204925587333348),
@@ -99,10 +105,15 @@ def build(romfs: str | Path, placements: Mapping[str, str]) -> Delivery:
     inputs.extend(changes)
     if assignments:
         donor_pack = sarc.read(read(f"Pack/Actor/{DONOR}.pack.zs"))
-        for actor in sorted(assignments):
+        actors = SOURCE_IDS if SHARED_PARENT in assignments else assignments
+        for actor in sorted(actors):
             path = f"Pack/Actor/{actor}.pack.zs"
             original = read(path)
-            replacement = retarget_pack(original, actor, DONOR, donor_pack)
+            replacement = original
+            if SHARED_PARENT in assignments and actor != SHARED_PARENT:
+                replacement = _detach_parent(replacement, actor)
+            if actor in assignments:
+                replacement = retarget_pack(replacement, actor, DONOR, donor_pack)
             changes[path] = _pack_transform(path, original, replacement)
     return Delivery(changes, tuple(inputs))
 
@@ -114,6 +125,29 @@ def _pack_transform(path: str, original: bytes, replacement: bytes):
         return replacement
 
     return transform
+
+
+def _detach_parent(data: bytes, actor: str) -> bytes:
+    """Inline the shared 01 layer, preserving the child's effective native parameters and pickup lifecycle."""
+    pack = sarc.read(data)
+    member = actor_member(actor)
+    shared = actor_member(SHARED_PARENT)
+    document = byml.load(pack[member])
+    if document.root.get("$parent") != work_path(shared):
+        raise PatchError(f"{actor}: expected the native shared jail-key parent: {document.root!r}")
+    before = actor_packs.resolve([pack], member)[0]
+    parent = byml.read(pack[shared])
+    document.root = {
+        **parent,
+        **document.root,
+        "$parent": parent["$parent"],
+        "Components": {**parent.get("Components", {}), **document.root.get("Components", {})},
+    }
+    pack[member] = byml.dump(document)
+    del pack[shared]
+    if not byml.same(actor_packs.resolve([pack], member)[0], before):
+        raise PatchError(f"{actor}: detaching the shared parent changed its native pickup")
+    return sarc.write(pack)
 
 
 def retarget_pack(data: bytes, actor: str, donor_actor: str, donor_pack: Mapping[str, bytes]) -> bytes:
