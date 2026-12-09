@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Clawshot reshuffles items in the Ocarina of Time remake. Find out what changes, what you need and how to make a first seed.">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="dark">
 <title>Rethink the route · Clawshot</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
@@ -30,49 +30,45 @@
 <p>Find familiar rewards in unfamiliar places. Choose what to shuffle, make a seed from your own game, and work out a new way through.</p>
 <div class="actions">
 <a class="button" href="https://github.com/hiKareeem/Clawshot/releases/latest">Download</a>
-<a href="start.html">Get started</a>
+<a class="start-link" href="start.html">Get started</a>
 </div>
+<p class="download-note">Latest release on GitHub.<br>Windows, Linux and macOS launchers. <a href="start.html#need">Platform notes</a>.<br>You need your own copy of the game.</p>
+<p class="honesty">Still in public testing: every seed is checked to be finishable by Clawshot’s rules; not every route has been played.</p>
 </div>
-<figure class="route">
-<img src="route.svg" width="600" height="400" alt="A familiar check connects to an unexpected item, then loops back into a different route.">
-<figcaption>A sketch of the idea, not a seed or a map.</figcaption>
-</figure>
-</section>
-<aside class="notice">
-<strong>Public test builds, not a finished randomizer.</strong>
-<p>Every seed passes a search that checks it can be finished under Clawshot’s rules. Those rules are still being checked in the remake. That is not a promise that every route or item combination has been played.</p>
-</aside>
-<section class="feature" aria-labelledby="make-title">
-<figure class="app-shot">
-<a href="images/ui-generate.png">
-<img src="images/ui-generate.png" width="1120" height="830" loading="lazy" alt="Clawshot’s Generate screen, with completed generation steps and the Seed ready panel.">
+<figure class="app-shot settings-preview">
+<a href="images/app-settings.png">
+<img src="images/app-settings.png" width="699" height="377" alt="Recommended selected in Settings: chests, shop shelves, gifts and songs, one-time scrub sales and boss hearts are shuffled.">
 </a>
-<figcaption>The app’s Generate screen. Screenshots show an earlier app layout.</figcaption>
+<figcaption>Start with Recommended, or <a href="shuffle.html">choose what changes</a>.</figcaption>
 </figure>
+</section>
+<section class="tracker-feature" aria-labelledby="tracker-title">
+<div class="feature-heading">
+<h2 id="tracker-title">Your save points the way.</h2>
+<p>Save in the game and the tracker follows your items and dungeon keys. Pick a place in <strong>Checks</strong> to see whether you can reach it, and what you need before setting out. Unvisited rewards stay hidden.</p>
+</div>
+<figure class="app-shot">
+<a href="images/app-checks.png">
+<picture>
+<source media="(max-width: 620px)" srcset="images/app-checks-detail.png" width="358" height="642">
+<img src="images/app-checks.png" width="1247" height="650" loading="lazy" alt="Checks with an Ice Cavern chest selected. It is in logic but needs Blue Fire carried in a bottle; the details explain where to get it.">
+</picture>
+</a>
+<figcaption>Example save data: a bottle is available, but Blue Fire is still needed. <a href="tracker.html">Read the tracker and its marks</a>.</figcaption>
+</figure>
+</section>
+<section class="quick-links" aria-label="Starting a seed">
 <div>
-<h2 id="make-title">Make it your seed.</h2>
-<p>Shuffle chests, shops, gifts and more. Keep dungeon keys close to home or let them travel. Pick the hints and opening shortcuts you want.</p>
-<p>The app starts with Recommended settings. You do not need to choose every option before your first seed.</p>
-<a href="shuffle.html">See what it shuffles</a>
+<h2>Your setup, before you start.</h2>
+<p>Use your own complete game dump with game version 1.1.1. Play the seed with Longshot or Hookshot, or use an emulator’s mod support. Clawshot includes no game files.</p>
+<a href="start.html#need">What you need</a>
+</div>
+<div>
+<h2>A first seed, without a long setup.</h2>
+<p>The app starts with Recommended settings. Check your game dump, then choose Generate seed. Keep the seed’s folder to return to it through My seeds.</p>
+<a href="start.html#generate">Make your first seed</a>
 </div>
 </section>
-<section class="quick-links" aria-label="Before and during a seed">
-<div>
-<h2>Bring your own adventure.</h2>
-<p>You need your own supported game dump, with game version 1.1.1. Clawshot includes no game files. Play through Longshot or Hookshot, or use an emulator’s mod support.</p>
-<a href="start.html#need">Check your setup</a>
-</div>
-<div>
-<h2>Let your save keep track.</h2>
-<p>The tracker follows saved items and dungeon keys. Its check list shows what your current inventory can reach, without revealing unvisited rewards by default.</p>
-<p>It reads saves, not unsaved pickups. Some checks still need a mark from you.</p>
-<a href="tracker.html">Read the tracker</a>
-</div>
-</section>
-<aside class="notice warning">
-<strong>Leave Fortress jail keys off for new seeds.</strong>
-<p>A guard’s reward can fail to appear and still count as collected. This could lose a key. <a href="help.html#known">Read the known issues</a> before choosing experimental options.</p>
-</aside>
 </main>
 <footer class="site-footer">
 <div>

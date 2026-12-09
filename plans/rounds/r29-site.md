@@ -4,10 +4,10 @@
 
 The player website lives in [site](../../site/index.html): Home, Get started,
 What it shuffles, Tracker, Help, and Credits and licence. It is hand-written
-static HTML with one CSS file, two original SVG drawings and four resized app
-screenshots. There is no JavaScript, build step, package manager, analytics,
-remote font or third-party embedded content. System sans-serif fonts are a
- deliberate choice to avoid downloads and keep the reading close to the app.
+static HTML with one CSS file, one original SVG mark and four current-app image
+crops. There is no JavaScript, build step, package manager, analytics, remote font
+or third-party embedded content. The palette and installed type stacks come
+from the app's [own CSS](../../src/clawshot/ui/static/style.css).
 
 The main action links to the latest GitHub release. The site makes no changes
 to generator behavior, settings, game files or the app. No game artwork is used.
@@ -29,13 +29,12 @@ The only release-version maintenance point in site text is
 [Help, release-baseline](../../site/help.html#release-baseline). On release,
 review its issue summaries against the new release notes, update that one
 version, and review the feature limits beside each experimental option.
-The supplied screenshots show an older app layout and are captioned that way;
-they are not presented as current-version screenshots.
-
-The site distinguishes the generator's logic-model proof from played routes.
-It puts the Fortress jail-key warning beside that option and on Home and Help.
-It names unplayed runtime, tracker, entrance and pickup coverage near the
-corresponding choice. It does not mention private or hidden features.
+Version-dependent issue details, including the Fortress jail-key warning, live
+on Help. The corresponding shuffle option links directly to its safety advice;
+Home has no issue warning box. Its single, unboxed public-testing line explains
+the difference between a seed's rule-model proof and routes played in game.
+Experimental limits remain beside their options, with the detailed issue list
+on Help. No private or hidden features are mentioned.
 
 The working settings metadata includes Great Fairy fee controls without a
 matching claim in the selected published release notes. This overview omits
@@ -48,13 +47,31 @@ or text was copied from that project for this website.
 
 ## Design and review
 
-The chosen direction uses a schematic route as its one expressive element:
-a familiar check leads to an unexpected item and another route. This is an
-illustration of the idea, not a generated seed or game map. A cool light
-background, blue-green ink and links, and copper warning text form one designed
-scheme; no alternate dark scheme is claimed. Reading columns are at most 66ch.
-Navigation stays visible on small screens without a menu script. Focus outlines,
-a skip link and native disclosure controls work with JavaScript disabled.
+The revised direction uses the app's exact page, panel, foreground, muted,
+amber and header-band colours. Headings use the app's Palatino-based serif
+stack; body and navigation use its Candara-based sans stack. Both are installed
+font stacks with no redistributed font files. There is one dark scheme and no
+second accent colour. This follows maintainer review rather than inventing a
+separate identity around the screenshots. Reading columns remain at most 66ch.
+
+Home shows Recommended settings beside its introduction and a larger tracker
+image below. The route sketch and obsolete screenshots were removed. Download
+has an adjacent GitHub/platform note and own-game requirement. Mobile navigation
+is one horizontally scrolling row; keyboard focus scrolls its final link into
+view. The small link/claw mark remains a placeholder, not an approved logo.
+
+All app images were captured from the current app in headless Chromium, with
+native open/play capabilities disabled, in-memory preferences and no remote
+requests. Settings shows Recommended; Generate shows an idle form with an
+example number/folder, not a fabricated success. The selected tracker entry
+uses the existing [synthetic supply fixture](../../tests/test_tracker_supply_browser.py)
+and invented saved holdings, not a real seed, save or dump. The image caption
+labels the example data. No pytest functions or seed generation were run.
+
+The image crops are `site/images/app-settings.png`, `app-generate.png`,
+`app-checks.png`, and `app-checks-detail.png`. The narrow tracker crop preserves
+readable details instead of shrinking the whole desktop into a phone width.
+The full tracker picture remains available through its ordinary image link.
 
 Headless Chromium captures were made for all six pages at 1280 and 390 pixels.
 Private review capture names, relative to the external review folder supplied
@@ -68,20 +85,20 @@ to the maintainers:
 - `shots/credits-1280.png`, `shots/credits-390.png`
 - `shots/mark-sizes.png`, plus viewport and overview captures.
 
-All page overviews and each page's desktop/mobile first viewport were inspected.
-The first visual review found an unnecessarily narrow Home headline and three
-incorrect image aspect-ratio reservations; both were corrected before the
-second capture. The placeholder mark remains legible at 16 and 32 pixels
+The revised review covers all page overviews and desktop/mobile first
+viewports, the tracker image and keyboard-scrolled mobile navigation.
+The mark is inspected at 16 and 32 pixels on the real header-band colour
 (visual judgement, not trademark clearance).
 
 The private preview command uses `uv run --with playwright --with pillow python`
 with an external review script, an ephemeral loopback static server, and Edge's
-headless Chromium engine. It never opens a visible browser or starts Clawshot.
-Checks cover local links and fragments, all six pages at both widths, no
-horizontal overflow, no third-party requests, visible keyboard focus and native
-Help disclosures, with JavaScript disabled and reduced motion enabled.
-The eight designed text/background pairings measured 5.37:1 to 12.76:1,
-above WCAG AA for normal text. That does not certify every accessibility need.
+headless Chromium engine. It never opens a visible browser or starts a game.
+Checks cover local links/fragments and responsive image sources, all six pages
+at both widths, no document overflow, no third-party requests, keyboard focus,
+mobile navigation scrolling, and native Help disclosures. The static website
+is exercised with JavaScript disabled and reduced motion enabled. Eight used
+text/ground pairings are measured against WCAG AA for normal text; this is not
+a certification of every accessibility need.
 
 No pytest, Ruff gates, seed generation, game build or game run was performed:
 this track changes documentation and static website files only. No new product
@@ -142,10 +159,12 @@ targets changed. A private line-by-line comparison resolved old and new links
 to the same files and confirmed no record text was lost. Run-from-source and
 credits/licence sections are unchanged.
 
-Post-change verification: the private static check passed six HTML structures,
-four image dimensions, two SVG files, CNAME and the official-actions,
-main-only Pages workflow. The second headless capture passed all 12 page/width
-cases and 116 local links/fragments. The README preservation check passed all
-391 moved lines and 74 local documentation file links. These are static and
-browser checks, not product test gates. The actual GitHub Actions deployment,
-domain/DNS and HTTPS remain untested until maintainer setup.
+Initial verification passed six HTML structures, image dimensions, SVG files,
+CNAME and the main-only official-actions Pages workflow, all 12 page/width
+cases, local links/fragments and README evidence preservation. Revised static
+and headless verification passed all 12 page/width cases, 132 local references,
+mobile navigation scrolling, responsive tracker crops and keyboard focus.
+The eight current text/ground pairings measured 6.27:1 to 16.03:1.
+No product gates were run. The separate README proposal is unchanged.
+Actual GitHub Actions deployment, domain/DNS and HTTPS remain untested until
+maintainer setup; design acceptance is still pending.

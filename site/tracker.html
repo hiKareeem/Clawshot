@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Understand saved inventory, key counts, in-logic checks, manual marks and OBS in Clawshot.">
-<meta name="color-scheme" content="light">
+<meta name="description" content="Understand saved inventory, key counts, in-logic guidance, manual marks and OBS in Clawshot.">
+<meta name="color-scheme" content="dark">
 <title>Tracker · Clawshot</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
@@ -44,7 +44,7 @@
 <li>Generate a seed, or choose <strong>View seed</strong> under <strong>My seeds</strong>.</li>
 <li>Open <strong>Tracker</strong> and choose <strong>Use selected seed</strong>. Or choose the seed’s output folder and press <strong>Track seed</strong>.</li>
 <li>Leave <strong>Save folder</strong> empty for saves made through Clawshot’s Play. For manual loading or an emulator, choose the save folder that run actually uses.</li>
-<li>Save in the game. The tracker checks about once a second. Use <strong>Newest saved slot</strong> to follow saves, or pin a slot yourself.</li>
+<li>Save in the game. The tracker refreshes about once a second. Use <strong>Newest saved slot</strong> to follow saves, or pin a slot yourself.</li>
 </ol>
 <p>Before the first save, <strong>No save loaded yet</strong> is expected. A <strong>?</strong> means unknown, not zero. If an item is missing, use Save and Continue and follow Newest saved slot; restarting Clawshot cannot reveal an unsaved pickup.</p>
 <p>Confirm you selected the right seed and save. A save does not reliably identify its seed; similar inventory is not proof they match. Tracking does not change your game files or saves. Manual marks are stored separately.</p>
@@ -63,46 +63,48 @@
 </section>
 <section id="marks">
 <h2>What the check marks mean</h2>
-<p>Open <strong>Checks</strong>. Point at a check, or move to it with the up/down keys, to read the route and the reason for its state. Rewards you have not visited stay hidden by default.</p>
+<p>A <strong>check</strong> is one place you can collect a reward. Open <strong>Checks</strong> and point at one, or move to it with the up/down keys, to read its route and state. Rewards you have not visited stay hidden by default.</p>
+<figure class="app-shot">
+<a href="images/app-checks.png">
+<picture>
+<source media="(max-width: 620px)" srcset="images/app-checks-detail.png" width="358" height="642">
+<img src="images/app-checks.png" width="1247" height="650" loading="lazy" alt="An Ice Cavern chest selected in Checks, with its in-logic state and Blue Fire supply instructions.">
+</picture>
+</a>
+<figcaption>Example save data. The selected chest is reachable once you fetch Blue Fire in a bottle.</figcaption>
+</figure>
 <ul class="legend">
 <li>
-<span class="symbol" aria-hidden="true">●</span>
 <span>
 <strong>Filled green dot: collected.</strong> Your save records the reward.</span>
 </li>
 <li>
-<span class="symbol amber" aria-hidden="true">●</span>
 <span>
 <strong>Filled amber dot: marked by you.</strong> You said it was done; that is not a saved collection record.</span>
 </li>
 <li>
-<span class="symbol" aria-hidden="true">○</span>
 <span>
 <strong>Ring: open.</strong> Green and highlighted means in logic; dimmed means out of logic.</span>
 </li>
 <li>
-<span class="symbol" aria-hidden="true">□</span>
 <span>
 <strong>Square: mark it yourself.</strong> The save cannot confirm this check yet. Click after collecting, then click again to undo.</span>
 </li>
 <li>
-<span class="symbol" aria-hidden="true">—</span>
 <span>
 <strong>Struck-through name: skipped.</strong> You chose to leave that check out of your open list. It does not count as collected.</span>
 </li>
 <li>
-<span class="symbol amber" aria-hidden="true">◇</span>
 <span>
 <strong>Hollow amber diamond: needs supplies.</strong> In logic once you fetch what the details panel names.</span>
 </li>
 <li>
-<span class="symbol amber" aria-hidden="true">◆</span>
 <span>
 <strong>Filled amber diamond: supplies on hand.</strong> The route uses stock you hold now; spending it can change the result.</span>
 </li>
 </ul>
 <p>Marks never grant items or reveal hidden rewards. They follow this seed and save folder across save slots and survive restarting Clawshot. If you marked the wrong check and it vanished, choose <strong>All checks</strong> and click it again. <strong>Clear my marks</strong> removes marks and skips after asking.</p>
-<p>Some automatic gift readings and floor-key/guard readings still await played acceptance. A manual mark is not proof the game awarded an item.</p>
+<p>Some gifts and floor rewards still need a mark from you. A manual mark does not add an item to your inventory. If the tracker disagrees with a saved reward, <a href="help.html#tracker-limits">read the tracker limits</a> and report it.</p>
 </section>
 <section id="logic">
 <h2>In logic is guidance</h2>
@@ -111,10 +113,7 @@
 <strong>Needs supplies</strong> can mean sticks, nuts, beans, rupees or a reachable refill source. Read the side panel before setting out. <strong>All in logic</strong> does not mean every supply is on hand or that an area can be cleared in one trip.</p>
 <p>Silver-rupee guidance can count an entire reachable puzzle before your save records its completion. This may open a route in the list; it never marks that puzzle or check collected. A missing field is treated cautiously, not assumed owned.</p>
 <p>In-logic needs a seed made by this installed Clawshot version with compatible world data. If the rules cannot be rebuilt, the reason is shown and ordinary item tracking continues.</p>
-<aside class="notice">
-<strong>Played coverage is limited.</strong>
-<p>Darunia’s gift and one Zora’s River bean plot have played tracker checks. Other bean plots, the Bracelet-from-a-chest adjustment and silver-rupee guidance have browser checks, not in-game acceptance. Other in-logic routes and manual marks remain unplayed. Report a disagreement with your saved progress.</p>
-</aside>
+<p>Not every route and supply combination has been tried in game. Treat the list as guidance, not a promise that an area can be cleared in one trip. <a href="help.html#tracker-limits">Tracker limits and reporting advice</a>.</p>
 </section>
 <section id="obs">
 <h2>Put the inventory on stream</h2>
@@ -125,7 +124,7 @@
 </ol>
 <p>The OBS view shows inventory and counts, not check names, hidden locations, entrance connections or manual marks. It does not show the app’s warnings: check those in Tracker.</p>
 <p>Keep the URL private. The default link survives an app restart and changing seeds. If OBS opened it while Clawshot was closed, refresh the source after restarting Clawshot. Changing the port or resetting the link means copying the new URL into OBS.</p>
-<p>The default link was checked in OBS through a restart and a change of seed. Other layouts and port changes remain untried in OBS. See the <a href="https://github.com/hiKareeem/Clawshot/blob/main/docs/tracker.md#obs-browser-source">OBS guide</a> for sizing and two-source layouts.</p>
+<p>See the <a href="https://github.com/hiKareeem/Clawshot/blob/main/docs/tracker.md#obs-browser-source">OBS guide</a> for sizing and two-source layouts. <a href="help.html#obs-limits">Known OBS limits</a>.</p>
 </section>
 <section id="spoilers">
 <h2>Keep surprises intact</h2>
