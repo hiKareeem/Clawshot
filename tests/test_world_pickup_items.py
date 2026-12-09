@@ -13,7 +13,7 @@ from clawshot.census.definitions import Definition
 from clawshot.formats import byml
 from clawshot.formats.byml import U64
 from clawshot.generate import FillError, Settings, from_placements, prepare
-from clawshot.patch import drops, freestanding, pickup_builder
+from clawshot.patch import drops, freestanding, pickup_builder, pickup_table
 from clawshot.patch import items as item_actors
 from clawshot.patch.plan import PatchError
 
@@ -56,8 +56,10 @@ def test_the_floor_ceiling_and_external_assignments_admit_each_item(item):
     seed = from_placements(spec, 1, settings, {"Heart A": item, "Chest": "Piece of Heart"})
     assert seed.placements["Heart A"] == item
     assert step(seed.placements)
-    for kind in ("Freestanding", "BossHeart", "Rupee"):
-        assert drops.floor_items(world(item), settings, item_actors.load(), kind=kind)[item] == PICKUPS[item]
+    table = pickup_table.table()
+    for kind in ("Freestanding", "BossHeart", "Rupee"):  # plan 23.6: the item's actor of the kind's contract
+        expected = pickup_table.contract_name(PICKUPS[item], table.contract(kind))
+        assert drops.floor_items(world(item), settings, item_actors.load(), kind=kind)[item] == expected
 
 
 @pytest.mark.parametrize("item", ITEMS)

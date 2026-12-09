@@ -226,6 +226,16 @@ def test_every_source_on_every_surface_admits_the_full_authorized_palette(world,
         "Light Arrows",
         "Goron Tunic",
         "Zora Tunic",
+        # plan task 12 (12.6): the ammo and the fixed capacities, the rows of WP31 and WP32 (the fill's container
+        # screen, W64, applies later and is not part of the palette)
+        "Arrows (5)",
+        "Arrows (10)",
+        "Bombs (5)",
+        "Bombchus (5)",
+        "Deku Nuts (5)",
+        "Deku Stick (1)",
+        "Deku Nut Capacity",
+        "Deku Stick Capacity",
         "Nothing",
         "Archipelago Item",
     }

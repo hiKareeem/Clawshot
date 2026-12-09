@@ -235,3 +235,118 @@ def test_a_new_game_s_empty_nut_bag_lets_supplied_nuts_skip_the_capacity_gate(am
     else:
         with pytest.raises(FillError, match=re.escape(f"Bypass GS: may not hold '{ammo}'")):
             from_placements(spec, 1, settings, bypass)
+
+
+@pytest.mark.parametrize("kind", ["Token", "Freestanding", "Rupee", "BossHeart"])
+@pytest.mark.parametrize(
+    ("ammo", "container", "screened"),
+    [
+        ("Arrows (5)", "Bow", True),
+        ("Arrows (10)", "Quiver (40)", True),
+        ("Deku Seeds (30)", "Slingshot", True),
+        ("Deku Stick (1)", "Deku Stick Capacity", True),
+        ("Bombs (5)", "Bomb Bag", True),
+        ("Bombchus (5)", "Bomb Bag", True),
+        ("Deku Nuts (5)", "Deku Nut Capacity", False),  # W64: the new game's empty Nut Bag
+    ],
+)
+def test_floor_ammo_needs_its_container_as_at_a_skulltula(kind, ammo, container, screened):
+    """W64 (plan task 12): arrows, seeds and sticks are screened at the floor types as at Skulltulas, nuts stay exempt;
+    bombs and Bombchus everywhere (D25). The screen alone, on a world whose two spots are of ``kind``."""
+    from clawshot.generate.fill import _container_forbidden
+
+    spec = skulltula_spec(ammo, container, starting=("nut",))
+    for location in spec["regions"][0]["locations"].values():
+        if location.get("type") == SOURCE_TYPE:
+            location["type"] = kind
+    world = build_world(spec)
+    spots = ["Bypass GS", "Container GS"]
+    forbidden = _container_forbidden(world, spots, [container, "Hammer", ammo, "Rupees (5)"], {})
+    assert forbidden == ({ammo: frozenset({"Bypass GS"})} if screened else {})
+
+
+def floor_ammo_setup(ammo: str, container: str):
+    """``skulltula_spec``'s two gated spots as saved floor Heart Pieces under the shipped compatibility table (plan
+    12.6 admits the ammo there): the Freestanding setup gives the effective palette, the native new game its Nut Bag."""
+    from dataclasses import replace
+
+    from test_floor_ocarinas_songs import floor_heart
+
+    from clawshot.census.definitions import Definition
+    from clawshot.patch import freestanding
+
+    gate = f"'{container}'"
+    spots = {"Bypass HP": (44, f"{gate} or Hammer"), "Container HP": (45, gate)}
+    spec = {
+        "start": "Start",
+        "goal": gate,
+        "settings": {"token_starting_containers": ["nut"]},
+        "items": {container: {}, "Hammer": {}, ammo: {"class": "normal"}, "Piece of Heart": {"class": "normal"}},
+        "regions": [
+            {
+                "name": "Start",
+                "area": "Test",
+                "locations": {
+                    "Container Chest": chest(container),
+                    "Hammer Chest": chest("Hammer"),
+                    "Ammo Chest": chest(ammo, gate),
+                    **{name: rule for name, (_, rule) in spots.items()},
+                },
+            }
+        ],
+        "locations": {name: {"type": "Collectable", "vanilla": "Piece of Heart"} for name in spots},
+    }
+    definitions = [
+        Definition(hash_, "freestanding", "Test", name, "Obj_Heart_Piece", name) for name, (hash_, _) in spots.items()
+    ]
+    census = [replace(floor_heart(), id=hash_) for hash_, _ in spots.values()]
+    settings = Settings(shuffle=("Chest", "Freestanding"))
+    spec = freestanding.restrict_spec(spec, definitions)
+    _, prepared = prepare(spec, settings)
+    effective, step = freestanding.seed_setup(prepared, settings, census, definitions, {})
+    return spec, effective, step
+
+
+@pytest.mark.parametrize(
+    ("ammo", "container", "screened"),
+    [
+        ("Arrows (5)", "Bow", True),
+        ("Arrows (10)", "Quiver (40)", True),
+        ("Deku Stick (1)", "Deku Stick Capacity", True),
+        ("Bombs (5)", "Bomb Bag", True),
+        ("Bombchus (5)", "Bomb Bag", True),
+        ("Deku Nuts (5)", "Deku Nut Capacity", False),  # W64: the new game's empty Nut Bag
+    ],
+)
+def test_admitted_floor_ammo_still_needs_its_container_in_a_freestanding_seed(ammo, container, screened):
+    """Plan 12.4 with 12.6: now that the table admits the ammo at the floor types, it is in the effective Freestanding
+    palette, and the fill's container screen (W64, D25) still holds a floor spot reachable without the container;
+    nuts stay exempt."""
+    spec, settings, step = floor_ammo_setup(ammo, container)
+    assert ammo in settings.location_type_items["Freestanding"]
+    base = {"Container Chest": container, "Hammer Chest": "Hammer", "Ammo Chest": "Piece of Heart"}
+    behind = {**base, "Bypass HP": "Piece of Heart", "Container HP": ammo}
+    assert from_placements(spec, 1, settings, behind).placements["Container HP"] == ammo
+    assert step(behind)
+    bypass = {**base, "Bypass HP": ammo, "Container HP": "Piece of Heart"}
+    if screened:
+        with pytest.raises(FillError, match=re.escape(f"Bypass HP: may not hold '{ammo}'")):
+            from_placements(spec, 1, settings, bypass)
+    else:
+        assert from_placements(spec, 1, settings, bypass).placements["Bypass HP"] == ammo
+
+
+def test_the_container_screen_skips_chests_for_every_family_but_bombs():
+    from clawshot.generate.fill import AMMO_SCREENED_TYPES, _container_forbidden
+
+    assert AMMO_SCREENED_TYPES == ("Token", "Freestanding", "Rupee", "BossHeart")
+    for ammo, container, forbidden in (("Arrows (5)", "Bow", {}), ("Bombs (5)", "Bomb Bag", {"Bypass GS"})):
+        spec = skulltula_spec(ammo, container)
+        for location in spec["regions"][0]["locations"].values():
+            if location.get("type") == SOURCE_TYPE:
+                location["type"] = "Chest"
+        world = build_world(spec)
+        found = _container_forbidden(
+            world, ["Bypass GS", "Container GS"], [container, "Hammer", ammo, "Rupees (5)"], {}
+        )
+        assert found == ({ammo: frozenset(forbidden)} if forbidden else {})

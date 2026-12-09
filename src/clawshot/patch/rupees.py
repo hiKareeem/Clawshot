@@ -5,6 +5,12 @@ rupee colours, generated Fairy/Time ocarinas, Boomerang, Megaton Hammer and anyw
 table admits them. Explicit world exclusions still narrow a source. Native Hash, placement ID, parameters and
 every copy are retained. Scripted sources need their exact fingerprinted wiring, and generated pickups reuse
 the existing floor lift. Raw inventory-only major-item actors never enter this writer's palette.
+
+A generated item is written as the actor of Rupee's collection contract (``Table.world_actor``; W49, W51: touch with
+the full hold-up, fetchable, its ``_TouchFetch`` actor); the raw writer refuses another contract's actor (A23.6).
+A native item too (W50, W53, W54): the rupee colours, the shields and the tunics are the game's own actors, already
+touch and fetchable; the heart piece and the heart container are their ``_TouchFetch`` variants on the generated body,
+lifted.
 """
 
 # SPDX-License-Identifier: Apache-2.0
@@ -43,8 +49,8 @@ admits there (both ocarinas, the songs, the Boomerang and the Megaton Hammer). A
 never written. A seed's item palette and any explicit world exclusions narrow it per source."""
 _NATIVE = {item: actor for item, actor in TABLE.palette(SHUFFLE).items() if not TABLE.items[item].generated}
 ITEMS = {**{item: actor for item, actor in sorted(_NATIVE.items()) if actor in RUPEE_ACTORS}, **_NATIVE}
-"""Logic item -> the native actor a rupee source shows (the table's native Rupee palette): the source colours first,
-by name, then the other native floor pickups."""
+"""Logic item -> the actor a rupee source shows for each native item (the table's native Rupee palette): the source
+colours first, by name, then the other native floor pickups; the game's own actor, or the hearts' variants."""
 SCRUB_DROP_FLAG = "Enemy_Scrub_Deku_ItemDrop"
 EXCLUDED_AREAS = frozenset({"BancBasedResource", "DreamWorld", "SageRoom"})
 
@@ -275,7 +281,7 @@ def seed_setup(
             item = placements.get(name)
             if item not in pickups or item in world.locations[name].excluded_items:
                 raise PatchError(f"{name}: {item!r} has no admitted pickup in this seed's {SHUFFLE} palette/surface")
-            targets[source.location.id] = pickup_for(name, item, pickups, location_pickups)
+            targets[source.location.id] = pickup_for(name, item, pickups, location_pickups, kind=SHUFFLE)
         return changes(targets, sources)
 
     return settings, step

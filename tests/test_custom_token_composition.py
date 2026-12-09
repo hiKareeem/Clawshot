@@ -322,7 +322,7 @@ def test_size_table_sizes_every_new_pack_and_member_and_keeps_native_entries(wri
             assert new, path
             for name in new:  # measured on every native file of its type
                 content = members[name]
-                own = len(byml.read(content)["Components"]) if name.endswith(rstb.ACTOR_PARAM) else None
+                own = len(byml.read(content)["Components"]) if name.endswith(rstb.COMPONENT_COUNTED) else None
                 assert sizes.get(name) == rstb.required_size(name, len(content), own), (path, name)
         created |= {path, *new}
     changed = {rstb.path_hash(path) for path, info in written.files.items() if info.entry is not None}

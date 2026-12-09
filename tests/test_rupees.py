@@ -74,7 +74,11 @@ def test_native_colour_swap_keeps_every_copy_and_all_other_tree_fields(original,
 
 
 @pytest.mark.parametrize("original", sorted(RUPEE_ACTORS))
-@pytest.mark.parametrize("pickup", sorted(frozenset(drops.NATIVE_ITEMS.values()) - RUPEE_ACTORS))
+# The game's own floor actors a rupee source shows (the shields, the tunics, the red rupee; plan 23.6: the hearts are
+# their lifted variants here, covered by the lifted test below).
+@pytest.mark.parametrize(
+    "pickup", sorted({actor for actor in rupees.ITEMS.values() if not drops.TABLE.lifted(actor)} - RUPEE_ACTORS)
+)
 def test_native_floor_pickups_keep_every_copy_without_lift_or_other_field_changes(original, pickup):
     source, banc = qualify(location(actor=original))
     changes = rupees.changes({42: pickup}, [source])
@@ -416,7 +420,11 @@ def test_river_sources_admit_the_full_palette_unless_an_explicit_world_exclusion
     _, step = rupee_setup(spec, census, definitions, banc, data, settings)
     for path, transform in step({"Green A": "Piece of Heart", "Blue B": "Hylian Shield"}).items():
         result = byml.read(transform(byml.write(banc[path])))
-        assert [a["Gyaml"] for a in result["Actors"][:2]] == ["Obj_Heart_Piece", "Obj_Shield_Hylian"]
+        # plan 23.6: the heart piece is its touch-and-fetch variant at a rupee spot, the shield the game's own
+        assert [a["Gyaml"] for a in result["Actors"][:2]] == [
+            "Obj_Clawshot_Heart_Piece_TouchFetch",
+            "Obj_Shield_Hylian",
+        ]
         assert all(actor["Dynamic"] == {"IsInZoraRiver": True} for actor in result["Actors"][:3])
     for name in RUPEE_SPOTS:
         spec["locations"][name]["excluded_items"] = ["Hylian Shield", "Piece of Heart"]
@@ -548,7 +556,13 @@ def test_full_palette_has_time_fairy_boomerang_hammer_and_only_anywhere_songs_ne
 
 
 @pytest.mark.parametrize(
-    "pickup", ["Obj_Clawshot_Item_Boomerang", "Obj_Clawshot_Item_Hammer", "Obj_Clawshot_Ocarina_Fairy"]
+    "pickup",
+    # plan 23.6: the touch-and-fetch actors of the Rupee contract (W49, W51)
+    [
+        "Obj_Clawshot_Item_Boomerang_TouchFetch",
+        "Obj_Clawshot_Item_Hammer_TouchFetch",
+        "Obj_Clawshot_Ocarina_Fairy_TouchFetch",
+    ],
 )
 def test_raw_writer_accepts_the_table_admitted_world_actors(pickup):
     source, _ = qualify()

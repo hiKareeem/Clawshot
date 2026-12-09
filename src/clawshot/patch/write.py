@@ -2,6 +2,7 @@
 game does not have (:class:`NewFile`), and the resource size table when a changed file needs a bigger entry or a new
 resource needs one, through ``clawshot.formats``. Nothing under the romfs is written."""
 
+import os
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
@@ -134,28 +135,77 @@ def _patch_path(path: str) -> PurePosixPath:
     return relative
 
 
-def _absent(romfs: Path, table: rstb.ResourceSizeTable, path: str, what: str) -> None:
-    """``path`` must be new to the game: no romfs file of that name and no size-table entry. An entry means an
-    existing resource or another path with the same CRC32, whose allocation a new entry would silently replace."""
+class _CrcOwners:
+    """The paths that can hold a hash entry, by CRC32: the romfs's files (listed on first need) and the paths this
+    write adds. It names the other path when a new path's CRC32 is taken."""
+
+    def __init__(self, romfs: Path) -> None:
+        self._romfs = romfs
+        self._files: dict[int, list[str]] | None = None
+        self._added: dict[int, list[str]] = {}
+
+    def _romfs_files(self) -> dict[int, list[str]]:
+        if self._files is None:
+            self._files = {}
+            for folder, _, files in os.walk(self._romfs):
+                prefix = Path(folder).relative_to(self._romfs).as_posix()
+                for name in files:
+                    resource = rstb.resource_path(name if prefix == "." else f"{prefix}/{name}")
+                    self._files.setdefault(rstb.path_hash(resource), []).append(resource)
+        return self._files
+
+    def others(self, path: str) -> list[str]:
+        """The romfs files and added paths other than ``path`` that share its CRC32, sorted."""
+        resource, crc = rstb.resource_path(path), rstb.path_hash(path)
+        found = set(self._romfs_files().get(crc, [])) | set(self._added.get(crc, []))
+        return sorted(found - {resource})
+
+    def add(self, table: rstb.ResourceSizeTable, path: str, size: int, owner: str | None, what: str) -> None:
+        """Add ``path``'s entry (``owner`` from :func:`_absent`) and remember it as a holder of its CRC32."""
+        try:
+            table.add(path, size, owner)
+        except RstbError as error:
+            raise PatchError(f"{what} {path}: {error}") from error
+        resource = rstb.resource_path(path)
+        self._added.setdefault(rstb.path_hash(resource), []).append(resource)
+
+
+def _absent(romfs: Path, table: rstb.ResourceSizeTable, owners: _CrcOwners, path: str, what: str) -> str | None:
+    """``path`` must be new to the game: no romfs file of that name and no size-table entry of its own.
+
+    Returns the path whose hash entry holds ``path``'s CRC32 (a collision: the entry stays that path's, and both go
+    into the name entries, :meth:`rstb.ResourceSizeTable.add`), or None when the CRC32 is free. A name entry, or a hash
+    entry that no single other romfs file or added path shares, raises: it may be an existing resource of that name
+    (a pack member is no romfs file), whose allocation a new entry would silently replace."""
     resource = rstb.resource_path(path)
     for candidate in (resource, resource + ".zs"):
         if (romfs / PurePosixPath(candidate)).exists():
             raise PatchError(f"{what} {path}: the romfs already has {candidate}")
-    if table.get(path) is not None:
+    if table.get(path) is None:
+        return None
+    crc = rstb.path_hash(path)
+    others = owners.others(path) if resource not in table.names and crc in table.hashes else []
+    if len(others) != 1:
         raise PatchError(
-            f"{what} {path}: the size table already has entry {table.get(path)} for its CRC32 "
-            f"0x{rstb.path_hash(path):08x} (an existing resource or a collision)"
+            f"{what} {path}: the size table already has entry {table.get(path)} for its CRC32 0x{crc:08x} (an "
+            f"existing resource or a collision; paths found sharing it: {others or 'none'})"
         )
+    return others[0]
 
 
 def _entry_for(path: str, data: bytes) -> int:
     """The measured size entry, using a parameter resource's own variable-array counts."""
-    components = resources = None
-    if path.endswith(rstb.ACTOR_PARAM):
+    components = resources = entries = None
+    if path.endswith(rstb.LIST_COUNTED):  # a Catch client or an attention sender (probe WP27 T3)
+        try:
+            entries = rstb.listed_count(path, byml.read(data))
+        except RstbError as error:
+            raise PatchError(f"{path}: {error}") from error
+    elif path.endswith(rstb.COMPONENT_COUNTED):  # an actor parameter or a game parameter table
         node = byml.read(data)
         own = node.get("Components", {}) if isinstance(node, dict) else None
         if not isinstance(own, dict):
-            raise PatchError(f"{path}: an actor parameter file without a Components map")
+            raise PatchError(f"{path}: a parameter file without a Components map")
         components = len(own)
     elif path.endswith(rstb.ANIMATION_PARAM):
         node = byml.read(data)
@@ -166,7 +216,7 @@ def _entry_for(path: str, data: bytes) -> int:
     try:
         if path.endswith(rstb.BANC_PARAM):
             return rstb.game_banc_param_size(len(data), byml.read(data))
-        return rstb.required_size(path, len(data), components, resources=resources)
+        return rstb.required_size(path, len(data), components, resources=resources, listed=entries)
     except RstbError as error:
         raise PatchError(f"{path}: {error}") from error
 
@@ -179,11 +229,12 @@ def _new_file(
     table: rstb.ResourceSizeTable,
     native_packs: dict[str, dict[str, bytes]],
     new_members: dict[str, bytes],
-    written_packs: Mapping[str, dict[str, bytes]] | None = None,
+    written_packs: Mapping[str, dict[str, bytes]],
+    owners: _CrcOwners,
 ) -> tuple[WrittenFile, bytes]:
     """Build one new file, retaining native/custom sizing and validating pickup copy provenance."""
     _patch_path(path)
-    _absent(romfs, table, path, "new file")
+    _absent(romfs, table, owners, path, "new file")
     if path.endswith(".pack.zs"):
         members = sarc.read(file.data)
         if sarc.write(members) != file.data:
@@ -197,8 +248,8 @@ def _new_file(
                 entry = table.get(donor)
                 if entry is None:
                     raise PatchError(f"{name}: its donor {donor} has no resource size table entry")
-                _absent(romfs, table, name, f"{path}: new member")
-                table.set(name, entry + growth)
+                what = f"{path}: new member"
+                owners.add(table, name, entry + growth, _absent(romfs, table, owners, name, what), what)
                 new_members[name] = content
             elif source is not None and source in (written_packs or {}):
                 # A pack this write changes: the copy is its written member, sized with that pack.
@@ -226,8 +277,9 @@ def _new_file(
                     raise PatchError(f"{path}: new member {name} differs from another new file's")
             else:
                 _patch_path(name)
-                _absent(romfs, table, name, f"{path}: new member")
-                table.set(name, _entry_for(name, content))
+                what = f"{path}: new member"
+                owner = _absent(romfs, table, owners, name, what)
+                owners.add(table, name, _entry_for(name, content), owner, what)
                 new_members[name] = content
     elif file.copied or file.members:
         raise PatchError(f"{path}: only a pack has members to copy")
@@ -238,7 +290,8 @@ def _new_file(
         entry = donor_entry + growth
     else:
         entry = _entry_for(path, file.data)
-    table.set(path, entry)
+    # (asked again: a member added above may have taken the CRC32 since the first check)
+    owners.add(table, path, entry, _absent(romfs, table, owners, path, "new file"), "new file")
     compressed = dicts.compress(path, file.data) if path.endswith(".zs") else file.data
     if path.endswith(".zs") and dicts.decompress(path, compressed) != file.data:
         raise PatchError(f"{path}: the compressed file does not decompress to the written bytes")
@@ -267,6 +320,7 @@ def write(
     table_compressed = (romfs / rstb.TABLE_PATH).read_bytes()
     table_data = dicts.decompress(rstb.TABLE_PATH, table_compressed)
     table = rstb.read(table_data)
+    owners = _CrcOwners(romfs)
     built: list[tuple[WrittenFile, bytes]] = []
     member_entries: dict[str, int] = {}
     written_packs: dict[str, dict[str, bytes]] = {}
@@ -293,14 +347,15 @@ def write(
             written_packs[path] = packed_members
             for member, content in packed_members.items():
                 if member not in old_members and table.get(member) is None:
-                    _absent(romfs, table, member, f"{path}: added pack member")
+                    what = f"{path}: added pack member"
+                    owner = _absent(romfs, table, owners, member, what)  # (None: its CRC32 is free)
                     if member in donor_sized:
                         donor, growth = donor_sized[member]
                         if (entry := table.get(donor)) is None:
                             raise PatchError(f"{member}: its donor {donor} has no resource size table entry")
-                        table.set(member, entry + growth)
+                        owners.add(table, member, entry + growth, owner, what)
                     else:
-                        table.set(member, _entry_for(member, content))
+                        owners.add(table, member, _entry_for(member, content), owner, what)
                     members_grew = True
                 elif member.endswith(rstb.ACTOR_PARAM) and old_members.get(member) != content:
                     required = _entry_for(member, content)
@@ -335,7 +390,7 @@ def write(
     for path, file in sorted(new_files.items()):
         if path in paths:
             raise PatchError(f"{path}: a new file must be one the dump does not hold")
-        built.append(_new_file(path, file, romfs, dicts, table, native_packs, new_members, written_packs))
+        built.append(_new_file(path, file, romfs, dicts, table, native_packs, new_members, written_packs, owners))
     occupied = set(paths) | set(new_files)
     for file in sorted(fast_start_files, key=lambda f: f.path):
         relative = _patch_path(file.path)

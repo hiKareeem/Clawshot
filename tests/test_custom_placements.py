@@ -118,7 +118,10 @@ def rupee_case():
 
 
 @pytest.mark.parametrize(
-    ("item", "actor"), [(NOTHING, "Obj_Clawshot_Nothing"), (FOREIGN, "Obj_Clawshot_AP_000")], ids=["nothing", "foreign"]
+    ("item", "actor"),
+    # plan 23.6: a rupee spot shows the item's touch-and-fetch actor (W49, W51)
+    [(NOTHING, "Obj_Clawshot_Nothing_TouchFetch"), (FOREIGN, "Obj_Clawshot_AP_000_TouchFetch")],
+    ids=["nothing", "foreign"],
 )
 def test_an_admitted_custom_placement_at_a_rupee_is_written_lifted(monkeypatch, item, actor):
     admit(monkeypatch)

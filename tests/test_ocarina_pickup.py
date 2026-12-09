@@ -72,6 +72,10 @@ def names(ocarina: str) -> tuple[str, str, str, str]:
     )
 
 
+def table(ocarina: str) -> str:
+    return f"GameParameter/GameParameterTable/{ocarina_pickup.PICKUPS[ocarina]}.engine__actor__GameParameterTable.bgyml"
+
+
 def test_each_ocarina_has_its_own_generated_floor_actor():
     assert ocarina_pickup.PICKUPS == {FAIRY: "Obj_Clawshot_Ocarina_Fairy", TIME: "Obj_Clawshot_Ocarina_Time"}
     assert ocarina_pickup.PICKUP == "Obj_Clawshot_Ocarina_Fairy"
@@ -92,6 +96,8 @@ def test_pickup_is_the_arrow_pointing_at_the_ocarina(ocarina):
         "AnimationRef": "?" + animation,
         "PouchContentRef": "?" + own_pouch,
         "ELinkRef": "?" + link,
+        "GameParameterTableRef": "?" + table(ocarina),  # its own table, not the arrow's (probe WP25 V3)
+        "LiftableRef": "",  # W51: the plain (button, no fetch) contract of the heart spots empties the lift reference
     }
     assert param["Components"] == expected
     assert byml.read(members[link]) == {"UserName": pickup_builder.glow_user(ocarina)}
@@ -135,8 +141,10 @@ def test_pickup_keeps_the_arrow_body_and_never_the_moat_box(ocarina):
 def test_pickup_has_its_glow_instead_of_the_fire_arrow_effects(ocarina):
     members, _ = built(ocarina)
     components = byml.read(members[names(ocarina)[0]])["Components"]
-    for key in ("SLinkRef", "GameParameterTableRef", "CaptureRef"):
+    for key in ("SLinkRef", "CaptureRef"):
         assert key not in components
+    assert components["GameParameterTableRef"] == "?" + table(ocarina)  # its own, never the arrow's
+    assert byml.read(members[table(ocarina)]) == pickup_builder.PARAMETER_TABLE
     assert components["ELinkRef"] == "?" + names(ocarina)[3]
     assert ARROW_PARAM not in members
     assert members[ARROW_ELINK] == arrow_members()[ARROW_ELINK]  # the arrow's own member stays, unused
@@ -160,7 +168,7 @@ def test_pickup_copies_only_the_model_and_pouch_from_the_ocarina(ocarina):
         if member != ARROW_PARAM:
             assert members[member] == data
             assert copied[member] == "Pack/Actor/Obj_Arrow_Fire.pack.zs"
-    assert set(members) - set(copied) == set(names(ocarina))
+    assert set(members) - set(copied) == {*names(ocarina), table(ocarina)}
 
 
 def test_an_unknown_ocarina_or_a_broken_arrow_is_refused():

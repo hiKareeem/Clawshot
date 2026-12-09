@@ -235,14 +235,20 @@ def make_seed(
     flags = list(custom.flags)
     new_files = dict(custom.new_files)
     token_rows: tuple[tokens.SourceChange, ...] = ()
-    from clawshot.patch import ocarina_pickup, songs
+    from clawshot.patch import getitem, ocarina_pickup, songs
 
     # Built here, composed at their usual place below: a Skulltula pickup may take one of their actors as its donor.
     # Both run when the settings could produce what they show (PR #41's rule, the maintainers' option 2); a placement
     # the rule does not cover is refused rather than shown wrongly (S8).
     shuffled_placements = {name: out.placements[name] for name in out.shuffled}
     song_pickups = songs.pickups_possible(settings.shuffle, settings.songs)
-    song_delivery = songs.build(romfs, pickups=song_pickups) if songs.songs_can_move(settings.shuffle) else None
+    # One pickup per item and contract of a shuffled location type (plan 23.6, W18: by settings, not placements).
+    song_contracts = pickup_builder.seed_contracts(getitem.SONG_MODELS, settings.shuffle) if song_pickups else None
+    song_delivery = (
+        songs.build(romfs, pickups=song_pickups, contracts=song_contracts)
+        if songs.songs_can_move(settings.shuffle)
+        else None
+    )
     if song_delivery is None and (moved := songs.moved_songs(out.placements, out.world, table)):
         raise PatchError(f"{moved} hold a moved song, but the settings do not run the song get effects")
     if not song_pickups and (placed := songs.placed_pickups(shuffled_placements, out.world, table)):
@@ -250,11 +256,17 @@ def make_seed(
     ocarina_delivery = None
     if ocarinas := ocarina_pickup.pickups_for(settings.shuffle):
         # The ocarinas' glow reuses the songs' light clone in static: added here only when no song step adds it.
-        ocarina_delivery = pickup_builder.build(romfs, ocarinas, with_static=song_delivery is None)
+        ocarina_delivery = pickup_builder.build(
+            romfs,
+            ocarinas,
+            with_static=song_delivery is None,
+            contracts=pickup_builder.seed_contracts(ocarinas, settings.shuffle),
+        )
     elif ocarinas := ocarina_pickup.needed(shuffled_placements, out.world, table):
         raise PatchError(f"{ocarinas} sit at world pickups, but the settings do not run the ocarina pickups")
-    # Every other generated item the table admits at a shuffled kind (W18).
-    world_items = pickup_builder.items_for(settings.shuffle)
+    # Every other generated item the table admits at a shuffled kind (W18), and the variants of the game's own floor
+    # actors where a shuffled kind does not take the game's own actor (plan 23.6, W50, W53).
+    world_items = [*pickup_builder.items_for(settings.shuffle), *pickup_builder.variants_for(settings.shuffle)]
     # The custom items at a floor source: the seed's own actors, built from the packs it has just made.
     floor_kinds = pickup_table.table().location_types
     custom_packs = {
@@ -271,6 +283,7 @@ def make_seed(
             world_items,
             with_static=song_delivery is None and ocarina_delivery is None,
             item_packs=custom_packs,
+            contracts=pickup_builder.seed_contracts(world_items, settings.shuffle),
         )
         if world_items
         else None

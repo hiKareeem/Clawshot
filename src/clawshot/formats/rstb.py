@@ -7,7 +7,7 @@ around, little-endian:
   entry count;
 - hash entries, sorted by hash: u32 CRC32 of the resource path, u32 size;
 - name entries, sorted by name: the resource path, NUL-padded to the name field size, u32 size. These hold paths
-  whose CRC32 collides with another path's.
+  whose CRC32 collides with another path's; such a CRC32 has no hash entry (:meth:`ResourceSizeTable.add`).
 
 The resource path is the romfs path without ``.zs`` (:func:`resource_path`). A path in the name entries is looked up
 by name, any other by CRC32.
@@ -51,12 +51,47 @@ ACTOR_PARAM = ".engine__actor__ActorParam.bgyml"
 ACTOR_PARAM_OVERHEAD = 5144
 ACTOR_PARAM_PER_COMPONENT = 48
 
+# Game parameter tables inside actor packs: 5128 plus 48 per entry of the file's own ``Components`` map, as the actor
+# parameter files count theirs. Read from the dump (build 1.1.1) by the WP25 probe's author: every table of the packs
+# read (Obj_Heart_Piece, Obj_Item_Base, Item_Arrow_Fire, Obj_Rupee_Green) fits; checked against every unique member of
+# the dump by tests/test_rstb_dump.py. In game (probe WP25 row V3, BBender, 2026-12-08, Longshot v3.2.0, build 1.1.1;
+# plans/world-pickups.md): a generated pickup's own table loaded and the pickup worked, sized 5592 there (the larger
+# of this formula's 5464 and Obj_Rupee_Green's table entry); the formula's own value is first played in WP26.
+GAME_PARAMETER_TABLE = ".engine__actor__GameParameterTable.bgyml"
+GAME_PARAMETER_TABLE_OVERHEAD = 5128
+GAME_PARAMETER_TABLE_PER_COMPONENT = 48
+
+# The member types whose entry counts the entries of their own ``Components`` map: suffix -> (overhead, per entry).
+COMPONENT_FORMULA: dict[str, tuple[int, int]] = {
+    ACTOR_PARAM: (ACTOR_PARAM_OVERHEAD, ACTOR_PARAM_PER_COMPONENT),
+    GAME_PARAMETER_TABLE: (GAME_PARAMETER_TABLE_OVERHEAD, GAME_PARAMETER_TABLE_PER_COMPONENT),
+}
+COMPONENT_COUNTED = tuple(COMPONENT_FORMULA)
+
 # Animation parameter files inside actor packs: 5096 plus 88 per entry of the file's own ``AnimationResources`` list,
 # whether or not it has a ``$parent`` (544 of 544 unique ``*.engine__component__AnimationParam.bgyml`` members, dump
 # 1.1.1; plans/03-game-data.md, section 50).
 ANIMATION_PARAM = ".engine__component__AnimationParam.bgyml"
 ANIMATION_PARAM_OVERHEAD = 5096
 ANIMATION_PARAM_PER_RESOURCE = 88
+
+# Attention members inside actor packs, sized by the length of one list of their own (read from the dump, build
+# 1.1.1, by probe WP27's author: wp-collection-research/touch-radius; checked against every unique member of the dump
+# by tests/test_rstb_dump.py). A Catch client (``*.game__attention__ClientParam.bgyml``): 5152 plus 3088 per entry of
+# its own ``CheckList`` (696 of 696, whether or not it has a ``$parent``). An attention sender
+# (``*.game__component__AttentionSenderParam.bgyml``) whose own keys are only ``$parent`` and ``ClientList``: 5120
+# plus 8 per client (347 of 347); a sender with other own keys has no checked formula. In game (probe WP27 row T3,
+# BBender, 2026-12-08, Longshot v3.2.0, build 1.1.1; plans/world-pickups.md): a touch pickup's own client (five
+# checks, 27248) and sender (two clients, 5520), sized by these formulas, loaded and the pickup worked.
+CLIENT_PARAM = ".game__attention__ClientParam.bgyml"
+ATTENTION_SENDER_PARAM = ".game__component__AttentionSenderParam.bgyml"
+SENDER_OWN_KEYS = frozenset({"$parent", "ClientList"})
+# Suffix -> (the counted list, overhead, per entry).
+LIST_FORMULA: dict[str, tuple[str, int, int]] = {
+    CLIENT_PARAM: ("CheckList", 5152, 3088),
+    ATTENTION_SENDER_PARAM: ("ClientList", 5120, 8),
+}
+LIST_COUNTED = tuple(LIST_FORMULA)
 
 # Round 25: all 80 loose native GameBancParam files exactly match this shape formula
 # (build e0f3ccfa; plans/rounds/r25-entrances.md). Counts are this file's OWN arrays,
@@ -124,13 +159,55 @@ class ResourceSizeTable:
 
     def set(self, path: str, size: int) -> None:
         """Set the entry for a resource path (or a romfs path with ``.zs``); a new path gets a hash entry."""
-        if not 0 <= size <= 0xFFFFFFFF:
-            raise RstbError(f"size {size} for {path} does not fit in 32 bits")
+        _check_size(path, size)
         path = resource_path(path)
         if path in self.names:
             self.names[path] = size
         else:
             self.hashes[path_hash(path)] = size
+
+    def add(self, path: str, size: int, owner: str | None = None) -> None:
+        """Add the entry of a path the table has none for: a hash entry, unless its CRC32 is taken.
+
+        The game's table keeps colliding paths by name and no hash entry for their CRC32 (dump 1.1.1: its 10 name
+        entries are 5 pairs of paths sharing a CRC32, none of which has a hash entry). So when another path's hash entry
+        holds the CRC32, that path is ``owner`` and its entry moves unchanged into the name entries beside the new one;
+        a path whose CRC32 name entries already share joins them. A taken CRC32 without an owner, or an owner that does
+        not share it, raises: the entry might be the path's own (an existing resource)."""
+        _check_size(path, size)
+        path = resource_path(path)
+        if path in self.names:
+            raise RstbError(f"{path} already has a name entry")
+        crc = path_hash(path)
+        if crc in self.hashes:
+            if owner is None:
+                raise RstbError(
+                    f"{path}: its CRC32 0x{crc:08x} already has entry {self.hashes[crc]}, and no other path is named "
+                    "as its owner"
+                )
+            owner = resource_path(owner)
+            if owner == path or path_hash(owner) != crc or owner in self.names:
+                raise RstbError(f"{path}: {owner} does not hold the hash entry of its CRC32 0x{crc:08x}")
+            self._check_name(owner)
+            self._check_name(path)
+            self.names[owner] = self.hashes.pop(crc)
+            self.names[path] = size
+        elif owner is not None:
+            raise RstbError(f"{path}: no hash entry of its CRC32 0x{crc:08x} for {owner} to hold")
+        elif any(path_hash(name) == crc for name in self.names):
+            self._check_name(path)
+            self.names[path] = size
+        else:
+            self.hashes[crc] = size
+
+    def _check_name(self, path: str) -> None:
+        if len(path.encode("utf-8")) >= self.name_size:
+            raise RstbError(f"name {path!r} does not fit the {self.name_size}-byte name field with its NUL")
+
+
+def _check_size(path: str, size: int) -> None:
+    if not 0 <= size <= 0xFFFFFFFF:
+        raise RstbError(f"size {size} for {path} does not fit in 32 bits")
 
 
 def resource_path(path: str) -> str:
@@ -227,31 +304,61 @@ def game_banc_param_size(size: int, tree: Mapping[str, Any]) -> int:
     )
 
 
-def required_size(path: str, size: int, components: int | None = None, *, resources: int | None = None) -> int:
+def listed_count(path: str, tree: Any) -> int:
+    """The length of the list a :data:`LIST_COUNTED` member's entry counts (:data:`LIST_FORMULA`), from its parsed
+    ``tree``. Raises :class:`RstbError` for another type, a tree without that list of its own, or an attention sender
+    with own keys besides :data:`SENDER_OWN_KEYS` (no formula was checked for those)."""
+    path = resource_path(path)
+    if not path.endswith(LIST_COUNTED):
+        raise RstbError(f"{path}: a list count only applies to {', '.join(LIST_COUNTED)} files")
+    key = next(f[0] for s, f in LIST_FORMULA.items() if path.endswith(s))
+    listed = tree.get(key, []) if isinstance(tree, Mapping) else None
+    if not isinstance(listed, list):
+        raise RstbError(f"{path}: no {key} list of its own")
+    if path.endswith(ATTENTION_SENDER_PARAM) and (other := sorted(set(tree) - SENDER_OWN_KEYS)):
+        raise RstbError(f"{path}: an attention sender with own keys {other} besides $parent and ClientList")
+    return len(listed)
+
+
+def required_size(
+    path: str, size: int, components: int | None = None, *, resources: int | None = None, listed: int | None = None
+) -> int:
     """The entry a file at ``path`` (resource or romfs path) needs when its decompressed size is ``size``:
     ``size`` rounded up to 32 bytes plus the overhead of its type (:data:`OVERHEAD`), or a file's own formula
-    (:data:`OWN_FORMULA`). An actor parameter file (:data:`ACTOR_PARAM`) also needs ``components``, the number of
-    entries in its own ``Components`` map, and an animation parameter file (:data:`ANIMATION_PARAM`) ``resources``,
-    the number of entries in its own ``AnimationResources`` list; no other type takes either.
+    (:data:`OWN_FORMULA`). An actor parameter file (:data:`ACTOR_PARAM`) or a game parameter table
+    (:data:`GAME_PARAMETER_TABLE`) also needs ``components``, the number of entries in its own ``Components`` map
+    (:data:`COMPONENT_FORMULA`), an animation parameter file (:data:`ANIMATION_PARAM`) ``resources``, the number of
+    entries in its own ``AnimationResources`` list, and a Catch client or an attention sender (:data:`LIST_FORMULA`)
+    ``listed``, the length of its own counted list (:func:`listed_count`); no other type takes any of them.
 
     Raises :class:`RstbError` for a type whose formula has not been checked against the game.
     """
     path = resource_path(path)
     rounded = (size + ALIGNMENT - 1) // ALIGNMENT * ALIGNMENT
+    if path.endswith(LIST_COUNTED):
+        if components is not None or resources is not None:
+            raise RstbError(f"{path}: its entry counts its own list, not components or animation resources")
+        key, overhead, per_entry = next(f for s, f in LIST_FORMULA.items() if path.endswith(s))
+        if listed is None or listed < 0:
+            raise RstbError(f"{path}: its entry needs the length of its own {key}, not {listed}")
+        return rounded + overhead + per_entry * listed
+    if listed is not None:
+        raise RstbError(f"{path}: a list count only applies to {', '.join(LIST_COUNTED)} files")
     if path.endswith(ANIMATION_PARAM):
         if components is not None:
-            raise RstbError(f"{path}: a component count only applies to actor parameter files")
+            raise RstbError(f"{path}: a component count only applies to {', '.join(COMPONENT_COUNTED)} files")
         if resources is None or resources < 0:
             raise RstbError(f"{path}: an animation parameter's entry needs its own AnimationResources count")
         return rounded + ANIMATION_PARAM_OVERHEAD + ANIMATION_PARAM_PER_RESOURCE * resources
     if resources is not None:
         raise RstbError(f"{path}: an AnimationResources count only applies to animation parameter files")
-    if path.endswith(ACTOR_PARAM):
+    if path.endswith(COMPONENT_COUNTED):
         if components is None or components < 0:
-            raise RstbError(f"{path}: an actor parameter's entry needs its own component count, not {components}")
-        return rounded + ACTOR_PARAM_OVERHEAD + ACTOR_PARAM_PER_COMPONENT * components
+            raise RstbError(f"{path}: its entry needs its own component count, not {components}")
+        overhead, per_component = next(f for s, f in COMPONENT_FORMULA.items() if path.endswith(s))
+        return rounded + overhead + per_component * components
     if components is not None:
-        raise RstbError(f"{path}: a component count only applies to actor parameter files")
+        raise RstbError(f"{path}: a component count only applies to {', '.join(COMPONENT_COUNTED)} files")
     if path in OWN_FORMULA:
         alignment, overhead = OWN_FORMULA[path]
         return (size + alignment - 1) // alignment * alignment + overhead
@@ -261,6 +368,7 @@ def required_size(path: str, size: int, components: int | None = None, *, resour
         if path.endswith(suffix):
             return rounded + overhead
     raise RstbError(
-        f"no size formula for {path}: only {', '.join([*OVERHEAD, ACTOR_PARAM, ANIMATION_PARAM, ELINK_TABLE])} "
+        f"no size formula for {path}: only "
+        f"{', '.join([*OVERHEAD, *COMPONENT_COUNTED, ANIMATION_PARAM, *LIST_COUNTED, ELINK_TABLE])} "
         "are checked against the game"
     )

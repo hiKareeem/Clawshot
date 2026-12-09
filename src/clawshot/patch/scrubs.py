@@ -17,7 +17,7 @@ from clawshot.formats import evfl
 from clawshot.generate import Settings, prepare
 from clawshot.generate import tokens as token_policy
 from clawshot.patch import items as item_actors
-from clawshot.patch import scrub_shields
+from clawshot.patch import pickup_table, scrub_shields
 from clawshot.patch.plan import PatchError
 from clawshot.patch.shops import SHOPS_TOML
 from clawshot.patch.write import FileChanges
@@ -322,7 +322,8 @@ def seed_setup(spec: Mapping[str, Any], settings: Settings):
     alias in the settings string. Capacities use fixed Medium actors (D16).
     Played Medium actors may also use chests, through the actor-specific chest
     verification catalog. Fixed-capacity Token members retain native capacities
-    (token_rewards.toml, plans/rounds/r22-lifts.md).
+    (token_rewards.toml, plans/rounds/r22-lifts.md). A floor type (plan task 12) joins only where the world-pickups
+    table admits the capacity there and the seed shuffles it.
     """
     spec = logic_spec(spec, settings)
     prices = sale_prices(settings)
@@ -332,6 +333,8 @@ def seed_setup(spec: Mapping[str, Any], settings: Settings):
         destinations = ("Chest", SHUFFLE) if actors.actor(item) in CATALOG["chest_verified"] else (SHUFFLE,)
         if token_policy.SHUFFLE in settings.shuffle:
             destinations += (token_policy.SHUFFLE,)
+        entry = pickup_table.table().items.get(item)
+        destinations += tuple(kind for kind in (entry.kinds() if entry else ()) if kind in settings.shuffle)
         held[item] = destinations if item not in held else tuple(t for t in held[item] if t in destinations)
     settings = replace(settings, item_location_types=held)
     _, world = prepare(spec, settings)

@@ -4,6 +4,11 @@
 Anchors are map markers, not checks. Preserve the linked pickup's Hash and every
 age/Alternative copy. Keys and scripted/renewable pickups do not share this contract;
 see plans/rounds/r8-freestanding.md for the full anchor and native-pack audit.
+
+A generated item is written as the actor of Freestanding's collection contract (``Table.world_actor``; W49: the
+button, no fetch, its plain actor); the raw writer refuses another contract's actor (A23.6). A native item too
+(W50, W53): the shields, the tunics and (plan task 12) the red rupee as their lifted variants, the hearts as the
+game's own actors.
 """
 
 from collections.abc import Mapping, Sequence
@@ -134,7 +139,7 @@ def seed_setup(
                 raise PatchError(f"{name}: {item!r} has no floor pickup in this seed's palette")
             # An unmoved piece retains its native GV variant, physics and AI too.
             if item != "Piece of Heart":
-                targets[loc.id] = pickup_for(name, item, pickups, location_pickups)
+                targets[loc.id] = pickup_for(name, item, pickups, location_pickups, kind=SHUFFLE)
         return changes(targets, census)
 
     return settings, step

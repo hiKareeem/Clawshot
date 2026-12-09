@@ -9,6 +9,7 @@ from synthetic_effects import HEART_ACTION_USERS, HEART_USERS, build_bffh, build
 from clawshot.formats import byml, elink, sarc, vfx, zsdic
 from clawshot.patch import getitem, pickup_builder, songs
 from clawshot.patch.plan import PatchError
+from clawshot.save import murmur3_32
 
 EFFECTS = songs.load_effects()
 NON_WARP = [s for s, e in EFFECTS.songs.items() if isinstance(e, songs.NonWarpEffect)]
@@ -59,9 +60,66 @@ def heart_pack() -> dict[str, bytes]:
     }
 
 
+LOOK_ONLY = "Attention/ClientParam/LookOnly_High_Medium.game__attention__ClientParam.bgyml"
+
+
+def check(kind: str, **fields) -> dict:
+    """A synthetic attention check: its type as the game hashes it (murmur3 of the name) and made-up fields."""
+    return {"CheckType": byml.U32(murmur3_32(kind.encode())), f"Check{kind}": fields}
+
+
+def catch_client(checks: list[dict]) -> dict:
+    """A synthetic Catch client: the shared fields of the arrow's and the rupee's (made-up values) and ``checks``."""
+    return {
+        "ActionType": byml.U32(murmur3_32(b"Take")),
+        "AttentionType": byml.U32(murmur3_32(b"Action")),
+        "CheckList": checks,
+        "ClientName": "Catch",
+        "IsPickupableMarkerDefaultValid": True,
+        "PriorityType": byml.U32(7),
+    }
+
+
+def arrow_attention() -> dict[str, bytes]:
+    """The synthetic arrow's attention members in the native arrow's shape (no game data): its sender ``PickUpItem``
+    naming its Catch client ``Item_Catch`` (three checks) and a ``LookOnly`` client."""
+    return {
+        pickup_builder.SENDER: doc(
+            {
+                "$parent": "Work/Component/AttentionSenderParam/Default.game__component__AttentionSenderParam.gyml",
+                "ClientList": [
+                    "Work/" + pickup_builder.CATCH.removesuffix(".bgyml") + ".gyml",
+                    "Work/" + LOOK_ONLY.removesuffix(".bgyml") + ".gyml",
+                ],
+            }
+        ),
+        pickup_builder.CATCH: doc(
+            catch_client(
+                [check("AreaFan", Radius=byml.F32(3.0)), check("RideHorse", IsRide=False), check("Line", Wall=True)]
+            )
+        ),
+        LOOK_ONLY: doc({"ClientName": "LookOnly", "CheckList": [check("AreaFan", Radius=byml.F32(9.0))]}),
+    }
+
+
+RUPEE_CHECKS = [  # pickup_builder.CATCH_CHECKS, with made-up fields
+    check("BlackBoard", Name="IsSynthetic"),
+    check("ActionVerb", IsReverse=True),
+    check("AreaFanSelectPlayer", RadiusAdult=byml.F32(1.5), RadiusChild=byml.F32(1.25), InWater=byml.F32(4.0)),
+    check("RideHorse", IsRide=False, IgnoreBox=True),
+    check("Line", Wall=False),
+]
+
+
+def catch_pack() -> dict[str, bytes]:
+    """A synthetic ``Obj_Rupee_Green`` holding only its Catch client ``Auto_Item_Catch`` (no game data)."""
+    return {pickup_builder.CATCH_DONOR_CLIENT: doc(catch_client(RUPEE_CHECKS))}
+
+
 def arrow_pack() -> dict[str, bytes]:
     return {
         ITEM_BASE: doc({"Components": {"PhysicsRef": "?Component/Physics/Item.engine__component__PhysicsParam.bgyml"}}),
+        **arrow_attention(),
         "Actor/Obj_Arrow_Fire.engine__actor__ActorParam.bgyml": doc(
             {
                 "$parent": "Work/Actor/Obj_Item_Base.engine__actor__ActorParam.gyml",
@@ -69,6 +127,7 @@ def arrow_pack() -> dict[str, bytes]:
                     "ActorNameRef": "?ActorSystem/ActorName/Item_Arrow_Fire.engine__actor__ActorName.bgyml",
                     "AnimationRef": "?Component/AnimationParam/Obj_Arrow_Fire.engine__component__AnimationParam.bgyml",
                     "ASInfoRef": "?" + AS_INFO,
+                    "AttentionSenderRef": "?" + pickup_builder.SENDER,
                     "CaptureRef": "?Component/CaptureParam/Obj_Arrow_Fire.game__component__CaptureParam.bgyml",
                     "ELinkRef": "?Component/ELink/Obj_Arrow_Fire.engine__component__ELinkParam.bgyml",
                     "GameParameterTableRef": "?GameParameter/GameParameterTable/Obj_Arrow_Fire"
@@ -89,6 +148,11 @@ def arrow_pack() -> dict[str, bytes]:
         "Component/ModelInfo/Item_Arrow_Fire.engine__component__ModelInfo.bgyml": doc({"FmdbName": "Item_Arrow_Fire"}),
         "Component/PouchContentParam/ArrowFire.game__component__PouchContentParam.bgyml": doc(
             {"GetDemoOffsetPos": [byml.F32(0.0), byml.F32(0.2), byml.F32(0.0)], "Category": "Arrow"}
+        ),
+        # The item base's physics controller parameter, which the native arrow's pack holds and every generated
+        # pickup's own GameParameterTable names (pickup_builder.PARAMETER_TABLE).
+        "GameParameter/GamePhysicsControllerParam/Obj_Item_Base.game__physics__GamePhysicsControllerParam.bgyml": doc(
+            {"Controller": "ItemBase"}
         ),
     }
 
@@ -151,6 +215,7 @@ def native_files() -> dict[str, bytes]:
         songs.POUCH_ACTOR_INFO: doc(pouch_actor_info()),
         getitem.pack_path(songs.EFFECT_DONOR): sarc.write(heart_pack()),
         getitem.pack_path(songs.PICKUP_DONOR): sarc.write(arrow_pack()),
+        getitem.pack_path(pickup_builder.CATCH_DONOR): sarc.write(catch_pack()),
     }
     for song in getitem.SONG_MODELS:
         files[getitem.pack_path(song)] = sarc.write(song_pack(song))
@@ -411,8 +476,10 @@ def test_pickup_pack_is_the_arrow_with_the_song_identity(built):
         components = tree["Components"]
         arrow_tree = byml.read(arrow["Actor/Obj_Arrow_Fire.engine__actor__ActorParam.bgyml"])
         assert tree["$parent"] == arrow_tree["$parent"]
-        for dropped in ("GameParameterTableRef", "SLinkRef", "CaptureRef"):
+        for dropped in ("SLinkRef", "CaptureRef"):
             assert dropped not in components
+        table = pickup_builder.table_member(pickup)  # its own GameParameterTable, not the arrow's (probe WP25 V3)
+        assert byml.read(pack[table]) == pickup_builder.PARAMETER_TABLE
         model = f"Component/ModelInfo/{song}.engine__component__ModelInfo.bgyml"
         anim = getitem.animation_member(pickup)
         pouch = f"Component/PouchContentParam/{pickup}.game__component__PouchContentParam.bgyml"
@@ -429,6 +496,8 @@ def test_pickup_pack_is_the_arrow_with_the_song_identity(built):
             "AnimationRef": "?" + anim,
             "PouchContentRef": "?" + pouch,
             "ELinkRef": "?" + songs.elink_member(pickup),
+            "GameParameterTableRef": "?" + table,
+            "LiftableRef": "",  # W51: the plain (button, no fetch) contract empties the lift reference
         }
         changed_song = sarc.read(out[getitem.pack_path(song)])
         assert pack[model] == changed_song[model]  # the song's model member as this seed writes it
@@ -449,7 +518,7 @@ def test_pickup_pack_is_the_arrow_with_the_song_identity(built):
             if name != "Actor/Obj_Arrow_Fire.engine__actor__ActorParam.bgyml":
                 assert pack[name] == content and new.copied[name] == getitem.pack_path(songs.PICKUP_DONOR)
         assert new.copied[model] == new.copied[MELODY_POUCH] == getitem.pack_path(song)
-        assert set(pack) - set(new.copied) == {param, anim, pouch, songs.elink_member(pickup)}
+        assert set(pack) - set(new.copied) == {param, anim, pouch, songs.elink_member(pickup), table}
 
 
 def test_build_changes_exactly_the_feature_files(built):

@@ -334,8 +334,11 @@ def working_files(source: "NupRomfs | NxRomfs | StackedRomfs | FolderRomfs", spe
     # song floor pickups (songs = anywhere with a Skulltula or floor kind) also the arrow donor.
     wanted.update(songs.native_inputs(pickups=True))
     # Every generated world pickup of the compatibility table (ocarinas, songs, single items) uses the
-    # same resource-closure/cache contract, never source-dump writes.
-    wanted.update(pickup_builder.native_inputs(pickup_builder.generated_actors()))
+    # same resource-closure/cache contract, never source-dump writes; so do the native items' variants (plan 23.6),
+    # built from the game's own floor packs; touch pickups also read the game rupee's Catch client (probe WP27 T3).
+    wanted.update(
+        pickup_builder.native_inputs([*pickup_builder.generated_actors(), *pickup_builder.variant_actors()], touch=True)
+    )
     # The event-items steps (plans/event-items.md), for any item a grant can give: event containers and placed
     # objects (event_item_models on) read the container donor, each item's model pack and the placed objects' packs;
     # prize lines read the given item's pack for its text key; every seed's Saria farewell reads Saria's pack and

@@ -194,6 +194,69 @@ def test_a_copy_of_a_changed_pack_must_match_what_this_write_holds(romfs, tmp_pa
         write(Plan([], [], []), romfs, tmp_path / "out", extra_changes=(changed_native(2),), new_files={NEW: created()})
 
 
+# Two real resource paths with the same CRC32 (0x91ac45e7); the model here is a synthetic file under that name.
+MODEL = "Model/Land_Zora_PillarAdult_D.Land_Zora_PillarAdult_D_21.bfres"
+FAIRY = "Pack/Actor/Obj_Clawshot_Ocarina_Fairy_TouchFetch.pack.zs"
+FAIRY_ANIMATION = (
+    "Component/AnimationParam/Obj_Clawshot_Ocarina_Fairy_TouchFetch.engine__component__AnimationParam.bgyml"
+)
+
+
+def _with_model(romfs, entry=43400):
+    """The romfs gains a file whose path shares FAIRY_ANIMATION's CRC32, and that file's hash entry."""
+    (romfs / "Model").mkdir()
+    (romfs / (MODEL + ".zs")).write_bytes(b"synthetic model")
+    dictionaries = zsdic.Dictionaries.from_romfs(romfs)
+    table = rstb.read(dictionaries.decompress(rstb.TABLE_PATH, (romfs / rstb.TABLE_PATH).read_bytes()))
+    table.set(MODEL, entry)
+    (romfs / rstb.TABLE_PATH).write_bytes(dictionaries.compress(rstb.TABLE_PATH, rstb.write(table)))
+
+
+def test_a_new_member_whose_crc32_a_romfs_file_holds_gets_a_name_entry_beside_it(romfs, tmp_path):
+    """Seeds shuffling Gift and Rupee failed with "the size table already has entry 43400 for its CRC32 0x91ac45e7":
+    the colliding member and the model go into the name entries, as the game's own collisions are kept."""
+    _with_model(romfs)
+    animation = byml.write({"AnimationResources": [{"Name": "A"}, {"Name": "B"}]})
+    file = NewFile(sarc.write({FAIRY_ANIMATION: animation}))
+    out = tmp_path / "out"
+    write(Plan([], [], []), romfs, out, new_files={FAIRY: file})
+    table = rstb.read(decompressed(romfs, out, rstb.TABLE_PATH))
+    assert table.names == {
+        MODEL: 43400,
+        FAIRY_ANIMATION: rstb.required_size(FAIRY_ANIMATION, len(animation), resources=2),
+    }
+    assert zlib.crc32(MODEL.encode()) not in table.hashes
+    assert table.get(MODEL + ".zs") == 43400
+    assert table.get(FAIRY) == rstb.required_size(FAIRY, len(file.data))
+    again = tmp_path / "again"
+    write(Plan([], [], []), romfs, again, new_files={FAIRY: file})
+    assert (again / "romfs" / rstb.TABLE_PATH).read_bytes() == (out / "romfs" / rstb.TABLE_PATH).read_bytes()
+
+
+def test_a_new_member_whose_crc32_another_new_member_took_shares_the_name_entries(romfs, tmp_path):
+    """Two new paths of one write sharing a CRC32: the second names the first as the owner."""
+    animation = byml.write({"AnimationResources": []})
+    model = NewFile(b"synthetic model", sized_like=(SHARED, 0))
+    files = {FAIRY: NewFile(sarc.write({FAIRY_ANIMATION: animation})), MODEL + ".zs": model}
+    out = tmp_path / "out"
+    write(Plan([], [], []), romfs, out, new_files=files)
+    table = rstb.read(decompressed(romfs, out, rstb.TABLE_PATH))
+    assert table.names == {
+        MODEL: SHARED_ENTRY,
+        FAIRY_ANIMATION: rstb.required_size(FAIRY_ANIMATION, len(animation), resources=0),
+    }
+
+
+def test_a_taken_crc32_that_no_romfs_file_shares_is_still_refused(romfs, tmp_path):
+    """No romfs file under the model's name: the entry may be the member's own (an existing pack member)."""
+    _with_model(romfs)
+    (romfs / (MODEL + ".zs")).unlink()
+    file = NewFile(sarc.write({FAIRY_ANIMATION: byml.write({"AnimationResources": []})}))
+    with pytest.raises(PatchError, match="paths found sharing it: none"):
+        write(Plan([], [], []), romfs, tmp_path / "out", new_files={FAIRY: file})
+    assert not (tmp_path / "out").exists()
+
+
 LOOSE = "Component/AIScheduleParam/Created.game__component__AIScheduleParam.bgyml"
 
 
