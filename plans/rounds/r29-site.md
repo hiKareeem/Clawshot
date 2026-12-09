@@ -64,6 +64,8 @@ Goggles of Truth (Abyss)'s digging acknowledgment cites the
 [research attribution](r29-digging.md): it was research informing an independent
 implementation, not copied digging code. No game-behavior claim uses these
 attribution exceptions.
+The maintainer also approved the README's Ship of Harkinian inspiration line as
+an inspiration-only credit, not attribution of copied code.
 
 ## Design and review
 
@@ -184,7 +186,7 @@ remain in the full moved record, rather than being condensed away.
 Final verification passed six HTML structures, PNG dimensions, the accepted
 mark, CNAME and the main-only official-actions Pages workflow; all 122 local
 references/fragments and twelve desktop/mobile browser cases passed.
-The claims audit validated 506 canonical citation ranges/excerpts across 596
+The claims audit validated 521 canonical citation ranges/excerpts across 596
 rows and covered all 187 rendered factual blocks. The 414-line preservation
 comparison and unchanged run-from-source/credits sections passed.
 Rendered checks covered Fortress residual risk, fee bounds and zero offerings,
