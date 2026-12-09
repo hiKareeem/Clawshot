@@ -35,6 +35,7 @@ from clawshot.generate.itembar import age_locked_pickups
 from clawshot.generate.prepare import prepare, world_spec
 from clawshot.generate.progressive import normalize_pool
 from clawshot.generate.route import NoChildOpening, opening
+from clawshot.world import fairy_prices
 from clawshot.world.model import World
 
 __all__ = [
@@ -271,6 +272,9 @@ def spoiler(seed: Seed, item_names: Mapping[str, str] | None = None) -> dict[str
             result.update(shops[name])
         elif name in scrub_prices:
             result.update(price=scrub_prices[name], opens="Native scrub puzzle and once-sale gate")
+        elif name in seed.world.settings.get("fairy_sale_prices", {}):
+            price = seed.world.settings["fairy_sale_prices"][name]
+            result.update(price=price, where=fairy_prices.describe(name, result["where"], price))
         return result
 
     locations = {name: describe(name) for name in seed.shuffled}

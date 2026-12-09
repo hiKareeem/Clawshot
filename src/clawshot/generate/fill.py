@@ -203,6 +203,8 @@ class Settings:
     shop_slots: int = DEFAULTS["shop_slots"]
     scrub_prices: str = DEFAULTS["scrub_prices"]
     scrub_price: int = DEFAULTS["scrub_price"]
+    fairy_prices: str = DEFAULTS["fairy_prices"]
+    fairy_price: int = DEFAULTS["fairy_price"]
     cheap_deku_shield: bool = DEFAULTS["cheap_deku_shield"]
     forest: str = DEFAULTS["forest"]
     door_of_time: str = DEFAULTS["door_of_time"]
@@ -336,6 +338,10 @@ class Settings:
                 raise ValueError("legacy forest skips conflict with the forest setting")
             object.__setattr__(self, "forest", mode)
             object.__setattr__(self, "fast_start", tuple(name for name in self.fast_start if name not in legacy))
+        if self.fairy_prices not in ("vanilla", "fixed"):
+            raise ValueError("fairy_prices must be 'vanilla' or 'fixed'")
+        if type(self.fairy_price) is not int or not 0 <= self.fairy_price <= 1000:
+            raise ValueError("fairy_price must be an integer from 0 to 1000 rupees")
 
     def as_dict(self) -> dict[str, Any]:
         out: dict[str, Any] = {
@@ -396,6 +402,10 @@ class Settings:
             out["location_type_items"] = {
                 k: list(self.location_type_items[k]) for k in sorted(self.location_type_items)
             }
+        if self.fairy_prices != "vanilla":
+            out["fairy_prices"] = self.fairy_prices
+        if self.fairy_price != DEFAULTS["fairy_price"] or self.fairy_prices != "vanilla":
+            out["fairy_price"] = self.fairy_price
         return out
 
     def to_string(self) -> str:

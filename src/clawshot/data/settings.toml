@@ -49,6 +49,8 @@ hint_distribution = "balanced" # Round 7: data/hints.toml; OoT Randomizer's defa
 starting_items = [] # Round 20: concrete audited starts, empty keeps existing new-game behavior
 starting_hearts = 0 # extra hearts above three, 0..17
 starting_full_wallet = false # selected native wallet's capacity, New Game only
+fairy_prices = "vanilla" # Round29, Kareem: mirror scrub price controls; all six fountains, even unshuffled
+fairy_price = 10 # fixed fee 0..1000; zero retains the native offering prompt
 
 # Physical transforms are the same audited initial-value patcher as other fast start.
 [forest.closed]

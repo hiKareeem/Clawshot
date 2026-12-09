@@ -2,6 +2,7 @@
 
 import json
 import time
+import tomllib
 from dataclasses import fields
 from pathlib import Path
 
@@ -10,6 +11,7 @@ import pytest
 from clawshot.app import GenerationRequest, Jobs, detect_game, schema, validate
 from clawshot.app.paths import absolute_path, output_path
 from clawshot.app.preferences import Preferences
+from clawshot.app.schema import METADATA_PATH
 from clawshot.formats import byml, rstb, zsdic
 from clawshot.generate import Settings, generate
 from clawshot.patch import SeedOutput, write_seed
@@ -114,9 +116,11 @@ def wait_job(jobs):
 
 def test_schema_is_exhaustive_and_replay_preserves_values():
     rows = schema()
-    assert {row["key"] for row in rows if "logic_override" not in row} == {field.name for field in fields(Settings)} - {
-        "skippable_story"
-    }
+    metadata = tomllib.loads(METADATA_PATH.read_text(encoding="utf-8"))
+    hidden = {key for key, info in metadata.items() if info.get("hidden")}
+    assert {row["key"] for row in rows if "logic_override" not in row} == {
+        field.name for field in fields(Settings)
+    } - hidden
     switches = {row["key"]: row["logic_override"] for row in rows if "logic_override" in row}
     assert switches == {  # presentations of logic overrides
         "free_time_travel": "free_time_travel",
