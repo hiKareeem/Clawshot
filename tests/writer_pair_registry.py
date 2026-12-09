@@ -73,6 +73,12 @@ FILES = {
     "Event/EventFlow/Dm_Awake_Water_Get.110.bfevfl.zs": ("rewards", "event_models"),
     "Event/EventFlow/Dm_DeathMtTrail_0025.bfevfl.zs": ("rewards", "event_models"),
     "Event/EventFlow/Dm_DeathMtTrail_0050.bfevfl.zs": ("gifts", "event_models"),
+    "Event/EventFlow/Dm_FairyFountain_Courage.bfevfl.zs": ("gifts", "fairy_prices"),
+    "Event/EventFlow/Dm_FairyFountain_Din.bfevfl.zs": ("gifts", "fairy_prices"),
+    "Event/EventFlow/Dm_FairyFountain_Frore.bfevfl.zs": ("gifts", "fairy_prices"),
+    "Event/EventFlow/Dm_FairyFountain_Nayru.bfevfl.zs": ("gifts", "fairy_prices"),
+    "Event/EventFlow/Dm_FairyFountain_Power.bfevfl.zs": ("gifts", "fairy_prices"),
+    "Event/EventFlow/Dm_FairyFountain_Wisdom.bfevfl.zs": ("gifts", "fairy_prices"),
     "Event/EventFlow/Dm_Goron_0030.bfevfl.zs": ("gifts", "event_models", "darunia", "progressive_bonus"),
     "Event/EventFlow/Dm_HrlCastle_0050.bfevfl.zs": ("gifts", "event_models"),
     "Event/EventFlow/Dm_Kokiri_0130.bfevfl.zs": ("rewards", "event_models"),
@@ -82,7 +88,7 @@ FILES = {
     "Event/EventFlow/Dm_MelodyGet_Time.bfevfl.zs": ("gifts", "scene_gifts", "event_models", "ocarina"),
     "Event/EventFlow/Dm_SY_BancChangeArrive.bfevfl.zs": ("master_sword", "scene_handoff", "fortress"),
     "Event/EventFlow/Dm_SY_Get.bfevfl.zs": ("ocarina_receipt", "ocarina"),
-    "Event/EventFlow/Dm_SY_GetInEvent.bfevfl.zs": ("scrubs", "event_models", "bags", "ocarina"),
+    "Event/EventFlow/Dm_SY_GetInEvent.bfevfl.zs": ("gifts", "scrubs", "event_models", "bags", "ocarina"),
     "Event/EventFlow/Dm_SY_Get_WithoutPlayer.bfevfl.zs": ("ocarina_receipt", "ocarina"),
     "Event/EventFlow/Dm_SageRoom_0005.bfevfl.zs": ("rewards", "event_models"),
     "Event/EventFlow/Dm_TimeTemple_0130.bfevfl.zs": ("gifts", "event_models"),
@@ -116,6 +122,7 @@ FILES = {
         "door",
         "reward_bridge",
         "mido_schedule",
+        "fairy_prices",
     ),
     "Mals/<language>.Product.110.sarc.zs": (
         "gifts",
@@ -370,6 +377,33 @@ BASELINE_TESTS = {
 }
 
 COMPOSITION_TESTS = {
+    ("bags", "gifts"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("gifts", "scrubs"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("age", "fairy_prices"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("door", "fairy_prices"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("fairy_prices", "flags"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("fairy_prices", "gamedata"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("fairy_prices", "gifts"): (
+        "tests/test_writer_pairs_dump.py::test_public_fee_fairy_text_and_courage_wrapper_edits_survive_in_one_seed"
+    ),
+    ("fairy_prices", "mido_schedule"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("fairy_prices", "reward_bridge"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
     (
         "big_poes",
         "digging",
@@ -1465,6 +1499,7 @@ PRODUCER_CALLS = {
     "equipment.changes": 1,
     "event_lines.changes": 1,
     "event_models.seed_changes": 1,
+    "fairy_prices.changes": 1,
     "floor_keys.build": 1,
     "fortress.changes": 1,
     "freestanding.seed_setup": 1,
@@ -1563,6 +1598,7 @@ PRODUCER_WRITERS = {
     "equipment.changes": ("equipment",),
     "event_lines.changes": ("event_lines",),
     "event_models.seed_changes": ("event_models",),
+    "fairy_prices.changes": ("fairy_prices",),
     "floor_keys.build": ("floor_keys",),
     "fortress.changes": ("fortress",),
     "freestanding.seed_setup": ("freestanding",),
@@ -1617,6 +1653,9 @@ SINGLE_TARGETS = {
 # writer derives its allocations from all composed outputs; audit this extra output
 # explicitly rather than pretending it is a direct FileChanges producer.
 DERIVED_FILES = {
+    "fairy_prices": {
+        "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
+    },
     "digging": {
         "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
     },
@@ -1626,6 +1665,44 @@ DERIVED_FILES = {
 # Explicit peer lists prevent a new writer from inheriting an old witness silently.
 # A sole direct writer has no peers; derived output names its actual finalizer.
 FILE_COMPOSITION_TESTS = {
+    ("fairy_prices", "Event/EventFlow/Dm_FairyFountain_Courage.bfevfl.zs"): (
+        ("gifts",),
+        ("tests/test_writer_pairs_dump.py::test_public_fee_fairy_text_and_courage_wrapper_edits_survive_in_one_seed",),
+    ),
+    ("fairy_prices", "Event/EventFlow/Dm_FairyFountain_Din.bfevfl.zs"): (
+        ("gifts",),
+        ("tests/test_writer_pairs_dump.py::test_public_fee_fairy_text_and_courage_wrapper_edits_survive_in_one_seed",),
+    ),
+    ("fairy_prices", "Event/EventFlow/Dm_FairyFountain_Frore.bfevfl.zs"): (
+        ("gifts",),
+        ("tests/test_writer_pairs_dump.py::test_public_fee_fairy_text_and_courage_wrapper_edits_survive_in_one_seed",),
+    ),
+    ("fairy_prices", "Event/EventFlow/Dm_FairyFountain_Nayru.bfevfl.zs"): (
+        ("gifts",),
+        ("tests/test_writer_pairs_dump.py::test_public_fee_fairy_text_and_courage_wrapper_edits_survive_in_one_seed",),
+    ),
+    ("fairy_prices", "Event/EventFlow/Dm_FairyFountain_Power.bfevfl.zs"): (
+        ("gifts",),
+        ("tests/test_writer_pairs_dump.py::test_public_fee_fairy_text_and_courage_wrapper_edits_survive_in_one_seed",),
+    ),
+    ("fairy_prices", "Event/EventFlow/Dm_FairyFountain_Wisdom.bfevfl.zs"): (
+        ("gifts",),
+        ("tests/test_writer_pairs_dump.py::test_public_fee_fairy_text_and_courage_wrapper_edits_survive_in_one_seed",),
+    ),
+    ("fairy_prices", "GameData/GameDataList.Product.110.byml.zs"): (
+        ("gamedata", "gifts", "flags", "age", "door", "reward_bridge", "mido_schedule"),
+        (
+            "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+            "tests/test_fairy_prices_dump.py::test_dump_fees_and_all_message_writers_preserve_localized_price_controls",
+        ),
+    ),
+    ("fairy_prices", "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs"): (
+        ("write.write",),
+        (
+            "tests/test_fairy_prices_composition.py::"
+            "test_common_writer_preserves_fee_outputs_prior_message_edits_and_allocations",
+        ),
+    ),
     ("digging", "Event/EventFlow/Npc_Hylia_Dampe_001.110.bfevfl.zs"): (
         ("gifts",),
         (

@@ -1,6 +1,7 @@
 """Synthetic key pack composition and native guard-source inverse diffs; no extracted fixtures."""
 
 import copy
+from itertools import permutations, product
 
 import pytest
 
@@ -87,11 +88,16 @@ def source_contract():
     actors, groups, events = [], [], []
     for actor, (resting, event_id, group) in jail_keys.SOURCE_IDS.items():
         instance = f"SmallKeyForEvent_{actor[-2:]}"
-        actors.extend([{"Hash": resting, "Gyaml": actor}, {"Hash": event_id, "Gyaml": actor, "Name": instance}])
-        groups.append({"Hash": group, "References": [{"Reference": resting}]})
+        actors.extend(
+            [
+                {"Hash": byml.U64(resting), "Gyaml": actor},
+                {"Hash": byml.U64(event_id), "Gyaml": actor, "Name": instance},
+            ]
+        )
+        groups.append({"Hash": byml.U64(group), "References": [{"Reference": byml.U64(resting)}]})
         events.append(
             evfl.SubFlowEvent(
-                "synthetic",
+                f"drop_{actor}",
                 "",
                 "GerudoThiefDropKey",
                 evfl.NONE,
@@ -122,6 +128,104 @@ def test_unadmitted_jail_reward_is_refused_before_any_source_is_read(tmp_path):
         jail_keys.build(tmp_path / "absent", {next(iter(HIDEOUT_SOURCES)): "Bow"})
 
 
+@pytest.fixture
+def shared_parent_romfs(tmp_path, zsdic_pack):
+    root = tmp_path / "romfs"
+    (root / "Pack").mkdir(parents=True)
+    (root / zsdic.PACK_PATH).write_bytes(zsdic_pack)
+    dictionaries = zsdic.Dictionaries.from_romfs(root)
+
+    def put(path, data):
+        target = root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(dictionaries.compress(path, data, level=1))
+
+    tree, chart = source_contract()
+    put(jail_keys.BANC, byml.write(tree))
+    put(jail_keys.RESCUE, evfl.write(evfl.EventFlowFile(chart.name, flowchart=chart)))
+    base = "Obj_Dungeon_SmallKey"
+    common = synthetic_pack(base)
+    parent = actor_member(jail_keys.SHARED_PARENT)
+    common[parent] = byml.write(
+        {
+            "$parent": work_path(actor_member(base)),
+            "Components": {"ASRef": "?AS/Jail.asb", "AIInfoRef": "?AI/Jail01.bgyml"},
+        }
+    )
+    for actor in jail_keys.SOURCE_IDS:
+        pack = dict(common)
+        if actor != jail_keys.SHARED_PARENT:
+            pack[actor_member(actor)] = byml.write(
+                {
+                    "$parent": work_path(parent),
+                    "Components": {"AIInfoRef": f"?AI/Jail{actor[-2:]}.bgyml"},
+                }
+            )
+        put(f"Pack/Actor/{actor}.pack.zs", sarc.write(pack))
+    put(f"Pack/Actor/{jail_keys.DONOR}.pack.zs", sarc.write(synthetic_pack(jail_keys.DONOR, reward=True)))
+    for path in (ACTOR_INFO, POUCH_ACTOR_INFO):
+        rows = [
+            {
+                "__RowId": actor,
+                "ActorName": "Item_Dungeon_SmallKey",
+                "InstanceHeapSize": byml.U32(100),
+                "PouchGetType": 1,
+            }
+            for actor in jail_keys.SOURCE_IDS
+        ]
+        rows.append(
+            {
+                "__RowId": jail_keys.DONOR,
+                "ActorName": jail_keys.DONOR,
+                "InstanceHeapSize": byml.U32(20),
+                "PouchGetType": 0,
+            }
+        )
+        put(path, byml.write(rows))
+    return root, dictionaries
+
+
+@pytest.mark.parametrize("rewards", tuple(product((jail_keys.KEY, jail_keys.REWARD), repeat=4)))
+def test_every_mixed_key_reward_recipe_has_one_grant_per_resource_in_every_load_order(shared_parent_romfs, rewards):
+    root, dictionaries = shared_parent_romfs
+    names = list(HIDEOUT_SOURCES)
+    placements = dict(zip(names, rewards, strict=True))
+    assigned = {HIDEOUT_SOURCES[name] for name, reward in placements.items() if reward == jail_keys.REWARD}
+    delivery = jail_keys.build(root, placements)
+    originals, written = {}, {}
+    for actor in jail_keys.SOURCE_IDS:
+        path = f"Pack/Actor/{actor}.pack.zs"
+        data = dictionaries.decompress(path, (root / path).read_bytes())
+        originals[actor] = sarc.read(data)
+        written[actor] = sarc.read(delivery.changes[path](data)) if path in delivery.changes else originals[actor]
+    native = {
+        actor: actor_packs.resolve([pack], actor_member(actor))[0]["Components"] for actor, pack in originals.items()
+    }
+    # Resolve the emitted family TOGETHER: separate-pack resolution misses a
+    # modified 01 leaf conflicting with the native 01 ancestor in siblings.
+    for order in permutations(written):
+        sources = [written[actor] for actor in order]
+        for name, reward in placements.items():
+            actor = HIDEOUT_SOURCES[name]
+            after = actor_packs.resolve(sources, actor_member(actor))[0]["Components"]
+            before = native[actor]
+            if reward == jail_keys.KEY:
+                assert after == before
+            else:
+                assert canonical(after) == jail_keys.DONOR
+                pouch = actor_packs.resolve_node(sources, reference(after["PouchContentRef"]), builtin=POUCH_DEFAULT)
+                assert pouch["IsBundle"] is True and pouch["BundleActorNum"] == 20
+                assert pouch["GetType"] == murmur3_32(b"Large")
+                assert {k: v for k, v in after.items() if k not in ("ActorNameRef", "PouchContentRef")} == {
+                    k: v for k, v in before.items() if k not in ("ActorNameRef", "PouchContentRef")
+                }
+            if jail_keys.SHARED_PARENT not in assigned and reward == jail_keys.KEY:
+                assert written[actor] == originals[actor]
+    assert jail_keys.BANC not in delivery.changes and jail_keys.RESCUE not in delivery.changes
+    if all(reward == jail_keys.KEY for reward in rewards):
+        assert not delivery.changes
+
+
 @pytest.mark.dump
 def test_native_jail_adapters_only_change_reward_packs_and_identity_tables(romfs, tmp_path):
     dictionaries = zsdic.Dictionaries.from_romfs(romfs)
@@ -147,10 +251,26 @@ def test_native_jail_adapters_only_change_reward_packs_and_identity_tables(romfs
         assert pouch["GetType"] == murmur3_32(b"Large")
         assert pouch["BundleActorNum"] == 20
         assert all(pouch[name] is True for name in ("PlayGetEventManyTimes", "IsPlayGetEventPouchMax"))
+        shared = actor_member(jail_keys.SHARED_PARENT)
+        detached = actor != jail_keys.SHARED_PARENT
+        assert all(
+            changed[name] == data
+            for name, data in original.items()
+            if name != actor_member(actor) and not (detached and name == shared)
+        )
+        if detached:
+            assert shared not in changed
         for component in set(before) - {"ActorNameRef", "PouchContentRef"}:
             assert after[component] == before[component]
-        assert all(changed[name] == data for name, data in original.items() if name != actor_member(actor))
         old_root = byml.read(original[actor_member(actor)])
+        if detached:
+            parent = byml.read(original[shared])
+            old_root = {
+                **parent,
+                **old_root,
+                "$parent": parent["$parent"],
+                "Components": {**parent["Components"], **old_root["Components"]},
+            }
         new_root = byml.read(changed[actor_member(actor)])
         for field in ("ActorNameRef", "PouchContentRef"):
             new_root["Components"].pop(field)
@@ -182,3 +302,47 @@ def test_native_jail_adapters_only_change_reward_packs_and_identity_tables(romfs
             if name.endswith(rstb.ACTOR_PARAM):
                 node = byml.read(data)
                 assert table.get(name) >= rstb.required_size(name, len(data), len(node.get("Components", {})))
+
+
+@pytest.mark.dump
+@pytest.mark.parametrize("rewards", tuple(product((jail_keys.KEY, jail_keys.REWARD), repeat=4)))
+def test_native_mixed_jail_packs_resolve_jointly_without_changing_real_key_grants(romfs, rewards):
+    dictionaries = zsdic.Dictionaries.from_romfs(romfs)
+    placements = dict(zip(HIDEOUT_SOURCES, rewards, strict=True))
+    delivery = jail_keys.build(romfs, placements)
+    original, changed = {}, {}
+    for actor in jail_keys.SOURCE_IDS:
+        path = f"Pack/Actor/{actor}.pack.zs"
+        data = dictionaries.decompress(path, (romfs / path).read_bytes())
+        original[actor] = sarc.read(data)
+        changed[actor] = sarc.read(delivery.changes[path](data)) if path in delivery.changes else original[actor]
+    native = {
+        actor: actor_packs.resolve([pack], actor_member(actor))[0]["Components"] for actor, pack in original.items()
+    }
+    native_pouches = {
+        actor: actor_packs.resolve_node(
+            [original[actor]], reference(components["PouchContentRef"]), builtin=POUCH_DEFAULT
+        )
+        for actor, components in native.items()
+    }
+    path = ACTOR_INFO
+    data = dictionaries.decompress(path, (romfs / path).read_bytes())
+    rows = byml.read(delivery.changes[path](data) if path in delivery.changes else data)
+    registry = {row["__RowId"]: row for row in rows}
+    for order in permutations(changed):
+        sources = [changed[actor] for actor in order]
+        for name, reward in placements.items():
+            actor = HIDEOUT_SOURCES[name]
+            components = actor_packs.resolve(sources, actor_member(actor))[0]["Components"]
+            assert registry[actor]["ActorName"] == canonical(components)
+            pouch = actor_packs.resolve_node(sources, reference(components["PouchContentRef"]), builtin=POUCH_DEFAULT)
+            if reward == jail_keys.KEY:
+                assert components == native[actor]
+                assert pouch == native_pouches[actor]
+            else:
+                assert canonical(components) == jail_keys.DONOR
+                assert pouch["IsBundle"] is True and pouch["BundleActorNum"] == 20
+    assigned = {HIDEOUT_SOURCES[name] for name, reward in placements.items() if reward == jail_keys.REWARD}
+    expected = set(jail_keys.SOURCE_IDS) if jail_keys.SHARED_PARENT in assigned else assigned
+    tables = {ACTOR_INFO, POUCH_ACTOR_INFO} if assigned else set()
+    assert set(delivery.changes) == {f"Pack/Actor/{actor}.pack.zs" for actor in expected} | tables

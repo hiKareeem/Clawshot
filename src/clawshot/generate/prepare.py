@@ -9,6 +9,7 @@ from clawshot.generate import entrances, key_families, rewards, swords, tokens, 
 from clawshot.generate import start as starting_inventory
 from clawshot.generate.fill import SHOP_ONLY_PREFIX, FillError, Settings
 from clawshot.generate.progressive import prepare_spec, restrict_settings
+from clawshot.world.fairy_prices import with_fairy_prices
 from clawshot.world.load import build_world
 from clawshot.world.model import World
 from clawshot.world.shops import with_shop_prices, with_shop_slots
@@ -83,6 +84,7 @@ def prepare(spec: Mapping[str, Any], settings: Settings, *, seed: int = 0) -> tu
         spec = with_shop_slots(spec, settings.shop_slots)
     spec = with_shop_prices(spec, settings.shuffle, settings.shop_prices, settings.cheap_deku_shield)
     settings = _hold_shop_goods(spec, settings)
+    spec = with_fairy_prices(spec, settings.fairy_prices, settings.fairy_price)
     spec, connections = entrances.prepare_spec(spec, settings, seed)
     world = entrances.attach(build_world(world_spec(spec, settings), settings.logic), connections)
     if settings.excluded_locations:
