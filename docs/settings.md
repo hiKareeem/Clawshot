@@ -189,8 +189,10 @@ or natural access route; Crater used a deliberately adjusted private arrival fix
 
 Kareem later accepted shuffled Heart Container visits at the summit, Hyrule Castle, Crater and
 Ganondorf's Castle on Longshot 4.0.0 (2026-12-07). The summit did not repeat its reward on a second
-visit. Ganondorf's Castle still showed a false Double Defense outline on the older hearts until pause.
-Zora's Fountain, Desert Colossus, other rewards/languages and natural Crater travel are not thereby played. [Played visits](../plans/rounds/r29-fairy-text.md#played-results).
+visit. Ganondorf's Castle showed a false Double Defense outline on the older hearts until pause.
+A later visit there with a fixed fee of 10 gave a Heart Container without that outline or a late
+card, and control returned (8 December; [played fee visit](../plans/rounds/r29-fairy-fees.md#human-fixed-10-row--played)).
+Zora's Fountain, Desert Colossus, other rewards/languages and natural Crater travel are not thereby played. [Earlier visits](../plans/rounds/r29-fairy-text.md#played-results).
 
 **Dampé's digging tour, in every seed:** his first completed paid dig at the instructed spot
 gives its prize once, with the correct appearance; normal fees still apply. There is no setting.
@@ -634,8 +636,8 @@ not a cumulative spending budget. A fee of 0 keeps the native offering choice an
 The number is shared by the localized offer, shortfall message, wallet check and actual payment.
 At Courage (Ganon's Castle), Kareem played a fixed fee of 10 on Longshot 4.0.0 on 8 December:
 10 was asked and taken, a heart was awarded without a card or defense outline, and control returned.
-Other fees (including the fee-0 prompt) and other fountains remain unplayed. The option stays on its
-feature branch until its release gate passes; random fees are not implemented.
+Other fees (including the fee-0 prompt), wallet upgrades and the other five fountains remain
+unplayed. Random fees are not implemented.
 
 **Potion shops:** Kareem's 0.2.6 report of a Kakariko Potion Shop shelf that would not sell a shuffled Deku
 Shield, with no prompt, has not been reproduced. On Longshot 3.2.0 (2026-11-25), with no potion-shop change,
@@ -1111,13 +1113,17 @@ That is a bounded check, not a full playthrough, so it stays experimental. The c
 The jail sources use stable native actor/Hash identities. The four-fight logic applies only in normal
 Fortress; Rescue one needs only its one-torch guard fight before relying on that shuffled jail-floor reward.
 Native jail-door spending remains unchanged.
-**Known issue:** [a guard's reward can be lost](../README.md#known-issues); leave
-**Fortress jail keys (experimental)** off for new seeds until a fix is available.
+**Known issue:** [a guard's reward can be lost](../README.md#known-issues). The original report
+of a reward that never appeared has not been reproduced on either version. Leave
+**Fortress jail keys (experimental)** off for new seeds unless you accept that risk.
+Seeds made before 0.3.10 are not repaired; no workaround for a seed in progress is known.
 
-A candidate repair isolates each guard's reward from other guard packs' load order,
-without changing the pool, access rules or native pickup-only completion.
-It remains **unplayed on Longshot 4.0.0**; earlier once-only checks do not prove it.
-[File evidence and pending play rows](../plans/rounds/r29-fortress-guards.md).
+The 0.3.10 repair separates the data used by different guards' rewards, without changing the
+item pool, access rules or when a pickup counts as collected. In one check on **Longshot 4.0.0**
+(9 December 2026), Kareem tried the same two pickups in the same order: released code ended
+20 rupees short, while the repair paid the expected total; both ended with one key held.
+Which pickup lost the rupees, and whether this shares the original no-appearance fault's cause,
+are not established. [Played evidence and limits](../plans/rounds/r29-fortress-guards.md#played-paired-follow-up--9-december-2026).
 
 The experimental `--dungeon-items all_anywhere` (UI: **All dungeon items anywhere**) also
 releases maps, compasses and boss keys, including Ganon's Castle's boss key, into supported
