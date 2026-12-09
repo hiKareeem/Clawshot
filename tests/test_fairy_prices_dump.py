@@ -80,12 +80,8 @@ def test_dump_fees_and_all_message_writers_preserve_localized_price_controls(rom
     stone, label = next(iter(stone_labels().items()))
     seed = fixed_seed(composition_seed(stone, label), 10)
     fees = fairy_prices.changes(seed.settings)
-    writers = message_writers(
-        romfs, seed, table, event_lines.load(), digging.changes(romfs, seed.placements, table)
-    )
-    assert_fee_operands(
-        lambda path: fees[path](dictionaries.decompress(path, (romfs / path).read_bytes())), 10
-    )
+    writers = message_writers(romfs, seed, table, event_lines.load(), digging.changes(romfs, seed.placements, table))
+    assert_fee_operands(lambda path: fees[path](dictionaries.decompress(path, (romfs / path).read_bytes())), 10)
     assert tuple(text.languages(romfs)) == LANGUAGES
     member = "EventFlowMsg/Dm_FairyFountain_Din.msbt"
     for language in LANGUAGES:
