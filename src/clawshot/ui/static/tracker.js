@@ -23,6 +23,92 @@ function parseDungeonNames(fragment) {
   return DUNGEON_NAME_MODES.includes(value) ? value : "short";
 }
 
+// Player words for supply locations, not world-region identifiers. Kept separate from access rules; the
+// coverage test renders every resource event and shop so newly printable sources cannot leak internal names.
+const SUPPLY_PLACES = {
+  "Bottom of the Well Main Area": "the Bottom of the Well's main room",
+  "Child Spirit Before Locked Door": "the Spirit Temple's child route, before the locked door",
+  "Child Spirit Temple Beyond Metal Bridges": "the Spirit Temple's child route, beyond the metal bridges",
+  "DMC Central Local": "Death Mountain Crater's central area",
+  "DMC Upper Grotto": "Death Mountain Crater's upper grotto",
+  "DMC Upper Local": "Death Mountain Crater's upper area",
+  "DMT Storms Grotto": "the Song of Storms grotto on Death Mountain Trail",
+  "Death Mountain": "Death Mountain Trail",
+  "Death Mountain Summit": "Death Mountain's summit",
+  "Deku Tree Lobby": "the Deku Tree's entrance room",
+  "Deliver Rutos Letter Region": "Zora's Domain, by King Zora",
+  "Desert Colossus": "the Desert Colossus",
+  "Dodongos Cavern Before Boss": "Dodongo's Cavern, before the boss",
+  "Dodongos Cavern Lobby": "Dodongo's Cavern's entrance room",
+  "Fire Temple Near Boss": "the Fire Temple, near the boss door",
+  "Forest Temple Central Area": "the Forest Temple's central room",
+  "Forest Temple NE Outdoors": "the Forest Temple's east garden",
+  "Forest Temple NW Outdoors": "the Forest Temple's west garden",
+  "GF Storms Grotto": "the Song of Storms grotto at Gerudo's Fortress",
+  "GV Upper Stream": "Gerudo Valley's upper stream",
+  "Ganons Castle Deku Scrubs": "Ganon's Castle's Deku Scrub room",
+  "Ganons Castle Spirit Trial Ending": "the end of Ganon's Castle's Spirit trial",
+  "Ganons Castle Water Trial": "Ganon's Castle's Water trial",
+  "Gerudo Training Ground Lobby": "the Gerudo Training Ground's entrance room",
+  "Gerudo Valley": "Gerudo Valley",
+  "Goron City": "Goron City",
+  "Graveyard": "the Graveyard",
+  "Graveyard Dampes Grave": "Dampé's grave",
+  "Graveyard Fairy Grave": "the Graveyard's fairy grave",
+  "Graveyard Shield Grave": "the Graveyard's shield grave",
+  "Graveyard Warp Pad Region": "the Graveyard's warp pad",
+  "HC Storms Grotto": "the Song of Storms grotto at Hyrule Castle",
+  "HF Cow Grotto": "Hyrule Field's cow grotto",
+  "HF Fairy Grotto": "Hyrule Field's fairy grotto",
+  "HF Near Market Grotto": "Hyrule Field's grotto near the Market",
+  "HF Open Grotto": "Hyrule Field's open grotto",
+  "HF Southeast Grotto": "Hyrule Field's southeast grotto",
+  "Haunted Wasteland": "the Haunted Wasteland",
+  "Hyrule Castle Grounds": "Hyrule Castle's grounds",
+  "Hyrule Field": "Hyrule Field",
+  "Ice Cavern Map Room": "the Ice Cavern's map room",
+  "Jabu Jabus Belly Main": "Jabu-Jabu's Belly's main room",
+  "Jabu Jabus Belly Past Big Octo": "Jabu-Jabu's Belly, past Big Octo",
+  "KF Kokiri Shop": "the Kokiri Shop",
+  "KF Outside Deku Tree": "Kokiri Forest, outside the Deku Tree",
+  "KF Storms Grotto": "the Song of Storms grotto in Kokiri Forest",
+  "Kak Open Grotto": "Kakariko Village's open grotto",
+  "Kakariko Village": "Kakariko Village",
+  "Kokiri Forest": "Kokiri Forest",
+  "LW Beyond Mido": "the Lost Woods, beyond Mido",
+  "LW Near Shortcuts Grotto": "the Lost Woods' grotto near the shortcuts",
+  "Lake Hylia": "Lake Hylia",
+  "Lost Woods": "the Lost Woods",
+  "Market Guard House": "the Market Guard House",
+  "SFM Fairy Grotto": "the Sacred Forest Meadow's fairy grotto",
+  "Sacred Forest Meadow": "the Sacred Forest Meadow",
+  "Shadow Temple Beginning": "the Shadow Temple's first rooms",
+  "ToT Entrance": "the Temple of Time's entrance",
+  "Water Temple Before Boss": "the Water Temple, before the boss",
+  "Water Temple Boss Key Chest Room": "the Water Temple's Boss Key chest room",
+  "Water Temple River": "the Water Temple's river",
+  "ZD Storms Grotto": "the Song of Storms grotto in Zora's Domain",
+  "ZR Fairy Grotto": "Zora's River's fairy grotto",
+  "ZR Open Grotto": "Zora's River's open grotto",
+  "Zora River": "Zora's River",
+  "Zoras Domain": "Zora's Domain",
+  "Zoras Fountain": "Zora's Fountain",
+  "GC Shop": "the Goron Shop",
+  "KF Shop": "the Kokiri Shop",
+  "Kak Bazaar": "the Kakariko Bazaar",
+  "Kak Potion Shop": "the Kakariko Potion Shop",
+  "Market Bazaar": "the Market Bazaar",
+  "Market Bombchu Shop": "the Market Bombchu Shop",
+  "Market Mask Shop": "the Happy Mask Shop",
+  "Market Potion Shop": "the Market Potion Shop",
+  "ZD Shop": "the Zora Shop",
+  "Magic Bean seller": "the Magic Bean seller at Zora's River",
+};
+
+function supplySourcePlace(name) {
+  return SUPPLY_PLACES[name] ?? null;
+}
+
 // One renderer for the app's Tracker and Checks tabs and the control-free OBS surface. All labels are text nodes.
 (() => {
   const root = document.getElementById("tracker-root");
@@ -789,29 +875,49 @@ function parseDungeonNames(fragment) {
     if (view.unknown.length) words += " May be conservative: the save could not read " + view.unknown.join(", ") + ", so they count as not held.";
     return words;
   }
-  const SOURCE_ITEMS = {"Deku Stick Drop": "Deku Sticks", "Deku Nut Drop": "Deku Nuts"};
-  // One source: a vanilla purchase names its shop, price and budget; a stick or nut drop event its Deku Babas;
-  // anything else its region. Then the ages that reach it and any rule beyond those.
-  function sourceText(item, source) {
-    const region = source.region === "KF Outside Deku Tree" ? "Kokiri Forest, outside the Deku Tree" : source.region;
-    const where = source.purchase ? "buy at " + source.purchase.shop + " · " + source.purchase.price + " rupees (" + source.purchase.budget + ")" :
-      SOURCE_ITEMS[item] ? "Deku Babas in " + region : region;
-    const rule = source.rule === "True" ? "" : " (" + source.rule.replaceAll("_", " ") + ")";
-    return where + ", as " + source.ages.join(" / ") + rule;
+  const SOURCE_ITEMS = {
+    "Deku Stick Drop": "Deku Sticks", "Deku Nut Drop": "Deku Nuts", "Deku Shield Drop": "Deku Shield",
+    "Buy Bottle Bug": "Bugs", "Buy Fairy's Spirit": "Fairy",
+  };
+  const BOTTLED_SUPPLIES = new Set(["Blue Fire", "Bugs", "Fish", "Fairy", "Big Poe", "Poe",
+    "Red Potion for 30 Rupees", "Green Potion", "Half Milk"]);
+  const sourceItem = (item) => SOURCE_ITEMS[item] || item.replace(/^Buy /, "");
+  // Sources are already reachable under their rules. Do not print those rules as player instructions or
+  // imply that the first source is geographically nearest: the tracker has no distance model.
+  function sourceText(source) {
+    const place = supplySourcePlace(source.purchase ? source.purchase.shop : source.region) || "a reachable supply source";
+    const where = source.purchase ? "buy at " + place + " · " + source.purchase.price + " rupees (" + source.purchase.budget + ")" :
+      "collect in " + place;
+    return where + ", as " + source.ages.join(" / ");
+  }
+  function bottleAvailable() {
+    const bottle = lastData?.state?.items?.find((cell) => cell.id === "bottles");
+    if (bottle?.contents) {
+      if (bottle.contents.some((slot) => slot.content && slot.content !== "Ruto's Letter")) return true;
+      return bottle.contents.some((slot) => slot.content == null) ? null : false;
+    }
+    return bottle?.held === false ? false : null;
   }
   function sourceWords(sources) {
+    const bottle = bottleAvailable();
     return sources.map((entry) => {
-      const label = SOURCE_ITEMS[entry.item];
-      const item = label ? label + " (" + entry.item + ")" : entry.item;
-      return item + ": " + entry.sources.map((source) => sourceText(entry.item, source)).join("; ");
-    }).join("\n");
+      if (entry.item === "Deliver Letter") {
+        return bottle === true ? "" : "Deliver Ruto's Letter to King Zora to free its bottle (Zora's Domain, as child).";
+      }
+      if (entry.item === "Sell Big Poe") return "Empty a bottle: sell its Big Poe at the Market Guard House, as adult.";
+      const item = sourceItem(entry.item);
+      const container = BOTTLED_SUPPLIES.has(item) ? " carried in a bottle. Bottle available: " +
+        (bottle === true ? "yes (empty it first if needed)" : bottle === false ? "no" : "unknown in this save") + "." : ".";
+      return "Need " + item + container + "\nSupply: " +
+        entry.sources.map(sourceText).join("; ") + ".";
+    }).filter(Boolean).join("\n");
   }
   // Counted supplies: what the save holds, what the route needs (and the shortfall, if any), where they can be
   // restocked, and any caveat the logic adds.
   function supplyWords(entries) {
     return entries.map((entry) => {
       const short = entry.required > entry.held ? " (" + (entry.required - entry.held) + " short)" : "";
-      const where = entry.sources?.length ? ": " + entry.sources.map((source) => sourceText(entry.item, source)).join("; ") : "";
+      const where = entry.sources?.length ? ": " + entry.sources.map(sourceText).join("; ") : "";
       return entry.item + ": you hold " + entry.held + ", the route needs " + entry.required + short + where + (entry.note ? "\n" + entry.note : "");
     }).join("\n");
   }
