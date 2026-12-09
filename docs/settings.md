@@ -1093,8 +1093,9 @@ Native jail-door spending remains unchanged.
 
 A candidate repair isolates each guard's reward from other guard packs' load order,
 without changing the pool, access rules or native pickup-only completion.
-It remains **unplayed on Longshot 4.0.0**; earlier once-only checks do not prove it.
-[File evidence and pending play rows](../plans/rounds/r29-fortress-guards.md).
+Its ordinary pickup path passed on **Longshot 4.0.0**, but the current-build control
+also passed: the reward-loss cure remains unproven.
+[File evidence and play scope](../plans/rounds/r29-fortress-guards.md).
 
 The experimental `--dungeon-items all_anywhere` (UI: **All dungeon items anywhere**) also
 releases maps, compasses and boss keys, including Ganon's Castle's boss key, into supported

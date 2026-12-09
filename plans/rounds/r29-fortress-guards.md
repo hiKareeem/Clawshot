@@ -1,6 +1,6 @@
 # Round 29 — Fortress guard rewards
 
-Status: built and file-tested; **not played on Longshot 4.0.0**.
+Status: built and file-tested; ordinary path **PLAYED on Longshot 4.0.0**. Reward-loss cure remains unproven.
 Trigger: **a played report on Longshot 4.0.0**. Mechanisms only; no player's recipe, saves or output.
 
 ## Native contract
@@ -130,12 +130,15 @@ The round-18 once-only fixture's `slot_02` has guard016 already defeated/source0
 uncollected. That supports a separate no-combat recovery/grant check, not the 013 fight.
 No save flags, age, currency or inventory are edited.
 
-### Hands rows — Longshot 4.0.0, order observed
+### Initial hand-row checklists (not completion claims)
 
 The orchestrator rejected diagnostic preload flows/actor placements: test the actual
 product, not a forced-order private variant. Both rows use the same private recipe
 with source 01 replaced and native source 04. The logs establish **observed read order**,
 not a claim that parallel resource publication was forced.
+
+These were the requested checklists. Only the bounded results reported below are
+established by tonight's play; do not infer completion of every listed step.
 
 | Row | Cap | Input | Steps and pass rule |
 |---|---:|---|---|
@@ -194,7 +197,88 @@ Product code changed only in [jail_keys.py](../../src/clawshot/patch/jail_keys.p
 The [test file](../../tests/test_jail_keys.py) adds 16 synthetic and 16 native matrix
 cases and updates the existing inverse oracle. No `resources.toml` entry was added.
 
-**Maintainer decision:** the app help and README Known issue warnings remain until
-Kareem has played row A on the frozen head. Any subsequent warning replacement is a
-separate documentation commit, with old/new wording approved first, and must state
-that seeds made before the fix are not repaired.
+**Maintainer decision after play:** the app help and README Known issue warnings remain.
+An ordinary-path pass does not retire the warning when the control also passes.
+Any future replacement is a separate documentation commit, with old/new wording
+approved first, and must state that seeds made before the fix are not repaired.
+
+## Played follow-up — 8 December 2026
+
+**PLAYED by Kareem on Longshot 4.0.0; private test-save readings reported by the maintainer:**
+
+| Row | Build | Guard death flags | Source collection flags | Rupees | Scope |
+|---|---|---|---|---|---|
+| `FORTRESS-GUARD-FIX-v1` | `881c7d5886dd5772a004e99721c07e01a554629e` | `.XXX` → `XXXX` | `.XXX` → `XXXX` | 29 → 49 | Ordinary guard013 reward passed |
+| `FORTRESS-GUARD-NOW-v1` | main `9de2b5369671becdec721d45c04f0f7c1747e8a7` | `.XXX` → `XXXX` | `.XXX` → `XXXX` | 29 → 49 | Same ordinary outcome; fault **not reproduced** |
+
+The guard vector runs 013–016; the source vector runs 01–04. Kareem's reported fixed-row
+result: **“Guard drops the key that picks up as a red rupee.”**
+The reported control outcome was the same. Thus the repair did not break this ordinary
+pickup, but these rows do **not** demonstrate a cure for the reported loss.
+Untaken recovery, leave/return, Continue, real-key 04 credit and an adverse cache order
+are not separately established by this report. No pack-read order was supplied with it.
+The head is a gate-batch **candidate**, not grounds to remove the Known issue warning.
+
+### Could the control have reproduced?
+
+**DECODED:** the initial test save had the other guards defeated and their sources
+already collected. The cell modules suppress the corresponding live guards and resting
+rewards. Their event-copy creation also depends on the guard having been alive in that
+module's current lifetime. Consequently the row did not demand another sibling reward
+through a new fight or an untaken restoration before testing 01.
+
+**INFERRED:** sibling-pack inactivity is a plausible reason the control stayed correct.
+It is **not** decoded proof that those packs were never loaded: the Banc and event
+bindings still name them, and actor creation gates do not specify runtime parameter
+preloading/cache policy. In particular, no *mod* line for an unchanged 04 pack cannot
+establish that its native pack was absent.
+
+The files therefore do not show that row B **could never** reproduce. It could expose
+the collision only if competing member bytes were loaded/reused in the relevant actor
+context; the staged state neither guaranteed that prerequisite nor proved it impossible.
+It was an ordinary-path check, not a reliable reproducer. The proposed same-session
+explanation remains inferred, and the precise missing-payout account is still unproved.
+
+## Shortest discriminating pair — proposed, not a known reproducer
+
+A claim that a new row **does reproduce** cannot be made from these files alone.
+The following is the shortest available probe of the decoded shared-member mechanism,
+with a falsifiable result rather than another assumed loading order.
+
+Use the approved round-18 once-only fixture's **slot_02**, selected alone: guard016
+already defeated, source04 **uncollected**, guards013–015 alive and their sources
+uncollected, no keys held/found. Its 04 resting reward can be restored without a fight.
+Copy the slot independently for each arm; exclude the profile's later, collected slot.
+No new defeat/source flags or baseline edits are needed.
+
+Reuse the played diagnostic packets: 01 is a red rupee, 04 is a real key.
+Each arm has a **5 minute 30 second cap** and only **one new fight, guard013**:
+
+1. Start a fresh runtime session at the restored source04 room. See its key-shaped
+   reward and **leave it untaken**. This demands a live sibling reward, unlike the
+   already-collected baseline used in rows A/B. Do not reopen the cell or collect 04 yet.
+2. In the same session, walk to the lower central guard013; beat that guard only.
+   No teleport, title/Continue, room-reset workaround or runtime restart between the
+   two rewards. The other living guards are not fought.
+3. Take 01, or make one hall revisit if it is unseen. Expected correct grant:
+   **+20 rupees and no key**. Retain a save/counter checkpoint **before** taking 04;
+   save without quitting. Record model/message and whether the source became collected.
+4. Return to 04 and take it. Expected correct grant: **+1 Fortress held/found key,
+   no further rupees**. Retain a second checkpoint. Do not spend the key.
+   Separate checkpoints are necessary: swapped rewards could give correct final totals.
+
+| Arm | Input | Interpretation |
+|---|---|---|
+| C — current control, first | Current packet, fresh selected-slot copy | Under the inferred shared-cache account, 01 or real-key 04 should misgrant according to which definition is reused. A no-credit collected source, a wrong-item grant and an untaken/missing source are distinct observations; record them separately. |
+| D — fixed, only if C discriminates | Candidate packet, independent identical slot copy, same sequence | Both source-specific grants must be correct. A normal result alone, without an adverse control result, does not establish the cure. |
+
+Observed load lines and the visible restored 04 are evidence, not a forced cache
+publication order or guaranteed resource retention across halls. If **both** current
+grants are correct, stop: not reproduced; the simple shared-cache explanation remains
+insufficient for this sequence. Do not retry unchanged or silently choose another order.
+This probes live resource overlap, not a replay of all four guard defeats.
+
+No seed build or new flag-state baseline is needed; only the maintainer's usual staging
+of existing packets and the selected approved slot. No lock, build, test, driver or game
+was run for this writing-only follow-up. Product code and the earlier file proofs are
+unchanged; the warning stays.
