@@ -44,7 +44,7 @@ that proves the model, not that every route has been verified in the game.
 | NPC gifts and songs | Gift swaps and Great Fairy once-only rewards work in game, as does the Kokiri shopkeeper's extended gift window. All seven frog checks have passed their in-game experiment. The adult Rolling Goron's and King Zora's tunic gifts are shuffled too; each gave its shuffled item once in game. Not every gift or item combination has been played. |
 | One-time Business Scrubs | Four kinds of one-time Deku Scrub sale are enabled; repeat vendors stay unchanged. The adult Mirror Shield purchase that previously froze now finishes. Not every shuffled sale or item/age combination has been played. |
 | Boss hearts and floor Heart Pieces | Optional, off by default. The five native floor pickups, Boomerang, Megaton Hammer, both ocarinas and fifteen more fixed equipment/single rewards can replace either kind of heart. Songs can appear if **Gifts and songs** is on and **Song placement** is **Anywhere supported**. The [full floor palette](../docs/settings.md#what-enters-the-shuffle) distinguishes generated pick-up-button bodies from native touch tunics and supplied custom rewards. See the [current pickup plays and limits](world-pickups.md#played-rows) alongside the [earlier integration record](rounds/r22-pr42-integration.md). |
-| Freestanding rupees | Experimental `--shuffle ... Rupee`, off in **Defaults** and **Recommended**. All 109 sources / 167 copies have individual remake route bindings; no partial subset. Routes combine played observations and cited native data; the Crater ridge is explicitly evaluated + data under a stricter Longshot/song rule. A shuffled rupee spot can hold the floor Heart Piece rewards, plus green, blue and purple rupees; not every source/reward pair was played. [Route qualification](rounds/r24-rupees.md#selected-admission--all-109) and [current pickup plays](world-pickups.md#played-rows). |
+| Freestanding rupees | Experimental `--shuffle ... Rupee`, off in **Defaults** and **Recommended**. All 109 sources / 167 copies have individual remake route bindings; no partial subset. Routes combine played observations and cited native data. The Crater ridge was scouted, not played through; logic requires adult Link with the Goron Tunic, Longshot and a playable Scarecrow's Song. A shuffled rupee spot can hold the floor Heart Piece rewards, plus green, blue and purple rupees; not every source/reward pair was played. [Route qualification](rounds/r24-rupees.md#selected-admission--all-109) and [current pickup plays](world-pickups.md#played-rows). |
 | Gold Skulltulas | Optional, off in both presets; requires Chest shuffle. All 100 native sources are admitted, each with its structural check. Generated donors add Fairy Ocarina and songs with songs anywhere; ten songs are accepted by analogy, not individually played. All non-token rewards spin. Other [destination restrictions](../docs/settings.md#what-enters-the-shuffle) remain. |
 | 100-token House reward | Separate experimental, default-off option; requires Gift shuffle. Allows progression at the first reward without changing the native repeating payout. [Settings and played evidence](../docs/settings.md#what-enters-the-shuffle). |
 | Hints and convenience options | Gossip Stones speak hints without the Mask of Truth by default; this, fast start, the forest option that opens only the exit bridge (`--forest closed_deku`) and 10-rupee Kokiri prices have in-game evidence. |
@@ -75,6 +75,11 @@ unchanged. Kareem played both on Longshot 3.2.0 (2026-11-25), including after a 
 **With Gift shuffle:** the child Market Potion Shop bottle tutorial and Dampé's graveyard
 digging prize give shuffled rewards. The shop's corrected swap passed re-entry and shopping
 ([play records](playtest/answers.md)).
+
+**Great Fairy prices:** keep **Vanilla prices** (the default), or choose **Fixed fee** and set
+**Fixed Great Fairy fee** from 0 to 1000 rupees; it starts at 10. The chosen fee applies to all six
+fountains, even with **Gifts and songs** off. Zero still asks for an offering. Wallet requirements
+follow the fee ([prices and play limits](../docs/settings.md#shops-and-scrub-prices)).
 
 **In every seed, Dampé's first completed paid dig at the instructed spot gives its prize once,
 with the correct appearance; normal fees still apply.** He gives directions when the tour starts:
@@ -148,6 +153,18 @@ plus the linked play records, and [playtest answers](https://github.com/hiKareee
 
 ### Recent in-game checks
 
+**Longshot 4.0.0 (2026-12-08 and 09):**
+
+- **Great Fairy prices and appearance:** Kareem's visit to Ganondorf's Castle with a fixed fee of
+  10 asked for 10 and took 10; a Heart Container arrived without a late card or the false Double
+  Defense outline, and control returned. Other fees, fountains and rewards remain unplayed
+  ([8 December visit](rounds/r29-fairy-fees.md#human-fixed-10-row--played)).
+- **Fortress jail keys (experimental):** Kareem tried the same two pickups in the same order on
+  released and repaired versions. The released version ended 20 rupees short; the repaired one
+  paid the expected total, with one key held in both. Which pickup lost the 20 rupees is unknown.
+  The original report of a reward that never appeared was not reproduced on either version
+  ([9 December pair and limits](rounds/r29-fortress-guards.md#played-paired-follow-up--9-december-2026)).
+
 **Longshot 4.0.0 (2026-12-06), a Clawshot test build, not the published 0.3.8 download:**
 
 - **Play and the tracker:** Kareem made a new seed, started it in a window, saved and continued through Play.
@@ -160,8 +177,9 @@ plus the linked play records, and [playtest answers](https://github.com/hiKareee
 - **Sheik's first adult arrival:** his Hookshot-area direction fitted its box ([played check](rounds/r29-small-fixes.md#gate-and-play-result)).
 - **Great Fairies:** shuffled Heart Container visits passed at the summit, Hyrule Castle,
   Death Mountain Crater and Ganondorf's Castle. The summit's second visit only healed and gave
-  sister advice. Ganondorf's Castle's false Double Defense outline is still a cosmetic issue below; other fountains,
-  rewards and languages are not all played ([played visits](rounds/r29-fairy-text.md#played-results)).
+  sister advice. Ganondorf's Castle showed a false Double Defense outline on that earlier visit;
+  the fixed-10 visit on 8 December above did not. Other fountains, rewards and languages are not
+  all played ([earlier visits](rounds/r29-fairy-text.md#played-results)).
 - **Dungeon-name hints:** one Temple of Time stone named a Small Key's dungeon legibly ([played check](rounds/r29-hint-key-names.md#played-results)).
 - **Dampé's dig:** his Royal Tomb directions were readable; the first completed paid dig at the
   instructed spot gave the native Piece of Heart. After Save and Continue, another soil gave an
@@ -333,22 +351,27 @@ older automated visits into hand play or qualify Zora's Fountain, Desert Colossu
 
 ### Known issues
 
-- **Fortress jail keys (experimental): leave it off for new seeds until a fix is available.**
-  On one 0.3.8 seed played on Longshot 4.0.0, the last guard beaten gave no visible reward and no
-  payment, then the game counted it as collected. That reward was a 20-rupee stand-in, so that
-  seed was not harmed. The cause is traced in the game files, not confirmed in play; a real key
-  could be lost the same way in another seed and leave the Gerudo card out of reach. **0.3.9 does
-  not fix this.** No workaround for a seed already in progress is known.
+- **Fortress jail keys (experimental): leave it off for new seeds unless you accept the risk.**
+  In one played seed on 0.3.8 and Longshot 4.0.0, a beaten guard's reward never appeared or paid,
+  then counted as collected. 0.3.10 repairs one cause found in the game's files; in one paired
+  check the released version ended 20 rupees short and the repaired version paid in full.
+  The original no-appearance fault has not been reproduced on either version, so nobody can
+  say it is gone. Losing a real jail key could leave the Gerudo card out of reach.
+  Seeds made before 0.3.10 are not repaired. No workaround for a seed in progress is known
+  ([played evidence and limits](rounds/r29-fortress-guards.md#played-paired-follow-up--9-december-2026)).
 - **Longshot 4.1.0 is not tested; recorded Play checks used 4.0.0.** Play follows your current
   launcher profile's chosen version, or the launcher's default if the profile names none,
   even for a seed already started on another 4.x version. It neither chooses the newest version
   nor switches to another built one when the selected version is unbuilt. Keep your launcher
-  profile on 4.0.0 to continue using it. The new detection was checked read-only on one 4.0.0
-  installation, not on the reporting player's unavailable folders or a real Launcher 2.1 setup.
+  profile on 4.0.0 to continue using it. Detection was checked read-only on the earlier
+  Launcher 2.0/Longshot 4.0.0 installation and again after Launcher 2.1.0 and an unbuilt 4.1.0
+  were installed; it selected the profile's 4.0.0. The reporting player's folders were unavailable.
+  This does not establish Clawshot Play on Launcher 2.1 or Longshot 4.1.0. Other real folder
+  layouts and differing profile/default choices remain unplayed.
   The seed's save and settings files are kept. Its Longshot version, language, upscaler and game copy follow your current launcher profile each time you press Play.
-- **Ganondorf's Castle Great Fairy (cosmetic):** with a shuffled Heart Container, a false Double
-  Defense outline appeared on the older hearts, not the new one, and cleared after pausing.
-  The explanation repair does not fix that outline. Her reward was still given.
+- **Great Fairy prices and Courage appearance:** only a fixed fee of 10 and a Heart Container
+  at Ganondorf's Castle were played with these changes. Other fees (including 0), wallet upgrades,
+  the other five fountains, other rewards and languages remain unplayed.
 - **Great Fairy coverage:** the four human Heart Container visits above do not qualify the new
   explanation repair at Zora's Fountain or Desert Colossus, every reward, other languages or all
   reloads. The Crater visit did not test getting there normally. The summit visit started with magic
