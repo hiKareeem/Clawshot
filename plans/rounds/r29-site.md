@@ -26,19 +26,19 @@ logo reference. The current mark's shape and colours have not changed.
 
 ## Content evidence and choices
 
-Functional claims are checked against the original base revision
-`818885f17d714a95c6e43325cbf1e21ab3a684fc`: its [README](../../README.md),
+Functional claims are checked against published main
+`2ec89d706cf576b112d69eda84e27d5690e5b6cb`: its [README](../../README.md),
 [settings](../../docs/settings.md), [tracker](../../docs/tracker.md),
 [UI](../../docs/ui.md), [seed packs](../../docs/seed-pack.md), and the public
-[app labels/help](../../src/clawshot/app/settings.toml). The source audit uses
-that revision's full README, not the optional shortened proposal.
+[app labels/help](../../src/clawshot/app/settings.toml). The audit retains an
+immutable full README, not the optional shortened proposal.
 
-The private claims table records 586 current sentence/atomic-claim rows, with
-source files and exact line ranges. All cited excerpts were checked against
-immutable source snapshots, and all 184 rendered factual, caption, metadata,
-list and definition blocks are covered. Website-only observations are labelled
-separately; they do not prove game behavior. The release refresh will recheck
-changed facts after the maintainer's main-branch update.
+The private claims table records 596 current sentence/atomic-claim rows, with
+source files and exact line ranges. All cited excerpts are checked against
+immutable source snapshots. Every source-reference overlap with changed main
+lines was reviewed: twelve overlaps, five surviving bindings updated. The
+rendered-block comparator checks for omitted clauses. Website observations are
+labelled separately and do not prove game behavior.
 
 The only release-version maintenance point in site text is
 [Help, release-baseline](../../site/help.html#release-baseline). On release,
@@ -51,10 +51,11 @@ the difference between a seed's rule-model proof and routes played in game.
 Experimental limits remain beside their options, with the detailed issue list
 on Help. No private or hidden features are mentioned.
 
-The working settings metadata includes Great Fairy fee controls without a
-matching claim in the selected published release notes. This overview omits
-those controls rather than asserting they have shipped. **Maintainers should
-confirm their release status before adding player-facing fee instructions.**
+Great Fairy fee controls are now described in the published README and settings
+reference, so the settings page includes them. Their limited play coverage has
+one canonical explanation on Help. The Fortress warning retains the unresolved
+missing-reward risk after the repair. Help also explains the new Skulltula name
+and unchanged names in older seeds; the retired outline warning is removed.
 Credits preserve every person and project named in README and [NOTICE](../../NOTICE).
 The maintainer approved NOTICE as an attribution-source exception and the
 brief's no-affiliation/own-copy declarations as legal-source exceptions.
@@ -171,19 +172,27 @@ credits/licence material. The former At a glance, Status, Recent in-game checks,
 automated checks and Known issues are retained in a separate record under plans;
 relative links are rebased for the new location rather than discarded.
 
-The optional README is reduced from 573 to 88 lines. The 391 original lines
-from At a glance through Known issues are preserved in
-[player-status.md](../player-status.md), in order, with only relative link
-targets changed. A private line-by-line comparison resolved old and new links
-to the same files and confirmed no record text was lost. Run-from-source and
-credits/licence sections are unchanged.
+The optional README is reduced from the published README's 596 to 95 lines.
+The source block from At a glance through Known issues now contains 414 lines,
+including all 23 added lines. The preservation comparison resolves old and new
+relative links to the same files in the optional `plans/player-status.md` record.
+It also compares the run-from-source and credits/licence sections unchanged.
+The new fee paragraph is retained in the short README too. The new Recent
+checks entries, revised Fortress warning and Launcher 2.1 detection observation
+remain in the full moved record, rather than being condensed away.
 
-Initial verification passed six HTML structures, image dimensions, SVG files,
-CNAME and the main-only official-actions Pages workflow, all 12 page/width
-cases, local links/fragments and README evidence preservation. Revised static
-and headless verification passed all 12 page/width cases, 120 local references,
-mobile navigation scrolling, responsive tracker crops and keyboard focus.
-The eight current text/ground pairings measured 6.27:1 to 16.03:1.
-No product gates were run. The separate README proposal is unchanged.
+Final verification passed six HTML structures, PNG dimensions, the accepted
+mark, CNAME and the main-only official-actions Pages workflow; all 122 local
+references/fragments and twelve desktop/mobile browser cases passed.
+The claims audit validated 506 canonical citation ranges/excerpts across 596
+rows and covered all 187 rendered factual blocks. The 414-line preservation
+comparison and unchanged run-from-source/credits sections passed.
+Rendered checks covered Fortress residual risk, fee bounds and zero offerings,
+limited Fairy play coverage, the Skulltula rename/older names, the retired
+outline warning and the single release baseline. Keyboard focus, mobile
+navigation, responsive crops, JavaScript-disabled reading and reduced motion
+passed. All twelve screenshots were viewed, including native-size release
+detail crops. Contrast measured 6.27:1 to 16.03:1 across eight text/ground pairs.
+No product gates, pytest, seed build or game were run.
 Actual GitHub Actions deployment, domain/DNS and HTTPS remain untested until
 maintainer setup; design is accepted, but final content review is still pending.
