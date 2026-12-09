@@ -5,12 +5,13 @@ from itertools import combinations
 
 import pytest
 from test_digging_composition import CARRIER_ROW, expected_carrier_row
+from test_fairy_prices_composition import assert_fee_operands
 from test_songs import users_snapshot
 from writer_pair_registry import EXCLUSIVE_FILE_PAIRS, FILES, FLOW_PROFILE_OTHER_WITNESSES
 from writer_pair_support import preserve_edits, reaches, snapshot
 
 from clawshot.census import definitions
-from clawshot.census.gifts import FLOW_VERSIONS, flow_files, scan_gifts
+from clawshot.census.gifts import FLOW_VERSIONS, flow_files, reachable, scan_gifts
 from clawshot.census.hints import stone_labels
 from clawshot.census.scan import CHEST, FREESTANDING, GOLD_SKULLTULA, HEART_CONTAINER, RUPEE, scan
 from clawshot.formats import byml, elink, evfl, msbt, sarc, zsdic
@@ -33,6 +34,7 @@ from clawshot.patch import (
     equipment,
     event_lines,
     event_models,
+    fairy_prices,
     floor_keys,
     fortress,
     freestanding,
@@ -71,6 +73,7 @@ from clawshot.patch import events as chest_events
 from clawshot.patch._goggles import longshot_vines
 from clawshot.patch.plan import ChestChange, Plan, link, make_plan, remake_vanilla, restrict_event_openings
 from clawshot.patch.write import patch_tree
+from clawshot.world.fairy_prices import catalog as fairy_catalog
 from clawshot.world.load import load_spec
 
 pytestmark = pytest.mark.dump
@@ -397,6 +400,8 @@ def public_handoff(romfs, native_census):
         big_poe_count=1,
         starting_items=("Song of Storms",),
         event_item_models=False,
+        fairy_prices="fixed",
+        fairy_price=10,
     )
     spec = load_spec()
     spec = {
@@ -419,6 +424,7 @@ def public_handoff(romfs, native_census):
     placements = {name: initial.placements[name] for name in initial.shuffled}
     assert {"Market 10 Big Poes", "Song from Windmill"} <= placements.keys()
     placements.update({"Market 10 Big Poes": "Boomerang", "Song from Windmill": "Song of Time"})
+    placements.update(dict.fromkeys(fairy_catalog()["fountain"], "Heart Container"))
     output = make_seed(romfs, 27030001, settings, spec, extra_steps=(gift_step,), placements=placements)
     return (initial, links), output
 
@@ -430,6 +436,43 @@ def apply_returned(romfs, path, changes):
         if transform := step.get(path):
             data = transform(data)
     return data
+
+
+def test_public_fee_fairy_text_and_courage_wrapper_edits_survive_in_one_seed(romfs, public_handoff):
+    """The returned public recipe keeps fee, once-only gift, presentation repair and scene cleanup together."""
+    _, output = public_handoff
+    assert output.seed.settings.fairy_prices == "fixed"
+    assert_fee_operands(lambda path: apply_returned(romfs, path, output.extra_changes), 10)
+    dictionaries = zsdic.Dictionaries.from_romfs(romfs)
+    shared_path = "Event/EventFlow/Dm_SY_GetInEvent.bfevfl.zs"
+    native_shared = evfl.read(dictionaries.decompress(shared_path, (romfs / shared_path).read_bytes())).flowchart
+    shared = evfl.read(apply_returned(romfs, shared_path, output.extra_changes)).flowchart
+    for name, site in fairy_catalog()["fountain"].items():
+        path = f"Event/EventFlow/{site['flow']}.bfevfl.zs"
+        chart = evfl.read(apply_returned(romfs, path, output.extra_changes)).flowchart
+        events = {event.name: event for event in chart.events}
+        fork, talk, _ = gifts._FAIRY_EXPLANATIONS[site["flow"]]
+        assert chart.events.index(events[talk]) not in reachable(chart, chart.entry_point("C16").main_event), name
+        assert chart.events.index(events[talk]) not in events[fork].forks, name
+        grant = events[gifts._FAIRY_GRANTS[site["flow"]]]
+        assert grant.params["ActorName"] == "Obj_Heart_Container", name
+        setter = chart.events[grant.next]
+        assert setter.params["GameDataName"] == f"Clawshot.Gift.{site['flow']}.{grant.name}", name
+        assert setter.params["Value"] is True, name
+        if site["flow"] != "Dm_FairyFountain_Courage":
+            continue
+        seen = reachable(shared, shared.entry_point(grant.entry_point).main_event)
+        operations = {
+            shared.actors[event.actor].actions[event.action]
+            for index in seen
+            if isinstance(event := shared.events[index], evfl.ActionEvent)
+        }
+        assert not operations & {"EventTriggerReserveBornHeartGaugeDefence", "EventBornHeartGaugeDefence"}
+        assert "EventTriggerSetDisplayHeartGauge" in operations
+        for label in ("Event143", "Event80", "Event82", "Event240", "Event243"):
+            old = next(event for event in native_shared.events if event.name == label)
+            assert old == next(event for event in shared.events if event.name == label), label
+            assert shared.events.index(old) in seen, label
 
 
 def test_public_handoff_preserves_darunias_once_tail_and_the_started_storm_song(romfs, public_handoff):
@@ -580,6 +623,7 @@ def flow_writers(request, romfs, public_handoff):
     steps.append(("ocarina", ocarina.changes(romfs, prior_changes=prior())))
     steps.append(("digging", digging.changes(romfs, placements, table)))
     steps.append(("fortress", fortress.changes(romfs, mode="fast")))
+    steps.append(("fairy_prices", fairy_prices.changes(Settings(fairy_prices="fixed", fairy_price=10))))
     return request.param, [(owner, cached_changes(changes)) for owner, changes in steps]
 
 

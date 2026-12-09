@@ -544,6 +544,7 @@ RECIPES: dict[str, tuple[int, Settings, dict]] = {
             songs="anywhere",
             shop_prices="affordable",
             scrub_prices="fixed",
+            fairy_prices="fixed",
             forest="closed_deku",
         ),
         {"receive_event": True, "possessive_text": True},
@@ -578,6 +579,7 @@ _OPT_IN = _modules(
     "custom_items",
     "door",
     "event_models",  # event-items: events show the given item (setting on by default) once a gift or reward moves
+    "fairy_prices",
     "fortress",
     "gifts",
     "master_sword",

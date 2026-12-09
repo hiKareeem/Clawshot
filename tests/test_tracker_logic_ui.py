@@ -511,8 +511,8 @@ def test_source_marker_follows_the_selected_age_and_names_the_derived_source_not
     assert "tracker-check-needs-supplies" in row["className"] and "tracker-check-on-hand" not in row["className"]
     assert "Deku Nuts" not in row["text"]  # details, not the check's hidden reward
     body = rendered["details"]["body"]
-    assert "Needs supplies" in body and "Deku Nuts (Deku Nut Drop)" in body
-    assert "Deku Babas in Kokiri Forest, outside the Deku Tree, as adult" in body
+    assert "Needs supplies" in body and "Need Deku Nuts." in body
+    assert "collect in Kokiri Forest, outside the Deku Tree, as adult" in body
     assert "Not saved stock" in body and "One sufficient route" in body
     either = tab(
         tmp_path, source_snapshot(), actions=actions + [{"id": "tracker-age", "value": "either", "event": "change"}]
@@ -791,8 +791,8 @@ def test_a_purchase_source_names_the_shop_price_and_budget_and_no_reward(tmp_pat
     assert "tracker-check-needs-supplies" in row["className"] and row["text"] == "Child Chest"
     rows = rendered["details"]["rows"]
     words = rows["Needs supplies"]
-    assert "KF Shop" in words and "40 rupees" in words and budget in words and "Deku Babas" not in words
-    assert ", as child" in words and "(True)" not in words
+    assert "the Kokiri Shop" in words and "40 rupees" in words and budget in words and "Deku Babas" not in words
+    assert ", as child" in words and "(True)" not in words and "is_child" not in words
     assert not {"Item", "Usual item"} & set(rows)  # the check's own reward stays hidden
 
 
@@ -891,18 +891,21 @@ def test_needs_supplies_names_each_shortfall_its_restock_source_and_any_assumed_
     rendered = tab(tmp_path, listing([area_with("Field", entry)]), storage={AGE_KEY: "child"}, actions=point)
     rows = rendered["details"]["rows"]
     words = rows["Needs supplies"]
-    sticks = "Deku Sticks: you hold 0, the route needs 1 (1 short): Kokiri Forest, outside the Deku Tree, as child"
+    sticks = (
+        "Deku Sticks: you hold 0, the route needs 1 (1 short): "
+        "collect in Kokiri Forest, outside the Deku Tree, as child"
+    )
     rupees = "Rupees: you hold 15, the route needs 40 (25 short)"
     assert sticks in words and "\nA synthetic caveat.\n" in words and rupees in words
     assert "Earn rupees; the tracker has no modelled source." in words
     assert "a restock counts once your save shows it" in words
-    assert "Deku Nuts (Deku Nut Drop): Deku Babas in Kokiri Forest, outside the Deku Tree, as adult" in words
+    assert "Need Deku Nuts.\nSupply: collect in Kokiri Forest, outside the Deku Tree, as adult." in words
     assert "Not saved stock" in words
     assert not {"Supplies on hand", "Item", "Usual item"} & set(rows)  # no reward shown
 
 
 def test_a_bean_spot_names_the_one_bean_it_needs_the_sellers_next_price_and_any_rupee_shortfall(tmp_path):
-    seller = {"location": "ZR Magic Bean Salesman", "shop": "Bean seller", "price": 60, "budget": "saved rupees"}
+    seller = {"location": "ZR Magic Bean Salesman", "shop": "Magic Bean seller", "price": 60, "budget": "saved rupees"}
     stall = [{"region": "ZR Front", "ages": ["child"], "rule": "is_child", "purchase": seller}]
     beans = {"item": "Magic Beans", "held": 0, "required": 1, "sources": stall}
     cash = {
@@ -916,7 +919,7 @@ def test_a_bean_spot_names_the_one_bean_it_needs_the_sellers_next_price_and_any_
     point = [{"check": "Bean Spot Chest", "event": "pointerover"}]
     rendered = tab(tmp_path, listing([area_with("River", entry)]), storage={AGE_KEY: "child"}, actions=point)
     words = rendered["details"]["rows"]["Needs supplies"]
-    stall_words = "buy at Bean seller · 60 rupees (saved rupees), as child (is child)"
+    stall_words = "buy at the Magic Bean seller at Zora's River · 60 rupees (saved rupees), as child"
     assert "Magic Beans: you hold 0, the route needs 1 (1 short): " + stall_words in words
     assert "Rupees: you hold 15, the route needs 60 (45 short)" in words
     assert "Earn rupees; the tracker has no modelled source." in words

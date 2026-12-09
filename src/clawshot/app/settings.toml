@@ -361,3 +361,25 @@ balanced = "A mix of clues about useful items, areas and routes."
 strong = "More helpful clues about useful items."
 very_strong = "More clues about required routes and useful areas, with fewer random clues."
 useless = "Clues deliberately chosen not to help you find useful items."
+
+[fairy_prices]
+label = "Great Fairy prices"
+kind = "choice"
+choices = ["vanilla", "fixed"]
+group = "Prices"
+help = "Keep the usual fees or set one fee at all six fountains, even without Gift shuffle. Unlike scrub prices, this also changes unshuffled gifts."
+[fairy_prices.labels]
+vanilla = "Vanilla prices"
+fixed = "Fixed fee"
+[fairy_prices.choice_help]
+vanilla = "Retain all six native fees and the existing wallet requirements."
+fixed = "Charge the chosen fee at all six fountains, including unshuffled gifts. Zero retains the offering choice."
+
+[fairy_price]
+label = "Fixed Great Fairy fee"
+kind = "integer"
+min = 0
+max = 1000
+group = "Prices"
+help = "One fee for every Great Fairy when Fixed fee is selected, even without Gift shuffle. Zero keeps the native offering choice."
+enabled_when = [{ key = "fairy_prices", equals = "fixed", reason = "Choose Fixed fee for Great Fairy prices to use this amount." }]

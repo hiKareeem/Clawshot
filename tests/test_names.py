@@ -55,7 +55,10 @@ def test_every_supported_placement_and_linked_gift_has_directions_for_all_copies
     rows = catalog()
     actual = {row["location"]: row for row in rows}
     assert len(actual) == len(rows), "two descriptions for one logical check"
-    assert set(actual) == set(expected) | SCRUB_CHECKS, (set(expected) - set(actual), set(actual) - set(expected))
+    assert set(actual) == set(expected) | SCRUB_CHECKS | {"ZR GS Ladder"}, (
+        set(expected) - set(actual),
+        set(actual) - set(expected) - SCRUB_CHECKS - {"ZR GS Ladder"},
+    )
     for key, ids in expected.items():
         row = actual[key]
         assert set(row["ids"]) == ids, (key, row["ids"], ids)

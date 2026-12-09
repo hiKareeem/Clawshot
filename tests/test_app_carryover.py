@@ -368,6 +368,51 @@ def test_038_omitted_choices_use_published_defaults_on_a_newer_build(monkeypatch
     assert loaded["share_string"].startswith("Clawshot-0.3.9:")
     assert loaded["report"]["notice"] == ""
     assert loaded["report"]["missing"] == []
+    assert loaded["report"]["added"] == [
+        "Great Fairy prices: Vanilla prices (default).",
+        "Fixed Great Fairy fee: 10 (default).",
+    ]
+
+
+def test_published_038_default_recipe_adds_only_fairy_controls_and_survives_restart(monkeypatch, tmp_path):
+    from clawshot.app.preferences import Preferences
+
+    monkeypatch.setattr(carryover, "version", lambda _: "0.3.10")
+    monkeypatch.setattr("clawshot.app.sharing.version", lambda _: "0.3.10")
+    # The published 0.3.8 default recipe; do not relabel an unshipped fairy recipe as a release fixture.
+    source = "Clawshot-0.3.8:CS1"
+    with pytest.raises(ValueError, match="This string needs Clawshot-0.3.8"):
+        import_settings(source)
+    loaded = carry_string(source, spec=synthetic_spec())
+    assert loaded["valid"], loaded
+    assert loaded["settings_string"] == "CS1"
+    assert loaded["share_string"] == "Clawshot-0.3.10:CS1"
+    assert loaded["values"]["fairy_prices"] == "vanilla"
+    assert loaded["values"]["fairy_price"] == 10
+    assert loaded["report"] == {
+        "lost": [],
+        "renamed": [],
+        "added": [
+            "Great Fairy prices: Vanilla prices (default).",
+            "Fixed Great Fairy fee: 10 (default).",
+        ],
+        "missing": [],
+        "notice": "",
+        "details": [],
+    }
+    path = tmp_path / "preferences/paths.json"
+    Preferences(path).presets.save("Published 0.3.8 defaults", preset_record(asdict(Settings.from_string("CS1"))))
+    record = Preferences(path).presets.get("Published 0.3.8 defaults")
+    restarted = carry_values(
+        record["values"],
+        source_version=record["generator_version"],
+        known_options=record["known_options"],
+        logic_defaults=record["logic_defaults"],
+        spec=synthetic_spec(),
+    )
+    assert restarted["valid"], restarted
+    assert restarted["share_string"] == loaded["share_string"]
+    assert restarted["report"]["added"] == []
 
 
 def test_previous_patch_release_has_bundled_defaults():
@@ -392,7 +437,12 @@ def test_real_earlier_release_string_and_omitted_defaults_use_the_tagged_oracle(
     assert loaded["values"]["shop_slots"] == 3
     assert loaded["values"]["cheap_deku_shield"] is False
     assert list(loaded["values"]["fast_start"]) == []
-    assert not any(loaded["report"].values())
+    # v0.3.3 had no Great Fairy controls: its tagged snapshot reports exactly those two at their Defaults.
+    assert loaded["report"]["added"] == [
+        "Great Fairy prices: Vanilla prices (default).",
+        "Fixed Great Fairy fee: 10 (default).",
+    ]
+    assert not any(value for key, value in loaded["report"].items() if key != "added")
     oldest = carry_string("Clawshot-0.1.1:CS1", spec=synthetic_spec())
     assert oldest["valid"], oldest
     assert oldest["values"]["starting_full_wallet"] is False
@@ -422,8 +472,13 @@ def test_supplied_release_settings_remain_strict_and_survive_preset_restart(tmp_
     payload = carry_string(SUPPLIED_STRING)
     assert payload["valid"] and payload["share_string"] == current_share
     report = payload["report"]
-    for key in ("lost", "renamed", "added", "missing"):
+    for key in ("lost", "renamed", "missing"):
         assert report[key] == []
+    # The supplied 0.3.4 choices predate the Great Fairy controls: both are reported at their Defaults.
+    assert report["added"] == [
+        "Great Fairy prices: Vanilla prices (default).",
+        "Fixed Great Fairy fee: 10 (default).",
+    ]
     assert report["notice"] == ""
     assert report["details"] == ["Logic overrides: Free time travel (experimental): On."]
     path = tmp_path / "preferences/paths.json"
