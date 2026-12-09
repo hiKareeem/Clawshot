@@ -17,12 +17,16 @@ from test_ocarina_pickup import arrow_members as ocarina_arrow_members
 from test_ocarina_pickup import ocarina_members
 from test_pickup_builder import (
     ITEMS,
+    PHASE_THREE,
     arrow_members,
+    bundle_pack,
     by_id,
     edit,
+    hammer_pack,
     item_actor_info,
     item_pouch_rows,
     renamed,
+    renamed_pack,
     romfs_files,
 )
 from test_pickup_builder import item_pack as single_pack
@@ -44,6 +48,7 @@ from test_tokens import (  # noqa: F401 (world: the imported fixture)
 from test_tokens import actor_rows as token_actor_rows
 from test_tokens import game_actor_rows as token_game_actor_rows
 from test_tokens import pouch_rows as token_pouch_rows
+from test_write_new_files import MODEL
 
 from clawshot.formats import byml, elink, rstb, sarc, zsdic
 from clawshot.generate import from_placements
@@ -1099,3 +1104,34 @@ def test_the_app_working_set_holds_the_catch_donor():
     inputs = pickup_builder.native_inputs(pickup_builder.generated_actors(), touch=True)
     assert getitem.pack_path(pickup_builder.CATCH_DONOR) in inputs
     assert set(inputs) <= wanted, sorted(set(inputs) - wanted)
+
+
+@pytest.mark.parametrize("case", [*(name for name in BUILDER_TYPES if not name.startswith("custom")), *PHASE_THREE])
+@pytest.mark.parametrize("contract", TABLE.pickup_contracts())
+def test_the_app_working_set_covers_new_pickup_member_inputs(case, contract):
+    from types import SimpleNamespace
+
+    from clawshot.pack.source import resource_spec, working_files
+
+    if case in BUILDER_TYPES:
+        actor, item, arrow = BUILDER_TYPES[case]
+        native, donor = item(), arrow()
+    else:
+        actor, donor = case, arrow_members()
+        native = (
+            bundle_pack(actor)
+            if pickup_builder.entry(actor).grant == "bundle"
+            else renamed_pack(hammer_pack(), "Item_Hammer", actor)
+        )
+    file = pickup_builder.pickup_pack(
+        actor, arrow=sarc.write(with_lift(donor)), item_pack=sarc.write(native), contract=contract, catch_donor=CATCH
+    )
+    # Size ownership is also an input dependency, even when the builder never reads its bytes.
+    source = SimpleNamespace(files=[MODEL + ".zs"])
+    wanted = working_files(source, resource_spec())
+    new_members = set(sarc.read(file.data)) - set(file.copied)
+    required = {rstb.TABLE_PATH, "Pack/ZsDic.pack.zs", *file.copied.values()}
+    required.update(
+        path for path in source.files if any(rstb.path_hash(path) == rstb.path_hash(member) for member in new_members)
+    )
+    assert required <= wanted, (case, contract, sorted(required - wanted))

@@ -17,6 +17,7 @@ files = [
     "Pack/Actor/Obj_Heart_Piece_Digging_Hole.pack.zs", # Dampé's always-on held prize appearance
     "Event/EventFlow/EventFlowFileEntry.Product.110.byml.zs",
     "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs",
+    "Model/Land_Zora_PillarAdult_D.Land_Zora_PillarAdult_D_21.bfres.zs", # Fairy touch animation's CRC owner
     "Component/AIScheduleParam/Npc_Kokiri_Mido_Child.game__component__AIScheduleParam.bgyml", # R18: kept-Mido schedule guard
     "Logic/Market_Common_f252.logic.module.ainb", # Round10 Door of Time open mode (cs10b)
     "Logic/HyruleField_Child_Prefab_0ce5.logic.module.ainb", # R16: late escape area

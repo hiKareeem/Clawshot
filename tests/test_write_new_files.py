@@ -212,10 +212,22 @@ def _with_model(romfs, entry=43400):
     (romfs / rstb.TABLE_PATH).write_bytes(dictionaries.compress(rstb.TABLE_PATH, rstb.write(table)))
 
 
-def test_a_new_member_whose_crc32_a_romfs_file_holds_gets_a_name_entry_beside_it(romfs, tmp_path):
+@pytest.mark.parametrize("working_set", [False, True], ids=["full", "working-set"])
+def test_a_new_member_whose_crc32_a_romfs_file_holds_gets_a_name_entry_beside_it(romfs, tmp_path, working_set):
     """Seeds shuffling Gift and Rupee failed with "the size table already has entry 43400 for its CRC32 0x91ac45e7":
     the colliding member and the model go into the name entries, as the game's own collisions are kept."""
     _with_model(romfs)
+    if working_set:
+        from clawshot.pack.source import FolderRomfs, resource_spec, working_files
+
+        source = FolderRomfs(romfs)
+        wanted = working_files(source, resource_spec())
+        cache = tmp_path / "cache"
+        for relative in sorted(set(source.files) & wanted):
+            target = cache / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(source.read(relative))
+        romfs = cache
     animation = byml.write({"AnimationResources": [{"Name": "A"}, {"Name": "B"}]})
     file = NewFile(sarc.write({FAIRY_ANIMATION: animation}))
     out = tmp_path / "out"
