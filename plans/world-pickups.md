@@ -1147,3 +1147,912 @@ corrected in place.
 - **What it touches later (plan):** the behaviour is decided before the bundle and bottle rows are played (12,
   13); the tier-picking step must run however the location type collects (15, 16); the token's own contract moves
   into the table unchanged (17); a pot adapter declares its own (18); newly linked floor rows declare theirs (22).
+
+## Phase 3
+
+Branch `feature/world-pickups-p3`, off the phase 2 head `cff9b5e` (BBender, 2026-12-04: branch off phase 2 for now,
+rebase once phase 2 is merged into `main`). It starts with plan task 23 (W48).
+
+### How each kind of check is collected: the game and a shuffled seed today (plan 23.1, 23.2), 2026-12-04
+
+Read by two Claude subagents for Claude, read-only: one from the 1.1.1 dump with printed values (scripts and the
+full print outside the repository, `wp-collection-research/`, rerun with `run_all.py` from the repository root),
+one from the code and this record. Nothing was played for it and nothing in the repository changed. "Read" below
+is a printed value or a cited line; "inferred" is marked.
+
+**How the values were read.** Each actor's parameter file is followed down its `$parent` chain; members missing
+from the actor's own pack come from `Pack/ResidentCommon.pack.zs`. Collision masks are decoded with the layer
+tables of `Phive/Config/PhiveConfig.byml` (bootup pack). The masks named below: `HitToBlockable` (objects, ground,
+player and characters; not water), `HitOnlyGroundAndObject` (objects, ground, water and fluid; not the player),
+`HitOnlyPlayer` (the player only).
+
+**The two attention senders do not say "button" or "touch".** `PickUpItem` (client `Item_Catch`) and
+`AutoPickUpItem` (client `Auto_Item_Catch`) both have attention type Action and action type Take. They differ only
+in their area checks: a 120 degree fan of 1.2 m against a 180 degree fan of 0.7 m (adult) or 0.6 m (child), doubled
+in water, with a blackboard check `IsEnableAttention`. The only field that literally says automatic is the pouch
+component's `DefaultAutoGet`. On every pickup of the table below the sender and `DefaultAutoGet` agree, so the
+data cannot say which of the two makes a pickup touch. They disagree on four actors no check uses as a floor
+pickup: `Obj_Ocarina_Time` and `Obj_MiniGame_SmallKey` (auto sender, no `DefaultAutoGet`), `Obj_Heart_InWater` and
+`Obj_Bottle_Letter` (a `PickUpItem_InWater*` sender, `DefaultAutoGet` set).
+
+**Fetching.** The Boomerang (`LifterParam/Item_Boomerang`) and the Hookshot's hook (`Shootable_Hook`, inherited by
+the Longshot's) carry an actor through its lift reference; the hook uses the lift's `Shootable_Hook` position.
+Inferred: an actor with an empty lift reference cannot be fetched (played for the heart piece and the Boomerang,
+BBender 2026-11-20).
+
+| Kind of check | Actor | The game collects it | Attention sender | Pouch (`DefaultAutoGet`, get events) | Boomerang, Hookshot | Body |
+|---|---|---|---|---|---|---|
+| Chest | `Obj_TBox_*` | open (read) | `Obj_TBox`, action OpenTreasureBox | none; the opening flow grants | no lift | `HitToBlockable`, mass 10000 |
+| Treasure Chest Game box, reward | `Obj_HrlCity_Shop_TBox_A_01`, `_A_02` | open (read) | own senders, OpenTreasureBox | as chest | no lift | as chest |
+| Gold Skulltula | drops `Obj_Token_Gold` (drop table, count 1) | touch (inferred) | `AutoPickUpItemLockOn_Token_Gold` (parent `AutoPickUpItem`, 0.65 m) | set; `PlayGetEventManyTimes`; get type Medium | both (played, round 15) | contact `HitToBlockable`; rigid body small object, no mask, kinematic |
+| Floor heart piece | `Obj_Heart_Piece`, `Obj_GerudoValley_Heart_Piece` | pick-up button (inferred) | `PickUpItem` | not set; `PlayGetEventManyTimes`; Medium; performer `PouchContentUtuwa` | neither: lift empty | contact `HitToBlockable`; rigid body `HitOnlyPlayer`, kinematic, mass 1200; its AI changes the mask at run time |
+| Boss heart container | `Obj_Heart_Container` | pick-up button (inferred) | `PickUpItem_Heart_Container` (0.75 m; no attention type on its chain) | not set; `PlayGetEventManyTimes`; get type Heart | neither: lift empty | as heart piece; no sensor |
+| Rupee | `Obj_Rupee_Green` to `_Gold` | touch (inferred) | `AutoPickUpItem` | set; `IsPlayGetEventPouchMax`; performer `PouchContent_PickUpItem_EnableWarp` | both (Boomerang played, round 20) | `HitOnlyGroundAndObject`, small object, dynamic |
+| Dungeon floor small key, Fortress keys | `Obj_Dungeon_SmallKey`, `..._GerudoFortress_01` to `_04` | touch (inferred) | `AutoPickUpItem` (from `Obj_Item_Base`) | set; `PlayGetEventManyTimes`; Large; `..._EnableWarp` | both | `HitOnlyGroundAndObject`, small object, dynamic |
+| Shop slot | `Shop_*` | talk, then buy (read) | none on the slot; the shopkeeper's Talk | the slot holds the item's pouch | no lift | `HitToBlockable`, kinematic |
+| Deku scrub | `Enemy_Scrub_Business` | talk, then the sale flow (read) | Talk | granted by the flow | none | none |
+| NPC gift, song, cutscene gift | none: an event flow step (104, 26, 26 in the census scan) | event (read) | none | granted by the flow | none | none |
+| Shields, tunics (W6 palette) | `Obj_Shield_Deku`, `_Hylian`, `Obj_Armor_Goron`, `_Zora` | touch (tunics played, WP13, WP17, WP18) | `AutoPickUpItem` (from `Obj_Item_Base`) | set (`AutoPickShield`, `ArmorDefault`); Large | both | `HitOnlyGroundAndObject`, small object, dynamic |
+| Ammo and refill drops | `Obj_ArrowBundle_*`, `Obj_Bomb`, `Obj_Bombchu`, `Obj_DekuNut`, `Obj_DekuSeed`, `Obj_DekuStick`, `Obj_Heart`, `Obj_MagicJar_*` | touch (inferred) | `AutoPickUpItem` | set **at the `Obj_` level**, not the `Item_` level; `IsPlayGetEventPouchMax` (not `Obj_Bombchu`) | both | `HitOnlyGroundAndObject`, small object, dynamic |
+| The generated pickups' body | `Obj_Arrow_Fire` | pick-up button (played: WP13, WP17, WP18) | `PickUpItem` | none of the three; Large | both by the data (lift `Obj_Item_Arrow_Fire` with a hook position); not played | contact `HitToBlockable`; rigid body object layer, no mask, kinematic, mass 25 |
+
+**The first read above, checked.** Its rows hold, with these corrections: "player only" for the hearts is the
+rigid body's mask, the contact mask is `HitToBlockable`; "no mask given" for the token and the arrow is the rigid
+body, their contact mask is `HitToBlockable` too; `Obj_Armor_Zora` reads as the Goron tunic. That the game's heart
+piece and heart container need the button stays an inference: they share the played arrow body's sender and its
+missing `DefaultAutoGet`, nothing more. (The rupee round had read the same, `plans/rounds/r24-rupees.md` "Heart
+Piece ... A attention".)
+
+**A generated pickup (read from `patch/pickup_builder.py`, printed for all 29 built in memory).** It keeps every
+arrow component but the three dropped ones, so its attention sender, lift reference, body and event performer are
+the arrow's (116 of 116 references equal). Its pouch member's parent is the **item's** own pouch member, not the
+arrow's, with only the get type written; none of the 29, and not the letter the custom items use, carries
+`DefaultAutoGet` or either get-event field. So today the item also decides `DefaultAutoGet`, and a phase 3 bundle
+built from an `Item_` pouch would not carry it, one built from the `Obj_` pack would (inferred; bundles are refused
+today).
+
+**What a shuffled seed does today, against the game at that spot.**
+
+| Location type | What lies there | Collected today | Evidence | Against the game there |
+|---|---|---|---|---|
+| Freestanding (heart piece) | heart container | button (inferred) | data | same |
+| | shields, red rupee, tunics | touch | WP17 (Goron Tunic); shields: mode not recorded | **differs**: touch, can be fetched, other body |
+| | generated and custom pickups | button | WP17, WP14, WP18, WP-L, WP-K, WP-H, F1, G1 | same button; **differs**: can be fetched by the data, other body (the GV waterfall finding) |
+| BossHeart | heart piece | button (inferred) | data | same |
+| | shields, red rupee, tunics | touch | WP18 (Zora Tunic) | **differs**, as above |
+| | generated and custom pickups | button | WP18, WP14, WP-B1, WP-B4 | same button; **differs** in fetch and body |
+| Rupee | other colours, shields, tunics | touch | WP13 (tunics) | same |
+| | heart piece, heart container | button (inferred; in current "A fights it and B picks up", r24 B3) | data | **differs**: button, cannot be fetched |
+| | generated and custom pickups | button | WP13, WP14, WP-R1, WP-R2, WP-R4 | **differs**: button |
+| Token | any reward (wrapper `Obj_GoldSkulltulaDrop_<donor>`) | touch, fetched (Kareem, Hylian Shield, ranch tower) | `patch/tokens.py` `compose`, `POLICY` | same: the token's mechanism for every reward |
+| Floor small key (Well), Fortress keys | the red rupee as the only reward | touch (inferred; the played rows do not name the mode) | `patch/floor_keys.py`, `patch/jail_keys.py` | same: the key's mechanism |
+| Chest, shop, scrub, gift, song, cutscene gift | no floor pickup | open, buy, talk, event | their writers | same |
+
+The Treasure Chest Game is not shuffled (D17). Played rows that do not name the collection mode: the shields and
+the red rupee at the floor types, the hearts at rupee spots, both key donors, the token rewards.
+
+**Where the collection fields live (read from the code).** All of them (attention sender, lift reference, body,
+pouch fields, registry rows) are in the actor's pack and rows, keyed by the actor name and shared by every
+placement of the item. A placement carries only the actor name and its height (`drops.place`; "lift" in the code
+and the table is that 0.3 m height offset, not the carry). So one actor per item cannot serve two contracts:
+different behaviour by location type needs an actor per item and contract, as plan 23.6 foresees and as the token
+wrapper, the floor key actor and the Fortress key packs already do. The token and Fortress key writers put the
+three pouch fields (`POLICY`) only on bodies whose sender is already the auto one; no code sets them on a
+`PickUpItem` body, so whether the pouch fields alone make the arrow body touch is unknown. Putting them on the
+shared song or ocarina pack would change the token output (the token writer would stop writing its derived pouch).
+
+**Code against plan and spec.**
+
+1. The spec's design has one representation per item, used at every floor type, and the adapter owning how the
+   spot is collected. In the code the adapters change only the actor name and the height, so W48 with different
+   contracts needs the second actor per contract (23.6).
+2. A23.5 has the loader refuse a location type without a contract. The table's types today are BossHeart,
+   Freestanding, Rupee and Gift; Gift has no pickup, and the plan does not say what it declares (Claude's
+   proposal: `event`). Token is not a table type until phase 6 (17.6).
+
+**What only a played run can settle (for 23.3).**
+
+1. Button at one heart piece and one boss heart container; touch at one rupee and one Skulltula token.
+2. Which of the two, sender or `DefaultAutoGet`, makes a pickup touch (decides how a touch contract is built on a
+   generated pickup).
+3. A Boomerang and a Hookshot fetch of a generated pickup, and whether the fetched pickup is then collected by
+   itself or still needs the button; the Hookshot on a game heart piece.
+4. Full pouch and missing container at a touch pickup (12.7, 13.3).
+5. The effective collision of the arrow body (no rigid body mask) against the heart piece's (`HitOnlyPlayer`,
+   changed by its AI), for the GV waterfall question (23.7).
+
+### Probe run WP19: what makes a generated pickup touch, and the Boomerang fetch (plan 23.3), 2026-12-04
+
+A probe, not an admission. Seed and tool outside the repository (`world-pickups/seeds/WP19`,
+`tools/wp_probe_seed_p3.py`, built by a Claude subagent; only the seed's copy of the source is changed). Four
+generated pickups at Kokiri Forest rupee spots, all on the arrow body with the Large get and the arrow's lift
+reference, differing only in the two candidates: the pouch's three fields of the token writer's `POLICY`
+(`DefaultAutoGet`, `PlayGetEventManyTimes`, `IsPlayGetEventPouchMax`) and the attention sender (the rupee's
+`AutoPickUpItem`, copied into the pack with its two clients). New game, Longshot v3.2.0; the four packs, the
+Kokiri placement file and `PouchActorInfo` loaded from the seed (`mods:` lines in the run log). Played by BBender.
+
+| Row | Pickup | Pouch fields | Sender | Result (BBender) |
+|---|---|---|---|---|
+| R | native blue rupee (reference) | game's | game's | collected by touch |
+| P0 | Megaton Hammer, unchanged | none | `PickUpItem` | the Boomerang carried it back and it was collected normally; in a second new game: not collected by walking in, collected with the button |
+| P1 | Ice Arrows | all three | `PickUpItem` | collected by walking in; no button prompt seen before |
+| P2 | Lens of Truth | none | `AutoPickUpItem` | not collected by walking in; button prompt shown; normal pickup with the button |
+| P3 | Kokiri Sword | all three | `AutoPickUpItem` | collected by walking in; fanfare and text, but **Link did not hold the sword up and it was not visible during the fanfare** |
+
+Leave and return and save, title, continue: passed for all spots. The flags were not read through the bridge (it
+gave no sample in 5 s when asked after the run); the result rests on what BBender saw.
+
+What it shows: **the pouch fields make a pickup touch, the sender does not** (P1 against P2). The sender decides
+the prompt. A generated pickup **can be fetched with the Boomerang** and is then collected. Not separated: which of
+the three pouch fields is needed (`DefaultAutoGet` by its name; inferred). Open: P3's missing hold-up, which is
+either the two changes together or the Kokiri Sword under touch (its button row WP17 held it up); and whether
+P1's get was the full hold-up (asked). Not covered: the Hookshot (child seed).
+
+BBender's answers the same day: P1's get was the normal hold-up; P0's Hammer was collected by itself when the
+Boomerang arrived with it. So touch with the full get works with the pouch fields alone on the arrow body (P1),
+and P3's missing hold-up is not explained by the pouch fields.
+
+**The game's own heart container (row H, run `wp19b`: the WP19 seed, where BossHeart is not shuffled, from the
+save `child-deku-tree-gohma-beaten`; BBender):** not collected by walking in, collected with the pick-up button.
+The inference of the first read holds for the heart container.
+
+**The game's own heart piece (row HP, run `wp19c`: the WP19 seed, Freestanding not shuffled, from the save
+`child-kakariko-anju-last-cucco`, the heart piece in Impa's cow pen; BBender):** not collected by walking in,
+collected with the pick-up button. **Skulltula tokens:** collected by touch (BBender, from his own play, not a
+row of this run). With row R (rupee, touch) the four cases of plan 23.3 are answered: the game's heart piece
+and heart container take the button, its rupees and tokens are touch. Still open from 23.3: the Hookshot on a
+game heart piece and on a generated pickup (needs an adult save).
+
+### Decision: the behaviour of each location type (plan 23.4), 2026-12-04
+
+Put to BBender by Claude with the list above and the rows of WP19, H and HP; decided by BBender. Not yet put to
+Kareem, who agreed to the principle and the approach (W48) but has not seen these four answers.
+
+| # | Decision | Proposed by |
+|---|---|---|
+| W49 | **Each location type has the game's own behaviour.** Freestanding and BossHeart: the pick-up button. Rupee: touch, with the full hold-up kept (W10). Gift has no pickup; its contract is `event` (Claude's proposal, confirmed by BBender 2026-12-04; it says only how the item is collected, not which model an event shows). Token and the key sources keep their own mechanism and enter the table in phase 6 (17.6). | Options by Claude; BBender chose (his leaning of W48) |
+| W50 | **The game's own floor actors (W6) follow the location type too**, as a variant actor per native item and contract where the item's own behaviour is not the contract (shields, tunics and the red rupee at heart spots; heart piece and heart container at rupee spots). Each variant needs its own played row; one whose row fails stays a recorded limit. | Options by Claude; BBender chose |
+| W51 | **Fetching follows the location type**: a pickup at Freestanding or BossHeart cannot be fetched with the Boomerang or the Hookshot, as the game's hearts cannot; a pickup at a rupee spot can. So the heart-spot packs of every admitted generated pickup change as well (their lift reference goes) and are replayed (23.9). Claude had recommended leaving them fetchable. | BBender |
+| W52 | **The GV waterfall finding is reproduced first** (the written sequence, there and at one other heart piece, in the next run list); the body is decided with that result (23.7). | Claude, accepted by BBender |
+
+What follows for the build (Claude): the contract is `collect` (`button`, `touch` or `event`) and `fetch` (yes or
+no) under `[location_types.<Kind>]`. A generated item gets one actor per contract, named from the item and the
+contract; the adapters pick the actor by location type. Touch is the three pouch fields on the pickup's own pouch
+member (WP19 P1); no fetch is an empty lift reference, as the game's hearts write it (not yet played on a
+generated pickup). How a native item's variant is made is probed before it is built (run WP20).
+
+### The collection contract in the table and the builder (plan 23.5, 23.6 for generated pickups), 2026-12-04
+
+Built by a Claude subagent on Claude's brief, reviewed by Claude; uncommitted until BBender confirms. Not played
+yet (23.9); the mechanisms are those of WP19 P1 (touch) and of the game's hearts (empty lift reference, probed
+on a generated pickup in run WP20, row N1).
+
+- **Table.** Each `[location_types.<Kind>]` states `collection = { collect, fetch, evidence }`: BossHeart and
+  Freestanding `button`, no fetch (rows H and HP); Rupee `touch`, fetch (rows R and P1); Gift `event`. The loader
+  refuses a type without one, an unknown `collect`, a `fetch` that is not a boolean, `event` with fetch, missing
+  evidence and unknown keys. No item entry and no builder option names a collection behaviour (keys closed, tested).
+- **One actor per item and contract.** The (button, no fetch) actor keeps today's name; another contract appends a
+  suffix made from the contract alone: `_Touch`, `_Fetch`, `_TouchFetch` (so a rupee spot shows
+  `Obj_Clawshot_Item_Hammer_TouchFetch`; another player's item `Obj_Clawshot_AP_007_TouchFetch`). The naming is
+  the subagent's proposal on Claude's rule. An item's actors share one glow user, so no effect entries are added.
+- **Builder.** The contract reaches `pickup_pack` as the location type's data. Touch writes the three `POLICY`
+  fields on the pickup's own pouch member, the sender stays the arrow's; no fetch writes `LiftableRef = ""` at the
+  pickup's own level, the arrow's lift member staying in the pack unreferenced. Everything else is byte-identical
+  between an item's contracts (tested). A button pickup is refused when the item's pouch chain already sets
+  `DefaultAutoGet`. Packs follow settings (W18): only the contracts of the shuffled kinds that admit the item are
+  built, plus the plain actor as the Skulltula donor of songs and ocarinas.
+- **Adapters.** Freestanding, BossHeart and Rupee write their kind's actor (`Table.world_actor(entry, kind)`) and
+  refuse another contract's, naming the item, the kind and both contracts. The 0.3 m height offset applies to
+  every generated actor.
+- **Token output unchanged.** The token writer takes identity, display and pouch from its donor, never the lift
+  reference, and writes its own derived pouch only when the donor's lacks the fields; with the plain actor as
+  donor its output is byte-identical (tested with the donor's lift reference set and empty).
+- **The game's own floor actors are unchanged for now** (W50): a seam in `Table.world_actor` waits for run WP20.
+- **Differences in a seed's output (2.2 again, 23.8), all intended:** every generated pickup's heart-spot pack has
+  an empty lift reference; every Rupee placement of a generated pickup names its `_TouchFetch` actor, whose pack
+  and three registry rows are new. With every in-scope shuffle off nothing changes. Not yet shown on the output
+  oracle.
+- **Changed test expectations:** the Rupee names (`test_pickup_table`, `test_custom_placements`, `test_rupees`,
+  `test_world_pickup_items`, `test_pickup_table_writers`), the empty lift reference in the expected components
+  (`test_pickup_builder`, `test_ocarina_pickup`, `test_songs`), `collection` in the synthetic tables. New:
+  `tests/test_pickup_contracts.py` (67 cases).
+- **Help texts** (`app/settings.toml`, `docs/settings.md`): how a pickup is collected at heart pieces, boss hearts
+  and rupee spots. The wording is the subagent's proposal, not yet confirmed by BBender.
+- **Suites:** ruff format and lint clean; `uv run --with pytest-xdist pytest -n auto -q`: **6643 passed, 1054
+  skipped**. The dump suite was not run. Not checked against the dump: that the closure check accepts the arrow's
+  unreferenced lift member (WP20's N1 pack was built from the dump that way by the probe tool, not by this code).
+
+### Probe run WP20: no fetch, the sword under touch, and variants of the game's own actors (W50), 2026-12-04
+
+A probe, not an admission. Seed and tools outside the repository (`world-pickups/seeds/WP20`,
+`tools/wp_probe_seed_wp20.py`, built by a Claude subagent from a clean export of `cff9b5e`; only the seed's copy
+of the source is changed, `sheet.json` lists each change). Six pickups at Kokiri Forest rupee spots, the Boomerang
+from Mido's chest. New game, Longshot v3.2.0; the six packs and the Kokiri placement file loaded from the seed
+(`mods:` lines in the run log). Played by BBender; each row: the Boomerang first, then walking in, then the button.
+
+| Row | Pickup | How it is made | Result (BBender) |
+|---|---|---|---|
+| N1 | Megaton Hammer | today's generated pickup with `LiftableRef = ""` | as expected: not carried by the Boomerang, collected with the button |
+| N2 | Kokiri Sword | generated, the three pouch fields, sender unchanged (WP19's P1 variant) | as expected: touch, the sword held up and visible |
+| N3 | Deku Shield | a leaf on the game's `Obj_Shield_Deku` (its body and sender), pouch `DefaultAutoGet` false, lift empty | as expected: button, not carried. **It has no hitbox** |
+| N4 | Hylian Shield | the shared builder from `Obj_Shield_Hylian`'s own pack on the arrow body, pouch `DefaultAutoGet` false, lift empty | as expected: button, not carried. **It has a hitbox, like a heart pickup** |
+| N5 | Piece of Heart | a leaf on the game's `Obj_Heart_Piece`, the three pouch fields, the green rupee's lift reference | as expected: carried by the Boomerang, touch, the heart piece's get |
+| N6 | Heart Container | the same leaf on `Obj_Heart_Container` | touch as expected; **not carried by the Boomerang** |
+
+Leave and return and save, title, continue: as expected for all six. The flags were not read through the bridge.
+
+What it shows:
+
+- An empty lift reference stops the fetch on a generated pickup (N1): W51's mechanism holds.
+- WP19 P3's missing hold-up came from the swapped sender, not from the sword (N2). The builder keeps the arrow's
+  sender.
+- Both ways make a native shield a button pickup that cannot be fetched (N3, N4). They differ in the body: the
+  wrapper keeps the shield's (`HitOnlyGroundAndObject`: the player walks through it), the generated one stands on
+  the arrow body, which the player bumps into as into the game's hearts.
+- The game's hearts become touch pickups with the pouch fields (N5, N6). The heart piece can then be fetched
+  with the rupee's lift reference; the heart container cannot. A likely cause, read from the data and not
+  verified: the heart container has no sensor at all, where the heart piece has a target sensor.
+
+Decided by BBender on these rows, 2026-12-04 (options by Claude):
+
+| # | Decision | Proposed by |
+|---|---|---|
+| W53 | **A native item away from its own kind is built on the generated body** (row N4's way): the shared builder makes it from the item's own floor pack, with its location type's contract, the 0.3 m height, the glow and the arrow body's hitbox. The wrapper on the game's own actor (N3) is not built. Only the Hylian Shield was probed; each other item needs its pack to build and its own played row. | Claude, accepted by BBender |
+| W54 | **The Heart Container at rupee spots is tried on the generated body too**, since its wrapper is touch but cannot be fetched (N6). If that row fails, it is decided again. | BBender |
+
+Claude's reading for the build: with W53 and W54 both hearts at rupee spots go through the shared builder as well
+(touch, fetch), so no wrapper mechanism is built at all; the heart piece's wrapper (N5, passed) stays the
+fallback if its generated row fails. To confirm with BBender with the run list.
+
+### The game's own floor actors follow the location type (plan 23.6, W50, W53, W54), 2026-12-04
+
+Built by a Claude subagent on Claude's brief; uncommitted until BBender confirms. Not played as built: the
+mechanism is run WP20's row N4 (the repository's `Obj_Clawshot_Shield_Hylian` equals that row's pack after
+renaming: 52 members, equal values).
+
+- **Table.** A native item lists the location types where the game's own actor is used (`native_at`; the name is
+  the subagent's proposal): the hearts at BossHeart and Freestanding, shields, tunics and the red rupee at Rupee.
+  It names location types, never a behaviour (A23.5); the build reads the native pack and refuses when its own
+  contract is not that of every `native_at` kind (checked against the dump for all seven: each reads as the table
+  says). Everywhere else the item is a variant on the generated body, built by the shared builder from the item's
+  own floor pack: `Obj_Clawshot_` + the world actor without `Obj_` + the contract suffix. Two builder blocks:
+  `native_equipment` (as `equipment`) and `native_heart` (the heart's own animation on the arrow body's set, its
+  own get type).
+- **Builder.** A button pickup over a pouch chain that sets `DefaultAutoGet` writes `DefaultAutoGet: false` on its
+  own pouch member (row N4), which replaces the refusal of the first step. Variants follow settings (W18) and get
+  the 0.3 m height; the game's own actors do not. Token, floor key and Fortress key output is untouched.
+- **Built from the dump (script outside the repository, `wp-collection-research/native-variants/`):**
+
+  | Item | Variant | Reads back |
+  |---|---|---|
+  | Heart Container | `Obj_Clawshot_Heart_Container_TouchFetch` | touch, fetch; grant `Obj_Heart_Container`; get type Heart |
+  | Piece of Heart | `Obj_Clawshot_Heart_Piece_TouchFetch` | touch, fetch; grant `Obj_Heart_Piece`; get type Medium |
+  | Deku Shield, Hylian Shield | `Obj_Clawshot_Shield_Deku`, `_Hylian` | button, no fetch (explicit false, lift empty); grant `Weapon_Shield_*`; Large |
+  | Goron Tunic | `Obj_Clawshot_Armor_Goron` | button, no fetch; grant `Armor_Adult_Goron`; Large |
+  | Rupees (20) | none: refused, "a bundle, whose grant a world pickup would change" | stays the game's own actor everywhere |
+  | Zora Tunic | none: refused, its pouch chain also names `Armor_Adult_Goron` | stays the game's own actor everywhere |
+
+- **Remaining limits for now** (`NATIVE_LIMITS`): the red rupee and the Zora Tunic stay touch and fetchable at
+  heart spots. The red rupee waits for bundle support (plan task 12). The Zora Tunic would build if the builder's
+  check compared the pickup's actual grant instead of refusing every other actor its pouch chain names: open, for
+  BBender.
+- **Open, for BBender:** (1) the heart variants keep the game's get (Heart, Medium), not the Large get of W10;
+  (2) they are granted through the arrow body's performer `PouchContent_PickUpItem`, where the game's hearts use
+  `PouchContentUtuwa`; hearts at Skulltulas already go that way and raised the life meter (Kareem, rc.3), but at a
+  rupee spot it needs its own row; (3) the heart piece variant plays on the arrow body's animation set.
+- **Changed test expectations:** the frozen palettes, actor lists and lifted sets now hold the variants
+  (`test_pickup_table`, `test_floor_ocarinas_songs`, `test_pickup_builder`); a shield at a heart spot and a heart
+  piece at a rupee spot are their variants (`test_freestanding`, `test_drops`, `test_rupees`,
+  `test_pickup_contracts`); the button-over-auto-get case expects the explicit false. New cases in
+  `test_pickup_table` (resolution, about 15 loader refusals) and `test_pickup_contracts`.
+- **Help texts** (subagent's proposal, not confirmed): everything at a heart piece or boss heart takes the button
+  and cannot be fetched, except a red rupee and the Zora Tunic; everything at a rupee spot is touch and can be
+  fetched. The river advice to press the pick-up button was removed; touch in river current has not been played.
+
+Decided by BBender on this build, 2026-12-04 (options by Claude):
+
+| # | Decision | Proposed by |
+|---|---|---|
+| W55 | **The hearts keep the game's own get at rupee spots** (Piece of Heart Medium, Heart Container Heart), as built. W10's Large get applies to items that had no floor actor of their own. | Claude, accepted by BBender |
+| W56 | **The builder's grant check compares the pickup's actual grant**, not every actor named higher in its pouch chain, so the Zora Tunic (whose chain inherits the Goron Tunic's) gets its variant for heart spots. It needs its own played row there; no other item's refusal may change by it. | Claude, accepted by BBender |
+
+**W56 built, 2026-12-04 (Claude subagent; uncommitted).** The changed check is the builder's closure check
+("names the actors ..., not only its grant"): a `PouchActor` value higher in the pickup's pouch chain that a
+nearer member overrides is no longer counted; any other reference to another actor still refuses, and the two
+comparisons of the actual grant with the item's stay strict. Built from the dump for every table item and
+contract before and after (script outside the repository, `native-variants/build_list.py`): 84 lines, the only
+difference is the Zora Tunic, now built as `Obj_Clawshot_Armor_Zora` (button, no fetch, explicit
+`DefaultAutoGet` false, lift empty, grant `Armor_Adult_Zora`, Large); the red rupee is the only remaining limit.
+The variant has the builder's light glow, where the game's own Zora Tunic uses the Goron Tunic's effect; left so,
+to be looked at in its played row. Targeted tests (19 files): 1210 passed, 21 skipped; ruff clean. The full suite
+was not run on this state (BBender, 2026-12-04: the full suite is for the finished branch, not mid development);
+the last full run, before a fix to `tests/test_drops.py`, had 8 failures, all in that file, which passes alone
+since.
+
+### Replay seeds WP21 to WP24 (plan 23.9), and a write failure they found, 2026-12-04
+
+Built by a Claude subagent outside the repository (`world-pickups/seeds/WP21` to `WP24`,
+`tools/wp_replay_seed_p3.py`): the working tree's source unchanged, only placements forced; each `sheet.json`
+names the commit and the dirty tree. The run list is Claude's proposal (rupee spots per builder type and both
+hearts; heart spots with a generated item and the four variants; the Hookshot, under water and river current;
+the GV waterfall sequence), shown to BBender, who asked for WP21 to be launched. Every forced row's written
+values read back as its location type's contract.
+
+**Open defect, not fixed: a seed that shuffles Gift and Rupee together does not write.** The first WP21 build was
+refused by the writer: `Pack/Actor/Obj_Clawshot_Ocarina_Fairy_TouchFetch.pack.zs: new member
+Component/AnimationParam/Obj_Clawshot_Ocarina_Fairy_TouchFetch.engine__component__AnimationParam.bgyml: the size
+table already has entry 43400 for its CRC32 0x91ac45e7`. Read from the dump by the subagent: that CRC32 is a hash
+entry of the size table without a name, and the only game path with it is
+`Model/Land_Zora_PillarAdult_D.Land_Zora_PillarAdult_D_21.bfres.zs`, so the new member's name collides with a game
+resource. The ocarina pickups are built for every contract of a shuffled floor type whenever a gift type is
+shuffled, so the failure does not depend on a placement. The synthetic suite cannot see it (no size table). The
+fix (another name for that variant, or a rule for collisions) is open, for BBender. WP21 therefore has no song and
+no ocarina row; those rows are owed after the fix.
+
+### Replay run WP21: rupee spots with the repository's code (plan 23.9), 2026-12-04
+
+New game, Longshot v3.2.0; the seven `_TouchFetch` packs and the Kokiri placement file loaded from the seed
+(`mods:` lines in the run log). Played by BBender; the Boomerang first, then walking or swimming in.
+
+| Row | Rupee spot | Pickup | Result (BBender) |
+|---|---|---|---|
+| A1 | village pool, west stepping stone | Piece of Heart (variant) | as expected: fetched, touch, the heart piece's get |
+| A2 | village pool, south-west stones | Light Arrows | as expected; the touch triggered while he was "still quite far away" |
+| A3 | village pool, north-west, under water | Din's Fire | collected, also with the Boomerang; taken from the water's surface before he could dive |
+| A4 | Fado's perch | Heart Container (variant) | as expected, **fetched with the Boomerang** (the wrapper of WP20 N6 was not); radius "rather large" |
+| A5 | pool by Mido's gate, under water | Nothing | collected by diving, not very deep; the Boomerang also worked |
+| A6 | Kokiri Shop, back corner | Kokiri Sword | as expected; radius "quite large" |
+| A7 | training enclosure, north-east | another player's item (Kareem's Morph Ball) | as expected; radius large again |
+| A8 | all | leave and return; save, title, continue | as expected |
+
+Two findings, noted and the list continued:
+
+- **The touch radius is larger than a rupee's.** Not measured. A likely cause, read from the data and not verified:
+  the pickups keep the arrow's sender `PickUpItem`, whose client reaches 1.2 m in a 120 degree fan, where the
+  rupee's `AutoPickUpItem` client reaches 0.7 m (adult) or 0.6 m (child), doubled in water. The rupee's sender
+  itself is not an option as it stands: with it the hold-up was lost (WP19 P3). Whether the radius is accepted or
+  narrowed (a sender of the pickup's own with a smaller fan would need a probe) is open, for BBender.
+- **A collected pickup stayed gone after loading an earlier save without going through the title** (A7: taken
+  with the Boomerang, then a save from just before it loaded: the item was gone; quit to title and the same save
+  loaded: the item was there). BBender points to the GV waterfall finding. Not known: whether the game's own
+  pickups do the same. To be tried with a game rupee in the same way.
+
+### Replay run WP22: heart spots with the repository's code (plan 23.9), 2026-12-04
+
+Seed WP22 (BossHeart, Chest and Freestanding shuffled), one launch per library save, Longshot v3.2.0. Played by
+BBender. Rows are added as they are played.
+
+| Row | Launch, save | Spot | Pickup | Result (BBender) |
+|---|---|---|---|---|
+| B1 | `wp22a`, `child-kakariko-anju-last-cucco` | Kak Impas House Freestanding PoH | Megaton Hammer | as expected: button, the hold-up. No Boomerang in this save: the fetch is not tested here |
+| B2 | `wp22a` | DMT Freestanding PoH | Goron Tunic (variant) | as expected: button, the hold-up; it has a hitbox. Reached with the debug noclip, not by a route |
+| B3 | `wp22b`, `child-deku-tree-gohma-beaten` | Deku Tree Queen Gohma Heart | Deku Shield (variant) | as expected: button, the get; the spot empty after reload (B6) |
+| B4 | `wp22c`, `child-dodongos-cavern-king-dodongo-beaten` | Dodongos Cavern King Dodongo Heart | Hylian Shield (variant) | as expected: button, the spot empty after reload (B6). **The get was the normal one although the save already owned the shield** (the variant inherits `PlayGetEventManyTimes` from the game's own shield, read from the written pack; not verified as the cause) |
+| B5 | `wp22d`, `child-jabu-jabu-barinade-beaten` | Jabu Jabus Belly Barinade Heart | Zora Tunic (variant, W56) | as expected: button, the Zora Tunic's get; the spot empty after reload (B6). Nothing odd reported about its glow |
+
+The five heart-spot packs each loaded from the seed in their launch (`mods:` lines in the run logs).
+
+### Replay run WP23: the Hookshot and water with the repository's code (plan 23.3, 23.9), 2026-12-05
+
+Seed WP23 (Chest, Freestanding and Rupee shuffled), one launch per library save, Longshot v3.2.0; the Hookshot
+from `ZR Open Grotto Chest`. Played by BBender. Rows are added as they are played.
+
+| Row | Launch, save | Spot | Pickup | Expected, and the result (BBender: "everything as expected") |
+|---|---|---|---|---|
+| C1 | `wp23a`, `adult-kakariko-windmill-music-man` | ZR Near Open Grotto Freestanding PoH | the game's own heart piece | the Hookshot does not pull it; the button |
+| C3 | `wp23a` | ZR Middle South Channel rupee | Light Arrows | the Hookshot pulls it and it is collected on arrival, the full hold-up |
+| C5a | `wp23a` | ZR Middle North Channel rupee (river current) | Mirror Shield | touch while walking in the current, the full hold-up |
+| C2 | `wp23a` | Kak Impas House Freestanding PoH | Hover Boots | the Hookshot does not pull it; the button, the full hold-up |
+| C4 | `wp23b`, `adult-lake-hylia-fire-arrows-spot` | LH Lab Tank Floor Rupee (northeast), under water | another player's item (Kareem's Gravity Suit) | as expected: touch under water with the Iron Boots, the full hold-up under water; the radius "quite large"; the spot empty afterwards (C6). The Hookshot was not tried there |
+| C5c | `wp23c2` (relaunch of `wp23c`), `child-hyrule-field-before-drawbridge` | ZR Lower Bend rupee (river current), as a child | Ice Arrows | as expected: the Boomerang carries it back and it is collected on arrival, the full hold-up; the spot empty after leave and return and after save and load (C6). Touch in the current was not tried as a child (it was already collected); the adult row C5a covers touch in the current |
+
+### Replay run WP24 (the GV waterfall sequence, W52)
+
+Seed `seeds/WP24/seed`, save `child-lon-lon-ranch-malon`, played by BBender on 2026-12-08. The sequence and the
+values are in the run sheet (`RUNS-p3.md`, run D).
+
+| Row | Launch | Spot | Pickup | Result |
+|---|---|---|---|---|
+| D1 | `wp24a` | GV Waterfall Freestanding PoH | Light Arrows (button, no fetch) | **the WP17 finding is reproduced, twice.** At first sight (ranch save loaded, walked there) the arrows are at the spot. After a save made 2 to 3 m from them, title and Continue, Link stands where he saved and the arrows are missing; walking over the spot does nothing. After a map change (Hyrule Field and back) they are there again. The Boomerang does not carry them, walking in does not collect them, the button gives the full hold-up, once. BBender then died by accident and loaded the save of step 2 again: the arrows were missing again, back after the map change, and the rest as before. After the pickup the spot is empty after leave and return and after save, title and load. |
+
+- Unlike WP17, the first pickup here played the hold-up; in WP17 the first pickup had none.
+- The log shows each file once (`Banc/GerudoValley/GerudoValley_Child_Static.bcett.byml.zs`,
+  `Pack/Actor/Obj_Clawshot_Item_Arrow_Light.pack.zs`), at the first visit: the game does not load them again after
+  the later loads, so the log does not say why the object is missing.
+- Claude did not read the flags at step 2 (the steps were played through in one go). The pickup worked normally
+  after the map change, which fits WP17's reading: no pickup counted, the object not at its place.
+- Not played: the comparison with a save made in Hyrule Field (step 3b).
+
+| Row | Launch | Spot | Pickup | Result |
+|---|---|---|---|---|
+| D2 | `wp24b` | LLR Freestanding PoH | Ice Arrows (button, no fetch) | **the same loss as D1.** At first sight the arrows are at the spot. After a save made 2 to 3 m from them, title and Continue, they are missing. Read by Claude at that point: `IsGet.Item_Arrow_Ice` is 0 in the running game (bridge), and the location's key 9814903750835309225 is not in the save just made (`runs/wp24b-user/save/.../slot_03/progress.sav`), so the game counted no pickup. After a map change they are back; the Boomerang does not carry them, walking in does not collect them, the button gives the full hold-up, once; the spot is empty after leave and return and after save, title and load. |
+
+- Cross-check of the key read: the waterfall's key 16129198288828948135 is in the `wp24a` save made after its
+  pickup, and in neither save before a pickup.
+- **What D1 and D2 show together (W52 answered):** the loss is not the waterfall spot's. A generated pickup on the
+  arrow body at a heart piece spot is missing after a save made beside it is loaded from the title, and returns
+  after a map change. No pickup is counted and the later pickup is normal. Whether the same holds at rupee spots,
+  for the game's own actors and for the variants on the generated body is not played yet.
+- The WP17 detail "no hold-up on the first pickup" did not recur in either row.
+
+### Research after WP24: why a generated pickup can be missing after a load (dump, Claude's subagent, 2026-12-08)
+
+Scripts and output: `C:/Users/bened/ootr/work/wp-collection-research/load-loss/` (outside the repository). Read
+from the dump (build 1.1.1) and the WP24 seed; the mechanism is not shown by the data, only narrowed.
+
+- The symptom (gone until a map change, no save key, `IsGet` 0) fits an actor that died for a reason other than
+  `PickedUp`: in the death table the floor collectibles share (`DeathParam/DropItem`), only `PickedUp` clears the
+  respawn flag; `PhysicsKinematicCollision`, `SideCrushed`, `UpperCrushed`, `FallIntoAbyss` and `LifeCondition`
+  remove the actor and leave it. Which reason applies is not in the data.
+- Ruled out by the data: the RSDB rows, the placement entries (only `Gyaml` and the 0.3 m lift differ), the AI
+  graphs' drop nodes, and the game's own event tie of the Fire Arrows (it lives in the map, not in the pack).
+- Candidate 1 (inferred, most likely): the collision body. The heart piece family uses `Heart_Body_0` (kinematic,
+  `EnableLayerHitMask: HitOnlyPlayer`); the arrow body `Obj_Arrow_Fire_0` has no hit mask, so it collides with
+  props. Both spots have `Land_` props nearby.
+- Candidate 2 (inferred): no life condition. The heart piece family and the gold token carry
+  `GameLifeConditionRef` (`Landmark100m`, `Landmark300m`); the arrow, the rupees and the generated pickups carry
+  none.
+- Candidate 3 (effect unknown): the generated pack's effective `GameParameterTable` is `Obj_Item_Base`'s, whose
+  file is not in the generated pack.
+- Next: a probe with one variant per candidate, the game's own heart piece as the control, and a generated pickup
+  at a rupee spot; at each: save beside it, title, Continue.
+
+### Probe run WP25: which difference loses the pickup on a load (played by BBender, 2026-12-08)
+
+Seeds `C:/Users/bened/ootr/work/world-pickups/seeds/WP25/{a..e}` (tool `tools/wp_probe_seed_wp25.py`, sheet in
+`RUNS-p3.md`, "Probe run WP25"). Every row at the ranch stands at LLR Freestanding PoH (Hash 9814903750835309225),
+the spot of WP24 D2, from the save `child-lon-lon-ranch-malon`. Each row: see the object, save 2 to 3 m from it,
+title, Continue, look again. The variants are probe-only changes to the written pack; the repository's builder is
+unchanged.
+
+| Row | Launch | Object at the spot | Change against the builder's pack | After the load |
+|---|---|---|---|---|
+| V0 | `wp25a` | Ice Arrows, `Obj_Clawshot_Item_Arrow_Ice` | none (byte-identical to WP24's pack) | **missing** (baseline reproduced) |
+| K | `wp25e` | the game's own `Obj_Heart_Piece` | not ours | there (the game's own actor is not lost) |
+| V1 | `wp25b` | Light Arrows | own rigid body with `EnableLayerHitMask: HitOnlyPlayer` (own PhysicsParam and ControllerSet) | **missing**; the pack loaded from the seed |
+| V2 | `wp25c` | Megaton Hammer | `GameLifeConditionRef` = the heart piece's `Landmark100m` | **missing**; the pack loaded from the seed |
+| V3 | `wp25d` | Stone of Agony, `Obj_Clawshot_Item_AgonyStone` | own `GameParameterTable` holding `Obj_Item_Base`'s `GamePhysicsControllerParam` | **there**; collected with the button, the get as expected; the pack loaded from the seed |
+| R | `wp25r`, save `child-kokiri-forest-bridge` | Lens of Truth, `Obj_Clawshot_Item_GlassTruth_TouchFetch`, at KF Kokiri Shop Back Corner Rupee | none | there |
+| RN | `wp25r` | the game's blue rupee at KF Village Pool West Stepping Stone Rupee | not ours | there |
+
+- **Reading:** the collision mask and the life condition are not the cause. A pickup whose pack holds its own
+  parameter table survives the load. The builder drops the arrow's table reference, so the pack inherits
+  `GameParameter/GameParameterTable/Obj_Item_Base`, whose file is in no generated pack.
+- Limits of the probe: V3 was played with another item than the lost ones (the arrows); the unfixed pickup at one
+  rupee spot (R, touch and fetch contract, Kokiri Forest) was not lost, and whether that is the spot or the
+  contract is not shown. The fix is to be replayed with the arrows at LLR and at the GV waterfall.
+- The size-table entry of the new table (5592 = rounded size + 5128 + 48 per component) follows every table the
+  probe's author read in the dump; it is not yet a checked formula in the repository.
+- Naming, BBender: the remake calls the item "Echo Gem", not "Stone of Agony"; the item list still uses the old
+  name (open, not changed here).
+
+### The fix and replay run WP26 (played by BBender, 2026-12-08)
+
+**W57, the pickup's own parameter table (proposed by Claude from probe WP25 row V3; built by Claude's subagent,
+reviewed by Claude; BBender has not yet confirmed the change).** Every pack the builder makes on the arrow body
+holds a `GameParameterTable` member of its own, named for the pickup, with `Obj_Item_Base`'s
+`GamePhysicsControllerParam`, and its ActorParam names it (`pickup_builder.PARAMETER_TABLE`, `table_member`). The
+size entry follows a new formula in `formats/rstb.py` (rounded size + 5128 + 48 per own component: 5464 for this
+table). Probe V3 was played with 5592 (the probe took the larger of the formula and the green rupee's entry); WP26
+plays 5464.
+
+- Also changed by this: Skulltula tokens built from a song or ocarina donor now name the donor's own table. Their
+  synthetic tests pass; not played.
+- Tests: the targeted files only (1255 passed, 5 skipped); ruff clean on the changed files. A dump test for the
+  formula over every `GameParameterTable` in the dump is written (`tests/test_rstb_dump.py`) and not yet run. The
+  full suite and the dump suite are owed before the PR.
+
+Seed `C:/Users/bened/ootr/work/world-pickups/seeds/WP26/seed`, built by the repository's code with no probe changes
+(BossHeart, Chest, Freestanding and Rupee shuffled). Each row: see the object, save 2 to 3 m from it, title,
+Continue, look again, collect, leave the map and return. Every row's pack loaded from the seed (`mods:` line).
+
+| Row | Launch, save | Spot | Pickup | Result |
+|---|---|---|---|---|
+| E1 | `wp26a`, `child-lon-lon-ranch-malon` | LLR Freestanding PoH | Ice Arrows (lost in WP24 D2, WP25 V0) | there after the load; collection as expected; the spot empty after the map change |
+| E2 | `wp26b`, same save | GV Waterfall Freestanding PoH | Light Arrows (lost in WP17, WP24 D1) | there after the load; collection as expected; the spot empty after the map change |
+| E3 | `wp26c`, same save | ZR Near Open Grotto Freestanding PoH | Hylian Shield, the variant on the generated body | "passes" |
+| E4 | `wp26r`, `child-kokiri-forest-bridge` | KF Kokiri Shop Back Corner Rupee | Nayru's Love, touch and fetch | "passes" |
+
+- The WP17 finding (GV waterfall) is closed by E2: the cause was the missing parameter table, not the spot.
+- E4's get type `Heart` is the game's own value for `Item_NayruLove` (read from the pouch chain in
+  `seeds/WP26-verify.log`), not something the builder sets.
+
+### W58, a new file whose name shares its CRC32 with a game file, and replay run WP28 (2026-12-08)
+
+**W58 (BBender, 2026-12-08: "go with your recommendation", Claude's recommendation being to handle the collision
+in the writer; built by Claude's subagent).** A seed that shuffled Gift and Rupee together did not write: the new
+member `Component/AnimationParam/Obj_Clawshot_Ocarina_Fairy_TouchFetch...` has the CRC32 0x91ac45e7 of the game's
+`Model/Land_Zora_PillarAdult_D.Land_Zora_PillarAdult_D_21.bfres.zs`. The writer now does what the game's own table
+does for its five such pairs (10 name entries, none of their CRC32s with a hash entry): the owner's entry moves
+unchanged into the name-keyed table, the new path joins it, the hash entry goes (`rstb.ResourceSizeTable.add`,
+`write._CrcOwners`). It still refuses an unproven or wrong owner, an existing name and a name too long.
+
+- Read from Longshot 3.2.0's source (`restbl_merge`), not run: the runtime copies a mod's name entry only when the
+  game's table has nothing or a smaller size for it by name and then by CRC32. For this member it finds the model's
+  43400, so in the game the member gets 43400 (it needs 5464). WP28 therefore shows the pickup working, not that
+  the game reads a mod's name entries.
+- Left as it was (the subagent's choice): a member added to an existing pack whose CRC32 is already taken uses the
+  other path's entry.
+- Tests: targeted files only (453 passed); ruff clean; two dump tests written in `tests/test_rstb_dump.py`, not run.
+
+Seed `C:/Users/bened/ootr/work/world-pickups/seeds/WP28/seed` (Gift, Rupee, Freestanding, Chest and BossHeart
+shuffled), launch `wp28a`, save `child-kokiri-forest-bridge`, played by BBender; the three packs loaded from the
+seed. These are the song and ocarina rows at rupee spots owed since WP21.
+
+| Row | Spot | Pickup | Result (BBender: "all as expected, spots empty after return") |
+|---|---|---|---|
+| F1 | KF Kokiri Shop Back Corner Rupee | Fairy Ocarina, `Obj_Clawshot_Ocarina_Fairy_TouchFetch` (the colliding name) | touch, the ocarina's get, once; empty after the map change |
+| F2 | KF Village Pool West Stepping Stone Rupee | Zelda's Lullaby, `Obj_Clawshot_Melody_ZeldaLullaby_TouchFetch` | touch, the song's get, once; empty after the map change |
+| F3 | KF Village Pool Northwest Underwater Rupee | Ocarina of Time, `Obj_Clawshot_Ocarina_Time_TouchFetch` | touch, the ocarina's get, once; empty after the map change |
+
+### Probe run WP27, launch wp27a: the touch distance and the game's rupee after a load (BBender, 2026-12-08)
+
+Seed `C:/Users/bened/ootr/work/world-pickups/seeds/WP27/seed` (tool `tools/wp_probe_seed_wp27.py`, sheet and the
+dump research in `RUNS-p3.md`, "Probe run WP27"; built from a snapshot of the source with W57). New game, Kokiri
+Forest rupee spots, contract touch and fetch; the variants are probe-only changes to the pack's Catch client. All
+four packs loaded from the seed.
+
+Read from the dump: a generated pickup keeps the arrow's Catch client (`Item_Catch`: fan 120 degrees, 1.2 m, the
+client's size counted); the game's rupee uses `Auto_Item_Catch` (five checks; fan 180 degrees, 0.7 m adult, 0.6 m
+child, size ignored).
+
+| Row | Spot | Pickup | Catch client | Result |
+|---|---|---|---|---|
+| RN | KF Training Enclosure Southwest Rupee | the game's green rupee | the game's | the reference distance. Saved beside it, collected it, loaded the save without the title: the rupee was back; after title and Continue: back as well |
+| T0 | KF Training Enclosure Northeast Rupee | Light Arrows, unchanged | `Item_Catch` | collected at about three times the rupee's distance; the full hold-up |
+| T1 | KF Fado Perch Rupee | Megaton Hammer | the arrow's client with the fan radius 1.2 -> 0.6 only | "quite large radius"; the full hold-up |
+| T2 | KF Kokiri Shop Back Corner Rupee | Ice Arrows | the rupee's area check in place of the arrow's, the arrow's other checks kept | the rupee's distance; **no hold-up, only the text** |
+| T3 | KF Village Pool Southwest Stones Rupee | Lens of Truth | the rupee's five checks | the rupee's distance; **the full hold-up** |
+
+- T3 is the candidate for the builder: a `PickUpItem`-shaped sender of the pickup's own whose Catch client holds
+  the rupee's check list. WP19 P3 (the whole sender swapped to `AutoPickUpItem`) lost the hold-up; T3 did not, so
+  the loss there was not the rupee's checks.
+- T2's missing hold-up is not explained (the area check alone, with the arrow's other checks); to be repeated in
+  wp27b, where the row is still uncollected, before it is relied on.
+- The radius alone (T1) does not bring the distance down: the counted client size or the fan's angle matter too.
+- RN answers the A7 question for the game's rupee: it is back after a load without the title. WP21 A7 (a generated
+  pickup stayed gone after such a load) was played before W57; to be replayed with a pickup that has its own table.
+
+Launch `wp27b` (save `child-kokiri-forest-bridge`, which owns the Hylian Shield), BBender, 2026-12-08:
+
+| Row | Spot | Pickup | Result |
+|---|---|---|---|
+| T2 again | KF Kokiri Shop Back Corner Rupee | Ice Arrows, the rupee's area check only | over several tries the hold-up sometimes plays and sometimes does not. BBender suspects a small ledge at this spot that leaves Link airborne at the moment of the pickup, and proposes to ignore it for now. Not verified; T2 is not the build candidate |
+| A7 replayed | the same pickup (it has its own table, W57) | | saved beside it, collected it, loaded the save without the title: the arrows were back; after title and Continue: back as well. WP21 A7 did not recur |
+| S | KF Village Pool West Stepping Stone Rupee | the game's own `Obj_Shield_Hylian`, the shield already owned | a small popup, no hold-up (as Kareem's r24 RUP-05). WP22 B4, the variant on the generated body at a boss heart, played the normal get for an owned shield: the variant differs from the game's actor here. Read from the dump: both have `PlayGetEventManyTimes` true; they differ in `DefaultAutoGet`, the sender, the body and the lift. Open |
+
+**W59, an owned shield or tunic at a heart spot (BBender, 2026-12-08: "accept the normal get").** The variant on
+the generated body plays the normal get for an item already owned (WP22 B4); the game's own actor at a rupee spot
+gives a small popup (WP27 S). Accepted as a known difference for this phase: nothing is lost or given twice. The
+cause is not known.
+
+**W60, a touch pickup is taken at a rupee's distance (BBender, 2026-12-08: "go with your recommendation", Claude's
+being to narrow the distance if a probe keeps the hold-up; probe WP27 T3 did; built by Claude's subagent).** Every
+pack on the arrow body with `collect = "touch"` gets an attention sender and a Catch client of its own, named for
+the pickup: the sender is `PickUpItem`'s with the own client in place of `Item_Catch`; the client is `Item_Catch`
+with the check list of the game's `Auto_Item_Catch`, read from the dump's `Obj_Rupee_Green` pack at build time.
+Button pickups are byte-identical to before (WP28's 33 button packs rebuilt and compared). The two size entries
+follow new formulas in `formats/rstb.py` (ClientParam: rounded + 5152 + 3088 per own check; sender: rounded + 5120
++ 8 per client), as played in T3 (27248, 5520).
+
+- The subagent's choices: the donor is `Obj_Rupee_Green`; the sender's client list is derived from `PickUpItem`'s;
+  the button-identity test holds frozen digests of the synthetic fixtures' packs.
+- Tests: targeted files only (740 passed, 25 skipped; 724 passed, 3 skipped in the other files using the changed
+  fixtures); ruff clean. Dump tests written, not run.
+- Replay seed WP29 is built (`seeds/WP29/seed`, sheet in `RUNS-p3.md`); not yet played.
+
+### Replay run WP29: touch pickups with the builder's own catch client (W60), BBender, 2026-12-08
+
+Seed `C:/Users/bened/ootr/work/world-pickups/seeds/WP29/seed`, built by the repository's code (Chest, Gift and
+Rupee shuffled), launch `wp29a`, new game, Kokiri Forest rupee spots, contract touch and fetch. BBender: "all rows
+as expected, spots empty after return". The rows' packs loaded from the seed.
+
+| Row | Spot | Pickup | Expected, and passed |
+|---|---|---|---|
+| RN | KF Training Enclosure Southwest Rupee | the game's green rupee | the reference distance |
+| G1 | KF Training Enclosure Northeast Rupee | Light Arrows | taken at a rupee's distance (about three times that in WP27 T0); the full hold-up |
+| G2 | KF Village Pool Southwest Stones Rupee | Fairy Ocarina | the Boomerang carries it back, collected on arrival; the ocarina's get |
+| G3 | KF Village Pool West Stepping Stone Rupee | Piece of Heart, the variant | a rupee's distance; the heart piece's get |
+| G4 | KF Fado Perch Rupee | another player's item (Kareem's Varia Suit) | a rupee's distance; its get |
+| G5 | KF Mido Gate Pool Underwater Rupee | Heart Container, the variant | taken under water; the heart's get |
+| G6 | KF Village Pool Northwest Underwater Rupee | Din's Fire | not taken from the water's surface (it was in WP21 A3); taken when dived to |
+| G7 | all seven spots | | empty after leaving the forest and returning |
+
+The distance finding of WP21 and WP23 (A2 to A7, C4) is closed by this run.
+
+### Replay run WP30: generated pickups at boss heart spots, BBender, 2026-12-08
+
+Seed `C:/Users/bened/ootr/work/world-pickups/seeds/WP30/seed`, built by the repository's code (BossHeart, Chest,
+Freestanding, Gift and Rupee shuffled). Contract button, no fetch, the own parameter table (W57). Each save stands
+in the boss room with the boss beaten (the saves of WP22 B3 to B5) and owns the Boomerang. Each row: the pickup
+lies where the heart container appears; the Boomerang does not carry it; walking in does not collect it; the
+button gives the get, once. Each row's pack loaded from the seed.
+
+| Row | Launch, save | Spot | Pickup | Result |
+|---|---|---|---|---|
+| H1 | `wp30a`, `child-deku-tree-gohma-beaten` | Deku Tree Queen Gohma Heart | Megaton Hammer, `Obj_Clawshot_Item_Hammer` | as expected |
+| H2 | `wp30b`, `child-dodongos-cavern-king-dodongo-beaten` | Dodongos Cavern King Dodongo Heart | Song of Storms, `Obj_Clawshot_Melody_StormSong` | as expected: the first song played at a heart spot. Read by Claude from the save made afterwards (`runs/wp30b-user/save/.../slot_03/progress.sav`): `IsGet.Item_Melody_StormSong` is 1 and the location's key 5936534468710061389 is set. BBender did not see the song on the quest screen and is not sure it should show there (the save owns the Fairy Ocarina and Zelda's Lullaby); not followed up |
+| H3 | `wp30c`, `child-jabu-jabu-barinade-beaten` | Jabu Jabus Belly Barinade Heart | another player's item (Kareem's Screw Attack), `Obj_Clawshot_AP_000` | as expected |
+
+- No ocarina row: every save at a boss heart owns the ocarinas already.
+- The bridge gave no answer in `wp30b` ("no answer from the game in 5 s", as once in WP19); the save was read
+  instead.
+
+### The branch moved onto main (2026-12-08)
+
+Asked by BBender. Phase 2 (PR #45) is in main since round 27, and the branch's base `cff9b5e` was an ancestor of
+main, so the branch was fast-forwarded to `9de2b53` (release 0.3.9) and the uncommitted phase 3 work reapplied on
+top (a backup of the work: `C:/Users/bened/ootr/work/world-pickups/p3-backup-pre-main-rebase/`, and the stash "p3
+work before moving onto main 9de2b53").
+
+- Conflicts only in the help texts (`src/clawshot/app/settings.toml`, `docs/settings.md`), which main had reworded
+  for 0.3.7. Main's wording is kept; Claude re-added what phase 3 changes (the spot decides how a pickup is
+  collected; the rupee spots' advice to press the button in the current is replaced; the Gerudo Valley waterfall
+  note now says the loss no longer shows). Proposals, not confirmed by BBender.
+- Main's new writer-pair registry (`tests/writer_pair_registry.py`) needed the two new read-only calls
+  `pickup_builder.seed_contracts` and `pickup_builder.variants_for` declared as non-writing.
+- Targeted tests after the move (pickup, song, token, size table, writer pairs, dig, app schema, settings): 1441
+  passed, 51 skipped, then the writer-pair file alone 7 passed after the declaration. The full suites are owed at
+  the end of the phase.
+
+## Phase 3, task 12: ammo and the fixed capacity items on the floor
+
+### Research (dump and code, Claude's subagent, 2026-12-08)
+
+Scripts and output: `C:/Users/bened/ootr/work/wp-collection-research/bundles/` (`out/dump.txt`, `out/pool.txt`,
+`out/placements.txt`), outside the repository.
+
+- In a seed's pool (code, seeds 1 and 2): Arrows (5) twice, Arrows (10), Bombs (5) three times, Bombchus (5) three
+  times, Deku Nuts (5) twice, Deku Stick (1), Deku Nut Capacity, Deku Stick Capacity. Today they land only at Chest,
+  Token and Scrub. `Rupees (20)` lands at Freestanding and BossHeart already, as the game's own touch red rupee
+  (`NATIVE_LIMITS`). Never in a pool: Bombs (10) and (20), Arrows (30), Deku Seeds, Deku Nuts (10); Bombchus (10)
+  and (20) are gift-only; the bag, quiver and bullet bag tiers are progressive and held to Chest. **Scope of 12.1:
+  the pooled items above; the others are recorded here as out of scope** (Claude).
+- The grant actors (dump): all on `Item_EventObject_Base` with the common item animation set; none names a
+  `PouchActor`. Bundles: `TBox_DekuNutBundle` 3 nuts, `Item_DekuStickBundle_Small` 3 sticks,
+  `Item_BombBundle_Small` 5 bombs, `Item_BombchuBundle_S` 5, `Obj_ArrowBundle_Medium`/`Large` 5/10 arrows (the
+  Token donor), `Obj_Rupee_Red` 20 green rupees. GetType Small in the registry, except the Bombchus (Large). The
+  capacities (`Item_NutBag_Medium`, `Item_StickBag_Medium`) are not bundles (Large; cap 30 and 20, the stock filled).
+- The game's own floor actors (dump): the arrow bundles, `Obj_Bombchu` and `Obj_DekuSeed` are touch pickups that can
+  be fetched, never placed in a map, only dropped: that they retire by placement Hash is unproven. No floor actor
+  for Bombs (5), or for nuts or sticks in threes.
+- Without the container (record): arrows and seeds are lost; bombs are the D25 case; a floor pickup grants through
+  its own performer, so nuts and sticks bring no bag, as at a Skulltula reward (code, inferred).
+- Full container (dump): nothing refuses a grant; `IsPlayGetEventPouchMax` only decides whether the get plays. The
+  full case was never played for a bundle.
+
+### Decisions (BBender, 2026-12-08, each Claude's recommendation)
+
+| No. | Decision |
+|---|---|
+| W61 | An ammo bundle on the floor shows the full get at every floor type (W10 holds for bundles; the game's own Small get is not kept). |
+| W62 | Arrows and Bombchus lie on the generated body like every other item, not on the game's own drop actors (their staying collected is unproven). |
+| W63 | The token rule at a full container at every floor type, button spots included: the bundle can be collected, the get plays, the source is retired, nothing is added (`PlayGetEventManyTimes`, `IsPlayGetEventPouchMax`). To be played on purpose (12.7). |
+| W64 | Deku Nuts stay exempt from the container screen at the floor types, as at Skulltula rewards; arrows, seeds and sticks are screened there (bombs are screened everywhere already). |
+
+**W65 replaces W61 and narrows W10 (BBender, 2026-12-09: "this feels more consistent"; the rule is his, put to
+Claude as a question).** The spot decides how a pickup is collected (W49); the item decides how its get looks. A
+consumable on the floor shows the game's own get for that item: bombs, nuts, sticks, arrows and the red rupee the
+small popup, Bombchus the Large get the game gives them. Items whose own get is Large (the capacities, equipment,
+single items) are unchanged. Songs and both ocarinas stay Large by W34 (major finds), which is not reopened here.
+The hearts were already so by W55. Chests, gifts and cutscenes are not affected. W10's "consumables included" no
+longer holds; W63 (the token rule at a full container) stands, its get being the item's own.
+
+### Output oracle for task 23 (plan 23.8; Claude's subagent, 2026-12-08/09)
+
+Base: `git archive` of main `9de2b53`. Head: a copy of the working tree's `src` frozen at about 23:27 on
+2026-12-08, that is task 23 with W57, W58 and W60 and **before** the task 12 changes (fingerprint
+`head/src-manifest.sha256`). Scripts, the per-case listing (`summary.txt`) and the classified differences:
+`C:/Users/bened/ootr/work/wp-output-oracle/p3/`. The comparison is owed again for the phase's final head.
+
+- 35 cases built on both sides. **No unexplained difference.** The 12 cases with no in-scope floor shuffle (Chest,
+  Gift, Token, the default, and Chest+Shop+Scrub+Token, two seeds each) are byte-identical. A case with nothing
+  shuffled is refused by the settings check on both sides.
+- Head built twice is identical in three cases (291, 231 and 289 files).
+- The differences in the other 23 cases, by reason: the per-contract actors (W49, W51: each `X_TouchFetch` pack
+  equals the base `X` apart from W57's table, W60's sender and client and the three touch pouch fields; new rows
+  equal the base rows apart from the name); the own parameter table (W57), which also reaches the Skulltula
+  wrappers built from a song or ocarina donor (50 changes in 6 cases); the own catch client and sender (W60:
+  27248 and 5520); the size entries of changed and new files; the native variants (W50, W53, W54, W56) with their
+  placements 0.3 m higher and their glow users; the plain actor not built where no contract needs it; the empty
+  `LiftableRef` (W51); placements naming the contract actor; and the name collision (W58: the hash entry 91ac45e7
+  becomes two name entries, 43400 and 5464).
+- Not listed before: with another player's item at a floor spot, each such item gets every contract the settings
+  need, so one pack per such floor location is written that no placement names (a plain one at rupee spots, a
+  `_TouchFetch` one at heart piece spots), with its rows and size entries. It follows the per-seed contract set as
+  built; the placements name the right actor.
+- **Correction to W58's description:** Gift and Rupee together write on main. The collision exists only with
+  phase 3's name `Obj_Clawshot_Ocarina_Fairy_TouchFetch`, so "did not write" was a defect of this branch before
+  W58, never of a release.
+
+### Task 12 built (Claude's subagent, reviewed by Claude; 2026-12-09), not yet played
+
+- **Table:** a builder option `bundle` ("keep" or "refuse") and `pouch_get_type = "inherited"`. Two new builders,
+  `[builders.bundle]` and `[builders.native_bundle]`, keep the bundle and write no GetType, so the registry row
+  keeps the game's own get (W65). Every other builder refuses a bundle; the loader refuses a bundle on a refusing
+  builder and a keep builder on a non-bundle. Eight new entries: Arrows (5), Arrows (10), Bombs (5), Bombchus (5),
+  Deku Nuts (5), Deku Stick (1) on the Skulltula writer's actors, and the two capacities on the `item` builder.
+  `Rupees (20)` uses `native_bundle` (the variant `Obj_Clawshot_Rupee_Red` at heart spots, `native_at = ["Rupee"]`
+  kept); `NATIVE_LIMITS` is removed, nothing else used it. **The eight items are admitted nowhere yet** (as phase 2
+  did before its runs); only the run seed's copy of the table admits them.
+- **Builder:** in keep mode the pickup's own pouch member holds `$parent`, the contract's fields and W63's two
+  fields, and never `PouchActor`, GetType, `GetDemoOffsetPos` or a bundle field; the effective pouch is checked
+  equal to the native one apart from those fields; a keep-mode bundle naming a `PouchActor` is refused. The
+  override rule of W56 now also covers `BundleActor` and `SmallBagActor` (the red rupee's empty `SmallBagActor`
+  hides the wallet its parent names). Generated names drop a leading `Obj_` (`Obj_Clawshot_ArrowBundle_Medium`).
+- **Fill (W64):** arrows, seeds and sticks are screened at Token, Freestanding, Rupee and BossHeart; nuts exempt.
+- **Scrubs:** the capacities' hold gains a floor type only where the table admits the capacity and the seed
+  shuffles it.
+- Tests: targeted files only (1559 passed, 13 skipped, 23 files); ruff clean. The dump test over the table's
+  bundles is written, not run.
+- The subagent's choices, for BBender to confirm: the name rule, admitting nowhere before the runs, the wider
+  override rule, the refusal of a `PouchActor` in keep mode.
+- Run seed WP31 is built (`C:/Users/bened/ootr/work/world-pickups/seeds/WP31/seed`, sheet in `RUNS-p3.md`, "Run
+  WP31"); its copy of the table admits the eight items and lifts the container screen at the forced spots only.
+  It also places the game's own `Obj_Bombchu` at two rupee spots as a comparison for the Bombchu get.
+
+### Run WP31 on Longshot 4.1.0 (BBender, 2026-12-09)
+
+BBender updated to Longshot v4.1.0; the run tools moved to its profile layout (seed as `mods/seed` of a run profile,
+saves under `<profile>/saves`). 4.1.0 raises size entries for pack members itself ("515 for the members of 53 packs"
+on the WP29 seed; 3.2.0 raised none), so a run on 4.1.0 is no evidence for our member size formulas: the 3.2.0 runs
+(WP26, WP28, WP29) stay that evidence. `wp29r` (WP29's seed on 4.1.0): the game starts, the seed's files load, the
+Boomerang chest gives the Boomerang; the other rows were not replayed (BBender's call).
+
+`wp31a` (new game; counts read by Claude from `slot_00/progress.sav` after BBender's save):
+
+| ID | Result (BBender) | Save |
+|---|---|---|
+| BC1 | the game's `Obj_Bombchu`, first Bombchus: full hold-up with the fanfare | spot flag set |
+| BC2 | the game's `Obj_Bombchu`, second: small popup, as other ammo | Bombchus 10 after it; spot flag set |
+| A2 | our Bombchus (5): full hold-up with the fanfare, though Bombchus were owned | Bombchus 15 |
+| A3 | Bombs (5), bag full: small hold-up with the small sound | bombs 20; spot flag set |
+| A4 | Deku Nuts (5): carried by the Boomerang, small hold-up | nuts 3 |
+| A5 | Deku Stick (1), no stick bag: small hold-up, nothing gained | sticks 0, `Item_StickBag_Small` 0; spot flag set |
+| A6 | spots empty after leave and return and after save, title, Continue | all six flags set |
+
+Findings. (1) The inference "BC2 is collected without a get" was wrong: the game's own Bombchu drop plays the Large
+get the first time and the small popup afterwards. Our bundle plays the Large get every time (W63's
+`PlayGetEventManyTimes`), so A2 differs from the game on a repeat pickup. (2) A stick collected without a stick bag is
+lost and the spot is used up: the fill's container screen for sticks at floor types (W64) is needed, as built.
+
+`wp31b` to `wp31c` (library saves, Longshot 4.1.0; a 3.2.0 library save loads there):
+
+| ID | Result (BBender) | Save |
+|---|---|---|
+| B1 | Deku Nut Capacity at Queen Gohma's heart: button prompt, full hold-up, as expected | not read: the run's save was never rewritten before Claude closed the game |
+| C1 | Bombs (5) at King Dodongo's heart: button, small hold-up, spot empty afterwards | bombs 21 to 26 |
+
+C1 did not test a full bag: the save holds `Item_BombBag_Medium` (capacity 30), which the sheet missed. It shows
+ammo at a button spot with room. The full container at a button spot rests on F2 (arrows 30 of 30).
+
+| ID | Result (BBender) | Save |
+|---|---|---|
+| D1 (`wp31d`) | Deku Stick Capacity at Barinade's heart: button prompt, full hold-up, as expected | sticks 5 to 20, `Item_StickBag_Medium` 1, `IsGet.Item_StickBag_Medium` 1 |
+| E1 (`wp31e`) | our red rupee at the ranch heart piece spot: button, a small hold-up (Link holds it up with the small sound; not the text-only popup) | rupees 18 to 38; spot flag set |
+| F1 (`wp31f`) | Arrows (10) at Kak Impas House Freestanding PoH: button prompt, small hold-up, as expected. Before it a pot's arrow drop (the game's, 5 by BBender's impression) was taken, also with a small hold-up | arrows 9 to 22; spot flag set. 9 + 5 + 10 would be 24: the two missing are unexplained until BBender says whether arrows were shot |
+| F2 (`wp31g`) | the same spot, arrows 30 of 30: the button collects it, small hold-up followed by the small popup | arrows 30; spot flag set |
+
+Notes from BBender on the gets (2026-12-09): the ammo's "small" get is a small hold-up (Link holds the item up, the
+small sound) followed by the small text popup, at every ammo row of this run; "full hold-up" is the one with the
+fanfare. F1: our bundle gave 10 (BBender); the pot's drop before it therefore gave 3 (9 + 3 + 10 = 22), a count of the
+game's own drop that is not looked into. All WP31 rows played on Longshot 4.1.0, build 1.1.1.
+
+Standing after WP31: the full container at a touch spot (A3) and at a button spot (F2) is collected, used up, nothing
+added (W63 as built). Open: the Bombchu get on a repeat pickup (finding 1 above), and B1's count.
+
+### W66 (proposal by Claude after WP31; confirmed by BBender 2026-12-09): Bombchus play their Large get once
+
+BBender asked (2026-12-08) whether the game's Bombchu drop really plays the Large get every time; WP31 BC1/BC2
+showed it does not. Built by Claude's subagent (2026-12-09, uncommitted): a keep builder option `repeat_get`
+(`pickup_table.BuilderOptions.repeat_get`; required on `bundle = "keep"` builders, refused elsewhere) and a builder
+`[builders.bundle_first_get]` (= `[builders.bundle]` with `repeat_get = false`) that "Bombchus (5)" uses. With it the
+pickup's own pouch member leaves out `PlayGetEventManyTimes` (absent, not false; a chain that sets it true is
+refused) and keeps `DefaultAutoGet` (touch) and `IsPlayGetEventPouchMax`: the chain shape of the game's `Obj_Bombchu`
+plus the full-container field. Every other bundle pack and every table change is byte-identical before and after
+(hash list over all bundles at both contracts, `tools/wp_bundle_packs_hash.py`, outside the repository). Targeted
+tests 712 passed, 10 skipped, and 161 passed, 3 skipped; ruff clean; the dump test follows the option, not run.
+
+Open with it: (a) the Skulltula writer still writes `PlayGetEventManyTimes` on a Bombchu token reward
+(`tokens.POLICY`), so a token's Bombchus play the Large get every time: left as it is, a question for the
+maintainers; (b) a touch pickup without `PlayGetEventManyTimes` is new (touch was proven with all three fields, WP19
+P1); (c) a full Bombchu count with `IsPlayGetEventPouchMax` alone is unplayed. Run WP32 plays (b) and (c): seed
+`seeds/WP32/seed`, base 3202, "check_beatable passed with 22 spheres", 201 files, verify "problems: none"; five
+"Bombchus (5)" at Kokiri Forest rupee spots (25 against a capacity of 20) and "Bombs (5)" as the unchanged control
+(its pack byte-identical to WP31's).
+
+`wp32a` (new game, Longshot 4.1.0, BBender, 2026-12-09; no save written yet, counts unread):
+
+| ID | Result (BBender) |
+|---|---|
+| BC1 | our Bombchus (5), first: full hold-up with the fanfare, as expected |
+| BC2 to BC4 | small get, as the game's drop on a repeat pickup |
+| BC5 | bag full (20): still collected, as expected |
+| BB | Bombs (5), bag full: small hold-up, then the small popup (the first loose bombs of this file) |
+
+Save (`slot_00`, read by Claude): Bombchus 20, bombs 20, all six spot flags set. So with W66 a fifth bundle at a full
+count is collected, used up and adds nothing, and a touch pickup without `PlayGetEventManyTimes` plays (W66 (b), (c)).
+
+### The ammo and the capacities admitted (plan 12.6; BBender, 2026-12-09)
+
+BBender: bottles (task 13) are phase 4, not this PR; the inferred admissions are accepted, except that Bombchus at a
+button spot get one played row first (run WP33, a second Bombchu pickup at a heart piece spot).
+
+Built by Claude's subagent (uncommitted): the eight items ("Arrows (5)", "Arrows (10)", "Bombs (5)", "Bombchus (5)",
+"Deku Nuts (5)", "Deku Stick (1)", "Deku Nut Capacity", "Deku Stick Capacity") are admitted at BossHeart, Freestanding
+and Rupee and nowhere else; each line names its played row of WP31/WP32 or says "inferred from" and the row, by the
+phase 2 rule (one played row per build type, BBender, 2026-12-03). "Rupees (20)" gains row E1 at its two button
+lines. Targeted tests over 39 files: 2075 passed, 26 skipped (dump tests); ruff clean.
+
+What changes for an ordinary seed: every seed that shuffles a floor type can place the eight items there (the same
+seed number gives other placements than before, the settings string lists them), and writes their packs whether
+placed or not (W18: built by settings). The container screen is unchanged code and now applies to them at the floor
+types (test over the real Freestanding setup: arrows, sticks, bombs and Bombchus refused before their container,
+nuts accepted). The scrubs' capacity hold gains the shuffled floor types. In eight Recommended-like fills about one
+of these items per seed landed on a boss heart.
+
+Inference only, accepted by BBender: "Arrows (5)" (played nowhere, from "Arrows (10)"); a stick bundle's amount with a
+stick bag; Deku Nut Capacity's count (B1's save unread, from D1); the capacities at Rupee and Freestanding (the item
+builder's rows). Open: none of the eight packs was played on Longshot 3.2.0, and 4.1.0 sizes pack members itself,
+so their member size entries rest on the formulas proven by other packs on 3.2.0 (WP26, WP28, WP29) and on the dump
+tests owed at the end of the phase. The help texts (`app/settings.toml`, `docs/settings.md`) name the new items
+in Claude's wording (written after this section; BBender to confirm).
+
+**Open question for the maintainers (BBender, 2026-12-09):** do we ensure that phase 3's new packs work on Longshot
+3.2.0 (a played row there, since 4.1.0 corrects member size entries itself and 3.2.0 does not), or is 3.x
+compatibility disregarded from here on? Until answered, the phase 3 ammo packs are played on 4.1.0 only.
+
+### Run WP33: Bombchus at a button spot (BBender, 2026-12-09, Longshot 4.1.0)
+
+Seed `seeds/WP33/seed` (base 3301, "check_beatable passed with 23 spheres", 200 files, verify "problems: none"; the
+repository's table unchanged, the bomb-family container screen lifted for the two forced spots only). Launch `wp33a`
+from the save `adult-kakariko-entrance-before-nocturne` (Bombchus 0).
+
+| ID | Result (BBender) | Save |
+|---|---|---|
+| K1 | Kak Open Grotto Chest, Bombchus (5): the chest's get, as expected | |
+| K2 | Kak Impas House Freestanding PoH, our Bombchus (5) (`Obj_Clawshot_Item_BombchuBundle_Small`, button): as expected: not by touch, the button, only the small get on this second pickup | Bombchus 10; spot flag set |
+
+The table's line for Bombchus at Freestanding now cites K2; BossHeart is inferred from it (same button contract).
+W66 stands as played at touch (WP32) and at a button spot (WP33).
+
+### End of phase 3 checks (Claude, 2026-12-09, uncommitted tree on main 9de2b53)
+
+`uv run ruff format --check`: 801 files already formatted. `uv run ruff check`: all checks passed. Full synthetic
+suite (`pytest -n auto`): 7620 passed, 1136 skipped (the dump tests) in 613 s. The dump suite is not run here
+(BBender, 2026-12-09: Kareem runs it himself); the dump tests this branch adds or changes (size formulas for the own
+parameter table, the touch sender and client, the bundles) have never been run.
+
+### Output oracle for the final head (plan 12.6 and 23.8; Claude's subagent, 2026-12-09)
+
+Base: main `9de2b53`, the outputs of the task 23 comparison reused after every file hash was recomputed against the
+stored manifests. Head: a copy of the working tree's `src` taken 2026-12-09 15:48 (`head/src-manifest.sha256`);
+Claude compared it with the tree after the run: no difference. Scripts, `summary.txt` and the classified
+differences: `C:/Users/bened/ootr/work/wp-output-oracle/p3-final/`.
+
+- 35 cases. **No unexplained difference.** The 10 cases that shuffle no floor type are byte-identical to main; the
+  25 floor cases differ (143 to 263 files on main, 159 to 313 here; +16 KB to +501 KB per seed).
+- To tie each difference to one change, the 25 cases were built in three steps: the head without the 24 admission
+  lines (same fill as main in all 25), the head with that fill forced in, and the head.
+  - **Code, same fill:** the task 23 classes with exactly the earlier counts, plus the red rupee variant
+    `Obj_Clawshot_Rupee_Red` (W63, W65): its pack, rows and size entries (189), its placements 0.3 m higher (209)
+    and its glow user (21).
+  - **Admissions, same placements:** the eight items' packs (312), their rows (936), size entries (1848) and glow
+    users (200), the size entries of the grown files (100), and the settings in the spoiler (78). The packs are
+    written whether the item is placed or not: 61 to 68 KB for one contract set, 129 KB for two.
+  - **Fill:** in 19 cases the admissions change the fill and everything else follows it; in 6 the fill is unchanged
+    and the output is byte-identical to the forced one.
+- Pack checks on every new pack: generated arrow body (W62), own table (W57), no fetch at button spots, own sender
+  and client at touch spots (W60), the pouch parent is the native bundle's pouch, `IsPlayGetEventPouchMax` true
+  (W63), `PlayGetEventManyTimes` true except Bombchus where it is absent (W66), no GetType, PouchActor or bundle
+  fields (W65). The pouch rows equal the dump's native rows apart from the name.
+- Determinism: 8 cases rebuilt, all byte-identical. Beatability: all 33 generated seeds pass; the 2
+  Archipelago-style seeds run no search (as on main) and pass `check_beatable` on their placements.
+- Container rule: 13 arrow, bomb and Bombchu placements at floor spots, all at BossHeart, each after its container
+  by sphere and unreachable in a search without the family's providers. Nuts are exempt (W64).
+- Size table: all 333 task 12 packs (17958 paths) have an entry for the pack and every member; no new name
+  collides (only W58's known one). This checks that entries exist, not their values.
+- **Limits of this matrix:** arrows, bombs and Bombchus reach no Freestanding or Rupee spot in the 25 cases, Deku
+  Stick (1) reaches no floor spot at all, and the capacities are never on the floor (they are in the pool only with
+  Scrub shuffled, and no case combines Scrub with a floor type). Their packs are written and checked; the
+  placement paths for these combinations rest on the unit tests and the forced QA seeds (WP31 to WP33).
