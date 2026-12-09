@@ -8,7 +8,7 @@ Presentation only: no change to locations' stable identities, supply rules, inve
 placements or settings. Built, not played. The maintainer brief requests the river Skulltula correction and
 plain-language supply details after Kareem's 8 December report.
 
-**Provisional name approved by the maintainer, Kareem may overturn:** `ZR GS Ladder` →
+**Name accepted by Kareem on 9 December 2026 in the app review below:** `ZR GS Ladder` →
 `Zora River: Waterfall Ivy Skulltula`. The actor remains `8695975724114049706`.
 The baseline had no Skulltula entries in [the display catalog](../../src/clawshot/data/location_names.toml),
 not the existing label/where entry assumed by the brief. Its ivy evidence is in
@@ -24,6 +24,17 @@ archive; there are no per-language location-name forms to migrate.
 Next-round naming item (list only): `ZR GS Tree`. The same river note explicitly places it in the bean seller's
 soft soil, not a tree. No correction made. There are no other Skulltula label/where pairs in the baseline
 catalog to review; no wider naming audit claimed.
+
+## Kareem's app review — 9 December 2026
+
+Kareem reviewed `screenshots/1280-blue-fire-bottle.png`: the Checks tab, Ice Cavern Map Chest, and its
+**Needs supplies** block. He also reviewed the name `Zora River: Waterfall Ivy Skulltula`.
+Asked whether the block reads clearly and whether the name is right, his answer was, verbatim:
+**"2. Looks good."** Both the block's wording and the name are accepted from this app look.
+
+This was a picture review, not a game row. Kareem did not generate a Token seed; it does not establish
+in-game behavior or a check of the renamed row in a newly generated seed.
+
 
 ## Supply detail wording
 
@@ -91,6 +102,5 @@ Private capture paths, relative to the verification-artifact folder (not committ
 `screenshots/1280-bugs-bottle.png`, and their `620-` counterparts. Headless Chromium renders at both widths;
 the narrow layout puts the detail panel below the list. No visible browser or game was opened.
 
-Proposed hands check: 2 minutes in Checks, point at an Ice Cavern Blue Fire check, confirm the bottle line and
-map-room directions; find the corrected river row in a newly generated Token seed. No in-game acceptance
-claimed. No other play row is needed; no full release gate or human play is certified here.
+The app wording and name are accepted above. The renamed row in a newly generated Token seed and in-game
+behavior remain unplayed; no full release gate or human game row is certified here.
