@@ -660,6 +660,11 @@
       "commit": "4daf2e3a9c0645858b1890bb39dd6e1f7fe5eff5",
       "snapshot": "f78c8d8a1b194076",
       "tag": "v0.3.8"
+    },
+    "0.3.9": {
+      "commit": "9de2b5369671becdec721d45c04f0f7c1747e8a7",
+      "snapshot": "f78c8d8a1b194076",
+      "tag": "v0.3.9"
     }
   }
 }

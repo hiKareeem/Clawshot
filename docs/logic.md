@@ -277,8 +277,9 @@ the [route evidence](../plans/rounds/r24-rupees.md#final-native-route-observatio
   so its necessity remains untested and conservatively retained. River sources need no local
   equipment at either age; the region's existing wall/entrance gates remain.
 - Crater gully uses adult + Goron Tunic + Longshot: ordinary post entry and return were played.
-  The ridge additionally requires Scarecrow's Song (`Distant_Scarecrow`), accepted as
-  **evaluated + data**, not played; Longshot deliberately replaces the evaluated Hookshot tier.
+  The ridge additionally requires a playable Scarecrow's Song. It was scouted and checked
+  against the game's files, but not played through. Logic requires the Longshot, not the
+  short Hookshot.
   No child, bean or summit-drop alternative is inferred.
 - All eight Dampé course sources retain the existing Hookshot entry/windmill-return envelope.
   The two questioned branches were collected in a later race, so none is first-race-only.

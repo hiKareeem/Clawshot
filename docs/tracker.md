@@ -11,6 +11,12 @@ floor-key checks read their native saved collection Bools, not actor-Hash record
 guard or finding a jail key elsewhere does not by itself complete its floor-reward check.
 These new source adapters and their played tracker updates still await in-game acceptance.
 
+New seeds call the waterfall-wall Skulltula **Zora River: Waterfall Ivy Skulltula**; seeds made
+before 0.3.10 keep their generated names. Kareem accepted this proposed name and the Blue Fire
+bottle wording on 9 December 2026. He reviewed one Checks-tab screenshot, not a game; the renamed
+check has not been checked in a newly generated seed with **Gold Skulltula tokens** on
+([app review](../plans/rounds/r29-names-wording.md#kareems-app-review--9-december-2026)).
+
 ## Start tracking
 
 1. Generate a seed, or **View seed** under Generate → My seeds.
@@ -85,8 +91,12 @@ on supplies. Hollow and filled diamonds distinguish supplies to fetch from stock
   either too few Deku Sticks, Deku Nuts, Magic Beans or rupees, or a resource the logic expects you to get
   from a reachable source (a drop, bugs or a vanilla purchase) rather than stock your save holds. Point at
   the check: the side panel's **Needs supplies** row lists each shortfall, with how many you hold, how many
-  the route needs and how many you are short, and where you can restock. It also names each assumed source:
-  its event (for example `Deku Stick Drop`), its reachable region(s), the age that can get it and its rule.
+  the route needs and how many you are short, and where you can restock. For an assumed source,
+  it says what to fetch, where to get it and whether to go as child or adult, rather than showing
+  internal event names and rule expressions. For bottled resources it says **Bottle available:**
+  **yes (empty it first if needed)**, **no** or **unknown in this save**. If a route depends on
+  freeing Ruto's Letter's bottle, it tells you to deliver the letter to King Zora in Zora's Domain
+  as child. A listed source means the logic expects you can get it, not that you carry it now.
   It shows one sufficient route; alternatives may exist.
 - A filled diamond, **Supplies on hand**: the route uses Deku Sticks, Deku Nuts, Magic Beans or rupees your
   save holds enough of now. Using them up (your last stick, nut or bean, or spending below a price) closes
