@@ -1104,8 +1104,9 @@ Native jail-door spending remains unchanged.
 
 A candidate repair isolates each guard's reward from other guard packs' load order,
 without changing the pool, access rules or native pickup-only completion.
-Its ordinary pickup path passed on **Longshot 4.0.0**, but the current-build control
-also passed: the reward-loss cure remains unproven.
+One paired run on **Longshot 4.0.0** showed a net 20-rupee loss on released code that
+the repair did not show. Which pickup lost it, and whether it shares the original
+fault's cause, are not established.
 [File evidence and play scope](../plans/rounds/r29-fortress-guards.md).
 
 The experimental `--dungeon-items all_anywhere` (UI: **All dungeon items anywhere**) also

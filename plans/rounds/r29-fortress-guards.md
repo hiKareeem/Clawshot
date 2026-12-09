@@ -1,6 +1,6 @@
 # Round 29 — Fortress guard rewards
 
-Status: built and file-tested; ordinary path **PLAYED on Longshot 4.0.0**. Reward-loss cure remains unproven.
+Status: built, file-tested and **PLAYED on Longshot 4.0.0**: one paired row shows a net 20-rupee loss on released code, absent with the repair. Pickup attribution and the stream fault's cause remain unproven.
 Trigger: **a played report on Longshot 4.0.0**. Mechanisms only; no player's recipe, saves or output.
 
 ## Native contract
@@ -197,7 +197,7 @@ Product code changed only in [jail_keys.py](../../src/clawshot/patch/jail_keys.p
 The [test file](../../tests/test_jail_keys.py) adds 16 synthetic and 16 native matrix
 cases and updates the existing inverse oracle. No `resources.toml` entry was added.
 
-**Maintainer decision after play:** the app help and README Known issue warnings remain.
+**Maintainer decision after the 8 December rows:** the app help and README Known issue warnings remain.
 An ordinary-path pass does not retire the warning when the control also passes.
 Any future replacement is a separate documentation commit, with old/new wording
 approved first, and must state that seeds made before the fix are not repaired.
@@ -239,11 +239,11 @@ context; the staged state neither guaranteed that prerequisite nor proved it imp
 It was an ordinary-path check, not a reliable reproducer. The proposed same-session
 explanation remains inferred, and the precise missing-payout account is still unproved.
 
-## Shortest discriminating pair — proposed, not a known reproducer
+## Discriminating pair design (before play)
 
-A claim that a new row **does reproduce** cannot be made from these files alone.
-The following is the shortest available probe of the decoded shared-member mechanism,
-with a falsifiable result rather than another assumed loading order.
+Before these rows were played, no reproducer was established. The following was the
+design for a probe of the decoded shared-member mechanism, not a guarantee of a
+particular runtime result. The actual evidence and limits are recorded below.
 
 Use the approved round-18 once-only fixture's **slot_02**, selected alone: guard016
 already defeated, source04 **uncollected**, guards013–015 alive and their sources
@@ -261,11 +261,13 @@ Each arm has a **5 minute 30 second cap** and only **one new fight, guard013**:
    No teleport, title/Continue, room-reset workaround or runtime restart between the
    two rewards. The other living guards are not fought.
 3. Take 01, or make one hall revisit if it is unseen. Expected correct grant:
-   **+20 rupees and no key**. Retain a save/counter checkpoint **before** taking 04;
-   save without quitting. Record model/message and whether the source became collected.
+   **+20 rupees and no key**. Record model/message and immediate counters.
 4. Return to 04 and take it. Expected correct grant: **+1 Fortress held/found key,
-   no further rupees**. Retain a second checkpoint. Do not spend the key.
-   Separate checkpoints are necessary: swapped rewards could give correct final totals.
+   no further rupees**. Do not spend the key; menu-save at the end.
+
+The design originally requested an intermediate checkpoint. Each played row used
+**one menu save at the end and no retained middle save**. Per-pickup reports do not
+independently establish intermediate saved balances or flags.
 
 | Arm | Input | Interpretation |
 |---|---|---|
@@ -278,7 +280,56 @@ grants are correct, stop: not reproduced; the simple shared-cache explanation re
 insufficient for this sequence. Do not retry unchanged or silently choose another order.
 This probes live resource overlap, not a replay of all four guard defeats.
 
-No seed build or new flag-state baseline is needed; only the maintainer's usual staging
-of existing packets and the selected approved slot. No lock, build, test, driver or game
-was run for this writing-only follow-up. Product code and the earlier file proofs are
-unchanged; the warning stays.
+The pair required no new seed build or edited flag-state baseline. Product code and
+the earlier file proofs are unchanged. The following play record supersedes its
+pending status; no test, build, driver or game was run to write this record.
+
+## Played paired follow-up — 9 December 2026
+
+**PLAYED by Kareem on Longshot 4.0.0**, with save readings and row-hash comparison
+reported by the maintainer:
+
+- `FORTRESS-TWO-REWARDS-NOW-v1`: released `9de2b536` / v0.3.9 code, 10:08–10:14.
+- `FORTRESS-TWO-REWARDS-FIX-v1`: `881c7d58` code, 10:48–10:52.
+- **One pair, one gameplay order:** 04 lying untaken → beat guard013 → take 01 → take 04.
+  Each row used the identical selected round-18 `slot_02` baseline and one menu save
+  at the end. There was **no middle save**.
+
+The maintainer's hash comparison found the baselines identical, code differing in
+`jail_keys.py` only, and seed files differing in the SmallKey02 and 03 packs, the added
+04 pack and the size table. This comparison was reported, not rerun for this record.
+
+| Saved state | IsGet01–04 | CurrentRupee | Fortress SmallKeyNum | SmallKeyTotalNum |
+|---|---|---:|---:|---:|
+| Shared baseline | `....` | 148 | 0 | 0 |
+| NOW autosave, 10:12:32 | `....` | 148 | 0 | 0 |
+| NOW final menu save, 10:14:33 | `X..X` | 148 | 1 | 1 |
+| FIX autosave, 10:50:41 | `....` | 148 | 0 | 0 |
+| FIX final menu save, 10:52:53 | `X..X` | 168 | 1 | 1 |
+
+The baseline had only guard016 defeated; both pre-pickup autosaves had guards013 and
+016 defeated. Those autosaves precede either recorded collection; they are not S1.
+
+Kareem's subsequent words, verbatim:
+**“I remember the rupee counter incrementing but didn't check it on the menu screen.
+FIX: everything as expected.”** The first sentence refers to **NOW** and remains on
+record; it must not be rewritten as an observation that its counter never rose.
+
+Three retained FIX pictures show **“You got a red rupee!”** with a key model at the
+lower central cell, the pause menu reading **168/500**, and **“You found a small key!”**.
+The FIX final saved state matches the predicted combined result.
+
+**Bounded PLAYED result:** a **net 20-rupee loss on released code that the fix does not
+show**, in this one pair and this one order on Longshot 4.0.0. This is not attribution
+of that loss to either pickup. There is no independently retained intermediate save:
+neither “01 never paid” nor “04 removed it” is established, and final totals alone
+cannot allocate the individual grants.
+
+**INFERRED:** compatibility with the earlier stream fault and with the decoded
+shared-member conflict. The same runtime cause as the stream fault is **not proven**;
+cache publication/load order was not forced or established by this pair.
+Do not promote the prior source-specific working account to a played mechanism.
+No all-orders, all-combinations, repeat/reload or universal-cure claim follows.
+
+No product change or new run accompanies this record. The app help and README
+Known issue wording is unchanged; any replacement still requires separate approval.
