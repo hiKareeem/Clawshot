@@ -137,9 +137,10 @@ These are maintainer steps, not actions performed by this change.
    GitHub's generated TXT challenge. Keep that TXT record. GitHub recommends
    verification to reduce domain-takeover risk; do not invent the challenge.
 3. In repository **Settings → Pages → Custom domain**, enter `clawshot.link`
-   and Save **before changing DNS**. The committed `site/CNAME` records the
-   intended name, but GitHub ignores CNAME files for custom Actions publishing:
-   the repository setting is required.
+   and Save **before changing DNS**. `site/CNAME` is **kept**, solely as a
+   record of the intended domain. With this Actions deployment, GitHub ignores
+   the CNAME file: the repository's Pages custom-domain setting, not that file,
+   sets the domain.
 4. At the domain's DNS provider, replace conflicting apex website records with
    all four GitHub Pages **A** records, host `@`:
    `185.199.108.153`, `185.199.109.153`, `185.199.110.153`,
@@ -168,11 +169,17 @@ pointing at an unconfigured site. Do not leave a dangling unverified domain.
 
 ## Separate README proposal
 
-The README proposal is kept in its own commit so it can be omitted independently.
-It links players to the site and retains run-from-source, contributions and
-credits/licence material. The former At a glance, Status, Recent in-game checks,
-automated checks and Known issues are retained in a separate record under plans;
-relative links are rebased for the new location rather than discarded.
+The unchanged accepted proposal is preserved on `r29/site-readme` at
+`41a69e7ec0896c662f0f36a0788e7027462c89c9`. Its proposal files are `README.md`
+and `plans/player-status.md`.
+
+The website-only `r29/site` branch restores README byte-identically to published
+main `2ec89d706cf576b112d69eda84e27d5690e5b6cb` and removes
+`plans/player-status.md`. Its diff contains only `site/`, the Pages workflow
+and this round file. No rebase or history rewrite is involved.
+
+The following preservation results describe the separate proposal, not the
+website branch's current files.
 
 The optional README is reduced from the published README's 596 to 95 lines.
 The source block from At a glance through Known issues now contains 414 lines,
@@ -196,5 +203,6 @@ navigation, responsive crops, JavaScript-disabled reading and reduced motion
 passed. All twelve screenshots were viewed, including native-size release
 detail crops. Contrast measured 6.27:1 to 16.03:1 across eight text/ground pairs.
 No product gates, pytest, seed build or game were run.
-Actual GitHub Actions deployment, domain/DNS and HTTPS remain untested until
-maintainer setup; design is accepted, but final content review is still pending.
+Design and content are accepted. Actual Actions deployment, domain/DNS and
+HTTPS remain untested until maintainer setup. Nothing was pushed, enabled
+or published by this work.
