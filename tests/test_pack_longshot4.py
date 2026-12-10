@@ -324,8 +324,10 @@ def test_launcher2_missing_build_or_profile_is_actionable_not_legacy_fallback(ho
         paths[missing].unlink()
     result = detect(home4.launcher)
     assert not result.supports_mods and result.reason
-    if missing in ("frontend", "game", "version"):
+    if missing == "frontend":
         assert "Build the game in the Longshot Launcher" in result.reason
+    elif missing in ("game", "version"):
+        assert "make a profile with no mods" in result.reason
     elif missing == "profile":
         assert "current profile" in result.reason
     else:
@@ -574,11 +576,11 @@ def info_result(up_to_date=True, code=0, *, nested=True):
 def test_preflight_refuses_stale_missing_or_failed_builds_without_start(home4, seed, monkeypatch, up_to_date, code):
     plan = runtime.launch_plan(seed, home4.launcher)
     monkeypatch.setattr(runtime.subprocess, "Popen", lambda *a, **k: pytest.fail("must not start"))
-    with pytest.raises(PackError, match="Start the game once from the Longshot Launcher") as refusal:
+    with pytest.raises(PackError, match="make a profile with no mods") as refusal:
         runtime.start_game(plan, process_lister=lambda: [], runner=lambda *a, **k: info_result(up_to_date, code))
     assert not Path(plan["log"]).exists()
-    assert "finish preparing, then quit and press Play again" in str(refusal.value)
-    assert "never been built" in str(refusal.value)
+    assert "press Play once, close the game" in str(refusal.value)
+    assert "keep that profile selected, then check again" in str(refusal.value)
 
 
 @pytest.mark.parametrize("output", ["", "not-json", "[]", '{"info":null}', '{"build":{}}'])

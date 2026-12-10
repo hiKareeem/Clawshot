@@ -55,8 +55,10 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
     `%LOCALAPPDATA%\Longshot\data` on Windows, `Longshot/data` beside the portable launcher, or
     `~/.local/share/longshot` on Linux ([Longshot folder guide](https://longshot.magicbean.dev/saves/#where-the-files-go)).
     Clawshot plays the Longshot 4 version your current launcher profile uses, or the launcher's default version when the profile names none. If that version is not built, Clawshot says so and does not switch to another one.
-    Build it in the launcher and Detect again. Each Play follows that choice even for a seed already
-    started on another 4.x version; keep your current launcher profile on 4.0.0 to stay there.
+    If Clawshot asks for a plain game copy:
+    In the Longshot Launcher, make a profile with no mods, choose this Longshot version for it, press Play once, close the game, keep that profile selected, then check again.
+    A seed never uses your launcher profile's extra mods, including the speedrun timer.
+    Each Play follows that choice even for a seed already started on another 4.x version; keep your current launcher profile on 4.0.0 to stay there.
     Recorded Play checks used 4.0.0; 4.1.0 is not tested;
   - a Hookshot or Longshot 3.x game folder holding `bin` (`bin/hookshot.exe` or `bin/longshot.exe` on
     Windows, `bin/hookshot` or `bin/longshot` on Linux). Selecting a 3.x game folder directly still uses 3.x;
@@ -128,16 +130,17 @@ the pack's checked launch code. For **Hookshot and Longshot 3.x**, it starts the
 the folder-root launcher, with `HOS_MODS=output`, `--user output/user`, no `HOS_FS_OVERLAY`, and the game's
 update check off. For **Longshot 4**, Play starts the built version's `Longshot.exe` (Linux: `Longshot`)
 with the seed's own profile ([Longshot advanced setup](https://longshot.magicbean.dev/settings/advanced/)).
-It checks the build is up to date immediately before starting. If refused, start the game once from
-the Longshot Launcher, let it finish preparing, quit, then try Play again. Build it there first if
-it has never been built. A version change between the check and start, or a game-requested restart,
-can still open Longshot's normal build window; see the [seed-pack guide](seed-pack.md#longshot-4-play).
+It checks the build is up to date immediately before starting. If refused:
+In the Longshot Launcher, make a profile with no mods, choose this Longshot version for it, press Play once, close the game, keep that profile selected, then check again.
+A seed never uses your launcher profile's extra mods, including the speedrun timer.
+A version change between the check and start, or a game-requested restart, can still open Longshot's
+normal build window; see the [seed-pack guide](seed-pack.md#longshot-4-play).
 Clawshot does not start an emulator.
 
-**After a Longshot or graphics driver update:** Play may ask you to start the game once from the
-Longshot Launcher. Let it finish preparing, quit, then press **Play** in Clawshot again. If the game
-has never been built, build it in the launcher first. An already-built game may only need preparation
-after an update, not a full rebuild. Clawshot does not run that preparation for you.
+**After a Longshot or graphics driver update:** Play may ask for the plain game to be prepared again.
+In the Longshot Launcher, make a profile with no mods, choose this Longshot version for it, press Play once, close the game, keep that profile selected, then check again.
+An already-built plain game may only need preparation after an update, not a full rebuild.
+Clawshot does not run that preparation for you.
 
 Each new output includes `clawshot-seed.json` with its seed number, settings, file digest,
 Clawshot version and supported game build. Play checks this record and the seed contents, not
@@ -430,9 +433,9 @@ Not every item or route has been played.
   since 2026-11-13.
 - **Longshot 4:** get the Longshot Launcher from <https://longshot.magicbean.dev/download>.
   Clawshot plays the Longshot 4 version your current launcher profile uses, or the launcher's default version when the profile names none. If that version is not built, Clawshot says so and does not switch to another one.
-  Build that version from your own dump. On Game, choose the launcher folder or its data folder and press
-  **Detect**. If Play asks for preparation, start the game once there, let it finish preparing,
-  quit and try Play again. Build it there first if it has never been built.
+  On Game, choose the launcher folder or its data folder and press **Detect**. If building or preparation is needed:
+  In the Longshot Launcher, make a profile with no mods, choose this Longshot version for it, press Play once, close the game, keep that profile selected, then check again.
+  A seed never uses your launcher profile's extra mods, including the speedrun timer.
   The seed's save and settings files are kept. Its Longshot version, language, upscaler and game copy follow your current launcher profile each time you press Play.
   Recorded Play checks used 4.0.0; 4.1.0 is not tested.
 - **Longshot 3.x:** choose the game folder containing `bin/longshot.exe` on Windows or `bin/longshot`
