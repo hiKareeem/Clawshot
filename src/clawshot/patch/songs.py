@@ -466,7 +466,10 @@ def patch_actor_info(
     if pickups:
         from clawshot.patch import pickup_builder  # pickup_builder -> songs
 
-        new = pickup_builder.actor_info_rows(rows, getitem.SONG_MODELS, packs=packs, contracts=contracts)
+        actors = (
+            getitem.SONG_MODELS if contracts is None else [song for song in getitem.SONG_MODELS if song in contracts]
+        )
+        new = pickup_builder.actor_info_rows(rows, actors, packs=packs, contracts=contracts)
     return _insert(document, ACTOR_INFO, new)
 
 
@@ -547,10 +550,9 @@ def native_inputs(*, pickups: bool = False) -> tuple[str, ...]:
 
 def build(romfs: str | Path, *, pickups: bool = False, contracts: Mapping[str, Iterable] | None = None) -> Delivery:
     """The song get effects for a seed: changes to the ELink table, ``static``, the song packs and ActorInfo; with
-    ``pickups`` also the twelve songs' pickup packs as new files and their rows in ActorInfo, GameActorInfo and
-    PouchActorInfo (no seed asks for them until a feature places them), one per contract of ``contracts`` (song ->
-    the contracts of the location types the seed shuffles, ``pickup_builder.seed_contracts``; default the plain one,
-    plan 23.6). Raises :class:`PatchError` when a native input is missing or not as the record describes it."""
+    ``pickups`` also pickup packs and rows for the songs/contracts named in ``contracts`` (all twelve songs' plain
+    pickups when omitted). Native song display changes remain settings-selected; seed composition supplies only
+    placed floor pickups and required Skulltula donors. Raises :class:`PatchError` for missing or unsupported inputs."""
     romfs = Path(romfs)
     for path in native_inputs(pickups=pickups):
         if not (romfs / path).is_file():
@@ -576,10 +578,13 @@ def build(romfs: str | Path, *, pickups: bool = False, contracts: Mapping[str, I
         ACTOR_INFO: partial(patch_actor_info, pickups=True) if pickups else patch_actor_info,
     }
     new_files = {}
-    if pickups:  # the twelve floor pickups, from the shared builder (option "song": the ocarina with this effect)
+    if pickups:  # only the selected world pickups; native song display changes still cover every song
         from clawshot.patch import pickup_builder  # pickup_builder -> songs
 
-        built = pickup_builder.build(romfs, getitem.SONG_MODELS, contracts=contracts)
+        actors = (
+            getitem.SONG_MODELS if contracts is None else [song for song in getitem.SONG_MODELS if song in contracts]
+        )
+        built = pickup_builder.build(romfs, actors, contracts=contracts)
         packs = built.members
         changes[ACTOR_INFO] = partial(patch_actor_info, pickups=True, packs=packs, contracts=contracts)
         changes[GAME_ACTOR_INFO] = built.changes[GAME_ACTOR_INFO]

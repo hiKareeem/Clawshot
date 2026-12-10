@@ -240,12 +240,11 @@ def token_donor(actor: str) -> bool:
 
 
 def seed_contracts(actors: Iterable[str], shuffle: Iterable[str]) -> dict[str, tuple[Contract, ...]]:
-    """Grant actor -> the contracts of its pickups a seed builds (W18, plan 23.6: by settings, not placements): the
-    contract of each location type in ``shuffle`` that admits the item, has a world pickup and shows it on the
-    generated body (a native item's variant kinds, ``Table.variant_kinds``: never where the game's own actor stands),
-    and the :data:`TOKEN_DONOR` contract when Token is shuffled and the item is a Skulltula donor; in
-    ``pickup_table.CONTRACTS`` order. The contract is the location type's data, never the item's. Raises
-    :class:`PatchError` for an actor no shuffled location type collects a pickup of."""
+    """Grant actor -> its settings-compatible contract ceiling (W18, plan 23.6), not actual seed output: the
+    contract of each admitting shuffled kind that uses the generated body, plus :data:`TOKEN_DONOR` when Token
+    is shuffled and the actor is a song/ocarina donor, in :data:`pickup_table.CONTRACTS` order.
+    Seed composition selects actual placed pairs separately. The contract is location data, never item policy.
+    Raises :class:`PatchError` for an actor with no compatible shuffled pickup kind."""
     table, shuffle = pickup_table.table(), set(shuffle)
     out = {}
     for actor in dict.fromkeys(actors):

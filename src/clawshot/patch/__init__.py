@@ -92,7 +92,7 @@ SONG_GET_EFFECTS = "song_get_effects"
 OCARINA_PICKUPS = "ocarina_pickups"
 WORLD_PICKUPS = "world_pickups"
 OPTIONAL_STEPS = (OCARINA_GET_MODEL, SONG_GET_EFFECTS, OCARINA_PICKUPS, WORLD_PICKUPS)
-"""Settings-selected public display steps, including table-admitted generated world pickups."""
+"""Public display-step names: native cosmetics follow settings; world pickup bodies follow actual placements."""
 
 
 def make_seed(
@@ -235,58 +235,13 @@ def make_seed(
     flags = list(custom.flags)
     new_files = dict(custom.new_files)
     token_rows: tuple[tokens.SourceChange, ...] = ()
-    from clawshot.patch import getitem, ocarina_pickup, songs
+    from clawshot.patch import ocarina_pickup
 
-    # Built here, composed at their usual place below: a Skulltula pickup may take one of their actors as its donor.
-    # Both run when the settings could produce what they show (PR #41's rule, the maintainers' option 2); a placement
-    # the rule does not cover is refused rather than shown wrongly (S8).
+    # Build only placed world actors/contracts; keep native display cosmetics settings-selected and include
+    # the plain song/ocarina donors actually needed by Skulltulas.
     shuffled_placements = {name: out.placements[name] for name in out.shuffled}
-    song_pickups = songs.pickups_possible(settings.shuffle, settings.songs)
-    # One pickup per item and contract of a shuffled location type (plan 23.6, W18: by settings, not placements).
-    song_contracts = pickup_builder.seed_contracts(getitem.SONG_MODELS, settings.shuffle) if song_pickups else None
-    song_delivery = (
-        songs.build(romfs, pickups=song_pickups, contracts=song_contracts)
-        if songs.songs_can_move(settings.shuffle)
-        else None
-    )
-    if song_delivery is None and (moved := songs.moved_songs(out.placements, out.world, table)):
-        raise PatchError(f"{moved} hold a moved song, but the settings do not run the song get effects")
-    if not song_pickups and (placed := songs.placed_pickups(shuffled_placements, out.world, table)):
-        raise PatchError(f"{placed} hold a song as a world pickup, but the settings do not build the song pickups")
-    ocarina_delivery = None
-    if ocarinas := ocarina_pickup.pickups_for(settings.shuffle):
-        # The ocarinas' glow reuses the songs' light clone in static: added here only when no song step adds it.
-        ocarina_delivery = pickup_builder.build(
-            romfs,
-            ocarinas,
-            with_static=song_delivery is None,
-            contracts=pickup_builder.seed_contracts(ocarinas, settings.shuffle),
-        )
-    elif ocarinas := ocarina_pickup.needed(shuffled_placements, out.world, table):
-        raise PatchError(f"{ocarinas} sit at world pickups, but the settings do not run the ocarina pickups")
-    # Every other generated item the table admits at a shuffled kind (W18), and the variants of the game's own floor
-    # actors where a shuffled kind does not take the game's own actor (plan 23.6, W50, W53).
-    world_items = [*pickup_builder.items_for(settings.shuffle), *pickup_builder.variants_for(settings.shuffle)]
-    # The custom items at a floor source: the seed's own actors, built from the packs it has just made.
-    floor_kinds = pickup_table.table().location_types
-    custom_packs = {
-        actor: new_files[custom_items.PACK.format(actor=actor)].data
-        for name, actor in sorted(custom.actors.items())
-        if name not in links.chests
-        and out.world.locations[name].type in floor_kinds
-        and out.world.locations[name].type not in custom_items.GIFT_KINDS
-    }
-    world_items = [*world_items, *custom_packs]
-    world_delivery = (
-        pickup_builder.build(
-            romfs,
-            world_items,
-            with_static=song_delivery is None and ocarina_delivery is None,
-            item_packs=custom_packs,
-            contracts=pickup_builder.seed_contracts(world_items, settings.shuffle),
-        )
-        if world_items
-        else None
+    song_delivery, ocarina_delivery, world_delivery = _pickup_deliveries(
+        romfs, out, settings, table, custom, links, shuffled_placements
     )
     # W35 sets the canonical song/ocarina PouchGetType to Large in every seed; scripted scenes can retain their get.
     changes += (pickup_builder.large_get_changes(),)
@@ -514,6 +469,104 @@ def make_seed(
 
         changes += (fairy_prices.changes(settings),)
     return SeedOutput(out, links, plan, changes, fast_files, item_names, new_files, token_rows, tuple(steps))
+
+
+def _placed_pickup_contracts(
+    out: Seed, table: item_actors.ItemActors, custom: custom_items.CustomItems
+) -> dict[str, tuple[pickup_table.Contract, ...]]:
+    """Placed floor bodies and required Skulltula donors, not the settings' eligible item/contract ceiling."""
+    from clawshot.patch import pickup_builder
+
+    compatibility = pickup_table.table()
+    wanted: dict[str, set[pickup_table.Contract]] = {}
+    for name in out.shuffled:
+        kind, item = out.world.locations[name].type, out.placements[name]
+        if kind == token_policy.SHUFFLE:
+            actor = table.actor(item)
+            if not pickup_builder.token_donor(actor):
+                continue
+            contract = pickup_builder.TOKEN_DONOR
+        elif kind in compatibility.location_types and compatibility.contract(kind).pickup:
+            entry = compatibility.require(item, kind)
+            if compatibility.native_here(entry, kind):
+                continue
+            actor = custom.actors.get(name, entry.actor)
+            contract = compatibility.contract(kind)
+        else:
+            continue
+        wanted.setdefault(actor, set()).add(contract)
+    return {
+        actor: tuple(contract for contract in pickup_table.CONTRACTS if contract in contracts)
+        for actor, contracts in wanted.items()
+    }
+
+
+def _pickup_deliveries(
+    romfs: str | Path,
+    out: Seed,
+    settings: Settings,
+    table: item_actors.ItemActors,
+    custom: custom_items.CustomItems,
+    links: Links,
+    shuffled_placements: Mapping[str, str],
+):
+    """Build the seed's pickup deliveries before composing their shared-table changes."""
+    from clawshot.patch import getitem, ocarina_pickup, pickup_builder, songs
+
+    contracts = _placed_pickup_contracts(out, table, custom)
+    song_pickups = songs.pickups_possible(settings.shuffle, settings.songs)
+    song_contracts = (
+        {actor: contracts[actor] for actor in getitem.SONG_MODELS if actor in contracts} if song_pickups else {}
+    )
+    song_delivery = (
+        songs.build(romfs, pickups=bool(song_contracts), contracts=song_contracts or None)
+        if songs.songs_can_move(settings.shuffle)
+        else None
+    )
+    if song_delivery is None and (moved := songs.moved_songs(out.placements, out.world, table)):
+        raise PatchError(f"{moved} hold a moved song, but the settings do not run the song get effects")
+    if not song_pickups and (placed := songs.placed_pickups(shuffled_placements, out.world, table)):
+        raise PatchError(f"{placed} hold a song as a world pickup, but the settings do not build the song pickups")
+    ocarina_delivery = None
+    possible_ocarinas = ocarina_pickup.pickups_for(settings.shuffle)
+    if possible_ocarinas:
+        ocarinas = [actor for actor in possible_ocarinas if actor in contracts]
+        if ocarinas:
+            ocarina_delivery = pickup_builder.build(
+                romfs,
+                ocarinas,
+                with_static=song_delivery is None,
+                contracts={actor: contracts[actor] for actor in ocarinas},
+            )
+    elif ocarinas := ocarina_pickup.needed(shuffled_placements, out.world, table):
+        raise PatchError(f"{ocarinas} sit at world pickups, but the settings do not run the ocarina pickups")
+    world_items = [
+        actor
+        for actor in (*pickup_builder.items_for(settings.shuffle), *pickup_builder.variants_for(settings.shuffle))
+        if actor in contracts
+    ]
+    floor_kinds = pickup_table.table().location_types
+    custom_packs = {
+        actor: custom.new_files[custom_items.PACK.format(actor=actor)].data
+        for name, actor in sorted(custom.actors.items())
+        if actor in contracts
+        and name not in links.chests
+        and out.world.locations[name].type in floor_kinds
+        and out.world.locations[name].type not in custom_items.GIFT_KINDS
+    }
+    world_items = [*world_items, *custom_packs]
+    world_delivery = (
+        pickup_builder.build(
+            romfs,
+            world_items,
+            with_static=song_delivery is None and ocarina_delivery is None,
+            item_packs=custom_packs,
+            contracts={actor: contracts[actor] for actor in world_items},
+        )
+        if world_items
+        else None
+    )
+    return song_delivery, ocarina_delivery, world_delivery
 
 
 def custom_step(

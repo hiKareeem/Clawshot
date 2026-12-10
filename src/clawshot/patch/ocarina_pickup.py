@@ -55,7 +55,8 @@ KINDS = {ocarina: ("Token", *_TABLE.by_actor(ocarina).kinds()) for ocarina in (F
 def pickups_for(shuffle: Iterable[str]) -> list[str]:
     """Native ocarina identities whose world actors the settings can need, in stable policy order.
 
-    Keep PR #41's settings-selected rule: a Gift kind plus an admitted destination, not actual placements.
+    This is the PR #41 eligibility ceiling: a Gift kind plus an admitted destination. Seed composition builds
+    only the actually placed pickup contracts/donors; native get cosmetics remain selected from settings.
     Both ocarinas are admitted at the three floor kinds; Token admission remains in its own table.
     """
     shuffle = set(shuffle)
