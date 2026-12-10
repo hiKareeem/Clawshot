@@ -112,7 +112,7 @@ def write_pickups(pickup_romfs, destination, placements, *, gift=False, song_mod
     }
     token = "Skulltula" in placements
     if token:
-        places["Skulltula"] = {"type": "Token", "vanilla": "Rupees (5)", "rule": "True"}
+        places["Skulltula"] = {"type": "GS Token", "vanilla": "Rupees (5)", "rule": "True"}
     spec = {
         "start": "Root",
         "goal": "True",
