@@ -777,7 +777,7 @@ def test_banc_writers_preserve_every_other_actors_native_edit(romfs, native_cens
         for source in sources
         if source.kind == FREESTANDING and source.has_save_flag and source.actor in freestanding.HEART_PIECES
     }
-    bosses = {source.id: "Obj_Rupee_Red" for source in sources if source.kind == HEART_CONTAINER}
+    bosses = {source.id: boss_pickup for source in sources if source.kind == HEART_CONTAINER}
     rupee_sources = [source for source in sources if source.kind == RUPEE]
     banc = {path: tree(path) for source in rupee_sources for path in source.files}
     qualified = [rupees.qualify(source, banc, tree(gamedata.GAME_DATA_LIST)) for source in rupee_sources]
