@@ -29,6 +29,11 @@ GENERIC = {
     "Item": "Bendy Tool",
 }
 
+HIDEOUT_KEY = "Small Key (Thieves Hideout)"
+# What a hint calls each family's item: its own name, except the Fortress jail key, which players know by the
+# Gerudo Fortress (round 29); the game's text for its shared actor is only the bare noun.
+SHOWN = {item: item for item in FAMILIES} | {HIDEOUT_KEY: "Small Key (Gerudo Fortress)"}
+
 
 def hint_seed(mode="all_anywhere", kind="random"):
     specs = {item: {"type": family} for item, family in FAMILIES.items()} | {"Bow": {"type": "Item"}}
@@ -96,7 +101,7 @@ def synthetic_romfs(tmp_path, zsdic_pack):
 def test_item_bearing_hints_keep_each_dungeon_in_both_language_archives(synthetic_romfs, mode, kind):
     seed = hint_seed(mode, kind)
     names, changes = hint_step(synthetic_romfs, seed, items.load())
-    assert {item: names[item] for item in FAMILIES} == {item: item for item in FAMILIES}
+    assert {item: names[item] for item in FAMILIES} == SHOWN
     assert names["Bow"] == "Bendy Tool"
     dictionaries = zsdic.Dictionaries.from_romfs(synthetic_romfs)
     assert set(changes) == {text.archive_path(lang) for lang in ("USen", "EUde")}
@@ -107,6 +112,7 @@ def test_item_bearing_hints_keep_each_dungeon_in_both_language_archives(syntheti
         for hint in seed.hints:
             line = shown(new.messages[hint.label])
             assert names[hint.item] in line, (path, hint, line)
+            assert "Hideout" not in line, (path, hint, line)
             new.messages[hint.label] = old.messages[hint.label]
         assert new == old
         after[census.GOSSIP_MESSAGES] = before[census.GOSSIP_MESSAGES]
@@ -121,7 +127,8 @@ def test_item_bearing_hints_keep_each_dungeon_in_both_language_archives(syntheti
             key: value for key, value in new_hint.items() if key != "text"
         }
     note = play_note(seed, new_log)
-    assert all(item in note for item in FAMILIES)
+    assert all(label in note for label in SHOWN.values())
+    assert "Thieves Hideout" not in note
 
 
 def test_non_dungeon_hint_keeps_its_exact_old_name_and_archive_bytes(synthetic_romfs):

@@ -32,6 +32,7 @@ from clawshot.census import hints
 from clawshot.formats import byml, evfl, msbt, sarc, zsdic
 from clawshot.formats.msbt import Part, Tag
 from clawshot.generate import hints as stone_hints
+from clawshot.generate import names as location_names
 from clawshot.generate.hints import FIELD_END, FIELD_START
 from clawshot.patch.dampe_safety import REFUSAL_MESSAGE
 from clawshot.patch.items import ItemActors
@@ -54,6 +55,7 @@ HIGHLIGHT = b"\x00\x00"  # the colour other lines give a name they stress
 # stayed highlighted to the end of the line).
 RESET = b"\xff\xff"
 PAGE_BREAK = Tag(0, 4, b"")
+NEUTRAL_HOOKSHOT_DIRECTIONS = "There are many paths ahead. Choose your next destination with care."
 SHEIK_MESSAGES = "EventFlowMsg/Npc_Hylia_Sheik_Adult.msbt"
 SHEIK_TOOL_LABELS = ("Talk_01", "Talk_03")
 SHEIK_ARRIVAL_MESSAGES = "EventFlowMsg/Dm_TimeTemple_0055.msbt"
@@ -263,7 +265,7 @@ def gossip_flow_transform(data: bytes) -> bytes:
 
 def item_names(romfs: str | Path, items: Iterable[str], table: ItemActors) -> dict[str, str]:
     """Each logic item's name as :data:`NAME_LANGUAGE` writes it (its ``<key>_Name``, without grammar tags); an item
-    without an actor in ``table`` keeps its logic name.
+    without an actor uses its display-catalog alias, or keeps its logic name when no alias exists.
 
     A progressive family (``clawshot.progressive.CHAINS``) keeps its family label ("Progressive Hookshot"): its
     native grant and get-window name depend on the tier owned when it is opened, so the base actor's name would be
@@ -271,11 +273,17 @@ def item_names(romfs: str | Path, items: Iterable[str], table: ItemActors) -> di
     from clawshot.progressive import CHAINS
 
     names = {}
+    fallback = None
     wanted = []
     for item in sorted(set(items)):
         actor = None if item in CHAINS else table.actors.get(item)
         if actor is None:
-            names[item] = item
+            if item in CHAINS:
+                names[item] = item
+            else:
+                if fallback is None:
+                    fallback = location_names.item_names()
+                names[item] = fallback.get(item, item)
         else:
             wanted.append((item, actor))
     if not wanted:
@@ -414,7 +422,7 @@ def sheik_hint_changes(romfs: str | Path, hookshot_locations: Sequence[str]) -> 
         location = min(hookshot_locations)
         line = f"Seek the Hookshot at {FIELD_START}{location}{FIELD_END}."
     else:
-        line = "There are many paths ahead. Choose your next destination with care."
+        line = NEUTRAL_HOOKSHOT_DIRECTIONS
 
     arrival_lines = (
         (
@@ -635,13 +643,15 @@ def giver_hint_changes(
     if tools.intersection(seed.world.start_items):
         clue = "You begin this seed with a Hookshot upgrade."
     else:
-        sources = sorted(name for name, item in seed.placements.items() if item in tools)
-        if sources:
-            location = seed.world.locations[sources[0]]
+        source = stone_hints.hookshot_location(seed)
+        if source is not None:
+            location = seed.world.locations[source]
             area = stone_hints.hint_area(seed.world, location.region)
             if area is None:
-                raise PatchError(f"{sources[0]}: no region-level hint area for the diary")
+                raise PatchError(f"{source}: no region-level hint area for the diary")
             clue = f"A Hookshot upgrade rests in {FIELD_START}{stone_hints.area_name(area)}{FIELD_END}."
+        elif any(item in stone_hints.HOOKSHOT_ITEMS for item in seed.placements.values()):
+            clue = NEUTRAL_HOOKSHOT_DIRECTIONS
         elif seed.settings.areas:
             clue = "No Hookshot upgrade is placed in the shuffled areas."
         else:

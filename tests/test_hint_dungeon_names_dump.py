@@ -3,7 +3,7 @@
 from dataclasses import replace
 
 import pytest
-from test_hint_dungeon_names import FAMILIES, hint_seed, legacy_hint_changes, shown
+from test_hint_dungeon_names import FAMILIES, SHOWN, hint_seed, legacy_hint_changes, shown
 
 from clawshot.census import hints as census
 from clawshot.formats import msbt, rstb, sarc, zsdic
@@ -26,7 +26,7 @@ def test_native_dungeon_qualifiers_reach_every_language_without_other_resource_e
     names, repaired = hint_step(romfs, seed, table)
     original = legacy_hint_changes(romfs, seed, old_names)
     assert set(repaired) == set(original)
-    assert {item: names[item] for item in FAMILIES} == {item: item for item in FAMILIES}
+    assert {item: names[item] for item in FAMILIES} == SHOWN
     assert names["Bow"] == old_names["Bow"]
     dictionaries = zsdic.Dictionaries.from_romfs(romfs)
     allocation = rstb.read(dictionaries.decompress(rstb.TABLE_PATH, (romfs / rstb.TABLE_PATH).read_bytes()))

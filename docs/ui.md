@@ -381,7 +381,9 @@ as HTML or remote content.
 Menus and play notes use the remake's names, such as Echo Gem, Fairy Bow and Lon Lon Milk.
 `data/item_names.toml` is display-only: logic/actor/placement identities do not change. Spoiler
 JSON keeps those logical names and includes the corresponding display-name map. Runtime game
-text takes precedence for hints; unknown items keep their existing name.
+text normally takes precedence for hints, with dungeon owners retained. Fortress keys and key rings
+explicitly use Gerudo Fortress wording; their older logical names stay unchanged for compatibility.
+Items without an actor use a display-catalog alias when available; unknown items keep their existing name.
 
 ## Build a UI release
 

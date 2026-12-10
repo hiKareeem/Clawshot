@@ -1162,10 +1162,13 @@ Gossip Stones give English hints in all 16 language archives. `--hints always` i
 `--hints mask` restores the Mask of Truth requirement. The balanced distribution includes required-route,
 barren-area and item hints. Location hints never name junk. The no-mask lines and corrected highlight
 reset were observed in game; that is not certification of every distribution. Sheik's two repeat
-Hookshot directions and the first adult-arrival passage point to a seed location holding the Hookshot
-or a Progressive Hookshot (any copy is the Hookshot while none is owned). With a Hookshot-family
-starting item, or no placed copy in a partial world, the directions are neutral. This also covers free
-time travel, when Sheik leaves after the arrival scene. Kareem checked the useful-area arrival line
+Hookshot directions and the first adult-arrival passage name the same copy as Dampé's diary:
+the Hookshot or Progressive Hookshot in the earliest sphere of the seed's logic playthrough.
+Ties use the check's fixed internal name, not its display label. A placed Longshot is not a target.
+With a Hookshot-family starting item, Sheik stays neutral and the diary keeps its starting-item notice.
+If copies exist but none appears in the playthrough, both give neutral directions rather than guess.
+This also covers free time travel, when Sheik leaves after the arrival scene.
+Kareem checked the useful-area arrival line
 on Longshot 4.0.0 (2026-12-07); it fitted its box ([played check](../plans/rounds/r29-small-fixes.md#gate-and-play-result)). Neutral/start-item branches and other languages
 remain unplayed.
 
@@ -1198,8 +1201,8 @@ the Door of Time as one sentence and the Rainbow Bridge line. Ganondorf's subtit
 his skippable voiced line ([hints play record](../plans/rounds/r20-hints.md)). Other Door and
 bridge modes and languages are not each played.
 
-**Additional static hints (partially played):** Dampé's adult diary points to an area
-holding a Hookshot upgrade, or says when you start with one. With the respective checks
+**Additional static hints (partially played):** Dampé's adult diary names the area of the same
+earliest Hookshot copy as Sheik, or says when you start with one. With the respective checks
 shuffled, child ranch Malon's invitation and pre-lesson repeats name her seed reward,
 and the frogs' first-game offer names its first prize. Like the House previews, these
 source-bound previews may name junk; D29 still filters location hints. Malon keeps the

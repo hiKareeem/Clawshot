@@ -813,7 +813,8 @@ function supplySourcePlace(name) {
     "Land outside Ganon's Castle": ["OGC"], "Kakariko Village": ["Kakariko", "Kak"], "Graveyard": ["GY"],
     "Death Mountain Trail": ["DMT"], "Death Mountain Crater": ["DMC"], "Goron City": ["GC"], "Zora's River": ["ZR"],
     "Zora's Domain": ["ZD"], "Zora's Fountain": ["ZF"], "Lake Hylia": ["LH"], "Gerudo Valley": ["GV"],
-    "Gerudo's Fortress": ["GF"], "Haunted Wasteland": ["Wasteland"], "Desert Colossus": ["Colossus"],
+    "Gerudo's Fortress": ["GF"], "Inside Gerudo's Fortress": ["Gerudo Fortress", "Gerudo's Fortress"],
+    "Haunted Wasteland": ["Wasteland"], "Desert Colossus": ["Colossus"],
   };
   const loosely = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/'/g, "'?").replace(/[- ]/g, "[- ]");
   function shortLabel(label, area) {

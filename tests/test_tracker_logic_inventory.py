@@ -201,6 +201,20 @@ def test_unknown_dungeon_items_are_listed_only_for_the_seeds_own(world):
     assert not [name for name in result.unknown if "Fire Temple" in name]
 
 
+def test_unreadable_fortress_keys_use_player_words_but_keep_the_logic_item(world):
+    missing = inv(world, small_keys={"Thieves Hideout": 4})
+    assert "Gerudo Fortress small keys" in missing.unknown
+    assert not any("Thieves Hideout" in name for name in missing.unknown)
+    prefix = "DungeonInfo.GerudoFortress."
+    known = inv(
+        world,
+        ints={prefix + "SmallKeyNum": 2, prefix + "SmallKeyTotalNum": 4},
+        small_keys={"Thieves Hideout": 4},
+    )
+    assert known.counts["Small Key (Thieves Hideout)"] == 4
+    assert "Gerudo Fortress small keys" not in known.unknown
+
+
 # 5.5
 def test_bottles_follow_has_bottle():
     world = build_world(

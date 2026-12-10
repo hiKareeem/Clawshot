@@ -112,6 +112,7 @@ sometimes = [
 
 # Hint areas: a region's `hint` (OoT Randomizer's HintArea) or, inside a dungeon, its `dungeon`. A region with neither
 # takes the area of the nearest region it is entered from (HintArea.at). ROOT is not an area (Link's pocket).
+# Keep outside and inside visibly distinct: barren and required-route hints use separate area keys.
 [areas]
 KOKIRI_FOREST = "Kokiri Forest"
 LOST_WOODS = "the Lost Woods"
@@ -134,7 +135,7 @@ KAKARIKO_VILLAGE = "Kakariko Village"
 GRAVEYARD = "the Graveyard"
 GERUDO_VALLEY = "Gerudo Valley"
 GERUDO_FORTRESS = "Gerudo's Fortress"
-THIEVES_HIDEOUT = "the Thieves' Hideout"
+THIEVES_HIDEOUT = "inside Gerudo's Fortress"
 HAUNTED_WASTELAND = "the Haunted Wasteland"
 DESERT_COLOSSUS = "the Desert Colossus"
 "Deku Tree" = "the Deku Tree"
