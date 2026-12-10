@@ -82,16 +82,18 @@ Longshot 4 has the build-check limit below.
 Clawshot plays the Longshot 4 version your current launcher profile uses, or the launcher's default version when the profile names none. If that version is not built, Clawshot says so and does not switch to another one.
 It checks that the build is up to date with the version's
 `Longshot.exe` (Linux: `Longshot`) using `info --profile <absolute profile path> --output json`.
-If refused, start the game once from the Longshot Launcher, let it finish preparing, quit and
-retry Play. Build it there first if it has never been built; an existing build may only need
-preparation after an update. Wait for any start or build to finish and quit the game first;
-the launcher window itself may stay open. Play starts the version's frontend, not the inner
+If refused, the plain game copy needs building or preparing. Longshot keeps a separate copy for
+profiles with code mods; Clawshot needs the plain one.
+In the Longshot Launcher, make a profile with no mods, choose this Longshot version for it, press Play once, close the game, keep that profile selected, then check again.
+A seed never uses your launcher profile's extra mods, including the speedrun timer.
+Wait for any start or build to finish and quit the game first; the launcher window itself may stay open.
+Play starts the version's frontend, not the inner
 game executable, with `play --profile <absolute profile path> --output user`
 ([Longshot advanced setup](https://longshot.magicbean.dev/settings/advanced/)).
 
 The check happens immediately before starting, but is not a lock on the installed version. If a version or
 build input changes between the check and start, or the game requests a restart with different build choices,
-Longshot can still open its normal build window. Finish building in the launcher before Play. Longshot's
+Longshot can still open its normal build window. Use the no-mods profile above to finish building before Play. Longshot's
 ordinary logs, caches and recordings can also be written outside the seed profile.
 
 - The first Play copies the verified `seed/romfs` into this pack's `profile/mods/seed/romfs` and explicitly

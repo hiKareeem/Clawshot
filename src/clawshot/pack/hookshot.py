@@ -25,6 +25,10 @@ LAUNCHER_DATA = "LongshotLauncher-data"
 LINUX_LAUNCHER_DATA = ".local/share/longshot/launcher"
 REGISTRY = "builds.json"
 RELEASE = re.compile(r"v?(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?")
+PLAIN_PROFILE_ADVICE = (
+    "In the Longshot Launcher, make a profile with no mods, choose this Longshot version for it, "
+    "press Play once, close the game, keep that profile selected, then check again."
+)
 
 
 def native_suffix(platform: str | None = None) -> str | None:
@@ -241,21 +245,55 @@ def _profile_installation(selected: Path, location: tuple[Path, Path, Path]) -> 
     exe, version, built = _profile_build(version_folder)
     reason = ""
     if not built:
-        reason = (
-            "Build the game in the Longshot Launcher, then check again. This version is not built yet. "
-            f"Clawshot looked at {version_folder}."
+        needs_plain = not version or not (version_folder / "builds/default" / f"longshot-game{exe.suffix}").is_file()
+        has_other_build = False
+        if needs_plain:
+            for build in _subfolders(version_folder / "builds"):
+                if build.name == "default" or not (build / f"longshot-game{exe.suffix}").is_file():
+                    continue
+                try:
+                    label = _version(build, "Longshot")
+                except (OSError, UnicodeError):
+                    continue
+                if label:
+                    has_other_build = True
+                    version = version or label
+                    break
+        if not version and (version_folder / "version.json").is_file():
+            try:
+                name = _object(version_folder / "version.json").get("name")
+            except (OSError, ValueError):
+                name = None  # Optional display metadata must not replace the plain-build check.
+            if isinstance(name, str) and name.strip():
+                version = name.strip()
+        mods = record.get("mods", []) if record is not None else []
+        has_mods = isinstance(mods, list) and any(
+            isinstance(mod, dict) and isinstance(mod.get("id"), str) and not mod["id"].startswith("system/")
+            for mod in mods
         )
+        if needs_plain and (has_other_build or has_mods):
+            reason = (
+                f"{version or 'This version'} is not built yet for Clawshot. "
+                "Longshot keeps a separate copy for profiles with code mods. Clawshot needs the plain copy. "
+                f"{PLAIN_PROFILE_ADVICE} "
+            )
+        else:
+            reason = (
+                "Build the game in the Longshot Launcher, then check again. "
+                f"{version or 'This version'} is not built yet. "
+            )
+        reason += f"Clawshot looked at {version_folder / 'builds/default'}."
         for other in _subfolders(data / "versions"):
             if other.resolve() == version_folder:
                 continue
             try:
-                other_built = _profile_build(other)[2]
+                _, other_version, other_built = _profile_build(other)
             except (OSError, UnicodeError):
                 continue  # An unreadable alternative cannot be offered as a built game.
             if other_built:
                 reason += (
-                    f" A built game was found in {other}: choose that version for your current profile "
-                    "in the Longshot Launcher, then check again."
+                    f" A built game was found in {other} ({other_version}): choose that version "
+                    "for your current profile in the Longshot Launcher, then check again."
                 )
                 break
     elif record is None:

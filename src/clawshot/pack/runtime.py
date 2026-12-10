@@ -11,7 +11,15 @@ import tempfile
 from pathlib import Path
 
 from clawshot.pack import PackError, check_version, generate, tree_digest
-from clawshot.pack.hookshot import LAUNCHER_DATA, PROGRAMS, GameInfo, detect, game_folders, native_suffix
+from clawshot.pack.hookshot import (
+    LAUNCHER_DATA,
+    PLAIN_PROFILE_ADVICE,
+    PROGRAMS,
+    GameInfo,
+    detect,
+    game_folders,
+    native_suffix,
+)
 
 RUNNING_GAME = "Hookshot or Longshot is already running. Quit it, then press Play."
 NO_PLAY = "Play needs Windows or Linux. Open the seed folder and load romfs as a mod in your emulator."
@@ -44,10 +52,7 @@ PROFILE_UNSET_SWITCHES = (
     "LONGSHOT_BUILDER_EXE",  # Selects another builder executable.
     "LONGSHOT_ROOT",  # Selects another tree for the builder's game.
 )
-BUILD_REQUIRED = (
-    "Start the game once from the Longshot Launcher and let it finish preparing, "
-    "then quit and press Play again. If it has never been built, build it in the launcher first."
-)
+BUILD_REQUIRED = "This Longshot version's plain game needs building or preparing. " + PLAIN_PROFILE_ADVICE
 
 
 def profile_exit_refusal(code: int | None) -> str | None:

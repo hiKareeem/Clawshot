@@ -42,8 +42,9 @@ that output. Clawshot is not affiliated with or endorsed by Nintendo.
    uses (the one the launcher's own Play starts), or the launcher's default version when the profile names none,
    even if the launcher also keeps 3.x builds; choosing a 3.x game folder containing `bin` directly still uses 3.x.
    For Hookshot, choose its game folder containing `bin`. Quit any running game and wait for any Longshot start or build to finish,
-   then press **Play**. If Longshot 4 needs preparing, start the game once from the Longshot Launcher,
-   let it finish preparing, quit, then press **Play** again. Build it there first if it has never been built.
+   then press **Play**. If Longshot 4 needs building or preparing:
+   In the Longshot Launcher, make a profile with no mods, choose this Longshot version for it, press Play once, close the game, keep that profile selected, then check again.
+   A seed never uses your launcher profile's extra mods, including the speedrun timer.
    Start a new game unless continuing this seed. Longshot 4 saves in this seed's own `profile/saves`; Hookshot
    and Longshot 3.x keep using `user`. [What Play copies and keeps](docs/seed-pack.md#longshot-4-play).
    Each Play follows that launcher-profile choice, including a seed you already started; it does not
