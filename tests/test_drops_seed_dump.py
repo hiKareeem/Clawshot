@@ -51,7 +51,7 @@ def test_boss_heart_seed_writes_admitted_pickups_without_changing_spawn_or_flags
             assert heart["Gyaml"] == palette[item]
             heart["Gyaml"] = drops.HEART
             expected = byml.read(original_raw)
-            if item not in drops.NATIVE_ITEMS:  # a generated pickup floats above the spot
+            if palette[item] in drops.LIFTED:  # includes native grants using the spot's generated variant
                 native = next(a for a in expected["Actors"] if a["Hash"] == actor_id)
                 assert float(heart["Translate"][1]) == pytest.approx(float(native["Translate"][1]) + drops.FLOOR_LIFT)
                 put_back_lift(heart, native)
@@ -96,7 +96,7 @@ def test_forced_generated_boss_heart_pickup_is_lifted_in_place_without_changing_
             assert native["Gyaml"] == drops.HEART
             assert heart["Gyaml"] == palette[placed]
             heart["Gyaml"] = drops.HEART
-            if table.items[placed].generated:
+            if palette[placed] in drops.LIFTED:
                 put_back_lift(heart, native)
         patch_tree(expected, path, output.plan)
         assert byml.same(actual, expected), (path, byml.difference(expected, actual))

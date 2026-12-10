@@ -770,8 +770,10 @@ def test_banc_writers_preserve_every_other_actors_native_edit(romfs, native_cens
         return transform
 
     chests = {path: chest_transform(path) for path in plan.files()}
+    floor_pickup = drops.TABLE.palette(freestanding.SHUFFLE)["Rupees (20)"]
+    boss_pickup = drops.TABLE.palette(drops.SHUFFLE)["Rupees (20)"]
     hearts = {
-        source.id: "Obj_Rupee_Red"
+        source.id: floor_pickup
         for source in sources
         if source.kind == FREESTANDING and source.has_save_flag and source.actor in freestanding.HEART_PIECES
     }

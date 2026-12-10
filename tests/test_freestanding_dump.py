@@ -1,10 +1,11 @@
 import pytest
+from test_drops_seed_dump import put_back_lift
 
 from clawshot.census import definitions
 from clawshot.census.scan import GAME_DATA_LIST, read_romfs_byml, scan
 from clawshot.formats import byml, zsdic
 from clawshot.generate import Settings
-from clawshot.patch import freestanding, make_seed, pickup_table, write_seed
+from clawshot.patch import drops, freestanding, make_seed, pickup_table, write_seed
 from clawshot.patch.write import patch_tree
 from clawshot.world.search import Search
 
@@ -32,7 +33,8 @@ def test_all_anchored_floor_hearts_keep_permanent_identity_and_only_gyaml_change
     for loc in hearts:
         assert flags[loc.id]["ResetTypeValue"] == 24
         assert flags[loc.id]["SaveFileIndex"] == 0
-    transforms = freestanding.changes({loc.id: "Obj_Shield_Hylian" for loc in hearts}, census)
+    pickup = pickup_table.table().palette(freestanding.SHUFFLE)["Hylian Shield"]
+    transforms = freestanding.changes({loc.id: pickup for loc in hearts}, census)
     for path, transform in transforms.items():
         raw = dicts.decompress(path, (romfs / path).read_bytes())
         before = byml.read(raw)
@@ -40,7 +42,9 @@ def test_all_anchored_floor_hearts_keep_permanent_identity_and_only_gyaml_change
         for loc in hearts:
             if path in loc.files:
                 actor = next(a for a in after["Actors"] if a["Hash"] == loc.id)
-                assert actor["Gyaml"] == "Obj_Shield_Hylian"
+                assert actor["Gyaml"] == pickup
+                native = next(a for a in before["Actors"] if a["Hash"] == loc.id)
+                put_back_lift(actor, native)
                 actor["Gyaml"] = loc.actor
         assert byml.same(before, after), path
     print(f"{len(hearts)} saved floor hearts / {sum(len(loc.files) for loc in hearts)} copies: inverse diff passed")
@@ -84,8 +88,8 @@ def test_freestanding_seed_uses_only_admitted_pickups_and_preserves_access_and_o
             actor = next(a for a in actual["Actors"] if a["Hash"] == actor_id)
             assert actor["Gyaml"] == (loc.actor if item == "Piece of Heart" else palette[item])
             actor["Gyaml"] = loc.actor
-            if item not in freestanding.NATIVE_ITEMS:  # a generated pickup floats above the spot
+            if palette[item] in drops.LIFTED:  # the body's lift is independent of the logical grant's origin
                 native = next(a for a in expected["Actors"] if a["Hash"] == actor_id)
                 assert float(actor["Translate"][1]) > float(native["Translate"][1])
-                actor["Translate"] = native["Translate"]
+                put_back_lift(actor, native)
         assert byml.same(actual, expected), path
