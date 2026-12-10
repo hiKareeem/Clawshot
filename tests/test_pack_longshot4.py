@@ -587,7 +587,7 @@ def test_preflight_refuses_stale_missing_or_failed_builds_without_start(home4, s
 def test_preflight_without_valid_true_result_refuses(home4, seed, monkeypatch, output):
     plan = runtime.launch_plan(seed, home4.launcher)
     monkeypatch.setattr(runtime.subprocess, "Popen", lambda *a, **k: pytest.fail("must not start"))
-    with pytest.raises(PackError, match="Start the game once from the Longshot Launcher"):
+    with pytest.raises(PackError, match="make a profile with no mods"):
         runtime.start_game(
             plan, process_lister=lambda: [], runner=lambda *a, **k: SimpleNamespace(returncode=0, stdout=output)
         )
