@@ -283,6 +283,8 @@ def _profile_installation(selected: Path, location: tuple[Path, Path, Path]) -> 
                 f"{version or 'This version'} is not built yet. "
             )
         reason += f"Clawshot looked at {version_folder / 'builds/default'}."
+        alternative = None
+        selected_label = re.sub(r" #\d+$", "", version or "")
         for other in _subfolders(data / "versions"):
             if other.resolve() == version_folder:
                 continue
@@ -291,11 +293,17 @@ def _profile_installation(selected: Path, location: tuple[Path, Path, Path]) -> 
             except (OSError, UnicodeError):
                 continue  # An unreadable alternative cannot be offered as a built game.
             if other_built:
-                reason += (
-                    f" A built game was found in {other} ({other_version}): choose that version "
-                    "for your current profile in the Longshot Launcher, then check again."
-                )
-                break
+                same_label = bool(selected_label) and re.sub(r" #\d+$", "", other_version or "") == selected_label
+                if alternative is None or same_label:
+                    alternative = (other, other_version)
+                if same_label or not selected_label:
+                    break
+        if alternative is not None:
+            other, other_version = alternative
+            reason += (
+                f" A built game was found in {other} ({other_version}): choose that version "
+                "for your current profile in the Longshot Launcher, then check again."
+            )
     elif record is None:
         reason = "Open the Longshot Launcher and choose your current profile, then check again."
     elif record.get("v", 1) != 1 or not isinstance(record.get("game"), str) or not record["game"].strip():
