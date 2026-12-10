@@ -334,6 +334,97 @@
         "trials_count": 6
       }
     },
+    "8b4e8cb2824a09b2": {
+      "known_options": [
+        "shuffle",
+        "dungeon_items",
+        "shuffle_hideout_keys",
+        "shuffle_100_token_reward",
+        "dungeon_rewards",
+        "shuffle_master_sword",
+        "excluded_locations",
+        "bridge",
+        "bridge_count",
+        "trials_count",
+        "dungeon_entrances",
+        "songs",
+        "forest",
+        "door_of_time",
+        "gerudo_fortress",
+        "big_poe_count",
+        "free_time_travel",
+        "bombs_without_bracelet",
+        "starting_items",
+        "starting_hearts",
+        "starting_full_wallet",
+        "fast_start",
+        "skip_saria_farewell",
+        "event_item_models",
+        "shop_prices",
+        "shop_slots",
+        "scrub_prices",
+        "scrub_price",
+        "cheap_deku_shield",
+        "hints",
+        "hint_distribution",
+        "logic",
+        "areas",
+        "goal",
+        "item_location_types",
+        "exclusive_location_types",
+        "location_type_items",
+        "fairy_prices",
+        "fairy_price"
+      ],
+      "logic_defaults": {
+        "bombs_without_bracelet": false,
+        "free_time_travel": false
+      },
+      "values": {
+        "areas": [],
+        "big_poe_count": 5,
+        "bridge": "vanilla",
+        "bridge_count": 0,
+        "cheap_deku_shield": true,
+        "door_of_time": "closed",
+        "dungeon_entrances": "off",
+        "dungeon_items": "own_dungeon",
+        "dungeon_rewards": false,
+        "event_item_models": true,
+        "excluded_locations": [],
+        "exclusive_location_types": [],
+        "fairy_price": 10,
+        "fairy_prices": "vanilla",
+        "fast_start": [
+          "intro"
+        ],
+        "forest": "closed",
+        "gerudo_fortress": "normal",
+        "goal": null,
+        "hint_distribution": "balanced",
+        "hints": "always",
+        "item_location_types": {},
+        "location_type_items": {},
+        "logic": {},
+        "scrub_price": 10,
+        "scrub_prices": "vanilla",
+        "shop_prices": "vanilla",
+        "shop_slots": 8,
+        "shuffle": [
+          "Chest"
+        ],
+        "shuffle_100_token_reward": false,
+        "shuffle_hideout_keys": false,
+        "shuffle_master_sword": false,
+        "skip_saria_farewell": false,
+        "skippable_story": false,
+        "songs": "song",
+        "starting_full_wallet": false,
+        "starting_hearts": 0,
+        "starting_items": [],
+        "trials_count": 6
+      }
+    },
     "c5a83f737eb455d3": {
       "known_options": [
         "shuffle",
@@ -625,6 +716,11 @@
       "commit": "be731122b0dae1cd4c3057fb0426a0b2d7b4aa28",
       "snapshot": "c5a83f737eb455d3",
       "tag": "v0.3.1"
+    },
+    "0.3.10": {
+      "commit": "2ec89d706cf576b112d69eda84e27d5690e5b6cb",
+      "snapshot": "8b4e8cb2824a09b2",
+      "tag": "v0.3.10"
     },
     "0.3.2": {
       "commit": "109d8cbc2b055dea871a9948a1e9eb21677edf37",
