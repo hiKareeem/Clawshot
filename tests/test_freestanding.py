@@ -95,7 +95,8 @@ def test_stale_or_new_script_contract_refuses_the_file(fault):
         source["Actors"][0]["Phive"]["Placement"]["ID"] = U64(7)
     else:
         source["AiGroups"][0]["References"].append({"Reference": U64(42), "Id": "Scripted"})
-    transform = next(iter(freestanding.changes({42: "Obj_Shield_Hylian"}, [location()]).values()))
+    # The game's own heart container (native_at Freestanding, plan 23.6): the shield is its variant here.
+    transform = next(iter(freestanding.changes({42: "Obj_Heart_Container"}, [location()]).values()))
     with pytest.raises(PatchError):
         transform(byml.write(source))
 
@@ -242,4 +243,4 @@ def test_native_shield_from_floor_check_can_be_required_for_the_goal():
         source["Actors"][0]["Hash"] = U64(loc.id)
         source["Actors"][0]["Phive"]["Placement"]["ID"] = U64(loc.id)
         after = byml.read(transforms[loc.files[0]](byml.write(source)))
-        assert after["Actors"][0]["Gyaml"] == "Obj_Shield_Hylian"
+        assert after["Actors"][0]["Gyaml"] == "Obj_Clawshot_Shield_Hylian"  # its variant at a heart piece (W53)

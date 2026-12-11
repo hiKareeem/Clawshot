@@ -14,7 +14,7 @@ from clawshot.census.hints import flow_path
 from clawshot.formats import evfl, zsdic
 from clawshot.generate import Settings
 from clawshot.pack import check_version, version_digest
-from clawshot.pack.source import local_romfs
+from clawshot.pack.source import FolderRomfs, local_romfs
 from clawshot.patch import gamedata, gifts
 from clawshot.patch.items import load as load_actors
 from clawshot.settings import CATALOG
@@ -119,10 +119,8 @@ def cached_romfs(request, romfs, tmp_path_factory):
 
 
 def test_nup_generator_working_set_matches_romfs(romfs, cached_romfs):
-    for member in cached_romfs.rglob("*"):
-        if member.is_file():
-            relative = member.relative_to(cached_romfs)
-            assert member.read_bytes() == (romfs / relative).read_bytes(), relative
+    for relative in FolderRomfs(cached_romfs).files:
+        assert (cached_romfs / relative).read_bytes() == (romfs / relative).read_bytes(), relative
 
 
 def generate_and_write(source, output, settings, capsys, seed=7):

@@ -194,6 +194,81 @@ def test_a_copy_of_a_changed_pack_must_match_what_this_write_holds(romfs, tmp_pa
         write(Plan([], [], []), romfs, tmp_path / "out", extra_changes=(changed_native(2),), new_files={NEW: created()})
 
 
+# Two real resource paths with the same CRC32 (0x91ac45e7); the model here is a synthetic file under that name.
+MODEL = "Model/Land_Zora_PillarAdult_D.Land_Zora_PillarAdult_D_21.bfres"
+FAIRY = "Pack/Actor/Obj_Clawshot_Ocarina_Fairy_TouchFetch.pack.zs"
+FAIRY_ANIMATION = (
+    "Component/AnimationParam/Obj_Clawshot_Ocarina_Fairy_TouchFetch.engine__component__AnimationParam.bgyml"
+)
+
+
+def _with_model(romfs, entry=43400):
+    """The romfs gains a file whose path shares FAIRY_ANIMATION's CRC32, and that file's hash entry."""
+    (romfs / "Model").mkdir()
+    (romfs / (MODEL + ".zs")).write_bytes(b"synthetic model")
+    dictionaries = zsdic.Dictionaries.from_romfs(romfs)
+    table = rstb.read(dictionaries.decompress(rstb.TABLE_PATH, (romfs / rstb.TABLE_PATH).read_bytes()))
+    table.set(MODEL, entry)
+    (romfs / rstb.TABLE_PATH).write_bytes(dictionaries.compress(rstb.TABLE_PATH, rstb.write(table)))
+
+
+@pytest.mark.parametrize("working_set", [False, True], ids=["full", "working-set"])
+def test_a_new_member_whose_crc32_a_romfs_file_holds_gets_a_name_entry_beside_it(
+    romfs, tmp_path, working_set, monkeypatch
+):
+    """Seeds shuffling Gift and Rupee failed with "the size table already has entry 43400 for its CRC32 0x91ac45e7":
+    the colliding member and the model go into the name entries, as the game's own collisions are kept."""
+    _with_model(romfs)
+    if working_set:
+        from clawshot.pack import source
+
+        full = source.FolderRomfs(romfs)
+        payloads = set(full.files) - {MODEL + ".zs"}
+        monkeypatch.setattr(source, "working_files", lambda *_: payloads)
+        romfs = tmp_path / "cache"
+        source.materialize_working_set(full, romfs)
+        assert not (romfs / (MODEL + ".zs")).exists()
+    animation = byml.write({"AnimationResources": [{"Name": "A"}, {"Name": "B"}]})
+    file = NewFile(sarc.write({FAIRY_ANIMATION: animation}))
+    out = tmp_path / "out"
+    write(Plan([], [], []), romfs, out, new_files={FAIRY: file})
+    table = rstb.read(decompressed(romfs, out, rstb.TABLE_PATH))
+    assert table.names == {
+        MODEL: 43400,
+        FAIRY_ANIMATION: rstb.required_size(FAIRY_ANIMATION, len(animation), resources=2),
+    }
+    assert zlib.crc32(MODEL.encode()) not in table.hashes
+    assert table.get(MODEL + ".zs") == 43400
+    assert table.get(FAIRY) == rstb.required_size(FAIRY, len(file.data))
+    again = tmp_path / "again"
+    write(Plan([], [], []), romfs, again, new_files={FAIRY: file})
+    assert (again / "romfs" / rstb.TABLE_PATH).read_bytes() == (out / "romfs" / rstb.TABLE_PATH).read_bytes()
+
+
+def test_a_new_member_whose_crc32_another_new_member_took_shares_the_name_entries(romfs, tmp_path):
+    """Two new paths of one write sharing a CRC32: the second names the first as the owner."""
+    animation = byml.write({"AnimationResources": []})
+    model = NewFile(b"synthetic model", sized_like=(SHARED, 0))
+    files = {FAIRY: NewFile(sarc.write({FAIRY_ANIMATION: animation})), MODEL + ".zs": model}
+    out = tmp_path / "out"
+    write(Plan([], [], []), romfs, out, new_files=files)
+    table = rstb.read(decompressed(romfs, out, rstb.TABLE_PATH))
+    assert table.names == {
+        MODEL: SHARED_ENTRY,
+        FAIRY_ANIMATION: rstb.required_size(FAIRY_ANIMATION, len(animation), resources=0),
+    }
+
+
+def test_a_taken_crc32_that_no_romfs_file_shares_is_still_refused(romfs, tmp_path):
+    """No romfs file under the model's name: the entry may be the member's own (an existing pack member)."""
+    _with_model(romfs)
+    (romfs / (MODEL + ".zs")).unlink()
+    file = NewFile(sarc.write({FAIRY_ANIMATION: byml.write({"AnimationResources": []})}))
+    with pytest.raises(PatchError, match="paths found sharing it: none"):
+        write(Plan([], [], []), romfs, tmp_path / "out", new_files={FAIRY: file})
+    assert not (tmp_path / "out").exists()
+
+
 LOOSE = "Component/AIScheduleParam/Created.game__component__AIScheduleParam.bgyml"
 
 
@@ -209,4 +284,107 @@ def test_a_loose_file_sized_from_a_donor_without_an_entry_is_refused(romfs, tmp_
     files = {LOOSE: NewFile(b"x", sized_like=("Component/Missing.bgyml", 0))}
     with pytest.raises(PatchError, match="Missing"):
         write(Plan([], [], []), romfs, tmp_path / "out", new_files=files)
+    assert not (tmp_path / "out").exists()
+
+
+TEXTURE = "Tex/Rock_Goron_Coal_A_Nrm.bntx"
+AP_PICKUP = "Pack/Actor/Obj_Clawshot_AP_673_TouchFetch.pack.zs"
+AP_POUCH = "Component/PouchContentParam/Obj_Clawshot_AP_673_TouchFetch.game__component__PouchContentParam.bgyml"
+
+
+@pytest.mark.parametrize(
+    "owner,member,pack",
+    [(MODEL, FAIRY_ANIMATION, FAIRY), (TEXTURE, AP_POUCH, AP_PICKUP)],
+    ids=["model-animation", "texture-pouch"],
+)
+def test_full_and_working_set_writes_share_allocation_owners_without_owner_payloads(
+    romfs, tmp_path, monkeypatch, owner, member, pack
+):
+    from clawshot.pack import source
+
+    assert rstb.path_hash(owner) == rstb.path_hash(member)
+    native = romfs / (owner + ".zs")
+    native.parent.mkdir(parents=True, exist_ok=True)
+    native.write_bytes(b"synthetic unrelated native payload")
+    dicts = zsdic.Dictionaries.from_romfs(romfs)
+    table = rstb.read(dicts.decompress(rstb.TABLE_PATH, (romfs / rstb.TABLE_PATH).read_bytes()))
+    table.set(owner, 12345)
+    (romfs / rstb.TABLE_PATH).write_bytes(dicts.compress(rstb.TABLE_PATH, rstb.write(table)))
+    content = byml.write({"AnimationResources": []} if member == FAIRY_ANIMATION else {"DefaultAutoGet": True})
+    files = {pack: NewFile(sarc.write({member: content}))}
+    full_out, cached_out = tmp_path / "full-out", tmp_path / "cached-out"
+    write(Plan([], [], []), romfs, full_out, new_files=files)
+    original = source.FolderRomfs(romfs)
+    monkeypatch.setattr(source, "working_files", lambda *_: set(original.files) - {owner + ".zs"})
+    cache = tmp_path / "cache"
+    source.materialize_working_set(original, cache)
+    assert not (cache / (owner + ".zs")).exists()
+    write(Plan([], [], []), cache, cached_out, new_files=files)
+    full_files = {p.relative_to(full_out): p.read_bytes() for p in full_out.rglob("*") if p.is_file()}
+    cached_files = {p.relative_to(cached_out): p.read_bytes() for p in cached_out.rglob("*") if p.is_file()}
+    assert cached_files == full_files
+    written = rstb.read(decompressed(cache, cached_out, rstb.TABLE_PATH))
+    expected = rstb.required_size(member, len(content), resources=0 if member == FAIRY_ANIMATION else None)
+    assert written.names == {owner: 12345, member: expected}
+    assert rstb.path_hash(owner) not in written.hashes
+
+
+@pytest.mark.parametrize("legacy", ["old-prefix", "missing-index"])
+def test_legacy_cache_keeps_noncolliding_writes_but_never_guesses_a_collision_owner(
+    romfs, tmp_path, monkeypatch, legacy
+):
+    from clawshot.pack import source
+
+    _with_model(romfs)
+    original = source.FolderRomfs(romfs)
+    monkeypatch.setattr(source, "working_files", lambda *_: set(original.files))
+    cache = tmp_path / (".romfs-legacy" if legacy == "old-prefix" else "cache")
+    source.materialize_working_set(original, cache)
+    (cache / source.SOURCE_INDEX).unlink()
+    if legacy == "old-prefix":
+        (cache / source.CACHE_MARKER).unlink()
+    out = tmp_path / "noncolliding"
+    write(Plan([], [], []), cache, out, new_files={NEW: created()})
+    assert sarc.read(decompressed(cache, out, NEW)) == created_pack()
+    # Even one physically copied owner is not a complete native name index.
+    assert (cache / (MODEL + ".zs")).is_file()
+    file = NewFile(sarc.write({FAIRY_ANIMATION: byml.write({"AnimationResources": []})}))
+    with pytest.raises(PatchError, match="Choose the original.*do not select the cache folder"):
+        write(Plan([], [], []), cache, tmp_path / "collision", new_files={FAIRY: file})
+    assert not (tmp_path / "collision").exists()
+
+
+def test_an_omitted_existing_native_path_is_not_mistaken_for_a_new_resource(romfs, tmp_path, monkeypatch):
+    from clawshot.pack import source
+
+    _with_model(romfs)
+    dicts = zsdic.Dictionaries.from_romfs(romfs)
+    table = rstb.read(dicts.decompress(rstb.TABLE_PATH, (romfs / rstb.TABLE_PATH).read_bytes()))
+    del table.hashes[rstb.path_hash(MODEL)]
+    (romfs / rstb.TABLE_PATH).write_bytes(dicts.compress(rstb.TABLE_PATH, rstb.write(table)))
+    original = source.FolderRomfs(romfs)
+    monkeypatch.setattr(source, "working_files", lambda *_: set(original.files) - {MODEL + ".zs"})
+    cache = tmp_path / "cache"
+    source.materialize_working_set(original, cache)
+    with pytest.raises(PatchError, match="original romfs already has"):
+        write(
+            Plan([], [], []),
+            cache,
+            tmp_path / "out",
+            new_files={MODEL + ".zs": NewFile(b"replacement forbidden", sized_like=(SHARED, 0))},
+        )
+    assert not (tmp_path / "out").exists()
+
+
+def test_a_corrupt_name_index_is_not_ignored_even_for_a_free_crc(romfs, tmp_path, monkeypatch):
+    from clawshot.pack import source
+
+    original = source.FolderRomfs(romfs)
+    monkeypatch.setattr(source, "working_files", lambda *_: set(original.files))
+    cache = tmp_path / "cache"
+    source.materialize_working_set(original, cache)
+    index = cache / source.SOURCE_INDEX
+    index.write_bytes(index.read_bytes().rsplit(b"\n", 2)[0] + b"\n")
+    with pytest.raises(PatchError, match="Choose the original.*Truncated index"):
+        write(Plan([], [], []), cache, tmp_path / "out", new_files={NEW: created()})
     assert not (tmp_path / "out").exists()

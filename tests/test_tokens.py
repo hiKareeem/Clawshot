@@ -1103,7 +1103,7 @@ def test_common_writer_creates_the_packs_with_measured_entries(world, tmp_path):
         for name, content in sarc.read(file.data).items():
             if name in file.copied:
                 assert table.get(name) == NATIVE_ENTRY
-            elif name.endswith(rstb.ACTOR_PARAM):
+            elif name.endswith(rstb.COMPONENT_COUNTED):
                 components = len(byml.read(content)["Components"])
                 assert table.get(name) == rstb.required_size(name, len(content), components)
             else:

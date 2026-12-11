@@ -6,6 +6,12 @@ actors or the bare known-crashing Obj_Arrow_Fire. Generated floor actors use tha
 shared builder (``patch.pickup_builder``). Ocarina admission is per kind (``ocarina_pickup.KINDS``); the table
 now admits Fairy at all three floor kinds after its recorded roof and rupee plays. See r7-drops.md for the eight
 Logic_Create gates and the pending King Dodongo Save/Continue check.
+
+A generated item is written as the actor of BossHeart's collection contract (``Table.world_actor``; W49: the
+button, no fetch, its plain actor); the raw writer refuses another contract's actor (A23.6). So is a native item
+(W50, W53): the game's own heart container and heart piece stand here as they are, the shields and the tunics as
+their variants on the generated body (``Obj_Clawshot_Shield_Hylian``), lifted like every generated pickup; so is the
+red rupee since plan task 12 (``Obj_Clawshot_Rupee_Red``, a bundle keeping its grant).
 """
 
 from collections.abc import Mapping, Sequence
@@ -27,7 +33,8 @@ SHUFFLE = "BossHeart"
 HEART = "Obj_Heart_Container"  # the boss heart source's own actor
 TABLE = pickup_table.table()
 NATIVE_ITEMS = {item: actor for item, actor in TABLE.palette(SHUFFLE).items() if not TABLE.items[item].generated}
-"""Logical grant -> native floor actor (D27's palette), from the compatibility table; shared with Freestanding."""
+"""Logical grant -> the actor a boss heart shows for each native item (D27's palette): the game's own floor actor
+or its variant (plan 23.6), from the compatibility table; shared with Freestanding, whose contract is the same."""
 OCARINA_PICKUPS = {
     item: actor for item, actor in TABLE.palette(SHUFFLE).items() if TABLE.items[item].actor in ocarina_pickup.PICKUPS
 }
@@ -35,7 +42,8 @@ OCARINA_PICKUPS = {
 PICKUPS = TABLE.actors(SHUFFLE)
 """Every actor the boss-heart writer may put on a saved heart: the table's BossHeart actors."""
 LIFTED = TABLE.lifted_actors()
-"""Generated Arrow-body actors needing lift; body classification does not admit a destination."""
+"""Generated Arrow-body actors needing lift, every contract variant of each (A23.6: the lift is the body's, not
+the contract's); body classification does not admit a destination."""
 FLOOR_LIFT = 0.3
 """Metres a lifted pickup floats above the heart's spot. The ocarinas sat very low, one clipping into the Kakariko
 cow-pen roof (BBender, run G1, 2026-11-24); 0.3 m is a first value for BBender to judge in game."""
@@ -73,14 +81,17 @@ def floor_items(
     return out
 
 
-def pickup_for(name: str, item: str, pickups: Mapping[str, str], location_pickups: Mapping[str, str] | None) -> str:
-    """The world actor ``name`` shows for ``item`` of the palette ``pickups``: the item's, or for another player's
-    item (one actor per location) the one named for this location (``pickup_builder.location_pickups``)."""
+def pickup_for(
+    name: str, item: str, pickups: Mapping[str, str], location_pickups: Mapping[str, str] | None, *, kind: str
+) -> str:
+    """The world actor ``name`` (a location of ``kind``) shows for ``item`` of the kind's palette ``pickups``: the
+    item's actor of ``kind``'s contract, or for another player's item (one actor per location) the one named for this
+    location (``pickup_builder.location_pickups``) of that contract (plan 23.6)."""
     if item not in TABLE.items or not TABLE.items[item].per_location:
         return pickups[item]
     if name not in (location_pickups or {}):
         raise PatchError(f"{name}: {item!r} has no pickup named for this location")
-    return location_pickups[name]
+    return TABLE.world_actor(TABLE.items[item], kind, member=location_pickups[name])
 
 
 def changes(placements: Mapping[int, str], census: Sequence[Location]) -> FileChanges:
@@ -164,7 +175,7 @@ def seed_setup(
             item = placements[name]
             if item not in pickups:
                 raise PatchError(f"{name}: {item!r} has no boss-heart pickup in this seed's palette")
-            if (pickup := pickup_for(name, item, pickups, location_pickups)) != HEART:
+            if (pickup := pickup_for(name, item, pickups, location_pickups, kind=SHUFFLE)) != HEART:
                 targets[actor_id] = pickup
         return changes(targets, census)
 

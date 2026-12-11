@@ -72,3 +72,29 @@ def test_capacity_destinations_follow_played_actor_and_preserve_prior_restrictio
     assert settings.item_location_types[item] == expected
     for name in ("LW Deku Scrub Near Bridge", "HF GS Lone Tree", "KF Midos Top Left Chest", "Kak Anju as Child"):
         assert allowed(world, settings, name, item) is (world.locations[name].type in expected)
+
+
+@pytest.mark.parametrize("item", scrubs.CAPACITIES)
+def test_capacity_floor_destinations_follow_the_world_pickups_table(item, monkeypatch):
+    """Plan task 12: a floor type joins the capacity hold only where the table admits the capacity and the seed shuffles
+    it; the shipped table admits the capacities at all three floor types (plan 12.6, runs WP31), a synthetic one at
+    fewer narrows the hold with it."""
+    from dataclasses import replace
+
+    from clawshot.patch import pickup_table
+
+    floors = ("Chest", "Scrub", "Token", "BossHeart", "Freestanding", "Rupee")
+    _, settings, _ = scrubs.seed_setup(load_spec(), Settings(shuffle=floors))
+    assert {"BossHeart", "Freestanding", "Rupee"} <= set(settings.item_location_types[item])
+    _, settings, _ = scrubs.seed_setup(load_spec(), Settings(shuffle=("Chest", "Scrub")))
+    assert not set(settings.item_location_types[item]) & {"BossHeart", "Freestanding", "Rupee"}  # none shuffled
+    table = pickup_table.table()
+    entry = table.items[item]
+    admitted = replace(entry, admitted={"Freestanding": "synthetic", "Rupee": "synthetic"})
+    monkeypatch.setattr(pickup_table, "table", lambda: replace(table, items={**table.items, item: admitted}))
+    _, settings, _ = scrubs.seed_setup(load_spec(), Settings(shuffle=floors))
+    assert {"Freestanding", "Rupee"} <= set(settings.item_location_types[item])
+    assert "BossHeart" not in settings.item_location_types[item]  # not admitted there
+    _, settings, _ = scrubs.seed_setup(load_spec(), Settings(shuffle=("Chest", "Scrub", "Rupee")))
+    assert "Freestanding" not in settings.item_location_types[item]
+    assert "Rupee" in settings.item_location_types[item]

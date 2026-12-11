@@ -1,4 +1,5 @@
 import pytest
+from test_drops_seed_dump import put_back_lift
 
 from clawshot.census.scan import GAME_DATA_LIST, read_romfs_byml, scan
 from clawshot.formats import byml, zsdic
@@ -7,7 +8,7 @@ from clawshot.patch import drops
 
 @pytest.mark.dump
 def test_every_boss_heart_retains_spawn_groups_and_saved_hash(romfs):
-    pickup = "Obj_Shield_Hylian"
+    pickup = drops.TABLE.palette(drops.SHUFFLE)["Hylian Shield"]
     census = [loc for loc in scan(romfs) if loc.kind == "heart_container"]
     assert len(census) == 8
     dicts = zsdic.Dictionaries.from_romfs(romfs)
@@ -22,6 +23,8 @@ def test_every_boss_heart_retains_spawn_groups_and_saved_hash(romfs):
             before, after = byml.read(raw), byml.read(transforms[path](raw))
             actor = next(a for a in after["Actors"] if a["Hash"] == loc.id)
             assert actor["Gyaml"] == pickup
+            native = next(a for a in before["Actors"] if a["Hash"] == loc.id)
+            put_back_lift(actor, native)
             actor["Gyaml"] = drops.HEART
             assert byml.same(before, after), (path, loc.id)
-    print(f"{len(census)} boss hearts: only Gyaml changed; all spawn/save/group identities retained")
+    print(f"{len(census)} boss hearts: only pickup body and exact lift changed; spawn/save/group identities retained")

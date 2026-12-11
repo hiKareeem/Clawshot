@@ -190,8 +190,9 @@ def test_a_given_palette_cannot_widen_the_table():
 )
 def test_each_adapter_writes_every_admitted_representation_with_source_identity_intact(kind, item):
     entry = TABLE.items[item]
-    changes, trees = write(kind, entry.world_actor)
-    if kind == "Rupee" and entry.world_actor == RUPEE_ORIGIN:
+    shown = TABLE.world_actor(entry, kind)  # plan 23.6: the item's actor of the kind's contract
+    changes, trees = write(kind, shown)
+    if kind == "Rupee" and shown == RUPEE_ORIGIN:
         assert changes == {}  # same-actor placement: a no-op
         return
     assert set(changes) == set(trees)
@@ -199,9 +200,12 @@ def test_each_adapter_writes_every_admitted_representation_with_source_identity_
         before = trees[path]
         after = byml.read(transform(byml.write(before)))
         actor, original = after["Actors"][0], before["Actors"][0]
-        assert actor["Gyaml"] == entry.world_actor
+        assert actor["Gyaml"] == shown
         assert actor["Hash"] == original["Hash"]
-        y = float(original["Translate"][1]) + (drops.FLOOR_LIFT if entry.lifted else 0.0)
+        # The lift is the generated body's (a native item's variant too, plan 23.6), never the game's own actor's.
+        lifted = shown != entry.world_actor or entry.generated
+        assert TABLE.lifted(shown) is lifted
+        y = float(original["Translate"][1]) + (drops.FLOOR_LIFT if lifted else 0.0)
         assert float(actor["Translate"][1]) == pytest.approx(y)
         assert actor["Translate"][0] == original["Translate"][0] and actor["Translate"][2] == original["Translate"][2]
         actor["Gyaml"], actor["Translate"] = original["Gyaml"], original["Translate"]
@@ -217,7 +221,7 @@ def test_the_rupee_ceiling_keeps_todays_order():
     assert list(anywhere.items()) == TODAY_PALETTES["Rupee"]
     on_songs = rupees.ceiling(world, Settings(songs="song"), ACTORS)
     expected = [(i, a) for i, a in TODAY_PALETTES["Rupee"] if TABLE.items[i].actor not in getitem.SONG_MODELS]
-    assert list(on_songs.items()) == expected and len(expected) == 27  # 12 of phase 1, 15 of phase 2
+    assert list(on_songs.items()) == expected and len(expected) == 35  # 12 of phase 1, 15 of phase 2, 8 of phase 3
 
 
 def test_rupee_items_are_the_tables_native_rupee_palette_colours_first():
@@ -226,15 +230,22 @@ def test_rupee_items_are_the_tables_native_rupee_palette_colours_first():
 
 def test_the_boomerang_and_the_hammer_are_written_at_every_floor_kind():
     for kind in KINDS:
-        for actor in (BOOMERANG["Boomerang"], HAMMER["Megaton Hammer"]):
-            write(kind, actor)
+        for item in (*BOOMERANG, *HAMMER):
+            write(kind, TABLE.world_actor(TABLE.items[item], kind))
 
 
 # Spec 1.4, the trial refusal: an item on trial at one floor kind (a synthetic table) is refused there and stays
 # public where the table admits it; the pickup built and selected for those kinds never admits it at the trial kind
 
 
-MAJORS = {**BOOMERANG, **HAMMER}  # logic item -> its generated world actor
+MAJORS = {**BOOMERANG, **HAMMER}  # logic item -> its generated world actor (the plain contract's)
+
+
+def at(kind: str, item: str) -> str:
+    """``item``'s generated actor at ``kind``: of the kind's contract (plan 23.6)."""
+    return pickup_table.contract_name(MAJORS[item], TABLE.contract(kind))
+
+
 OTHER_MAJOR = {"Boomerang": "Megaton Hammer", "Megaton Hammer": "Boomerang"}
 TRIAL_EVIDENCE = "a trial row (synthetic evidence for a test)"
 
@@ -318,7 +329,7 @@ def placed(seed, item):
 @pytest.mark.parametrize("kind", KINDS)
 def test_a_pickup_selected_built_and_written_for_other_kinds_is_refused_on_trial_at_its_kind(on_trial, kind, item):
     synthetic = on_trial(item, kind)
-    entry, actor = synthetic.items[item], MAJORS[item]
+    entry, actor = synthetic.items[item], at(kind, item)
     others = [other for other in KINDS if other != kind]
     assert item in TABLE.palette(kind)  # the shipped table, read once, is untouched
     assert set(entry.admitted) == set(others) and dict(entry.trial) == {kind: TRIAL_EVIDENCE}
@@ -329,11 +340,11 @@ def test_a_pickup_selected_built_and_written_for_other_kinds_is_refused_on_trial
     # the shared builder makes it (synthetic packs, this table's entry and options; the build checks no admission) ...
     assert entry.actor in pickup_builder.items_for(("Chest", *KINDS))
     assert entry.actor not in pickup_builder.items_for(("Chest", kind))
-    members, _ = built_pickup(entry.actor)
-    assert actor_member(actor) in members  # its ActorParam is the actor every writer writes
+    members, _ = built_pickup(entry.actor, contract=TABLE.contract(kind))
+    assert actor_member(actor) in members  # its ActorParam is the actor the kind's writer writes
     world, songs_anywhere = every_item_world(), Settings(songs="anywhere")
     for other in others:
-        assert drops.floor_items(world, songs_anywhere, ACTORS, kind=other)[item] == actor
+        assert drops.floor_items(world, songs_anywhere, ACTORS, kind=other)[item] == at(other, item)
     assert item not in drops.floor_items(world, songs_anywhere, ACTORS, kind=kind)
     assert drops.floor_items(world, songs_anywhere, ACTORS, kind=kind, trial=True)[item] == actor
     # ... yet the trial kind's raw writer refuses that same actor, naming it, its item, the kind and the trial
@@ -342,10 +353,10 @@ def test_a_pickup_selected_built_and_written_for_other_kinds_is_refused_on_trial
     message = str(refused.value)
     assert actor in message and repr(item) in message and f"at {kind}:" in message, message
     for other in others:  # positive control: the writers of the kinds admitting it write it
-        changes, trees = write(other, actor)
+        changes, trees = write(other, at(other, item))
         assert set(changes) == set(trees)
         for path, transform in changes.items():
-            assert byml.read(transform(byml.write(trees[path])))["Actors"][0]["Gyaml"] == actor
+            assert byml.read(transform(byml.write(trees[path])))["Actors"][0]["Gyaml"] == at(other, item)
 
 
 @pytest.mark.parametrize("item", list(MAJORS))
@@ -362,7 +373,7 @@ def test_an_item_on_trial_leaves_its_kinds_effective_palette_and_forced_placemen
     with pytest.raises(PatchError, match="has no .*pickup in this seed's") as refused:
         seed.step({seed.spot: item, **seed.rest})
     assert f"{seed.spot}: {item!r}" in str(refused.value)
-    assert placed(seed, other) == {MAJORS[other]}  # positive control: the admitted major on the same spot
+    assert placed(seed, other) == {at(kind, other)}  # positive control: the admitted major on the same spot
 
 
 @pytest.mark.parametrize("item", list(MAJORS))
@@ -374,4 +385,4 @@ def test_an_item_on_trial_at_one_kind_stays_placeable_where_the_table_admits_it(
             continue
         seed = floor_seed(other)
         assert item in seed.settings.location_type_items[other]
-        assert placed(seed, item) == {MAJORS[item]}
+        assert placed(seed, item) == {at(other, item)}

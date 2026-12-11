@@ -6,6 +6,7 @@ derives the palettes from the table (plan task 5) is checked against today's val
 """
 
 import copy
+import tomllib
 
 import pytest
 
@@ -67,53 +68,129 @@ P2_ITEMS = {
     "Light Arrows": "Obj_Clawshot_Item_Arrow_Light",
 }
 TUNICS = {"Goron Tunic": "Obj_Armor_Goron", "Zora Tunic": "Obj_Armor_Zora"}  # the game's own floor actors
+# Plan 23.6 (W50, W53, W54): a native item away from the location types where the game's own actor stands is its
+# variant on the generated body, "Obj_Clawshot_" + the floor actor without "Obj_" (+ the contract suffix at a rupee
+# spot). The Zora Tunic has one since W56 (the builder counts the effective grant of its pouch chain, not the Goron
+# Tunic's it inherits); the red rupee since plan task 12 (a bundle keeping its grant, [builders.native_bundle]).
+NATIVE_AT_HEARTS = {
+    **NATIVE_FIVE,
+    "Deku Shield": "Obj_Clawshot_Shield_Deku",
+    "Hylian Shield": "Obj_Clawshot_Shield_Hylian",
+    "Rupees (20)": "Obj_Clawshot_Rupee_Red",
+}
+TUNICS_AT_HEARTS = {"Goron Tunic": "Obj_Clawshot_Armor_Goron", "Zora Tunic": "Obj_Clawshot_Armor_Zora"}
+NATIVE_AT_RUPEE = {  # at_rupee() below adds the touch-and-fetch suffix to the hearts' variants
+    **NATIVE_FIVE,
+    "Heart Container": "Obj_Clawshot_Heart_Container",
+    "Piece of Heart": "Obj_Clawshot_Heart_Piece",
+}
+VARIANTS = {"Obj_Clawshot_Shield_Deku", "Obj_Clawshot_Shield_Hylian", "Obj_Clawshot_Armor_Goron"} | {
+    "Obj_Clawshot_Armor_Zora",  # W56
+    "Obj_Clawshot_Rupee_Red",  # plan task 12
+    "Obj_Clawshot_Heart_Container_TouchFetch",
+    "Obj_Clawshot_Heart_Piece_TouchFetch",
+}
 NOTHING = {"Nothing": "Obj_Clawshot_Nothing"}
 FOREIGN = {"Archipelago Item": "Obj_Clawshot_AP"}  # one entry for the per-location family
+# Plan task 12 (12.6): the ammo bundles and the fixed capacities, generated, admitted at the three floor kinds after
+# runs WP31 and WP32 (BBender, 2026-12-09), in the table after the tunics.
+P3_ITEMS = {
+    "Arrows (5)": "Obj_Clawshot_ArrowBundle_Medium",
+    "Arrows (10)": "Obj_Clawshot_ArrowBundle_Large",
+    "Bombs (5)": "Obj_Clawshot_Item_BombBundle_Small",
+    "Bombchus (5)": "Obj_Clawshot_Item_BombchuBundle_Small",
+    "Deku Nuts (5)": "Obj_Clawshot_TBox_DekuNutBundle",
+    "Deku Stick (1)": "Obj_Clawshot_Item_DekuStickBundle_Small",
+    "Deku Nut Capacity": "Obj_Clawshot_Item_NutBag_Medium",
+    "Deku Stick Capacity": "Obj_Clawshot_Item_StickBag_Medium",
+}
 
 # The ceilings of the table as shipped, songs = anywhere and every item in the world, in the order the code builds them
 # (the order reaches the effective settings string: generate/fill.py Settings.overrides, location_type_items).
 # Frozen from the code at 6d19b05, then extended by the table's later admissions (the Fairy Ocarina at Freestanding
-# and Rupee; the Boomerang and the Megaton Hammer at all three floor kinds; phase 2 at all three). The custom items
-# are in the table's palettes (CUSTOM_AT) but in no world of these tests, so floor_items leaves them out.
-CUSTOM_AT = dict.fromkeys(("BossHeart", "Freestanding", "Rupee"), {**NOTHING, **FOREIGN})
+# and Rupee; the Boomerang and the Megaton Hammer at all three floor kinds; phase 2 at all three; plan task 12 at all
+# three). The custom items are in the table's palettes (CUSTOM_AT) but in no world of these tests, so floor_items leaves
+# them out.
+# Plan 23.6 (W49, W51): a generated item's actor at a rupee spot is its touch-and-fetch actor; at the heart spots its
+# plain-named one (button, not fetchable). A native item is the game's own actor where it is native_at, else its
+# variant (W50, W53: NATIVE_AT_HEARTS, TUNICS_AT_HEARTS, NATIVE_AT_RUPEE above).
+TOUCH_FETCH = "_TouchFetch"
+
+
+def at_rupee(palette: dict) -> dict:
+    """``palette`` with each generated actor named for the Rupee contract."""
+    return {item: a + TOUCH_FETCH if a.startswith("Obj_Clawshot_") else a for item, a in palette.items()}
+
+
+CUSTOM_AT = {
+    "BossHeart": {**NOTHING, **FOREIGN},
+    "Freestanding": {**NOTHING, **FOREIGN},
+    "Rupee": at_rupee({**NOTHING, **FOREIGN}),
+}
 TODAY_PALETTES = {
     # drops.floor_items(kind="BossHeart")
-    "BossHeart": list({**NATIVE_FIVE, **TIME, **FAIRY, **SONGS, **BOOMERANG, **HAMMER, **P2_ITEMS, **TUNICS}.items()),
-    # drops.floor_items(kind="Freestanding")
-    "Freestanding": list(
-        {**NATIVE_FIVE, **TIME, **FAIRY, **SONGS, **BOOMERANG, **HAMMER, **P2_ITEMS, **TUNICS}.items()
-    ),
-    # rupees.seed_setup: {**rupees.ITEMS, **drops.floor_items(kind="Rupee")}
-    "Rupee": list(
+    "BossHeart": list(
         {
-            **COLOURS,
-            **{k: v for k, v in NATIVE_FIVE.items() if k not in COLOURS},
-            **TUNICS,
+            **NATIVE_AT_HEARTS,
             **TIME,
             **FAIRY,
             **SONGS,
             **BOOMERANG,
             **HAMMER,
             **P2_ITEMS,
+            **TUNICS_AT_HEARTS,
+            **P3_ITEMS,
         }.items()
     ),
+    # drops.floor_items(kind="Freestanding")
+    "Freestanding": list(
+        {
+            **NATIVE_AT_HEARTS,
+            **TIME,
+            **FAIRY,
+            **SONGS,
+            **BOOMERANG,
+            **HAMMER,
+            **P2_ITEMS,
+            **TUNICS_AT_HEARTS,
+            **P3_ITEMS,
+        }.items()
+    ),
+    # rupees.seed_setup: {**rupees.ITEMS, **drops.floor_items(kind="Rupee")}
+    "Rupee": list(
+        at_rupee(
+            {
+                **COLOURS,
+                **{k: v for k, v in NATIVE_AT_RUPEE.items() if k not in COLOURS},
+                **TUNICS,
+                **TIME,
+                **FAIRY,
+                **SONGS,
+                **BOOMERANG,
+                **HAMMER,
+                **P2_ITEMS,
+                **P3_ITEMS,
+            }
+        ).items()
+    ),
 }
-TODAY_RUPEE_ITEMS = {**COLOURS, **NATIVE_FIVE, **TUNICS}  # rupees.ITEMS
+TODAY_RUPEE_ITEMS = {**COLOURS, **at_rupee(NATIVE_AT_RUPEE), **TUNICS}  # rupees.ITEMS
 # Raw writer acceptance: drops.PICKUPS; freestanding.changes' accepted; rupees.PICKUPS.
 _WORLD_ONLY = {*TIME.values(), *FAIRY.values(), *SONGS.values(), *BOOMERANG.values(), *HAMMER.values()}
-_PHASE_TWO_FLOOR = {*P2_ITEMS.values(), *TUNICS.values(), *NOTHING.values(), *FOREIGN.values()}
+_HEART_PHASE_TWO = {*P2_ITEMS.values(), *TUNICS_AT_HEARTS.values(), *NOTHING.values(), *FOREIGN.values()}
 TODAY_ACTORS = {
-    "BossHeart": frozenset({*NATIVE_FIVE.values(), *_WORLD_ONLY, *_PHASE_TWO_FLOOR}),
-    "Freestanding": frozenset({*NATIVE_FIVE.values(), *_WORLD_ONLY, *_PHASE_TWO_FLOOR}),
+    "BossHeart": frozenset({*NATIVE_AT_HEARTS.values(), *_WORLD_ONLY, *_HEART_PHASE_TWO, *P3_ITEMS.values()}),
+    "Freestanding": frozenset({*NATIVE_AT_HEARTS.values(), *_WORLD_ONLY, *_HEART_PHASE_TWO, *P3_ITEMS.values()}),
     "Rupee": frozenset(
         {
             *COLOURS.values(),
-            *NATIVE_FIVE.values(),
-            *_WORLD_ONLY,
+            *at_rupee(NATIVE_AT_RUPEE).values(),
+            *(actor + TOUCH_FETCH for actor in _WORLD_ONLY),
             *TUNICS.values(),
-            *P2_ITEMS.values(),
-            *NOTHING.values(),
-            *FOREIGN.values(),
+            *(actor + TOUCH_FETCH for actor in P2_ITEMS.values()),
+            *(actor + TOUCH_FETCH for actor in P3_ITEMS.values()),
+            *(actor + TOUCH_FETCH for actor in NOTHING.values()),
+            *(actor + TOUCH_FETCH for actor in FOREIGN.values()),
         }
     ),
 }
@@ -136,11 +213,28 @@ PHASE_TWO = frozenset(
         "Item_Arrow_Light",
     )
 )
-TODAY_LIFTED = (
+# Plan task 12: the ammo bundles and the fixed capacities, lifted like every generated actor.
+PHASE_THREE = frozenset(
+    "Obj_Clawshot_" + name
+    for name in (
+        "ArrowBundle_Medium",
+        "ArrowBundle_Large",
+        "Item_BombBundle_Small",
+        "Item_BombchuBundle_Small",
+        "TBox_DekuNutBundle",
+        "Item_DekuStickBundle_Small",
+        "Item_NutBag_Medium",
+        "Item_StickBag_Medium",
+    )
+)
+_PLAIN_LIFTED = (
     frozenset({*TIME.values(), *FAIRY.values(), *SONGS.values(), *BOOMERANG.values(), *HAMMER.values()})
     | PHASE_TWO
+    | PHASE_THREE
     | {"Obj_Clawshot_Nothing", "Obj_Clawshot_AP"}  # plan task 11: the custom items' entries
-)  # drops.LIFTED
+)
+# drops.LIFTED: both contracts of every generated actor, and the native items' variants (plan 23.6)
+TODAY_LIFTED = _PLAIN_LIFTED | {actor + TOUCH_FETCH for actor in _PLAIN_LIFTED} | VARIANTS
 
 TABLE = pickup_table.table()
 
@@ -203,10 +297,10 @@ def test_the_floor_palettes_keep_todays_order(kind):
     assert list(TABLE.palette(kind).items()) == [*TODAY_PALETTES[kind], *CUSTOM_AT[kind].items()]
 
 
-def test_the_rupee_ceiling_is_29_items_with_songs_on_songs_and_41_anywhere():
+def test_the_rupee_ceiling_is_37_items_with_songs_on_songs_and_49_anywhere():
     palette = TABLE.palette("Rupee")
-    assert len(palette) == 41  # 24 of phase 1, 13 + 2 tunics of phase 2, the 2 custom items
-    assert len({item: a for item, a in palette.items() if TABLE.items[item].actor not in getitem.SONG_MODELS}) == 29
+    assert len(palette) == 49  # 24 of phase 1, 13 + 2 tunics of phase 2, 8 of phase 3 (plan 12.6), the 2 custom items
+    assert len({item: a for item, a in palette.items() if TABLE.items[item].actor not in getitem.SONG_MODELS}) == 37
 
 
 @pytest.mark.parametrize("kind", FLOOR_KINDS)
@@ -224,7 +318,7 @@ def test_no_entry_is_on_trial_any_more():
 def test_the_boomerang_is_admitted_at_all_three_floor_kinds():
     for kind in FLOOR_KINDS:
         assert "Boomerang" in TABLE.palette(kind)
-        assert BOOMERANG["Boomerang"] in TABLE.actors(kind)
+        assert TABLE.world_actor(TABLE.items["Boomerang"], kind) in TABLE.actors(kind)
     assert set(TABLE.items["Boomerang"].admitted) == set(FLOOR_KINDS)
     assert TABLE.items["Boomerang"].trial == {}
 
@@ -251,7 +345,8 @@ def test_megaton_hammer_is_a_generated_single_entry_admitted_at_the_floor_kinds(
     assert set(entry.admitted) == set(FLOOR_KINDS) and entry.trial == {}
     for kind in FLOOR_KINDS:
         assert "Megaton Hammer" in TABLE.palette(kind)
-        assert HAMMER["Megaton Hammer"] in TABLE.actors(kind)
+        assert TABLE.world_actor(entry, kind) in TABLE.actors(kind)
+    assert TABLE.world_actor(entry, "Rupee") == HAMMER["Megaton Hammer"] + TOUCH_FETCH
 
 
 def test_the_frozen_expectations_are_the_current_writers():
@@ -292,7 +387,7 @@ def test_an_unadmitted_pairing_is_refused_with_item_type_and_capability(item, ki
 
 def test_a_grant_type_the_adapter_lacks_is_named():
     data = base()
-    data["location_types"]["Dummy"] = {"provides": ["single"]}
+    data["location_types"]["Dummy"] = {"provides": ["single"], "collection": {**CONTRACT, "evidence": "synthetic"}}
     with pytest.raises(PatchError) as refused:
         pickup_table.parse(data).require("Rupees (5)", "Dummy")
     message = str(refused.value)
@@ -341,6 +436,9 @@ def test_generated_names_are_derived_from_the_grant():
     }
     assert pickup_table.generated_name("Item_Hammer") == "Obj_Clawshot_Item_Hammer"
     assert pickup_table.generated_name("Item_Hammer") == pickup_table.generated_name("Item_Hammer")
+    # plan task 12: a floor actor as the grant drops its Obj_, as a native item's variant does
+    assert pickup_table.generated_name("Obj_ArrowBundle_Medium") == "Obj_Clawshot_ArrowBundle_Medium"
+    assert pickup_table.generated_name("TBox_DekuNutBundle") == "Obj_Clawshot_TBox_DekuNutBundle"
 
 
 def test_the_glow_user_is_the_one_the_builders_write():
@@ -349,15 +447,19 @@ def test_the_glow_user_is_the_one_the_builders_write():
     for item in (*TIME, *FAIRY):
         assert TABLE.items[item].glow_user == pickup_builder.glow_user(TABLE.items[item].actor)
     assert TABLE.items["Boomerang"].glow_user == "Clawshot_Item_Boomerang"
-    for item in NATIVE_FIVE:
-        assert TABLE.items[item].glow_user is None
+    for item, actor in NATIVE_FIVE.items():  # a native item's variants share one glow user (plan 23.6)
+        assert TABLE.items[item].glow_user == "Clawshot_" + actor.removeprefix("Obj_")
+    assert TABLE.items["Goron Tunic"].glow_user == "Clawshot_Armor_Goron"
+    assert TABLE.items["Zora Tunic"].glow_user == "Clawshot_Armor_Zora"  # W56: its variant's own light
 
 
 def test_lift_and_body_follow_the_representation():
     for entry in TABLE.items.values():
-        assert entry.lifted == entry.generated
+        assert TABLE.lifted(entry.world_actor) == entry.generated  # the game's own actor is never lifted
         assert entry.body == (songs.PICKUP_DONOR if entry.generated else entry.world_actor)
-    assert TABLE.items["Piece of Heart"].body == "Obj_Heart_Piece" and not TABLE.items["Piece of Heart"].lifted
+    assert TABLE.items["Piece of Heart"].body == "Obj_Heart_Piece" and not TABLE.lifted("Obj_Heart_Piece")
+    for variant in VARIANTS:  # a native item's variant stands on the generated body and is lifted like it
+        assert TABLE.lifted(variant)
 
 
 def test_the_canonical_grant_amount_and_packs():
@@ -387,8 +489,14 @@ def base():
     """A small valid table, as parsed TOML."""
     return {
         "location_types": {
-            "Freestanding": {"provides": ["single", "equipment", "bundle"]},
-            "Rupee": {"provides": ["single", "equipment", "bundle"]},
+            "Freestanding": {
+                "provides": ["single", "equipment", "bundle"],
+                "collection": {"collect": "button", "fetch": False, "evidence": "synthetic evidence for a test"},
+            },
+            "Rupee": {
+                "provides": ["single", "equipment", "bundle"],
+                "collection": {"collect": "touch", "fetch": True, "evidence": "synthetic evidence for a test"},
+            },
         },
         "items": {
             "Piece of Heart": {
@@ -396,6 +504,7 @@ def base():
                 "grant": "single",
                 "representation": "native",
                 "world_actor": "Obj_Heart_Piece",
+                "native_at": ["Freestanding"],
                 "admitted": {"Freestanding": "the vanilla heart piece, synthetic evidence for a test"},
             },
             "Rupees (5)": {
@@ -403,6 +512,7 @@ def base():
                 "grant": "bundle",
                 "representation": "native",
                 "world_actor": "Obj_Rupee_Blue",
+                "native_at": ["Rupee"],
                 "admitted": {"Rupee": "synthetic evidence for a test, a native blue rupee"},
             },
             "Boomerang": {
@@ -415,6 +525,9 @@ def base():
     }
 
 
+CONTRACT = {"collect": "button", "fetch": False}
+
+
 def test_the_synthetic_base_table_loads():
     table = pickup_table.parse(base())
     assert isinstance(table, Table)
@@ -422,6 +535,148 @@ def test_the_synthetic_base_table_loads():
         "Piece of Heart": "Obj_Heart_Piece",
         "Boomerang": "Obj_Clawshot_Item_Boomerang",
     }
+
+
+def test_a_native_item_resolves_per_location_type_and_a_bundle_has_its_variant_too():
+    data = base()
+    data["builders"] = {"item": ITEM_BUILDER, "native_bundle": NATIVE_BUNDLE_BUILDER}
+    data["items"]["Piece of Heart"]["admitted"]["Rupee"] = "synthetic evidence for a test"
+    data["items"]["Piece of Heart"]["builder"] = "item"
+    data["items"]["Rupees (20)"] = RED_RUPEE
+    table = pickup_table.parse(data)
+    heart, red = table.items["Piece of Heart"], table.items["Rupees (20)"]
+    assert table.world_actor(heart, "Freestanding") == "Obj_Heart_Piece"  # native_at: the game's own actor
+    assert table.world_actor(heart, "Rupee") == "Obj_Clawshot_Heart_Piece_TouchFetch"  # elsewhere its variant
+    assert table.world_actor(red, "Rupee") == "Obj_Rupee_Red"  # plan task 12: no limit left, the bundle's variant
+    assert table.world_actor(red, "Freestanding") == "Obj_Clawshot_Rupee_Red"
+    assert table.native_contract(heart) == pickup_table.Contract("button", False)
+    assert table.variant_kinds(heart) == ("Rupee",) and table.variant_kinds(red) == ("Freestanding",)
+    assert heart.generated_actor == "Obj_Clawshot_Heart_Piece" and red.generated_actor == "Obj_Clawshot_Rupee_Red"
+    assert table.lifted("Obj_Clawshot_Heart_Piece_TouchFetch") and not table.lifted("Obj_Heart_Piece")
+    lifted = table.lifted_actors()
+    assert "Obj_Clawshot_Heart_Piece_TouchFetch" in lifted and "Obj_Clawshot_Heart_Piece" not in lifted
+    assert "Obj_Clawshot_Rupee_Red" in lifted and not table.lifted("Obj_Rupee_Red")
+    assert table.options(heart) is table.builders["item"]
+    assert table.options(red).bundle == pickup_table.KEEP and table.options(heart).bundle == "refuse"
+    assert not hasattr(pickup_table, "NATIVE_LIMITS")
+
+
+def test_the_red_rupee_is_a_bundle_variant_at_the_heart_kinds():
+    red = TABLE.items["Rupees (20)"]
+    assert (red.grant, red.builder, red.native_at) == ("bundle", "native_bundle", ("Rupee",))
+    assert TABLE.world_actor(red, "Rupee") == "Obj_Rupee_Red"  # the game's own touch rupee at a rupee spot
+    for kind in ("BossHeart", "Freestanding"):  # the variant on the generated body, button and not fetchable
+        assert TABLE.world_actor(red, kind) == "Obj_Clawshot_Rupee_Red"
+        assert TABLE.contract(kind) == pickup_table.PLAIN
+    options = TABLE.options(red)
+    assert (options.bundle, options.pouch_get_type, options.large_get) == ("keep", "inherited", False)  # W65
+    assert (options.animation_set, options.model_variation) == ("body", "native")
+
+
+# Plan task 12: the ammo (bundles keeping their grant) and the fixed capacities, admitted at the floor types (12.6)
+AMMO = {
+    "Arrows (5)": ("Obj_ArrowBundle_Medium", "Obj_Clawshot_ArrowBundle_Medium"),
+    "Arrows (10)": ("Obj_ArrowBundle_Large", "Obj_Clawshot_ArrowBundle_Large"),
+    "Bombs (5)": ("Item_BombBundle_Small", "Obj_Clawshot_Item_BombBundle_Small"),
+    "Bombchus (5)": ("Item_BombchuBundle_Small", "Obj_Clawshot_Item_BombchuBundle_Small"),
+    "Deku Nuts (5)": ("TBox_DekuNutBundle", "Obj_Clawshot_TBox_DekuNutBundle"),
+    "Deku Stick (1)": ("Item_DekuStickBundle_Small", "Obj_Clawshot_Item_DekuStickBundle_Small"),
+}
+CAPACITIES = {
+    "Deku Nut Capacity": ("Item_NutBag_Medium", "Obj_Clawshot_Item_NutBag_Medium"),
+    "Deku Stick Capacity": ("Item_StickBag_Medium", "Obj_Clawshot_Item_StickBag_Medium"),
+}
+
+
+def test_the_ammo_are_generated_bundles_keeping_their_grant_with_their_own_get():
+    for item, (actor, world) in AMMO.items():
+        entry = TABLE.items[item]
+        builder = "bundle_first_get" if item == "Bombchus (5)" else "bundle"  # W66 proposal: the Bombchus' get once
+        assert (entry.actor, entry.world_actor, entry.grant, entry.builder) == (actor, world, "bundle", builder)
+        assert entry.generated and entry.native_at == ()
+        options = TABLE.options(entry)
+        assert (options.bundle, options.pouch_get_type, options.large_get) == ("keep", "inherited", False)  # W65
+        assert options.repeat_get == (item != "Bombchus (5)")
+    assert {item: TABLE.items[item].actor for item in AMMO} == {  # the Skulltula writer's bundles
+        item: actor for item, actor in tokens_rewards().items() if item in AMMO
+    }
+
+
+def test_the_capacities_are_generated_single_items():
+    for item, (actor, world) in CAPACITIES.items():
+        entry = TABLE.items[item]
+        assert (entry.actor, entry.world_actor, entry.grant, entry.builder) == (actor, world, "single", "item")
+        assert TABLE.options(entry).bundle == "refuse"
+
+
+def test_the_ammo_and_capacities_are_admitted_at_exactly_the_three_floor_types_after_their_runs():
+    """Plan 12.6: admitted after runs WP31 and WP32 (BBender, 2026-12-09, Longshot 4.1.0), at the floor types only
+    (never at Gift: a gift provides only the foreign grant), each with cited evidence; nothing on trial."""
+    assert set(TABLE.location_types) - set(FLOOR_KINDS) == {"Gift"}
+    for item in (*AMMO, *CAPACITIES):
+        entry = TABLE.items[item]
+        assert tuple(entry.admitted) == FLOOR_KINDS and entry.trial == {}, item
+        for kind in FLOOR_KINDS:
+            assert TABLE.require(item, kind) is entry
+            assert TABLE.palette(kind)[item] == TABLE.world_actor(entry, kind)
+            assert "BBender" in entry.admitted[kind] and "WP3" in entry.admitted[kind], (item, kind)
+        with pytest.raises(PatchError, match="does not provide grant type"):
+            TABLE.require(item, "Gift")
+
+
+# The rows played in runs WP31 to WP33 (plans/world-pickups.md); every other floor pairing is "inferred from" one.
+PLAYED_AMMO_ROWS = {
+    ("Bombs (5)", "Rupee"): "WP31 A3",
+    ("Bombs (5)", "BossHeart"): "WP31 C1",
+    ("Deku Nuts (5)", "Rupee"): "WP31 A4",
+    ("Deku Stick (1)", "Rupee"): "WP31 A5",
+    ("Arrows (10)", "Freestanding"): "WP31 F1",
+    ("Bombchus (5)", "Rupee"): "WP32 BC1 to BC5",
+    ("Bombchus (5)", "Freestanding"): "WP33 K2",
+    ("Deku Nut Capacity", "BossHeart"): "WP31 B1",
+    ("Deku Stick Capacity", "BossHeart"): "WP31 D1",
+}
+
+
+def test_each_ammo_admission_cites_its_played_row_or_says_inferred():
+    for item in (*AMMO, *CAPACITIES):
+        for kind, evidence in TABLE.items[item].admitted.items():
+            row = PLAYED_AMMO_ROWS.get((item, kind))
+            if row is None:
+                assert "inferred from" in evidence, (item, kind)
+            else:
+                assert evidence.startswith(f"BBender, {row}, 2026-12-09, Longshot 4.1.0"), (item, kind)
+    assert "inferred from BBender's row WP33 K2" in TABLE.items["Bombchus (5)"].admitted["BossHeart"]
+    red = TABLE.items["Rupees (20)"].admitted
+    assert (
+        "played: BBender, WP31 E1" in red["Freestanding"] and "inferred from BBender's row WP31 E1" in red["BossHeart"]
+    )
+
+
+def test_only_bundles_keep_and_every_bundle_keeps():
+    for entry in TABLE.items.values():
+        if entry.builder is None and not entry.generated:
+            continue
+        keep = TABLE.options(entry).bundle == pickup_table.KEEP
+        assert keep == (entry.grant == "bundle"), entry.name
+
+
+def test_repeat_get_is_a_keep_builders_option_and_only_the_bombchus_play_their_get_once():
+    """W66 proposal (BBender, 2026-12-09, run WP31 rows BC1/BC2/A2: the game's own drop plays its Large get once)."""
+    data = tomllib.loads(pickup_table.TABLE_TOML.read_text(encoding="utf-8"))["builders"]
+    for name, info in data.items():
+        assert ("repeat_get" in info) == (info["bundle"] == pickup_table.KEEP), name
+    assert {name for name, options in TABLE.builders.items() if not options.repeat_get} == {"bundle_first_get"}
+    assert {k: v for k, v in data["bundle_first_get"].items() if k != "repeat_get"} == {
+        k: v for k, v in data["bundle"].items() if k != "repeat_get"
+    }
+    assert [e.name for e in TABLE.items.values() if e.builder == "bundle_first_get"] == ["Bombchus (5)"]
+    assert all(options.repeat_get for name, options in TABLE.builders.items() if options.bundle != pickup_table.KEEP)
+
+
+def tokens_rewards():
+    data = tomllib.loads((pickup_table.TABLE_TOML.parent / "token_rewards.toml").read_text(encoding="utf-8"))
+    return {item: info["actor"] for item, info in data["rewards"].items()}
 
 
 def _set(path, value):
@@ -438,6 +693,7 @@ def _set(path, value):
 
 
 DELETE = object()
+ITEM_BUILDER = tomllib.loads(pickup_table.TABLE_TOML.read_text(encoding="utf-8"))["builders"]["item"]
 REFUSALS = {
     "unknown grant type": (_set(("items", "Piece of Heart", "grant"), "heart"), "unknown grant type 'heart'"),
     "unknown provided grant type": (
@@ -477,6 +733,177 @@ REFUSALS = {
         "world actor 'Obj_Heart_Piece'",
     ),
     "unknown section": (_set(("pots",), {}), "unknown section"),
+    # A23.5: every location type states its collection contract, from closed choices, with evidence
+    "location type without a contract": (
+        _set(("location_types", "Rupee", "collection"), DELETE),
+        "location type 'Rupee' states no collection contract",
+    ),
+    "contract not a table": (_set(("location_types", "Rupee", "collection"), "touch"), "collection must be a table"),
+    "unknown collect": (
+        _set(("location_types", "Rupee", "collection", "collect"), "kick"),
+        "unknown collect 'kick'; known ['button', 'touch', 'event']",
+    ),
+    "fetch not a boolean": (
+        _set(("location_types", "Rupee", "collection", "fetch"), "yes"),
+        "fetch must be true or false, not 'yes'",
+    ),
+    "event with fetch": (
+        _set(("location_types", "Rupee", "collection", "collect"), "event"),
+        "collect 'event' has no world pickup to fetch",
+    ),
+    "contract without evidence": (
+        _set(("location_types", "Rupee", "collection", "evidence"), " "),
+        "its collection contract cites no evidence",
+    ),
+    "contract evidence missing": (
+        _set(("location_types", "Rupee", "collection", "evidence"), DELETE),
+        "its collection contract needs ['evidence']",
+    ),
+    "contract fetch missing": (
+        _set(("location_types", "Rupee", "collection", "fetch"), DELETE),
+        "its collection contract needs ['fetch']",
+    ),
+    "unknown contract key": (
+        _set(("location_types", "Rupee", "collection", "body"), "HitOnlyPlayer"),
+        "unknown collection key 'body'",
+    ),
+    "unknown location type key": (
+        _set(("location_types", "Rupee", "collect"), "touch"),
+        "location type 'Rupee': unknown key 'collect'",
+    ),
+    "item names a collection behaviour": (
+        _set(("items", "Boomerang", "collection"), {"collect": "touch", "fetch": True, "evidence": "x"}),
+        "unknown key 'collection'",
+    ),
+    "item names a touch field": (_set(("items", "Boomerang", "collect"), "touch"), "unknown key 'collect'"),
+    "builder names a collection behaviour": (
+        _set(("builders",), {"item": {**ITEM_BUILDER, "fetch": False}}),
+        "builder 'item': unknown option 'fetch'",
+    ),
+    # Plan 23.6 (W50, W53): where a native item's own actor stands, and the builder of its variant elsewhere
+    "native without native_at": (
+        _set(("items", "Piece of Heart", "native_at"), DELETE),
+        "a native item lists native_at, the location types using the game's own actor",
+    ),
+    "native_at empty": (_set(("items", "Piece of Heart", "native_at"), []), "a native item lists native_at"),
+    "native_at not a list": (_set(("items", "Piece of Heart", "native_at"), "Freestanding"), "lists native_at"),
+    "native_at unknown kind": (
+        _set(("items", "Piece of Heart", "native_at"), ["Freestanding", "Pot"]),
+        "native_at: unknown location type 'Pot'",
+    ),
+    "native_at twice": (
+        _set(("items", "Piece of Heart", "native_at"), ["Freestanding", "Freestanding"]),
+        "native_at names a location type twice",
+    ),
+    "native_at not admitted": (
+        _set(("items", "Piece of Heart", "native_at"), ["Freestanding", "Rupee"]),
+        "native_at: 'Rupee' does not admit it",
+    ),
+    "native_at of two contracts": (
+        lambda data: (
+            data["items"]["Piece of Heart"]["admitted"].update(Rupee="synthetic evidence for a test"),
+            data["items"]["Piece of Heart"].update(native_at=["Freestanding", "Rupee"]),
+        ),
+        "native_at kinds collect differently",
+    ),
+    "native_at on a generated item": (
+        _set(("items", "Boomerang", "native_at"), ["Freestanding"]),
+        "a generated item has no game's own floor actor; it names no native_at",
+    ),
+    "native variant without a builder": (
+        _set(("items", "Piece of Heart", "admitted", "Rupee"), "synthetic evidence for a test"),
+        "at ['Rupee'], outside native_at, it is a variant on the generated body (W53); it needs a builder",
+    ),
+    "native variant with an unknown builder": (
+        lambda data: (
+            data["items"]["Piece of Heart"]["admitted"].update(Rupee="synthetic evidence for a test"),
+            data["items"]["Piece of Heart"].update(builder="heartish"),
+        ),
+        "unknown builder 'heartish'",
+    ),
+    "native builder with no variant kind": (
+        _set(("items", "Piece of Heart", "builder"), "item"),
+        "every location type admitting it is native_at, so it names no builder",
+    ),
+    "native variant name taken": (
+        lambda data: (
+            data["items"]["Piece of Heart"]["admitted"].update(Rupee="synthetic evidence for a test"),
+            data["items"]["Piece of Heart"].update(builder="item"),
+            data.setdefault("builders", {}).update(item=ITEM_BUILDER),
+            data["items"].update(
+                {
+                    "Heart Container": {
+                        "actor": "Obj_Heart_Container",
+                        "grant": "single",
+                        "representation": "native",
+                        "world_actor": "Obj_Clawshot_Heart_Piece",
+                        "native_at": ["Rupee"],
+                        "admitted": {"Rupee": "synthetic evidence for a test"},
+                    }
+                }
+            ),
+        ),
+        "world actor 'Obj_Clawshot_Heart_Piece' is already 'Piece of Heart''s",
+    ),
+    "native variant name with a contract suffix": (
+        lambda data: (
+            data["items"]["Piece of Heart"]["admitted"].update(Rupee="synthetic evidence for a test"),
+            data["items"]["Piece of Heart"].update(builder="item", world_actor="Obj_Heart_Piece_Touch"),
+            data.setdefault("builders", {}).update(item=ITEM_BUILDER),
+        ),
+        "its variant name 'Obj_Clawshot_Heart_Piece_Touch' ends in a contract suffix",
+    ),
+    # Plan task 12 (12.2): a bundle is built only by a builder keeping its grant, and such a builder only builds bundles
+    "bundle with a refusing builder": (
+        lambda data: (
+            data.setdefault("builders", {}).update(item=ITEM_BUILDER),
+            data["items"].update({"Rupees (20)": {**RED_RUPEE, "builder": "item"}}),
+        ),
+        "a bundle is built by a builder with bundle = 'keep', not 'item'",
+    ),
+    "keeping builder for a single item": (
+        lambda data: (
+            data.setdefault("builders", {}).update(native_bundle=NATIVE_BUNDLE_BUILDER),
+            data["items"]["Boomerang"].update(builder="native_bundle"),
+        ),
+        "builder 'native_bundle' keeps a bundle's grant; grant 'single' is not a bundle",
+    ),
+    "builder without the bundle option": (
+        _set(("builders",), {"item": {k: v for k, v in ITEM_BUILDER.items() if k != "bundle"}}),
+        "bundle",
+    ),
+    "unknown bundle choice": (_set(("builders",), {"item": {**ITEM_BUILDER, "bundle": "split"}}), "split"),
+    # W66 proposal: repeat_get is declared by every keep builder and by no other
+    "repeat_get on a refusing builder": (
+        _set(("builders",), {"item": {**ITEM_BUILDER, "repeat_get": False}}),
+        "builder 'item': repeat_get is a bundle = \"keep\" option; bundle is 'refuse'",
+    ),
+    "keep builder without repeat_get": (
+        lambda data: data.setdefault("builders", {}).update(
+            native_bundle={k: v for k, v in NATIVE_BUNDLE_BUILDER.items() if k != "repeat_get"}
+        ),
+        "builder 'native_bundle': every option is declared; missing ['repeat_get']",
+    ),
+    "repeat_get not a boolean": (
+        lambda data: data.setdefault("builders", {}).update(
+            native_bundle={**NATIVE_BUNDLE_BUILDER, "repeat_get": "once"}
+        ),
+        "builder 'native_bundle': repeat_get must be true or false, not 'once'",
+    ),
+    "bundle variant without a builder": (
+        lambda data: data["items"].update({"Rupees (20)": {k: v for k, v in RED_RUPEE.items() if k != "builder"}}),
+        "it is a variant on the generated body (W53); it needs a builder",
+    ),
+}
+NATIVE_BUNDLE_BUILDER = tomllib.loads(pickup_table.TABLE_TOML.read_text(encoding="utf-8"))["builders"]["native_bundle"]
+RED_RUPEE = {  # plan task 12: the game's own red rupee at Rupee, its bundle-keeping variant at Freestanding
+    "actor": "Obj_Rupee_Red",
+    "grant": "bundle",
+    "representation": "native",
+    "world_actor": "Obj_Rupee_Red",
+    "native_at": ["Rupee"],
+    "builder": "native_bundle",
+    "admitted": {"Rupee": "synthetic evidence for a test", "Freestanding": "synthetic evidence for a test"},
 }
 
 

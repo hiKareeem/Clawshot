@@ -10,8 +10,8 @@ the song floor actors use, by the shared builder (``patch.pickup_builder``, opti
 - the pack: the arrow's, its ActorParam renamed and pointing at the ocarina (ActorName, the ocarina's ModelInfo
   member, an AnimationParam of its own built in code, a PouchContentParam of its own ``{$parent: the ocarina's,
   PouchActor: the ocarina, GetDemoOffsetPos: the arrow's}``, an ELinkParam of its own naming its glow user); the
-  arrow's GameParameterTable, SLink and Capture references dropped; every other member, the pickup body included,
-  copied unchanged;
+  arrow's GameParameterTable, SLink and Capture references dropped and a GameParameterTable of its own named
+  (``pickup_builder.PARAMETER_TABLE``); every other member, the pickup body included, copied unchanged;
 - the glow (BBender, 2026-11-24: a slight floor glow like the songs' light, without sparks or aura, warm white): an
   ELink user per ocarina copied from the heart container, as the song users are, whose floor and get-pose calls play
   only the songs' light clone (``songs.LIGHT``); ``static`` gets the clones from ``songs.patch_static`` when the
@@ -55,7 +55,8 @@ KINDS = {ocarina: ("Token", *_TABLE.by_actor(ocarina).kinds()) for ocarina in (F
 def pickups_for(shuffle: Iterable[str]) -> list[str]:
     """Native ocarina identities whose world actors the settings can need, in stable policy order.
 
-    Keep PR #41's settings-selected rule: a Gift kind plus an admitted destination, not actual placements.
+    This is the PR #41 eligibility ceiling: a Gift kind plus an admitted destination. Seed composition builds
+    only the actually placed pickup contracts/donors; native get cosmetics remain selected from settings.
     Both ocarinas are admitted at the three floor kinds; Token admission remains in its own table.
     """
     shuffle = set(shuffle)

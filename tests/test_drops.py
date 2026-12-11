@@ -44,11 +44,12 @@ def tree():
 
 
 def test_native_pickup_replaces_only_gyaml_on_every_copy():
-    transforms = drops.changes({42: "Obj_Shield_Hylian"}, [location()])
+    # The game's own heart piece (native_at BossHeart, plan 23.6): the shields are their lifted variants here.
+    transforms = drops.changes({42: "Obj_Heart_Piece"}, [location()])
     assert set(transforms) == set(location().files)
     for transform in transforms.values():
         after = byml.read(transform(byml.write(tree())))
-        assert after["Actors"][0]["Gyaml"] == "Obj_Shield_Hylian"
+        assert after["Actors"][0]["Gyaml"] == "Obj_Heart_Piece"
         after["Actors"][0]["Gyaml"] = drops.HEART
         assert byml.same(after, tree())
 
@@ -76,7 +77,7 @@ def test_stale_actor_or_lost_group_contract_refused(change):
         source["SimultaneousGroups"] = []
     else:
         source["FarDeleteGroups"] = []
-    transform = next(iter(drops.changes({42: "Obj_Shield_Hylian"}, [location()]).values()))
+    transform = next(iter(drops.changes({42: "Obj_Heart_Piece"}, [location()]).values()))
     with pytest.raises(PatchError):
         transform(byml.write(source))
 
@@ -84,4 +85,4 @@ def test_stale_actor_or_lost_group_contract_refused(change):
 @pytest.mark.parametrize("loc", [replace(location(), has_save_flag=False), replace(location(), kind="chest")])
 def test_non_saved_or_non_heart_location_refused(loc):
     with pytest.raises(PatchError):
-        drops.changes({42: "Obj_Shield_Hylian"}, [loc])
+        drops.changes({42: "Obj_Heart_Piece"}, [loc])

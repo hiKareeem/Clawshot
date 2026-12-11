@@ -230,7 +230,7 @@ Reachability, container requirements, pool composition and earlier fill stages s
 
 Skulltula ammo requires its existing container before the source; refills never grant a bag or weapon.
 **D25:** Bombs and Bombchus require an independent Bomb Bag at every shuffled destination, not only Skulltulas.
-Arrow and stick bundles retain their container screens; the native new game already has an empty Nut Bag.
+Arrow and stick bundles retain their container screens, at Skulltulas and at the three floor kinds; the native new game already has an empty Nut Bag.
 The legacy labels **Deku Nuts (5)** and **Deku Stick (1)** each deliver the native bundle of **3**.
 Scrub Business Seed is not an ammo bundle or N64 Magic Bean: the played pickup added one seed; using it
 without buying anything **does not consume it**, which is native behavior.
@@ -299,15 +299,27 @@ All three floor kinds (`BossHeart`, `Freestanding`, `Rupee`) hold **Heart Contai
 Hylian Shield and red rupee**, the **Boomerang**, the **Megaton Hammer** and **both ocarinas**. Songs need
 **Gifts and songs** on and **Song placement** set to **Anywhere supported**. Floor Heart Pieces and rupee spots also admit fifteen fixed rewards: **Iron Boots, Hover Boots,
 Mirror Shield, Kokiri Sword, Biggoron Sword, Lenses of Truth (Lens of Truth), Echo Gem (Stone of Agony), Din's Fire, Farore's Wind,
-Nayru's Love, Gift of Halved Damage (Double Defense), Ice Arrows, Light Arrows, Goron Tunic and Zora Tunic**. All fifteen are also admitted at boss hearts. The thirteen additional
-generated bodies use the pick-up button; the two tunics keep the game's own touch actors. No separate Boomerang,
+Nayru's Love, Gift of Halved Damage (Double Defense), Ice Arrows, Light Arrows, Goron Tunic and Zora Tunic**. All fifteen are also admitted at boss hearts. How a pickup is
+collected follows the spot, not the item: at boss hearts and floor Heart Pieces everything, shields and tunics
+included, is picked up with the pick-up button and cannot be fetched with the Boomerang or Hookshot, like the heart it
+replaces, a red rupee included; at rupee spots everything, hearts and heart pieces included, is collected by walking
+into it, with the item's own get, and can be fetched, like a rupee. No separate Boomerang,
 Hammer or additional-item option is needed. Shuffle the items' source kinds to put them in the pool, and enable the
 floor kind where they may appear. Recommended already enables boss hearts; Defaults shuffles chests only.
 Floor Heart Pieces and rupee spots remain off in Defaults and Recommended. BBender tested the additional rewards during development on Longshot 3.2.0:
 each of the fifteen at a Rupee spot; Kokiri Sword, Din's Fire, Light Arrows and Goron Tunic at floor Heart Pieces;
 and Lenses of Truth, Ice Arrows, Nayru's Love and Zora Tunic at boss hearts. Other newly admitted item/kind pairs are inferred, not individually played ([played rows and limits](../plans/world-pickups.md#played-rows)).
 
-At the Gerudo Valley waterfall the first Light Arrows pickup had no hold-up. The uncollected arrows disappeared after a nearby reload; leaving the valley and coming back restored them, and Link held them up.
+The three floor kinds also hold ordinary ammo and two capacity upgrades: **Arrows (5), Arrows (10), Bombs (5), Bombchus (5),
+Deku Nuts (5), Deku Stick (1), Deku Nut Capacity and Deku Stick Capacity**. Ammo keeps its usual small get; Bombchus show the
+full get the first time and the small one afterwards, like the game's own Bombchu drop; the capacity upgrades show the full get.
+A bundle found with its container full is still picked up, the spot is used up and nothing is added. Arrows and sticks are never
+placed at a floor spot that can be reached before their container (a stick picked up without a stick bag would be lost); bombs and
+Bombchus need a Bomb Bag (D25); nuts need nothing. BBender played these on Longshot 4.1.0 (2026-12-09): Bombs (5), Bombchus (5),
+Deku Nuts (5) and Deku Stick (1) at rupee spots; Arrows (10), Bombchus (5) and the red rupee at a floor Heart Piece; Bombs (5) and
+both capacity upgrades at boss hearts. Arrows (5) and the other pairs are inferred. None of them was played on Longshot 3.x.
+
+At the Gerudo Valley waterfall, in an earlier build, uncollected Light Arrows disappeared after a reload made beside them and came back after leaving the valley. BBender's 2026-12-08 runs on Longshot 3.2.0 no longer showed this there or at the ranch tower.
 
 Arbitrary raw major-item actors remain unsupported on the floor and can crash.
 

@@ -5,20 +5,42 @@
 # Policy (songs only with songs = anywhere, a seed's world.items, a given location_type_items palette, world
 # excluded_items, Missable, dungeon_rewards, W14) is applied outside this file and can only narrow it (spec 1.3).
 #
-# [location_types.<Kind>]: provides = the grant types the kind's source adapter delivers, from the closed set
-#   single, equipment, bundle, bottle, progressive, foreign.
+# [location_types.<Kind>]: every key is required:
+#   provides    the grant types the kind's source adapter delivers, from the closed set single, equipment, bundle,
+#               bottle, progressive, foreign
+#   collection  the kind's collection contract (plan 23.5; W48, W49, W51): { collect = ..., fetch = ..., evidence =
+#               "..." }. collect is how the player collects a pickup there, from the closed set "button" (the pick-up
+#               button), "touch" (walking into it), "event" (a gift: no world pickup); fetch is true when the
+#               Boomerang and the Hookshot can carry the pickup, false when they cannot ("event" is always false);
+#               evidence cites who played or read it, which build, which row. The contract is the location type's
+#               alone: no item entry and no builder option names a collection behaviour. A generated pickup carries
+#               its location type's contract whatever the item: touch puts the pouch fields DefaultAutoGet,
+#               PlayGetEventManyTimes and IsPlayGetEventPouchMax on its own pouch member (run WP19, row P1) and gives
+#               it an attention sender of its own whose Catch client holds the game rupee's check list, read from the
+#               player's dump (probe WP27, row T3: a rupee's distance; pickup_builder.CATCH_CHECKS), no fetch
+#               empties its LiftableRef as the game's heart piece and heart container do. The game's own floor
+#               actors (representation "native") follow the location type too (W50): see native_at below.
 # [items."<logic item>"] (names as in the world and data/item_actors.toml):
 #   actor          the canonical native actor the pickup grants (its PouchActorInfo row is the grant; amounts, bundle
 #                  counts and equipment targets are that row's, read from the player's dump, never copied here)
 #   grant          one grant type; a native BundleActor count above one is a bundle
 #   representation "native" (the game's own floor actor, named by world_actor) or "generated" (no world_actor: the
 #                  name is derived from actor, see below; an explicit name is refused)
+#   native_at      a native item only, required: the location types where the game's own actor is placed, those whose
+#                  contract is that actor's own behaviour (one contract for all of them; a seed's build checks it
+#                  against the actor's pack: its pouch chain's DefaultAutoGet and its LiftableRef). It names no
+#                  behaviour, only where the game's actor stands (W50). At every other location type admitting it the
+#                  item is a variant built by the shared builder from the item's own floor pack on the Obj_Arrow_Fire
+#                  body, with that location type's contract, the lift and the glow (W53, W54), named "Obj_Clawshot_" +
+#                  world_actor without "Obj_", plus the contract suffix (Obj_Shield_Hylian -> Obj_Clawshot_Shield_Hylian
+#                  at a heart piece; Obj_Heart_Piece -> Obj_Clawshot_Heart_Piece_TouchFetch at a rupee spot).
 #   source         where the grant type was read: the actor's PouchActorInfo shape, as data/token_rewards.toml cites it
 #   admitted       { <Kind> = "<evidence>" }: who played it, which build, which row; or, for a pairing without its
 #                  own play, "inferred from <played rows>" (W8, spec 6.5). Every entry must cite evidence.
 #   trial          { <Kind> = "<evidence>" }: played in part; no seed builds or places it there until the entry moves
 #                  to admitted. No item has one at present.
-#   builder        a generated item only: the [builders.<name>] options its pickup is built with (default "item").
+#   builder        the [builders.<name>] options its pickup is built with: a generated item's (default "item"), or a
+#                  native item's variant's (required exactly when a location type admitting it is not in native_at).
 #
 # [builders.<name>]: the options of the shared pickup builder (clawshot.patch.pickup_builder), each a declared
 # choice, never a resource name. Every key is required:
@@ -52,27 +74,53 @@
 #   model_variation    "none": the pickup's rows take no model variation. "native": the item's ActorInfo
 #                      ModelVariationFmabName / ModelVariationFmabFrame and GameActorInfo ModelVariationAnims are
 #                      copied where it has them (Farore's Wind and Nayru's Love are Din's Fire's model at another frame)
+#   bundle             "refuse": an item whose pouch chain is a bundle (IsBundle) is refused, a world pickup would change
+#                      its grant. "keep" (plan task 12, A12.2): the item is a bundle and the pickup keeps its grant:
+#                      its own pouch member writes only $parent (the bundle's pouch), what its pouch_get_type writes,
+#                      the contract's fields and IsPlayGetEventPouchMax / PlayGetEventManyTimes (repeat_get) true (W63: at a full
+#                      container the get plays, the source is used up, nothing is added), never PouchActor, IsBundle,
+#                      BundleActor or BundleActorNum; its registry row is the bundle's own (BundleActor and count kept). A bundle (grant "bundle") is
+#                      built only by a "keep" builder and a "keep" builder builds only bundles (the loader checks)
+#   repeat_get         a "keep" builder only, required there (no other builder names it): true, the pickup's own pouch
+#                      member writes PlayGetEventManyTimes true (W63: the get plays on every pickup); false, it writes
+#                      none, at every contract (the touch fields too), so the bundle's own chain decides, and the build
+#                      refuses a chain that sets it true (W66 proposal, BBender, 2026-12-09, run WP31 rows BC1/BC2/A2:
+#                      the game's own drop plays its Large get once). IsPlayGetEventPouchMax stays true either way
 #
 # Generated name: "Obj_Clawshot_" + actor, where the Item_Melody_ and Item_Ocarina_ families drop the leading
-# "Item_" (Item_Melody_ZeldaLullaby -> Obj_Clawshot_Melody_ZeldaLullaby, Item_Ocarina_Time ->
-# Obj_Clawshot_Ocarina_Time, Item_Boomerang -> Obj_Clawshot_Item_Boomerang). A generated actor stands on the
-# Obj_Arrow_Fire body and is lifted (drops.FLOOR_LIFT); a native one keeps its own body and is not lifted.
+# "Item_" and a floor actor its leading "Obj_" (Item_Melody_ZeldaLullaby -> Obj_Clawshot_Melody_ZeldaLullaby,
+# Item_Ocarina_Time -> Obj_Clawshot_Ocarina_Time, Item_Boomerang -> Obj_Clawshot_Item_Boomerang,
+# Obj_ArrowBundle_Medium -> Obj_Clawshot_ArrowBundle_Medium). Every collection field lives in the
+# actor's pack and rows, so a generated item has one actor per contract (plan 23.6), named from the item and the
+# contract alone: the button contract without fetching keeps the generated name, every other appends "_" + "Touch"
+# (collected by touch) + "Fetch" (fetchable): Obj_Clawshot_Item_Boomerang_TouchFetch at a rupee spot. Another player's
+# item takes the suffix after its number (Obj_Clawshot_AP_007_TouchFetch). An item's actors differ only in those
+# fields: model, animation, glow user, get, grant and rows are the same. A generated actor stands on the
+# Obj_Arrow_Fire body and is lifted (drops.FLOOR_LIFT) whatever its contract, a native item's variant too; the game's
+# own floor actor keeps its own body and is not lifted.
 #
 # Order: the file order is the palette order of each kind (it reaches the effective settings string).
 
+# Collection contracts: each location type has the game's own behaviour (W49, BBender, 2026-12-04), fetching
+# follows the location type (W51, BBender) (plans/world-pickups.md, "Decision: the behaviour of each location type").
+
 [location_types.BossHeart]
 provides = ["single", "equipment", "bundle", "foreign"]
+collection = { collect = "button", fetch = false, evidence = "BBender, 2026-12-04, Longshot v3.2.0, build 1.1.1: the game's heart container takes the pick-up button (row H, run wp19b, Gohma's room); its lift reference is empty in the dump (plans/world-pickups.md, Probe run WP19); phase 3: the variants on the generated body take the button there (BBender, 2026-12-04, rows B3, B4, B5, replay run WP22), and an empty lift reference stops the Boomerang on a generated pickup (BBender, 2026-12-04, row N1, probe WP20) (plans/world-pickups.md, Phase 3); generated pickups with their own parameter table (W57), Megaton Hammer, Song of Storms and another player's item, lie where the heart container appears, take the button and give the get once, the Boomerang does not carry them and walking in does not collect them (BBender, 2026-12-08, Longshot v3.2.0, build 1.1.1, rows H1 to H3, replay run WP30) (plans/world-pickups.md, Replay run WP30)" }
 
 [location_types.Freestanding]
 provides = ["single", "equipment", "bundle", "foreign"]
+collection = { collect = "button", fetch = false, evidence = "BBender, 2026-12-04, Longshot v3.2.0, build 1.1.1: the game's heart piece takes the pick-up button (row HP, run wp19c, Impa's cow pen); its lift reference is empty in the dump (plans/world-pickups.md, Probe run WP19); phase 3: generated pickups and variants there take the button (BBender, 2026-12-04, rows B1, B2, replay run WP22), the Hookshot pulls neither the game's heart piece nor a generated pickup (BBender, 2026-12-05, rows C1, C2, replay run WP23), the Boomerang does not carry a generated pickup and walking in does not collect it (BBender, 2026-12-08, rows D1, D2, replay run WP24); with the pickup's own parameter table (W57) it is also there after a save beside it, title and Continue (BBender, 2026-12-08, rows E1, E2, replay run WP26) (plans/world-pickups.md, Phase 3)" }
 
 [location_types.Rupee]
 provides = ["single", "equipment", "bundle", "foreign"]
+collection = { collect = "touch", fetch = true, evidence = "BBender, 2026-12-04, Longshot v3.2.0, build 1.1.1: the game's rupee is collected by touch (row R, run WP19) and carried by the Boomerang (round 20); a generated pickup with the pouch fields is collected by touch with the full hold-up (row P1, run WP19) (plans/world-pickups.md, Probe run WP19). Phase 3: generated pickups and variants at rupee spots are collected by touch and fetched; the Boomerang (BBender, 2026-12-04, rows A1 to A7, replay run WP21; 2026-12-05, row C5c, replay run WP23) and the Hookshot (row C3, replay run WP23) carry them and they are collected on arrival with the full hold-up; touch under water (rows A3, A5, C4) and in river current (row C5a); with the pickup's own parameter table (W57, BBender, 2026-12-08, row E4, replay run WP26); songs and ocarinas (BBender, 2026-12-08, rows F1 to F3, replay run WP28). Those rows were played before W60, and WP21 noted a touch distance larger than a rupee's (about three times, row T0, probe WP27). The touch distance now equals a rupee's through the pickup's own sender whose Catch client holds the rupee's check list (W60), as played with the full hold-up (BBender, 2026-12-08, row T3, probe WP27) (plans/world-pickups.md, Phase 3); the repository's build of W60: BBender, 2026-12-08, Longshot v3.2.0, build 1.1.1, rows G1 to G7, replay run WP29: Light Arrows, Fairy Ocarina, the heart piece and heart container variants, another player's item and Din's Fire at Kokiri Forest rupee spots taken at a rupee's distance (the game's green rupee, row RN, the reference), the Fairy Ocarina carried back by the Boomerang and collected on arrival, under water taken when dived to and not from the surface, the spots empty after leaving the forest and returning; the distance finding of WP21 and WP23 is closed (plans/world-pickups.md, Replay run WP29)" }
 
 # Every gift type (NPC, Song, Cutscene, Boss). A gift gives its item by event, with no world pickup: the table only
 # says whether the custom items may sit there (plan task 11). Every other item's gift rules are patch.gifts'.
 [location_types.Gift]
 provides = ["foreign"]
+collection = { collect = "event", fetch = false, evidence = "given by an event flow, no world pickup (plan 23.1; plans/world-pickups.md, How each kind of check is collected)" }
 
 # --- Builder options (plan task 6; the old per-item modules' behaviour, kept byte for byte except the songs' and
 # the Fairy Ocarina's Large get, W34) ---
@@ -90,6 +138,7 @@ glow = "light"
 receipt = false
 identity = "own"
 model_variation = "none"
+bundle = "refuse"
 
 # The twelve songs (plans/song-get-effects.md, "Floor pickups"): the ocarina's model with the song's effect.
 [builders.song]
@@ -104,6 +153,7 @@ glow = "song"
 receipt = false
 identity = "own"
 model_variation = "none"
+bundle = "refuse"
 
 # Both ocarinas (ocarina-song-drops-everywhere O7): the native row without OcarinaTypeValue (run G1t), the receipt (T1-a).
 [builders.ocarina]
@@ -118,6 +168,7 @@ glow = "light"
 receipt = true
 identity = "own"
 model_variation = "none"
+bundle = "refuse"
 
 # Phase 2 (plan task 10). An item named for its equipment or view actor: boots, swords, Mirror Shield, Lens of Truth.
 [builders.equipment]
@@ -132,6 +183,7 @@ glow = "light"
 receipt = false
 identity = "canonical"
 model_variation = "native"
+bundle = "refuse"
 
 # Phase 2. An item whose native get is not Large keeps its own get (the spells and Double Defense: Heart). Whether
 # these should take the Large get instead (W10) is open until the native one is seen in play (plans/world-pickups.md).
@@ -147,6 +199,7 @@ glow = "light"
 receipt = false
 identity = "own"
 model_variation = "native"
+bundle = "refuse"
 
 # Phase 2 (plan task 11). "Nothing" and another player's item: the seed's own actors, made from Zelda's Letter
 # (patch.custom_items), whose animation set is the in-hand one.
@@ -162,37 +215,143 @@ glow = "light"
 receipt = false
 identity = "own"
 model_variation = "none"
+bundle = "refuse"
 
-# --- Native floor actors (W6): the D27 palette, kept where played ---
+# Plan 23.6 (W50, W53): the variants of the game's own floor actors away from their own location type, built from the
+# item's own floor pack (Pack/Actor/Obj_*.pack.zs) on the arrow body. Each item keeps its own get type and grant.
+# The shields and tunics: as "equipment", the options row N4 of run WP20 played for the Hylian Shield (named for
+# their equipment actor, Weapon_Shield_* / Armor_Adult_*, whose pouch grants it; their own set is Item_Common).
+[builders.native_equipment]
+animation = "native"
+animation_set = "same"
+pack = "native"
+heaps = "summed"
+pouch_get_type = "explicit"
+large_get = true
+pouch_row_dropped = []
+glow = "light"
+receipt = false
+identity = "canonical"
+model_variation = "native"
+bundle = "refuse"
+
+# The heart piece and the heart container: their own name and grant, their own get (Medium and Heart, not Large: a
+# change to the Large get of W10 is BBender's call); the heart piece's own set is Obj_Heart_Piece's, so the pickup
+# plays its common floor animations on the arrow body's (its AnimationParam lists Item_Common_Animation too).
+[builders.native_heart]
+animation = "native"
+animation_set = "body"
+pack = "native"
+heaps = "summed"
+pouch_get_type = "explicit"
+large_get = false
+pouch_row_dropped = []
+glow = "light"
+receipt = false
+identity = "own"
+model_variation = "none"
+bundle = "refuse"
+
+# Plan task 12 (W62, W63, BBender, 2026-12-08; W65, 2026-12-09): the ammo bundles in a seed's pool, from the bundle
+# the Skulltula writer delivers (data/token_rewards.toml: the arrows' own floor actors Obj_ArrowBundle_Medium/_Large,
+# the other items' Item_ / TBox_ bundle rows). Each keeps its grant (bundle = "keep") and its own get at every floor type (W65,
+# BBender, 2026-12-09, replacing W61: the spot decides how a pickup is collected, the item how its get looks; so
+# "inherited": no GetType written, the registry row's PouchGetType the native one, the Small popup for arrows, bombs,
+# nuts and sticks, Bombchus' Large as their chain and row have it), stands on the arrow body (W62) and plays its get at
+# a full container (W63). Its own floor animation on the arrow body's set, Item_Common (read from the 1.1.1 dump, plan
+# task 12 research, wp-collection-research/bundles).
+[builders.bundle]
+animation = "native"
+animation_set = "same"
+pack = "native"
+heaps = "summed"
+pouch_get_type = "inherited"
+large_get = false
+pouch_row_dropped = []
+glow = "light"
+receipt = false
+identity = "own"
+model_variation = "none"
+bundle = "keep"
+repeat_get = true
+
+# The Bombchus: [builders.bundle] but for repeat_get (W66 proposal, BBender, 2026-12-09, run WP31 rows BC1/BC2/A2: the
+# game's own drop plays its Large get once). The game's Obj_Bombchu (DefaultAutoGet, no PlayGetEventManyTimes in its
+# chain) played the Large get with the fanfare on the first Bombchus and the small popup afterwards; ours with W63's
+# PlayGetEventManyTimes played the Large get again with Bombchus owned. Not yet played without it (run WP32).
+[builders.bundle_first_get]
+animation = "native"
+animation_set = "same"
+pack = "native"
+heaps = "summed"
+pouch_get_type = "inherited"
+large_get = false
+pouch_row_dropped = []
+glow = "light"
+receipt = false
+identity = "own"
+model_variation = "none"
+bundle = "keep"
+repeat_get = false
+
+# Plan task 12: the red rupee's variant at the heart kinds (Obj_Clawshot_Rupee_Red), built from its own floor pack on
+# the arrow body: its animation set is Item_Rupee_Green's, so it plays its AnimationParam's common floor animations on
+# the arrow body's set (as native_heart); its colour is a model variation frame of Obj_Rupee (GameActorInfo
+# ModelVariationAnims, copied: "native"). Its own get, as the ammo bundles' (W65: "inherited", its chain names no
+# GetType and its row's PouchGetType is the game's).
+[builders.native_bundle]
+animation = "native"
+animation_set = "body"
+pack = "native"
+heaps = "summed"
+pouch_get_type = "inherited"
+large_get = false
+pouch_row_dropped = []
+glow = "light"
+receipt = false
+identity = "own"
+model_variation = "native"
+bundle = "keep"
+repeat_get = true
+
+# --- Native floor actors (W6): the D27 palette, kept where played. native_at: where the game's own actor stands (the
+# hearts at the button kinds, the shields, tunics and rupees at Rupee); elsewhere their variant (plan 23.6). The red
+# rupee's variant at the heart kinds keeps its bundle (plan task 12, [builders.native_bundle]) ---
 
 [items."Heart Container"]
 actor = "Obj_Heart_Container"
 grant = "single"
 representation = "native"
 world_actor = "Obj_Heart_Container"
+native_at = ["BossHeart", "Freestanding"]
+builder = "native_heart"
 source = "PouchActorInfo Obj_Heart_Container: KeyItem/KeyItem, Heart/HeartContainer, no BundleActor (token_rewards.toml)"
-admitted.BossHeart = "the boss rooms' own native actor; D27 palette (Claude, 2026-11-08, after Kareem's King Dodongo test; plans/decisions.md D27, plans/rounds/r7-drops.md)"
+admitted.BossHeart = "the boss rooms' own native actor; D27 palette (Claude, 2026-11-08, after Kareem's King Dodongo test; plans/decisions.md D27, plans/rounds/r7-drops.md); phase 3: the game's own heart container there takes the pick-up button (BBender, 2026-12-04, Longshot 3.2.0, row H, run wp19b, Gohma's room; plans/world-pickups.md, Probe run WP19)"
 admitted.Freestanding = "D27 native palette at the fourteen floor hearts (plans/rounds/r8-freestanding.md); inferred from Kareem's Ranch Hylian Shield floor row (plans/rounds/r18-equipment.md, Freestanding row) and the shipped floor checks"
-admitted.Rupee = "Kareem, r24 letter-source arm A: Heart Container replacement retired with its own Hash (plans/rounds/r24-rupees.md, letter-flag audit); full-palette family authorization by Claude/Kareem (r24-rupees.md, 'Authorized admission and unchanged bodies')"
+admitted.Rupee = "Kareem, r24 letter-source arm A: Heart Container replacement retired with its own Hash (plans/rounds/r24-rupees.md, letter-flag audit); full-palette family authorization by Claude/Kareem (r24-rupees.md, 'Authorized admission and unchanged bodies'); phase 3, its variant Obj_Clawshot_Heart_Container_TouchFetch (W54): BBender, WP21 A4, 2026-12-04, Longshot 3.2.0: KF Fado Perch Rupee, as expected, fetched with the Boomerang, the touch radius 'rather large' (before W60) (plans/world-pickups.md, Replay run WP21); with the pickup's own Catch client (W60): BBender, WP29 G5, 2026-12-08, Longshot 3.2.0: KF Mido Gate Pool Underwater Rupee, the variant taken under water, the heart's get, the spot empty after leaving the forest and returning (row G7) (plans/world-pickups.md, Replay run WP29)"
 
 [items."Piece of Heart"]
 actor = "Obj_Heart_Piece"
 grant = "single"
 representation = "native"
 world_actor = "Obj_Heart_Piece"
+native_at = ["BossHeart", "Freestanding"]
+builder = "native_heart"
 source = "PouchActorInfo Obj_Heart_Piece: KeyItem/KeyItem, Medium/HeartPiece, no BundleActor (token_rewards.toml)"
 admitted.BossHeart = "D27 palette (Claude, 2026-11-08, after Kareem's King Dodongo test; plans/decisions.md D27); inferred from the played King Dodongo Hylian Shield row (plans/rounds/r18-equipment.md, Boss heart row)"
-admitted.Freestanding = "the floor hearts' own native actor (vanilla); D27 palette (plans/rounds/r8-freestanding.md)"
-admitted.Rupee = "Kareem, r24 RUP01: Piece-of-Heart replacement, once, persistence PASS (plans/rounds/r24-rupees.md, row table); letter-source arm A retired with its own Hash"
+admitted.Freestanding = "the floor hearts' own native actor (vanilla); D27 palette (plans/rounds/r8-freestanding.md); phase 3: the game's own heart piece takes the pick-up button (BBender, 2026-12-04, Longshot 3.2.0, row HP, run wp19c, Impa's cow pen; plans/world-pickups.md, Probe run WP19) and the Hookshot does not pull it (BBender, WP23 C1, 2026-12-05: ZR Near Open Grotto Freestanding PoH; plans/world-pickups.md, Replay run WP23)"
+admitted.Rupee = "Kareem, r24 RUP01: Piece-of-Heart replacement, once, persistence PASS (plans/rounds/r24-rupees.md, row table); letter-source arm A retired with its own Hash; phase 3, its variant Obj_Clawshot_Heart_Piece_TouchFetch: BBender, WP21 A1, 2026-12-04, Longshot 3.2.0: KF Village Pool West Stepping Stone Rupee, as expected, fetched with the Boomerang, touch, the heart piece's get (plans/world-pickups.md, Replay run WP21); with the pickup's own Catch client (W60): BBender, WP29 G3, 2026-12-08, Longshot 3.2.0: KF Village Pool West Stepping Stone Rupee, the variant taken at a rupee's distance, the heart piece's get, the spot empty after leaving the forest and returning (row G7) (plans/world-pickups.md, Replay run WP29)"
 
 [items."Deku Shield"]
 actor = "Obj_Shield_Deku"
 grant = "equipment"
 representation = "native"
 world_actor = "Obj_Shield_Deku"
+native_at = ["Rupee"]
+builder = "native_equipment"
 source = "PouchActorInfo Obj_Shield_Deku: Shield/Equipment tab, Large, Adult/ChildEquipment Weapon_Shield_Deku (token_rewards.toml)"
-admitted.BossHeart = "D27 palette (Claude, 2026-11-08, after Kareem's King Dodongo test; plans/decisions.md D27); inferred from the played King Dodongo Hylian Shield row (plans/rounds/r18-equipment.md, Boss heart row), same shield family"
-admitted.Freestanding = "D27 native palette (plans/rounds/r8-freestanding.md); inferred from Kareem's Ranch Hylian Shield floor row (plans/rounds/r18-equipment.md, Freestanding row), same shield family"
+admitted.BossHeart = "D27 palette (Claude, 2026-11-08, after Kareem's King Dodongo test; plans/decisions.md D27); inferred from the played King Dodongo Hylian Shield row (plans/rounds/r18-equipment.md, Boss heart row), same shield family; phase 3, its variant Obj_Clawshot_Shield_Deku played: BBender, WP22 B3, 2026-12-04, Longshot 3.2.0: Deku Tree Queen Gohma Heart, pick-up button, the get, the spot empty after reload (plans/world-pickups.md, Replay run WP22)"
+admitted.Freestanding = "D27 native palette (plans/rounds/r8-freestanding.md); inferred from Kareem's Ranch Hylian Shield floor row (plans/rounds/r18-equipment.md, Freestanding row), same shield family; phase 3, its variant Obj_Clawshot_Shield_Deku (button, no fetch) inferred from BBender's Hylian Shield variant row WP26 E3 (ZR Near Open Grotto Freestanding PoH) and Goron Tunic variant row WP22 B2 (DMT Freestanding PoH), same build type (plans/world-pickups.md, Phase 3)"
 admitted.Rupee = "Kareem, r24 letter-source arm B: Deku Shield replacement retired with its own Hash (plans/rounds/r24-rupees.md, letter-flag audit); full-palette family authorization by Claude/Kareem ('Authorized admission and unchanged bodies')"
 
 [items."Hylian Shield"]
@@ -200,19 +359,23 @@ actor = "Obj_Shield_Hylian"
 grant = "equipment"
 representation = "native"
 world_actor = "Obj_Shield_Hylian"
+native_at = ["Rupee"]
+builder = "native_equipment"
 source = "PouchActorInfo Obj_Shield_Hylian: Shield/Equipment tab, Large, Adult/ChildEquipment Weapon_Shield_Hylian (token_rewards.toml)"
-admitted.BossHeart = "Kareem, King Dodongo boss heart = Hylian Shield, played (plans/rounds/r18-equipment.md, Boss heart row; D27, plans/decisions.md)"
-admitted.Freestanding = "Kareem, LLR ranch tower floor heart Hash 9814903750835309225 = Hylian Shield, played (plans/rounds/r8-freestanding.md, llr checklist; r18-equipment.md, Freestanding row)"
-admitted.Rupee = "Kareem, r24 RUP02: Field Hylian Shield grant, equip and persistence PASS; RUP05 already-owned shield (plans/rounds/r24-rupees.md, row table)"
+admitted.BossHeart = "Kareem, King Dodongo boss heart = Hylian Shield, played (plans/rounds/r18-equipment.md, Boss heart row; D27, plans/decisions.md); phase 3, its variant Obj_Clawshot_Shield_Hylian: BBender, WP22 B4, 2026-12-04, Longshot 3.2.0: Dodongos Cavern King Dodongo Heart, pick-up button, the spot empty after reload; the normal get although the save already owned the shield, accepted as a known difference (W59) (plans/world-pickups.md, Replay run WP22)"
+admitted.Freestanding = "Kareem, LLR ranch tower floor heart Hash 9814903750835309225 = Hylian Shield, played (plans/rounds/r8-freestanding.md, llr checklist; r18-equipment.md, Freestanding row); phase 3, its variant Obj_Clawshot_Shield_Hylian with its own parameter table (W57): BBender, WP26 E3, 2026-12-08, Longshot 3.2.0: ZR Near Open Grotto Freestanding PoH, 'passes' (save beside it, title, Continue, collect, leave and return) (plans/world-pickups.md, The fix and replay run WP26)"
+admitted.Rupee = "Kareem, r24 RUP02: Field Hylian Shield grant, equip and persistence PASS; RUP05 already-owned shield (plans/rounds/r24-rupees.md, row table); phase 3: the game's own shield, already owned, at KF Village Pool West Stepping Stone Rupee gives a small popup and no hold-up, as RUP05 (BBender, 2026-12-08, Longshot 3.2.0, row S, probe WP27, launch wp27b; plans/world-pickups.md, Probe run WP27)"
 
 [items."Rupees (20)"]
 actor = "Obj_Rupee_Red"
 grant = "bundle"
 representation = "native"
 world_actor = "Obj_Rupee_Red"
+native_at = ["Rupee"]
+builder = "native_bundle"
 source = "PouchActorInfo Obj_Rupee_Red: Rupee/KeyItem, Small/None, BundleActor Obj_Rupee_Green x20 (token_rewards.toml)"
-admitted.BossHeart = "D27 palette (Claude, 2026-11-08, after Kareem's King Dodongo test; plans/decisions.md D27); inferred from the played King Dodongo Hylian Shield row (plans/rounds/r18-equipment.md, Boss heart row)"
-admitted.Freestanding = "D27 native palette (plans/rounds/r8-freestanding.md); inferred from Kareem's Ranch Hylian Shield floor row (plans/rounds/r18-equipment.md, Freestanding row) and the shipped floor checks"
+admitted.BossHeart = "D27 palette (Claude, 2026-11-08, after Kareem's King Dodongo test; plans/decisions.md D27); inferred from the played King Dodongo Hylian Shield row (plans/rounds/r18-equipment.md, Boss heart row); plan task 12: its variant Obj_Clawshot_Rupee_Red (button, no fetch, the bundle kept) replaces the game's own touch red rupee here, not yet played (its row is in run WP31); the variant here inferred from BBender's row WP31 E1, 2026-12-09, Longshot 4.1.0, build 1.1.1 (LLR Freestanding PoH: not taken by touch, the button, a small hold-up, rupees 18 to 38, the spot flag set), same build type and contract (plans/world-pickups.md, Run WP31 on Longshot 4.1.0)"
+admitted.Freestanding = "D27 native palette (plans/rounds/r8-freestanding.md); inferred from Kareem's Ranch Hylian Shield floor row (plans/rounds/r18-equipment.md, Freestanding row) and the shipped floor checks; plan task 12: its variant Obj_Clawshot_Rupee_Red (button, no fetch, the bundle kept) replaces the game's own touch red rupee here, not yet played (its row is in run WP31); played: BBender, WP31 E1, 2026-12-09, Longshot 4.1.0, build 1.1.1: LLR Freestanding PoH, not taken by touch, the button, a small hold-up, rupees 18 to 38, the spot flag set (plans/world-pickups.md, Run WP31 on Longshot 4.1.0)"
 admitted.Rupee = "Kareem, r24 RUP00: native red replacement, once, return and reload PASS at the southwest enclosure (plans/rounds/r24-rupees.md, row table)"
 
 # --- The other rupee colours: Rupee sources only (moved from token_rewards.toml's citations for rupees.ITEMS) ---
@@ -222,22 +385,25 @@ actor = "Obj_Rupee_Green"
 grant = "single"
 representation = "native"
 world_actor = "Obj_Rupee_Green"
+native_at = ["Rupee"]
 source = "PouchActorInfo Obj_Rupee_Green: Rupee/KeyItem, Small/None, stockable, no BundleActor; one rupee (token_rewards.toml)"
-admitted.Rupee = "the rupee sources' own native colour (r24 all-109 port, Kareem/Claude); inferred from Kareem's RUP00 native red row, same rupee body family (plans/rounds/r24-rupees.md, row table)"
+admitted.Rupee = "the rupee sources' own native colour (r24 all-109 port, Kareem/Claude); inferred from Kareem's RUP00 native red row, same rupee body family (plans/rounds/r24-rupees.md, row table); phase 3: the game's own green rupee at KF Training Enclosure Southwest Rupee, the reference distance, back after loading a save made before collecting it, with and without the title (BBender, 2026-12-08, Longshot 3.2.0, row RN, probe WP27; plans/world-pickups.md, Probe run WP27)"
 
 [items."Rupees (5)"]
 actor = "Obj_Rupee_Blue"
 grant = "bundle"
 representation = "native"
 world_actor = "Obj_Rupee_Blue"
+native_at = ["Rupee"]
 source = "PouchActorInfo Obj_Rupee_Blue: Rupee/KeyItem, Small/None, BundleActor Obj_Rupee_Green x5 (token_rewards.toml)"
-admitted.Rupee = "the rupee sources' own native colour (r24 all-109 port, Kareem/Claude); inferred from Kareem's RUP00 native red row, same rupee body family (plans/rounds/r24-rupees.md, row table)"
+admitted.Rupee = "the rupee sources' own native colour (r24 all-109 port, Kareem/Claude); inferred from Kareem's RUP00 native red row, same rupee body family (plans/rounds/r24-rupees.md, row table); phase 3: the game's own blue rupee collected by touch (BBender, 2026-12-04, Longshot 3.2.0, row R, probe WP19) and there after a save beside it, title and Continue at KF Village Pool West Stepping Stone Rupee (BBender, 2026-12-08, row RN, probe WP25) (plans/world-pickups.md, Probe runs WP19 and WP25)"
 
 [items."Rupees (50)"]
 actor = "Obj_Rupee_Purple"
 grant = "bundle"
 representation = "native"
 world_actor = "Obj_Rupee_Purple"
+native_at = ["Rupee"]
 source = "PouchActorInfo Obj_Rupee_Purple: Rupee/KeyItem, Small/None, BundleActor Obj_Rupee_Green x50 (token_rewards.toml)"
 admitted.Rupee = "the rupee sources' own native colour (r24 all-109 port, Kareem/Claude); inferred from Kareem's RUP00 native red row, same rupee body family (plans/rounds/r24-rupees.md, row table)"
 
@@ -251,7 +417,7 @@ builder = "ocarina"
 source = "PouchActorInfo Item_Ocarina_Time: KeyItem/KeyItem, Large, SpecialDeal Ocarina, BundleActorNum 1 (token_rewards.toml)"
 admitted.BossHeart = "inferred from BBender's TG2 rows (2026-11-24: Fairy at Queen Gohma's heart, Time at Kak Impas House PoH, same actor and writers; plans/ocarina-song-drops-everywhere.md); kept at every floor kind by Kareem/Claude's 2026-11-27 kind cutover"
 admitted.Freestanding = "BBender, G1 and TG2 (2026-11-24): Kak Impas House Freestanding PoH = Obj_Clawshot_Ocarina_Time, no box, pickup, played at once, gone on return (plans/ocarina-song-drops-everywhere.md)"
-admitted.Rupee = "Kareem, r24 letter-source arm C: generated Time replacement retired with its own Hash (plans/rounds/r24-rupees.md, letter-flag audit, RUP12); full-palette family authorization by Claude/Kareem ('Authorized admission and unchanged bodies')"
+admitted.Rupee = "Kareem, r24 letter-source arm C: generated Time replacement retired with its own Hash (plans/rounds/r24-rupees.md, letter-flag audit, RUP12); full-palette family authorization by Claude/Kareem ('Authorized admission and unchanged bodies'); phase 3: BBender, WP28 F3, 2026-12-08, Longshot 3.2.0: KF Village Pool Northwest Underwater Rupee = Obj_Clawshot_Ocarina_Time_TouchFetch, touch, the ocarina's get, once, empty after the map change (plans/world-pickups.md, replay run WP28)"
 
 [items."Fairy Ocarina"]
 actor = "Item_Ocarina_Fairy"
@@ -261,7 +427,7 @@ builder = "ocarina"
 source = "PouchActorInfo Item_Ocarina_Fairy: KeyItem/KeyItem, native GetType Small, SpecialDeal Ocarina, BundleActorNum 1 (token_rewards.toml)"
 admitted.BossHeart = "BBender, G1, TG1 and TG2 (2026-11-24): Queen Gohma's heart = Obj_Clawshot_Ocarina_Fairy, pickup, played at once (plans/ocarina-song-drops-everywhere.md); kept by Kareem/Claude's 2026-11-27 kind cutover (Gohma PASS)."
 admitted.Freestanding = "BBender, WP-F1b PASS, 2026-12-02, Longshot 3.2.0: Kak Impas House Freestanding PoH (Hash 17926402522258180222) as original child, Large get, gone after save, title, load (plans/world-pickups.md, Played rows); the r22 failure there did not recur on the shared builder"
-admitted.Rupee = "BBender, WP-R2 PASS, 2026-12-01, Longshot 3.2.0: KF Training Enclosure Northeast Rupee (Hash 6618764049130440222) (plans/world-pickups.md, Played rows)"
+admitted.Rupee = "BBender, WP-R2 PASS, 2026-12-01, Longshot 3.2.0: KF Training Enclosure Northeast Rupee (Hash 6618764049130440222) (plans/world-pickups.md, Played rows); phase 3: BBender, WP28 F1, 2026-12-08, Longshot 3.2.0: KF Kokiri Shop Back Corner Rupee = Obj_Clawshot_Ocarina_Fairy_TouchFetch (the name whose CRC32 a game file shares, W58), touch, the ocarina's get, once, empty after the map change (plans/world-pickups.md, replay run WP28); with the pickup's own Catch client (W60): BBender, WP29 G2, 2026-12-08, Longshot 3.2.0: KF Village Pool Southwest Stones Rupee, the Boomerang carries it back, collected on arrival, the ocarina's get, the spot empty after leaving the forest and returning (row G7) (plans/world-pickups.md, Replay run WP29)"
 
 # --- Generated songs (patch/songs.py); reach a palette only with songs = anywhere (policy, applied outside) ---
 
@@ -271,9 +437,9 @@ grant = "single"
 representation = "generated"
 builder = "song"
 source = "PouchActorInfo Item_Melody_FireBolero: KeyItem/KeyItem, Small, SpecialDeal Melody, BundleActorNum 1 (token_rewards.toml)"
-admitted.BossHeart = "inferred from BBender's F3 (Prelude of Light) and F4 (Zeldas Lullaby) at Queen Gohma's heart, 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body"
+admitted.BossHeart = "inferred from BBender's F3 (Prelude of Light) and F4 (Zeldas Lullaby) at Queen Gohma's heart, 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body; phase 3 (button, no fetch, own parameter table W57) inferred from BBender's Song of Storms row WP30 H2 (Dodongos Cavern King Dodongo Heart), same row shape and generated body (plans/world-pickups.md, Replay run WP30)"
 admitted.Freestanding = "inferred from BBender's F1 (Prelude of Light, ZR Near Open Grotto) and F1B-1 (Zeldas Lullaby, ZR waterfall ledge), 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body"
-admitted.Rupee = "inferred from Kareem's r24 letter-source arm C (generated Time on the same Obj_Arrow_Fire body and lift) and the song floor rows F1/F1B-1; r24 full-palette family authorization by Claude/Kareem (plans/rounds/r24-rupees.md)"
+admitted.Rupee = "inferred from Kareem's r24 letter-source arm C (generated Time on the same Obj_Arrow_Fire body and lift) and the song floor rows F1/F1B-1; r24 full-palette family authorization by Claude/Kareem (plans/rounds/r24-rupees.md); phase 3 (touch and fetch) also inferred from BBender's Zeldas Lullaby row WP28 F2 (KF Village Pool West Stepping Stone Rupee, 2026-12-08), same row shape and generated body (plans/world-pickups.md, replay run WP28)"
 
 [items."Eponas Song"]
 actor = "Item_Melody_EponaSong"
@@ -281,9 +447,9 @@ grant = "single"
 representation = "generated"
 builder = "song"
 source = "PouchActorInfo Item_Melody_EponaSong: KeyItem/KeyItem, Small, SpecialDeal Melody, BundleActorNum 1 (token_rewards.toml)"
-admitted.BossHeart = "inferred from BBender's F3 (Prelude of Light) and F4 (Zeldas Lullaby) at Queen Gohma's heart, 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body"
+admitted.BossHeart = "inferred from BBender's F3 (Prelude of Light) and F4 (Zeldas Lullaby) at Queen Gohma's heart, 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body; phase 3 (button, no fetch, own parameter table W57) inferred from BBender's Song of Storms row WP30 H2 (Dodongos Cavern King Dodongo Heart), same row shape and generated body (plans/world-pickups.md, Replay run WP30)"
 admitted.Freestanding = "inferred from BBender's F1 (Prelude of Light, ZR Near Open Grotto) and F1B-1 (Zeldas Lullaby, ZR waterfall ledge), 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body"
-admitted.Rupee = "inferred from Kareem's r24 letter-source arm C (generated Time on the same Obj_Arrow_Fire body and lift) and the song floor rows F1/F1B-1; r24 full-palette family authorization by Claude/Kareem (plans/rounds/r24-rupees.md)"
+admitted.Rupee = "inferred from Kareem's r24 letter-source arm C (generated Time on the same Obj_Arrow_Fire body and lift) and the song floor rows F1/F1B-1; r24 full-palette family authorization by Claude/Kareem (plans/rounds/r24-rupees.md); phase 3 (touch and fetch) also inferred from BBender's Zeldas Lullaby row WP28 F2 (KF Village Pool West Stepping Stone Rupee, 2026-12-08), same row shape and generated body (plans/world-pickups.md, replay run WP28)"
 
 [items."Minuet of Forest"]
 actor = "Item_Melody_ForestMinuet"
@@ -291,9 +457,9 @@ grant = "single"
 representation = "generated"
 builder = "song"
 source = "PouchActorInfo Item_Melody_ForestMinuet: KeyItem/KeyItem, Small, SpecialDeal Melody, BundleActorNum 1 (token_rewards.toml)"
-admitted.BossHeart = "inferred from BBender's F3 (Prelude of Light) and F4 (Zeldas Lullaby) at Queen Gohma's heart, 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body"
+admitted.BossHeart = "inferred from BBender's F3 (Prelude of Light) and F4 (Zeldas Lullaby) at Queen Gohma's heart, 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body; phase 3 (button, no fetch, own parameter table W57) inferred from BBender's Song of Storms row WP30 H2 (Dodongos Cavern King Dodongo Heart), same row shape and generated body (plans/world-pickups.md, Replay run WP30)"
 admitted.Freestanding = "inferred from BBender's F1 (Prelude of Light, ZR Near Open Grotto) and F1B-1 (Zeldas Lullaby, ZR waterfall ledge), 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body"
-admitted.Rupee = "inferred from Kareem's r24 letter-source arm C (generated Time on the same Obj_Arrow_Fire body and lift) and the song floor rows F1/F1B-1; r24 full-palette family authorization by Claude/Kareem (plans/rounds/r24-rupees.md)"
+admitted.Rupee = "inferred from Kareem's r24 letter-source arm C (generated Time on the same Obj_Arrow_Fire body and lift) and the song floor rows F1/F1B-1; r24 full-palette family authorization by Claude/Kareem (plans/rounds/r24-rupees.md); phase 3 (touch and fetch) also inferred from BBender's Zeldas Lullaby row WP28 F2 (KF Village Pool West Stepping Stone Rupee, 2026-12-08), same row shape and generated body (plans/world-pickups.md, replay run WP28)"
 
 [items."Nocturne of Shadow"]
 actor = "Item_Melody_ShadowNocturne"
@@ -301,9 +467,9 @@ grant = "single"
 representation = "generated"
 builder = "song"
 source = "PouchActorInfo Item_Melody_ShadowNocturne: KeyItem/KeyItem, Small, SpecialDeal Melody, BundleActorNum 1 (token_rewards.toml)"
-admitted.BossHeart = "inferred from BBender's F3 (Prelude of Light) and F4 (Zeldas Lullaby) at Queen Gohma's heart, 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body"
+admitted.BossHeart = "inferred from BBender's F3 (Prelude of Light) and F4 (Zeldas Lullaby) at Queen Gohma's heart, 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body; phase 3 (button, no fetch, own parameter table W57) inferred from BBender's Song of Storms row WP30 H2 (Dodongos Cavern King Dodongo Heart), same row shape and generated body (plans/world-pickups.md, Replay run WP30)"
 admitted.Freestanding = "inferred from BBender's F1 (Prelude of Light, ZR Near Open Grotto) and F1B-1 (Zeldas Lullaby, ZR waterfall ledge), 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body"
-admitted.Rupee = "inferred from Kareem's r24 letter-source arm C (generated Time on the same Obj_Arrow_Fire body and lift) and the song floor rows F1/F1B-1; r24 full-palette family authorization by Claude/Kareem (plans/rounds/r24-rupees.md)"
+admitted.Rupee = "inferred from Kareem's r24 letter-source arm C (generated Time on the same Obj_Arrow_Fire body and lift) and the song floor rows F1/F1B-1; r24 full-palette family authorization by Claude/Kareem (plans/rounds/r24-rupees.md); phase 3 (touch and fetch) also inferred from BBender's Zeldas Lullaby row WP28 F2 (KF Village Pool West Stepping Stone Rupee, 2026-12-08), same row shape and generated body (plans/world-pickups.md, replay run WP28)"
 
 [items."Prelude of Light"]
 actor = "Item_Melody_LightPrelude"
@@ -311,9 +477,9 @@ grant = "single"
 representation = "generated"
 builder = "song"
 source = "PouchActorInfo Item_Melody_LightPrelude: KeyItem/KeyItem, Small, SpecialDeal Melody, BundleActorNum 1 (token_rewards.toml)"
-admitted.BossHeart = "BBender, F3 (2026-11-24): Queen Gohma's heart = Obj_Clawshot_Melody_LightPrelude, looked right, pickup, gone after re-entering, IsGet read 1 (plans/ocarina-song-drops-everywhere.md)"
+admitted.BossHeart = "BBender, F3 (2026-11-24): Queen Gohma's heart = Obj_Clawshot_Melody_LightPrelude, looked right, pickup, gone after re-entering, IsGet read 1 (plans/ocarina-song-drops-everywhere.md); phase 3 (button, no fetch, own parameter table W57) inferred from BBender's Song of Storms row WP30 H2 (Dodongos Cavern King Dodongo Heart), same row shape and generated body (plans/world-pickups.md, Replay run WP30)"
 admitted.Freestanding = "BBender, F1 (2026-11-24): ZR Near Open Grotto PoH = Prelude of Light, model and effect, pickup, song played, IsGet 1 (plans/ocarina-song-drops-everywhere.md)"
-admitted.Rupee = "inferred from Kareem's r24 letter-source arm C (generated Time on the same Obj_Arrow_Fire body and lift) and the song floor rows F1/F1B-1; r24 full-palette family authorization by Claude/Kareem (plans/rounds/r24-rupees.md)"
+admitted.Rupee = "inferred from Kareem's r24 letter-source arm C (generated Time on the same Obj_Arrow_Fire body and lift) and the song floor rows F1/F1B-1; r24 full-palette family authorization by Claude/Kareem (plans/rounds/r24-rupees.md); phase 3 (touch and fetch) also inferred from BBender's Zeldas Lullaby row WP28 F2 (KF Village Pool West Stepping Stone Rupee, 2026-12-08), same row shape and generated body (plans/world-pickups.md, replay run WP28)"
 
 [items."Requiem of Spirit"]
 actor = "Item_Melody_SpiritRequiem"
@@ -321,9 +487,9 @@ grant = "single"
 representation = "generated"
 builder = "song"
 source = "PouchActorInfo Item_Melody_SpiritRequiem: KeyItem/KeyItem, Small, SpecialDeal Melody, BundleActorNum 1 (token_rewards.toml)"
-admitted.BossHeart = "inferred from BBender's F3 (Prelude of Light) and F4 (Zeldas Lullaby) at Queen Gohma's heart, 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body"
+admitted.BossHeart = "inferred from BBender's F3 (Prelude of Light) and F4 (Zeldas Lullaby) at Queen Gohma's heart, 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body; phase 3 (button, no fetch, own parameter table W57) inferred from BBender's Song of Storms row WP30 H2 (Dodongos Cavern King Dodongo Heart), same row shape and generated body (plans/world-pickups.md, Replay run WP30)"
 admitted.Freestanding = "inferred from BBender's F1 (Prelude of Light, ZR Near Open Grotto) and F1B-1 (Zeldas Lullaby, ZR waterfall ledge), 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body"
-admitted.Rupee = "inferred from Kareem's r24 letter-source arm C (generated Time on the same Obj_Arrow_Fire body and lift) and the song floor rows F1/F1B-1; r24 full-palette family authorization by Claude/Kareem (plans/rounds/r24-rupees.md)"
+admitted.Rupee = "inferred from Kareem's r24 letter-source arm C (generated Time on the same Obj_Arrow_Fire body and lift) and the song floor rows F1/F1B-1; r24 full-palette family authorization by Claude/Kareem (plans/rounds/r24-rupees.md); phase 3 (touch and fetch) also inferred from BBender's Zeldas Lullaby row WP28 F2 (KF Village Pool West Stepping Stone Rupee, 2026-12-08), same row shape and generated body (plans/world-pickups.md, replay run WP28)"
 
 [items."Sarias Song"]
 actor = "Item_Melody_SariaSong"
@@ -331,9 +497,9 @@ grant = "single"
 representation = "generated"
 builder = "song"
 source = "PouchActorInfo Item_Melody_SariaSong: KeyItem/KeyItem, Small, SpecialDeal Melody, BundleActorNum 1 (token_rewards.toml)"
-admitted.BossHeart = "inferred from BBender's F3 (Prelude of Light) and F4 (Zeldas Lullaby) at Queen Gohma's heart, 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body"
+admitted.BossHeart = "inferred from BBender's F3 (Prelude of Light) and F4 (Zeldas Lullaby) at Queen Gohma's heart, 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body; phase 3 (button, no fetch, own parameter table W57) inferred from BBender's Song of Storms row WP30 H2 (Dodongos Cavern King Dodongo Heart), same row shape and generated body (plans/world-pickups.md, Replay run WP30)"
 admitted.Freestanding = "inferred from BBender's F1 (Prelude of Light, ZR Near Open Grotto) and F1B-1 (Zeldas Lullaby, ZR waterfall ledge), 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body"
-admitted.Rupee = "inferred from Kareem's r24 letter-source arm C (generated Time on the same Obj_Arrow_Fire body and lift) and the song floor rows F1/F1B-1; r24 full-palette family authorization by Claude/Kareem (plans/rounds/r24-rupees.md)"
+admitted.Rupee = "inferred from Kareem's r24 letter-source arm C (generated Time on the same Obj_Arrow_Fire body and lift) and the song floor rows F1/F1B-1; r24 full-palette family authorization by Claude/Kareem (plans/rounds/r24-rupees.md); phase 3 (touch and fetch) also inferred from BBender's Zeldas Lullaby row WP28 F2 (KF Village Pool West Stepping Stone Rupee, 2026-12-08), same row shape and generated body (plans/world-pickups.md, replay run WP28)"
 
 [items."Serenade of Water"]
 actor = "Item_Melody_WaterSerenade"
@@ -341,9 +507,9 @@ grant = "single"
 representation = "generated"
 builder = "song"
 source = "PouchActorInfo Item_Melody_WaterSerenade: KeyItem/KeyItem, Small, SpecialDeal Melody, BundleActorNum 1 (token_rewards.toml)"
-admitted.BossHeart = "inferred from BBender's F3 (Prelude of Light) and F4 (Zeldas Lullaby) at Queen Gohma's heart, 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body"
+admitted.BossHeart = "inferred from BBender's F3 (Prelude of Light) and F4 (Zeldas Lullaby) at Queen Gohma's heart, 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body; phase 3 (button, no fetch, own parameter table W57) inferred from BBender's Song of Storms row WP30 H2 (Dodongos Cavern King Dodongo Heart), same row shape and generated body (plans/world-pickups.md, Replay run WP30)"
 admitted.Freestanding = "inferred from BBender's F1 (Prelude of Light, ZR Near Open Grotto) and F1B-1 (Zeldas Lullaby, ZR waterfall ledge), 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body"
-admitted.Rupee = "inferred from Kareem's r24 letter-source arm C (generated Time on the same Obj_Arrow_Fire body and lift) and the song floor rows F1/F1B-1; r24 full-palette family authorization by Claude/Kareem (plans/rounds/r24-rupees.md)"
+admitted.Rupee = "inferred from Kareem's r24 letter-source arm C (generated Time on the same Obj_Arrow_Fire body and lift) and the song floor rows F1/F1B-1; r24 full-palette family authorization by Claude/Kareem (plans/rounds/r24-rupees.md); phase 3 (touch and fetch) also inferred from BBender's Zeldas Lullaby row WP28 F2 (KF Village Pool West Stepping Stone Rupee, 2026-12-08), same row shape and generated body (plans/world-pickups.md, replay run WP28)"
 
 [items."Song of Storms"]
 actor = "Item_Melody_StormSong"
@@ -351,9 +517,9 @@ grant = "single"
 representation = "generated"
 builder = "song"
 source = "PouchActorInfo Item_Melody_StormSong: KeyItem/KeyItem, Small, SpecialDeal Melody, BundleActorNum 1 (token_rewards.toml)"
-admitted.BossHeart = "inferred from BBender's F3 (Prelude of Light) and F4 (Zeldas Lullaby) at Queen Gohma's heart, 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body"
+admitted.BossHeart = "inferred from BBender's F3 (Prelude of Light) and F4 (Zeldas Lullaby) at Queen Gohma's heart, 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body; phase 3 played (button, no fetch, own parameter table W57): BBender, WP30 H2, 2026-12-08, Longshot 3.2.0: Dodongos Cavern King Dodongo Heart = Obj_Clawshot_Melody_StormSong, the first song played at a heart spot, the Boomerang does not carry it, walking in does not collect it, the button gives the get, once; IsGet.Item_Melody_StormSong 1 and the location's key set, read by Claude from the save made afterwards; the song not seen on the quest screen, not followed up (plans/world-pickups.md, Replay run WP30)"
 admitted.Freestanding = "inferred from BBender's F1 (Prelude of Light, ZR Near Open Grotto) and F1B-1 (Zeldas Lullaby, ZR waterfall ledge), 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body"
-admitted.Rupee = "inferred from Kareem's r24 letter-source arm C (generated Time on the same Obj_Arrow_Fire body and lift) and the song floor rows F1/F1B-1; r24 full-palette family authorization by Claude/Kareem (plans/rounds/r24-rupees.md)"
+admitted.Rupee = "inferred from Kareem's r24 letter-source arm C (generated Time on the same Obj_Arrow_Fire body and lift) and the song floor rows F1/F1B-1; r24 full-palette family authorization by Claude/Kareem (plans/rounds/r24-rupees.md); phase 3 (touch and fetch) also inferred from BBender's Zeldas Lullaby row WP28 F2 (KF Village Pool West Stepping Stone Rupee, 2026-12-08), same row shape and generated body (plans/world-pickups.md, replay run WP28)"
 
 [items."Song of Time"]
 actor = "Item_Melody_TimeSong"
@@ -361,9 +527,9 @@ grant = "single"
 representation = "generated"
 builder = "song"
 source = "PouchActorInfo Item_Melody_TimeSong: KeyItem/KeyItem, Small, SpecialDeal Melody, BundleActorNum 1 (token_rewards.toml)"
-admitted.BossHeart = "inferred from BBender's F3 (Prelude of Light) and F4 (Zeldas Lullaby) at Queen Gohma's heart, 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body"
+admitted.BossHeart = "inferred from BBender's F3 (Prelude of Light) and F4 (Zeldas Lullaby) at Queen Gohma's heart, 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body; phase 3 (button, no fetch, own parameter table W57) inferred from BBender's Song of Storms row WP30 H2 (Dodongos Cavern King Dodongo Heart), same row shape and generated body (plans/world-pickups.md, Replay run WP30)"
 admitted.Freestanding = "inferred from BBender's F1 (Prelude of Light, ZR Near Open Grotto) and F1B-1 (Zeldas Lullaby, ZR waterfall ledge), 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body"
-admitted.Rupee = "inferred from Kareem's r24 letter-source arm C (generated Time on the same Obj_Arrow_Fire body and lift) and the song floor rows F1/F1B-1; r24 full-palette family authorization by Claude/Kareem (plans/rounds/r24-rupees.md)"
+admitted.Rupee = "inferred from Kareem's r24 letter-source arm C (generated Time on the same Obj_Arrow_Fire body and lift) and the song floor rows F1/F1B-1; r24 full-palette family authorization by Claude/Kareem (plans/rounds/r24-rupees.md); phase 3 (touch and fetch) also inferred from BBender's Zeldas Lullaby row WP28 F2 (KF Village Pool West Stepping Stone Rupee, 2026-12-08), same row shape and generated body (plans/world-pickups.md, replay run WP28)"
 
 [items."Suns Song"]
 actor = "Item_Melody_SunSong"
@@ -371,9 +537,9 @@ grant = "single"
 representation = "generated"
 builder = "song"
 source = "PouchActorInfo Item_Melody_SunSong: KeyItem/KeyItem, Small, SpecialDeal Melody, BundleActorNum 1 (token_rewards.toml)"
-admitted.BossHeart = "inferred from BBender's F3 (Prelude of Light) and F4 (Zeldas Lullaby) at Queen Gohma's heart, 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body"
+admitted.BossHeart = "inferred from BBender's F3 (Prelude of Light) and F4 (Zeldas Lullaby) at Queen Gohma's heart, 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body; phase 3 (button, no fetch, own parameter table W57) inferred from BBender's Song of Storms row WP30 H2 (Dodongos Cavern King Dodongo Heart), same row shape and generated body (plans/world-pickups.md, Replay run WP30)"
 admitted.Freestanding = "inferred from BBender's F1 (Prelude of Light, ZR Near Open Grotto) and F1B-1 (Zeldas Lullaby, ZR waterfall ledge), 2026-11-24 (plans/ocarina-song-drops-everywhere.md); same row shape and generated body"
-admitted.Rupee = "inferred from Kareem's r24 letter-source arm C (generated Time on the same Obj_Arrow_Fire body and lift) and the song floor rows F1/F1B-1; r24 full-palette family authorization by Claude/Kareem (plans/rounds/r24-rupees.md)"
+admitted.Rupee = "inferred from Kareem's r24 letter-source arm C (generated Time on the same Obj_Arrow_Fire body and lift) and the song floor rows F1/F1B-1; r24 full-palette family authorization by Claude/Kareem (plans/rounds/r24-rupees.md); phase 3 (touch and fetch) also inferred from BBender's Zeldas Lullaby row WP28 F2 (KF Village Pool West Stepping Stone Rupee, 2026-12-08), same row shape and generated body (plans/world-pickups.md, replay run WP28)"
 
 [items."Zeldas Lullaby"]
 actor = "Item_Melody_ZeldaLullaby"
@@ -381,9 +547,9 @@ grant = "single"
 representation = "generated"
 builder = "song"
 source = "PouchActorInfo Item_Melody_ZeldaLullaby: KeyItem/KeyItem, Small, SpecialDeal Melody, BundleActorNum 1 (token_rewards.toml)"
-admitted.BossHeart = "BBender, F4 (2026-11-24): Queen Gohma's heart = Obj_Clawshot_Melody_ZeldaLullaby, appeared, clean pickup, gone after re-entering (plans/ocarina-song-drops-everywhere.md)"
+admitted.BossHeart = "BBender, F4 (2026-11-24): Queen Gohma's heart = Obj_Clawshot_Melody_ZeldaLullaby, appeared, clean pickup, gone after re-entering (plans/ocarina-song-drops-everywhere.md); phase 3 (button, no fetch, own parameter table W57) inferred from BBender's Song of Storms row WP30 H2 (Dodongos Cavern King Dodongo Heart), same row shape and generated body (plans/world-pickups.md, Replay run WP30)"
 admitted.Freestanding = "BBender, F1B-1 (2026-11-24): ZR Near Domain waterfall-ledge PoH = Zeldas Lullaby lifted 0.3 m, 'perfect', IsGet 1 (plans/ocarina-song-drops-everywhere.md, F1-b cause and pass)"
-admitted.Rupee = "inferred from Kareem's r24 letter-source arm C (generated Time on the same Obj_Arrow_Fire body and lift) and the song floor rows F1/F1B-1; r24 full-palette family authorization by Claude/Kareem (plans/rounds/r24-rupees.md)"
+admitted.Rupee = "inferred from Kareem's r24 letter-source arm C (generated Time on the same Obj_Arrow_Fire body and lift) and the song floor rows F1/F1B-1; r24 full-palette family authorization by Claude/Kareem (plans/rounds/r24-rupees.md); phase 3 played: BBender, WP28 F2, 2026-12-08, Longshot 3.2.0: KF Village Pool West Stepping Stone Rupee = Obj_Clawshot_Melody_ZeldaLullaby_TouchFetch, touch, the song's get, once, empty after the map change (plans/world-pickups.md, replay run WP28)"
 
 # --- Other generated items admitted by floor kind ---
 
@@ -392,18 +558,18 @@ actor = "Item_Boomerang"
 grant = "single"
 representation = "generated"
 source = "PouchActorInfo Item_Boomerang: Material/Item tab, GetType Large, SpecialDeal None, BundleActorNum 1 (token_rewards.toml)"
-admitted.Freestanding = "Kareem, WP-L (LLR Freestanding PoH, Hash 9814903750835309225) and WP-K (Kak Impas House Freestanding PoH, Hash 17926402522258180222) PASS, 2026-11-30, Longshot 3.2.0, build a16763a176 (plans/rounds/r25-world-pickups.md, played update and section 15)"
-admitted.Rupee = "BBender, WP-R1 PASS, 2026-12-01, Longshot 3.2.0: KF Kokiri Shop Back Corner Rupee (Hash 14381003020707329822), thrown, gone after save and continue (plans/world-pickups.md, Played rows)"
-admitted.BossHeart = "BBender, WP-B4 PASS, 2026-12-02, Longshot 3.2.0: Deku Tree Queen Gohma Heart (Hash 17948245526767051747), first get with the Large get, thrown, save, title, load; owned already it shows the repeat-pickup display (plans/world-pickups.md, Played rows). Also Kareem, 2026-12-02, Longshot 3.2.0: spinning model, full get, usable at once, owned and source collected in the autosave; reload and blue warp not checked by him (plans/world-pickups.md, Kareem's review)"
+admitted.Freestanding = "Kareem, WP-L (LLR Freestanding PoH, Hash 9814903750835309225) and WP-K (Kak Impas House Freestanding PoH, Hash 17926402522258180222) PASS, 2026-11-30, Longshot 3.2.0, build a16763a176 (plans/rounds/r25-world-pickups.md, played update and section 15); phase 3 (button, no fetch, own parameter table W57) inferred from BBender's Megaton Hammer row WP22 B1 and Ice Arrows and Light Arrows rows WP26 E1, E2, same build type (plans/world-pickups.md, Phase 3)"
+admitted.Rupee = "BBender, WP-R1 PASS, 2026-12-01, Longshot 3.2.0: KF Kokiri Shop Back Corner Rupee (Hash 14381003020707329822), thrown, gone after save and continue (plans/world-pickups.md, Played rows); phase 3 (touch and fetch): inferred from BBender's Light Arrows rows WP21 A2 and WP23 C3 and Ice Arrows row WP23 C5c, same build type (plans/world-pickups.md, Replay runs WP21 and WP23); with the pickup's own Catch client (W60) also inferred from BBender's Light Arrows row WP29 G1, same build type (plans/world-pickups.md, Replay run WP29)"
+admitted.BossHeart = "BBender, WP-B4 PASS, 2026-12-02, Longshot 3.2.0: Deku Tree Queen Gohma Heart (Hash 17948245526767051747), first get with the Large get, thrown, save, title, load; owned already it shows the repeat-pickup display (plans/world-pickups.md, Played rows). Also Kareem, 2026-12-02, Longshot 3.2.0: spinning model, full get, usable at once, owned and source collected in the autosave; reload and blue warp not checked by him (plans/world-pickups.md, Kareem's review); phase 3 (button, no fetch, own parameter table W57) inferred from BBender's Megaton Hammer row WP30 H1 (Deku Tree Queen Gohma Heart), same build type (plans/world-pickups.md, Replay run WP30)"
 
 [items."Megaton Hammer"]
 actor = "Item_Hammer"
 grant = "single"
 representation = "generated"
 source = "PouchActorInfo Item_Hammer: Material/Item tab, PouchGetType Large, SpecialDeal None, BundleActorNum 1 (read from the 1.1.1 dump by Claude, 2026-12-01)"
-admitted.BossHeart = "BBender, WP-B1 PASS, 2026-12-01, Longshot 3.2.0: Forest Temple Phantom Ganon Heart (Hash 18379569660496940670), swung, blue warp and reward scene, save and continue (plans/world-pickups.md, Played rows)"
-admitted.Freestanding = "Kareem, WP-H PASS, 2026-12-01, Longshot 3.2.0: Kak Impas House Freestanding PoH as adult; the played seed was built on b45f3be8, the source head of his Hammer batch on main is 58d122ed (his note of 2026-12-01; plans/rounds/r25-world-pickups.md, 'Kareem WP-H played PASS'; swing shown by WP-B1)"
-admitted.Rupee = "BBender, WP-R4 PASS, 2026-12-02, Longshot 3.2.0: KF Kokiri Shop Back Corner Rupee (Hash 14381003020707329822) as child, Large get; not swung there (swing: WP-B1) (plans/world-pickups.md, Played rows). Also Kareem, 2026-12-02, Longshot 3.2.0: as adult, spinning model, get, usable at once, gone after reload; one rupee spot, others not covered (plans/world-pickups.md, Kareem's review)"
+admitted.BossHeart = "BBender, WP-B1 PASS, 2026-12-01, Longshot 3.2.0: Forest Temple Phantom Ganon Heart (Hash 18379569660496940670), swung, blue warp and reward scene, save and continue (plans/world-pickups.md, Played rows); phase 3 (button, no fetch, own parameter table W57): BBender, WP30 H1, 2026-12-08, Longshot 3.2.0: Deku Tree Queen Gohma Heart = Obj_Clawshot_Item_Hammer, the Boomerang does not carry it, walking in does not collect it, the button gives the get, once (plans/world-pickups.md, Replay run WP30)"
+admitted.Freestanding = "Kareem, WP-H PASS, 2026-12-01, Longshot 3.2.0: Kak Impas House Freestanding PoH as adult; the played seed was built on b45f3be8, the source head of his Hammer batch on main is 58d122ed (his note of 2026-12-01; plans/rounds/r25-world-pickups.md, 'Kareem WP-H played PASS'; swing shown by WP-B1); phase 3: BBender, WP22 B1, 2026-12-04, Longshot 3.2.0: Kak Impas House Freestanding PoH, the button, the hold-up; no Boomerang in that save, the fetch not tested (plans/world-pickups.md, Replay run WP22)"
+admitted.Rupee = "BBender, WP-R4 PASS, 2026-12-02, Longshot 3.2.0: KF Kokiri Shop Back Corner Rupee (Hash 14381003020707329822) as child, Large get; not swung there (swing: WP-B1) (plans/world-pickups.md, Played rows). Also Kareem, 2026-12-02, Longshot 3.2.0: as adult, spinning model, get, usable at once, gone after reload; one rupee spot, others not covered (plans/world-pickups.md, Kareem's review); phase 3 (touch and fetch): inferred from BBender's Light Arrows rows WP21 A2 and WP23 C3 and Ice Arrows row WP23 C5c, same build type (plans/world-pickups.md, Replay runs WP21 and WP23); with the pickup's own Catch client (W60) also inferred from BBender's Light Arrows row WP29 G1, same build type (plans/world-pickups.md, Replay run WP29)"
 
 # --- Phase 2 (plan task 10): fixed equipment and single items. Each pack builds from the dump
 # (tests/test_pickup_builder_p2.py, dump test); each is admitted at Rupee on its own played row (run WP13), and at
@@ -417,8 +583,8 @@ representation = "generated"
 builder = "equipment"
 source = "PouchActorInfo Item_HeavyBoot: PouchGetType Large, AdultEquipment Armor_Adult_HeavyBoot; ActorName Armor_Adult_HeavyBoot, the pouch names no PouchActor (read from the 1.1.1 dump by Claude, 2026-12-02 (ootr/work/world-pickups/p2-probe))"
 admitted.BossHeart = "inferred from BBender's Lens of Truth row of WP18 (Deku Tree Queen Gohma Heart); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run)"
-admitted.Freestanding = "inferred from BBender's Kokiri Sword row of WP17 (Kak Impas House Freestanding PoH); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run)"
-admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Waterfall Ledge Rupee (north) as adult, pick-up button, held up, gone after save, title and load (plans/world-pickups.md, First phase 2 run)"
+admitted.Freestanding = "inferred from BBender's Kokiri Sword row of WP17 (Kak Impas House Freestanding PoH); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run); phase 3 (button, no fetch) inferred from BBender's Hover Boots row WP23 C2 (Kak Impas House Freestanding PoH), same build type (plans/world-pickups.md, Replay run WP23)"
+admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Waterfall Ledge Rupee (north) as adult, pick-up button, held up, gone after save, title and load (plans/world-pickups.md, First phase 2 run); the pick-up button was phase 2's contract, rupee spots are touch since phase 3 (W49); touch and fetch inferred from BBender's Kokiri Sword row WP21 A6, Mirror Shield row WP23 C5a and Lens of Truth row T3 of probe WP27, same build type (plans/world-pickups.md, Phase 3)"
 
 [items."Hover Boots"]
 actor = "Item_HoverBoot"
@@ -427,8 +593,8 @@ representation = "generated"
 builder = "equipment"
 source = "PouchActorInfo Item_HoverBoot: PouchGetType Large, AdultEquipment Armor_Adult_HoverBoot; ActorName Armor_Adult_HoverBoot, the pouch names no PouchActor (read from the 1.1.1 dump by Claude, 2026-12-02 (ootr/work/world-pickups/p2-probe))"
 admitted.BossHeart = "inferred from BBender's Lens of Truth row of WP18 (Deku Tree Queen Gohma Heart); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run)"
-admitted.Freestanding = "inferred from BBender's Kokiri Sword row of WP17 (Kak Impas House Freestanding PoH); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run)"
-admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Waterfall Ledge Rupee (northeast) as adult, pick-up button, held up, gone after save, title and load (plans/world-pickups.md, First phase 2 run)"
+admitted.Freestanding = "inferred from BBender's Kokiri Sword row of WP17 (Kak Impas House Freestanding PoH); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run); phase 3 played: BBender, WP23 C2, 2026-12-05, Longshot 3.2.0: Kak Impas House Freestanding PoH as adult, the Hookshot does not pull it, the button, the full hold-up (plans/world-pickups.md, Replay run WP23)"
+admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Waterfall Ledge Rupee (northeast) as adult, pick-up button, held up, gone after save, title and load (plans/world-pickups.md, First phase 2 run); the pick-up button was phase 2's contract, rupee spots are touch since phase 3 (W49); touch and fetch inferred from BBender's Kokiri Sword row WP21 A6, Mirror Shield row WP23 C5a and Lens of Truth row T3 of probe WP27, same build type (plans/world-pickups.md, Phase 3)"
 
 [items."Mirror Shield"]
 actor = "Item_Shield_Mirror"
@@ -437,8 +603,8 @@ representation = "generated"
 builder = "equipment"
 source = "PouchActorInfo Item_Shield_Mirror: PouchGetType Large, Adult/ChildEquipment Weapon_Shield_Mirror; ActorName and PouchActor Weapon_Shield_Mirror (read from the 1.1.1 dump by Claude, 2026-12-02 (ootr/work/world-pickups/p2-probe))"
 admitted.BossHeart = "inferred from BBender's Lens of Truth row of WP18 (Deku Tree Queen Gohma Heart); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run)"
-admitted.Freestanding = "inferred from BBender's Kokiri Sword row of WP17 (Kak Impas House Freestanding PoH); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run)"
-admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Waterfall Ledge Rupee (east) as adult, pick-up button, held up, gone after save, title and load (plans/world-pickups.md, First phase 2 run)"
+admitted.Freestanding = "inferred from BBender's Kokiri Sword row of WP17 (Kak Impas House Freestanding PoH); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run); phase 3 (button, no fetch) inferred from BBender's Hover Boots row WP23 C2 (Kak Impas House Freestanding PoH), same build type (plans/world-pickups.md, Replay run WP23)"
+admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Waterfall Ledge Rupee (east) as adult, pick-up button, held up, gone after save, title and load (plans/world-pickups.md, First phase 2 run); the pick-up button was phase 2's contract, rupee spots are touch since phase 3 (W49): BBender, WP23 C5a, 2026-12-05, Longshot 3.2.0: ZR Middle North Channel Rupee in river current as adult, touch while walking in the current, the full hold-up (plans/world-pickups.md, Replay run WP23)"
 
 [items."Kokiri Sword"]
 actor = "Item_Sword_Kokiri"
@@ -447,8 +613,8 @@ representation = "generated"
 builder = "equipment"
 source = "PouchActorInfo Item_Sword_Kokiri: PouchGetType Large, ChildEquipment Weapon_Sword_Kokiri; ActorName Weapon_Sword_Kokiri, the pouch names no PouchActor (read from the 1.1.1 dump by Claude, 2026-12-02 (ootr/work/world-pickups/p2-probe))"
 admitted.BossHeart = "inferred from BBender's Lens of Truth row of WP18 (Deku Tree Queen Gohma Heart); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run)"
-admitted.Freestanding = "BBender, WP17 PASS, 2026-12-03, Longshot 3.2.0: Kak Impas House Freestanding PoH, new game as child, pick-up button, held up; save, title and load not played at this row (plans/world-pickups.md, Third phase 2 run)"
-admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Waterfall Ledge Rupee (southeast) as adult, pick-up button, held up, gone after save, title and load (plans/world-pickups.md, First phase 2 run)"
+admitted.Freestanding = "BBender, WP17 PASS, 2026-12-03, Longshot 3.2.0: Kak Impas House Freestanding PoH, new game as child, pick-up button, held up; save, title and load not played at this row (plans/world-pickups.md, Third phase 2 run); phase 3 (button, no fetch) inferred from BBender's Hover Boots row WP23 C2 (Kak Impas House Freestanding PoH), same build type (plans/world-pickups.md, Replay run WP23)"
+admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Waterfall Ledge Rupee (southeast) as adult, pick-up button, held up, gone after save, title and load (plans/world-pickups.md, First phase 2 run); the pick-up button was phase 2's contract, rupee spots are touch since phase 3 (W49): BBender, WP21 A6, 2026-12-04, Longshot 3.2.0: KF Kokiri Shop Back Corner Rupee, as expected, the touch radius 'quite large' (before W60) (plans/world-pickups.md, Replay run WP21); also probe WP20 row N2: touch, the sword held up and visible (plans/world-pickups.md, Probe run WP20)"
 
 [items."Biggoron Sword"]
 actor = "Item_Sword_Biggoron"
@@ -457,8 +623,8 @@ representation = "generated"
 builder = "equipment"
 source = "PouchActorInfo Item_Sword_Biggoron: PouchGetType Large, Adult/ChildEquipment Weapon_Sword_Biggoron; ActorName Weapon_Sword_Biggoron, the pouch names no PouchActor; ModelVariationFmabName Weapon_Sword_Biggoron_Color (read from the 1.1.1 dump by Claude, 2026-12-02 (ootr/work/world-pickups/p2-probe))"
 admitted.BossHeart = "inferred from BBender's Lens of Truth row of WP18 (Deku Tree Queen Gohma Heart); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run)"
-admitted.Freestanding = "inferred from BBender's Kokiri Sword row of WP17 (Kak Impas House Freestanding PoH); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run)"
-admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Waterfall Ledge Rupee (south) as adult, pick-up button, held up, gone after save, title and load (plans/world-pickups.md, First phase 2 run)"
+admitted.Freestanding = "inferred from BBender's Kokiri Sword row of WP17 (Kak Impas House Freestanding PoH); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run); phase 3 (button, no fetch) inferred from BBender's Hover Boots row WP23 C2 (Kak Impas House Freestanding PoH), same build type (plans/world-pickups.md, Replay run WP23)"
+admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Waterfall Ledge Rupee (south) as adult, pick-up button, held up, gone after save, title and load (plans/world-pickups.md, First phase 2 run); the pick-up button was phase 2's contract, rupee spots are touch since phase 3 (W49); touch and fetch inferred from BBender's Kokiri Sword row WP21 A6, Mirror Shield row WP23 C5a and Lens of Truth row T3 of probe WP27, same build type (plans/world-pickups.md, Phase 3)"
 
 [items."Lens of Truth"]
 actor = "Item_GlassTruth"
@@ -467,17 +633,17 @@ representation = "generated"
 builder = "equipment"
 source = "PouchActorInfo Item_GlassTruth: PouchGetType Large, AdultEquipment Armor_Adult_GlassTruth, ChildEquipment Armor_Child_GlassTruth; ActorName Armor_GlassTruth, the pouch names no PouchActor (read from the 1.1.1 dump by Claude, 2026-12-02 (ootr/work/world-pickups/p2-probe))"
 admitted.BossHeart = "BBender, WP18 PASS, 2026-12-03, Longshot 3.2.0: Deku Tree Queen Gohma Heart, pick-up button, held up; save, title and load not played at this row (plans/world-pickups.md, Third phase 2 run)"
-admitted.Freestanding = "inferred from BBender's Kokiri Sword row of WP17 (Kak Impas House Freestanding PoH); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run)"
-admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Waterfall Ledge Rupee (southwest) as adult, pick-up button, held up, gone after save, title and load (plans/world-pickups.md, First phase 2 run)"
+admitted.Freestanding = "inferred from BBender's Kokiri Sword row of WP17 (Kak Impas House Freestanding PoH); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run); phase 3 (button, no fetch) inferred from BBender's Hover Boots row WP23 C2 (Kak Impas House Freestanding PoH), same build type (plans/world-pickups.md, Replay run WP23)"
+admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Waterfall Ledge Rupee (southwest) as adult, pick-up button, held up, gone after save, title and load (plans/world-pickups.md, First phase 2 run); the pick-up button was phase 2's contract, rupee spots are touch since phase 3 (W49): BBender, probe WP27 row T3, 2026-12-08, Longshot 3.2.0: KF Village Pool Southwest Stones Rupee, the pickup's own Catch client with the rupee's checks (the build W60 adopted), the rupee's distance, the full hold-up (plans/world-pickups.md, Probe run WP27)"
 
 [items."Stone of Agony"]
 actor = "Item_AgonyStone"
 grant = "equipment"
 representation = "generated"
 source = "PouchActorInfo Item_AgonyStone: PouchGetType Large, AdultEquipment Armor_Adult_AgonyStone, ChildEquipment Armor_Child_AgonyStone; ActorName its own, the pouch names no PouchActor (read from the 1.1.1 dump by Claude, 2026-12-02 (ootr/work/world-pickups/p2-probe))"
-admitted.BossHeart = "inferred from BBender's Ice Arrows row of WP18 (Dodongos Cavern King Dodongo Heart); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run)"
-admitted.Freestanding = "inferred from BBender's Light Arrows row of WP17 (GV Waterfall Freestanding PoH, with the finding recorded there) and Kareem's Megaton Hammer row WP-H (Kak Impas House Freestanding PoH); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run)"
-admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Waterfall Ledge Rupee (west) as adult, pick-up button, held up, gone after save, title and load; bridge IsGet.Item_AgonyStone 1 (plans/world-pickups.md, First phase 2 run)"
+admitted.BossHeart = "inferred from BBender's Ice Arrows row of WP18 (Dodongos Cavern King Dodongo Heart); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run); phase 3 (button, no fetch, own parameter table W57) inferred from BBender's Megaton Hammer row WP30 H1 (Deku Tree Queen Gohma Heart), same build type (plans/world-pickups.md, Replay run WP30)"
+admitted.Freestanding = "inferred from BBender's Light Arrows row of WP17 (GV Waterfall Freestanding PoH, with the finding recorded there) and Kareem's Megaton Hammer row WP-H (Kak Impas House Freestanding PoH); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run); phase 3: BBender, probe WP25 row V3, 2026-12-08, Longshot 3.2.0: LLR Freestanding PoH, a pack with its own parameter table (the change W57 adopted; the probe's size entry 5592, the builder's 5464), there after a save beside it, title and Continue, collected with the button, the get as expected (plans/world-pickups.md, Probe run WP25)"
+admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Waterfall Ledge Rupee (west) as adult, pick-up button, held up, gone after save, title and load; bridge IsGet.Item_AgonyStone 1 (plans/world-pickups.md, First phase 2 run); the pick-up button was phase 2's contract, rupee spots are touch since phase 3 (W49); touch and fetch inferred from BBender's Light Arrows rows WP21 A2 and WP23 C3 and Ice Arrows row WP23 C5c, same build type (plans/world-pickups.md, Replay runs WP21 and WP23); with the pickup's own Catch client (W60) also inferred from BBender's Light Arrows row WP29 G1, same build type (plans/world-pickups.md, Replay run WP29)"
 
 [items."Dins Fire"]
 actor = "Item_DinFire"
@@ -487,7 +653,7 @@ builder = "native_get"
 source = "PouchActorInfo Item_DinFire: PouchGetType Heart, no bundle; ActorName its own, the pouch names no PouchActor; ModelVariationFmabName Item_DinFire_Color (read from the 1.1.1 dump by Claude, 2026-12-02 (ootr/work/world-pickups/p2-probe))"
 admitted.BossHeart = "inferred from BBender's Nayru's Love row of WP18 (Jabu Jabus Belly Barinade Heart); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run)"
 admitted.Freestanding = "BBender, WP17 PASS, 2026-12-03, Longshot 3.2.0: LLR Freestanding PoH, new game as child, held up; save, title and load not played at this row (plans/world-pickups.md, Third phase 2 run)"
-admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Training Enclosure Northeast Rupee as child, Great Fairy sound, held up, cast; bridge IsGet.Item_DinFire 1; gone after save, title and load (plans/world-pickups.md, First phase 2 run)"
+admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Training Enclosure Northeast Rupee as child, Great Fairy sound, held up, cast; bridge IsGet.Item_DinFire 1; gone after save, title and load (plans/world-pickups.md, First phase 2 run); phase 3, touch: BBender, WP21 A3, 2026-12-04, Longshot 3.2.0: KF village pool, north-west, under water, collected, also with the Boomerang, taken from the water's surface before he could dive (plans/world-pickups.md, Replay run WP21); with the pickup's own Catch client (W60): BBender, WP29 G6, 2026-12-08, Longshot 3.2.0: KF Village Pool Northwest Underwater Rupee, not taken from the water's surface (it was in WP21 A3), taken when dived to, the spot empty after leaving the forest and returning (row G7) (plans/world-pickups.md, Replay run WP29)"
 
 [items."Farores Wind"]
 actor = "Item_FaroreWind"
@@ -497,7 +663,7 @@ builder = "native_get"
 source = "PouchActorInfo Item_FaroreWind: PouchGetType Heart; ActorName its own; Din's Fire's model and AnimationParam, ModelVariationFmabFrame 1.0 (read from the 1.1.1 dump by Claude, 2026-12-02 (ootr/work/world-pickups/p2-probe))"
 admitted.BossHeart = "inferred from BBender's Nayru's Love row of WP18 (Jabu Jabus Belly Barinade Heart); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run)"
 admitted.Freestanding = "inferred from BBender's Din's Fire row of WP17 (LLR Freestanding PoH); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run)"
-admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Training Enclosure Southwest Rupee as child, Great Fairy sound, held up, cast; bridge IsGet.Item_FaroreWind 1; gone after save, title and load (plans/world-pickups.md, First phase 2 run)"
+admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Training Enclosure Southwest Rupee as child, Great Fairy sound, held up, cast; bridge IsGet.Item_FaroreWind 1; gone after save, title and load (plans/world-pickups.md, First phase 2 run); phase 3 (touch and fetch) inferred from BBender's Din's Fire row WP21 A3 and Nayru's Love row WP26 E4, same build type (plans/world-pickups.md, Phase 3); with the pickup's own Catch client (W60) also inferred from BBender's Din's Fire row WP29 G6, same build type (plans/world-pickups.md, Replay run WP29)"
 
 [items."Nayrus Love"]
 actor = "Item_NayruLove"
@@ -507,7 +673,7 @@ builder = "native_get"
 source = "PouchActorInfo Item_NayruLove: PouchGetType Heart; ActorName its own; Din's Fire's model and AnimationParam, ModelVariationFmabFrame 2.0 (read from the 1.1.1 dump by Claude, 2026-12-02 (ootr/work/world-pickups/p2-probe))"
 admitted.BossHeart = "BBender, WP18 PASS, 2026-12-04, Longshot 3.2.0: Jabu Jabus Belly Barinade Heart, Great Fairy sound, held up, blue warp; save, title and load not played at this row (plans/world-pickups.md, Third phase 2 run)"
 admitted.Freestanding = "inferred from BBender's Din's Fire row of WP17 (LLR Freestanding PoH); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run)"
-admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Kokiri Shop Back Corner Rupee as child, Great Fairy sound, held up; bridge IsGet.Item_NayruLove 1; gone after save, title and load (plans/world-pickups.md, First phase 2 run)"
+admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Kokiri Shop Back Corner Rupee as child, Great Fairy sound, held up; bridge IsGet.Item_NayruLove 1; gone after save, title and load (plans/world-pickups.md, First phase 2 run); phase 3, touch and fetch with its own parameter table (W57): BBender, WP26 E4, 2026-12-08, Longshot 3.2.0: KF Kokiri Shop Back Corner Rupee, 'passes' (save beside it, title, Continue, collect, leave and return); its get type Heart is the game's own (plans/world-pickups.md, The fix and replay run WP26)"
 
 [items."Double Defense"]
 actor = "Item_FairyBless_DefenseDouble"
@@ -517,37 +683,41 @@ builder = "native_get"
 source = "PouchActorInfo Item_FairyBless_DefenseDouble: PouchGetType Heart; ActorName its own, the pouch names no PouchActor (read from the 1.1.1 dump by Claude, 2026-12-02 (ootr/work/world-pickups/p2-probe))"
 admitted.BossHeart = "inferred from BBender's Nayru's Love row of WP18 (Jabu Jabus Belly Barinade Heart); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run)"
 admitted.Freestanding = "inferred from BBender's Din's Fire row of WP17 (LLR Freestanding PoH); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run)"
-admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Village Pool West Stepping Stone Rupee as child, Great Fairy sound, held up; bridge IsGet.Item_FairyBless_DefenseDouble 1; gone after save, title and load (plans/world-pickups.md, First phase 2 run)"
+admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Village Pool West Stepping Stone Rupee as child, Great Fairy sound, held up; bridge IsGet.Item_FairyBless_DefenseDouble 1; gone after save, title and load (plans/world-pickups.md, First phase 2 run); phase 3 (touch and fetch) inferred from BBender's Din's Fire row WP21 A3 and Nayru's Love row WP26 E4, same build type (plans/world-pickups.md, Phase 3); with the pickup's own Catch client (W60) also inferred from BBender's Din's Fire row WP29 G6, same build type (plans/world-pickups.md, Replay run WP29)"
 
 [items."Ice Arrows"]
 actor = "Item_Arrow_Ice"
 grant = "single"
 representation = "generated"
 source = "PouchActorInfo Item_Arrow_Ice: PouchGetType Large; ActorName its own, the pouch names no PouchActor; its AnimationRef is Obj_Arrow_Fire's own AnimationParam, byte-identical in both packs (read from the 1.1.1 dump by Claude, 2026-12-02 (ootr/work/world-pickups/p2-probe))"
-admitted.BossHeart = "BBender, WP18 PASS, 2026-12-04, Longshot 3.2.0: Dodongos Cavern King Dodongo Heart, pick-up button, held up, blue warp; in a second launch gone after save, title and load, the arrows kept (plans/world-pickups.md, Third phase 2 run)"
-admitted.Freestanding = "inferred from BBender's Light Arrows row of WP17 (GV Waterfall Freestanding PoH, with the finding recorded there) and Kareem's Megaton Hammer row WP-H (Kak Impas House Freestanding PoH); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run)"
-admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Village Pool Southwest Stones Rupee as child, held up; bridge IsGet.Item_Arrow_Ice 1; gone after save, title and load (plans/world-pickups.md, First phase 2 run)"
+admitted.BossHeart = "BBender, WP18 PASS, 2026-12-04, Longshot 3.2.0: Dodongos Cavern King Dodongo Heart, pick-up button, held up, blue warp; in a second launch gone after save, title and load, the arrows kept (plans/world-pickups.md, Third phase 2 run); phase 3 (button, no fetch, own parameter table W57) inferred from BBender's Megaton Hammer row WP30 H1 (Deku Tree Queen Gohma Heart), same build type (plans/world-pickups.md, Replay run WP30)"
+admitted.Freestanding = "inferred from BBender's Light Arrows row of WP17 (GV Waterfall Freestanding PoH, with the finding recorded there) and Kareem's Megaton Hammer row WP-H (Kak Impas House Freestanding PoH); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run); phase 3: BBender, WP24 D2, 2026-12-08, Longshot 3.2.0: LLR Freestanding PoH, not carried by the Boomerang, not collected by walking in, the button, the full hold-up, once; missing after a save beside it, title and Continue until a map change (also probe WP25 row V0); with its own parameter table (W57) there after that load and collected as expected, the spot empty after the map change: BBender, WP26 E1, 2026-12-08 (plans/world-pickups.md, Replay run WP24; The fix and replay run WP26)"
+admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Village Pool Southwest Stones Rupee as child, held up; bridge IsGet.Item_Arrow_Ice 1; gone after save, title and load (plans/world-pickups.md, First phase 2 run); phase 3, touch: BBender, WP23 C5c, 2026-12-05, Longshot 3.2.0: ZR Lower Bend Rupee in river current as child, the Boomerang carries it back and it is collected on arrival, the full hold-up, the spot empty after leave and return and after save and load (plans/world-pickups.md, Replay run WP23); also probe WP19 row P1, 2026-12-04: a Kokiri Forest rupee spot, collected by walking in, the normal hold-up (plans/world-pickups.md, Probe run WP19)"
 
 [items."Light Arrows"]
 actor = "Item_Arrow_Light"
 grant = "single"
 representation = "generated"
 source = "PouchActorInfo Item_Arrow_Light: PouchGetType Large; ActorName its own, the pouch names no PouchActor; its AnimationRef is Obj_Arrow_Fire's own AnimationParam, byte-identical in both packs (read from the 1.1.1 dump by Claude, 2026-12-02 (ootr/work/world-pickups/p2-probe))"
-admitted.BossHeart = "inferred from BBender's Ice Arrows row of WP18 (Dodongos Cavern King Dodongo Heart); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run)"
-admitted.Freestanding = "BBender, WP17 PASS, 2026-12-03, Longshot 3.2.0: GV Waterfall Freestanding PoH, held up on the second pickup; the first played no hold-up and the pickup was missing once after loading a save made beside it (finding at this location, recorded there) (plans/world-pickups.md, Third phase 2 run)"
-admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Fado Perch Rupee as child, held up; bridge IsGet.Item_Arrow_Light 1; gone after save, title and load (plans/world-pickups.md, First phase 2 run)"
+admitted.BossHeart = "inferred from BBender's Ice Arrows row of WP18 (Dodongos Cavern King Dodongo Heart); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run); phase 3 (button, no fetch, own parameter table W57) inferred from BBender's Megaton Hammer row WP30 H1 (Deku Tree Queen Gohma Heart), same build type (plans/world-pickups.md, Replay run WP30)"
+admitted.Freestanding = "BBender, WP17 PASS, 2026-12-03, Longshot 3.2.0: GV Waterfall Freestanding PoH, held up on the second pickup; the first played no hold-up and the pickup was missing once after loading a save made beside it (finding at this location, recorded there) (plans/world-pickups.md, Third phase 2 run); phase 3: the finding reproduced twice, BBender, WP24 D1, 2026-12-08, Longshot 3.2.0: missing after a save beside it, title and Continue until a map change; not carried by the Boomerang, not collected by walking in, the button, the full hold-up on the first pickup; closed by the pickup's own parameter table (W57): BBender, WP26 E2, 2026-12-08: there after that load, collected as expected, the spot empty after the map change (plans/world-pickups.md, Replay run WP24; The fix and replay run WP26)"
+admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Fado Perch Rupee as child, held up; bridge IsGet.Item_Arrow_Light 1; gone after save, title and load (plans/world-pickups.md, First phase 2 run); phase 3, touch: BBender, WP21 A2, 2026-12-04, Longshot 3.2.0: KF Village Pool Southwest Stones Rupee, as expected, the touch triggered 'still quite far away' (before W60) (plans/world-pickups.md, Replay run WP21); BBender, WP23 C3, 2026-12-05: ZR Middle South Channel Rupee as adult, the Hookshot pulls it, collected on arrival, the full hold-up (plans/world-pickups.md, Replay run WP23); probe WP27 row T0, 2026-12-08: KF Training Enclosure Northeast Rupee, the builder's pack before W60, collected at about three times a rupee's distance, the full hold-up (plans/world-pickups.md, Probe run WP27); with the pickup's own Catch client (W60): BBender, WP29 G1, 2026-12-08, Longshot 3.2.0: KF Training Enclosure Northeast Rupee, taken at a rupee's distance (probe WP27 T0, before W60: about three times that), the full hold-up, the spot empty after leaving the forest and returning (row G7) (plans/world-pickups.md, Replay run WP29)"
 
 # The tunics have the game's own floor actors (W6), shaped as the Deku and Hylian Shield's: the item base, the
-# PouchContent_PickUpItem performer, a pouch granting the equipment actor (plans/rounds/r23-r07-tunic-model.md).
+# PouchContent_PickUpItem performer, a pouch granting the equipment actor (plans/rounds/r23-r07-tunic-model.md). At
+# the heart kinds each is its variant (plan 23.6); the Zora Tunic's since W56 (its pouch chain inherits the Goron
+# Tunic's member, which names Armor_Adult_Goron; its own member names Armor_Adult_Zora, the grant).
 
 [items."Goron Tunic"]
 actor = "Obj_Armor_Goron"
 grant = "equipment"
 representation = "native"
 world_actor = "Obj_Armor_Goron"
+native_at = ["Rupee"]
+builder = "native_equipment"
 source = "PouchActorInfo Obj_Armor_Goron: Armor/Equipment, PouchGetType Large, AdultEquipment Armor_Adult_Goron (no ChildEquipment); PouchActor Armor_Adult_Goron (read from the 1.1.1 dump by Claude, 2026-12-02 (ootr/work/world-pickups/p2-probe))"
-admitted.BossHeart = "inferred from BBender's Zora Tunic row of WP18 (Forest Temple Phantom Ganon Heart); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run)"
-admitted.Freestanding = "BBender, WP17 PASS, 2026-12-03, Longshot 3.2.0: DMT Freestanding PoH, the game's own floor tunic; save, title and load not played at this row (plans/world-pickups.md, Third phase 2 run)"
+admitted.BossHeart = "inferred from BBender's Zora Tunic row of WP18 (Forest Temple Phantom Ganon Heart); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run); phase 3, its variant Obj_Clawshot_Armor_Goron (button, no fetch) inferred from BBender's Deku Shield, Hylian Shield and Zora Tunic variant rows WP22 B3, B4, B5, same build type (plans/world-pickups.md, Replay run WP22)"
+admitted.Freestanding = "BBender, WP17 PASS, 2026-12-03, Longshot 3.2.0: DMT Freestanding PoH, the game's own floor tunic; save, title and load not played at this row (plans/world-pickups.md, Third phase 2 run); with phase 3 the game's own floor tunic (touch) is replaced there by its variant Obj_Clawshot_Armor_Goron: BBender, WP22 B2, 2026-12-04, Longshot 3.2.0: DMT Freestanding PoH, the button, the hold-up, it has a hitbox; reached with the debug noclip, not by a route (plans/world-pickups.md, Replay run WP22)"
 admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Waterfall Ledge Rupee (northwest) as adult, the game's own floor tunic, collected by walking into it, gone after save, title and load (plans/world-pickups.md, First phase 2 run)"
 
 [items."Zora Tunic"]
@@ -555,10 +725,104 @@ actor = "Obj_Armor_Zora"
 grant = "equipment"
 representation = "native"
 world_actor = "Obj_Armor_Zora"
+native_at = ["Rupee"]
+builder = "native_equipment"
 source = "PouchActorInfo Obj_Armor_Zora: Armor/Equipment, PouchGetType Large, AdultEquipment Armor_Adult_Zora (no ChildEquipment); PouchActor Armor_Adult_Zora; its animation and ELink are Obj_Armor_Goron's (read from the 1.1.1 dump by Claude, 2026-12-02 (ootr/work/world-pickups/p2-probe))"
-admitted.BossHeart = "BBender, WP18 PASS, 2026-12-04, Longshot 3.2.0: Forest Temple Phantom Ganon Heart, the game's own floor tunic, collected by walking into it, blue warp; save, title and load not played at this row (plans/world-pickups.md, Third phase 2 run)"
-admitted.Freestanding = "inferred from BBender's Goron Tunic row of WP17 (DMT Freestanding PoH); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run)"
+admitted.BossHeart = "BBender, WP18 PASS, 2026-12-04, Longshot 3.2.0: Forest Temple Phantom Ganon Heart, the game's own floor tunic, collected by walking into it, blue warp; save, title and load not played at this row (plans/world-pickups.md, Third phase 2 run); with phase 3 the game's own floor tunic (touch) is replaced there by its variant Obj_Clawshot_Armor_Zora (W56): BBender, WP22 B5, 2026-12-04, Longshot 3.2.0: Jabu Jabus Belly Barinade Heart, the button, the Zora Tunic's get, the spot empty after reload, nothing odd about its glow (plans/world-pickups.md, Replay run WP22)"
+admitted.Freestanding = "inferred from BBender's Goron Tunic row of WP17 (DMT Freestanding PoH); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run); phase 3, its variant Obj_Clawshot_Armor_Zora (button, no fetch) inferred from BBender's Goron Tunic variant row WP22 B2 and Hylian Shield variant row WP26 E3, same build type (plans/world-pickups.md, Phase 3)"
 admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Waterfall Ledge Rupee (center) as adult, the game's own floor tunic, collected by walking into it, gone after save, title and load (plans/world-pickups.md, First phase 2 run)"
+
+# --- Phase 3 (plan task 12, W62 to W66, BBender, 2026-12-08/09): the ammo and the fixed capacities in a seed's pool.
+# Admitted at the three floor types after runs WP31 and WP32 (BBender, 2026-12-09, Longshot 4.1.0, build 1.1.1; plan
+# 12.6, spec 6.6): one played row per builder and type where there is one, the others "inferred from" the row of the
+# same builder at that type (BBender's choice of 2026-12-03, as phase 2). The full container is played at a touch spot
+# (WP31 A3, WP32 BB and BC5) and at a button spot (WP31 F2): collected, used up, nothing added (W63, plan 12.7).
+# The ammo grant actors are the bundles the Skulltula writer delivers (data/token_rewards.toml); every amount is the
+# native row's, so "Deku Nuts (5)" gives 3 and "Deku Stick (1)" gives 3 (plan 12.3, known label differences). The
+# fill screens arrows, seeds and sticks before their container at the floor types as at Skulltulas, nuts exempt (W64;
+# generate.fill._container_forbidden); bombs and Bombchus everywhere (D25). Out of scope (never in a seed's pool, gift
+# only, or progressive): Bombs (10)/(20), Arrows (30), Deku Seeds, Deku Nuts (10), Bombchus (10)/(20), the bags,
+# quivers and bullet bags. ---
+
+[items."Arrows (5)"]
+actor = "Obj_ArrowBundle_Medium"
+grant = "bundle"
+representation = "generated"
+builder = "bundle"
+source = "PouchActorInfo Obj_ArrowBundle_Medium: Arrow/Equipment tab, PouchGetType Small, BundleActor Item_Arrow_Normal x5, no PouchActor; the game's floor arrows (pouch DefaultAutoGet, IsPlayGetEventPouchMax), the Skulltula writer's donor (token_rewards.toml); read from the 1.1.1 dump by Claude's subagent, 2026-12-08 (wp-collection-research/bundles)"
+admitted.BossHeart = "inferred from BBender's Bombs (5) row WP31 C1 (Dodongos Cavern King Dodongo Heart: the button, a small hold-up, bombs 21 to 26) and, for a full container, his Arrows (10) row WP31 F2 (Kak Impas House Freestanding PoH, arrows 30 of 30: collected, used up, nothing added), 2026-12-09, Longshot 4.1.0, build 1.1.1; same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run; Run WP31 on Longshot 4.1.0)"
+admitted.Freestanding = "inferred from BBender's Arrows (10) rows WP31 F1 and F2 (Kak Impas House Freestanding PoH as adult: the button, a small hold-up, 10 arrows gained; at 30 of 30 still collected, the small hold-up then the popup, arrows stay 30, the spot used up), 2026-12-09, Longshot 4.1.0, build 1.1.1; same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run; Run WP31 on Longshot 4.1.0)"
+admitted.Rupee = "inferred from BBender's Bombs (5) row WP31 A3 (KF Village Pool West Stepping Stone Rupee, bag full: touch, a small hold-up, the count unchanged, the spot used up and empty after leave and return and after save, title and Continue), Deku Nuts (5) row WP31 A4 (KF Fado Perch Rupee, carried by the Boomerang, a small hold-up, nuts 0 to 3) and Deku Stick (1) row WP31 A5, 2026-12-09, Longshot 4.1.0, build 1.1.1; same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run; Run WP31 on Longshot 4.1.0)"
+
+[items."Arrows (10)"]
+actor = "Obj_ArrowBundle_Large"
+grant = "bundle"
+representation = "generated"
+builder = "bundle"
+source = "PouchActorInfo Obj_ArrowBundle_Large: Arrow/Equipment tab, PouchGetType Small, BundleActor Item_Arrow_Normal x10, no PouchActor (its pouch names itself as ConnectionActor); the Skulltula writer's donor (token_rewards.toml); read from the 1.1.1 dump by Claude's subagent, 2026-12-08 (wp-collection-research/bundles)"
+admitted.BossHeart = "inferred from BBender's Bombs (5) row WP31 C1 (Dodongos Cavern King Dodongo Heart: the button, a small hold-up, bombs 21 to 26) and, for a full container, his Arrows (10) row WP31 F2 (Kak Impas House Freestanding PoH, arrows 30 of 30: collected, used up, nothing added), 2026-12-09, Longshot 4.1.0, build 1.1.1; same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run; Run WP31 on Longshot 4.1.0)"
+admitted.Freestanding = "BBender, WP31 F1, 2026-12-09, Longshot 4.1.0, build 1.1.1: Kak Impas House Freestanding PoH as adult, the button, a small hold-up, 10 arrows gained; WP31 F2, the same spot with 30 of 30 arrows: the button still collects it, a small hold-up then the popup, arrows stay 30, the spot used up (plans/world-pickups.md, Run WP31 on Longshot 4.1.0)"
+admitted.Rupee = "inferred from BBender's Bombs (5) row WP31 A3 (KF Village Pool West Stepping Stone Rupee, bag full: touch, a small hold-up, the count unchanged, the spot used up and empty after leave and return and after save, title and Continue), Deku Nuts (5) row WP31 A4 (KF Fado Perch Rupee, carried by the Boomerang, a small hold-up, nuts 0 to 3) and Deku Stick (1) row WP31 A5, 2026-12-09, Longshot 4.1.0, build 1.1.1; same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run; Run WP31 on Longshot 4.1.0)"
+
+[items."Bombs (5)"]
+actor = "Item_BombBundle_Small"
+grant = "bundle"
+representation = "generated"
+builder = "bundle"
+source = "PouchActorInfo Item_BombBundle_Small: Material/Item tab, PouchGetType Small, BundleActor Item_Bomb x5, no PouchActor (token_rewards.toml); read from the 1.1.1 dump by Claude's subagent, 2026-12-08 (wp-collection-research/bundles)"
+admitted.BossHeart = "BBender, WP31 C1, 2026-12-09, Longshot 4.1.0, build 1.1.1: Dodongos Cavern King Dodongo Heart, the button, a small hold-up, bombs 21 to 26 (a medium bag, not full), the spot empty afterwards (plans/world-pickups.md, Run WP31 on Longshot 4.1.0); a full container at a button spot inferred from BBender's Arrows (10) row WP31 F2 (Kak Impas House Freestanding PoH, arrows 30 of 30: collected, used up, nothing added), same build type"
+admitted.Freestanding = "inferred from BBender's Arrows (10) rows WP31 F1 and F2 (Kak Impas House Freestanding PoH as adult: the button, a small hold-up, 10 arrows gained; at 30 of 30 still collected, the small hold-up then the popup, arrows stay 30, the spot used up), 2026-12-09, Longshot 4.1.0, build 1.1.1; same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run; Run WP31 on Longshot 4.1.0)"
+admitted.Rupee = "BBender, WP31 A3, 2026-12-09, Longshot 4.1.0, build 1.1.1: KF Village Pool West Stepping Stone Rupee, bag full (20): touch, a small hold-up, the count stays 20, the spot used up, empty after leave and return and after save, title and Continue (plans/world-pickups.md, Run WP31 on Longshot 4.1.0); also BBender, WP32 BB, 2026-12-09, Longshot 4.1.0: KF Mido Gate Pool Underwater Rupee, bag full, the same result (plans/world-pickups.md, W66)"
+
+[items."Bombchus (5)"]
+actor = "Item_BombchuBundle_Small"
+grant = "bundle"
+representation = "generated"
+builder = "bundle_first_get"
+source = "PouchActorInfo Item_BombchuBundle_Small: Material/Item tab, PouchGetType Large (pouch GetType Large), BundleActor Item_Bombchu x5, no PouchActor (token_rewards.toml); read from the 1.1.1 dump by Claude's subagent, 2026-12-08 (wp-collection-research/bundles)"
+admitted.BossHeart = "inferred from BBender's row WP33 K2 (Kak Impas House Freestanding PoH, 2026-12-09, Longshot 4.1.0: the button, only the small get on a second Bombchu pickup), the same button contract and build type, and from BBender's Bombs (5) row WP31 C1 (Dodongos Cavern King Dodongo Heart, the bundle builder at a boss heart); one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run; Run WP33)"
+admitted.Freestanding = "BBender, WP33 K2, 2026-12-09, Longshot 4.1.0, build 1.1.1, the builder bundle_first_get (W66): Kak Impas House Freestanding PoH as adult, the second Bombchu pickup (the first from the Kak Open Grotto Chest, row K1): not taken by touch, the button, only the small get, Bombchus 5 to 10, the spot flag set (plans/world-pickups.md, Run WP33); a full count at a button spot inferred from BBender's Arrows (10) row WP31 F2 and its own touch row WP32 BC5"
+admitted.Rupee = "BBender, WP32 BC1 to BC5, 2026-12-09, Longshot 4.1.0, build 1.1.1, the builder bundle_first_get (W66): five Kokiri Forest rupee spots, the first pickup the full hold-up with the fanfare, the later ones the small get as the game's own Obj_Bombchu drop (WP31 BC1, BC2), the fifth at a full count (20) collected, nothing added; save: Bombchus 20, all spot flags set (plans/world-pickups.md, W66); WP31 A2 played the earlier build that repeated the Large get (plans/world-pickups.md, Run WP31 on Longshot 4.1.0)"
+
+[items."Deku Nuts (5)"]
+actor = "TBox_DekuNutBundle"
+grant = "bundle"
+representation = "generated"
+builder = "bundle"
+source = "PouchActorInfo TBox_DekuNutBundle: Material/Item tab, PouchGetType Small, BundleActor Item_DekuNut x3 (a native 3 behind the label 5), no PouchActor (token_rewards.toml); read from the 1.1.1 dump by Claude's subagent, 2026-12-08 (wp-collection-research/bundles)"
+admitted.BossHeart = "inferred from BBender's Bombs (5) row WP31 C1 (Dodongos Cavern King Dodongo Heart: the button, a small hold-up, bombs 21 to 26) and, for a full container, his Arrows (10) row WP31 F2 (Kak Impas House Freestanding PoH, arrows 30 of 30: collected, used up, nothing added), 2026-12-09, Longshot 4.1.0, build 1.1.1; same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run; Run WP31 on Longshot 4.1.0)"
+admitted.Freestanding = "inferred from BBender's Arrows (10) rows WP31 F1 and F2 (Kak Impas House Freestanding PoH as adult: the button, a small hold-up, 10 arrows gained; at 30 of 30 still collected, the small hold-up then the popup, arrows stay 30, the spot used up), 2026-12-09, Longshot 4.1.0, build 1.1.1; same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run; Run WP31 on Longshot 4.1.0)"
+admitted.Rupee = "BBender, WP31 A4, 2026-12-09, Longshot 4.1.0, build 1.1.1: KF Fado Perch Rupee, carried by the Boomerang, a small hold-up, nuts 0 to 3 (the native 3 behind the label 5) (plans/world-pickups.md, Run WP31 on Longshot 4.1.0)"
+
+[items."Deku Stick (1)"]
+actor = "Item_DekuStickBundle_Small"
+grant = "bundle"
+representation = "generated"
+builder = "bundle"
+source = "PouchActorInfo Item_DekuStickBundle_Small: Material/Item tab, PouchGetType Small, BundleActor Item_DekuStick x3 (a native 3 behind the label 1), no PouchActor (token_rewards.toml); read from the 1.1.1 dump by Claude's subagent, 2026-12-08 (wp-collection-research/bundles)"
+admitted.BossHeart = "inferred from BBender's Bombs (5) row WP31 C1 (Dodongos Cavern King Dodongo Heart: the button, a small hold-up, bombs 21 to 26) and, for a full container, his Arrows (10) row WP31 F2 (Kak Impas House Freestanding PoH, arrows 30 of 30: collected, used up, nothing added), 2026-12-09, Longshot 4.1.0, build 1.1.1; same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run; Run WP31 on Longshot 4.1.0)"
+admitted.Freestanding = "inferred from BBender's Arrows (10) rows WP31 F1 and F2 (Kak Impas House Freestanding PoH as adult: the button, a small hold-up, 10 arrows gained; at 30 of 30 still collected, the small hold-up then the popup, arrows stay 30, the spot used up), 2026-12-09, Longshot 4.1.0, build 1.1.1; same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run; Run WP31 on Longshot 4.1.0)"
+admitted.Rupee = "BBender, WP31 A5, 2026-12-09, Longshot 4.1.0, build 1.1.1: KF Mido Gate Pool Underwater Rupee, a small hold-up; without a stick bag nothing is gained and the spot is used up, which is why the fill places sticks only where their container is guaranteed (W64) (plans/world-pickups.md, Run WP31 on Longshot 4.1.0); the amount with a bag (a native 3) inferred from BBender's Deku Nuts (5) row WP31 A4 (KF Fado Perch Rupee, nuts 0 to 3), same build type"
+
+[items."Deku Nut Capacity"]
+actor = "Item_NutBag_Medium"
+grant = "single"
+representation = "generated"
+builder = "item"
+source = "PouchActorInfo Item_NutBag_Medium: KeyItem/KeyItem tab, PouchGetType Large, ExpansionMaxNumActor Item_DekuNut, AfterExpansionMaxNum 30, IsItemStockMaxIfGet, no bundle, no PouchActor (token_rewards.toml); read from the 1.1.1 dump by Claude's subagent, 2026-12-08 (wp-collection-research/bundles)"
+admitted.BossHeart = "BBender, WP31 B1, 2026-12-09, Longshot 4.1.0, build 1.1.1: Deku Tree Queen Gohma Heart, the button prompt, the full hold-up; the count was not read from the save (plans/world-pickups.md, Run WP31 on Longshot 4.1.0); the capacity and stock after the get inferred from BBender's Deku Stick Capacity row WP31 D1 (Jabu Jabus Belly Barinade Heart: sticks 5 to 20, Item_StickBag_Medium 1), same build type"
+admitted.Freestanding = "inferred from BBender's Light Arrows row of WP17 (GV Waterfall Freestanding PoH, with the finding recorded there) and Kareem's Megaton Hammer row WP-H (Kak Impas House Freestanding PoH); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run); phase 3 (button, no fetch, own parameter table W57) inferred from BBender's Megaton Hammer row WP22 B1 and Ice Arrows and Light Arrows rows WP26 E1, E2, same build type (plans/world-pickups.md, Phase 3); its own get at a button spot: BBender's row WP31 B1 (Deku Tree Queen Gohma Heart, 2026-12-09, Longshot 4.1.0) (plans/world-pickups.md, Run WP31 on Longshot 4.1.0)"
+admitted.Rupee = "touch and fetch inferred from BBender's Light Arrows rows WP21 A2 and WP23 C3 and Ice Arrows row WP23 C5c, same build type (plans/world-pickups.md, Replay runs WP21 and WP23); with the pickup's own Catch client (W60) also inferred from BBender's Light Arrows row WP29 G1, same build type (plans/world-pickups.md, Replay run WP29); one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run); its own get: BBender's row WP31 B1 (Deku Tree Queen Gohma Heart, 2026-12-09, Longshot 4.1.0) (plans/world-pickups.md, Run WP31 on Longshot 4.1.0)"
+
+[items."Deku Stick Capacity"]
+actor = "Item_StickBag_Medium"
+grant = "single"
+representation = "generated"
+builder = "item"
+source = "PouchActorInfo Item_StickBag_Medium: KeyItem/KeyItem tab, PouchGetType Large, ExpansionMaxNumActor Item_DekuStick, AfterExpansionMaxNum 20, IsItemStockMaxIfGet, no bundle, no PouchActor (token_rewards.toml); read from the 1.1.1 dump by Claude's subagent, 2026-12-08 (wp-collection-research/bundles)"
+admitted.BossHeart = "BBender, WP31 D1, 2026-12-09, Longshot 4.1.0, build 1.1.1: Jabu Jabus Belly Barinade Heart, the button prompt, the full hold-up; save: sticks 5 to 20, Item_StickBag_Medium 1 (plans/world-pickups.md, Run WP31 on Longshot 4.1.0)"
+admitted.Freestanding = "inferred from BBender's Light Arrows row of WP17 (GV Waterfall Freestanding PoH, with the finding recorded there) and Kareem's Megaton Hammer row WP-H (Kak Impas House Freestanding PoH); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run); phase 3 (button, no fetch, own parameter table W57) inferred from BBender's Megaton Hammer row WP22 B1 and Ice Arrows and Light Arrows rows WP26 E1, E2, same build type (plans/world-pickups.md, Phase 3); its own get at a button spot: BBender's row WP31 D1 (Jabu Jabus Belly Barinade Heart, 2026-12-09, Longshot 4.1.0) (plans/world-pickups.md, Run WP31 on Longshot 4.1.0)"
+admitted.Rupee = "touch and fetch inferred from BBender's Light Arrows rows WP21 A2 and WP23 C3 and Ice Arrows row WP23 C5c, same build type (plans/world-pickups.md, Replay runs WP21 and WP23); with the pickup's own Catch client (W60) also inferred from BBender's Light Arrows row WP29 G1, same build type (plans/world-pickups.md, Replay run WP29); one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run); its own get: BBender's row WP31 D1 (Jabu Jabus Belly Barinade Heart, 2026-12-09, Longshot 4.1.0) (plans/world-pickups.md, Run WP31 on Longshot 4.1.0)"
 
 # --- Phase 2 (plan task 11, W15): the custom items. Their actors are made by the seed (patch.custom_items), not
 # read from the dump, and have no data/item_actors.toml line. Another player's item is one actor per location
@@ -572,9 +836,9 @@ grant = "foreign"
 representation = "generated"
 builder = "custom"
 source = "patch.custom_items: Item_ZeldaLetter's pack and rows renamed, PouchActorInfo row PouchGetType Large, PouchSpecialDeal NotPushToPouch; the letter's ASRef is Item_OnHand (1.1.1 dump, read by Claude, 2026-12-02)"
-admitted.BossHeart = "BBender, WP14 PASS, 2026-12-03, Longshot 3.2.0: Deku Tree Queen Gohma Heart, letter model, pick-up button, hearts unchanged, gone after save, title and load (plans/world-pickups.md, Second phase 2 run)"
+admitted.BossHeart = "BBender, WP14 PASS, 2026-12-03, Longshot 3.2.0: Deku Tree Queen Gohma Heart, letter model, pick-up button, hearts unchanged, gone after save, title and load (plans/world-pickups.md, Second phase 2 run); phase 3 (button, no fetch, own parameter table W57) inferred from BBender's another player's item row WP30 H3 (Jabu Jabus Belly Barinade Heart), same build type (plans/world-pickups.md, Replay run WP30)"
 admitted.Freestanding = "BBender, WP18 PASS, 2026-12-03, Longshot 3.2.0: Kak Impas House Freestanding PoH, letter model, nothing received; save, title and load not played at this row (plans/world-pickups.md, Third phase 2 run)"
-admitted.Rupee = "BBender, WP14 PASS, 2026-12-03, Longshot 3.2.0: KF Waterfall Ledge Rupee (north) as adult, letter model, nothing received, gone after save, title and load (plans/world-pickups.md, Second phase 2 run)"
+admitted.Rupee = "BBender, WP14 PASS, 2026-12-03, Longshot 3.2.0: KF Waterfall Ledge Rupee (north) as adult, letter model, nothing received, gone after save, title and load (plans/world-pickups.md, Second phase 2 run); phase 3, touch: BBender, WP21 A5, 2026-12-04, Longshot 3.2.0: KF pool by Mido's gate, under water, collected by diving, the Boomerang also worked (plans/world-pickups.md, Replay run WP21)"
 admitted.Gift = "BBender, WP18 PASS, 2026-12-04, Longshot 3.2.0: LW Target in Woods, the gift's own scene with the letter, text 'Nothing', nothing received, not given a second time (plans/world-pickups.md, Third phase 2 run)"
 
 [items."Archipelago Item"]
@@ -583,7 +847,7 @@ grant = "foreign"
 representation = "generated"
 builder = "custom"
 source = "patch.custom_items: as Nothing, one actor per location (Item_Clawshot_AP_NNN) with its own text"
-admitted.BossHeart = "BBender, WP18 PASS, 2026-12-04, Longshot 3.2.0: Fire Temple Volvagia Heart, letter model, pick-up button, text names the player and item (Kareem, Morph Ball), nothing received, blue warp; save, title and load not played at this row (plans/world-pickups.md, Third phase 2 run)"
+admitted.BossHeart = "BBender, WP18 PASS, 2026-12-04, Longshot 3.2.0: Fire Temple Volvagia Heart, letter model, pick-up button, text names the player and item (Kareem, Morph Ball), nothing received, blue warp; save, title and load not played at this row (plans/world-pickups.md, Third phase 2 run); phase 3 (button, no fetch, own parameter table W57): BBender, WP30 H3, 2026-12-08, Longshot 3.2.0: Jabu Jabus Belly Barinade Heart = Obj_Clawshot_AP_000 (Kareem's Screw Attack), the Boomerang does not carry it, walking in does not collect it, the button gives the get, once (plans/world-pickups.md, Replay run WP30)"
 admitted.Freestanding = "BBender, WP14 PASS, 2026-12-03, Longshot 3.2.0: Kak Impas House Freestanding PoH, letter model, text names the player and item (Kareem, Hookshot), nothing received, gone after save, title and load (plans/world-pickups.md, Second phase 2 run)"
-admitted.Rupee = "BBender, WP14 PASS, 2026-12-03, Longshot 3.2.0: KF Waterfall Ledge Rupee (center) as adult, letter model, text names the player and item (Kareem, Morph Ball), nothing received, gone after save, title and load (plans/world-pickups.md, Second phase 2 run)"
+admitted.Rupee = "BBender, WP14 PASS, 2026-12-03, Longshot 3.2.0: KF Waterfall Ledge Rupee (center) as adult, letter model, text names the player and item (Kareem, Morph Ball), nothing received, gone after save, title and load (plans/world-pickups.md, Second phase 2 run); phase 3, touch: BBender, WP21 A7, 2026-12-04, Longshot 3.2.0: KF Training Enclosure Northeast Rupee (Kareem's Morph Ball), as expected, the touch radius large (before W60); its finding (gone after loading an earlier save without the title) was played before W57 and did not recur when replayed with Ice Arrows (probe WP27, launch wp27b) (plans/world-pickups.md, Replay run WP21; Probe run WP27); BBender, WP23 C4, 2026-12-05: LH Lab Tank Floor Rupee (northeast) under water with the Iron Boots (Kareem's Gravity Suit), touch, the full hold-up under water, the radius 'quite large', the spot empty afterwards (plans/world-pickups.md, Replay run WP23); with the pickup's own Catch client (W60): BBender, WP29 G4, 2026-12-08, Longshot 3.2.0: KF Fado Perch Rupee (Kareem's Varia Suit), taken at a rupee's distance, its get, the spot empty after leaving the forest and returning (row G7) (plans/world-pickups.md, Replay run WP29)"
 admitted.Gift = "BBender, WP14 PASS, 2026-12-03, Longshot 3.2.0: LW Target in Woods, the gift's own scene with the letter, text names the player and item (Kareem, Power Bomb), nothing received (plans/world-pickups.md, Second phase 2 run)"

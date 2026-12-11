@@ -71,12 +71,15 @@ def test_the_native_palette_is_d27s_five_and_the_two_tunics():
     assert drops.NATIVE_ITEMS == {
         "Heart Container": "Obj_Heart_Container",
         "Piece of Heart": "Obj_Heart_Piece",
-        "Deku Shield": "Obj_Shield_Deku",
-        "Hylian Shield": "Obj_Shield_Hylian",
-        "Rupees (20)": "Obj_Rupee_Red",
-        # world-pickups phase 2: the game's own floor tunics (played rows of WP17 and WP18)
-        "Goron Tunic": "Obj_Armor_Goron",
-        "Zora Tunic": "Obj_Armor_Zora",
+        # plan 23.6 (W50, W53): the shields' variants on the generated body; plan task 12: the red rupee's too (a
+        # bundle keeping its grant)
+        "Deku Shield": "Obj_Clawshot_Shield_Deku",
+        "Hylian Shield": "Obj_Clawshot_Shield_Hylian",
+        "Rupees (20)": "Obj_Clawshot_Rupee_Red",
+        # world-pickups phase 2: the game's own floor tunics (played rows of WP17 and WP18); plan 23.6: each tunic's
+        # variant (the Zora Tunic's since W56: its effective grant is its own, though its chain inherits the Goron's)
+        "Goron Tunic": "Obj_Clawshot_Armor_Goron",
+        "Zora Tunic": "Obj_Clawshot_Armor_Zora",
     }
     assert freestanding.NATIVE_ITEMS is drops.NATIVE_ITEMS
 

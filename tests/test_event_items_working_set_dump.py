@@ -17,7 +17,7 @@ import pytest
 from clawshot.app.schema import presets
 from clawshot.app.schema import validate as validate_settings
 from clawshot.generate import Settings
-from clawshot.pack.source import FolderRomfs, resource_spec, working_files
+from clawshot.pack.source import FolderRomfs, materialize_working_set
 from clawshot.patch import containers, gifts, make_seed, saria_farewell, write_seed
 from clawshot.world.load import load_spec
 
@@ -70,10 +70,7 @@ def event_settings(models: bool) -> Settings:
 def working_set(romfs, tmp_path_factory) -> Path:
     root = tmp_path_factory.mktemp("event-items-working-set")
     source = FolderRomfs(romfs)
-    for relative in sorted(working_files(source, resource_spec())):
-        target = root / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(source.read(relative))
+    materialize_working_set(source, root)
     return root
 
 

@@ -144,10 +144,10 @@ def test_written_files_differ_only_where_the_plan_says(romfs, tmp_path, seed_num
 
 
 def member_entry(name, content):
-    """A member new to the game: its type's formula (an actor parameter counts its own components, an animation
-    parameter its AnimationResources entries)."""
+    """A member new to the game: its type's formula (an actor parameter or a game parameter table counts its own
+    components, an animation parameter its AnimationResources entries)."""
     components = resources = None
-    if name.endswith(rstb.ACTOR_PARAM):
+    if name.endswith(rstb.COMPONENT_COUNTED):
         components = len(byml.read(content).get("Components", {}))
     elif name.endswith(rstb.ANIMATION_PARAM):
         resources = len(byml.read(content).get("AnimationResources", []))

@@ -53,6 +53,65 @@ def test_set_updates_a_name_entry_or_adds_a_hash_entry():
         table.set(PLACEMENT, 1 << 32)
 
 
+# Two real resource paths with the same CRC32 (0x91ac45e7): a dump model and the Fairy Ocarina floor pickup's animation
+# parameter, whose collision made seeds shuffling Gift and Rupee together fail to write.
+MODEL = "Model/Land_Zora_PillarAdult_D.Land_Zora_PillarAdult_D_21.bfres"
+PICKUP_ANIMATION = (
+    "Component/AnimationParam/Obj_Clawshot_Ocarina_Fairy_TouchFetch.engine__component__AnimationParam.bgyml"
+)
+
+
+def test_the_two_paths_share_a_crc32():
+    assert crc(MODEL) == crc(PICKUP_ANIMATION) == 0x91AC45E7
+
+
+def test_add_gives_a_free_crc32_a_hash_entry():
+    table = sample()
+    table.add("Banc/New/New_Static.bcett.byml.zs", 1234)
+    assert table.hashes[crc("Banc/New/New_Static.bcett.byml")] == 1234
+    assert "Banc/New/New_Static.bcett.byml" not in table.names
+
+
+def test_a_colliding_path_and_the_owner_of_its_crc32_go_into_the_name_entries():
+    table = ResourceSizeTable(hashes={crc(MODEL): 43400, 0x10: 5})
+    table.add(PICKUP_ANIMATION, 5184, owner=MODEL + ".zs")
+    assert table.hashes == {0x10: 5}  # as the game's table: a shared CRC32 has no hash entry
+    assert table.names == {MODEL: 43400, PICKUP_ANIMATION: 5184}
+    assert (table.get(MODEL + ".zs"), table.get(PICKUP_ANIMATION)) == (43400, 5184)
+    data = rstb.write(table)
+    back = rstb.read(data)
+    assert (back.hashes, back.names) == (table.hashes, table.names)
+    assert rstb.write(back) == data
+    names = [data[22 + 8 + i * 164 : 22 + 8 + i * 164 + 160].rstrip(b"\0") for i in range(2)]
+    assert names == [PICKUP_ANIMATION.encode(), MODEL.encode()]  # "Component" sorts before "Model"
+    table.set(PICKUP_ANIMATION, 6000)  # a later raise updates the name entry
+    assert (table.names[PICKUP_ANIMATION], table.names[MODEL], crc(MODEL) in table.hashes) == (6000, 43400, False)
+
+
+def test_a_path_whose_crc32_name_entries_share_joins_them():
+    table = ResourceSizeTable(names={MODEL: 43400, "Other/Path.bntx": 7})
+    table.add(PICKUP_ANIMATION, 5184)
+    assert (table.names[PICKUP_ANIMATION], table.hashes) == (5184, {})
+
+
+@pytest.mark.parametrize(
+    ("table", "path", "owner", "message"),
+    [
+        (ResourceSizeTable(hashes={crc(MODEL): 43400}), PICKUP_ANIMATION, None, "no other path"),
+        (ResourceSizeTable(hashes={crc(MODEL): 43400}), PICKUP_ANIMATION, PLACEMENT, "does not hold"),
+        (ResourceSizeTable(hashes={crc(MODEL): 43400}), MODEL, MODEL, "does not hold"),  # its own entry
+        (ResourceSizeTable(), PICKUP_ANIMATION, MODEL, "no hash entry"),
+        (ResourceSizeTable(names={PICKUP_ANIMATION: 1}), PICKUP_ANIMATION, None, "already has a name entry"),
+        (ResourceSizeTable(hashes={crc(MODEL): 43400}, name_size=100), PICKUP_ANIMATION, MODEL, "does not fit"),
+    ],
+)
+def test_add_refuses_an_unproven_or_impossible_collision(table, path, owner, message):
+    before = (dict(table.hashes), dict(table.names))
+    with pytest.raises(RstbError, match=message):
+        table.add(path, 5184, owner)
+    assert (table.hashes, table.names) == before
+
+
 @pytest.mark.parametrize(
     ("path", "size", "entry"),
     [
@@ -88,9 +147,22 @@ def test_an_actor_parameter_entry_counts_its_own_components(size, components, en
     assert rstb.required_size("Actor/X.engine__actor__ActorParam.bgyml", size, components) == entry
 
 
-def test_component_counts_belong_only_to_actor_parameters():
+TABLE = "GameParameter/GameParameterTable/X.engine__actor__GameParameterTable.bgyml"
+
+
+# 264 B and one component: a generated pickup's own table (probe WP25 V3's content), 288 + 5128 + 48 = 5464;
+# 772 B and five: Item_Arrow_Fire's shape (800 + 5128 + 240).
+@pytest.mark.parametrize(("size", "components", "entry"), [(264, 1, 5464), (772, 5, 6168), (1, 0, 32 + 5128)])
+def test_a_game_parameter_table_entry_counts_its_own_components(size, components, entry):
+    assert rstb.required_size(TABLE, size, components) == entry
+    assert rstb.required_size(TABLE + ".zs", size, components) == entry
+
+
+def test_component_counts_belong_only_to_actor_parameters_and_parameter_tables():
     with pytest.raises(RstbError, match="component count"):
         rstb.required_size("Actor/X.engine__actor__ActorParam.bgyml", 100)
+    with pytest.raises(RstbError, match="component count"):
+        rstb.required_size(TABLE, 100)
     with pytest.raises(RstbError, match="only applies"):
         rstb.required_size("Pack/Actor/X.pack.zs", 100, 3)
 
@@ -115,6 +187,46 @@ def test_animation_resource_counts_belong_only_to_animation_parameters():
         rstb.required_size("Pack/Actor/X.pack.zs", 100, resources=2)
     with pytest.raises(RstbError, match="only applies"):
         rstb.required_size("Actor/X.engine__actor__ActorParam.bgyml", 100, 3, resources=2)
+
+
+CLIENT = "Attention/ClientParam/X.game__attention__ClientParam.bgyml"
+SENDER = "Component/AttentionSenderParam/X.game__component__AttentionSenderParam.bgyml"
+
+
+# Probe WP27 row T3's two members (played in game with these entries): its client, 6644 B with five checks, 6656 +
+# 5152 + 5 x 3088 = 27248; its sender, 384 B with two clients, 384 + 5120 + 16 = 5520.
+@pytest.mark.parametrize(
+    ("path", "size", "listed", "entry"),
+    [(CLIENT, 6644, 5, 27248), (CLIENT, 1, 0, 32 + 5152), (SENDER, 384, 2, 5520), (SENDER, 33, 1, 64 + 5128)],
+)
+def test_a_catch_client_and_an_attention_sender_entry_count_their_own_list(path, size, listed, entry):
+    assert rstb.required_size(path, size, listed=listed) == entry
+    assert rstb.required_size(path + ".zs", size, listed=listed) == entry
+
+
+def test_list_counts_belong_only_to_catch_clients_and_attention_senders():
+    for path in (CLIENT, SENDER):
+        with pytest.raises(RstbError, match="needs the length of its own"):
+            rstb.required_size(path, 100)
+        with pytest.raises(RstbError, match="needs the length of its own"):
+            rstb.required_size(path, 100, listed=-1)
+        with pytest.raises(RstbError, match="not components or animation resources"):
+            rstb.required_size(path, 100, 3, listed=1)
+    for path in ("Pack/Actor/X.pack.zs", ANIMATION, TABLE):
+        with pytest.raises(RstbError, match="list count only applies"):
+            rstb.required_size(path, 100, 1, resources=1, listed=2)
+
+
+def test_the_counted_list_is_read_from_the_members_own_tree():
+    assert rstb.listed_count(CLIENT, {"$parent": "Work/A.gyml", "CheckList": [{}, {}, {}]}) == 3
+    assert rstb.listed_count(CLIENT, {"$parent": "Work/A.gyml"}) == 0  # all inherited: none of its own
+    assert rstb.listed_count(SENDER + ".zs", {"$parent": "Work/A.gyml", "ClientList": ["a", "b"]}) == 2
+    with pytest.raises(RstbError, match=r"own keys \['IsLookAtTarget'\]"):  # no formula checked for that shape
+        rstb.listed_count(SENDER, {"ClientList": ["a"], "IsLookAtTarget": True})
+    with pytest.raises(RstbError, match="no CheckList list"):
+        rstb.listed_count(CLIENT, {"CheckList": {}})
+    with pytest.raises(RstbError, match="list count only applies"):
+        rstb.listed_count(ANIMATION, {"AnimationResources": []})
 
 
 def _header(magic=b"RESTBL", version=1, name_size=160, n_hash=0, n_name=0):

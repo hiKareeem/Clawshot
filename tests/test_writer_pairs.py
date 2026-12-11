@@ -36,23 +36,33 @@ def registered_calls(source, function="make_seed"):
         if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("clawshot.patch"):
             for alias in node.names:
                 imports[alias.asname or alias.name] = (node.module + "." + alias.name).removeprefix("clawshot.patch.")
-    local = {node.name for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)}
+    local = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
     scope = (
         next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == function)
         if function
         else tree
     )
     calls = Counter()
-    for node in ast.walk(scope):
-        if not isinstance(node, ast.Call):
-            continue
-        name = ast.unparse(node.func)
-        root, *tail = name.split(".")
-        if root in imports:
-            name = ".".join([imports[root], *tail])
-        elif root not in local:
-            continue
-        calls[name] += 1
+
+    def collect(scope, active):
+        for node in ast.walk(scope):
+            if not isinstance(node, ast.Call):
+                continue
+            name = ast.unparse(node.func)
+            root, *tail = name.split(".")
+            # A composition helper is not a leaf writer: retain every producer beneath it.
+            if function and isinstance(node.func, ast.Name) and root in local and root not in PRODUCER_CALLS:
+                if root in active:
+                    raise ValueError(f"Recursive composition helper: {' -> '.join((*active, root))}")
+                collect(local[root], (*active, root))
+                continue
+            if root in imports:
+                name = ".".join([imports[root], *tail])
+            elif root not in local:
+                continue
+            calls[name] += 1
+
+    collect(scope, (function,) if function else ())
     return calls
 
 
@@ -64,6 +74,33 @@ def shared_pairs(files, exclusions=EXCLUSIVE_FILE_PAIRS):
         for pair in combinations(writers, 2)
         if (path, tuple(sorted(pair))) not in excluded
     }
+
+
+def test_composition_helpers_cannot_hide_a_new_or_repeated_producer():
+    source = """
+from clawshot.patch import songs
+def make_seed():
+    _deliver()
+def _deliver():
+    _song()
+    _song()
+def _song():
+    songs.build()
+def _unused():
+    songs.changes()
+"""
+    assert registered_calls(source) == {"songs.build": 2}
+
+
+def test_recursive_composition_is_refused_instead_of_silently_omitting_a_writer():
+    source = """
+def make_seed():
+    _deliver()
+def _deliver():
+    make_seed()
+"""
+    with pytest.raises(ValueError, match="Recursive composition helper"):
+        registered_calls(source)
 
 
 def test_every_registered_factory_has_an_explicit_writer_declaration():

@@ -142,7 +142,8 @@ def seed(request, romfs, tmp_path_factory):
     out = tmp_path_factory.mktemp("ocarina-seed")
     written = {info.path: info for info in write_seed(output, romfs, out)}
     expected_steps = [OCARINA_GET_MODEL, SONG_GET_EFFECTS]
-    if "Token" in recipe.shuffle:
+    placed = {name: output.seed.placements[name] for name in output.seed.shuffled}
+    if ocarina_pickup.needed(placed, output.seed.world, item_actors.load()):
         expected_steps.append(OCARINA_PICKUPS)
     assert json.loads((out / "spoiler.json").read_text())["patch"]["steps"] == expected_steps
     dictionaries = zsdic.Dictionaries.from_romfs(romfs)

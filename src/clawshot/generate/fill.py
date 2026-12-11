@@ -114,6 +114,10 @@ _AMMO_CONTAINERS = {
     "nut": (("Deku Nuts (",), ("Deku Nut Capacity",), ("Buy Deku Nut (",), ("Deku Nut Drop",)),
     "stick": (("Deku Stick (",), ("Deku Stick Capacity",), ("Buy Deku Stick (",), ("Deku Stick Drop",)),
 }
+AMMO_SCREENED_TYPES = ("Token", "Freestanding", "Rupee", "BossHeart")
+"""The location types where arrows, seeds and sticks need their container as at Skulltulas (W64, BBender, 2026-12-08:
+a world pickup of ammo is screened as the Skulltula's; Deku Nuts stay exempt by the new game's Nut Bag). Bombs and
+Bombchus are screened at every location (D25)."""
 STAGE_ATTEMPTS = 15
 """Tries of a stage placed on its own before the fill fails (``Fill.fill_ownworld_restrictive``'s ``attempts``)."""
 
@@ -901,16 +905,16 @@ def _container_forbidden(
     """Screen ammo before palettes, type-held fill, swaps, filler or an external assignment can bypass a container.
 
     Holding every other item, a destination must still be unreachable without an independent container provider.
-    D25: bomb and Bombchu packs go only where the Bomb Bag is guaranteed, at every location. At Skulltulas every other
-    ammo family needs its container too. This is D25's counterfactual, not an assumption that an ammo get will create
-    a bag or weapon. Native new games already have an empty Nut Bag (``token_starting_containers``); that sourced world
-    fact needs no Skulltula gate.
+    D25: bomb and Bombchu packs go only where the Bomb Bag is guaranteed, at every location. At Skulltulas and the
+    floor types (:data:`AMMO_SCREENED_TYPES`, W64) every other ammo family needs its container too. This is D25's
+    counterfactual, not an assumption that an ammo get will create a bag or weapon. Native new games already have an
+    empty Nut Bag (``token_starting_containers``); that sourced world fact needs no gate at those types either (W64).
     """
-    skulltulas = [name for name in locations if world.locations[name].type == "Token"]
+    screened = [name for name in locations if world.locations[name].type in AMMO_SCREENED_TYPES]
     starting = world.settings.get("token_starting_containers", ())
     forbidden = {}
     for family, contract in _AMMO_CONTAINERS.items():
-        destinations = locations if family == "bomb" else skulltulas
+        destinations = locations if family == "bomb" else screened
         if family != "bomb" and family in starting:  # D25 has no starting-container exception
             destinations = []
         ammo = dict.fromkeys(item for item in pool if item.startswith(contract[0]))

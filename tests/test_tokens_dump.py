@@ -227,7 +227,7 @@ def check_written_delivery(romfs, census, original, out, placements, rewards):
                 assert native_table.get(name) is not None, name
             else:
                 assert native_table.get(name) is None, name
-                components = len(byml.read(content)["Components"]) if name.endswith(rstb.ACTOR_PARAM) else None
+                components = len(byml.read(content)["Components"]) if name.endswith(rstb.COMPONENT_COUNTED) else None
                 expected_table.set(name, rstb.required_size(name, len(content), components))
         grants[item] = (tokens.canonical(effective), grant)
         print(f"{pickup}: grants {grant}; {len(pack)} members, {len(pack) - len(file.copied)} new, {len(file.data)} B")
@@ -482,6 +482,6 @@ def test_custom_chest_items_and_token_pickups_write_one_valid_set_of_tables(romf
             elif name in file.copied or file.members:
                 expected_size = old_sizes.get(name)
             else:
-                components = len(byml.read(data)["Components"]) if name.endswith(rstb.ACTOR_PARAM) else None
+                components = len(byml.read(data)["Components"]) if name.endswith(rstb.COMPONENT_COUNTED) else None
                 expected_size = rstb.required_size(name, len(data), components)
             assert expected_size is not None and sizes.get(name) == expected_size, name
