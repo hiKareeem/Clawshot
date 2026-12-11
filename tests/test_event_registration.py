@@ -32,7 +32,7 @@ from clawshot.census.scan import read_romfs_byml
 from clawshot.formats import byml, evfl, zsdic
 from clawshot.generate import Settings, from_placements
 from clawshot.generate.fill import FillError, allowed, with_screens
-from clawshot.patch import SeedOutput, gifts, make_seed, scrubs
+from clawshot.patch import SeedOutput, gifts, make_seed, ocarina_pickup, scrubs
 from clawshot.patch.keys import ANALYZED, SETTINGS
 from clawshot.world.load import load_spec
 
@@ -623,19 +623,34 @@ def dump_events(romfs: Path) -> tuple[World, dict[str, str]]:
     return World(charts, *tables), files
 
 
-def generate(romfs: Path, seed: int, settings: Settings, options: Mapping, *, scrub_shield: bool = False) -> SeedOutput:
-    """Production seed setup, optionally fixing one allowed placement pair to exercise the scrub-shield writer."""
+def generate(
+    romfs: Path,
+    seed: int,
+    settings: Settings,
+    options: Mapping,
+    *,
+    scrub_shield: bool = False,
+    ocarina_receipt: bool = False,
+) -> SeedOutput:
+    """Production seed setup, fixing a permitted placement pair when a named writer needs coverage."""
     spec, steps = None, []
     if gifts.SHUFFLE in settings.shuffle or set(settings.shuffle).intersection(gifts.GIFT_TYPES):
         spec, settings, step = gifts.seed_setup(romfs, load_spec(), settings)
         steps.append(step)
     output = make_seed(romfs, seed, settings, spec, extra_steps=steps, **options)
-    if not scrub_shield:
+    if not (scrub_shield or ocarina_receipt):
         return output
     placements = {name: output.seed.placements[name] for name in output.seed.shuffled}
-    shields = ("Deku Shield", "Hylian Shield", "Mirror Shield")
-    targets = [name for name in scrubs.SALES if name in placements]
-    if any(placements[name] in shields for name in targets):
+    if ocarina_receipt:
+        coverage = "ocarina-pickup"
+        rewards = ("Fairy Ocarina", "Ocarina of Time")
+        kinds = set().union(*ocarina_pickup.KINDS.values())
+        targets = [name for name in placements if output.seed.world.locations[name].type in kinds]
+    else:
+        coverage = "scrub-shield"
+        rewards = ("Deku Shield", "Hylian Shield", "Mirror Shield")
+        targets = [name for name in scrubs.SALES if name in placements]
+    if any(placements[name] in rewards for name in targets):
         return output
     effective = output.seed.settings
     # The replay uses the same container/tier screens as the fill; pair selection must honor them too.
@@ -648,13 +663,13 @@ def generate(romfs: Path, seed: int, settings: Settings, options: Mapping, *, sc
     for target in targets:
         for source, item in placements.items():
             if (
-                item in shields
+                item in rewards
                 and allowed(world, effective, target, item)
                 and allowed(world, effective, source, placements[target])
             ):
                 displaced = placements[target]
                 placements[source], placements[target] = displaced, item
-                print(f"scrub-shield coverage swap: {source} <-> {target} ({item})")
+                print(f"{coverage} coverage swap: {source} <-> {target} ({item})")
 
                 # External placements omit hint selection; keep this generated recipe's existing hints so
                 # the same compile still covers the GossipStone flow writer, not only the scrub shield.
@@ -672,8 +687,8 @@ def generate(romfs: Path, seed: int, settings: Settings, options: Mapping, *, sc
                     print(f"  refused: {str(error).splitlines()[-1].strip()}")
                     placements[source], placements[target] = item, displaced
     pytest.fail(
-        f"no compatible scrub-shield coverage swap: scrubs={[(name, placements[name]) for name in targets]}, "
-        f"shields={[(name, item) for name, item in placements.items() if item in shields]}"
+        f"no compatible {coverage} coverage swap: targets={[(name, placements[name]) for name in targets]}, "
+        f"rewards={[(name, item) for name, item in placements.items() if item in rewards]}"
     )
 
 
@@ -742,7 +757,14 @@ def test_dump_follows_the_model_but_for_its_named_debt(romfs):
 @pytest.mark.parametrize("recipe", sorted(RECIPES))
 def test_production_seed_declares_every_event_dependency_it_adds(romfs, recipe):
     seed, settings, options = RECIPES[recipe]
-    output = generate(romfs, seed, settings, options, scrub_shield=recipe == "broad")
+    output = generate(
+        romfs,
+        seed,
+        settings,
+        options,
+        scrub_shield=recipe == "broad",
+        ocarina_receipt=recipe in {"rupees", "song_door"},
+    )
     native, _ = dump_events(romfs)
     patched, written = written_world(romfs, output)
     debt = native.gaps()

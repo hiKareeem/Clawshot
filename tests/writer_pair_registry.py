@@ -1563,7 +1563,7 @@ NON_WRITING_CALLS = (
     "ocarina_pickup.pickups_for",
     "pickup_builder.items_for",
     "pickup_builder.location_pickups",
-    "pickup_builder.seed_contracts",
+    "pickup_builder.token_donor",
     "pickup_builder.variants_for",
     "pickup_table.table",
     "plan.PatchError",
