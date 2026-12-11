@@ -379,17 +379,7 @@ def make_seed(
     if out.hints:
         item_names, hint_changes = hint_step(romfs, out, table)
         changes += (hint_changes,)
-    catalog = location_names.load()
-    hookshot_locations = (
-        []
-        if {"Hookshot", "Longshot", "Progressive Hookshot"}.intersection(out.world.start_items)
-        else [
-            catalog[name].name if name in catalog else name
-            for name, item in sorted(out.placements.items())
-            if item in ("Hookshot", "Progressive Hookshot")
-        ]
-    )
-    changes += (text.sheik_hint_changes(romfs, hookshot_locations),)
+    changes += (hookshot_hint_step(romfs, out),)
     changes += (trials.changes(romfs, seed=seed, count=settings.trials_count),)
     fast_files = (
         *door.build(romfs, mode=settings.door_of_time, dungeon_rewards=settings.dungeon_rewards),
@@ -621,15 +611,36 @@ def custom_step(
     )
 
 
+def hookshot_hint_step(romfs: str | Path, seed: Seed) -> FileChanges:
+    """Sheik names the same earliest reachable Hookshot copy as the diary."""
+    source = stone_hints.hookshot_location(seed)
+    locations = []
+    if source is not None:
+        catalog = location_names.load()
+        locations.append(catalog[source].name if source in catalog else source)
+    return text.sheik_hint_changes(romfs, locations)
+
+
 def hint_step(romfs: str | Path, seed: Seed, table: item_actors.ItemActors) -> tuple[dict[str, str], FileChanges]:
     """The seed's hints as text changes: every language archive's stone lines (English: D26) and, with
     ``hints = "always"``, the flow that lets stones speak without the Mask of Truth. Returns the item names used."""
     names = text.item_names(romfs, [hint.item for hint in seed.hints if hint.item], table)
     # Dungeon families share actor text, so its generic noun loses the key/map's owner.
+    display = location_names.item_names()
     names.update(
-        (item, item)
+        (item, display.get(item, item))
         for item in names
-        if seed.world.items[item].type in {"SmallKey", "HideoutSmallKey", "BossKey", "GanonBossKey", "Map", "Compass"}
+        if seed.world.items[item].type
+        in {
+            "SmallKey",
+            "HideoutSmallKey",
+            "SmallKeyRing",
+            "HideoutSmallKeyRing",
+            "BossKey",
+            "GanonBossKey",
+            "Map",
+            "Compass",
+        }
     )
     catalog = location_names.load()
     lines = {

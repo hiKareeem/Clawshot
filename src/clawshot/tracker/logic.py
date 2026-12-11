@@ -369,7 +369,7 @@ def inventory(seed: Seed, save: save_format.Save | None, world: World, mapping: 
         for family, value in values.items():
             if value is None:
                 if families[family].get(dungeon, 0) > 0:
-                    unknown.add(f"{dungeon} {_FAMILY_PLURALS[family]}")
+                    unknown.add(f"{state.DUNGEON_LABELS[dungeon]} {_FAMILY_PLURALS[family]}")
                 continue
             grant({mapping.dungeon_items[family].format(dungeon=dungeon): int(value)})
 
@@ -554,7 +554,7 @@ def _unknown_sources(mapping: Mapping_) -> dict[str, set[str]]:
     add("tokens", {mapping.tokens["item"]})
     for family, template in mapping.dungeon_items.items():
         for dungeon in DUNGEON_INFO:
-            add(f"{dungeon} {_FAMILY_PLURALS[family]}", {template.format(dungeon=dungeon)})
+            add(f"{state.DUNGEON_LABELS[dungeon]} {_FAMILY_PLURALS[family]}", {template.format(dungeon=dungeon)})
     for name in mapping.story:
         add(f"story: {name}", {name})
     for name in mapping.silver_rupees:

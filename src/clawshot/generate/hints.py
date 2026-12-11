@@ -28,9 +28,11 @@ The kinds, their weights and Clawshot's wording are data (``data/hints.toml``); 
   This deliberately differs from OoT Randomizer's random/sometimes hints. Item hints additionally require its
   major-item set (``get_good_item_hint``, ``Hints.py:882-891``), so never name hearts or normal capacity upgrades.
   Barren and Way of the Hero keep their separate required/major-item definition.
+- **Hookshot clue source.** Sheik and the diary share the first stored sphere containing a Hookshot or
+  Progressive Hookshot, breaking ties by internal location id (:func:`hookshot_location`).
 
-Only shuffled locations are hinted (vanilla ones are known). Every stone gets one hint (``copies`` 1). The choices
-use their own ``random.Random`` seeded from the seed number, so the fill's placements are not touched.
+Gossip Stones only name shuffled locations (vanilla ones are known). Every stone gets one hint (``copies`` 1).
+The choices use their own ``random.Random`` seeded from the seed number, so the fill's placements are not touched.
 """
 
 import random
@@ -410,3 +412,24 @@ def text(
         fields = {key: f"{FIELD_START}{value}{FIELD_END}" for key, value in fields.items()}
     template = wording["location"] if hint.kind in ("always", "sometimes", "random") else wording[hint.kind]
     return template.format(**fields)
+
+
+# Round 29: Sheik's and the diary's Hookshot clue names one of these; a lone Longshot is not a clue target.
+HOOKSHOT_ITEMS = frozenset(("Hookshot", "Progressive Hookshot"))
+# Held from the start, any of these leaves the clue with no location to name.
+_STARTING_TOOLS = HOOKSHOT_ITEMS | {"Longshot"}
+
+
+def hookshot_location(seed: "Seed") -> str | None:
+    """The first sphere's eligible Hookshot location, with a stable internal-id tie-break.
+
+    Starting tools, absent copies and copies in no stored sphere return ``None``; callers keep their starting,
+    absent and neutral messages distinct. No local search substitutes for a multiworld's missing spheres.
+    Placements, sphere order and the world are unchanged.
+    """
+    if any(item in seed.world.start_items for item in _STARTING_TOOLS):
+        return None
+    for sphere in seed.spheres:
+        if found := min((name for name in sphere if seed.placements[name] in HOOKSHOT_ITEMS), default=None):
+            return found
+    return None

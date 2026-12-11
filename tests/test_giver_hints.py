@@ -31,11 +31,16 @@ def archive():
     return sarc.write(files)
 
 
-def transform(tmp_path, world, placements, *, start=(), shuffled=(), settings=None, custom_names=None):
+def transform(tmp_path, world, placements, *, start=(), shuffled=(), settings=None, custom_names=None, spheres=None):
     (tmp_path / "Mals").mkdir(exist_ok=True)
     (tmp_path / text.archive_path("Synthetic")).touch()
     seed = Seed(
-        replace(world, start_items=tuple(start)), 25050001, settings or Settings(), placements, list(shuffled), []
+        replace(world, start_items=tuple(start)),
+        25050001,
+        settings or Settings(),
+        placements,
+        list(shuffled),
+        [list(placements)] if spheres is None else spheres,
     )
     return text.giver_hint_changes(tmp_path, seed, items.load(), custom_names=custom_names)[
         text.archive_path("Synthetic")
@@ -81,15 +86,16 @@ def test_unshuffled_previews_and_already_covered_altar_stay_native(tmp_path, wor
 
 
 def test_diary_selection_is_stable_and_names_an_area_not_a_tier_or_check(tmp_path, world):
-    # Both are real world checks; map insertion order must not decide the clue.
-    placements = {"KF Kokiri Sword Chest": "Progressive Hookshot", "Graveyard Dampe Race Hookshot Chest": "Longshot"}
-    forward = transform(tmp_path, world, placements)(archive())
-    backward = transform(tmp_path, world, dict(reversed(list(placements.items()))))(archive())
+    # The later Graveyard copy sorts first; the stored logic spheres decide the clue.
+    placements = {"KF Kokiri Sword Chest": "Progressive Hookshot", "Graveyard Dampe Race Hookshot Chest": "Hookshot"}
+    spheres = [["KF Kokiri Sword Chest"], ["Graveyard Dampe Race Hookshot Chest"]]
+    forward = transform(tmp_path, world, placements, spheres=spheres)(archive())
+    backward = transform(tmp_path, world, dict(reversed(list(placements.items()))), spheres=spheres)(archive())
     assert forward == backward
     files = sarc.read(forward)
     for label in text.DIARY_LABELS:
         clue = shown(files, text.DIARY_MESSAGES, label)
-        assert "the Graveyard" in clue
+        assert "Kokiri" in clue and "Graveyard" not in clue
         assert "Chest" not in clue and "Longshot" not in clue
 
 

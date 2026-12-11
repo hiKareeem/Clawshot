@@ -3,6 +3,10 @@
 # names are facts, read from Kareem's dump by clawshot.patch.text.item_names (each item's actor in
 # item_actors.toml, its English <key>_Name), 2026-11-10. Display only: the logic, placements, rules and actors keep
 # the logic names as keys. An item not listed shows its logic name. Loaded by clawshot.generate.names.
+#
+# The two Fortress jail-key entries are not names read from the dump. They are approved display aliases (round 29):
+# the key's actor is the small key every dungeon shares, whose own text is the bare noun, and the ring has no actor,
+# while players know the cells as the Gerudo Fortress.
 
 [items]
 "Stone of Agony" = "Echo Gem"
@@ -17,3 +21,5 @@
 "Bottle with Milk" = "Lon Lon Milk"
 "Broken Sword" = "Broken Goron Sword"
 "Minuet of Forest" = "Minuet of the Forest"
+"Small Key (Thieves Hideout)" = "Small Key (Gerudo Fortress)"
+"Small Key Ring (Thieves Hideout)" = "Small Key Ring (Gerudo Fortress)"

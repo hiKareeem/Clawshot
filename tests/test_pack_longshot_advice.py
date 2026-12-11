@@ -104,3 +104,37 @@ def test_built_game_pointer_ignores_stamps_and_only_offers_plain_build(home4, wi
         assert "A built game was found in " + str(plain) in info.reason
         assert "v4.0.0" in info.reason
     assert files(home4.launcher) == before
+
+
+@pytest.mark.parametrize("release", ["v4.1.0", "v4.1.0-rc.1"])
+@pytest.mark.parametrize("copy_suffix", ["", " #2"])
+def test_built_game_pointer_prefers_same_release_before_an_older_plain_game(home4, release, copy_suffix):
+    remove_plain(home4, [{"id": "local/test-code"}])
+    write_json(home4.version / "version.json", {"name": release + copy_suffix})
+    old = home4.data / "versions/01-older-plain"
+    same_stamp = home4.data / "versions/02-same-stamp-only"
+    same_plain = home4.data / "versions/03-same-plain"
+    for folder, label in ((old, "v4.0.0"), (same_plain, release)):
+        put(folder / home4.exe.name)
+        put(folder / "builds/default" / ("longshot-game" + home4.exe.suffix))
+        put(folder / "builds/default/longshot_version.txt", f"version={label}\n".encode())
+    put(same_stamp / home4.exe.name)
+    stamp(home4, same_stamp)
+    before = files(home4.launcher)
+    info = detect(home4.launcher)
+    assert not info.supports_mods and info.folder == home4.version, info
+    assert "A built game was found in " + str(same_plain) in info.reason
+    assert str(old) not in info.reason and str(same_stamp) not in info.reason
+    assert files(home4.launcher) == before
+
+
+def test_built_game_pointer_does_not_treat_a_prerelease_as_the_same_final_release(home4):
+    remove_plain(home4, [])
+    for folder_name, label in (("01-older-plain", "v4.0.0"), ("02-prerelease", "v4.1.0-rc.1")):
+        folder = home4.data / "versions" / folder_name
+        put(folder / home4.exe.name)
+        put(folder / "builds/default" / ("longshot-game" + home4.exe.suffix))
+        put(folder / "builds/default/longshot_version.txt", f"version={label}\n".encode())
+    info = detect(home4.launcher)
+    assert "A built game was found in " + str(home4.data / "versions/01-older-plain") in info.reason
+    assert str(home4.data / "versions/02-prerelease") not in info.reason

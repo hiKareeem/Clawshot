@@ -43,7 +43,10 @@ def test_every_display_name_is_for_an_item_the_logic_and_the_game_both_have():
     logic = load_spec()["items"]
     actors = item_actors.load().actors
     for item, shown in item_names().items():
-        assert item in logic and item in actors, item  # read from the item's actor text, keyed by its logic name
+        assert item in logic, item
+        # A virtual item may name an alias of a native grant (for example the Fortress key ring).
+        alias = logic[item].get("alias")
+        assert item in actors or (alias and alias[0] in actors), item
         assert shown.strip() and shown != item, item
 
 
