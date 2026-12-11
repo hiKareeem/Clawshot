@@ -125,9 +125,9 @@ The earlier gate refusal ran no tests and is not counted as negative-control evi
 failed head-test rerun was needed. Private throwaway runners are removed after proof; logs, synthetic
 map JSON and screenshots remain private artifacts.
 
-**NOT RUN:** whole suites, native/dump-tier or allocation oracles, installer/release-artifact checks,
-real Longshot detection/Play, or game checks. No resources-list entry was added. Native text allocation
-and in-game legibility/reading remain unproven.
+Native oracles were unrun at the initial focused handoff; the follow-up below adds native giver proof.
+Whole-suite reruns, full allocation oracles, installer/release-artifact checks, real Longshot detection/Play
+and game checks were not run by this track. No resources-list entry was added; in-game reading remains unproven.
 
 Played acceptance still needs staged private reading checks: about three minutes for adult Sheik
 arrival/repeat and diary agreement, and one minute for Fortress hint/key wording. Those estimates
@@ -156,3 +156,49 @@ proof, not separate game acceptance.
   [missing key counts](../../tests/test_tracker_logic_inventory.py),
   [Longshot alternatives](../../tests/test_pack_longshot_advice.py).
 - This round record.
+
+## Gate follow-up — reachable partial fixture and writer classification
+
+The maintainer's full gate on `b1d98016` reported one synthetic failure against 7,455 passes and four
+native failures against 1,126 passes. The synthetic failure was an undeclared composition wrapper.
+All four native failures were the diary's neutral message where the fixture expected Kokiri Forest.
+
+### Diagnosis before the fixture edit
+
+The native fixture explicitly constructed `Seed(..., spheres=[])`; no reachability sweep ran there.
+The approved missing-sphere branch therefore returned no source. A fresh search on that exact
+three-placement fixture printed:
+
+- Stored spheres: `[]`; selected source: `None`.
+- `Search.collect_spheres(placements)`: `[['KF Kokiri Sword Chest']]`.
+- Selected source with those actual spheres: `KF Kokiri Sword Chest`.
+- Full-world goal met: `False`, as expected for the partial fixture.
+
+This was not a failure to sweep partial placements or a need to grant missing items. The fixture
+had omitted the reachable-sphere evidence altogether. Normal `generate` stores `check_beatable`'s
+full reachability sweep; that sweep continues until no further placed check is reachable, not until
+the goal first becomes true. A full generated seed with a reachable eligible copy includes it.
+Starting tools and genuinely unreachable copies may still give neutral directions, intentionally.
+Multiworld `from_placements` deliberately has no local spheres and retains the approved neutral policy.
+
+### Correction and proof
+
+- [The writer registry](../../tests/writer_pair_registry.py) classifies `hookshot_hint_step` as the
+  existing `sheik_hint` producer, replacing the old direct-call key. Its file footprint, producer
+  identity and composition witnesses are unchanged; it is not classified as a non-writing call.
+- [The native fixture](../../tests/test_giver_hints_dump.py) now stores the real
+  `Search(world).collect_spheres(placements)` result. It does not call `check_beatable`, because its
+  deliberately partial placements cannot satisfy the whole-world goal. No diary, region, bounds,
+  highlight, changed-label or inverse-native assertion was weakened.
+- No product source or empty-sphere fallback changed.
+- Under the authorized narrow hold after the preceding run released: **121 focused synthetic tests
+  passed in 15.77 seconds**, including the complete writer registry classifier and the hint callers.
+  **Seven native giver tests passed in 28.35 seconds**, including all four reported parameter cases,
+  every present language archive, unchanged inverse-byte checks, bounded pages and preserved highlights.
+- Ruff `format --check` and `check` passed on both changed Python files. Each run followed a fresh
+  zero-game check; processes were windowless BelowNormal with two workers and `CLAWSHOT_WORKERS=1`.
+  Dump variables were unset for synthetic work and supplied only to the one named native file.
+- The owned narrow hold was released. No full gate rerun, game, seed build or release build was run.
+
+The private diagnostic and focused logs are `partial-sphere-diagnosis.log`, `gate-repair-synthetic.log`
+and `gate-repair-native.log`. These provide the native-fixture proof; in-game acceptance is still pending.

@@ -8,6 +8,7 @@ from clawshot.formats import msbt, sarc, zsdic
 from clawshot.generate import Seed, Settings, prepare
 from clawshot.patch import event_lines, items, text
 from clawshot.world.load import load_spec
+from clawshot.world.search import Search
 
 pytestmark = pytest.mark.dump
 
@@ -32,7 +33,9 @@ def seed_for(door="open", *, junk=False):
         "Song from Malon": "Rupees (20)" if junk else "Boomerang",
         "ZR Frogs Ocarina Game": "Rupees (50)" if junk else "Megaton Hammer",
     }
-    return Seed(world, 25050001, settings, placements, list(placements), [])
+    # This partial text fixture cannot meet the full goal, but its clue still needs the real reachable spheres.
+    spheres = Search(world).collect_spheres(placements)
+    return Seed(world, 25050001, settings, placements, list(placements), spheres)
 
 
 def visible(parts):
