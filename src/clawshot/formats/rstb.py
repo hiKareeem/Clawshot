@@ -108,6 +108,18 @@ BANC_PARAM_ARRAY_COST = {
     "NpcIgnoreFootIKAreaInfoArray": 96,
 }
 
+# R26: exact PouchTable resource; native TypeInfo sizes and array pointers are recorded in the round file.
+POUCH_TABLE = "UI/Pouch/PouchTable/PouchTable.game__ui__PouchTable.bgyml"
+_POUCH_ARRAYS = (
+    "CollectArray",
+    "EquipmentArray",
+    "ItemArray",
+    "MedalArray",
+    "NoDisplayArray",
+    "OcarinaArray",
+    "StoneArray",
+)
+
 # Files with a formula of their own: resource path -> (alignment, overhead). GameDataList is one file: its entry
 # (1,463,176) is its size (1,462,888, a multiple of 8) + 288, which rounding to 32 would overshoot.
 OWN_FORMULA: dict[str, tuple[int, int]] = {
@@ -318,6 +330,70 @@ def listed_count(path: str, tree: Any) -> int:
     if path.endswith(ATTENTION_SENDER_PARAM) and (other := sorted(set(tree) - SENDER_OWN_KEYS)):
         raise RstbError(f"{path}: an attention sender with own keys {other} besides $parent and ClientList")
     return len(listed)
+
+
+def pouch_table_size(size: int, tree: Mapping[str, Any]) -> int:
+    """Measured native PouchTable allocation; reject unmeasured fields and container shapes."""
+    arrays = set(_POUCH_ARRAYS) | {"ImportantDoF"}
+    scalars = {
+        "AutoRotateDegree",
+        "AutoRotateStartFrame",
+        "EquipCameraMoveSpeed",
+        "FitSEStartFrameOffset",
+        "ImportantActorApproachRatio",
+        "ImportantInCameraSpeed",
+        "ImportantOutCameraSpeed",
+        "ImportantRotateFrameOffset",
+        "ImportantStoneOnlyFovy",
+    }
+    vectors = {"ImportantInOutPos", "ImportantStoneOnlyCameraAt", "ImportantStoneOnlyCameraPos"}
+
+    def checked(node: Any, schema: Mapping[str, type], label: str) -> None:
+        if not isinstance(node, Mapping):
+            raise RstbError(f"PouchTable {label} must be a map")
+        for key, value in node.items():
+            expected = schema.get(key)
+            if expected is None or not isinstance(value, expected) or (expected is int and isinstance(value, bool)):
+                raise RstbError(f"unmeasured PouchTable {label}.{key} shape: {type(value).__name__}")
+
+    if not isinstance(size, int) or isinstance(size, bool) or size < 0:
+        raise RstbError("PouchTable raw size must be a nonnegative integer")
+    checked(
+        tree,
+        {**dict.fromkeys(arrays, list), **dict.fromkeys(scalars, float), **dict.fromkeys(vectors, Mapping)},
+        "root",
+    )
+    for key in vectors:
+        if key in tree:
+            checked(tree[key], dict.fromkeys(("X", "Y", "Z"), float), key)
+    cell_schema = {
+        "Actor": list,
+        "AssignableItemEnum": int,
+        "BtnName": str,
+        "SpecialDeal": str,
+        "IsChangeActorEquipState": bool,
+        "IsChangeMenuIfInputLeftRight": bool,
+        "IsChangeRouteByAmiiboMask": bool,
+        "LeftBtnParts": str,
+        "RightBtnParts": str,
+        "RightBtnPartsConsiderAmiiboMask": str,
+    }
+    actor_schema = {"ActorShort": str, "PouchActorShort": str, "IsUsableAdult": bool, "IsUsableChild": bool}
+    buttons = actors = 0
+    for key in _POUCH_ARRAYS:
+        cells = tree.get(key, [])
+        buttons += len(cells)
+        for cell in cells:
+            checked(cell, cell_schema, key)
+            for actor in cell.get("Actor", []):
+                checked(actor, actor_schema, f"{key}.Actor")
+                actors += 1
+    dof = tree.get("ImportantDoF", [])
+    for entry in dof:
+        checked(entry, {"DoFType": int, "ForcalDist": float, "ForcalRange": float}, "ImportantDoF")
+    rounded = (size + ALIGNMENT - 1) // ALIGNMENT * ALIGNMENT
+    # Generic parameter resource4992 + root472; every dynamic entry also has an eight-byte pointer.
+    return rounded + 4992 + 472 + buttons * (168 + 8) + actors * (80 + 8) + len(dof) * (80 + 8)
 
 
 def required_size(

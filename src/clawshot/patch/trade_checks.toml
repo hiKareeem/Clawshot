@@ -1,0 +1,183 @@
+# Native source bindings, not route positions. Pocket Cucco hatching/Talon are not reward checks.
+[check."Kak Anju as Adult"]
+flow = "Npc_Hylia_049_Adult"
+grant = "Event264"
+param = "ReveiveItem"
+vanilla = "Item_PocketEgg"
+wrapper_flow = "NpcCommon"
+wrapper_entry = "NpcCommon_HandOver_NpcToPlayer_NoDisplay"
+choices = ["Event36"]
+
+[check."Kak Anju Trade Pocket Cucco"]
+flow = "Npc_Hylia_049_Adult"
+grant = "Event234"
+param = "ReveiveItem"
+vanilla = "Item_CojiroCucco"
+wrapper_flow = "NpcCommon"
+wrapper_entry = "NpcCommon_HandOver_NpcToPlayer_NoDisplay"
+input_actor = "Item_PocketCucco"
+take = "Event77"
+choices = ["Event113", "Event69", "Event242"]
+
+[check."LW Trade Cojiro"]
+flow = "Npc_Hylia_017_Adult"
+grant = "Event100"
+param = "ReveiveItem"
+vanilla = "Item_OddMushroom"
+wrapper_flow = "NpcCommon"
+wrapper_entry = "NpcCommon_HandOver_NpcToPlayer_NoDisplay"
+input_actor = "Item_CojiroCucco"
+take = "Event25"
+choices = ["Event7"]
+
+[check."Kak Granny Trade Odd Mushroom"]
+flow = "Npc_Hylia_053_Adult"
+grant = "Event167"
+param = "ReveiveItem"
+vanilla = "Item_OddPowder"
+wrapper_flow = "NpcCommon"
+wrapper_entry = "NpcCommon_HandOver_NpcToPlayer_NoDisplay"
+input_actor = "Item_OddMushroom"
+take = "Event54"
+choices = ["Event78"]
+
+[check."LW Trade Odd Potion"]
+flow = "Npc_Kokiri_Fado_Adult"
+grant = "Event123"
+param = "ActorName"
+vanilla = "Item_PoacherSaw"
+wrapper_flow = "Dm_SY_GetInEvent"
+wrapper_entry = "GetInEvent_NotTurn_Fado"
+input_actor = "Item_OddPowder"
+take = "Event63"
+choices = ["Event10", "Event104"]
+
+[check."GV Trade Poachers Saw"]
+flow = "Npc_Hylia_012_Adult"
+grant = "Event58"
+param = "ReveiveItem"
+vanilla = "Item_BrokenSword"
+wrapper_flow = "NpcCommon"
+wrapper_entry = "NpcCommon_HandOver_NpcToPlayer_NoDisplay"
+input_actor = "Item_PoacherSaw"
+take = "Event51"
+choices = ["Event48"]
+
+[check."DMT Trade Broken Sword"]
+flow = "Npc_Goron_Biggoron_Adult"
+grant = "Event232"
+param = "ActorName"
+vanilla = "Item_Prescription"
+wrapper_flow = "Dm_SY_GetInEvent"
+wrapper_entry = "GetInEvent_NotTurnForPosCamera_BigGoron"
+input_actor = "Item_BrokenSword"
+take = "Event26"
+choices = ["Event18"]
+
+[check."ZD Trade Prescription"]
+flow = "Npc_Zora_KingZora_adult"
+grant = "Event131"
+param = "ActorName"
+vanilla = "Item_EyeballFrog"
+wrapper_flow = "Dm_SY_GetInEvent"
+wrapper_entry = "GetInEvent_NotTurn_PosCamera"
+input_actor = "Item_Prescription"
+take = "Event84"
+choices = ["Event76"]
+
+[check."LH Trade Eyeball Frog"]
+flow = "Npc_Hylia_045_Adult"
+grant = "Event26"
+param = "ReveiveItem"
+vanilla = "Item_EyeDrop"
+wrapper_flow = "NpcCommon"
+wrapper_entry = "NpcCommon_HandOver_NpcToPlayer_NoDisplay"
+input_actor = "Item_EyeballFrog"
+take = "Event21"
+choices = ["Event48", "Event62"]
+
+[check."DMT Trade Eyedrops"]
+flow = "Dm_DeathMtTrail_0050"
+grant = "Event21"
+param = "ActorName"
+vanilla = "Item_ClaimCheck"
+wrapper_flow = "Dm_SY_GetInEvent"
+wrapper_entry = "GetInEvent_NotLookatObjectTurnOff"
+input_actor = "Item_EyeDrop"
+take = "Event58"
+choices = ["Event11"] # Timeline C08's grant is separate from the scene's native Yes/No entry.
+
+[check."DMT Biggoron"]
+flow = "Npc_Goron_Biggoron_Adult"
+grant = "Event123"
+param = "ActorName"
+vanilla = "Item_Sword_Biggoron"
+wrapper_flow = "Dm_SY_GetInEvent"
+wrapper_entry = "GetInEventItemSwordBiggoron"
+input_actor = "Item_ClaimCheck"
+keep_input = true
+choices = []
+skip = ["Event96", "Event106"] # Keep the shipped knife-take skips; Claim Check itself is not consumed.
+
+# Every native trade-stage write in these callers, including wrong-show/refusal/retry writes.
+# Hatch, delivery and journal compatibility are separate from per-check completion.
+[stage_writes.Npc_Hylia_049_Adult]
+Event40 = "StartSubEvent"
+Event76 = "Step03"
+Event122 = "Step06_02"
+[stage_writes.Npc_Hylia_017_Adult]
+Event10 = "Step04"
+Event81 = "Step03_03"
+Event86 = "Step04"
+[stage_writes.Npc_Hylia_053_Adult]
+Event53 = "Step05"
+Event121 = "Step06_01"
+Event94 = "Step03_01"
+[stage_writes.Npc_Kokiri_Fado_Adult]
+Event18 = "Step06"
+Event53 = "Step05_01"
+Event54 = "Step05_01"
+[stage_writes.Npc_Hylia_012_Adult]
+Event54 = "Step07"
+Event163 = "Step06_03"
+Event164 = "Step03_02"
+[stage_writes.Npc_Goron_Biggoron_Adult]
+Event27 = "Step08"
+Event89 = "Complete"
+[stage_writes.Npc_Zora_KingZora_adult]
+Event79 = "Step09"
+Event91 = "Step08_01"
+Event92 = "Step09"
+[stage_writes.Npc_Hylia_045_Adult]
+Event20 = "Step10"
+Event184 = "Step09_01"
+Event185 = "Step10"
+[stage_writes.Dm_DeathMtTrail_0050]
+Event57 = "Step11"
+
+# Local conversation routing: no acquired output or abandoned scalar substitutes for a check.
+[route.Npc_Hylia_012_Adult.Event80]
+native = "SubEvent_GetSwordBigGoron_IsAfter_Step06_03_Exp"
+check = "GV Trade Poachers Saw"
+
+[route.Npc_Hylia_053_Adult.Event29]
+native = "SubEvent_GetSwordBigGoron_IsAfter_Step03_03_Exp"
+check = "Kak Granny Trade Odd Mushroom"
+true_target = "Event31" # Native Buy_BluePotion entry: unlock on Mushroom hand-in, not Fado.
+false_target = "Event67" # Preserve native greeting/first-talk handling before that check.
+
+[route.Npc_Hylia_049_Adult.Event29]
+native = "SubEvent_GetSwordBigGoron_IsAfter_Ready_Exp"
+check = "Kak Anju as Adult"
+
+[route.Npc_Hylia_049_Adult.Event31]
+native = "SubEvent_GetSwordBigGoron_IsAfter_Step01_01_Exp"
+expression = "Clawshot.Trade.AnjuTalonReady"
+
+[route.Npc_Hylia_049_Adult.Event53]
+native = "SubEvent_GetSwordBigGoron_IsAfter_Step01_01_Exp"
+expression = "Clawshot.Trade.AnjuTalonReady"
+
+[route.Npc_Hylia_049_Adult.Event182]
+native = "SubEvent_GetSwordBigGoron_IsAfter_Step02_Exp"
+check = "Kak Anju Trade Pocket Cucco"

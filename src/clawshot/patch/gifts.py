@@ -1199,9 +1199,7 @@ def _table_end(data: Mapping, keep: Callable[[str, Mapping], bool]) -> int:
 
 
 def add_flags(tree: Mapping, names: Sequence[str]) -> None:
-    """Add a saved Bool per name to a parsed GameDataList, in place, and grow the save layout its MetaData gives:
-    progress.sav's entry table (``SaveDataOffsetPos[0]``, ``SaveDataSize[0]``) and the table of every saved entry
-    (``AllDataSaveOffset``, ``AllDataSaveSize``), each by one (key, value) pair per flag."""
+    """Add saved Bools, growing progress.sav's entry table and the table of every saved entry."""
     data, meta = tree["Data"], tree["MetaData"]
     file_end = _table_end(data, lambda t, e: int(e["SaveFileIndex"]) == SAVE_FILE)
     all_end = _table_end(data, lambda t, e: t not in UNSAVED_TYPES)
@@ -1218,7 +1216,12 @@ def add_flags(tree: Mapping, names: Sequence[str]) -> None:
             raise GiftPatchError(f"GameDataList already has an entry hashed like {name!r} ({key})")
         taken.add(key)
         new.append(
-            {"DefaultValue": False, "Hash": U32(key), "ResetTypeValue": I32(FLAG_RESET_TYPE), "SaveFileIndex": I32(0)}
+            {
+                "DefaultValue": False,
+                "Hash": U32(key),
+                "ResetTypeValue": I32(FLAG_RESET_TYPE),
+                "SaveFileIndex": I32(0),
+            }
         )
     data["Bool"].extend(new)
     grow = ENTRY_SIZE * len(new)
