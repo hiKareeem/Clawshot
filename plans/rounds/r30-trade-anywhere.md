@@ -540,3 +540,13 @@ and final beatability checks; no product logic or fill rules were relaxed.
 Failed private attempts were not written or staged. The corrected fresh
 child canary passed and wrote **217 actual files, 22 beatability spheres**.
 The old packet and partial failed rebuild remain untouched.
+
+The fresh child packet based on implementation `b4666752ba` is now independently
+qualified: all **217 actual seed files** match the build hashes, **22 beatability
+spheres**, four private child baselines in slot 3, **3+2+2+2 = 9 minutes**.
+The oracle checks each row's intended stock, absent new source flags, original
+save bytes and reversible edits; the private library is unchanged. A provenance
+receipt pins the implementation and hashes the helper/checklist/proof inputs.
+The packet is **unstaged and unplayed**, for Longshot 4.x and game 1.1.1.
+Adult coverage, the wider interruption/age matrix and visual song/get effects
+are not certified by this private-packet qualification.
