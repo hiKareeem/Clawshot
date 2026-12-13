@@ -109,8 +109,8 @@ ordinary logs, caches and recordings can also be written outside the seed profil
 - **Runtime version:** each Play uses the Longshot 4 version your current launcher profile selects,
   or the launcher's default when the profile names none. A seed started on 4.0.0 follows a later
   selection too; it is not pinned to its first version. Keep the profile on 4.0.0 to stay there.
-  An unbuilt choice is refused, not replaced by another built version. Recorded Play checks used
-  4.0.0; **4.1.0 is not tested**.
+  An unbuilt choice is refused, not replaced by another built version. Recorded app Play checks used 4.0.0.
+  On 4.1.0 with game version 1.1.1, Kareem played the Dampé, Medigoron and owl-skip quest checks.
 - **The move is one-way unless you delete the seed profile.** Once the pack has a Longshot 4 seed profile,
   Play on Longshot 3.x or Hookshot refuses. To go back deliberately, back up and delete this pack's `profile`
   folder yourself. That removes its Longshot 4 saves; the earlier `user` saves remain unchanged.
@@ -122,7 +122,8 @@ ordinary logs, caches and recordings can also be written outside the seed profil
 On Longshot 4.0.0, Kareem made a new seed and used app **Play** to start, save and continue it; the tracker
 followed his tested chests (2026-12-06, a Clawshot test build, not the published 0.3.8 download). The separate pack setup and manual-loading
 workflows were not part of that hand check. Moving a Longshot 3 seed, including its manual marks and skips,
-was tested by automated runs, not played by hand. Linux Play remains unplayed. Longshot 4.1.0 is not tested.
+was tested by automated runs, not played by hand. Linux Play remains unplayed. The three 4.1.0 gameplay checks
+were not tests of this pack's Play, migration or manual-loading workflows.
 
 ### Hookshot manual mods route
 

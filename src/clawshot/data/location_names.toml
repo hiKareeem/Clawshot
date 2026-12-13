@@ -4102,3 +4102,11 @@ where = "Zora's River: on the wall beside the climbable ivy near the waterfall t
 oot_randomizer_name = "ZR GS Ladder"
 source = "Kareem, 2026-12-08: on a wall by the vine climb, still by the waterfall, not a ladder; data/world/remake/child_zora_river.toml: Enemy_Skulltula_Gold_Nocturnal 8695975724114049706 by the climbable ivy near the Domain waterfall (build e0f3ccfa)."
 ids = ["8695975724114049706"]
+
+[[location]]
+location = "LH GS Small Island"
+name = "Lake Hylia Southwest Shore Tunnel Skulltula"
+where = "Lake Hylia: swim south along the western shore, keeping close to the wall, to the small landing in the southwest corner. Crawl through the shoreline tunnel to the Skulltula at its end; it is not on an island."
+oot_randomizer_name = "LH GS Small Island"
+source = "Kareem, 2026-12-12: a cave along the lake's margin, not an island; https://www.eurogamer.net/zelda-ocarina-of-time-lake-hylia; https://www.videogameschronicle.com/guide/all-lake-hylia-gold-skulltula-locations-in-zelda-ocarina-of-time-switch-2/; data/world/remake/child_lake_hylia.toml: Enemy_Skulltula_Gold 8655370827943125875 at the southwest crawl tunnel (build e0f3ccfa)."
+ids = ["8655370827943125875"]

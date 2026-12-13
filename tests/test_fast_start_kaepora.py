@@ -1,10 +1,13 @@
 """The skipped Hyrule Field owl must leave what his talk would: field music (section 46) and the clock's arrival."""
 
+from copy import deepcopy
+
 import pytest
 from test_fast_start import flag, h
 
-from clawshot.formats import byml, zsdic
-from clawshot.patch import door, gamedata
+from clawshot.formats import byml, evfl, msbt, sarc, zsdic
+from clawshot.patch import door, gamedata, owl_skips
+from clawshot.patch.plan import PatchError
 from clawshot.save import murmur3_32
 
 FIELD_PANORAMA = "HavePlayedEvent.Dm_HrlField_0000"
@@ -118,3 +121,85 @@ def test_native_kaepora_output_ends_the_field_panorama_mute_range(romfs, tmp_pat
     path = gamedata.GAME_DATA_LIST
     dictionaries = zsdic.Dictionaries.from_romfs(romfs)
     assert initial_value(dictionaries.decompress(path, (out / "romfs" / path).read_bytes()), FIELD_PANORAMA)
+
+
+def deku_return_fixture():
+    actor = evfl.Actor("ChallengeSystemActor", actions=["EventExecuteProgressChallengeStep"])
+    params = {
+        "IsWaitEnd": True,
+        "ChallengeName": "Goto_HyruleCastle",
+        "StepName": "Step01",
+        "IsIgnoreCompletedChallenge": True,
+        "IsIgnoreChallengeProgressUI": False,
+    }
+    chart = evfl.Flowchart(
+        "Dm_SY_BancChange_EscapeDungeon",
+        actors=[actor],
+        events=[
+            evfl.ActionEvent("Event4", 0, 0, 1, params),
+            evfl.ActionEvent("Unrelated", 0, 0, params={**params, "ChallengeName": "SyntheticOtherQuest"}),
+        ],
+        entry_points=[evfl.EntryPoint("DekuReturn", 0)],
+    )
+    return evfl.EventFlowFile(chart.name, chart)
+
+
+@pytest.mark.parametrize("skip", [False, True], ids=["natural-owl", "legacy-kaepora"])
+def test_deku_return_keeps_native_quest_behavior_unless_the_field_owl_is_skipped(skip):
+    before = deku_return_fixture()
+    raw = evfl.write(before)
+    changes = gamedata.changes(gamedata.select(gamedata.load(), ["kaepora"] if skip else []))
+    transform = changes.get(owl_skips.DEKU_RETURN)
+    assert (transform is not None) is skip
+    result = raw if transform is None else transform(raw)
+    after = evfl.read(result)
+    state = {CASTLE: "Step02"}
+    current = after.flowchart.entry_point("DekuReturn").main_event
+    while current != evfl.NONE:
+        event = after.flowchart.events[current]
+        state["Step_" + event.params["ChallengeName"]] = event.params["StepName"]
+        current = event.next
+    assert state[CASTLE] == ("Step02" if skip else "Step01")
+    assert state["Step_SyntheticOtherQuest"] == "Step01"
+    expected = deepcopy(before)
+    if skip:
+        expected.flowchart.events[0].params["StepName"] = "Step02"
+    else:
+        assert result == raw
+    assert after == expected
+
+
+@pytest.mark.parametrize("field,value", [("ChallengeName", "SyntheticOtherQuest"), ("StepName", "Step03")])
+def test_changed_native_deku_return_initializer_is_refused(field, value):
+    document = deku_return_fixture()
+    document.flowchart.events[0].params[field] = value
+    with pytest.raises(PatchError, match="changed native Deku-return quest initializer"):
+        owl_skips.advance_skipped_field_quest(evfl.write(document))
+
+
+@pytest.mark.dump
+def test_native_legacy_deku_return_changes_only_the_castle_step_and_selects_real_messages(romfs):
+    dictionaries = zsdic.Dictionaries.from_romfs(romfs)
+    path = owl_skips.DEKU_RETURN
+    raw = dictionaries.decompress(path, (romfs / path).read_bytes())
+    before = evfl.read(raw)
+    transform = gamedata.changes(gamedata.select(gamedata.load(), ["kaepora"]))[path]
+    after = evfl.read(transform(raw))
+    expected = deepcopy(before)
+    writer = next(event for event in expected.flowchart.events if event.name == "Event4")
+    assert writer.params["StepName"] == "Step01"
+    index = expected.flowchart.events.index(writer)
+    assert [
+        entry.name
+        for entry in expected.flowchart.entry_points
+        if index in owl_skips.reachable(expected.flowchart, entry.main_event)
+    ] == ["Warp_Kokiri"]
+    writer.params["StepName"] = "Step02"
+    assert after == expected
+    path = "Mals/USen.Product.110.sarc.zs"
+    messages = sarc.read(dictionaries.decompress(path, (romfs / path).read_bytes()))
+    quest = msbt.read(messages["ChallengeMsg/Info_Goto_HyruleCastle.msbt"]).messages
+    assert "Step01" not in quest and "Step01_NextAction" not in quest
+    step = next(event for event in after.flowchart.events if event.name == "Event4").params["StepName"]
+    assert msbt.plain(quest[step])
+    assert msbt.plain(quest[step + "_NextAction"])

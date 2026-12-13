@@ -4,7 +4,7 @@ import copy
 import struct
 
 import pytest
-from synthetic_effects import HEART_ACTION_USERS, build_table
+from synthetic_effects import HEART_ACTION_USERS, ActionTable, build_table
 
 from clawshot.census.gifts import FLOW_VERSIONS, reachable
 from clawshot.formats import byml, elink, evfl, msbt, sarc, zsdic
@@ -483,11 +483,48 @@ def test_song_rise_uses_the_correct_effect_outside_ui_and_keeps_existing_users(s
         assert params["Bone"] == "Skl_Root"
 
 
+def piece_effects():
+    calls = [
+        ("Wait", {"RuntimeAssetName": "SyntheticWait", "Bone": "Root"}, 0x10),
+        ("Digging_Hit", {"RuntimeAssetName": "SyntheticHit", "Bone": "Skl_Root"}, 0x20),
+        ("GetDemo", {"RuntimeAssetName": "SyntheticGet"}, 0x18),
+    ]
+    triggers = ActionTable((("AS[Lower]", (("Act_Dig", (0,)),)), ("Skl[Lower]", (("Act_Dig", (1,)),))))
+    return build_table({**HEART_ACTION_USERS, "Obj_Heart_Piece": (calls, triggers)})
+
+
+def test_nonheart_rise_blanks_only_private_wait_and_hit_and_keeps_native_effects():
+    original = piece_effects()
+    before = elink.decode(original)
+    written = digging.neutral_effect_transform(original)
+    after = elink.decode(written)
+    assert after.encode() == written == digging.neutral_effect_transform(original)
+    assert set(after.user_names()) == {*before.user_names(), digging.NEUTRAL_USER}
+    for user in before.user_names():
+        assert after.user_data(user) == before.user_data(user), user
+    source = "Obj_Heart_Piece"
+    assert after.action_triggers(digging.NEUTRAL_USER) == before.action_triggers(source)
+    for index, call in enumerate(before.calls(source)):
+        expected = before.call_params(source, index)
+        if call.key in ("Wait", "Digging_Hit"):
+            expected = {**expected, "RuntimeAssetName": "@Blank"}
+        assert after.call_params(digging.NEUTRAL_USER, index) == expected
+
+
+@pytest.mark.parametrize("missing", ["Wait", "Digging_Hit"])
+def test_neutral_effect_refuses_a_missing_heart_call(missing):
+    calls = [(key, {"RuntimeAssetName": "Synthetic"}, 0x10) for key in ("Wait", "Digging_Hit") if key != missing]
+    original = build_table({"Obj_Heart_Piece": (calls, b"")})
+    with pytest.raises(PatchError, match=missing):
+        digging.neutral_effect_transform(original)
+
+
 @pytest.mark.parametrize(
     "reward,actor",
     [
         ("Piece of Heart", "Obj_Heart_Piece"),
         ("Rupees (5)", "Obj_Rupee_Green"),
+        ("Arrows (5)", "TBox_ArrowBundle_Medium"),
         ("Nothing", custom_items.NOTHING),
         ("Archipelago Item", custom_items.FOREIGN.format(index=7)),
         ("Fairy Ocarina", getitem.FAIRY),
@@ -536,6 +573,32 @@ def test_vanilla_excluded_filler_and_custom_rewards_show_their_donor_without_cha
         assert all(row in libraries for row in byml.read(getitem.animation_param(model))["AnimationResources"])
     if actor in getitem.SONG_MODELS:
         assert byml.read(shown[digging.ELINK_MEMBER])["UserName"] == digging.song_user(actor)
+        assert changes[songs.ELINK](build_table(HEART_ACTION_USERS)) == digging.song_effect_transform(
+            actor, songs.load_effects()
+        )(build_table(HEART_ACTION_USERS))
+    elif actor == "Obj_Heart_Piece":
+        assert songs.ELINK not in changes
+        assert digging.ELINK_MEMBER not in shown
+        assert sarc.write(shown) == digging.carrier_transform(source, model)(sarc.write(carrier))
+    else:
+        assert byml.read(shown[digging.ELINK_MEMBER])["UserName"] == digging.NEUTRAL_USER
+        effects = elink.decode(changes[songs.ELINK](piece_effects()))
+        assert effects.call_params(digging.NEUTRAL_USER, "Wait")["RuntimeAssetName"] == "@Blank"
+        assert effects.call_params(digging.NEUTRAL_USER, "Digging_Hit")["RuntimeAssetName"] == "@Blank"
+    rows = [
+        {"__RowId": digging.CARRIER, "ELinkUserName": "NativeHeart"},
+        {"__RowId": model, "FmdbName": "Donor"},
+    ]
+    changed_rows = byml.read(changes[placed_models.ACTOR_INFO](byml.write(rows)))
+    expected_user = (
+        digging.song_user(actor)
+        if actor in getitem.SONG_MODELS
+        else "NativeHeart"
+        if actor == "Obj_Heart_Piece"
+        else digging.NEUTRAL_USER
+    )
+    assert changed_rows[0]["ELinkUserName"] == expected_user
+    assert changed_rows[1] == rows[1]
 
 
 def test_carrier_registry_copies_color_frame_and_song_user_without_altering_identity():

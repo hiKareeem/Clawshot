@@ -45,6 +45,7 @@ from clawshot.patch import (
     jail_keys,
     key_text,
     keys,
+    lacs_guard,
     make_seed,
     master_sword,
     mido_schedule,
@@ -268,6 +269,7 @@ def registry_writers(romfs, native_census):
         getitem.pack_path(digging.CARRIER),
         tokens.ACTOR_INFO,
         tokens.GAME_ACTOR_INFO,
+        songs.ELINK,
         *archives,
     }
     return [
@@ -624,6 +626,7 @@ def flow_writers(request, romfs, public_handoff):
     steps.append(("digging", digging.changes(romfs, placements, table)))
     steps.append(("fortress", fortress.changes(romfs, mode="fast")))
     steps.append(("fairy_prices", fairy_prices.changes(Settings(fairy_prices="fixed", fairy_price=10))))
+    steps.append(("lacs_guard", lacs_guard.changes(romfs)))
     return request.param, [(owner, cached_changes(changes)) for owner, changes in steps]
 
 

@@ -528,7 +528,7 @@ RECIPES: dict[str, tuple[int, Settings, dict]] = {
     # Keep the seed for the rest of the recipe; generate() below deterministically swaps a compatible shield
     # onto a scrub when needed. Writer coverage must not depend on a placement pin surviving logic/fill changes.
     "broad": (
-        46,
+        47,  # 46 lost its ocarina pickup when the 0.3.12 logic changes moved placements
         Settings(
             shuffle=(*RECOMMENDED, "Freestanding", "Token"),
             dungeon_items="all_anywhere",
@@ -569,6 +569,7 @@ _EVERY_RECIPE = _modules(
     "equipment",
     "gamedata",
     "keys",
+    "lacs_guard",  # Light Arrows quest guard: every seed whose dump has both story flows
     "ocarina",
     "progressive_bonus",
     "saria_farewell",  # event-items Q2/D9: the bridge Saria's own actor, every seed

@@ -23,6 +23,7 @@ WIDENED = [
     ("location", None, "Shadow Temple After Wind Hidden Chest", {}),
     ("exit", "Shadow Temple First Beamos", "Shadow Temple Huge Pit", {"Small Key (Shadow Temple)": 5}),
     ("location", None, "Dodongo Cavern Room 10 Chest (Item_ScrubBusinessSeed)", {}),
+    ("exit", "Dodongos Cavern Far Bridge", "Dodongos Cavern Mouth", {}),
     ("location", None, "Dodongos Cavern GS Alcove Above Stairs", {}),
     ("location", None, "Water Temple GS Falling Platform Room", {}),
     (
@@ -49,7 +50,6 @@ KEPT = [
     ("location", None, "Shadow Temple Freestanding Key"),
     ("location", None, "Shadow Temple Invisible Floormaster Chest"),
     ("event", "King Dodongo Boss Room", "Defeat King Dodongo"),
-    ("exit", "Dodongos Cavern Far Bridge", "Dodongos Cavern Mouth"),
 ]
 
 

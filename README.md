@@ -49,7 +49,9 @@ that output. Clawshot is not affiliated with or endorsed by Nintendo.
    and Longshot 3.x keep using `user`. [What Play copies and keeps](docs/seed-pack.md#longshot-4-play).
    Each Play follows that launcher-profile choice, including a seed you already started; it does not
    keep the first Longshot 4 version for that seed. To stay on 4.0.0, keep that version selected in
-   your current launcher profile. Recorded Play checks used 4.0.0; **4.1.0 is not tested**.
+   your current launcher profile. Recorded app Play checks used 4.0.0. On 4.1.0 with game version 1.1.1, Kareem
+   checked Dampé's shuffled dig prize, Medigoron's full-wallet purchase and the Hyrule Castle quest text after
+   skipping the owl introduction.
    **Emulator instead:** back up your normal saves, then **Copy to my emulator**, choose this game's
    mod folder and enable only that seed. Existing copies are never replaced.
 
@@ -127,11 +129,11 @@ that proves the model, not that every route has been verified in the game.
 | Boss hearts and floor Heart Pieces | Optional, off by default. The five native floor pickups, Boomerang, Megaton Hammer, both ocarinas and fifteen more fixed equipment/single rewards can replace either kind of heart. Songs can appear if **Gifts and songs** is on and **Song placement** is **Anywhere supported**. The [full floor palette](docs/settings.md#what-enters-the-shuffle) distinguishes generated pick-up-button bodies from native touch tunics and supplied custom rewards. See the [current pickup plays and limits](plans/world-pickups.md#played-rows) alongside the [earlier integration record](plans/rounds/r22-pr42-integration.md). |
 | Freestanding rupees | Experimental `--shuffle ... Rupee`, off in **Defaults** and **Recommended**. All 109 sources / 167 copies have individual remake route bindings; no partial subset. Routes combine played observations and cited native data. The Crater ridge was scouted, not played through; logic requires adult Link with the Goron Tunic, Longshot and a playable Scarecrow's Song. A shuffled rupee spot can hold the floor Heart Piece rewards, plus green, blue and purple rupees; not every source/reward pair was played. [Route qualification](plans/rounds/r24-rupees.md#selected-admission--all-109) and [current pickup plays](plans/world-pickups.md#played-rows). |
 | Gold Skulltulas | Optional, off in both presets; requires Chest shuffle. All 100 native sources are admitted, each with its structural check. Generated donors add Fairy Ocarina and songs with songs anywhere; ten songs are accepted by analogy, not individually played. All non-token rewards spin. Other [destination restrictions](docs/settings.md#what-enters-the-shuffle) remain. |
-| 100-token House reward | Separate experimental, default-off option; requires Gift shuffle. Allows progression at the first reward without changing the native repeating payout. [Settings and played evidence](docs/settings.md#what-enters-the-shuffle). |
+| 100-token House reward | Separate default-off option; requires Gift shuffle. Allows progression at the first reward without changing the native repeating payout. [Settings and played evidence](docs/settings.md#what-enters-the-shuffle). |
 | Hints and convenience options | Gossip Stones speak hints without the Mask of Truth by default; this, fast start, the forest option that opens only the exit bridge (`--forest closed_deku`) and 10-rupee Kokiri prices have in-game evidence. |
 | Scene handoffs | Lessons use a normal get only with zero stock of both ocarinas; either instrument retains the native lesson, at either age. Saria's separate farewell skip remains experimental and off by default. [Settings and played evidence](docs/settings.md#scene-handoffs-experimental). |
-| Free time travel | Experimental, off by default. Early adult return, the Prelude scene and the corrected first adult arrival have passed in-game checks. |
-| Starting inventory | Experimental, empty/off by default: chosen native items, songs, extra hearts, full wallet and maps/compasses for New Game only. Starting copies leave the pool as junk; unsafe choices are refused. One broad New Game start passed on Longshot 3.0.0 (2026-11-21): its items, songs, 6 hearts and 500 rupees worked, Impa's and the Windmill's lessons still played, the Ocarina of Time stayed equipped, and the Master Sword pull and pause maps worked. Other choices are not individually played. [Settings](docs/settings.md#starting-inventory-experimental). |
+| Free time travel | Off by default. Early adult return, the Prelude scene and the corrected first adult arrival have passed in-game checks. |
+| Starting inventory | Experimental starting item choices; optional extra hearts and full wallet, all empty/off by default and for New Game only. Starting copies leave the pool as junk; unsafe choices are refused. One broad New Game start passed on Longshot 3.0.0 (2026-11-21): its items, songs, 6 hearts and 500 rupees worked, Impa's and the Windmill's lessons still played, the Ocarina of Time stayed equipped, and the Master Sword pull and pause maps worked. Other choices are not individually played. [Settings](docs/settings.md#starting-inventory-experimental). |
 | Master Sword shuffle | Experimental, default off; requires Chest shuffle and free time travel. The sword goes to a chest; the pedestal still changes age. [Settings and played evidence](docs/settings.md#master-sword-shuffle). |
 
 With Gift and Token shuffle (Token is off in both presets), played bottle, Double Defense, Echo Gem and gold-rupee
@@ -149,7 +151,7 @@ expert win, including the first, pays the usual wallet rupees: Market 30, Kakari
 
 **In every seed, the Lost Woods ocarina memory game's first won round gives its prize once**, whether
 shuffled or the vanilla Heart Piece; later sessions retain native payouts. The separate **Bag bombs without the
-Bracelet** option is experimental and off by default; it keeps the Bomb Bag requirement and leaves Bomb Flowers
+Bracelet** option is off by default; it keeps the Bomb Bag requirement and leaves Bomb Flowers
 unchanged. Kareem played both on Longshot 3.2.0 (2026-11-25), including after a reload
 ([recent checks](#recent-in-game-checks), [play record](plans/rounds/r22-games.md)).
 
@@ -170,6 +172,7 @@ its assigned non-progression reward. Other soils and later digs retain ordinary 
 Kareem checked the directions, an unshuffled Piece of Heart and an ordinary result after Save and Continue
 on Longshot 4.0.0 (2026-12-08). Earlier Boomerang and Megaton Hammer appearances passed on 4.0.0;
 song appearances and the remaining interruption/payment cases are not played ([digging coverage](plans/rounds/r29-digging.md#played-results-on-the-shipped-flow)).
+On Longshot 4.1.0 with game version 1.1.1, the shuffled Boomerang rose without the Piece of Heart glow.
 
 With **Gift** on, **Medigoron, Granny and the Wasteland carpet seller** each sell one shuffled
 item once at their normal price, then return to normal sales. Granny refills an existing empty
@@ -179,6 +182,8 @@ the shuffled pool. Medigoron needs no wallet upgrade. Reach the carpet seller fr
 side with Hover Boots or Longshot, or the existing opt-in Wasteland crossing trick.
 Kareem passed the purchases, saved returns and repeat sales on Longshot 3.2.0 (2026-11-27);
 the intact-Knife “come back if it breaks” line is not another purchase offer.
+On Longshot 4.1.0 with game version 1.1.1, Medigoron took 200 rupees from a full wallet, then the shuffled
+rupee reward paid out and the sale did not repeat. The carpet seller's equivalent full-stock purchase was not played.
 [Merchant prices and requirements](docs/settings.md#gifts-enabled-versus-held).
 
 Expert galleries keep their native repeatable rupee prizes.
@@ -196,9 +201,11 @@ Cows, pots and crates are not shuffled. Dungeon reward shuffle is a separate exp
 With reward shuffle on, the closed Door opened with all three Stones owned while Dodongo and Jabu were
 unfinished, stayed open, and triggered no escape/moat scene. With only Emerald and Ruby owned, the Door
 stayed closed and no opening scene played.
-The Light Arrows scene (LACS) and vanilla-bridge logic follow the Shadow/Spirit awakening story,
-not owned medallions. This correction is **static event-data evidence only, not played**
-([Light Arrows scene research](plans/rounds/r19-lacs.md)).
+The Light Arrows scene (LACS) and vanilla-bridge logic follow the Shadow and Spirit awakening story,
+not owned medallions. In new seeds, a late first Forest Temple exit or first Prelude of Light lesson no longer
+rolls the sages' quest back. The two late-order cases were tested against the game files but were not played in
+that order. Existing affected saves are not repaired
+([Light Arrows scene research](plans/rounds/r19-lacs.md), [story-order fix](plans/rounds/r30-lacs-guard.md)).
 **Small keys anywhere** puts dungeon chest keys and the Well floor key in supported shuffled chests,
 including other dungeons and the overworld. The Well replacement keeps a key-shaped model; leaving it,
 recovering it, collecting it once, returning and Continue passed in game. Shadow's floor key always stays in
@@ -222,6 +229,11 @@ name/text and grant follow the selected tier, while the rising model stays the b
 On Longshot rc.2 (2026-11-13), Kareem passed Mido's Hookshot→Longshot and Silver→Golden Scale chests, then a
 separate-chest retest of every remaining top tier ([progressive-chest record](plans/rounds/r14-progressive.md));
 not every collection order or pickup combination has been played.
+
+**First progressive Bomb Bag:** With **Chests** shuffled and no Bomb Bag already owned, a chest giving a
+progressive Bomb Bag can show the small bag while announcing and granting 30-bomb capacity instead of 20.
+This can happen in **Defaults** or **Recommended**; no additional option is required.
+
 Experimental [paired dungeon mouths](docs/settings.md#dungeon-entrances-experimental) are off by default:
 **only Forest and Fire can swap**. Their adult front routes, spawns and Save/Continue passed on Longshot 3.2.0;
 this is not a full shuffled playthrough. Other entrance shuffle and Archipelago are unsupported.
@@ -266,6 +278,12 @@ plus the linked play records, and [playtest answers](https://github.com/hiKareee
   instructed spot gave the native Piece of Heart. After Save and Continue, another soil gave an
   ordinary result. Earlier checks also showed the Boomerang and Megaton Hammer correctly ([played results](plans/rounds/r29-digging.md#played-results-on-the-shipped-flow)).
 
+**Longshot 4.1.0 (2026-12-12), game version 1.1.1:**
+
+- **Dampé's dig:** The shuffled Boomerang appeared without the Piece of Heart glow.
+- **Medigoron:** He took 200 rupees from a full wallet before paying the shuffled rupee reward, which did not repeat.
+- **Princess of Hyrule Castle:** The quest text was readable after Gohma's blue warp and the Deku Tree farewell
+  with **Skip Kaepora's introductions** on.
 
 In-game checks are credited to the people who reported them.
 
@@ -440,15 +458,16 @@ older automated visits into hand play or qualify Zora's Fountain, Desert Colossu
   say it is gone. Losing a real jail key could leave the Gerudo card out of reach.
   Seeds made before 0.3.10 are not repaired. No workaround for a seed in progress is known
   ([played evidence and limits](plans/rounds/r29-fortress-guards.md#played-paired-follow-up--9-december-2026)).
-- **Longshot 4.1.0 is not tested; recorded Play checks used 4.0.0.** Play follows your current
+- **Longshot 4 version and play scope.** Play follows your current
   launcher profile's chosen version, or the launcher's default if the profile names none,
   even for a seed already started on another 4.x version. It neither chooses the newest version
   nor switches to another built one when the selected version is unbuilt. Keep your launcher
   profile on 4.0.0 to continue using it. Detection was checked read-only on the earlier
   Launcher 2.0/Longshot 4.0.0 installation and again after Launcher 2.1.0 and an unbuilt 4.1.0
   were installed; it selected the profile's 4.0.0. The reporting player's folders were unavailable.
-  This does not establish Clawshot Play on Launcher 2.1 or Longshot 4.1.0. Other real folder
-  layouts and differing profile/default choices remain unplayed.
+  Those detection checks do not establish app Play on Launcher 2.1 or Longshot 4.1.0. Recorded app Play checks
+  used 4.0.0. Kareem played the Dampé, Medigoron and owl-skip quest checks on 4.1.0 with game version 1.1.1.
+  Other real folder layouts and differing profile/default choices remain unplayed.
   The seed's save and settings files are kept. Its Longshot version, language, upscaler and game copy follow your current launcher profile each time you press Play.
 - **Great Fairy prices and Courage appearance:** only a fixed fee of 10 and a Heart Container
   at Ganondorf's Castle were played with these changes. Other fees (including 0), wallet upgrades,
@@ -528,7 +547,9 @@ On [Longshot 3.x](docs/seed-pack.md#longshot-manual-mods-route), manual loading 
 back them up first.
 
 Hookshot, Longshot 3.x app Play and Lichii have recorded loading/play results. On Longshot 4.0.0, Kareem
-started, saved and continued a new seed through app Play. Longshot 4.1.0 is not tested. Other emulator/console layouts remain unverified
+started, saved and continued a new seed through app Play. On Longshot 4.1.0 with game version 1.1.1, Kareem
+checked Dampé's shuffled dig prize, Medigoron's full-wallet purchase and the Castle quest text after skipping
+the owl introduction. Other emulator/console layouts remain unverified
 in game. Use current mod-loading instructions, not an older overlay launcher. Keep packs separate and preserve saves.
 Emulator New Game replaces this game's save progress: back up the entire save folder first. The pack's
 isolated saves do not isolate emulator saves.

@@ -387,7 +387,9 @@ def play_note(seed: Seed, log: Mapping[str, Any] | None = None) -> str:
                 "## Dungeon entrances (experimental)",
                 "",
                 "One map for both ages. Front returns are reciprocal; blue warps stay native.",
-                "Built, not played. Other dungeon mouths, boss doors, songs, owls and interiors stay native.",
+                "Earlier adult Forest/Fire front-route and Save/Continue checks passed on Longshot 3.2.0, "
+                "not a full playthrough.",
+                "Other dungeon mouths, boss doors, songs, owls and interiors stay native.",
                 "",
                 "| Outer mouth | Dungeon | Entry / clear ages | Native blue-warp landing |",
                 "|---|---|---|---|",
@@ -424,7 +426,8 @@ def play_note(seed: Seed, log: Mapping[str, Any] | None = None) -> str:
             [
                 "Progressive choices include their earlier tiers and weapon containers. Native bag ammunition applies.",
                 "Starting pool copies become junk; unshuffled rewards and lesson/story completion stay separate.",
-                "Equip sword/shield manually. Starts are built, not played; existing saves stay unchanged.",
+                "Equip sword/shield manually. Existing saves stay unchanged.",
+                "One broad New Game start passed on Longshot 3.0.0; other choices are not individually played.",
                 "",
             ]
         )

@@ -308,6 +308,7 @@ class GiftChange:
     steps: tuple[Gift, ...]
     item: str  # native grant actor; plan resolves tunic shelf displays to their Obj_ gift actors
     dungeon_grant: DungeonGrant | None = None
+    stock_reward: bool = False  # native capped rupees/refills, safe to truncate after payment
 
     @property
     def check(self) -> str:
@@ -352,6 +353,8 @@ def plan(
     gifts: Iterable[Gift],
     definitions: Iterable[Definition],
     rules: Mapping[str, Rule],
+    *,
+    stock_actors: frozenset[str] = frozenset(),
 ) -> list[GiftChange]:
     """The changes for ``placements`` (OoT Randomizer name of a gift check -> item actor), sorted by check."""
     steps = check_steps(gifts, definitions)
@@ -366,8 +369,20 @@ def plan(
             raise GiftPatchError(f"{check}: no rule in gift_rules.toml")
         if rule.cls == MORE:
             raise GiftPatchError(f"{check}: cannot be changed yet ({rule.reason})")
-        out.append(GiftChange(rule, steps[check], placements[check]))
+        actor = placements[check]
+        out.append(GiftChange(rule, steps[check], actor, stock_reward=actor in stock_actors))
     return out
+
+
+def _stock_sale_actors(rows: Sequence[Mapping]) -> frozenset[str]:
+    """Classify native stock grants by pouch semantics, independently of Token admission."""
+    from clawshot.patch.tokens import grant_family
+
+    return frozenset(
+        row["__RowId"]
+        for row in rows
+        if grant_family(row) in {"rupee", "gold_rupee", "refill", "bombchu", "magic_recovery"}
+    )
 
 
 # --- flows --------------------------------------------------------------------------------------------------------
@@ -935,6 +950,23 @@ def _purchase(fc: evfl.Flowchart, flow: str, change: GiftChange) -> None:
         autosave = deepcopy(fc.events[_index(fc, flow, "Event62")])
         autosave.name = "Event25"
         replacements[autosave.name] = autosave
+    if change.stock_reward:
+        gate_name = "Event120" if change.check == "GC Medigoron" else "Event17"
+        gate = fc.events[_index(fc, flow, gate_name)]
+        if (
+            not isinstance(gate, evfl.SwitchEvent)
+            or fc.actors[gate.actor].name != "PouchSystemActor"
+            or fc.actors[gate.actor].queries[gate.query] != "EventQueryCanAddToPorch"
+            or gate.params != {"Actor": evfl.Argument("ActorName")}
+            or {value for value, _ in gate.cases} != {0, 1, 2}
+        ):
+            raise GiftPatchError(f"{flow}/{gate_name}: native stock capacity gate changed: {gate!r}")
+        # Payment creates wallet headroom. Other refills may truncate at their native cap;
+        # neither should make an independent once-only check unavailable before payment.
+        target = fc.events[dict(gate.cases)[0]]
+        replacement = deepcopy(replacements.get(target.name, target))
+        replacement.name = gate_name
+        replacements[gate_name] = replacement
     prefix = f"{NEW_EVENT_PREFIX}{len(fc.events)}_"
     _clone_entry(fc, entry, replacements, name=specialized)
     if change.check == "GC Medigoron":
@@ -1547,6 +1579,7 @@ def seed_step(
     *,
     dungeon_grants: Mapping[tuple[str, str], DungeonGrant] | None = None,
     foreign_actors: Mapping[str, str] | None = None,
+    stock_actors: frozenset[str] = frozenset(),
 ) -> Callable[[Mapping[str, str]], dict[str, Callable[[bytes], bytes]]]:
     """The seed's patch step for gifts: placements (location -> logic item) in, the flow and GameDataList
     transforms out, for moved gifts and once-gate normalization (``vanilla``: check -> its logic item).
@@ -1572,7 +1605,7 @@ def seed_step(
             or name in BOWLING_CHECKS
             or any(s.call in VARIABLE_RUPEE_CALLS for s in steps[name])
         }
-        changes = plan(moved, gifts, definitions, rules)
+        changes = plan(moved, gifts, definitions, rules, stock_actors=stock_actors)
         if dungeon_grants:
             changes = [
                 replace(change, dungeon_grant=dungeon_grants.get((change.check, placements[change.check])))
@@ -1648,6 +1681,11 @@ def seed_setup(
     dicts = zsdic.Dictionaries.from_romfs(Path(romfs))
     versions = {str(k): str(v) for k, v in read_romfs_byml(Path(romfs), dicts, FLOW_VERSIONS)["Versions"].items()}
     files = flow_files(Path(romfs), versions)
+    stock_actors = (
+        _stock_sale_actors(read_romfs_byml(Path(romfs), dicts, "RSDB/PouchActorInfo.Product.111.rstbl.byml.zs"))
+        if any(name in MERCHANT_SHOPS and world.locations[name].type in settings.shuffle for name in shuffled)
+        else frozenset()
+    )
     # Generic pouch grants do not credit dungeon maps/compasses. Reuse the chest grant's target/field contract.
     # Same-dungeon gifts only; admission remains chest-held until the staged lesson check passes.
     dungeon_grants = {
@@ -1670,6 +1708,7 @@ def seed_setup(
         files,
         dungeon_grants=dungeon_grants,
         foreign_actors=location_actors,
+        stock_actors=stock_actors,
     )
 
     def step(placements: Mapping[str, str]) -> dict[str, Callable[[bytes], bytes]]:

@@ -301,6 +301,7 @@ def test_published_release_catalog_recovers_every_supported_omitted_default():
         "0.3.8",
         "0.3.9",
         "0.3.10",
+        "0.3.11",
     )
     catalog = carryover.release_snapshots()
     assert set(catalog["versions"]) == set(releases)
@@ -332,6 +333,11 @@ def test_published_release_catalog_recovers_every_supported_omitted_default():
     assert catalog["versions"]["0.3.10"] == {
         "tag": "v0.3.10",
         "commit": "2ec89d706cf576b112d69eda84e27d5690e5b6cb",
+        "snapshot": "8b4e8cb2824a09b2",
+    }
+    assert catalog["versions"]["0.3.11"] == {
+        "tag": "v0.3.11",
+        "commit": "4175ec0da4c4dca88186395c410c97e45a9fdb51",
         "snapshot": "8b4e8cb2824a09b2",
     }
     for source in releases:
@@ -458,6 +464,23 @@ def test_0310_omitted_choices_use_published_defaults_on_a_newer_build(monkeypatc
     assert loaded["report"]["added"] == []
 
 
+def test_0311_omitted_choices_use_published_defaults_on_a_newer_build(monkeypatch):
+    monkeypatch.setattr(carryover, "version", lambda _: "0.3.12")
+    monkeypatch.setattr("clawshot.app.sharing.version", lambda _: "0.3.12")
+    future_defaults = Settings(shop_slots=1, starting_full_wallet=True, fairy_prices="fixed", fairy_price=50)
+    monkeypatch.setattr(carryover, "Settings", lambda: future_defaults)
+    loaded = carry_string("Clawshot-0.3.11:CS1", spec=synthetic_spec())
+    assert loaded["valid"], loaded
+    assert loaded["values"]["shop_slots"] == 8
+    assert loaded["values"]["starting_full_wallet"] is False
+    assert loaded["values"]["fairy_prices"] == "vanilla"
+    assert loaded["values"]["fairy_price"] == 10
+    assert loaded["share_string"].startswith("Clawshot-0.3.12:")
+    assert loaded["report"]["notice"] == ""
+    assert loaded["report"]["missing"] == []
+    assert loaded["report"]["added"] == []
+
+
 def test_previous_patch_release_has_bundled_defaults():
     release, *_ = carryover.parse_version(carryover.version("clawshot"))
     major, minor, patch = (*release, 0, 0)[:3]
@@ -523,7 +546,7 @@ def test_supplied_release_settings_remain_strict_and_survive_preset_restart(tmp_
         "Fixed Great Fairy fee: 10 (default).",
     ]
     assert report["notice"] == ""
-    assert report["details"] == ["Logic overrides: Free time travel (experimental): On."]
+    assert report["details"] == ["Logic overrides: Free time travel: On."]
     path = tmp_path / "preferences/paths.json"
     Preferences(path).presets.save("Release choices", preset_record(asdict(restored)))
     record = Preferences(path).presets.get("Release choices")
@@ -614,7 +637,7 @@ def test_default_internal_controls_are_absent_from_the_unknown_source_report():
 @pytest.mark.parametrize(
     "key,value,expected",
     [
-        ("logic", {"free_time_travel": False}, "Logic overrides: Free time travel (experimental): Off."),
+        ("logic", {"free_time_travel": False}, "Logic overrides: Free time travel: Off."),
         ("areas", ["Test"], "Playtest areas: Test."),
         ("goal", "Sword", "Playtest goal: Sword."),
         ("item_location_types", {"Sword": ["Chest"]}, "Item destination restrictions: Sword: Chest."),

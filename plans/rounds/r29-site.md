@@ -206,3 +206,36 @@ No product gates, pytest, seed build or game were run.
 Design and content are accepted. Actual Actions deployment, domain/DNS and
 HTTPS remain untested until maintainer setup. Nothing was pushed, enabled
 or published by this work.
+
+## Website maintenance for 0.3.12
+
+The [published release notes](https://github.com/hiKareeem/Clawshot/releases/tag/v0.3.12)
+at main `3ec3399719f449c9cc909363462aef02b92db51e` are the source for this
+documentation-only update. The single site release label remains on
+[Help](../../site/help.html#release-baseline). Both Download buttons already
+use the latest-release URL, which resolves to the published release; no
+version-specific asset URL is introduced.
+
+Help now describes the [first progressive Bomb Bag issue](../../site/help.html#bomb-bag),
+including its effect with Defaults or Recommended, and the
+[King Dodongo report](../../site/help.html#boss-heart). The latter retains both
+the player's report and the different result when the same seed was tried
+again; no fix or reliable runtime workaround is claimed. The corresponding
+shuffle entries link to these canonical warnings.
+
+The pickup instructions now follow the original kind of spot rather than the
+replacement item: use the pick-up action at boss hearts and floor Heart Pieces;
+collect a freestanding-rupee replacement as a rupee. Dampé's Boomerang/no-glow
+observation is included without broadening the other play coverage. Relative
+phrases about an earlier release were removed from the Fortress and renamed
+Skulltula notes so changing the release baseline does not change their meaning.
+The experimental labels already match the published release and are unchanged.
+No progressive-model repair, trade-item feature or hidden option is advertised.
+
+Verification uses static HTML/local-link validation and headless Chromium at
+1280 and 390 pixels for Help, What it shuffles, Home and Get started. Review
+captures are grouped under `shots-0312/` in the external website review folder.
+The two new warnings, their incoming links, collection instructions, the single
+release label and latest-release Download buttons are the maintenance checks.
+No pytest, product gate, seed generation, native build or game run is required
+or performed. This commit does not push, merge, deploy or change Pages or DNS.

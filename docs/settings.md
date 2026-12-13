@@ -27,7 +27,7 @@ are regenerated from the selected mode; stored copies cannot override the world.
 Versioned seed-replay checks are unchanged; the app's separate, explicit settings carry-over is described below.
 
 Bag bombs without the Bracelet is also supported, off by default:
-`--logic bombs_without_bracelet=true` (app: **Bag bombs without the Bracelet (experimental)**).
+`--logic bombs_without_bracelet=true` (app: **Bag bombs without the Bracelet**).
 It lowers only the ordinary bag bomb's lift requirement and removes strength from the shared `Bombs`
 logic predicate. The Bomb Bag is still necessary, including for Bombchus. Bomb Flowers and strength-gated
 rocks keep their native requirements; this does not open Dodongo's Cavern's child entrance with bag bombs.
@@ -202,6 +202,7 @@ shuffled check is excluded it gives its assigned non-progression reward. Other s
 later digs have ordinary results. Kareem checked the directions, an unshuffled Piece of Heart and an
 ordinary result after Save and Continue on Longshot 4.0.0 (2026-12-08). Earlier Boomerang/Hammer appearances passed;
 song appearances and the remaining payment/interruption cases are unplayed ([coverage](../plans/rounds/r29-digging.md#played-results-on-the-shipped-flow)).
+On Longshot 4.1.0 with game version 1.1.1, the shuffled Boomerang rose without the Piece of Heart glow.
 
 **Dampé's race:** rupees you take stay gone, so you can rerun the race to collect the rest.
 
@@ -243,7 +244,7 @@ out-of-pool items are not silently added.
 By default the 100-token House reward accepts only non-progression items, including Gift shuffle with
 Token off. This is an explicit placement rule, not a consequence of which Skulltulas are reachable.
 
-`--shuffle-100-token-reward` (app: **100-token reward (experimental)**, under Items) is a separate
+`--shuffle-100-token-reward` (app: **100-token reward**, under Items) is a separate
 default-off opt-in for [#12](https://github.com/hiKareeem/Clawshot/issues/12); both presets keep it off.
 It needs `Gift` shuffle (an effective spoiler string's `NPC` also counts) and is refused otherwise.
 When on, only that automatic non-progression rule is lifted: the first 100-token reward may hold a
@@ -317,7 +318,8 @@ A bundle found with its container full is still picked up, the spot is used up a
 placed at a floor spot that can be reached before their container (a stick picked up without a stick bag would be lost); bombs and
 Bombchus need a Bomb Bag (D25); nuts need nothing. BBender played these on Longshot 4.1.0 (2026-12-09): Bombs (5), Bombchus (5),
 Deku Nuts (5) and Deku Stick (1) at rupee spots; Arrows (10), Bombchus (5) and the red rupee at a floor Heart Piece; Bombs (5) and
-both capacity upgrades at boss hearts. Arrows (5) and the other pairs are inferred. None of them was played on Longshot 3.x.
+both capacity upgrades at boss hearts. Kareem also collected Bombchus (5) by walking into a shuffled rupee spot
+on Longshot 3.2.0 during development. Arrows (5) and the remaining pairs do not have individual play checks.
 
 At the Gerudo Valley waterfall, in an earlier build, uncollected Light Arrows disappeared after a reload made beside them and came back after leaving the valley. BBender's 2026-12-08 runs on Longshot 3.2.0 no longer showed this there or at the ranch tower.
 
@@ -341,6 +343,7 @@ still apply ([scene handoffs](#scene-handoffs-experimental)). Not every source w
 ### Starting inventory (experimental)
 
 Empty/off by default; new games only. Existing saves are never changed.
+Starting item choices remain experimental; the separate full-wallet switch does not carry that label.
 `--starting-items "Kokiri Sword" "Slingshot" "Ocarina of Time" "Zeldas Lullaby"`
 chooses audited native items. The app lists the supported choices, including all twelve songs and
 each ordinary dungeon's map/compass. `--starting-items` alone clears a settings string's selection.
@@ -428,6 +431,10 @@ then capacity; a fixed bag upgrade alone is not the weapon. Progressive Magic gi
 meter once Link has any magic, including the meter a spell, the Lens of Truth or magic arrows
 open. Logic counts only copies: the Nth copy is tier N ([logic reference](logic.md)).
 
+**First progressive Bomb Bag:** With **Chests** shuffled and no Bomb Bag already owned, a chest giving a
+progressive Bomb Bag can show the small bag while announcing and granting 30-bomb capacity instead of 20.
+This can happen in **Defaults** or **Recommended**; no additional option is required.
+
 **Names.** Hints, `spoiler.json` and `play-note.md` name the family ("Progressive Hookshot"),
 never a tier. The spoiler's `progressive_grants` and the note's Progressive items table list each
 copy's tiers in order and the tier it gives in one canonical replay of the seed's search spheres,
@@ -494,6 +501,8 @@ Clawshot counts Hover Boots or the Longshot for the sand crossing.
 Kareem played the shuffled purchases, saved returns and normal repeat sales on Longshot 3.2.0
 (2026-11-27), including Blue Potion refills without extra bottles and Medigoron's replacement
 Knife after a normal break. All merchant rows passed ([play record](../plans/rounds/r22-merchants.md)).
+On Longshot 4.1.0 with game version 1.1.1, Medigoron took 200 rupees from a full wallet before the shuffled rupee
+reward paid out, with no repeat. The carpet seller's equivalent full-stock purchase was not played.
 
 The Skulltula House's 10- and 40-token reward swaps passed; the 20-token preview was observed,
 not every later threshold.
@@ -724,6 +733,9 @@ Recommended. It omits later owl speech while preserving scene flags and travel.
 On Longshot 3.0.0 stable (2026-11-19/20), Kareem played the castle arrival: no speech, a short
 stop/fly-away, with banner/map/Malon preserved. The Field owls near Kakariko and the Lake approach
 also passed: no speech, a short look-and-fly-away. The summit and Lake travel owls kept a short offer and working flights.
+With **Skip Kaepora's introductions** on, Kareem confirmed on Longshot 4.1.0 with game version 1.1.1 that
+**Princess of Hyrule Castle** had readable quest text after Gohma's blue warp and the Deku Tree farewell.
+This does not repair existing affected saves.
 These results do not cover every owl scene; later Woods/Zora owl additions remain unplayed.
 
 Every new seed refuses Dampé's race without an owned Hookshot or Longshot: he explains the requirement
@@ -896,10 +908,11 @@ shuffle it still gives Light Arrows. In every mode its trigger remains the compl
 Shadow and Spirit awakening scenes, not owned medallions. The vanilla bridge follows
 that Temple story even when its reward is not Light Arrows; the six trials and finale
 still require usable Light Arrows. Ganon's boss key is never awarded by this scene:
-it follows the ordinary boss-key placement rules below. Default logic follows these native readers,
-without changing the scene or its saved writes.
-This is **static event-data evidence only, not played**
-([Light Arrows scene research](../plans/rounds/r19-lacs.md)).
+it follows the ordinary boss-key placement rules below. In new seeds, the first Forest Temple exit and first
+Prelude of Light lesson no longer roll back a later sages' quest step. The Light Arrows scene and its reward
+are unchanged. The two late orders were checked against the game files, not played in that order. Existing
+affected saves are not repaired ([Light Arrows scene research](../plans/rounds/r19-lacs.md),
+[story-order fix](../plans/rounds/r30-lacs-guard.md)).
 
 ## Ganon's trials remaining
 
@@ -1002,8 +1015,8 @@ It requires two existing settings ([Master Sword play record](../plans/rounds/r1
 
 - **Chest shuffle.** Without `Chest` the settings are refused everywhere: a settings string, the
   command line, `--print-settings` and the app.
-- **Free time travel** (`--logic free_time_travel=true`, or the app's **Free time travel
-  (experimental)** switch). Natively an adult returns to child only after the Forest Temple, which an
+- **Free time travel** (`--logic free_time_travel=true`, or the app's **Free time travel**
+  switch). Natively an adult returns to child only after the Forest Temple, which an
   adult without a sword may be unable to clear; free travel keeps that return open instead of a new
   fill guarantee. App validation and seed generation refuse Master Sword shuffle unless the effective
   logic has `free_time_travel=true`. `--print-settings` only encodes the string and does not check
@@ -1026,7 +1039,7 @@ evidence: [Master Sword play record](../plans/rounds/r19-sword.md) and
 | `--door-of-time closed` | Default: meet Zelda and Impa, then Ocarina of Time and playable Song of Time. With vanilla rewards, keep the native completed-stone route. With reward shuffle, require all three **owned** Spiritual Stones instead; finding stones never completes their dungeons. |
 | `--door-of-time song_only` | Field-arrival clock state and Impa's real field send-off, then either child ocarina and the learned Song of Time. No stones needed to open the Door. |
 | `--door-of-time open` | The Door waits for Field-arrival clock state and Impa's real field send-off, then opens without songs or stones; the first-pull pedestal has no extra item gate. |
-| `--logic free_time_travel=true` | Experimental, default off: adult return before Forest completion. The app's **Free time travel (experimental)** switch is the same override. Required by [Master Sword shuffle](#master-sword-shuffle). |
+| `--logic free_time_travel=true` | Default off: adult return before Forest completion. The app's **Free time travel** switch is the same override. Required by [Master Sword shuffle](#master-sword-shuffle). |
 
 Door mode and reverse travel are independent. The default return guarantee proves an adult can
 unlock return from the minimum mandatory first-pull inventory and adult checks; optional child
@@ -1089,7 +1102,7 @@ reached the Prelude and Minuet destinations; other responses and escape situatio
 The logic already counts either ocarina, without a separate song-response option. Free travel does
 not teach songs, grant an instrument or remove the closed Door's Time ownership check.
 
-The app shows this override as the **Free time travel (experimental)** switch under World, not as a
+The app shows this override as the **Free time travel** switch under World, not as a
 separate generator setting. On writes the same settings string as `--logic free_time_travel=true`;
 turning it Off removes the override (the default meaning). Importing a CLI or spoiler string sets
 the switch from its value. Explicit overrides, including `free_time_travel=false`, keep their exact

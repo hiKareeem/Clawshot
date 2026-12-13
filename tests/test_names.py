@@ -17,6 +17,7 @@ from clawshot.patch.gifts import (
 CATALOG = Path(__file__).resolve().parents[1] / "src/clawshot/data/location_names.toml"
 GIFT_KINDS = {"npc_gift", "event_gift", "song"}
 SCRUB_CHECKS = {"HF Deku Scrub Grotto", "DMC Deku Scrub", "LW Deku Scrub Near Bridge", "LW Deku Scrub Grotto Front"}
+TOKEN_CHECKS = {"ZR GS Ladder", "LH GS Small Island"}
 
 
 def catalog():
@@ -55,9 +56,9 @@ def test_every_supported_placement_and_linked_gift_has_directions_for_all_copies
     rows = catalog()
     actual = {row["location"]: row for row in rows}
     assert len(actual) == len(rows), "two descriptions for one logical check"
-    assert set(actual) == set(expected) | SCRUB_CHECKS | {"ZR GS Ladder"}, (
+    assert set(actual) == set(expected) | SCRUB_CHECKS | TOKEN_CHECKS, (
         set(expected) - set(actual),
-        set(actual) - set(expected) - SCRUB_CHECKS - {"ZR GS Ladder"},
+        set(actual) - set(expected) - SCRUB_CHECKS - TOKEN_CHECKS,
     )
     for key, ids in expected.items():
         row = actual[key]

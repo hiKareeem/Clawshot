@@ -24,7 +24,8 @@ nothing changes: no pedestal check, the same spec, pool and output. On:
 scrub, floor or Skulltula grant of a ``Weapon_*`` actor is proven) and the pedestal to :func:`pedestal_items`: the
 plain single grants its standard ``GetPouchContentByActorName`` route (``clawshot.patch.master_sword``) can give.
 Explicit settings may narrow these holds, never widen them. The fill places the pedestal in its palette stage and the
-Master Sword in the type-held stage, as for every other held item. Built, not played.
+Master Sword in the type-held stage, as for every other held item. Pedestal pulls and chest sword use passed on
+Longshot 3.0.0 (2026-11-20; ``plans/rounds/r19-sword.md``); later pedestal bag changes remain unplayed.
 """
 
 import tomllib

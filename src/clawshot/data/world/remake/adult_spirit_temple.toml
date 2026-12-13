@@ -52,3 +52,8 @@ source = "Build e0f3ccfa: SpiritTemple room 11 shutter 1055894830919592114 opens
 rule = "(Silver_Rupee_Spirit_Temple_Adult_Boulders, 5) and can_play(Song_of_Time)"
 was = "(Silver_Rupee_Spirit_Temple_Adult_Boulders, 5)"
 source = "SpiritTemple_Static (e0f3ccfa), room 15: diamond 1765482613674183927 is inside the initially active Song of Time block 816426928096534912. No native binding identifies its ported ordinal; gate the room-16 five-diamond reward, not every pickup."
+
+[exits."Spirit Temple Lobby"."Child Spirit Temple Beyond Metal Bridges"]
+rule = "is_child and (Sticks or has_explosives or ((Nuts or Boomerang) and (Kokiri_Sword or Slingshot))) and (Boomerang or (has_bombchus and logic_spirit_child_bombchu) or (Silver_Rupee_Spirit_Temple_Child_Early_Torches, 5))"
+was = "is_child and (Sticks or has_explosives or ((Nuts or Boomerang) and (Kokiri_Sword or Slingshot))) and (Boomerang or Slingshot or (has_bombchus and logic_spirit_child_bombchu) or (Silver_Rupee_Spirit_Temple_Child_Early_Torches, 5))"
+source = "Kareem approved 2026-12-12, unplayed: remove only the remote-switch Slingshot substitute. Native switch 14462237492087080970 is behind FallNet 12594774514080527410; BoardNetFall drives BoardNet_On. Marioman64 reports the wider metal obstruction; Eurogamer's remake walkthrough uses Boomerang here and Slingshot on the separate higher child-climb switch. Combat Slingshot, the existing Bombchu trick, five-diamond alternative and higher climb remain unchanged. See plans/rounds/r30-dampe-vfx.md."

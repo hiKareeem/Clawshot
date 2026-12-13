@@ -31,6 +31,7 @@ from clawshot.patch.plan import PatchError
 from clawshot.patch.write import FileChanges
 
 FLOW_DIR = "Event/EventFlow"
+DEKU_RETURN = f"{FLOW_DIR}/Dm_SY_BancChange_EscapeDungeon.bfevfl.zs"
 TALK = "EventTalk"
 MESSAGE = "MessageId"
 CHOICES = "ChoiceNumber"
@@ -212,6 +213,35 @@ def omit_lines(data: bytes, scene: OwlScene) -> bytes:
     result = evfl.write(document)
     if evfl.read(result) != document:
         raise PatchError(f"owl skip: {scene.path} does not read back as the edited flow")
+    return result
+
+
+def advance_skipped_field_quest(data: bytes) -> bytes:
+    """The legacy skipped Field talk leaves Step02 even after the Deku return initializes Step01."""
+    document = evfl.read(data)
+    fc = document.flowchart
+    if fc is None or fc.name != "Dm_SY_BancChange_EscapeDungeon":
+        raise PatchError("owl skip: expected the native dungeon-return flowchart")
+    writers = [event for event in fc.events if event.name == "Event4"]
+    expected = {
+        "IsWaitEnd": True,
+        "ChallengeName": "Goto_HyruleCastle",
+        "StepName": "Step01",
+        "IsIgnoreCompletedChallenge": True,
+        "IsIgnoreChallengeProgressUI": False,
+    }
+    if (
+        len(writers) != 1
+        or not isinstance(writer := writers[0], evfl.ActionEvent)
+        or fc.actors[writer.actor].name != "ChallengeSystemActor"
+        or fc.actors[writer.actor].actions[writer.action] != "EventExecuteProgressChallengeStep"
+        or writer.params != expected
+    ):
+        raise PatchError(f"owl skip: changed native Deku-return quest initializer: {writers!r}")
+    writer.params = {**writer.params, "StepName": "Step02"}
+    result = evfl.write(document)
+    if evfl.read(result) != document:
+        raise PatchError("owl skip: changed dungeon-return flow failed read-back")
     return result
 
 

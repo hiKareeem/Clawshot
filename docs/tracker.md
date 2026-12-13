@@ -316,7 +316,9 @@ Finished slots are `slot_00` through `slot_99` under `profile/saves/save/<uid>/`
 both. On Longshot 4.0.0, Kareem saved and continued a new seed and the tracker followed his tested chests
 (2026-12-06, a Clawshot test build, not the published 0.3.8 download). Moving Longshot 3 saves,
 settings, manual marks and skips to the profile was tested by automated runs, not played by hand.
-Linux Play and its profile-tracking workflow remain unplayed. Longshot 4.1.0 is not tested.
+Linux Play and its profile-tracking workflow remain unplayed. On Longshot 4.1.0 with game version 1.1.1,
+Kareem checked Dampé's shuffled dig prize, Medigoron's full-wallet purchase and the Castle quest text after
+skipping the owl introduction, not the tracker.
 
 For an emulator, choose this game's save folder (containing `slot_NN`), or its enclosing
 user/save folder. Nested user-ID/title-ID folders are searched. Multiple profiles can contain

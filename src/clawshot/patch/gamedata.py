@@ -147,6 +147,7 @@ def opening_without_movie(data: bytes) -> bytes:
 # Named event-flow edits a setting may apply (``flow_edits`` in fast_start.toml): name -> (romfs path, transform of
 # the decompressed file). Each validates the native structure it changes and its read-back.
 FLOW_EDITS: dict[str, tuple[str, Callable[[bytes], bytes]]] = {
+    "kaepora_deku_return_quest": (owl_skips.DEKU_RETURN, owl_skips.advance_skipped_field_quest),
     "opening_without_movie": (OPENING_FLOW, opening_without_movie),
     "deku_tree_after_mido": (mido.FLOW, mido.complete_deku_meeting),
     **{f"kaepora_{scene.flow}": (scene.path, partial(owl_skips.omit_lines, scene=scene)) for scene in owl_skips.SCENES},

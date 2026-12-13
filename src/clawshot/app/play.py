@@ -39,7 +39,7 @@ class Player:
                     f"{plan['game']} could not start. Check its folder on Game and try Play again: {error}"
                 ) from error
             self.start_form = plan.get("start_form", "legacy")
-            self.paths = {key: plan[key] for key in ("game", "user", "log")} | {
+            self.paths = {key: plan[key] for key in ("game", "user", "log", "launch_target")} | {
                 "output": result["output"],
                 "options": options,
             }

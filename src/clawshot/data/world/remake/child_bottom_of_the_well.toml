@@ -41,3 +41,8 @@ source = "data: Enemy_Skulltula_Gold 3889761319471426870, room 7 with Enemy_Like
 rule = "has_explosives"
 was = "has_explosives or (Progressive_Strength_Upgrade and (at('Bottom of the Well Behind Locked Doors', True) or can_use(Dins_Fire) or (logic_botw_basement and Sticks)))"
 source = "data: Obj_TBox_A_02 9466613428674883506 (map), room 9 at (18,87,1), boulders Obj_BrokenRock_A_01 at (7,87,1), (6,87,3), (22,88,-12), (24,88,-11) around its corner, no bomb flower in BottomOfTheWell; ZeldaCentral: the boulders on B2 need an explosion, carry bombs"
+
+[locations."Bottom of the Well Freestanding Key"]
+rule = "(Sticks or can_use(Dins_Fire)) and can_play(Zeldas_Lullaby)"
+was = "Sticks or can_use(Dins_Fire)"
+source = "Kareem approved 2026-12-12, unplayed: retain the fire puzzle and require the west approach's supported drain route. Native key 17649154319341333603 is in room3's west coffin crypt; moving water group8931 drops after Obj_TriForcePoint_A_10 invokes the Lullaby sequence and BottomOfTheWell_Gimmick:WaterLevel_Down. Marioman64's water report and ZeldaCentral's remake walkthrough corroborate the route; Scale bypasses remain unqualified. See plans/rounds/r30-dampe-vfx.md."

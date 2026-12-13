@@ -87,8 +87,9 @@ def main(argv: list[str] | None = None) -> int:
         choices=DUNGEON_ITEM_CHOICES,
         help=(
             "own_dungeon (default); anywhere: small keys in shuffled chests anywhere, boss keys, maps and compasses "
-            "stay in their own dungeon; all_anywhere (experimental, built but unplayed, needs Chest): small keys, "
-            "boss keys including Ganon's, maps and compasses in shuffled chests anywhere"
+            "stay in their own dungeon; all_anywhere (experimental, needs Chest): small keys, boss keys including "
+            "Ganon's, maps and compasses in shuffled chests anywhere; remote boss-door and map/compass display "
+            "checks have passed in game, not every pairing or a full playthrough"
         ),
     )
     parser.add_argument(
@@ -101,7 +102,7 @@ def main(argv: list[str] | None = None) -> int:
         "--shuffle-100-token-reward",
         action=argparse.BooleanOptionalAction,
         default=None,
-        help="experimental, default off (junk only): first 100-token House reward may hold progression; needs Gift",
+        help="default off (junk only): first 100-token House reward may hold progression; needs Gift",
     )
     parser.add_argument(
         "--dungeon-rewards",
@@ -114,9 +115,10 @@ def main(argv: list[str] | None = None) -> int:
         action=argparse.BooleanOptionalAction,
         default=None,
         help=(
-            "experimental, default off, built not played: pedestal first pull gives a shuffled item and the Master "
-            "Sword goes to shuffled chests only; the pedestal still changes age; needs Chest and, for generation, "
-            "--logic free_time_travel=true"
+            "experimental, default off: pedestal first pull gives a shuffled item and the Master Sword goes to "
+            "shuffled chests only; the pedestal still changes age; needs Chest and, for generation, "
+            "--logic free_time_travel=true; pulls and chest sword use passed on Longshot 3.0.0; "
+            "later pedestal bag changes are unplayed"
         ),
     )
     parser.add_argument(
@@ -157,16 +159,18 @@ def main(argv: list[str] | None = None) -> int:
         "--gerudo-fortress",
         choices=("normal", "fast"),
         help=(
-            "normal: rescue all four carpenters (default); fast (experimental, built not played): rescue only the "
-            "yard-level cell's carpenter; the other three cells open empty on arrival, their jail keys leave the seed"
+            "normal: rescue all four carpenters (default); fast (experimental): rescue only the yard-level cell's "
+            "carpenter; the other three cells stay empty and locked, their jail keys leave the seed; "
+            "one rescue, Card and Save/Continue passed on Longshot 3.2.0, not every arrival route"
         ),
     )
     parser.add_argument(
         "--big-poe-count",
         type=int,
         help=(
-            "experimental, built not played: Big Poe sales before the adult Poe Collector's bottle, 1..9 "
-            "(default 5, native); 0 and 10 are refused"
+            "experimental: Big Poe sales before the adult Poe Collector's bottle, 1..9 (default 5, native); "
+            "0 and 10 are refused; count 1 with the native bottle reward passed on Longshot 3.2.0; "
+            "other counts and the later moved-reward writer are unplayed"
         ),
     )
     parser.add_argument(
@@ -241,7 +245,7 @@ def main(argv: list[str] | None = None) -> int:
         "--starting-full-wallet",
         action=argparse.BooleanOptionalAction,
         default=None,
-        help="experimental: full selected wallet on New Game only (default off)",
+        help="full selected wallet on New Game only (default off)",
     )
     args = parser.parse_args(argv)
 

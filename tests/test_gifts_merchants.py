@@ -79,9 +79,52 @@ POUCH = {
     "Item_Sword_Giant": ("stock", GIANT, 1),  # Giants Knife as a placed item
     "Shop_BombchuBundle_01": ("stock", "Bombchu", 10),  # the carpet seller's native stock
     "Item_BombchuBundle_Medium": ("stock", "Bombchu", 10),  # Bombchus (10) as a placed item
+    "TBox_ArrowBundle_Medium": ("stock", "Arrow", 5),
+    "Item_BombBundle_Small": ("stock", "Bomb", 5),
+    "TBox_DekuNutBundle": ("stock", "Nut", 3),
     "Shop_Arrow_10": ("stock", "Arrow", 10),
 }
 BOTTLE_ITEMS = {2: "BluePotion"}  # the BottleItem value of Granny's native refill
+STOCK_ROWS = [
+    {
+        "__RowId": actor,
+        "PouchTabCategory": "KeyItem" if kind == "rupees" else "Item",
+        "PouchCategory": "Rupee" if kind == "rupees" else "Material",
+        "PouchGetType": "Large" if "Bombchu" in actor else "Small",
+        "PouchSpecialDeal": "None",
+        "BundleActor": "Work/Actor/SyntheticStock.engine__actor__ActorParam.gyml",
+    }
+    for actor, (kind, *_) in POUCH.items()
+    if kind == "rupees"
+    or actor
+    in {
+        "Shop_BombchuBundle_01",
+        "Item_BombchuBundle_Medium",
+        "TBox_ArrowBundle_Medium",
+        "Item_BombBundle_Small",
+        "TBox_DekuNutBundle",
+    }
+]
+STOCK_ROWS += [
+    {
+        "__RowId": "Item_Bottle",
+        "PouchTabCategory": "Item",
+        "PouchCategory": "Material",
+        "PouchGetType": "Large",
+        "PouchSpecialDeal": "Bottle",
+        "AssignableItem": True,
+        "BundleActorNum": 1,
+    },
+    {
+        "__RowId": "Item_Hammer",
+        "PouchTabCategory": "Item",
+        "PouchCategory": "Material",
+        "PouchGetType": "Large",
+        "PouchSpecialDeal": "None",
+        "AssignableItem": True,
+        "BundleActorNum": 1,
+    },
+]
 
 
 # --- synthetic flows ----------------------------------------------------------------------------------------------
@@ -401,6 +444,7 @@ def step(checks, vanilla):
         ACTORS,
         vanilla,
         PATHS,
+        stock_actors=gifts._stock_sale_actors(STOCK_ROWS),
     )
 
 
@@ -516,7 +560,8 @@ class Visit:
         if name == "PouchSystemActor.EventQueryCanAddToPorch":
             kind, *content = POUCH[params["Actor"]]
             if kind == "rupees":
-                return 0
+                left = save.capacity.get("Rupee", save.rupees + content[0]) - save.rupees
+                return 0 if left >= content[0] else 1 if left > 0 else 2
             if kind == "bottle":
                 return 0 if None in save.bottles else 2
             stock, amount = content
@@ -550,7 +595,8 @@ class Visit:
     def give(self, actor):
         kind, *content = POUCH[actor]
         if kind == "rupees":
-            self.save.rupees += content[0]
+            total = self.save.rupees + content[0]
+            self.save.rupees = min(total, self.save.capacity.get("Rupee", total))
         elif kind == "bottle":
             self.save.bottles[self.save.bottles.index(None)] = content[0]  # a new container
         else:
@@ -726,7 +772,8 @@ def test_carpet_identity_bombchus_complete_the_check_once_then_sell_natively():
     charts = seed()
     bag = {"Bombchu": 20}
     full = Save(90, pouch={"Bombchu": 20}, capacity=bag)
-    assert_refused(charts, CARPET, full)
+    talk(charts, CARPET_FLOW, full)
+    assert full == Save(0, pouch={"Bombchu": 20}, capacity=bag, flags={flag(CARPET): True, BOUGHT: True})
     save = Save(90, capacity=bag)
     talk(charts, CARPET_FLOW, save)
     assert save == Save(0, pouch={"Bombchu": 10}, capacity=bag, flags={flag(CARPET): True, BOUGHT: True})
@@ -794,6 +841,52 @@ def test_medigoron_identity_knife_is_the_check_once_then_native_replacements():
     break_knife(save)
     assert_native_sale(charts, MEDIGORON, save)
     assert save == Save(0, pouch={GIANT: 1}, flags={flag(MEDIGORON): True})
+
+
+@pytest.mark.parametrize("check,price", [(MEDIGORON, 200), (CARPET, 90)])
+def test_full_wallet_rupee_reward_charges_then_grants_once_without_reading_knife_ownership(check, price):
+    charts = seed({check: "Rupees (5)"})
+    initial = Save(200, pouch={GIANT: 1}, capacity={"Rupee": 200})
+    assert_refused(charts, check, initial, accept=False)
+    poor = Save(price - 1, pouch={GIANT: 1}, capacity={"Rupee": 200})
+    assert_refused(charts, check, poor)
+    talk(charts, MERCHANTS[check].flow, initial)
+    assert initial.rupees == 200 - price + 5
+    assert initial.pouch == {GIANT: 1}
+    assert initial.flags[flag(check)] is True
+    initial = initial.reload()
+    initial.rupees = 200
+    assert_native_sale(charts, check, initial)
+
+
+@pytest.mark.parametrize("check,price", [(MEDIGORON, 200), (CARPET, 90)])
+@pytest.mark.parametrize(
+    "reward,stock",
+    [("Bombchus (10)", "Bombchu"), ("Arrows (5)", "Arrow"), ("Bombs (5)", "Bomb"), ("Deku Nuts (5)", "Nut")],
+)
+def test_full_refill_stock_does_not_hide_the_first_reward_but_native_repeats_keep_their_limits(
+    check, price, reward, stock
+):
+    charts = seed({check: reward})
+    save = Save(price, pouch={stock: 20}, capacity={stock: 20})
+    talk(charts, MERCHANTS[check].flow, save)
+    assert save.rupees == 0 and save.pouch == {stock: 20}
+    assert save.flags[flag(check)] is True
+    save = save.reload()
+    save.rupees = price
+    assert_native_sale(charts, check, save)
+
+
+@pytest.mark.parametrize("check,price", [(MEDIGORON, 200), (CARPET, 90)])
+@pytest.mark.parametrize("reward", ["Bottle", "Megaton Hammer"])
+def test_nonstock_capacity_limits_still_refuse_without_payment_or_completion(check, price, reward):
+    charts = seed({check: reward})
+    save = (
+        Save(price, ["Bug"] * 4)
+        if reward == "Bottle"
+        else Save(price, pouch={"Item_Hammer": 1}, capacity={"Item_Hammer": 1})
+    )
+    assert_refused(charts, check, save)
 
 
 # --- preload registration -----------------------------------------------------------------------------------------

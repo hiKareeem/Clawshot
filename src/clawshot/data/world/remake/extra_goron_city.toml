@@ -5,8 +5,8 @@ new = true
 region = "Goron City"
 type = "Chest"
 vanilla = "Rupees (50)"
-rule = "can_use(Silver_Gauntlets)"
-source = "r4-logic-child.md Goron City: fourth maze chest between silver boulders; read-only Banc neighbors Obj_LiftRock_B_01."
+rule = "can_blast_or_smash and can_use(Silver_Gauntlets)"
+source = "Native GoronCity_Adult_Dynamic/Child_Dynamic: fourth maze chest3870071239709713434 is ringed by Obj_LiftRock_B_01 silver boulders (LiftGrade Middle3064057055); brown Obj_BrokenRock_A_01 entrance group3009822989781876601/3721220525082878677/1144847674319821543/16561044195918001352 also blocks entry. OBSERVED: Kareem, 2026-12-12, adult with Silver Gauntlets but no bombs/Hammer could not enter the maze. https://github.com/ootrando/ootrr/issues/85 corroborates the common entrance restriction. Require both blast/smash and Silver, not either; r4-logic-child.md Goron City."
 
 [locations."Goron City Chest (TBox_Rupee_Green)"]
 new = true

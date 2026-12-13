@@ -60,7 +60,7 @@ def test_named_settings_restart_and_startup_recommended_are_independent(tmp_path
             "added": [],
             "missing": [],
             "notice": "",
-            "details": ["Logic overrides: Free time travel (experimental): Off."],
+            "details": ["Logic overrides: Free time travel: Off."],
         }
         assert request(server, "job")[2]["status"] == "idle"
     assert config.read_bytes() == paths_before

@@ -19,7 +19,7 @@ LABEL = "Zora River: Waterfall Ivy Skulltula"
 SOURCE_HASH = 8695975724114049706
 
 
-def named_seed():
+def named_seed(location=LOCATION):
     world = build_world(
         {
             "start": "Zora River",
@@ -29,19 +29,19 @@ def named_seed():
                 {
                     "name": "Zora River",
                     "area": "ZoraRiver",
-                    "locations": {LOCATION: {"type": "Token", "rule": "True", "vanilla": "Bow"}},
+                    "locations": {location: {"type": "Token", "rule": "True", "vanilla": "Bow"}},
                 }
             ],
         }
     )
-    selected = (hints.Hint("Stone", "Hint0", "random", "Zora River", LOCATION, "Bow"),)
+    selected = (hints.Hint("Stone", "Hint0", "random", "Zora River", location, "Bow"),)
     return Seed(
         world,
         29,
         Settings(shuffle=("Chest", "Token"), hints="mask"),
-        {LOCATION: "Bow"},
-        [LOCATION],
-        [[LOCATION]],
+        {location: "Bow"},
+        [location],
+        [[location]],
         selected,
     )
 
@@ -98,3 +98,25 @@ def test_old_seed_keeps_its_generated_label_and_marks_use_the_same_stable_id(tmp
         assert row["id"] == LOCATION and row["marked"] is True
         assert row["label"] == check.label
         assert source.read_bytes() == original
+
+
+def test_lake_shore_tunnel_label_reaches_new_outputs_and_keeps_the_skulltula_identity(tmp_path):
+    location = "LH GS Small Island"
+    label = "Lake Hylia Southwest Shore Tunnel Skulltula"
+    description = location_names()[location]
+    assert description.name == label
+    assert description.oot_randomizer_name == location
+    assert description.ids == ("8655370827943125875",)
+    assert "western shore" in description.where and "southwest" in description.where
+    assert "Crawl" in description.where and "at its end" in description.where
+    seed = named_seed(location)
+    log = spoiler(seed)
+    assert log["placements"] == {location: "Bow"}
+    assert log["locations"][location]["name"] == label
+    assert label in play_note(seed, log) and label in log["hints"][0]["text"]
+    source = tmp_path / "spoiler.json"
+    source.write_text(json.dumps(log), encoding="utf-8")
+    loaded = load_seed(tmp_path, index=lambda: {location: Place("Lake Hylia", None, "Token")})
+    [check] = loaded.checks
+    assert check.location == location and check.hashes == (8655370827943125875,)
+    assert check.label == label and check.where == description.where

@@ -309,6 +309,7 @@ def make_seed(
         dampe_safety,
         door,
         equipment,
+        lacs_guard,
         master_sword,
         mido_schedule,
         reward_bridge,
@@ -476,6 +477,8 @@ def make_seed(
         from clawshot.patch import fairy_prices
 
         changes += (fairy_prices.changes(settings),)
+    # Guard at the final writer indices after the scene handoff, bridge and sword edits.
+    changes += (lacs_guard.changes(romfs),)
     return SeedOutput(out, links, plan, changes, fast_files, item_names, new_files, token_rows, tuple(steps))
 
 

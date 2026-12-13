@@ -30,6 +30,8 @@ RETRY = "ClawshotDampeRetrySoil"
 ANIMATION = f"Component/AnimationParam/{CARRIER}_Clawshot.engine__component__AnimationParam.bgyml"
 ELINK_MEMBER = f"Component/ELink/{CARRIER}_Clawshot.engine__component__ELinkParam.bgyml"
 RISE_ACTION = "Act_Dig"
+HEART_PIECE = "Obj_Heart_Piece"
+NEUTRAL_USER = "Clawshot_Dampe_NoHeart"
 INSTRUCTION_EVENT = "ClawshotDampeDirections"
 INSTRUCTION_LABEL = "ClawshotDiggingDirections"
 MESSAGES = f"EventFlowMsg/{FLOW}.msbt"
@@ -213,6 +215,21 @@ def song_effect_transform(song: str, effects: songs.SongEffects):
     return transform
 
 
+def neutral_effect_transform(data: bytes) -> bytes:
+    """Blank only the dedicated carrier's heart sparkle and digging-hit effect."""
+    try:
+        table = elink.decode(data)
+        table.add_user_copy(HEART_PIECE, NEUTRAL_USER)
+        for key in ("Wait", "Digging_Hit"):
+            table.set_call_params(NEUTRAL_USER, key, {"RuntimeAssetName": "@Blank"})
+        written = table.encode()
+        if elink.decode(written).encode() != written:
+            raise PatchError(f"{CHECK}: neutral effect failed read-back")
+    except elink.ElinkError as error:
+        raise PatchError(f"{CHECK}: {songs.ELINK}: {error}") from error
+    return written
+
+
 def _resources(*rows: Mapping) -> list:
     result = []
     for row in rows:
@@ -332,6 +349,8 @@ def changes(
         raise PatchError(f"{CHECK}: cannot model {reward!r}: {error}") from None
     model = getitem.model_actor(actor)
     effect_user = song_user(actor) if actor in getitem.SONG_MODELS else None
+    if effect_user is None and actor != HEART_PIECE:
+        effect_user = NEUTRAL_USER
     root = Path(romfs)
     dictionaries = zsdic.Dictionaries.from_romfs(root)
     path = getitem.pack_path(model)
@@ -354,6 +373,8 @@ def changes(
         placed_models.GAME_ACTOR_INFO: game_actor_info_transform(model),
         **instruction_changes(root),
     }
-    if effect_user is not None:
+    if actor in getitem.SONG_MODELS:
         result[songs.ELINK] = song_effect_transform(actor, songs.load_effects())
+    elif effect_user == NEUTRAL_USER:
+        result[songs.ELINK] = neutral_effect_transform
     return result

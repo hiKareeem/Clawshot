@@ -4,7 +4,7 @@ import pytest
 
 from clawshot.formats import byml, zsdic
 from clawshot.generate import Settings
-from clawshot.patch import make_seed, write_seed
+from clawshot.patch import lacs_guard, make_seed, write_seed
 from clawshot.patch.gamedata import GAME_DATA_LIST, OPENING_FLOW, _find, opening_without_movie
 from clawshot.patch.mido_schedule import AFTER_CLEAR
 from clawshot.save import key
@@ -32,4 +32,11 @@ def test_default_seed_removes_the_opening_movie_without_story_flags(romfs, tmp_p
     assert added[0]["SaveFileIndex"] == -1
     assert added[0]["ResetTypeValue"] == 0
     expressions.remove(added[0])
+    # The LACS guard adds two unsaved comparison expressions, never a story/save flag.
+    guards = {key(lacs_guard._expression(spec[5])) for spec in lacs_guard._WRITERS}
+    guarded = [row for row in expressions if row["Hash"] in guards]
+    assert len(guarded) == len(guards)
+    assert all(row["SaveFileIndex"] == -1 and row["ResetTypeValue"] == 0 for row in guarded)
+    for row in guarded:
+        expressions.remove(row)
     assert byml.difference(actual, expected) is None

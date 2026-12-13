@@ -59,7 +59,8 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
     In the Longshot Launcher, make a profile with no mods, choose this Longshot version for it, press Play once, close the game, keep that profile selected, then check again.
     A seed never uses your launcher profile's extra mods, including the speedrun timer.
     Each Play follows that choice even for a seed already started on another 4.x version; keep your current launcher profile on 4.0.0 to stay there.
-    Recorded Play checks used 4.0.0; 4.1.0 is not tested;
+    Recorded app Play checks used 4.0.0. On 4.1.0 with game version 1.1.1, Kareem played the Dampé, Medigoron
+    and owl-skip quest checks, not those app Play workflows.
   - a Hookshot or Longshot 3.x game folder holding `bin` (`bin/hookshot.exe` or `bin/longshot.exe` on
     Windows, `bin/hookshot` or `bin/longshot` on Linux). Selecting a 3.x game folder directly still uses 3.x;
   - a Longshot 3.x launcher folder: the portable program folder or its `LongshotLauncher-data`, the installed
@@ -91,7 +92,7 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
 - **Settings:** Defaults restores generator defaults. Recommended selects Chest, Shop, Gift,
   Scrub and BossHeart, with the remaining generator defaults. Every control and choice comes
   from the app schema. Cards explain their coverage and actual gameplay evidence. Unavailable
-  choices remain visible with a reason. **Free time travel (experimental)** under World, off by
+  choices remain visible with a reason. **Free time travel** under World, off by
   default, is the command line's `--logic free_time_travel=true` with the same settings string
   ([settings](settings.md#door-of-time-and-returning-to-child)). Ineffective dependent settings are
   dimmed, retaining their values for later reactivation. Changes update the versioned share string;
@@ -109,6 +110,9 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
   percentages within the fill. Cancellation removes only this job's private staging/cache.
 - **Result:** Play in a detected mod-capable Hookshot or Longshot, Open seed folder, explicitly open
   **Play note (spoilers)**, or confirm revealing the raw spoiler JSON. Neither opens automatically.
+  The read-only **Launches** line beside Play names the selected Longshot launcher profile and version;
+  it follows the launcher's current selection, not a profile assumed to be named Clawshot. Change
+  the selection in the Longshot Launcher, then return to Clawshot to refresh it.
   Play uses `output/profile/saves` on Longshot 4 or `output/user` on Longshot 3.x and Hookshot, never your
   normal saves. The result shows the save folder and the log path. Changed seed files or a changed Longshot 4
   profile copy are refused without rewriting them; generate into a fresh folder and keep the old saves.
@@ -197,7 +201,8 @@ Not every item or route has been played.
 On **Longshot 4.0.0**, Kareem made a new seed, started it through **Play**, saved and continued it, and
 the tracker followed his tested chests (2026-12-06, a Clawshot test build, not the published 0.3.8 download). Moving an existing Longshot 3 seed,
 including its manual marks and skips, was tested by automated runs, not played by hand. Linux Play remains
-unplayed; this does not certify every item, slot or manual-loading workflow. Longshot 4.1.0 is not tested.
+unplayed; this does not certify every item, slot or manual-loading workflow. On Longshot 4.1.0 with game
+version 1.1.1, Kareem played the Dampé, Medigoron and owl-skip quest checks, not these app Play workflows.
 
 ## Update check
 
@@ -439,7 +444,8 @@ Not every item or route has been played.
   In the Longshot Launcher, make a profile with no mods, choose this Longshot version for it, press Play once, close the game, keep that profile selected, then check again.
   A seed never uses your launcher profile's extra mods, including the speedrun timer.
   The seed's save and settings files are kept. Its Longshot version, language, upscaler and game copy follow your current launcher profile each time you press Play.
-  Recorded Play checks used 4.0.0; 4.1.0 is not tested.
+  Recorded app Play checks used 4.0.0. On 4.1.0 with game version 1.1.1, Kareem played the Dampé,
+  Medigoron and owl-skip quest checks, not those app Play workflows.
 - **Longshot 3.x:** choose the game folder containing `bin/longshot.exe` on Windows or `bin/longshot`
   on Linux, or the 3.x launcher folder (see **Game** above), then press **Detect**.
 

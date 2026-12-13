@@ -28,6 +28,8 @@ let playAvailable = false,
   gameCanPlay = false,
   gameLabel = "",
   gameProfile = false,
+  launchTarget = "",
+  launchRevision = 0,
   playState = { running: false },
   resultOutput = "";
 let openAvailable = false,
@@ -111,6 +113,7 @@ function show(name, focusTab = false) {
   document.querySelector(".main-panel").scrollTop = 0;
   if (focusTab) document.querySelector(`[data-screen=${name}]`).focus();
   updateHints();
+  if (name === "generate" && resultShown) refreshLaunchTarget();
 }
 function updateHints() {
   const hints = $("key-hints");
@@ -1155,7 +1158,11 @@ function cancelCheck() {
   api("cancel-check", { check }).catch(() => {});
 }
 async function detect(kind, fillDump = true) {
-  if (kind === "game") gameCanPlay = false;
+  if (kind === "game") {
+    gameCanPlay = false;
+    launchTarget = "";
+    ++launchRevision;
+  }
   const field = $(kind === "game" ? "game-folder" : kind),
     checkedPath = field.value,
     button = $(kind === "dump" ? "check-dump" : "check-game"),
@@ -1188,9 +1195,7 @@ async function detect(kind, fillDump = true) {
         " · build " +
         info.build;
     } else {
-      gameCanPlay = info.supports_mods && !info.reason;
-      gameLabel = info.game;
-      gameProfile = info.start_form === "profile";
+      setGameInfo(info);
       field.value = info.selected_folder;
       // Longshot 4 uses the current profile's version, or the library default if none; HOS_MODS is not read there.
       status.textContent =
@@ -1234,8 +1239,33 @@ function renderEmulator() {
   $("use-eden").hidden = !edenFolder;
   $("use-eden").textContent = "Use Eden folder: " + edenFolder;
 }
+function setGameInfo(info) {
+  gameCanPlay = info.supports_mods && !info.reason;
+  gameLabel = info.game;
+  gameProfile = info.start_form === "profile";
+  launchTarget = info.launch_target;
+}
+async function refreshLaunchTarget() {
+  const path = $("game-folder").value;
+  if (!path.trim() || activeCheck || playState.running) return;
+  const revision = ++launchRevision;
+  try {
+    const info = await api("launch-target", { game: path });
+    if (revision !== launchRevision || path !== $("game-folder").value) return;
+    setGameInfo(info);
+  } catch {
+    if (revision !== launchRevision || path !== $("game-folder").value) return;
+    launchTarget = "";
+    gameCanPlay = false;
+  }
+  renderPlay();
+  updateLibraryActions();
+}
 function renderPlay() {
   const selected = Boolean($("game-folder").value.trim());
+  $("launch-target").textContent =
+    (playState.running ? playState.launch_target : launchTarget) ||
+    "Launches: unknown — Detect on Game.";
   $("play-seed").disabled =
     !playAvailable || !gameCanPlay || busy || playState.running;
   $("save-isolation").hidden = !selected;
@@ -1263,6 +1293,8 @@ function renderPlay() {
       : "";
 }
 function renderJob(state) {
+  const previousOutput = resultOutput;
+  const wasRunning = playState.running;
   busy = ["running", "cancelling"].includes(state.status);
   resultShown = ["succeeded", "loaded"].includes(state.status);
   playState = state.play || { running: false };
@@ -1346,6 +1378,8 @@ function renderJob(state) {
     $("result-path").textContent = state.result.output;
   }
   renderPlay();
+  if (resultShown && (resultOutput !== previousOutput || (wasRunning && !playState.running)))
+    refreshLaunchTarget();
   updateLibraryActions();
   if (state.status === "succeeded" && resultOutput !== lastLibraryOutput) {
     lastLibraryOutput = resultOutput;
@@ -1675,6 +1709,8 @@ $("play-seed").addEventListener("click", async () => {
 });
 $("game-folder").addEventListener("input", () => {
   gameCanPlay = false;
+  launchTarget = "";
+  ++launchRevision;
   $("game-status").textContent = "Not checked · choose Detect";
   $("game-status").className = "value-cell detection";
   renderPlay();
@@ -1736,6 +1772,10 @@ $("close-document").addEventListener("click", () =>
 document
   .querySelectorAll("dialog")
   .forEach((dialog) => dialog.addEventListener("close", updateHints));
+window.addEventListener("focus", () => {
+  if (document.documentElement.dataset.ready === "true" && resultShown && !busy)
+    refreshLaunchTarget();
+});
 window.addEventListener("beforeunload", (event) => {
   if (busy) {
     event.preventDefault();

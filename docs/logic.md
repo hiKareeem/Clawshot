@@ -214,7 +214,7 @@ so it never enters the pool: `gifts.logic_spec` replaces it one-for-one with `Ru
 alias exists); only an explicit `keep_vanilla` pin keeps her native refill.
 [Player summary](settings.md#gifts-enabled-versus-held), [play record and traces](../plans/rounds/r22-merchants.md).
 
-**Bag bombs without the Bracelet (experimental, default off):** `bombs_without_bracelet` is paired with
+**Bag bombs without the Bracelet (default off):** `bombs_without_bracelet` is paired with
 `patch.bombs`, which lowers only `Item_Bomb`'s required lift grade. `remake/bombs.toml` then requires the
 Bomb Bag but no strength for `Bombs`; `can_use(Bombs)`, explosives and both Octorok bomb shortcuts inherit it.
 Bomb Flowers, child Dodongo's Cavern entrance and other local lift routes retain strength; Bombchus remain
@@ -502,9 +502,11 @@ shuffled reward and a medallion-count bridge below/at its count also passed. The
 complete reward-shuffled playthrough. Other completion gates stay native; see [reward settings](settings.md#dungeon-rewards-and-ganons-castle-bridge).
 
 The Light Arrows scene (LACS) and vanilla bridge follow completion of the Shadow and Spirit awakenings,
-not owned medallions, including with default settings. This is a logic correction based on **static
-event-data evidence only, not played**; the six trials and finale still require usable Light Arrows
-([Light Arrows scene research](../plans/rounds/r19-lacs.md)).
+not owned medallions, including with default settings. The six trials and finale still require usable Light Arrows.
+In new seeds, the first Forest Temple exit and first Prelude of Light lesson no longer roll back a later sages'
+quest step. The Light Arrows scene and its reward are unchanged. The two late orders were checked against the
+game files, not played in that order. Existing affected saves are not repaired
+([Light Arrows scene research](../plans/rounds/r19-lacs.md), [story-order fix](../plans/rounds/r30-lacs-guard.md)).
 The castle collapse needs the Longshot for the 3F grapple. The nearest measured point on the connected
 approach is 17.01 m horizontally from the target centre, beyond the short Hookshot’s 10 m range.
 Logic checks this before the one-way Ganondorf fight and again for victory. This is a route measurement,

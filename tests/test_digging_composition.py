@@ -60,6 +60,8 @@ def expected_carrier_row(native, path, model, *, song=None):
     expected["AnimationResources"] = [resource for i, resource in enumerate(resources) if resource not in resources[:i]]
     if song is not None:
         expected["ELinkUserName"] = f"Clawshot_Dampe_{song}"
+    elif model != "Obj_Heart_Piece":
+        expected["ELinkUserName"] = "Clawshot_Dampe_NoHeart"
     return expected
 
 

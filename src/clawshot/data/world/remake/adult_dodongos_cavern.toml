@@ -2,6 +2,11 @@
 # Only existing local Bomb Flower routes gain the adult fixed-Bracelet/Low capability. No new transport path,
 # remote flower, bag, strength copy or global rock capability is invented. Generated rules stay unchanged.
 
+[exits."Dodongos Cavern Far Bridge"."Dodongos Cavern Mouth"]
+rule = "has_explosives or can_use(Megaton_Hammer)"
+was = "has_explosives"
+source = "OBSERVED: Kareem, 2026-12-12, Longshot 4.x, 0.3.11: adult Link with no inventory bombs or Bombchus opened both Dodongo eye sockets with the Hammer and entered the mouth/back side. Obj_DodongoCave_CrackWall_A_02 Hashes 2004617935862037354 / 13465518230305690104; supersedes the missing-reach-evidence hold in plans/rounds/r22-logic.md line 125. No Hammer-on-flower or child route is inferred."
+
 [exits."Dodongos Cavern Beginning"."Dodongos Cavern Lobby"]
 rule = "here(can_blast_or_smash or dc_bomb_flower) or dodongos_cavern_shortcuts"
 was = "here(can_blast_or_smash or Progressive_Strength_Upgrade) or dodongos_cavern_shortcuts"
@@ -58,6 +63,6 @@ was = "Sticks or Slingshot or Bombs or Kokiri_Sword"
 source = "Room5 lower-Lizalfos counter8075926014768809555 opens shutter9415944883117694992 toward rooms6-8. Same Enemy_MiddleBoss_Lizalfos Arrow1.0 table as Kareem's played upper-pair arrow kill (Longshot3.2.0, 0.2.6). Add the adult weapon/Bow fight route, and age-guard child-only weapons (adult ownership of Sticks does not light or fight with them). Room5 Chest uses the same fight. Round25 T1 closes the separate unplayed lobby ledge shortcut; this normal approach is unchanged. r22-logic.md; r25-audit.md."
 
 [events."King Dodongo Boss Room"."Defeat King Dodongo"]
-rule = "((can_use(Megaton_Hammer) and logic_dc_hammer_floor) or has_explosives or king_dodongo_shortcuts) and (((Bombs or dc_bomb_flower) and can_jumpslash) or deadly_bonks == 'ohko')"
+rule = "(can_use(Megaton_Hammer) or has_explosives or king_dodongo_shortcuts) and (((Bombs or dc_bomb_flower) and can_jumpslash) or deadly_bonks == 'ohko')"
 was = "((can_use(Megaton_Hammer) and logic_dc_hammer_floor) or has_explosives or king_dodongo_shortcuts) and (((Bombs or Progressive_Strength_Upgrade) and can_jumpslash) or deadly_bonks == 'ohko')"
-source = "Only the existing Bomb Flower lift branch gains adult fixed Bracelet/Low; floor, jump-slash and shortcut requirements are unchanged. Room22 flowers16232085853275649945/14326755281814874501/13131113113479567980/3488340387747474622 produce Obj_BombFlower_A_01. Its native actor tag is Bomb, and King Dodongo PerceptionSetTargetBomb selects ground, uncarried Bomb-tagged actors (not Bombchus). This is the same fruit used by the preexisting Strength branch; dc_bomb_flower changes capability, not boss mechanics. King Dodongo still requires bombs or a carried flower, never Hammer as the fight substitute (r21-hammer.md exception). r22-logic.md."
+source = "OBSERVED: Kareem, 2026-12-12, Longshot 4.x, 0.3.11: adult Link broke the boss floor with the Hammer, with no inventory bombs/Bombchus. The fight used arena Bomb Flowers, Silver Gauntlets and Hammer tongue hits, not a sword. Remove only the unverified-trick requirement from floor access. The fight still requires Bombs or dc_bomb_flower plus can_jumpslash (which includes a usable Hammer). Room22 flowers16232085853275649945/14326755281814874501/13131113113479567980/3488340387747474622 produce Obj_BombFlower_A_01; the boss targets ground uncarried Bomb-tagged actors, not Bombchus. This does not admit Hammer as a bomb substitute during combat. Existing fixed-Bracelet local lift capability remains; plans/rounds/r22-logic.md."

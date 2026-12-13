@@ -23,3 +23,34 @@ source = "PLAYED: Kareem via Claude, GC-HS1b, 2026-11-30, Longshot 3.2.0, natura
 rule = "can_use(Hookshot) or (damage_multiplier != 'ohko' and (damage_multiplier != 'quadruple' or can_use(Goron_Tunic))) or can_use(Nayrus_Love)"
 was = "(damage_multiplier != 'ohko' and (damage_multiplier != 'quadruple' or can_use(Goron_Tunic))) or can_use(Nayrus_Love) or (can_play(Song_of_Time) and can_use(Longshot))"
 source = "PLAYED: Kareem via Claude, GC-HS1b, 2026-11-30, Longshot 3.2.0, natural adult Hookshot-only save: 'Hookshot reaches first try from the middle platform that you jump to. Leave the same way via Hookshot posts.' Add the played short-Hookshot post return; retain the existing damage/defense alternatives unchanged. No Time Block or Song of Time + Longshot return is restored. plans/rounds/r25-audit.md; work/r25-audit/GC-HS1/PLAY.md."
+
+# The remake's brown entrance rocks precede every boulder-maze branch.
+[locations."GC Maze Left Chest"]
+rule = "can_blast_or_smash and (can_use(Megaton_Hammer) or can_use(Silver_Gauntlets) or (logic_goron_city_leftmost and has_explosives and can_use(Hover_Boots)))"
+was = "can_use(Megaton_Hammer) or can_use(Silver_Gauntlets) or (logic_goron_city_leftmost and has_explosives and can_use(Hover_Boots))"
+source = "OBSERVED: Kareem, 2026-12-12, adult with Silver Gauntlets and no Bombs/Hammer could not enter the maze. Public corroboration: https://github.com/ootrando/ootrr/issues/85. Native GoronCity_Adult_Dynamic and Child_Dynamic: brown Obj_BrokenRock_A_01 entrance group 3009822989781876601/3721220525082878677/1144847674319821543/16561044195918001352 precedes all maze branches. Left chest Hash4402942101476009858 has dark Obj_BrokenRock_A_02 barriers, including3559172832032073716, and an alternate silver Obj_LiftRock_B_01 row including7587980043199731531. Keep the existing inner Hammer/Silver alternatives and off trick; require blast/smash at the entrance. Brown A01 inherits WallCrack life6, CrackStoneObject Bomb/Hammer damage100, no LiftableRef; Silver lifting cannot clear it."
+
+[locations."GC Maze Center Chest"]
+rule = "can_blast_or_smash"
+was = "can_blast_or_smash or can_use(Silver_Gauntlets)"
+source = "Kareem's observed Silver-only maze refusal, 2026-12-12; https://github.com/ootrando/ootrr/issues/85. Native GoronCity_Adult_Dynamic/Child_Dynamic chest Hash1176975953041865014 and Right14647422914070455120 share the west pocket behind brown Obj_BrokenRock_A_01 Hash13404489088146365032, beyond the common brown entrance. These are breakable rocks, not the silver lift rocks; remove only the Silver shortcut."
+
+[locations."GC Maze Right Chest"]
+rule = "can_blast_or_smash"
+was = "can_blast_or_smash or can_use(Silver_Gauntlets)"
+source = "Same observed entrance restriction and native pocket as GC Maze Center Chest: chest14647422914070455120, brown Obj_BrokenRock_A_01 barrier13404489088146365032; https://github.com/ootrando/ootrr/issues/85. Silver Gauntlets alone do not clear the common brown entrance or pocket rock."
+
+[locations."GC Boulder Maze Crate"]
+rule = "can_blast_or_smash and can_break_crate"
+was = "(can_blast_or_smash or can_use(Silver_Gauntlets)) and can_break_crate"
+source = "Shared brown entrance restriction approved by the maintainer after Kareem's 2026-12-12 Silver-only refusal and https://github.com/ootrando/ootrr/issues/85. Keep the inherited crate-breaking requirement; this correction does not certify the separate legacy rupee-crate identity."
+
+[locations."GC Maze Gossip Stone"]
+rule = "can_blast_or_smash"
+was = "can_blast_or_smash or can_use(Silver_Gauntlets)"
+source = "Shared brown entrance restriction: Kareem, 2026-12-12; https://github.com/ootrando/ootrr/issues/85. Native GoronCity_Adult_Static stone1488369994163101449 is in the pocket beside the two blue chests, beyond brown A01 barrier13404489088146365032. Silver lifting does not open this route."
+
+[events."Goron City"."Bugs"]
+rule = "can_blast_or_smash and has_bottle"
+was = "(can_blast_or_smash or can_use(Silver_Gauntlets)) and has_bottle"
+source = "Shared maze entrance restriction approved by the maintainer: Kareem's 2026-12-12 Silver-only refusal, https://github.com/ootrando/ootrr/issues/85, native brown A01 entrance group. The inherited maze bug-rock source still requires a bottle; do not infer another accessible Goron City bug source."

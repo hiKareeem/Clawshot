@@ -1,5 +1,5 @@
 """Master Sword shuffle settings: default off, CLI/CS1/app plumbing and the conservative round-19 boundary
-(shuffled chests, plus free time travel checked by app validation and generation). Built, not played."""
+(shuffled chests, plus free time travel checked by app validation and generation)."""
 
 import base64
 import json

@@ -22,7 +22,7 @@ group = "Items"
 help = "Off by default; needs shuffled chests. Normally four jail keys take part; Rescue one has one. A key can move to a shuffled chest or stay at its guard. A replacement on the floor is a red rupee that still looks like a key. The four-fight logic applies only in normal Fortress. Answer Yes to the Valley carpenter boss before the jail encounters; four chest keys, all four rescues, the Card and Training Ground entry with its 30-rupee fee passed on Longshot 3.0.0, not a full playthrough. Known issue: a beaten guard's reward can fail to appear and still count as collected, which could lose a jail key that stayed with its guard. 0.3.10 repairs one cause found in the game's files; in a paired Longshot 4.0.0 check it paid in full where 0.3.9 ended 20 rupees short. The original missing-reward fault was not reproduced on either version, so it is not known to be gone. Leave this off for new seeds unless you accept that risk. Seeds made before 0.3.10 are not repaired."
 enabled_when = [{ key = "shuffle", contains = "Chest", reason = "Shuffle chests to move Fortress jail keys." }]
 [shuffle_100_token_reward]
-label = "100-token reward (experimental)"
+label = "100-token reward"
 kind = "boolean"
 group = "Items"
 # Played evidence: plans/rounds/r19-tokens.md (2026-11-20, Longshot 3.0.0 stable).
@@ -149,14 +149,14 @@ group = "World"
 help = "Five by default, the usual count. Experimental: choose how many Big Poes, from 1 to 9, the adult Poe Collector buys before giving his bottle reward, or the item shuffled there. Every sale still empties the bottle and pays the usual rupees and points; there is no free reward. Played by Kareem, Longshot 3.2.0, 2026-11-30, at count 1: one sale gave the bottle reward; repeat talk gave no additional reward. After Save -> Continue, the reward result stayed as is and nothing repeated. Other counts have no new play claim. Zero and 10 are refused: 10 would collide with his separate 1000-point reward, which stays unchanged. Logic follows the selected count."
 clears = { logic = ["big_poe_count"] }
 [free_time_travel]
-label = "Free time travel (experimental)"
+label = "Free time travel"
 kind = "boolean"
 group = "World"
 logic_override = "free_time_travel"
 clears = { logic = ["free_time_travel"] }
-help = "Experimental, off by default. After Sheik's first adult scene, return to child before the Forest Temple and change age freely. Seeds may expect those early trips. Prelude still follows Forest completion. Early return, repeated age changes, first adult arrival, Prelude and the repaired child sword return have passed in game. This does not repair an old seed or save."
+help = "Off by default. After Sheik's first adult scene, return to child before the Forest Temple and change age freely. Seeds may expect those early trips. Prelude still follows Forest completion. Early return, repeated age changes, first adult arrival, Prelude and the repaired child sword return have passed in game. This does not repair an old seed or save."
 [bombs_without_bracelet]
-label = "Bag bombs without the Bracelet (experimental)"
+label = "Bag bombs without the Bracelet"
 kind = "boolean"
 group = "World"
 logic_override = "bombs_without_bracelet"

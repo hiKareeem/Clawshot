@@ -65,7 +65,7 @@ FILES = {
     "Banc/ZoraRiver/ZoraRiver_Child_Dynamic.bcett.byml.zs": ("chests", "rupees"),
     "Banc/ZoraRiver/ZoraRiver_Child_Static.bcett.byml.zs": ("freestanding", "tokens"),
     "ELink2/elink2.Product.110.belnk.zs": ("event_models", "songs", "ocarina_pickups", "world_pickups", "digging"),
-    "Event/EventFlow/AllSage.bfevfl.zs": ("reward_bridge", "master_sword", "scene_handoff"),
+    "Event/EventFlow/AllSage.bfevfl.zs": ("reward_bridge", "master_sword", "scene_handoff", "lacs_guard"),
     "Event/EventFlow/Dm_Awake_Fire_Get.110.bfevfl.zs": ("rewards", "event_models"),
     "Event/EventFlow/Dm_Awake_Forest_Get.110.bfevfl.zs": ("rewards", "event_models"),
     "Event/EventFlow/Dm_Awake_Shadow_Get.110.bfevfl.zs": ("rewards", "event_models"),
@@ -87,6 +87,7 @@ FILES = {
     "Event/EventFlow/Dm_LostWood_0040.bfevfl.zs": ("gifts", "event_models"),
     "Event/EventFlow/Dm_MelodyGet_Time.bfevfl.zs": ("gifts", "scene_gifts", "event_models", "ocarina"),
     "Event/EventFlow/Dm_SY_BancChangeArrive.bfevfl.zs": ("master_sword", "scene_handoff", "fortress"),
+    "Event/EventFlow/Dm_SY_BancChange_EscapeDungeon.bfevfl.zs": ("gamedata", "lacs_guard"),
     "Event/EventFlow/Dm_SY_Get.bfevfl.zs": ("ocarina_receipt", "ocarina"),
     "Event/EventFlow/Dm_SY_GetInEvent.bfevfl.zs": ("gifts", "scrubs", "event_models", "bags", "ocarina"),
     "Event/EventFlow/Dm_SY_Get_WithoutPlayer.bfevfl.zs": ("ocarina_receipt", "ocarina"),
@@ -123,6 +124,7 @@ FILES = {
         "reward_bridge",
         "mido_schedule",
         "fairy_prices",
+        "lacs_guard",
     ),
     "Mals/<language>.Product.110.sarc.zs": (
         "gifts",
@@ -377,6 +379,36 @@ BASELINE_TESTS = {
 }
 
 COMPOSITION_TESTS = {
+    ("age", "lacs_guard"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("door", "lacs_guard"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("fairy_prices", "lacs_guard"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("flags", "lacs_guard"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("gamedata", "lacs_guard"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("gifts", "lacs_guard"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("lacs_guard", "master_sword"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("lacs_guard", "mido_schedule"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("lacs_guard", "reward_bridge"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("lacs_guard", "scene_handoff"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
     ("bags", "gifts"): (
         "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
     ),
@@ -1511,6 +1543,7 @@ PRODUCER_CALLS = {
     "hookshot_hint_step": 1,
     "jail_keys.build": 1,
     "keys.changes": 1,
+    "lacs_guard.changes": 1,
     "master_sword.changes": 1,
     "mido_schedule.build": 1,
     "mido_schedule.changes": 1,
@@ -1612,6 +1645,7 @@ PRODUCER_WRITERS = {
     "hookshot_hint_step": ("sheik_hint",),
     "jail_keys.build": ("jail_keys",),
     "keys.changes": ("keys",),
+    "lacs_guard.changes": ("lacs_guard",),
     "master_sword.changes": ("master_sword",),
     "mido_schedule.build": ("mido_schedule",),
     "mido_schedule.changes": ("mido_schedule",),
@@ -1692,7 +1726,7 @@ FILE_COMPOSITION_TESTS = {
         ("tests/test_writer_pairs_dump.py::test_public_fee_fairy_text_and_courage_wrapper_edits_survive_in_one_seed",),
     ),
     ("fairy_prices", "GameData/GameDataList.Product.110.byml.zs"): (
-        ("gamedata", "gifts", "flags", "age", "door", "reward_bridge", "mido_schedule"),
+        ("gamedata", "gifts", "flags", "age", "door", "reward_bridge", "mido_schedule", "lacs_guard"),
         (
             "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
             "tests/test_fairy_prices_dump.py::test_dump_fees_and_all_message_writers_preserve_localized_price_controls",

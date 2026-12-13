@@ -2,7 +2,7 @@
 
 Off, every sword rewrite folds to the rule before it; on, an adult fights only with an owned blade, child weapons never
 arm him, the alternatives a rule names still work, and the pool holds one Master Sword: in a chest, never on its own
-pedestal. Built, not played."""
+pedestal. Historical in-game checks are recorded in ``plans/rounds/r19-sword.md``."""
 
 import itertools
 import random

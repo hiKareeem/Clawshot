@@ -113,7 +113,7 @@ def test_dump_all_soils_prepared_and_only_three_have_matching_native_scene_ancho
             assert params["DestinationAnchorNamePlayer"] == prefix + ("Left" if choice == 0 else "Right")
 
 
-@pytest.mark.parametrize("reward", ["Progressive Hookshot", "Megaton Hammer"])
+@pytest.mark.parametrize("reward", ["Progressive Hookshot", "Megaton Hammer", "Arrows (5)", "Piece of Heart"])
 def test_dump_appearance_is_private_and_keeps_rise_libraries_and_item_pose(romfs, native_context, reward):
     dictionaries, _, _ = native_context
     actor = items.load().actor(reward)
@@ -128,13 +128,33 @@ def test_dump_appearance_is_private_and_keeps_rise_libraries_and_item_pose(romfs
     for name in before:
         if name != param:
             assert before[name] == after[name], name
-    assert set(after) - set(before) == {placed_models.member_name(digging.CARRIER), digging.ANIMATION}
+    added = {placed_models.member_name(digging.CARRIER), digging.ANIMATION}
+    if actor != "Obj_Heart_Piece":
+        added.add(digging.ELINK_MEMBER)
+    assert set(after) - set(before) == added
     old_components = placed_models.effective_components(before, digging.CARRIER)
     new_components = placed_models.effective_components(after, digging.CARRIER)
-    for key in old_components.keys() - {"ModelInfoRef", "AnimationRef"}:
+    for key in old_components.keys() - {"ModelInfoRef", "AnimationRef", "ELinkRef"}:
         assert old_components[key] == new_components[key], key
     assert byml.read(after[member_path(new_components["ASInfoRef"])])["AutoPlayASName"] == "Act_Dig"
     source_path = digging.getitem.pack_path(actor)
+    if actor == "Obj_Heart_Piece":
+        assert new_components["ELinkRef"] == old_components["ELinkRef"]
+        assert songs.ELINK not in changes
+    else:
+        assert new_components["ELinkRef"] == "?" + digging.ELINK_MEMBER
+        assert byml.read(after[digging.ELINK_MEMBER]) == {"UserName": digging.NEUTRAL_USER}
+        old_effects, new_effects = map(elink.decode, pair(songs.ELINK))
+        assert set(new_effects.user_names()) == {*old_effects.user_names(), digging.NEUTRAL_USER}
+        for user in old_effects.user_names():
+            assert new_effects.user_data(user) == old_effects.user_data(user), user
+        source = "Obj_Heart_Piece"
+        assert new_effects.action_triggers(digging.NEUTRAL_USER) == old_effects.action_triggers(source)
+        for index, call in enumerate(old_effects.calls(source)):
+            expected = old_effects.call_params(source, index)
+            if call.key in ("Wait", "Digging_Hit"):
+                expected = {**expected, "RuntimeAssetName": "@Blank"}
+            assert new_effects.call_params(digging.NEUTRAL_USER, index) == expected
     source = sarc.read(dictionaries.decompress(source_path, (romfs / source_path).read_bytes()))
     source_components = placed_models.effective_components(source, actor)
     expected_model = actor_packs.resolve_node([source], member_path(source_components["ModelInfoRef"]))
@@ -153,6 +173,10 @@ def test_dump_appearance_is_private_and_keeps_rise_libraries_and_item_pose(romfs
         if path == placed_models.ACTOR_INFO:
             assert carrier["FmdbName"] == old_index[actor]["FmdbName"]
             assert carrier["ActorName"] == old_index[digging.CARRIER]["ActorName"]
+            expected_user = (
+                old_index[digging.CARRIER]["ELinkUserName"] if actor == "Obj_Heart_Piece" else digging.NEUTRAL_USER
+            )
+            assert carrier["ELinkUserName"] == expected_user
             assert all(
                 resource in carrier["AnimationResources"]
                 for resource in old_index[digging.CARRIER]["AnimationResources"]

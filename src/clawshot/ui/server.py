@@ -275,6 +275,8 @@ class Application:
                     self.cancelled_checks.clear()
                 self.cancelled_checks.add(check)
             return {"cancelled": check}
+        if method == "POST" and route == "launch-target":
+            return detect_game(body.get("game"))
         if method == "POST" and route == "detect":
             check = check_id(body.get("check", 0))
             result = {}
