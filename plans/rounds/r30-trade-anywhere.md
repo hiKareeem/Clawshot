@@ -351,3 +351,132 @@ settings/tracker tests and gift/settings/schema callers. Scoped Ruff formatting
 and lint checks passed for five files. No new off-output comparison against the
 updated main was run; the historical two-tree comparison above remains scoped
 to its original base.
+
+## Queued GO: 0.3.12 control, native tier and rebuilt child packet
+
+**Plan only.** Wait for an explicit GAME CLOSED and the authorized queue turn.
+No test, seed, resource extraction, staging or lock acquisition is authorized by
+this plan itself. Keep the accepted product/regression head `2775abb1` and compare
+against **main `1a30b6f2`**, not the historical 0.3.11 control.
+
+Before the turn, prepare a fresh private batch script containing the commands
+below. `W` denotes this track's existing private artifact root, supplied outside
+this public document; `P` is `.venv/Scripts/python.exe` from this worktree. All
+paths below are relative to those roots. Refuse existing output directories.
+Do not overwrite packet v1, earlier logs, proofs or extracted source trees.
+Acquire the shared lock only through `locked.sh`, using the existing
+`locked_step.sh` wrapper with a fresh `main0312-v2` receipt label. Refresh its
+legacy queue-line wording if the renewed GO assigns a different line. The
+wrapper's 900-second bound applies to the complete batch, not each command.
+Post LOCK HELD/RELEASED with the verdict last; never remove another holder's lock
+or wait in a retry loop.
+
+Every pytest or seed command below goes through `guarded_run.py`: fresh,
+fail-closed CIM check, windowless BelowNormal, `CLAWSHOT_WORKERS=1`, stop only our
+owned process tree if a game appears. Export `HOS_SYSTEM_MODS_OFF=discord`.
+Use the canonical **1.1.1** RomFS/NUP and current layered fixture through that
+helper's `--dump` environment; the five added fixture inputs are already present.
+No exported dump variables outside guarded native commands. No game, launcher,
+bootcheck, profile writes or staging by this track.
+
+### 1. Off identity against the exact released source
+
+Run sequentially inside the guarded lock payload (`set -euo pipefail`):
+
+```bash
+P=.venv/Scripts/python.exe
+export HOS_SYSTEM_MODS_OFF=discord
+R="$W/qualification-main0312-v2"
+K="$W/packet-v2"
+test ! -e "$R" && test ! -e "$K"
+mkdir "$R" "$K"
+mkdir "$R/main-source"
+git archive 1a30b6f2 | tar -x -C "$R/main-source"
+"$P" "$W/guarded_run.py" --dump --log "$W/logs/off-main0312-v2.log" -- \
+  uv run --frozen python "$W/build_seed.py" \
+  --repo "$R/main-source" --case off --out "$R/off-main"
+"$P" "$W/guarded_run.py" --dump --log "$W/logs/off-branch0312-v2.log" -- \
+  uv run --frozen python "$W/build_seed.py" \
+  --case off --out "$R/off-branch"
+"$P" "$W/guarded_run.py" --log "$W/logs/off-compare0312-v2.log" -- \
+  uv run --frozen python -c \
+  'import sys; from pathlib import Path; sys.path.insert(0, sys.argv.pop(1)); import compare_off as c; c.ROOT=Path(sys.argv.pop(1)); c.main()' \
+  "$W" "$R" --base "$R/off-main" --branch "$R/off-branch"
+```
+
+The existing helper imports each requested source tree explicitly. Both builds
+use seed 30, identical Chest+Gift settings and the same scoped world/goal, with
+trade off; both generator versions must be 0.3.12. Require real fill/beatability
+success and `byte_identical: true`, equal file counts, and empty
+`missing`/`added`/`changed`, including spoiler and play-note bytes. File count is
+measured anew, not pinned to the older 86-file result. The comparison's root is
+redirected to the new qualification folder so the historical receipt survives.
+
+### 2. Focused native tier
+
+```bash
+"$P" "$W/guarded_run.py" --dump --log "$W/logs/native-main0312-v2.log" -- \
+  uv run --frozen --with pytest-xdist pytest -n 2 --maxfail=1 -m dump \
+  tests/test_trade_dump.py tests/test_trade_selector_dump.py \
+  tests/test_trade_hatch_dump.py tests/test_trade_claim_dump.py
+```
+
+Expected: **28 collected, 28 passed**, no skip/error; use a lower worker cap if
+the renewed GO requires it. This includes actual composed-folder writing,
+source cardinality, event dependency/service metadata, native grid/strip bounds,
+hatch and Claim receipt oracles. It is not the entire dump suite. In particular,
+the Anju schedule must write with its retained native allocation, without a new
+generic formula. A first failure ends the batch: preserve its values and log,
+diagnose, and obtain permission for any changed-scope rerun; never retry unchanged.
+
+### 3. Rebuild and qualify the child-first hand packet
+
+```bash
+"$P" "$W/guarded_run.py" --dump --log "$W/logs/packet-v2-seed.log" -- \
+  uv run --frozen python "$W/build_seed.py" --case both --out "$K/seed"
+"$P" "$W/guarded_run.py" --dump --log "$W/logs/packet-v2-saves.log" -- \
+  uv run --frozen python "$W/prepare_saves.py" \
+  --family child --seed "$K/seed" --out "$K/baselines"
+"$P" "$W/guarded_run.py" --log "$W/logs/packet-v2-proof.log" -- \
+  uv run --frozen python -c \
+  'import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); import verify_packet as v; v.PACKET=Path(sys.argv[2]); v.ROOT=v.PACKET; v.main()' \
+  "$W" "$K"
+```
+
+Require the new seed proof's exact file hashes, positive beatability spheres,
+production pool/tier/stock checks and all four independent slot-3 baseline
+proofs. Retain the existing stock/age, wallet, source-flag absence, sleeping
+Talon, closed guard and byte-preservation checks. Record actual new file/sphere
+counts rather than assuming the older 217/24 result. The verifier's packet and
+report roots are redirected in memory; frozen v1 helpers/artifacts are untouched.
+
+After these pass, copy the existing four child checklists into packet v2.
+Create its README and a v2 copy of the shared-stager wrapper: change every
+v1 name/output reference, point at the new packet/proof, and retain the
+fail-closed game/hold guards. Parse the PowerShell wrapper without executing
+it. Inspect the new proofs and checklist inputs before posting DRIVER READY;
+then freeze v2. The maintainer alone stages, verifies Longshot 4.x really uses
+the **1.1.1** base, checks native `mods:` load evidence, launches and plays.
+Do not reuse the earlier wrong-base evening rows as 1.1.1 acceptance.
+
+This rebuild covers the existing **four child rows: 3 + 2 + 2 + 2 = 9 minutes**
+from the table above. Adult carpenter/presence/Claim designs remain reserved,
+not independently rebuilt/qualified by these commands; adult/both acceptance
+remains outstanding. Built/qualified still means **not played**.
+
+### Budget and readings
+
+Estimates below are **[INFERENCE]**, not a timing run or a promise.
+
+| Stage | Estimated machine time | Required reading |
+| --- | ---: | --- |
+| Off control, branch and full-folder hash comparison | 2–4 min | Same settings/version; every generated byte identical |
+| Four-file native tier | 1–2 min | 28 pass; no skips; real folder composition succeeds |
+| One canary, four save copies and independent qualification | 2–4 min | Hash/beatability and all four baseline proofs pass |
+| Packet notes, wrapper parse and proof review | 1–2 min | Fresh v2 inputs; slot 3; nine-minute child checklist |
+
+Total estimated **6–12 minutes**, hard cap **15 minutes** for the lock turn.
+If time or player activity ends it, stop cleanly, release only our lock and post
+exactly which stages passed versus remain unrun. No full suite, sweep, repeated
+seed batch or game is included. Publication requires the actual later hand
+results, not these machine checks.
