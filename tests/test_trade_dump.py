@@ -11,7 +11,7 @@ from clawshot.formats import byml, evfl, sarc, zsdic
 from clawshot.generate import Settings, prepare
 from clawshot.generate import trade as policy
 from clawshot.generate.fill import shuffled_locations
-from clawshot.patch import bags, gifts, trade, trade_child, trade_hatch
+from clawshot.patch import bags, event_models, gifts, trade, trade_child, trade_hatch
 from clawshot.patch.gamedata import GAME_DATA_LIST
 from clawshot.patch.plan import Plan
 from clawshot.patch.write import write
@@ -137,3 +137,33 @@ def test_child_adult_composition_writes_a_self_contained_private_folder(romfs, f
     for file in written:
         if file.entry is not None and file.new_entry is not None:
             assert file.new_entry >= file.entry, file
+
+
+def test_song_at_letter_source_emits_in_courtyard_but_only_sleeps_in_shared_cleanup(romfs):
+    dictionaries = zsdic.Dictionaries.from_romfs(romfs)
+    song = "Item_Melody_SariaSong"
+    built = trade.build(romfs, {"HC Zeldas Letter": song}, mode="child")
+    models, _ = event_models.seed_changes(romfs, {"HC Zeldas Letter": song})
+    prior = (*built.changes, bags.changes(romfs), *built.receipts)
+    steps = (*prior, models)
+    container = "Dm_Item_Clawshot_" + song
+    cleanup_path = flow_path(romfs, "Dm_SY_GetInEvent")
+    original = evfl.read(patched(romfs, dictionaries, prior, cleanup_path))
+    expected = deepcopy(original)
+    actor = next(actor for actor in expected.flowchart.actors if actor.name == "Item_ZeldaLetter")
+    actor.name = container
+    assert evfl.read(patched(romfs, dictionaries, steps, cleanup_path)) == expected
+    courtyard_path = flow_path(romfs, "Dm_HrlCastle_0050")
+    courtyard = evfl.read(patched(romfs, dictionaries, steps, courtyard_path)).flowchart
+    actors = [index for index, actor in enumerate(courtyard.actors) if actor.name == container]
+    assert actors
+    for index in actors:
+        actor = courtyard.actors[index]
+        emits = [
+            event
+            for event in courtyard.events
+            if isinstance(event, evfl.ActionEvent)
+            and event.actor == index
+            and actor.actions[event.action] == event_models.EMIT
+        ]
+        assert emits and all(event.params["ELinkKey"] == "GetDemo" for event in emits)

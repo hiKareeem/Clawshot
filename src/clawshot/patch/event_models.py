@@ -169,6 +169,15 @@ def add_song_effect(document: evfl.EventFlowFile, part: str, container: str, sec
 
 def _add_song_effect(document: evfl.EventFlowFile, part: str, chart, index: int) -> None:
     actor = chart.actors[index]
+    # A shared subflow can only retire a prop whose display/effect belongs to its caller.
+    if (
+        part == FLOWCHART
+        and len(actor.actions) == 1
+        and actor.actions[0] == OFFSTAGE
+        and not actor.queries
+        and any(isinstance(event, evfl.ActionEvent) and event.actor == index for event in chart.events)
+    ):
+        return
     if EMIT not in actor.actions:
         actor.actions.append(EMIT)
     emit = actor.actions.index(EMIT)

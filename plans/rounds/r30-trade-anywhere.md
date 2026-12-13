@@ -498,3 +498,45 @@ This turn deliberately did **not** rebuild the canary or child packet, stage a
 row, start a game, or implement/build the separately proposed Master Sword
 presentation fix. Packet v1 remains built on the older base; a 0.3.12 packet
 rebuild and the outstanding played acceptance remain unclaimed.
+
+### Song at the newly shuffled Letter source
+
+The first rebuilt child-packet baseline failed before any controlled placement
+permutation: a song container inherited the Letter prop's shared receive-flow
+rename, then effect insertion demanded a bind/join in that cleanup-only flow.
+The native Letter actor in `Dm_SY_GetInEvent` has only `Event335`,
+`EventGoOffstageForUser`, with `IsSleepXLink=true`; its caller owns the display.
+
+An exact `1a30b6f2` control with the same private seed number and full-world
+Chest+Gift, open forest and songs-anywhere settings, with only trade shuffle
+removed, **passed: 191 RomFS resources and 17 beatability spheres**. Its song uses
+an ordinary receipt, not the Letter prop. This control does not reproduce a
+0.3.12 real-seed failure; child/both trade admits the previously held source.
+The partial failed packet remains untouched.
+
+The repair recognizes only a referenced flowchart actor whose sole declared
+action is offstage and which has no queries: retain its rename/cleanup without
+restarting an effect it is putting to sleep. Unreferenced placeholders, display
+or mixed-action actors still require their bind/join; normal caller and timeline
+emission are unchanged. Synthetic regression cases cover these distinctions.
+A native composed child-Letter/song case checks the courtyard emits `GetDemo`
+while its shared cleanup differs only by the inherited actor rename.
+
+After the repair, focused checks passed: **66 synthetic/caller cases** in
+`test_event_models.py`, `test_settings_event_items.py` and `test_trade_child.py`;
+**19 native cases** in `test_event_models_dump.py` and `test_trade_dump.py`.
+Scoped Ruff formatting and lint passed. No full suite or game run was made.
+The full-world off control on this branch matches exact main `1a30b6f2`:
+**193/193 actual folder files byte-identical**, no missing, added or changed
+files, with 17 beatability spheres on each control.
+
+The repaired baseline passed preparation, exposing a separate private-packet
+fixture problem: its old unrestricted currency-donor choices and displaced
+chest rewards could break reachability after controlled swaps. A new private
+builder requires a moved reward's new home to be collectible without that
+reward and preserves the original displaced chest rewards too. It retains
+pool cardinality, production placement/tier/stock screens and both preflight
+and final beatability checks; no product logic or fill rules were relaxed.
+Failed private attempts were not written or staged. The corrected fresh
+child canary passed and wrote **217 actual files, 22 beatability spheres**.
+The old packet and partial failed rebuild remain untouched.
