@@ -480,3 +480,21 @@ If time or player activity ends it, stop cleanly, release only our lock and post
 exactly which stages passed versus remain unrun. No full suite, sweep, repeated
 seed batch or game is included. Publication requires the actual later hand
 results, not these machine checks.
+
+### Completed 0.3.12 control and native turn
+
+Validated product/regression head `cab10ef1b4` against exact released source
+`1a30b6f2`: **87 files on each side, zero missing/added/changed files, every
+byte identical** with trade off. Both real scoped seed-30 fills passed
+beatability in two spheres. The complete folders, including spoiler/play-note,
+were hashed independently; the historical 0.3.11 receipt was not overwritten.
+
+The four-file native tier passed **28/28 in 25.67 seconds**, eight pytest workers,
+three Clawshot workers, windowless BelowNormal and fresh fail-closed process
+checks. The authorized turn completed in 155.74 seconds with exit zero and
+released its own lock; the final process reading was all zero.
+
+This turn deliberately did **not** rebuild the canary or child packet, stage a
+row, start a game, or implement/build the separately proposed Master Sword
+presentation fix. Packet v1 remains built on the older base; a 0.3.12 packet
+rebuild and the outstanding played acceptance remain unclaimed.
