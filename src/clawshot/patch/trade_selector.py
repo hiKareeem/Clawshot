@@ -48,8 +48,17 @@ def selected_actors(mode: str) -> tuple[str, ...]:
     raise PatchError(f"enabled trade selector mode must be child, adult or both, not {mode!r}")
 
 
+def _bindings(mode: str) -> tuple[tuple[str, str], ...]:
+    # Both keeps Egg in its native cell: an actorless native row crashes screen initialization.
+    return tuple(
+        (actor, f"Pa_ItemIcon_{index:02d}")
+        for index, actor in enumerate(selected_actors(mode), 25)
+        if mode != "both" or actor != "Item_WeirdEgg"
+    )
+
+
 def panes(mode: str) -> tuple[str, ...]:
-    return tuple(f"Pa_ItemIcon_{i:02d}" for i in range(25, 25 + len(selected_actors(mode))))
+    return tuple(pane for _, pane in _bindings(mode))
 
 
 @dataclass(frozen=True)
@@ -72,10 +81,11 @@ def table_transform(data: bytes, *, mode: str = "adult") -> bytes:
     indexed = {row.get("ActorShort"): row for row in actors}
     if len(indexed) != len(actors) or set(indexed) != set(ADULT_ACTORS) | set(CHILD_ACTORS):
         raise PatchError(f"{TABLE}: native trade identities differ: {sorted(indexed, key=str)}")
-    selected = selected_actors(mode)
-    # Keep every unselected native variant and cell; each released identity gets its own strip binding.
-    trade["Actor"] = [row for row in actors if row["ActorShort"] not in selected]
-    for name, pane in zip(selected, panes(mode), strict=True):
+    bindings = _bindings(mode)
+    released = {name for name, _ in bindings}
+    # Keep the native Egg binding in both mode; all other released identities get hidden bindings.
+    trade["Actor"] = [row for row in actors if row["ActorShort"] not in released]
+    for name, pane in bindings:
         rows.append({"Actor": [copy.deepcopy(indexed[name])], "BtnName": pane})
     encoded = byml.dump(document)
     if difference := byml.difference(document.root, byml.read(encoded)):

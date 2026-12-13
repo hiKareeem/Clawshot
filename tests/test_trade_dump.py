@@ -11,7 +11,7 @@ from clawshot.formats import byml, evfl, sarc, zsdic
 from clawshot.generate import Settings, prepare
 from clawshot.generate import trade as policy
 from clawshot.generate.fill import shuffled_locations
-from clawshot.patch import bags, event_models, gifts, trade, trade_child, trade_hatch
+from clawshot.patch import bags, event_models, gifts, trade, trade_child, trade_hatch, trade_selector
 from clawshot.patch.gamedata import GAME_DATA_LIST
 from clawshot.patch.plan import Plan
 from clawshot.patch.write import write
@@ -134,6 +134,14 @@ def test_child_adult_composition_writes_a_self_contained_private_folder(romfs, f
         Plan([], [], []), romfs, tmp_path, extra_changes=steps, fast_start_files=built.files, new_files=built.new_files
     )
     assert set(built.new_files) <= {file.path for file in written}
+    pouch = byml.read((tmp_path / "romfs" / trade_selector.TABLE).read_bytes())
+    for rows in pouch.values():
+        if isinstance(rows, list):
+            for row in rows:
+                if "Actor" in row:
+                    assert row["Actor"], row["BtnName"]
+    assert [actor["ActorShort"] for actor in pouch["ItemArray"][22]["Actor"]] == ["Item_WeirdEgg"]
+    assert len(pouch["ItemArray"][24:]) == 13
     for file in written:
         if file.entry is not None and file.new_entry is not None:
             assert file.new_entry >= file.entry, file

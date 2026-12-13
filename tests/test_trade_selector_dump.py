@@ -73,7 +73,16 @@ def test_native_pouch_table_scope_and_parsed_allocation_match_the_game(romfs, na
             assert after[key] == value
     assert after["ItemArray"][:22] == before["ItemArray"][:22]
     assert after["ItemArray"][23] == before["ItemArray"][23]
-    assert [r["Actor"][0]["ActorShort"] for r in after["ItemArray"][24:]] == list(selector.selected_actors(mode))
+    chosen = [actor for actor in selector.selected_actors(mode) if mode != "both" or actor != "Item_WeirdEgg"]
+    assert [r["Actor"][0]["ActorShort"] for r in after["ItemArray"][24:]] == chosen
+    for rows in after.values():
+        if isinstance(rows, list):
+            for row in rows:
+                if "Actor" in row:
+                    assert row["Actor"], (mode, row["BtnName"])
+    if mode == "both":
+        assert [r["ActorShort"] for r in after["ItemArray"][22]["Actor"]] == ["Item_WeirdEgg"]
+        assert len(after["ItemArray"][24:]) == 13
     table = rstb.read(dictionaries.decompress(rstb.TABLE_PATH, (romfs / rstb.TABLE_PATH).read_bytes()))
     assert rstb.pouch_table_size(len(data), before) == table.get(selector.TABLE)
     assert rstb.pouch_table_size(len(after_data), after) > table.get(selector.TABLE)

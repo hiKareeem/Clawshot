@@ -115,7 +115,9 @@ Extend `patch/trade_selector.py`'s accepted hidden-widget technique to all enabl
 identities, preserving each native actor, pouch actor and age flags. Add one real
 hidden actor-bound row per identity released from the shared native cell. Remove
 only those variants from that cell. Child-only keeps all native adult variants;
-adult-only keeps all native child variants; both releases all fourteen.
+adult-only keeps all native child variants. Both keeps Weird Egg as the native
+cell's singleton and adds thirteen hidden singleton bindings; no native cell
+may be left actorless during screen initialization.
 
 The visible native pane geometry, navigation, equipment, bottles, masks and Amiibo
 stay unchanged. Both strip sorts must enumerate each owned enabled token exactly
@@ -582,3 +584,38 @@ inputs. Scoped Ruff passed. No fill, product patch, pytest, staging or game was
 run for this investigation. The proposed adaptive checks begin with the native
 selector pair and then the single-table candidate; only the maintainer boots
 them. These diagnostics do not select a product fix or admit any hand row.
+
+### Proven empty-cell fix and real-seed impact
+
+The maintainer booted all three receipt-baseline controls on Longshot 4.1.0:
+native selector pair, nonempty table alone with the old archive, and the matching
+nonempty table/thirteen-binding archive. All reached Kokiri Forest with no crash.
+The empty native trade cell is the established startup defect; the fixed product
+uses the matched third shape: Egg in native cell 23 and thirteen hidden bindings,
+retaining the tested pane names 25–35, 37 and 38. Every trade actor still appears
+exactly once; no other native inventory cell is borrowed or changed.
+
+**This was reachable by real player seeds, not only the hand-packet permutation.**
+`make_seed` unconditionally composes `trade.build` for the selected mode, which
+constructs the selector before considering any source reward placement. Thus
+every affected `shuffle_trade_items=both` seed emitted the same actorless cell
+and would crash players at this startup boundary on the tested runtime.
+`off`, `child` and `adult` did not produce this empty cell. Trade-anywhere remains
+an unreleased branch feature targeting 0.3.13; this is not a claim that published
+0.3.12 exposed the option or that released players encountered it.
+
+Synthetic and native regressions require every PouchTable actor-bearing row to
+remain nonempty; the composed child/adult folder checks the real emitted table
+as well. The fixed full four-row packet must be rebuilt and all four maps booted
+by the maintainer before any hand admission. The three diagnostic receipt boots
+do not certify the other baselines, child interactions or the full adult chain.
+
+After the last code edit: scoped Ruff passed on four repository Python files
+and the private comparison script. Focused synthetic selector/layout/settings
+checks passed **58 cases in 9.98 seconds**; native selector and composed trade
+folder checks passed **19 cases in 46.32 seconds**, using two pytest workers,
+one Clawshot worker and fresh zero-game checks. The product's emitted PouchTable
+and Common archive are both **byte-identical to the maintainer-booted B03 pair**.
+No new standalone seed, full suite, full off two-tree comparison, game or staging
+was run for this fix. Disabled/no-resource output remains covered by the focused
+tests. Full v4 generation and four-row map admission remain maintainer work.

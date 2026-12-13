@@ -63,7 +63,7 @@ def test_all_native_slots_and_masks_survive_while_every_adult_has_one_binding():
 def test_enabled_families_have_unique_strip_rows_without_borrowing_native_cells(mode):
     original = table_fixture()
     output = byml.read(selector.table_transform(byml.write(original), mode=mode))
-    chosen = selector.selected_actors(mode)
+    chosen = tuple(actor for actor in selector.selected_actors(mode) if mode != "both" or actor != "Item_WeirdEgg")
     native = original["ItemArray"]
     assert output["ItemArray"][:22] == native[:22]
     assert output["ItemArray"][23] == native[23]
@@ -76,10 +76,30 @@ def test_enabled_families_have_unique_strip_rows_without_borrowing_native_cells(
     assert [row["Actor"][0]["ActorShort"] for row in independent] == list(chosen)
     rows = {row["ActorShort"]: row for row in native[22]["Actor"]}
     assert [row["Actor"] for row in independent] == [[rows[name]] for name in chosen]
-    assert len({row["ActorShort"] for cell in output["ItemArray"][22:] for row in cell["Actor"]}) == 15
+    observed = [
+        actor["ActorShort"] for cell in output["ItemArray"] for actor in cell["Actor"] if actor["ActorShort"] in rows
+    ]
+    assert sorted(observed) == sorted(rows)
+    if mode == "both":
+        assert [row["ActorShort"] for row in output["ItemArray"][22]["Actor"]] == ["Item_WeirdEgg"]
+        assert [row["BtnName"] for row in independent] == [
+            *(f"Pa_ItemIcon_{index:02d}" for index in range(25, 36)),
+            "Pa_ItemIcon_37",
+            "Pa_ItemIcon_38",
+        ]
     assert {key: value for key, value in output.items() if key != "ItemArray"} == {
         key: value for key, value in original.items() if key != "ItemArray"
     }
+
+
+@pytest.mark.parametrize("mode", ("child", "adult", "both"))
+def test_every_pouch_cell_retains_an_actor_for_native_screen_initialization(mode):
+    output = byml.read(selector.table_transform(byml.write(table_fixture()), mode=mode))
+    for rows in output.values():
+        if isinstance(rows, list):
+            for row in rows:
+                if "Actor" in row:
+                    assert row["Actor"], (mode, row["BtnName"])
 
 
 @pytest.mark.parametrize("damage", ["duplicate_actor", "missing_actor", "wrong_pane", "extra_cell"])
