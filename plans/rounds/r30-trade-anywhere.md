@@ -322,3 +322,32 @@ No game, launcher, headless runtime, staging or player acceptance is claimed.
 The runtime `mods:` load proof, child hatch/Talon/Letter/source behaviours,
 Claim wait after sword and live carpenter position still require their hand
 rows. The feature remains default-off and branch-only pending those results.
+
+## Integration after the 0.3.12 release
+
+Main `1a30b6f2` (0.3.12 plus site) was merged without rebasing. Trade remains a
+0.3.13 feature; the previously built private packet is not regenerated or newly
+qualified by this merge.
+
+The 12 December 18:38 gate returned `rc=2` after pytest interrupted on its first
+failure, not because the CLI rejected its arguments. The composed-folder test
+sent Anju's AI schedule through the generic writer, which correctly refused its
+unmeasured resource-size formula. That failure was already repaired before the
+initial freeze: remove the schedule from generic file changes and emit a
+validated, non-growing `BuiltFile` with its native allocation. The later native
+28-test receipt above is the successful rerun; its log replaced the earlier
+capture. The earlier King Zora dependency failure was a different attempt.
+
+Synthetic writer regressions now exercise the real schedule builder and folder
+writer without a game dump: preserved allocation and event bodies on success,
+and rejection of missing, undersized or growing allocations. Post-merge checks
+are constrained to focused single-worker synthetic tests while streaming; no
+new dump, seed, timing, game or gate-lock result is claimed.
+
+Post-merge verification: **292 passed in 71.69 seconds**, using `-n 1` and one
+Clawshot worker, BelowNormal/windowless, with all three dump variables unset.
+This includes the four new synthetic allocation cases, Anju route tests, trade
+settings/tracker tests and gift/settings/schema callers. Scoped Ruff formatting
+and lint checks passed for five files. No new off-output comparison against the
+updated main was run; the historical two-tree comparison above remains scoped
+to its original base.
