@@ -550,3 +550,35 @@ receipt pins the implementation and hashes the helper/checklist/proof inputs.
 The packet is **unstaged and unplayed**, for Longshot 4.x and game 1.1.1.
 Adult coverage, the wider interruption/age matrix and visual song/get effects
 are not certified by this private-packet qualification.
+
+### Runtime boot rejection
+
+The maintainer's subsequent Longshot 4.1.0 / game 1.1.1 boot checks crashed on
+all four child rows before a map was entered. **The packet is unplayable; offline
+qualification is not runtime admission and the earlier hand-ready status is
+withdrawn.** No row may be offered for hand acceptance until its map boots.
+
+Read-only inspection identifies the ordinary title movie `Dm_Title_0005.webm`,
+not a trade get scene. Its native duration is 99.117 seconds at 60 fps; the
+runtime's 99 decoded pictures do not describe the clip's full length. Different
+row banks and actors were requested before the same failure: Kokiri Forest for
+the receipt row, Hyrule Castle for the other three. The runtime copies of all
+four progress files remain byte-identical to their prepared originals.
+The guard's progress names Kakariko Village while its caption and pre-map bank
+load name Hyrule Castle; its final spawn is not established by the save edit.
+
+A concrete selector difference remains unproven as the crash cause:
+`both` creates an empty actor list in native trade cell `Pa_ItemIcon_23`, unlike
+native data or the played adult selector. The broader row/binding count is also
+different. The trace does not uniquely identify a faulty game actor or function;
+the last actor loaded is not by itself causal evidence.
+
+Six private, hash-isolated boot-only controls are built: native selector pair,
+nonempty table alone, matching nonempty table/layout pair, adult selector pair,
+original library progress with the full seed, and zero mod files with the
+prepared progress. Assembly checks exact file/save deltas, retained allocations,
+14 unique trade identities for the nonempty candidates and unchanged frozen
+inputs. Scoped Ruff passed. No fill, product patch, pytest, staging or game was
+run for this investigation. The proposed adaptive checks begin with the native
+selector pair and then the single-table candidate; only the maintainer boots
+them. These diagnostics do not select a product fix or admit any hand row.
