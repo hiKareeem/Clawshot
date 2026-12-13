@@ -59,6 +59,29 @@ def test_all_native_slots_and_masks_survive_while_every_adult_has_one_binding():
     assert byml.read(data) == original
 
 
+@pytest.mark.parametrize("mode", ("child", "adult", "both"))
+def test_enabled_families_have_unique_strip_rows_without_borrowing_native_cells(mode):
+    original = table_fixture()
+    output = byml.read(selector.table_transform(byml.write(original), mode=mode))
+    chosen = selector.selected_actors(mode)
+    native = original["ItemArray"]
+    assert output["ItemArray"][:22] == native[:22]
+    assert output["ItemArray"][23] == native[23]
+    assert output["ItemArray"][22] == {
+        **native[22],
+        "Actor": [row for row in native[22]["Actor"] if row["ActorShort"] not in chosen],
+    }
+    independent = output["ItemArray"][24:]
+    assert [row["BtnName"] for row in independent] == list(selector.panes(mode))
+    assert [row["Actor"][0]["ActorShort"] for row in independent] == list(chosen)
+    rows = {row["ActorShort"]: row for row in native[22]["Actor"]}
+    assert [row["Actor"] for row in independent] == [[rows[name]] for name in chosen]
+    assert len({row["ActorShort"] for cell in output["ItemArray"][22:] for row in cell["Actor"]}) == 15
+    assert {key: value for key, value in output.items() if key != "ItemArray"} == {
+        key: value for key, value in original.items() if key != "ItemArray"
+    }
+
+
 @pytest.mark.parametrize("damage", ["duplicate_actor", "missing_actor", "wrong_pane", "extra_cell"])
 def test_an_unqualified_native_binding_fails_instead_of_hiding_a_slot(damage):
     table = deepcopy(table_fixture())
@@ -111,6 +134,26 @@ def test_hidden_trade_widgets_preserve_native_geometry_flags_and_bindings():
         assert new.u32(pane.offset + 56) == 0x02555312
         assert parts.names[pane.parts_index] == pane.name
         assert new.u32(parts.values[pane.parts_index] + 64) == new.panes.index(pane)
+
+
+@pytest.mark.parametrize("mode", ("child", "both"))
+def test_child_strip_parts_are_hidden_and_leave_native_focus_geometry_intact(mode):
+    raw, _, _, _ = layout_fixture("Pa_ItemIcon_23")
+    original = bffh.Layout(raw)
+    output = selector.layout_transform(raw, expected_sha256=hashlib.sha256(raw).hexdigest(), enabled=True, mode=mode)
+    changed = bffh.Layout(output)
+    for before, after in zip(original.panes, changed.panes[: len(original.panes)], strict=True):
+        assert (after.name, after.parent, after.x, after.y, after.scale_x, after.scale_y) == (
+            before.name,
+            before.parent,
+            before.x,
+            before.y,
+            before.scale_x,
+            before.scale_y,
+        )
+    added = changed.panes[len(original.panes) :]
+    assert [pane.name for pane in added] == list(selector.panes(mode))
+    assert all(changed.u32(pane.offset + 56) & 1 == 0 for pane in added)
 
 
 def test_changed_layout_source_is_refused_before_using_opaque_offsets():

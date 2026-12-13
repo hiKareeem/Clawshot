@@ -17,7 +17,11 @@ def receipt_graph(count=1):
     chart = evfl.Flowchart(
         "SyntheticClaimReceipt",
         [
-            evfl.Actor("PouchSystemActor", actions=["EventTriggerAddOrRemovePouchContent"]),
+            evfl.Actor(
+                "PouchSystemActor",
+                actions=["EventTriggerAddOrRemovePouchContent"],
+                params={"EventMemberCreateMethod": 0},
+            ),
             evfl.Actor("Synthetic", actions=["Continue"]),
         ],
         [

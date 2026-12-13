@@ -91,8 +91,7 @@ def receipt_transform(flow: str, commits: tuple[str, ...]) -> Callable[[bytes], 
         document = _read(data, flow)
         chart = document.flowchart
         first = len(chart.events)
-        if not any(actor.name == "GameDataActor" and not actor.secondary_name for actor in chart.actors):
-            chart.actors.append(evfl.Actor("GameDataActor"))
+        trade_receipts.global_actor(chart, "GameDataActor")
         for index in trade_receipts.grant_sites(chart, commits, CLAIM):
             trade_receipts.capture(chart, index, CLAIM, partial(_initialize, chart), prefix=_PREFIX)
         return _write(document, first)

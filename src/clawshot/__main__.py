@@ -119,6 +119,11 @@ def main(argv: list[str] | None = None) -> int:
             "--logic free_time_travel=true"
         ),
     )
+    parser.add_argument(
+        "--shuffle-trade-items",
+        choices=("off", "child", "adult", "both"),
+        help="experimental, default off: trade items in chests/gifts, quick-select strip, native hatch and Claim wait",
+    )
     parser.add_argument("--bridge", choices=("vanilla", "stones", "medallions", "rewards", "tokens"))
     parser.add_argument(
         "--bridge-count",
@@ -251,6 +256,7 @@ def main(argv: list[str] | None = None) -> int:
             ("shuffle_100_token_reward", "shuffle_100_token_reward"),
             ("dungeon_rewards", "dungeon_rewards"),
             ("shuffle_master_sword", "shuffle_master_sword"),
+            ("shuffle_trade_items", "shuffle_trade_items"),
             ("starting_items", "starting_items"),
             ("starting_hearts", "starting_hearts"),
             ("starting_full_wallet", "starting_full_wallet"),

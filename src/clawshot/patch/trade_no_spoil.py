@@ -9,7 +9,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from clawshot.census.gifts import FLOW_VERSIONS, flow_files
+from clawshot.census.gifts import FLOW_VERSIONS, flow_files, reachable
 from clawshot.formats import byml, evfl, zsdic
 from clawshot.patch import door_stage, trade_handins, trade_text
 from clawshot.patch.gamedata import GAME_DATA_LIST
@@ -198,6 +198,13 @@ def giver_transform(giver: Giver) -> Callable[[bytes], bytes]:
         if (node.params or {}).get("Actor") != giver.item or (node.params or {}).get("Num") != -1:
             raise PatchError(f"trade no-spoil: changed give-up removal {giver.flow}/{node}")
         trade_handins._redirect(chart, index, fallback)
+        for name in giver.retry_entries:
+            entry = chart.entry_point(name)
+            entry.sub_flow_events = [
+                index
+                for index in sorted(reachable(chart, entry.main_event))
+                if isinstance(chart.events[index], evfl.SubFlowEvent | evfl.SubFlowSwitchEvent)
+            ]
         return _write(document)
 
     return transform

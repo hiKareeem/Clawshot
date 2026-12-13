@@ -1,4 +1,4 @@
-"""Start native Pocket Egg hatching on a real ownership transition, not a check grant.
+"""Start native Egg hatching on a real ownership transition, not a check grant.
 
 The native challenge scalar remains hatch compatibility state, never check completion.
 Control-flow branches capture pre-grant ownership without a shared mutable scratch flag.
@@ -23,32 +23,34 @@ COMMITS = {
 }
 
 
-def receipt_transform(flow: str, commits: tuple[str, ...]) -> Callable[[bytes], bytes]:
+def receipt_transform(flow: str, commits: tuple[str, ...], *, child: bool = False) -> Callable[[bytes], bytes]:
+    egg = "Item_WeirdEgg" if child else EGG
+    prefix = "ClawshotChildHatch" if child else "ClawshotHatch"
+    started = "Goto_HyruleCastle_IsAfter_Step02_01_Exp" if child else NATIVE_STARTED
+
     def transform(data: bytes) -> bytes:
         document = evfl.read(data)
         chart = document.flowchart
         if chart is None or chart.name != flow:
             raise PatchError(f"{flow}: unexpected hatch receipt flowchart")
-        if any(event.name.startswith("ClawshotHatch") for event in chart.events):
+        if any(event.name.startswith(prefix) for event in chart.events):
             raise PatchError(f"{flow}: hatch receipt adapter already applied")
-        sites = trade_receipts.grant_sites(chart, commits, EGG)
-        for name in ("GameDataActor", "ChallengeSystemActor"):
-            if not any(actor.name == name and not actor.secondary_name for actor in chart.actors):
-                chart.actors.append(evfl.Actor(name))
-        challenge = trade_handins._actor(chart, "ChallengeSystemActor")
+        sites = trade_receipts.grant_sites(chart, commits, egg)
+        trade_receipts.global_actor(chart, "GameDataActor")
+        challenge = trade_receipts.global_actor(chart, "ChallengeSystemActor")
         start_action = trade_handins._slot(chart.actors[challenge].actions, "EventExecuteProgressChallengeStep")
 
         def initialize(continuation: int) -> int:
             start = len(chart.events)
             chart.events.append(
                 evfl.ActionEvent(
-                    f"ClawshotHatch{start}",
+                    f"{prefix}{start}",
                     challenge,
                     start_action,
                     continuation,
                     {
-                        "ChallengeName": trade_handins.QUEST,
-                        "StepName": "StartSubEvent",
+                        "ChallengeName": "Goto_HyruleCastle" if child else trade_handins.QUEST,
+                        "StepName": "Step03" if child else "StartSubEvent",
                         "IsIgnoreCompletedChallenge": True,
                         "IsWaitEnd": True,
                         "IsIgnoreChallengeProgressUI": True,
@@ -59,12 +61,12 @@ def receipt_transform(flow: str, commits: tuple[str, ...]) -> Callable[[bytes], 
                 chart,
                 "GameDataActor",
                 "EventQueryIsGameDataBoolExp",
-                {"GameDataName": NATIVE_STARTED},
+                {"GameDataName": started},
                 [(0, continuation), (1, start)],
             )
 
         for index in sites:
-            trade_receipts.capture(chart, index, EGG, initialize, prefix="ClawshotHatch")
+            trade_receipts.capture(chart, index, egg, initialize, prefix=prefix)
         encoded = evfl.write(document)
         if evfl.read(encoded) != document:
             raise PatchError(f"{flow}: hatch receipt flow does not round-trip")
@@ -73,9 +75,9 @@ def receipt_transform(flow: str, commits: tuple[str, ...]) -> Callable[[bytes], 
     return transform
 
 
-def build_receipts(romfs: str | Path) -> FileChanges:
+def build_receipts(romfs: str | Path, *, child: bool = False) -> FileChanges:
     root = Path(romfs)
     dictionaries = zsdic.Dictionaries.from_romfs(root)
     versions = byml.read(dictionaries.decompress(FLOW_VERSIONS, (root / FLOW_VERSIONS).read_bytes()))["Versions"]
     paths = flow_files(root, versions)
-    return {paths[flow]: receipt_transform(flow, commits) for flow, commits in COMMITS.items()}
+    return {paths[flow]: receipt_transform(flow, commits, child=child) for flow, commits in COMMITS.items()}

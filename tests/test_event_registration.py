@@ -510,6 +510,7 @@ RECIPES: dict[str, tuple[int, Settings, dict]] = {
     # without the Mask of Truth, the closed forest, the intro skip.
     "defaults": (1, Settings(), {}),
     "rupees": (1, Settings(shuffle=("Chest", "Gift", "Rupee"), songs="anywhere"), {}),
+    "trade": (1, Settings(shuffle=("Chest", "Gift"), shuffle_trade_items="both", songs="anywhere"), {}),
     "starting": (
         1,
         Settings(
@@ -600,6 +601,10 @@ WRITERS = {
     "broad": _EVERY_RECIPE | _OPT_IN | _modules("ocarina_pickup"),
     "starting": _EVERY_RECIPE | _modules("text", "start_items"),
     "rupees": _EVERY_RECIPE | _modules("gifts", "ocarina_pickup"),
+    "trade": _EVERY_RECIPE
+    | _modules(
+        "gifts", "trade_child", "trade_handins", "trade_availability", "trade_claim", "trade_hatch", "trade_no_spoil"
+    ),
 }
 FLOW_WRITERS = frozenset().union(*WRITERS.values())
 

@@ -32,9 +32,10 @@ def test_every_common_native_layout_supports_a_transform_and_exact_inverse(nativ
         assert changed.to_bytes() == data, name
 
 
-def test_strip_extends_only_hidden_bindings_and_preserves_every_native_pane(romfs, native):
+@pytest.mark.parametrize("mode", ("child", "adult", "both"))
+def test_strip_extends_only_hidden_bindings_and_preserves_every_native_pane(romfs, native, mode):
     dictionaries, archive = native
-    built = selector.build(romfs, enabled=True)
+    built = selector.build(romfs, enabled=True, mode=mode)
     written = sarc.read(dictionaries.decompress(selector.ARCHIVE, built.files[0].content))
     assert written.keys() == archive.keys()
     assert {name: data for name, data in written.items() if name != selector.MEMBER} == {
@@ -51,7 +52,7 @@ def test_strip_extends_only_hidden_bindings_and_preserves_every_native_pane(romf
         expected = bytearray(archive[selector.MEMBER][before.offset : before.offset + old.PANE_SIZE])
         expected[52:56] = written[selector.MEMBER][after.offset + 52 : after.offset + 56]
         assert written[selector.MEMBER][after.offset : after.offset + new.PANE_SIZE] == expected
-    for name in selector.PANES:
+    for name in selector.panes(mode):
         pane = next(p for p in new.panes if p.name == name)
         assert parts.names[pane.parts_index] == name
         assert new.u32(parts.values[pane.parts_index] + 64) == new.pane_map.names.index(name)
@@ -60,30 +61,34 @@ def test_strip_extends_only_hidden_bindings_and_preserves_every_native_pane(romf
     assert built.files[0].new_size <= built.files[0].entry
 
 
-def test_native_pouch_table_scope_and_parsed_allocation_match_the_game(romfs, native):
+@pytest.mark.parametrize("mode", ("child", "adult", "both"))
+def test_native_pouch_table_scope_and_parsed_allocation_match_the_game(romfs, native, mode):
     dictionaries, _ = native
     data = (romfs / selector.TABLE).read_bytes()
     before = byml.read(data)
-    after_data = selector.table_transform(data)
+    after_data = selector.table_transform(data, mode=mode)
     after = byml.read(after_data)
     for key, value in before.items():
         if key != "ItemArray":
             assert after[key] == value
     assert after["ItemArray"][:22] == before["ItemArray"][:22]
     assert after["ItemArray"][23] == before["ItemArray"][23]
-    assert [r["Actor"][0]["ActorShort"] for r in after["ItemArray"][24:]] == list(selector.ADULT_ACTORS)
+    assert [r["Actor"][0]["ActorShort"] for r in after["ItemArray"][24:]] == list(selector.selected_actors(mode))
     table = rstb.read(dictionaries.decompress(rstb.TABLE_PATH, (romfs / rstb.TABLE_PATH).read_bytes()))
     assert rstb.pouch_table_size(len(data), before) == table.get(selector.TABLE)
     assert rstb.pouch_table_size(len(after_data), after) > table.get(selector.TABLE)
 
 
-def test_selector_folder_write_changes_only_its_native_allocation(romfs, native, tmp_path):
+@pytest.mark.parametrize("mode", ("child", "adult", "both"))
+def test_selector_folder_write_changes_only_its_native_allocation(romfs, native, tmp_path, mode):
     dictionaries, _ = native
-    built = selector.build(romfs, enabled=True)
+    built = selector.build(romfs, enabled=True, mode=mode)
     written = write(Plan([], [], []), romfs, tmp_path, extra_changes=(built.changes,), fast_start_files=built.files)
     assert {file.path for file in written} == {selector.TABLE, selector.ARCHIVE, rstb.TABLE_PATH}
     table_data = (tmp_path / "romfs" / selector.TABLE).read_bytes()
-    assert byml.read(table_data) == byml.read(selector.table_transform((romfs / selector.TABLE).read_bytes()))
+    assert byml.read(table_data) == byml.read(
+        selector.table_transform((romfs / selector.TABLE).read_bytes(), mode=mode)
+    )
     actual = rstb.read(dictionaries.decompress(rstb.TABLE_PATH, (tmp_path / "romfs" / rstb.TABLE_PATH).read_bytes()))
     expected = rstb.read(dictionaries.decompress(rstb.TABLE_PATH, (romfs / rstb.TABLE_PATH).read_bytes()))
     expected.set(selector.TABLE, rstb.pouch_table_size(len(table_data), byml.read(table_data)))

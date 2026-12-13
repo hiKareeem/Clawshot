@@ -8,6 +8,31 @@ from clawshot.patch import trade_handins
 from clawshot.patch.plan import PatchError
 
 
+def global_actor(chart: evfl.Flowchart, name: str) -> int:
+    """Bind a service like a native global actor, retaining its non-null creation metadata."""
+    found = [i for i, actor in enumerate(chart.actors) if actor.name == name and not actor.secondary_name]
+    if found:
+        return trade_handins._actor(chart, name)
+    donor = next(
+        (
+            actor
+            for service in ("GameDataActor", "EventSystemActor", "PouchSystemActor", "ChallengeSystemActor")
+            for actor in chart.actors
+            if actor.name == service
+            and not actor.secondary_name
+            and not actor.argument_name
+            and actor.entry_point == evfl.NONE
+            and actor.params is not None
+            and actor.params.get("EventMemberCreateMethod") == 0
+        ),
+        None,
+    )
+    if donor is None:
+        raise PatchError(f"{chart.name}: no native global binding donor for {name}")
+    chart.actors.append(replace(donor, name=name, actions=[], queries=[], params=dict(donor.params)))
+    return len(chart.actors) - 1
+
+
 def grant_sites(chart: evfl.Flowchart, commits: tuple[str, ...], item: str) -> list[int]:
     """Validate all original commits; select dynamic or matching literal positive grants."""
     canonical = set(commits)

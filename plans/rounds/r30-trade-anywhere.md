@@ -1,0 +1,324 @@
+# Round 30 — trade items anywhere
+
+## Status and corrected foundation
+
+Research and implementation in progress; **not a released shuffle**. Base
+`e37819352690a408e1abd4d398669c15c232df90`. The approved round-29 foundation was
+merged without rebasing at `004ac1d`; its product strip implementation is
+`f50dfd89dfe3fe8df3b62ae77df7adcc77c77c71`.
+
+The original round brief stopped at round 25 and was corrected by the orchestrator
+on 12 December. The [round-27 record](r27-trade-anywhere.md) and
+[round-29 record](r29-trade-anywhere.md) supersede that incomplete history:
+
+- Kareem rejected extra visible Items-grid squares. Keep the native grid and use
+  the accepted **quick-select strip**, including By Type and Recently Selected.
+  Hidden, real actor-bound widgets support the strip; they are not extra visible
+  squares and do not borrow Hammer, Hookshot, Amiibo, bottle or mask cells.
+- Kareem chose **C: adult ingredients never spoil** and confirmed on 12 December
+  that the no-timer behavior was played and worked. This replaces the historical
+  countdown proposal; do not re-derive clocks or implement a timer controller.
+- Deadline-free wording follows the approved C design, **USen and EUen only**.
+  Other languages keep their native wording; this limit must be disclosed.
+- Native Egg conversions and Claim Check's separate **72-game-hour wait** remain.
+
+The merge had two additive conflicts: retain main's counted-list allocation API
+and add the inherited PouchTable allocation function; retain both writer sizing
+paths. No format policy was discarded. The round overview was absent at entry;
+the supplied corrected brief governs this track.
+
+## Evidence ledger: played is not the same as integrated
+
+| Surface | Evidence | What it does not establish |
+| --- | --- | --- |
+| Two native trade tokens and carpenter | Round 25, Kareem, Longshot 3.2.0: Saw/Broken Sword independent selection, No/Yes, only Saw consumed, five rupees once and no repeat after reload. | That diagnostic borrowed Amiibo; it is not the full selector or shuffle. |
+| Full adult quick-select strip | Kareem's Longshot 4 report, 7 December: By Type with Broken Goron Sword selected, “Perfect, this is very cool.” On 12 December he confirmed holding all adult trade items and selecting/using any of them. Reports relayed by the orchestrator; not rerun here. | Do not infer every recipient, natural source family, interruption or Claim wait from the general strip/use report. |
+| Independent exchanges, hatch and Claim | Inherited product modules and synthetic/native file tests recorded in rounds 26–29. | File proof is not a new runtime result. All checks are still absent from the public pool. |
+| No-spoil C | Kareem, 12 December: “we tested without timers and that worked, don't want to re-derive it.” | This settles no-spoil, not the new source shuffle, child hatch or Claim Check wait. No new clock investigation is required. |
+| Carpenter approach | Round-29 automation selected Saw and closed Items, but did not reach Talk. Native actor has two action anchors and moves; the saved placement is not his live position. | No new carpenter behavior failure is inferred. Approach the visible NPC for hand checks; do not drive to the old pin. |
+| Child independent strip / remote Egg hatch / guard | No played result yet. | Adult selection does not certify child conversions, age behavior or the early-game story. |
+| Claim first receipt, full wait and final reward | Adapter exists; native timestamp and once-state have file tests. | First remote receipt, no reset, natural elapsed wait, non-sword final reward and retained Claim Check remain owed in game. |
+| Lost Woods independent NPCs | Inherited grounded Fado/anchor relocation and one overlapping adult hostile Skull Kid suppression, with file tests. Kareem approved both changes on 12 December. | Approval is not a new played approach/hand-in result. Keep the presence adapter separable and compose it for adult/both only. |
+
+A runtime skipper setting was not supplied with the adult report. Do not invent its
+value or attribute scene shortening to Clawshot. New packets require explicit
+effective `skip_cinematics=false`, actual loading evidence and private slot-3 saves.
+
+## All fourteen identities and their independent use
+
+Native sources: `UI/Pouch/PouchTable/PouchTable.game__ui__PouchTable.bgyml`,
+`RSDB/PouchActorInfo.Product.111.rstbl.byml.zs`, `GameData/GameDataList.Product.110.byml.zs`,
+the corresponding actor packs, `RSDB/EventSetting.Product.111.rstbl.byml.zs`, and
+`Event/EventFlow/<flow>.bfevfl.zs`. These are identifiers, not bundled game data.
+Fresh read-only research resolved 640 active flowcharts from the native version map.
+
+All fourteen have distinct saved ownership history and current stock. History is
+not live stock, source completion, hatch completion or permission to hand an item
+in. All currently share `Pa_ItemIcon_23`; native priority hides earlier items.
+The child Cucco's native pouch spelling is `Pouch_AlarmCoucco`.
+
+| Item / native actor | Native source or conversion | Actual use and what naïve shuffle breaks |
+| --- | --- | --- |
+| Weird Egg / `Item_WeirdEgg` | Malon: `Goto_HyruleCastle/Event35`. | Native hatch takes Egg at Event55, grants Cucco at Event20. Remote receipt must start the real hatch without falsely completing Malon, Talon or Zelda; Letter/native adult priority otherwise hides it. |
+| Child Cucco / `Item_AlarmCucco` | Egg conversion, **not a pool reward/check**. | Talon's show-item row resolves `HyruleCastle_Taron_WakeUp` to `Goto_HyruleCastle_AfterWakeUpTalon`; `Dm_HrlCastle_0020/Event69` consumes Cucco, Event121 advances castle Step04, Event134 sets `Talon_AfterWakeUp`. Native quest dispatch and selectable Cucco must work even if Letter was found first. |
+| Zelda's Letter / `Item_ZeldaLetter` | Courtyard `Dm_HrlCastle_0050/Event59`. | Kakariko guard's own Letter show-item event opens the gate and consumes Letter, not another held token. Early Letter cannot imply castle completion, Talon awake, Impa's song or Malon returning to the ranch. |
+| Pocket Egg / `Item_PocketEgg` | Anju `Npc_Hylia_049_Adult/Event264`. | Actual first stock transition starts native hatch compatibility; source completion is independent. Remote Egg must not restart another quest or be mistaken for Pocket Cucco. |
+| Pocket Cucco / `Item_PocketCucco` | Native Pocket Egg conversion, **not another pool reward**. | Wakes adult Talon without consumption; Anju's separate Event234 reward takes it at Event77. Retain Talon/Epona conditions; owning Cojiro is not their completion. |
+| Cojiro / `Item_CojiroCucco` | Anju Event234. | Show real Cojiro to Grog; `Npc_Hylia_017_Adult/Event25` takes it. Native Grog presence is tied to scalar trade progress and otherwise hides the recipient. |
+| Odd Mushroom / `Item_OddMushroom` | Grog Event100 (Event116 was retry). | Granny takes it at `Npc_Hylia_053_Adult/Event54`; independent Mushroom exchange unlocks her shop. C removes delivery loss/retry grants, not the real hand-in or minigame clocks. |
+| Odd Potion / `Item_OddPowder` | Granny Event167. | Fado takes it at `Npc_Kokiri_Fado_Adult/Event63`. It was never a timed ingredient; native Fado/Grog presence windows and almost coincident anchors prevent independent exchanges without the presence adapter. |
+| Poacher's Saw / `Item_PoacherSaw` | Fado Event123. | Carpenter takes it at `Npc_Hylia_012_Adult/Event51`, reward Event58. Keep the real Fortress introduction/reaction prerequisite; remove only aggregate trade progress. His live position is not the saved placement pin. |
+| Broken Goron Sword / `Item_BrokenSword` | Carpenter Event58. | Biggoron takes it at `Npc_Goron_Biggoron_Adult/Event26`, reward Event232. This is not the broken Giant's Knife equipment actor. |
+| Prescription / `Item_Prescription` | Biggoron Event232. | King Zora takes it at `Npc_Zora_KingZora_adult/Event84`; retain thaw/access and his required post-Water conversation. A remote Prescription does not complete earlier trades. |
+| Eyeball Frog / `Item_EyeballFrog` | King Zora Event131 (Event87 was retry). | Scientist takes actual Frog at `Npc_Hylia_045_Adult/Event21`. C prevents spoilage and obsolete replacement farming; the unrelated diving game retains its timer/result. |
+| Eyedrops / `Item_EyeDrop` | Scientist Event26 (Event45 was retry). | Biggoron's movie `Dm_DeathMtTrail_0050/Event58` takes them, Event21 gives its assigned reward. That exchange must not initialize/reset a different remotely found Claim Check's wait. |
+| Claim Check / `Item_ClaimCheck` | Eyedrops movie Event21. | First successful receipt initializes the native timestamp once and saved started Bool. Biggoron's final Event123 requires actual Claim Check, elapsed 72 game hours and his own uncompleted check. Native Claim Check is retained after the final reward; native Knife takes stay skipped. |
+
+There are **twelve native source rewards**: two child and ten adult. Both Cuccos
+remain hatch conversions, not extra copies introduced to balance the pool.
+Biggoron's final reward already exists as a shuffled Gift check; it is not an
+additional trade-item copy or a reason to infer earlier exchanges.
+
+### Child hatch, Talon and the later Mask Shop
+
+Fresh native reads establish the child hatch callback is
+`Goto_HyruleCastle:Step03_01_Npc_Navi_StepStart`: it performs the Egg conversion,
+updates selected Cucco where needed and writes Step03_02. The native Challenge
+row attaches Navi at Step03_01. The castle hatch-stop graph writes
+`HyruleCastle_StopWeirdEggHatchTimer` from eight sensor areas; it is not a general
+persisted countdown interface. Remote acquisition needs the native hatch entry
+conditions, not a fabricated number of seconds or a forced conversion on pickup.
+
+Talon is a real saved event (`Talon_AfterWakeUp`), not historical Egg ownership.
+Malon's Egg grant, showing her Cucco, waking Talon, her ranch song and Talon's ranch
+game must be separated when the Egg moves. No early Letter shortcut should satisfy
+these. Preserve the physical castle/Talon route and native animation/consume order.
+
+The Kakariko guard's `ShowItem_ZeldaLetter` row is disabled once
+`Npc_Hylia_Soldier_003_GateOpen` is true. His flow and `Dm_Kakariko_0010` set that
+saved gate; `Npc_Hylia_Soldier_003/Event57` consumes the real Letter. Event129
+calls the Fire quest's Letter tail. That tail must not roll later story progress
+back when the Letter is delivered out of native order.
+
+The Letter is **not shown a second time at the Mask Shop**. The actual salesman is
+`Npc_Hylia_023_Shop_Child`, not the Bazaar's `Npc_Hylia_018_Shop_Child`.
+`HappyMaskShop_HasMask_Keaton` reads the saved guard gate plus mask loan stock;
+subsequent native loan/sale/debt progression is separate. The original logic's
+Letter-history plus Gate Open route must remain available after consumption;
+current Letter stock must not be required again. Masks themselves are not shuffled
+or moved into trade entries. Bazaar shield-sale gate references are not Mask Shop
+admission evidence.
+
+## Selector design: the same strip, no borrowed slots
+
+Extend `patch/trade_selector.py`'s accepted hidden-widget technique to all enabled
+identities, preserving each native actor, pouch actor and age flags. Add one real
+hidden actor-bound row per identity released from the shared native cell. Remove
+only those variants from that cell. Child-only keeps all native adult variants;
+adult-only keeps all native child variants; both releases all fourteen.
+
+The visible native pane geometry, navigation, equipment, bottles, masks and Amiibo
+stay unchanged. Both strip sorts must enumerate each owned enabled token exactly
+once. A token's row, displayed icon/name, assigned enum and actual shown actor must
+agree. Consuming/hatching one token changes only that identity's selection/stock;
+another owned token and ordinary item use must survive menu reopening and Continue.
+
+This is **RomFS-only feasible by the inherited adult implementation**; the child
+extension and full-capacity/age/consumption cases still require their own proof.
+Do not revive the rejected visible grid, reinterpret left/right menu navigation as
+variant cycling, or substitute an event that forces selection for player input.
+No Longshot code is currently indicated by the corrected design.
+
+## Independent transactions, receipts and no-spoil C
+
+Reuse `trade_handins`, `trade_availability`, `trade_receipts`, `trade_hatch`,
+`trade_claim`, `trade_no_spoil`, `trade_text` and the approved presence adapter.
+The table `trade_checks.toml` identifies native sources by flow/event, never by
+route order or actor placement index.
+
+- Require actual live input, native age/story/access and an uncompleted source.
+  Wrong item, refusal and failed reward admission neither consume input nor mark
+  completion. Commit once-state after the actual successful grant/consume path.
+- Pocket hatch is compatibility state, not a global substitute for check progress.
+  Child hatch must likewise not overwrite later castle/Talon state on duplication.
+- Receipt captures run after compiled bag/grant edits and use successful 0-to-1
+  stock changes. A duplicate, failed grant or reload does not initialize a hatch
+  or reset Claim's wait. No new normal get window inside a native scene.
+- C closes the three delivery starts, trade-only stops, native trade-counting
+  predicate, dream/warp/sleep/age/load loss paths and obsolete giver retries.
+  It does **not** remove shared minigame timers, Egg hatch or Claim's elapsed wait.
+- Claim's first actual receipt owns its timestamp. Eyedrops receipt/hand-in does
+  not stand in for that receipt; final reward completion is independent of sword
+  ownership. Retain Claim Check after the sword.
+
+The earlier parallel-clock investigation and timer-preserving help were withdrawn
+when the brief was corrected. They are not prerequisites or alternative shipped
+policies under C.
+
+## Provisional public choice and logic effects
+
+This track recommends **one choice**, not two independent booleans:
+`shuffle_trade_items = "off" | "child" | "adult" | "both"`, default **off**.
+Label: **Trade items anywhere (experimental)**.
+Provisionally approved help: “Shuffle child, adult, or both trade chains. Choose
+each held item from the quick-select strip. Eggs hatch normally. Adult ingredients
+do not spoil; Claim Check keeps its native three-day wait.” Requires Chest plus
+Gift (including the effective expanded gift kinds). The orchestrator approved this
+choice/name/default/help/dependency provisionally on 12 December; Kareem may
+overturn provisional product calls. Native hatch cardinality is also approved:
+two child and ten adult source rewards, not extra copies of either hatched Cucco.
+
+The choice lets child qualify independently without claiming adult acceptance.
+Nothing becomes release-ready until its corresponding rows pass. Do not expose an
+adult/both mode that silently holds its ingredients or leaves recipients inaccessible.
+
+Logic changes, enabled family only:
+
+1. Release exactly that family's native sources and item palette. Unselected
+   family remains native. Retain all counts and hatch conversions.
+2. Child: retain the native Egg-or-Cucco hatch/use route and the actual Talon-wake
+   access rules, without inventing a Cucco pool copy. Forward-only native scene
+   writes and the Castle-only Malon source preserve the later Talon/ranch route.
+   Letter opens only its own guard gate; Mask Shop access follows the saved gate,
+   not continued Letter ownership or possession of another trade item.
+3. Adult: replace native-chain `* Access` implications with actual input and real
+   recipient access. Preserve Epona/Talon, carpenter introduction and King Zora
+   thaw/post-Water conversation. Granny's sale follows her own Mushroom exchange.
+4. C makes adult ingredients persistent; no predecessor/recovery-license or timed
+   travel guarantee may be inferred for them. Retain native Claim wait as renewable
+   elapsed time, without treating it as earlier exchanges completed.
+5. Tracker must use per-item stock and per-check completion for independent trade
+   checks. Highest acquired trade tier is neither current stock nor collected
+   source; consumed input may still explain an already completed check.
+6. Off returns before trade source reads/transforms and omits the new choice from
+   effective settings serialization. Show complete generated-folder identity with
+   the same seed/settings against the base, not just native UI equality.
+
+Enabled seeds gain independent early-game and trade-chain placements and may have
+new spheres/dependencies. The beatability search must reject actual self-locks;
+it cannot justify native story branches or menu access not implemented in the mod.
+No unrelated fill algorithm, preset, default contents or version change is proposed.
+
+## Implementation written; acceptance pending
+
+- Family-scoped table rows and hidden strip widgets; no ordinary slot borrowed.
+- Two child and ten adult source rewards, independently recorded by saved source
+  flags; tracker completion reads those flags rather than a highest trade tier.
+- Child receipt, hatch and actual Cucco/Letter hand-ins; forward-only castle,
+  Talon, escape and Fire-intro scene writes. Letter admission is checked before
+  its scene can advance the surrounding castle story.
+- Castle Malon has a dedicated actor/schedule and reachable source-flow closure.
+  The native Ranch actor, flow and original castle hatch/Cucco bindings remain
+  unchanged; late acquisition cannot make an unclaimed Malon source disappear.
+- Adult no-spoil C, actual-input exchanges, independent first Claim receipt,
+  native wait and approved, separable Lost Woods presence adapter.
+- Three previously held timed-item actor mappings are scoped to adult/both.
+  The default actor table and unrelated palettes are not expanded.
+
+The working-set manifest adds the following native inputs. All five exist in the
+canonical RomFS and are absent from both layers of the current gate fixture; the
+fixture must be extended before a packed-source gate:
+
+- `Pack/Actor/Npc_Hylia_Malon_Child.pack.zs`
+- `Component/AIScheduleParam/Npc_Hylia_Malon_Child.game__component__AIScheduleParam.bgyml`
+- `Pack/Actor/Item_OddMushroom.pack.zs`
+- `Pack/Actor/Item_EyeballFrog.pack.zs`
+- `Pack/Actor/Item_EyeDrop.pack.zs`
+
+## Planned checks and player budget
+
+After final edits: scoped Ruff; focused synthetic state/selector/settings/world/
+tracker tests and their callers; focused native source/transform/allocation/event
+registration oracles; complete off-folder byte comparison. Synthetic inputs never
+come from decoded game data. Tests/builds require the fresh fail-closed player
+process check and constrained windowless BelowNormal execution from the brief.
+No full suite, sweep or broad dump gate without a separate GO.
+
+Proposed Longshot 4.x packet, **not yet staged**, private library baselines, slot 3,
+effective runtime skipper off. Each row is 1–3 minutes; total at most 15:
+
+| Row | Minutes | Required observation |
+| --- | ---: | --- |
+| Child receipt/strip/hatch | 3 | Real remote Egg with earlier Letter; both strip sorts and ordinary Items; normal native Egg-to-Cucco conversion without losing Letter. |
+| Talon/late Malon source | 2 | Prepared native hatch-complete baseline is explicitly not receipt/interval proof. Real Cucco wakes Talon; unclaimed Castle Malon source remains and grants once afterwards. |
+| Zelda source/capacity | 2 | Fourteen-held private diagnostic, unchanged grid, and real native Zelda source despite already owning a remote Letter; no extra get window or story rewind. |
+| Letter/Mask Shop/reload | 2 | Before Talon, show real Letter to guard; consume only Letter, open gate, use Mask Shop and retain access after same-process Save/Continue without Letter stock. |
+| Actual carpenter exchange/reload | 2 | Find live carpenter; wrong item/refusal leave Saw intact; real Saw-to-Broken-Sword exchange and saved once-state. |
+| Approved Lost Woods presence | 1 | Both recipients approachable, Fado moved and only the overlapping hostile absent; report only the actual exchanges observed. |
+| Claim after sword/native wait | 3 | Actually receive Claim after pre-owned sword, early refusal, ordinary three-day wait, one final reward and retained Claim. Persistence only if observed within budget. |
+
+The child packet is built and independently qualified: four private library
+baselines, slot 3, planned **3 + 2 + 2 + 2 = 9 minutes**. Save-table/opaque-byte
+preservation, exact stock, age, source-flag absence, unopened guard and sleeping
+Talon were checked. New source flags are initialized by the mod, never inserted
+into an old save. Adult baseline designs remain reserved, not built or played.
+Nothing is staged. No agent launcher; the maintainer uses the shared stager and
+owns bootcheck and every game launch.
+
+Drop the Lost Woods row first if Zelda needs a third minute, then the adult
+carpenter row if accepting child-only. Dropped/unperformed adult rows keep that
+family unaccepted. Stop UNCLEAR at the budget rather than extending it. This
+packet does not cover the full natural-source, interruption/recovery, later-mask,
+Ranch minigame/song or other-age matrix; no unobserved result is a played pass.
+
+## Verification so far
+
+Fresh read-only canonical flow/pouch/layout/graph probes completed successfully;
+two cached native graph decodes were used only after SHA-256 equality with the
+current dump. No game or real save was opened or modified. Native-menu analysis
+confirmed dynamic table-count iteration; it is supporting evidence, not a reason
+to revive the rejected grid. The managed native analysis handle was closed without
+saving. No runtime/executable instruction or game resource was patched.
+
+Final focused native selection: **28 passed in 47.75 seconds**. Focused synthetic
+tests and callers: **406 passed in 54.99 seconds**. Both used two xdist workers,
+one Clawshot worker, BelowNormal/windowless execution, fresh fail-closed process
+checks and the shared gate lock; Discord system mods were off. No full gate.
+
+The native composition oracle exposed two inherited integration gaps: rewired
+King Zora retries needed their actual reachable sub-flow dependency lists, and
+Anju's schedule could not use an unmeasured general AISchedule size formula.
+Retry metadata is rebuilt. Anju now follows the existing Mido pattern: verify a
+non-growing shape-preserving rewrite and retain its measured native allocation.
+The complete composed private-folder oracle now passes. No delivery-clock policy
+was re-derived or changed.
+
+The shipped headless Chromium UI lifecycle test passed: **one passed in 17.19
+seconds**. It imports the versioned canonical default string, enables Gifts,
+replays child/adult/both/off, checks canonical serialization and displayed share
+strings, then disables Gifts and verifies the dependent control is inactive.
+Private screenshot artifact names are `screenshots/trade-items-both.png` and
+`screenshots/trade-items-off.png`; both were inspected. This is app UI proof,
+not an in-game strip render or a played trade.
+
+Off-output comparison passed against the exact base `e3781935`: seed 30, identical
+Chest+Gift settings, open forest, songs anywhere, the Kokiri/Lost Woods/Deku Tree
+slice and Gohma goal. Both production fills passed beatability and wrote **86
+files**. Complete relative-path and SHA-256 comparison, including spoiler and
+play note: **zero missing, added or changed files**. This is one scoped control,
+not a sweep of every settings combination.
+
+Scoped Ruff formatting/lint passed on 25 repository Python files and five private
+helpers; the later UI fixture and private builder edits also passed scoped Ruff.
+All four touched TOML files, both private PowerShell files and bounded shell
+wrappers passed static parsing. No full synthetic suite or broad packed-source
+gate was run.
+
+One private both-family canary is built: **217 files, 24 beatability spheres**.
+Its controlled permutation starts from a production-valid fill; pool cardinality,
+location/tier/stock screens and the final beatability search remain enforced.
+The first candidate displaced an early Hookshot behind a native Longshot gate;
+the search rejected it before writing. The corrected cycle keeps that tool early.
+No product rule, screen, source count or clock was relaxed to admit the packet.
+
+The four child baselines passed independent read-only qualification against
+the generated-file hashes, native save schema and recorded byte edits. Their
+preparation uses the first Talon's stable actor Hash, preserves the receipt
+baseline's original bridge position and sets Sun's Song through its native
+`IsGet` flag only (songs have no stock cell). The 14-owned Zelda baseline is a
+capacity diagnostic, not an extra-pool-copy or acquisition claim.
+
+No game, launcher, headless runtime, staging or player acceptance is claimed.
+The runtime `mods:` load proof, child hatch/Talon/Letter/source behaviours,
+Claim wait after sword and live carpenter position still require their hand
+rows. The feature remains default-off and branch-only pending those results.

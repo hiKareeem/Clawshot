@@ -8,9 +8,9 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 
 from clawshot.census.gifts import FLOW_VERSIONS, flow_files
-from clawshot.formats import byml, evfl, zsdic
+from clawshot.formats import byml, evfl, rstb, zsdic
 from clawshot.patch import door_stage
-from clawshot.patch.gamedata import GAME_DATA_LIST
+from clawshot.patch.gamedata import GAME_DATA_LIST, BuiltFile
 from clawshot.patch.plan import PatchError
 from clawshot.patch.trade_handins import Check, load
 from clawshot.patch.write import FileChanges
@@ -162,3 +162,19 @@ def anju_schedule_transform(data: bytes) -> bytes:
     if not byml.same(byml.read(encoded), document.root):
         raise PatchError("Anju availability: schedule does not round-trip")
     return encoded
+
+
+def build_schedule(romfs: str | Path) -> BuiltFile:
+    """Keep the native allocation for a non-growing, shape-preserving Anju rewrite."""
+    root = Path(romfs)
+    dictionaries = zsdic.Dictionaries.from_romfs(root)
+    table = rstb.read(dictionaries.decompress(rstb.TABLE_PATH, (root / rstb.TABLE_PATH).read_bytes()))
+    original = (root / ANJU_SCHEDULE).read_bytes()
+    changed = anju_schedule_transform(original)
+    entry = table.get(ANJU_SCHEDULE)
+    if entry is None or len(original) > entry or len(changed) > len(original):
+        raise PatchError(
+            f"Anju schedule: native allocation cannot be retained: "
+            f"old={len(original)}, new={len(changed)}, entry={entry}"
+        )
+    return BuiltFile(ANJU_SCHEDULE, changed, len(original), len(changed), entry)

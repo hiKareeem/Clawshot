@@ -1,4 +1,4 @@
-"""Opt-in adult-trade quick-select entries, with the native Items grid unchanged.
+"""Opt-in trade quick-select entries, with the native Items grid unchanged.
 
 Each actor has a real table row and a bound but hidden pause widget. The native strip
 uses those rows independently; no ownership aliases, pool admission or public option.
@@ -8,6 +8,7 @@ import copy
 import hashlib
 import struct
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 from clawshot.formats import bffh, byml, rstb, sarc, zsdic
@@ -33,8 +34,22 @@ ADULT_ACTORS = (
     "Item_EyeDrop",
     "Item_ClaimCheck",
 )
-CHILD_ACTORS = frozenset(("Item_ZeldaLetter", "Item_AlarmCucco", "Item_WeirdEgg"))
-PANES = tuple(f"Pa_ItemIcon_{i:02d}" for i in range(25, 36))
+CHILD_ACTORS = ("Item_WeirdEgg", "Item_AlarmCucco", "Item_ZeldaLetter")
+PANES = tuple(f"Pa_ItemIcon_{i:02d}" for i in range(25, 25 + len(ADULT_ACTORS)))
+
+
+def selected_actors(mode: str) -> tuple[str, ...]:
+    if mode == "child":
+        return CHILD_ACTORS
+    if mode == "adult":
+        return ADULT_ACTORS
+    if mode == "both":
+        return (*ADULT_ACTORS, *CHILD_ACTORS)
+    raise PatchError(f"enabled trade selector mode must be child, adult or both, not {mode!r}")
+
+
+def panes(mode: str) -> tuple[str, ...]:
+    return tuple(f"Pa_ItemIcon_{i:02d}" for i in range(25, 25 + len(selected_actors(mode))))
 
 
 @dataclass(frozen=True)
@@ -45,7 +60,7 @@ class Build:
     new_member_size: int
 
 
-def table_transform(data: bytes) -> bytes:
+def table_transform(data: bytes, *, mode: str = "adult") -> bytes:
     document = byml.load(data)
     rows = document.root.get("ItemArray")
     if not isinstance(rows, list) or len(rows) != 24:
@@ -55,11 +70,12 @@ def table_transform(data: bytes) -> bytes:
         raise PatchError(f"{TABLE}: trade/Amiibo binding differs from supported native layout")
     actors = trade.get("Actor", [])
     indexed = {row.get("ActorShort"): row for row in actors}
-    if len(indexed) != len(actors) or set(indexed) != set(ADULT_ACTORS) | CHILD_ACTORS:
+    if len(indexed) != len(actors) or set(indexed) != set(ADULT_ACTORS) | set(CHILD_ACTORS):
         raise PatchError(f"{TABLE}: native trade identities differ: {sorted(indexed, key=str)}")
-    # Preserve child ordering/flags and the native trade cell; Amiibo and all other arrays stay native.
-    trade["Actor"] = [row for row in actors if row["ActorShort"] in CHILD_ACTORS]
-    for name, pane in zip(ADULT_ACTORS, PANES, strict=True):
+    selected = selected_actors(mode)
+    # Keep every unselected native variant and cell; each released identity gets its own strip binding.
+    trade["Actor"] = [row for row in actors if row["ActorShort"] not in selected]
+    for name, pane in zip(selected, panes(mode), strict=True):
         rows.append({"Actor": [copy.deepcopy(indexed[name])], "BtnName": pane})
     encoded = byml.dump(document)
     if difference := byml.difference(document.root, byml.read(encoded)):
@@ -67,7 +83,7 @@ def table_transform(data: bytes) -> bytes:
     return encoded
 
 
-def layout_transform(data: bytes, *, expected_sha256: str, enabled: bool = False) -> bytes:
+def layout_transform(data: bytes, *, expected_sha256: str, enabled: bool = False, mode: str = "adult") -> bytes:
     if not enabled:
         return data
     # Opaque animation/material records contain serialized pointers: qualify the exact input.
@@ -76,7 +92,7 @@ def layout_transform(data: bytes, *, expected_sha256: str, enabled: bool = False
         raise PatchError(f"{MEMBER}: unqualified layout input {actual}, expected {expected_sha256}")
     layout = bffh.Layout(data)
     old_count = len(layout.panes)
-    layout.append_parts_panes("Pa_ItemIcon_23", PANES)
+    layout.append_parts_panes("Pa_ItemIcon_23", panes(mode))
     rebuilt = bytearray(layout.to_bytes())
     # UIL206 initial-visible is bit0 at pane+0x38. Keep native widget bindings, but
     # skip drawing/navigation of the new parts just like native hidden equipment.
@@ -86,9 +102,10 @@ def layout_transform(data: bytes, *, expected_sha256: str, enabled: bool = False
     return bytes(rebuilt)
 
 
-def build(romfs: str | Path | None = None, *, enabled: bool = False) -> Build:
+def build(romfs: str | Path | None = None, *, enabled: bool = False, mode: str = "adult") -> Build:
     if not enabled:
         return Build({}, (), 0, 0)
+    selected_actors(mode)
     if romfs is None:
         raise PatchError("enabled trade selector requires a native RomFS")
     romfs = Path(romfs)
@@ -101,7 +118,7 @@ def build(romfs: str | Path | None = None, *, enabled: bool = False) -> Build:
     if MEMBER not in native:
         raise PatchError(f"{ARCHIVE}: missing {MEMBER}")
     files = dict(native)
-    files[MEMBER] = layout_transform(native[MEMBER], expected_sha256=LAYOUT_SHA256, enabled=True)
+    files[MEMBER] = layout_transform(native[MEMBER], expected_sha256=LAYOUT_SHA256, enabled=True, mode=mode)
     rebuilt = sarc.write(files)
     if sarc.read(rebuilt) != files:
         raise PatchError(f"{ARCHIVE}: selector archive does not read back")
@@ -116,4 +133,4 @@ def build(romfs: str | Path | None = None, *, enabled: bool = False) -> Build:
     if dictionaries.decompress(ARCHIVE, compressed) != rebuilt:
         raise PatchError(f"{ARCHIVE}: compressed selector archive does not read back")
     built = BuiltFile(ARCHIVE, compressed, len(archive_data), len(rebuilt), entry)
-    return Build({TABLE: table_transform}, (built,), len(native[MEMBER]), len(files[MEMBER]))
+    return Build({TABLE: partial(table_transform, mode=mode)}, (built,), len(native[MEMBER]), len(files[MEMBER]))

@@ -9,7 +9,11 @@ from clawshot.patch.plan import PatchError
 
 def fixture(count=1):
     actors = [
-        evfl.Actor("PouchSystemActor", actions=["EventTriggerAddOrRemovePouchContent"]),
+        evfl.Actor(
+            "PouchSystemActor",
+            actions=["EventTriggerAddOrRemovePouchContent"],
+            params={"EventMemberCreateMethod": 0},
+        ),
         evfl.Actor("SyntheticContinuation", actions=["Finish"]),
     ]
     events = [

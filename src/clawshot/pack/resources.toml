@@ -21,6 +21,11 @@ files = [
     "UI/Layout2Archive/Common.Product.100.Nin_Ounce_NVN2.blarc.zs", # R26: native UIL item parts/template
     "Component/AIScheduleParam/Npc_Kokiri_Mido_Child.game__component__AIScheduleParam.bgyml", # R18: kept-Mido schedule guard
     "Component/AIScheduleParam/Npc_Hylia_049_Adult.game__component__AIScheduleParam.bgyml", # R26: independent Anju checks
+    "Pack/Actor/Npc_Hylia_Malon_Child.pack.zs", # R30: Castle-only Malon source availability
+    "Component/AIScheduleParam/Npc_Hylia_Malon_Child.game__component__AIScheduleParam.bgyml", # R30: native Malon schedule
+    "Pack/Actor/Item_OddMushroom.pack.zs", # R30: mode-scoped adult token actor
+    "Pack/Actor/Item_EyeballFrog.pack.zs", # R30: mode-scoped adult token actor
+    "Pack/Actor/Item_EyeDrop.pack.zs", # R30: mode-scoped adult token actor
     "Logic/LostWood_Adult_Prefab_b5e7.logic.module.ainb", # R26: provisional trade NPC presence
     "Phive/NavMesh/LostWood_Adult.Nin_Ounce_NVN2.bphnm.zs", # R26: native same-polygon target
     "Phive/StaticCompoundBody/LostWood/LostWood_Adult_X0_Z0.Nin_Ounce_NVN2.bphsc.zs", # R26: native terrain floor
