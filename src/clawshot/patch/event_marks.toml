@@ -7,6 +7,7 @@
 #          census name of a check not randomizable today: its marks wait)
 #   item   the vanilla item actor(s) the words name ("|" between a progressive pair); a record, not read
 #   file   the message file in each language archive; label the message
+#   template (optional)  "prize" announces only the new prize, after validating the native marks.
 #   marks.<language>  fingerprint: first 16 hex digits of the sha256 of the line's raw text (event_lines.raw_text:
 #          text parts, and a declined-forms tag 201/10 as its first form, other tags left out); at: [start, length]
 #          per mark in that raw text, in code points, a declined-forms tag counting as its form's length.
@@ -2749,6 +2750,7 @@ check = "Market Bombchu Bowling First Prize"
 item = "Item_BombBag_Medium"
 file = "EventFlowMsg/Npc_Hylia_067_Shop_Child.msbt"
 label = "Talk_06"
+template = "prize"
 marks.CNzh = { fingerprint = "132be1713fbc9541", at = [[20, 4]] }
 marks.EUde = { fingerprint = "687732c121c93d90", at = [[38, 18]] }
 marks.EUen = { fingerprint = "de790f27a9dee754", at = [[45, 15]] }
@@ -2793,6 +2795,7 @@ check = "Market Bombchu Bowling First Prize"
 item = "Item_BombBag_Large"
 file = "EventFlowMsg/Npc_Hylia_067_Shop_Child.msbt"
 label = "Talk_22"
+template = "prize"
 marks.CNzh = { fingerprint = "9209cda869c67a1b", at = [[20, 5]] }
 marks.EUde = { fingerprint = "a15e0752ae93e34c", at = [[44, 17]] }
 marks.EUen = { fingerprint = "5a2b05a809f51173", at = [[47, 16]] }

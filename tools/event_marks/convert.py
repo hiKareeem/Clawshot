@@ -77,6 +77,8 @@ def build(
     messages: Mapping[str, Mapping[str, Mapping[str, list]]],
     known: set[str],
     census: Mapping[str, str],
+    *,
+    templates: Mapping[tuple[str, str, str], str] | None = None,
 ) -> tuple[list[dict], dict[str, int], list[str]]:
     """The data file's lines, counts, and problems (rows that map to no check or whose span is not found)."""
     problems: list[str] = []
@@ -124,6 +126,10 @@ def build(
         )
         entry.setdefault("marks", {})[language] = {"fingerprint": event_lines.fingerprint(line), "at": at}
     _cross_check_overlaps(lines.values(), problems)
+    if templates:
+        for key, template in templates.items():
+            if key in lines:
+                lines[key]["template"] = template
     return [lines[k] for k in sorted(lines, key=lambda k: (k[1], k[2], k[0]))], counts, problems
 
 
@@ -154,6 +160,7 @@ HEADER = """\
 #          census name of a check not randomizable today: its marks wait)
 #   item   the vanilla item actor(s) the words name ("|" between a progressive pair); a record, not read
 #   file   the message file in each language archive; label the message
+#   template (optional)  "prize" announces only the new prize, after validating the native marks.
 #   marks.<language>  fingerprint: first 16 hex digits of the sha256 of the line's raw text (event_lines.raw_text:
 #          text parts, and a declined-forms tag 201/10 as its first form, other tags left out); at: [start, length]
 #          per mark in that raw text, in code points, a declined-forms tag counting as its form's length.
@@ -174,6 +181,8 @@ def dumps(lines: Sequence[dict], counts: Mapping[str, int]) -> str:
         out.append("[[line]]")
         for key in ("check", "item", "file", "label"):
             out.append(f"{key} = {_quote(line[key])}")
+        if "template" in line:
+            out.append(f"template = {_quote(line['template'])}")
         for language, value in sorted(line["marks"].items()):
             at = ", ".join(f"[{a}, {n}]" for a, n in value["at"])
             out.append(f'marks.{language} = {{ fingerprint = "{value["fingerprint"]}", at = [{at}] }}')
@@ -206,7 +215,13 @@ def main(argv: Sequence[str]) -> int:
     rows = read_rows(sheets)
     known, census = check_keys()
     messages = dump_messages(romfs, {r["file"] + ".msbt" for r in rows})
-    lines, counts, problems = build(rows, messages, known, census)
+    # The sheet supplies marks, not the hand-authored replacement mode of an existing line.
+    templates = {
+        (line.check, line.file, line.label): line.template
+        for line in event_lines.load(OUT)
+        if line.template is not None
+    }
+    lines, counts, problems = build(rows, messages, known, census, templates=templates)
     if problems:
         print("\n".join(problems))
         return 1
