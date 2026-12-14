@@ -25,6 +25,8 @@ State fields:
   ``after_puzzles`` names reachable, unsolved silver-rupee puzzles required by a route; this never marks a
   puzzle or a check collected. ``silver_rupees_reason`` explains when shuffled silver sources disable projection.
   Conditional searches never collect shuffled placements or modify the seed's world.
+- marked or skipped checks with a false save read gain ``would_be_in_logic`` for review only. This uses the same
+  per-age test as ``in_logic`` but contributes nothing to open counts, supply details or area readiness.
 - each area gains ``in_logic``: ``{child, adult, either}``, the number of its open checks in logic for each.
 - ``state["vanilla_areas"]`` (spec D19, section 8): the fixed vanilla pick-ups, grouped by area like ``areas``
   (``name``, ``total``, ``collected``, ``unknown``, ``marked``, ``in_logic``, ``checks``). These are locations the
@@ -1391,8 +1393,8 @@ def _flag_open(
     totals, conditional = dict.fromkeys(AGE_KEYS, 0), dict.fromkeys(AGE_KEYS, 0)
     potential = None
     for entry in checks:
-        # Entries carry marked only where markable and skipped only where skippable.
-        if entry["collected"] is True or entry.get("marked", False) or entry.get("skipped", False):
+        hidden = entry.get("marked") or entry.get("skipped")
+        if entry["collected"] is True or (hidden and entry["collected"] is not False):
             continue
         if potential is None:
             potential = restock.search(restock.available) if restock.available else search
@@ -1401,6 +1403,10 @@ def _flag_open(
         budget = None if "rupees" in restock.available else restock.inv.rupees
         middle = {key: not now[key] and restock.access(potential, location, key, budget=budget) for key in AGE_KEYS}
         flags = {key: now[key] or middle[key] for key in AGE_KEYS}
+        if hidden:
+            # Marks and skips only hide rows; they never feed inventory. Reuse the open-row test for review.
+            entry["would_be_in_logic"] = flags
+            continue
         entry["in_logic"], entry["reachable_now"], entry["restock"] = flags, now, middle
         assumed, adjusted, requirements, held, puzzles = {}, {}, {}, {}, {}
         for key in AGE_KEYS:

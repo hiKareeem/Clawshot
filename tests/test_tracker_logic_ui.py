@@ -188,8 +188,7 @@ def test_clicking_a_check_the_save_cannot_read_marks_it(tmp_path):
 
 
 def test_a_markable_not_collected_check_has_the_toggle_and_keeps_in_logic_styling(tmp_path):
-    """tracker-auto-checks 3.2: a provisional track read of "not collected" stays open with Mark done; marked, it
-    shows as marked done like a marked unknown check. Round 21: the row itself is the toggle."""
+    """A provisional false read keeps the same mark toggle and finished status, with a distinct badge."""
     snap = snapshot()
     lake = snap["state"]["areas"][1]["checks"]
     lake.append(check("Maybe Gift", False, (True, True, True), markable=True))
@@ -198,6 +197,7 @@ def test_a_markable_not_collected_check_has_the_toggle_and_keeps_in_logic_stylin
     found = classes(rendered)
     assert not found["Maybe Gift"]["disabled"] and styled(rendered, "Maybe Gift") == "in"
     assert not found["Kept Gift"]["disabled"] and styled(rendered, "Kept Gift") == "marked"
+    assert "Unconfirmed" in found["Kept Gift"]["text"] and "Unconfirmed" not in found["Shop Item"]["text"]
     assert found["Far Chest"]["disabled"]  # not collected without markable: no toggle
     assert rendered["posts"] == [{"route": "tracker-mark", "body": {"check": "Maybe Gift", "marked": True}}]
     unmark = tab(tmp_path, snap, actions=[{"check": "Kept Gift", "event": "click"}])
@@ -648,6 +648,102 @@ def at_age(age, *more):
 def notes_by_area(rendered, kind):
     """Area name -> its heading's ``kind`` ("ready" or "after") note texts, for each area that shows one."""
     return {head["name"]: head[kind] for head in rendered["areaHeads"] if head[kind]}
+
+
+REVIEW = {"id": "tracker-review-marks", "event": "click"}
+
+
+def review_snapshot(**options):
+    def gift(name, ages):
+        return check(name, False, marked=True, markable=True) | {
+            "basis": "track",
+            "kind": "gift",
+            "would_be_in_logic": dict(zip(AGE_ORDER, ages, strict=True)),
+        }
+
+    return listing(
+        [
+            area_with(
+                "Market",
+                gift("Bowling Prize", (True, False, True)),
+                gift("Gallery Prize", (False, True, True)),
+                gift("Locked Gift", (False, False, False)),
+                check("Shop Slot", None, marked=True),
+            ),
+            area_with("Field", check("Open Chest", False, (True,) * 3)),
+        ],
+        [
+            area_with(
+                "Lake",
+                pickup("Skipped Pickup", False, skipped=True, would_be_in_logic=dict.fromkeys(AGE_ORDER, True)),
+            )
+        ],
+        **options,
+    )
+
+
+def test_review_leaves_normal_counts_and_filters_alone_and_opens_only_matches_through_folds(tmp_path):
+    snap = review_snapshot()
+    prefs = {SHOW_KEY: "logic", FINISHED_KEY: "1", COLLAPSED_KEY: '["Market","Lake"]'}
+    normal = tab(tmp_path, snap, storage=prefs)
+    assert normal["review"] == [
+        "2 checks you marked would be in logic and are not confirmed by your save.",
+        "1 skipped check would be in logic.",
+        "Review marks and skips",
+    ]
+    assert [row["id"] for row in normal["checks"] if row["shown"]] == ["Open Chest"]
+    assert [head["text"] for head in normal["areaHeads"]] == [
+        "4 / 4 done · 0 in logic",
+        "0 / 1 done · 1 in logic",
+        "1 / 1 done · 0 in logic",
+    ]
+    point = {"check": "Bowling Prize", "event": "focus"}
+    review = tab(tmp_path, snap, storage=prefs, actions=[REVIEW, point])
+    shown = [row["id"] for row in review["checks"] if row["shown"]]
+    assert shown == ["Bowling Prize", "Gallery Prize", "Skipped Pickup"]
+    assert review["posts"] == [] and review["storage"] == prefs
+    assert [head["text"] for head in review["areaHeads"]] == [head["text"] for head in normal["areaHeads"]]
+    rows = classes(review)
+    words = "Marked by you. Your save does not confirm it."
+    assert words in rows["Bowling Prize"]["label"] and "Unconfirmed" in rows["Bowling Prize"]["text"]
+    assert "Unconfirmed" not in rows["Skipped Pickup"]["text"] and "confirm" not in rows["Shop Slot"]["label"]
+    detail = review["details"]["rows"]
+    assert detail["State"] == words and "Would be in logic" in detail["In logic"] and "Item" not in detail
+    back = tab(
+        tmp_path, snap, storage=prefs, actions=[REVIEW, {"id": "tracker-collapse-all", "event": "click"}, REVIEW]
+    )
+    assert back["checks"] == normal["checks"] and back["storage"] == prefs
+
+
+@pytest.mark.parametrize(
+    ("age", "gift"), [("child", "Bowling Prize"), ("adult", "Gallery Prize"), ("save", "Gallery Prize")]
+)
+def test_review_tracks_age_and_vanilla_visibility_and_undo_only_changes_one_mark(tmp_path, age, gift):
+    snap = review_snapshot(save_age="adult")
+    prefs = {VANILLA_KEY: "hidden"}
+    review = tab(tmp_path, snap, storage=prefs, actions=at_age(age, REVIEW))
+    warning = "1 check you marked would be in logic and is not confirmed by your save."
+    assert review["review"] == [warning, "Back to checks"]
+    assert [row["id"] for row in review["checks"] if row["shown"]] == [gift]
+    after = review_snapshot(save_age="adult")
+    row = next(c for c in after["state"]["areas"][0]["checks"] if c["id"] == gift)
+    del row["marked"]
+    row["in_logic"] = row.pop("would_be_in_logic")
+    actions = at_age(age, REVIEW, {"check": gift, "event": "click"})
+    undo = tab(tmp_path, snap, storage=prefs, actions=actions, after=after)
+    assert undo["posts"] == [{"route": "tracker-mark", "body": {"check": gift, "marked": False}}]
+    assert undo["review"] == [] and classes(undo)["Open Chest"]["shown"] and styled(undo, gift) == "in"
+
+
+def test_skips_alone_are_informational_and_unavailable_logic_never_claims_a_route(tmp_path):
+    snap = review_snapshot()
+    snap["state"]["areas"] = []
+    info = tab(tmp_path, snap, actions=[REVIEW])
+    assert info["review"] == ["1 skipped check would be in logic.", "Back to checks"]
+    assert classes(info)["Skipped Pickup"]["shown"]
+    for data in (snapshot(), unsaved(review_snapshot()), review_snapshot(available=False, reason="old seed")):
+        assert tab(tmp_path, data)["review"] == []
+    assert render_tracker(tmp_path, review_snapshot(), obs=True)["review"] == []
 
 
 def ordering():

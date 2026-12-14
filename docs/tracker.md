@@ -243,6 +243,14 @@ removes this seed and save folder's marks after asking. They live in
 `~/.config/clawshot`) on Linux. If that file cannot be read, the tracker warns, shows no marks and
 leaves the file alone until you change a mark.
 
+**Review marks and skips.** An **Unconfirmed** badge means you marked a check whose save record still
+says it wasn't collected. The record may be wrong. If you did the check, keep the mark. Checks shows
+how many such marks would be in logic for the selected age and counts reachable skips separately.
+Use **Review marks and skips** (or **Review marks** / **Review skips** if only one kind qualifies) to see
+just those rows, even in folded or hidden finished areas. **Back to checks** restores your view. Reviewing
+doesn't undo anything or change the open counts. Marks on checks without a readable record, like shop
+slots, don't need review.
+
 **Skipping checks.** A check your save does show, but which you do not mean to get (a windmill rupee, a
 heart piece you can do without), can be skipped: click it and it leaves the open list and the "in logic"
 counts; click it again to undo. A skipped check is shown struck through, never counts as collected, and
@@ -259,8 +267,7 @@ collected and shows its reward even in spoiler-free mode, as an opened chest doe
 marking by hand: the trade hand-ins, shops, and the gifts whose records do not tell (such as the 10 Big
 Poes and the 100 Gold Skulltula reward). Until each of these records has been confirmed in a played
 game, a gift it reads as not given yet keeps the square and can be marked done, and your mark on it stays
-(and keeps its reward hidden) until the record reads given. That square is the only sign that a record
-is still unconfirmed: no label or style shows it.
+(and keeps its reward hidden) until the record reads given. Such a mark gets the **Unconfirmed** badge.
 Ten records are confirmed so far: each read as given after Kareem got that gift on Longshot 3.0.0
 (2026-11-23). They are the Zora's River frogs' prizes for Zelda's Lullaby, Saria's Song and Sun's Song, the
 Hyrule Field moat item and the Song of Time, Malon's song, Talon's Cuccos, Sheik at the Temple of Time, the

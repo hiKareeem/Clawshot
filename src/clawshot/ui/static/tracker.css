@@ -105,6 +105,12 @@ body.tracker-transparent, body.tracker-transparent .tracker-cell { background: t
 .tracker-legend-item { display: inline-flex; align-items: center; gap: 6px; cursor: help; }
 .tracker-logic-note, .tracker-checks-status { color: var(--muted); font-size: 12px; margin: 4px 0; }
 .tracker-checks-status:empty { display: none; }
+.tracker-mark-notice:not([hidden]) { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0; }
+.tracker-mark-count { border-left: 3px solid var(--amber); padding: 5px 10px; background: var(--value); color: var(--fg); font-size: 14px; }
+.tracker-skip-count { color: var(--muted); font-size: 12px; }
+.tracker-mark-notice button { min-height: 28px; padding: 3px 12px; font-size: 13px; }
+.tracker-unconfirmed { flex: none; align-self: center; border: 1px solid currentColor; border-radius: 3px; padding: 0 4px; font-size: 11px; }
+.tracker-unconfirmed, .tracker-detail-unconfirmed dd:first-of-type { color: var(--amber); font-weight: 600; }
 .tracker-no-save { margin: 8px 0 18px; padding: 4px 18px 10px; border: 1px solid var(--border); background: var(--value); }
 .tracker-checks-status.tracker-no-save { padding: 8px 12px; color: var(--fg); font-size: 13px; }
 .tracker-no-save p { font-size: 14px; line-height: 1.5; }
