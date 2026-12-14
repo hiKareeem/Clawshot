@@ -1030,8 +1030,10 @@ spoiler settings keep their bytes.
 
 On, the Temple of Time pedestal's first pull becomes its own check, **Master Sword Pedestal**, which
 gives one ordinary shuffled item instead of the sword; progressive copies cannot go there. The
-reward uses the native nonblocking pouch receipt, without a separate get window, to preserve the
-white-faded handoff before the age write.
+reward uses the native nonblocking pouch receipt to preserve the white-faded handoff before
+the age write. Rauru's existing acquisition text also names the pedestal item separately,
+attributed to the Pedestal of Time; no second item is granted and no new scene window is added.
+A vanilla Master Sword at the pedestal adds no line. This deferred receipt is **built, not played**.
 Rauru's reward, the first-pull and first-arrival scenes and the Door's completion stay native. The
 **Master Sword** item (`Weapon_Sword_Master`) goes only to shuffled chests. The pedestal still moves
 Link between ages in both directions, and changing age neither gives nor removes the sword: adult
@@ -1060,8 +1062,9 @@ returned to child, then passed the second unowned pull that had frozen in an ear
 and immediately equipped a usable Master Sword; the owned child/adult round trip also passed.
 Exactly two unowned pulls were played, not three; the maintainer accepted the repeated-path coverage.
 The main v4 control also passed. These checks do not certify a full playthrough or finale refusal.
-The pedestal remains silent; no item window is inserted into the scene. Design, deviation and
-evidence: [Master Sword play record](../plans/rounds/r19-sword.md) and
+That played build credited the pedestal silently; the deferred source-naming text above is new
+and not covered by that pass. No item window is inserted into the white-faded handoff. Design,
+deviation and evidence: [Master Sword play record](../plans/rounds/r19-sword.md) and
 [Master Sword design](../plans/rounds/r18-master-sword-design.md).
 
 ## Door of Time and returning to child

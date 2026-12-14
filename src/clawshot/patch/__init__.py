@@ -460,6 +460,12 @@ def make_seed(
             ],
         )
 
+    if settings.shuffle_master_sword:
+        from clawshot.patch import pedestal_window
+
+        changes += (
+            pedestal_window.changes(romfs, out.placements, table, prior_changes=changes, location_actors=custom.actors),
+        )
     handoff = scene_handoff.build(romfs, skip_saria_farewell=settings.skip_saria_farewell, prior_changes=changes)
     changes += (handoff.changes,)
     new_files.update(handoff.new_files)

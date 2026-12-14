@@ -57,6 +57,7 @@ from clawshot.patch import (
     mido_schedule,
     ocarina,
     ocarina_pickup,
+    pedestal_window,
     pickup_builder,
     progressive,
     progressive_bonus,
@@ -157,6 +158,7 @@ def test_all_message_writers_preserve_each_others_native_archive_edits(romfs):
         "KF Midos Top Left Chest": "Light Arrows",
         "KF Midos Top Right Chest": "Progressive Hookshot",
         text.GATED_FAIRY_CHECKS[0]: "Boomerang",
+        digging.CHECK: "Boomerang",
     }
     seed = Seed(world, 27030002, settings, placements, list(placements), [])
     moved = event_lines.moved_lines(event_lines.load(), placements, {}, table.actor)
@@ -200,6 +202,15 @@ def test_all_message_writers_preserve_each_others_native_archive_edits(romfs):
         ("M13", key_text.changes(romfs, ["ForestTemple"])[path]),
         ("trade", trade_text.changes()[path]),
         ("M15", digging.changes(romfs, {digging.CHECK: DIGGING_REGISTRY_REWARD}, table)[path]),
+        (
+            "M16",
+            pedestal_window.changes(
+                romfs,
+                {master_sword.PEDESTAL: "Boomerang"},
+                table,
+                prior_changes=({master_sword.DOOR: master_sword.pedestal_transform(table.actor("Boomerang"))},),
+            )[path],
+        ),
     ]
     native = dictionaries.decompress(path, (romfs / path).read_bytes())
     native_files = sarc.read(native)
@@ -706,6 +717,7 @@ def flow_writers(request, romfs, public_handoff, trade_writers):
     def prior():
         return tuple(cached_changes(changes) for _, changes in steps)
 
+    steps.append(("pedestal_window", pedestal_window.changes(romfs, placements, table, prior_changes=prior())))
     handoff = scene_handoff.build(romfs, skip_saria_farewell=True, prior_changes=prior())
     steps.append(("scene_handoff", handoff.changes))
     if not trading:

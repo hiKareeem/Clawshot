@@ -7,6 +7,7 @@ import test_trade_text as trade_fixture
 from test_big_poe_lines import source_archive
 from test_hint_dungeon_names import shown
 from test_key_text import write_romfs
+from test_pedestal_window import authored_sources
 from test_progressive_carriers import DONOR_PACK, _archive, _pack, _registry_rows, _store
 from writer_pair_registry import FILES
 
@@ -24,6 +25,9 @@ from clawshot.patch import (
     hint_step,
     items,
     key_text,
+    keys,
+    master_sword,
+    pedestal_window,
     progressive_carriers,
     scrubs,
     story_gates,
@@ -123,6 +127,12 @@ def message_writers(romfs, seed, table, marks, digging_changes):
         "progressive_carriers": progressive_carriers.build(romfs).changes,
         "keys": key_text.changes(romfs, ["ForestTemple"]),
         "digging": digging_changes,
+        "pedestal_window": pedestal_window.changes(
+            romfs,
+            {master_sword.PEDESTAL: "Boomerang"},
+            table,
+            prior_changes=({master_sword.DOOR: master_sword.pedestal_transform(table.actor("Boomerang"))},),
+        ),
     }
     assert set(writers) == set(FILES["Mals/<language>.Product.110.sarc.zs"])
     return writers
@@ -239,7 +249,7 @@ def synthetic_messages(language, table):
         text.SHEIK_ARRIVAL_MESSAGES: dict.fromkeys(text.SHEIK_ARRIVAL_LABELS, [voice, "Old instructions."]),
         trials.MESSAGE_FILE: dict.fromkeys((trials.MESSAGE, trials.ZERO_MESSAGE), ["A barrier."]),
         GOSSIP_MESSAGES: {"SyntheticStone": [voice, "Old rumor."]},
-        key_text.GET_TEXT: {"UnchangedGet": ["Old pickup message."]},
+        key_text.GET_TEXT: {"UnchangedGet": ["Old pickup message."], "GetMessage": [msbt.Tag(2, 23)]},
         key_text.LOCATION_TEXT: {"ForestTemple": ["Forest Temple"]},
         **{
             member: {"Shop_03": [voice, "Shop offer."]}
@@ -316,6 +326,12 @@ def text_fixture(tmp_path_factory, zsdic_pack):
     chart = evfl.Flowchart(get_flow, [], [], [evfl.EntryPoint("Talk")])
     get_data = evfl.write(evfl.EventFlowFile(get_flow, flowchart=chart))
     (root / get_path).write_bytes(dictionaries.compress(get_path, get_data))
+    for flow, document in authored_sources(master_sword.MASTER).items():
+        if flow == "DoorOfTime":
+            grant = pedestal_window._event(document.flowchart, "Event115")
+            grant.params.update(IsSetMessageTargetActorName=True, IsEquipDIrect=True)
+        path = keys.flow_path(flow)
+        (root / path).write_bytes(dictionaries.compress(path, evfl.write(document)))
     marks = tuple(
         event_lines.Line(check, actor, *site, marks_by_site[site]) for site, (check, actor, _) in sites.items()
     )

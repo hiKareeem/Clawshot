@@ -38,7 +38,7 @@ label = "Master Sword shuffle (experimental)"
 kind = "boolean"
 group = "Items"
 # Played evidence: plans/rounds/r19-sword.md, final v4 acceptance (2026-11-20, Longshot 3.0.0 stable).
-help = "Off by default; needs shuffled chests and Free time travel on for now. The pedestal's first pull gives a shuffled item instead of the Master Sword. Unless you choose the Master Sword as a starting item, adult Link must find it in a shuffled chest. The pedestal still moves Link between ages. Played on Longshot 3.0.0: pulls without the sword, finding and using it in a chest, and pulls with it."
+help = "Off by default; needs shuffled chests and Free time travel on for now. The pedestal's first pull gives a shuffled item instead of the Master Sword. Unless you choose the Master Sword as a starting item, adult Link must find it in a shuffled chest. The pedestal still moves Link between ages. Played on Longshot 3.0.0: pulls without the sword, finding and using it in a chest, and pulls with it. Rauru's existing get text now also names the pedestal item separately; that deferred receipt is built, not played."
 enabled_when = [{ key = "shuffle", contains = "Chest", reason = "Shuffle chests to move the Master Sword." }]
 [shuffle_trade_items]
 label = "Trade items anywhere (experimental)"

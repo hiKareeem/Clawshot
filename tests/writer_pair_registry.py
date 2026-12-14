@@ -91,7 +91,7 @@ FILES = {
     "Event/EventFlow/Dm_SY_Get.bfevfl.zs": ("ocarina_receipt", "ocarina"),
     "Event/EventFlow/Dm_SY_GetInEvent.bfevfl.zs": ("gifts", "scrubs", "event_models", "bags", "ocarina", "trade"),
     "Event/EventFlow/Dm_SY_Get_WithoutPlayer.bfevfl.zs": ("ocarina_receipt", "ocarina"),
-    "Event/EventFlow/Dm_SageRoom_0005.bfevfl.zs": ("rewards", "event_models"),
+    "Event/EventFlow/Dm_SageRoom_0005.bfevfl.zs": ("rewards", "event_models", "pedestal_window"),
     "Event/EventFlow/Dm_TimeTemple_0130.bfevfl.zs": ("gifts", "event_models"),
     "Event/EventFlow/Dm_ZoraFountain_0030.bfevfl.zs": ("rewards", "event_models"),
     "Event/EventFlow/DoorOfTime.bfevfl.zs": (
@@ -116,6 +116,7 @@ FILES = {
         "bags",
         "ocarina",
         "trade",
+        "pedestal_window",
     ),
     "Event/EventFlow/Goto_HyruleCastle.bfevfl.zs": (
         "gifts",
@@ -166,6 +167,7 @@ FILES = {
         "story_gates",
         "progressive_carriers",
         "trade",
+        "pedestal_window",
     ),
     "Pack/Actor/Npc_Hylia_018_Shop_Adult.pack.zs": ("shops", "story_gates"),
     "Pack/Actor/Npc_Hylia_018_Shop_Child.pack.zs": ("shops", "story_gates"),
@@ -438,6 +440,106 @@ BASELINE_TESTS = {
 }
 
 COMPOSITION_TESTS = {
+    (
+        "bags",
+        "pedestal_window",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "big_poes",
+        "pedestal_window",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "custom_items",
+        "pedestal_window",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "dampe_refusal",
+        "pedestal_window",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "digging",
+        "pedestal_window",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "event_lines",
+        "pedestal_window",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "event_models",
+        "pedestal_window",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "giver_hint",
+        "pedestal_window",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "gifts",
+        "pedestal_window",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "gossip_hint",
+        "pedestal_window",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "keys",
+        "pedestal_window",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "ocarina",
+        "pedestal_window",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "pedestal_window",
+        "progressive",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "pedestal_window",
+        "progressive_bonus",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "pedestal_window",
+        "rewards",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "pedestal_window",
+        "scene_gifts",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "pedestal_window",
+        "scene_handoff",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "pedestal_window",
+        "scrub_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "pedestal_window",
+        "sheik_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "pedestal_window",
+        "static_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "pedestal_window",
+        "talon",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "pedestal_window",
+        "trials",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "pedestal_window",
+        "progressive_carriers",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "pedestal_window",
+        "story_gates",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "pedestal_window",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
     ("fortress", "king_zora"): (
         "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
     ),
@@ -2075,6 +2177,7 @@ COMPOSITION_TESTS = {
 }
 
 PRODUCER_CALLS = {
+    "pedestal_window.changes": 1,
     "_goggles.longshot_vines.changes": 1,
     "age.changes": 1,
     "bags.changes": 1,
@@ -2188,6 +2291,7 @@ NON_WRITING_CALLS = (
 
 
 PRODUCER_WRITERS = {
+    "pedestal_window.changes": ("pedestal_window",),
     "_goggles.longshot_vines.changes": ("longshot_vines",),
     "age.changes": ("age",),
     "bags.changes": ("bags",),
@@ -2304,6 +2408,9 @@ SINGLE_TARGETS = {
 # writer derives its allocations from all composed outputs; audit this extra output
 # explicitly rather than pretending it is a direct FileChanges producer.
 DERIVED_FILES = {
+    "pedestal_window": {
+        "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
+    },
     "progressive_carriers": {
         "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
     },
@@ -2337,6 +2444,52 @@ DERIVED_FILES = {
 # Explicit peer lists prevent a new writer from inheriting an old witness silently.
 # A sole direct writer has no peers; derived output names its actual finalizer.
 FILE_COMPOSITION_TESTS = {
+    ("pedestal_window", "Event/EventFlow/GetPouchContent.bfevfl.zs"): (
+        (
+            "custom_items",
+            "scene_gifts",
+            "scene_handoff",
+            "progressive_bonus",
+            "keys",
+            "progressive",
+            "bags",
+            "ocarina",
+            "trade",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("pedestal_window", "Event/EventFlow/Dm_SageRoom_0005.bfevfl.zs"): (
+        ("rewards", "event_models"),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("pedestal_window", "Mals/<language>.Product.110.sarc.zs"): (
+        (
+            "gifts",
+            "custom_items",
+            "dampe_refusal",
+            "talon",
+            "big_poes",
+            "scrub_hint",
+            "static_hint",
+            "giver_hint",
+            "event_lines",
+            "gossip_hint",
+            "sheik_hint",
+            "trials",
+            "keys",
+            "digging",
+            "story_gates",
+            "progressive_carriers",
+            "trade",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",),
+    ),
+    ("pedestal_window", "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs"): (
+        ("write.write",),
+        (
+            "tests/test_pedestal_window.py::test_common_writer_preserves_pedestal_messages_and_every_existing_allocation",
+        ),
+    ),
     ("progressive_carriers", "Mals/<language>.Product.110.sarc.zs"): (
         (
             "gifts",
@@ -2355,6 +2508,7 @@ FILE_COMPOSITION_TESTS = {
             "digging",
             "story_gates",
             "trade",
+            "pedestal_window",
         ),
         ("tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",),
     ),
@@ -2522,6 +2676,7 @@ FILE_COMPOSITION_TESTS = {
             "story_gates",
             "progressive_carriers",
             "trade",
+            "pedestal_window",
         ),
         (
             "tests/test_digging_text_composition.py::test_digging_text_composes_with_every_message_writer_in_every_language",
@@ -2635,6 +2790,7 @@ FILE_COMPOSITION_TESTS = {
             "digging",
             "progressive_carriers",
             "trade",
+            "pedestal_window",
         ),
         ("tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",),
     ),
@@ -2745,7 +2901,17 @@ FILE_COMPOSITION_TESTS = {
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
     ),
     ("trade", "Event/EventFlow/GetPouchContent.bfevfl.zs"): (
-        ("custom_items", "scene_gifts", "scene_handoff", "progressive_bonus", "keys", "progressive", "bags", "ocarina"),
+        (
+            "custom_items",
+            "scene_gifts",
+            "scene_handoff",
+            "progressive_bonus",
+            "keys",
+            "progressive",
+            "bags",
+            "ocarina",
+            "pedestal_window",
+        ),
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
     ),
     ("trade", "Event/EventFlow/Goto_HyruleCastle.bfevfl.zs"): (
@@ -2795,6 +2961,7 @@ FILE_COMPOSITION_TESTS = {
             "digging",
             "story_gates",
             "progressive_carriers",
+            "pedestal_window",
         ),
         ("tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",),
     ),
@@ -3010,6 +3177,7 @@ EXTERNAL_FACTORY_WRITERS = {"gifts.seed_setup": ("gifts",)}
 # These explicit pairs run in the trade-enabled native flow recipe, not the two
 # vanilla-source recipes. A new peer cannot inherit this list automatically.
 TRADE_FLOW_PAIRS = (
+    ("pedestal_window", "trade"),
     ("age", "trade"),
     ("bags", "trade"),
     ("custom_items", "trade"),
@@ -3057,6 +3225,7 @@ FLOW_PROFILE_OTHER_WITNESSES = {
         ("saria_farewell", "scene_gifts"),
         ("event_models", "saria_farewell"),
         *TRADE_FLOW_PAIRS,
+        ("pedestal_window", "scene_gifts"),
     ),
     "trade": (
         ("custom_items", "scene_gifts"),
@@ -3075,5 +3244,6 @@ FLOW_PROFILE_OTHER_WITNESSES = {
         ("saria_farewell", "zelda_courtyard"),
         ("scene_gifts", "zelda_courtyard"),
         ("scene_handoff", "zelda_courtyard"),
+        ("pedestal_window", "scene_gifts"),
     ),
 }
