@@ -182,6 +182,7 @@ class Settings:
     shuffle_100_token_reward: bool = DEFAULTS["shuffle_100_token_reward"]
     dungeon_rewards: bool = DEFAULTS["dungeon_rewards"]
     shuffle_master_sword: bool = DEFAULTS["shuffle_master_sword"]
+    shuffle_trade_items: str = DEFAULTS["shuffle_trade_items"]
     excluded_locations: tuple[str, ...] = tuple(DEFAULTS["excluded_locations"])
     bridge: str = DEFAULTS["bridge"]
     bridge_count: int = DEFAULTS["bridge_count"]
@@ -269,6 +270,12 @@ class Settings:
             raise ValueError("shuffle_hideout_keys must be a boolean")
         if self.shuffle_hideout_keys and "Chest" not in self.shuffle:
             raise ValueError("shuffle_hideout_keys moves the jail keys into shuffled chests: shuffle Chest")
+        if self.shuffle_trade_items not in ("off", "child", "adult", "both"):
+            raise ValueError("shuffle_trade_items must be off, child, adult or both")
+        if self.shuffle_trade_items != "off" and (
+            "Chest" not in self.shuffle or not {"Gift", "NPC"} & set(self.shuffle)
+        ):
+            raise ValueError("Trade items anywhere needs shuffled Chest and Gift")
         if type(self.shuffle_100_token_reward) is not bool:
             raise ValueError("shuffle_100_token_reward must be a boolean")
         # ``clawshot.patch.gifts.seed_setup`` expands Gift to NPC; an effective (spoiler) string names NPC.
@@ -375,6 +382,8 @@ class Settings:
             out["shuffle_hideout_keys"] = True  # absent when off: existing settings strings and logs keep their bytes
         if self.shuffle_master_sword:
             out["shuffle_master_sword"] = True
+        if self.shuffle_trade_items != "off":
+            out["shuffle_trade_items"] = self.shuffle_trade_items
         if self.shuffle_100_token_reward:
             out["shuffle_100_token_reward"] = True  # absent when off, like shuffle_hideout_keys
         if self.excluded_locations:

@@ -511,6 +511,7 @@ RECIPES: dict[str, tuple[int, Settings, dict]] = {
     "defaults": (1, Settings(), {}),
     "progressive_models": (1, Settings(), {"dev_strength_models": True}),
     "rupees": (1, Settings(shuffle=("Chest", "Gift", "Rupee"), songs="anywhere"), {}),
+    "trade": (1, Settings(shuffle=("Chest", "Gift"), shuffle_trade_items="both", songs="anywhere"), {}),
     "starting": (
         1,
         Settings(
@@ -605,6 +606,10 @@ WRITERS = {
     "starting": _EVERY_RECIPE | _modules("text", "start_items"),
     "rupees": _EVERY_RECIPE | _modules("gifts", "ocarina_pickup"),
     "progressive_models": _EVERY_RECIPE | _modules("text", "progressive_models"),
+    "trade": _EVERY_RECIPE
+    | _modules(
+        "gifts", "trade_child", "trade_handins", "trade_availability", "trade_claim", "trade_hatch", "trade_no_spoil"
+    ),
 }
 FLOW_WRITERS = frozenset().union(*WRITERS.values())
 

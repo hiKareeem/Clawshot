@@ -1,0 +1,59 @@
+# Physical option policy, applied only to its selected families. Off retains D31/R13.
+# Source facts: supported native build 1.1.1; plans/rounds/r30-trade-anywhere.md.
+# The two Cuccos are native Egg conversions, not additional source/pool rewards.
+destinations = ["Chest", "NPC", "Song", "Cutscene", "Boss"]
+
+[child]
+source = "Native Goto_HyruleCastle/Event35 and Dm_HrlCastle_0050/Event59; preserve Talon/Cucco and Letter/guard interactions. Castle Malon's independent saved source flag preserves her uncollected reward after a remote Egg. Native hatch, not Letter ownership, still enables Talon."
+[child.sources]
+"HC Malon Egg" = "Weird Egg"
+"HC Zeldas Letter" = "Zeldas Letter"
+[child.locations]
+"HC Malon Egg" = "is_child"
+"HC Zeldas Letter" = "is_child"
+[child.exits]
+"Market Mask Shop Storefront" = "'Kakariko Village Gate Open'"
+
+[adult]
+source = "Native trade_checks.toml source/consume identities and trade_availability routes; independent saved source flags and actual held inputs replace the scalar chain. Kareem approved persistent ingredients and Fado/Skull Kid presence changes, 2026-12-12. Native ages, thaw, Anju's Epona/Talon gates, the carpenter's free introduction and Claim's elapsed wait remain."
+[adult.sources]
+"Kak Anju as Adult" = "Pocket Egg"
+"Kak Anju Trade Pocket Cucco" = "Cojiro"
+"LW Trade Cojiro" = "Odd Mushroom"
+"Kak Granny Trade Odd Mushroom" = "Odd Potion"
+"LW Trade Odd Potion" = "Poachers Saw"
+"GV Trade Poachers Saw" = "Broken Sword"
+"DMT Trade Broken Sword" = "Prescription"
+"ZD Trade Prescription" = "Eyeball Frog"
+"LH Trade Eyeball Frog" = "Eyedrops"
+"DMT Trade Eyedrops" = "Claim Check"
+
+[adult.actors]
+"Odd Mushroom" = "Item_OddMushroom"
+"Eyeball Frog" = "Item_EyeballFrog"
+"Eyedrops" = "Item_EyeDrop"
+
+[adult.locations]
+"Kak Anju as Adult" = "is_adult and at_day"
+# A Pocket Egg can hatch into the required Cucco; it is not an extra pool reward.
+"Kak Anju Trade Pocket Cucco" = "is_adult and at_day and 'Wake Up Adult Talon' and Epona and (Pocket_Egg or Pocket_Cucco)"
+"LW Trade Cojiro" = "is_adult and Cojiro"
+"Kak Granny Trade Odd Mushroom" = "is_adult and Odd_Mushroom"
+"LW Trade Odd Potion" = "is_adult and Odd_Potion"
+"GV Trade Poachers Saw" = "is_adult and Poachers_Saw"
+"DMT Trade Broken Sword" = "is_adult and Broken_Sword"
+"ZD Trade Prescription" = "is_adult and 'King Zora Thawed' and Prescription"
+"LH Trade Eyeball Frog" = "is_adult and Eyeball_Frog"
+"DMT Trade Eyedrops" = "is_adult and Eyedrops"
+"DMT Biggoron" = "is_adult and Claim_Check"
+"Kak Granny Buy Blue Potion" = "is_adult and has_bottle and 'Odd Potion Access'"
+
+[adult.events]
+"Cojiro Access" = "is_adult and at_day and 'Wake Up Adult Talon' and Epona and (Pocket_Egg or Pocket_Cucco)"
+"Odd Mushroom Access" = "is_adult and Cojiro"
+"Odd Potion Access" = "is_adult and Odd_Mushroom"
+"Poachers Saw Access" = "is_adult and Odd_Potion"
+"Broken Sword Access" = "is_adult and Poachers_Saw"
+"Prescription Access" = "is_adult and Broken_Sword"
+"Eyeball Frog Access" = "is_adult and 'King Zora Thawed' and Prescription"
+"Eyedrops Access" = "is_adult and Eyeball_Frog"

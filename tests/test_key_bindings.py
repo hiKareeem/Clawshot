@@ -1,7 +1,6 @@
 """Synthetic event execution: source lifecycle, target attribution, native controls."""
 
 import copy
-from types import SimpleNamespace
 
 import pytest
 from test_mido_schedule import game_data as mido_game_data
@@ -679,7 +678,7 @@ def test_public_seed_preserves_named_key_credit_and_first_weapon_bag(tmp_path, z
     # The placement plan is invented; unrelated Sheik localization does not participate in this grant.
     # Keep the shared loader intact: lazy imports must not retain this world's empty table.
     empty_actors = patch_api.item_actors.loads("")
-    monkeypatch.setattr(patch_api, "item_actors", SimpleNamespace(load=lambda: empty_actors))
+    monkeypatch.setattr(patch_api.trade, "actor_table", lambda mode: empty_actors)
     monkeypatch.setattr(patch_api, "make_plan", lambda *args, overrides=None: plan)
     monkeypatch.setattr(text, "sheik_hint_changes", lambda *args: {})
 

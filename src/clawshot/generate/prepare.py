@@ -5,7 +5,7 @@ from collections.abc import Mapping
 from dataclasses import replace
 from typing import Any
 
-from clawshot.generate import entrances, key_families, rewards, swords, tokens, trials
+from clawshot.generate import entrances, key_families, rewards, swords, tokens, trade, trials
 from clawshot.generate import start as starting_inventory
 from clawshot.generate.fill import SHOP_ONLY_PREFIX, FillError, Settings
 from clawshot.generate.progressive import prepare_spec, restrict_settings
@@ -46,6 +46,7 @@ def prepare(spec: Mapping[str, Any], settings: Settings, *, seed: int = 0) -> tu
     ``gerudo_fortress`` and ``big_poe_count`` replace the world's settings of the same names (:data:`PHYSICAL_LOGIC`).
     """
     spec = _physical_settings(spec, settings)
+    spec = trade.prepare_spec(spec, settings)
     spec = rewards.prepare_spec(tokens.prepare_spec(prepare_spec(spec), settings), settings)
     spec = key_families.prepare_spec(spec, settings)
     spec = swords.prepare_spec(spec, settings)
@@ -94,6 +95,7 @@ def prepare(spec: Mapping[str, Any], settings: Settings, *, seed: int = 0) -> tu
         raise FillError("Master Sword shuffle needs the Temple of Time pedestal within the selected areas")
     settings = rewards.restrict_settings(world, tokens.restrict_settings(world, settings))
     settings = swords.restrict_settings(world, settings)
+    settings = trade.restrict_settings(world, settings)
     settings = key_families.restrict_settings(world, restrict_settings(world, settings))
     return settings, world
 

@@ -22,6 +22,7 @@ from clawshot.generate import Seed, Settings, from_placements, generate, key_fam
 from clawshot.generate import hints as stone_hints
 from clawshot.generate import names as location_names
 from clawshot.generate import tokens as token_policy
+from clawshot.generate import trade as trade_policy
 from clawshot.generate.fill import SWORD_PEDESTAL_SOURCE, shuffled_locations, validate_generation_settings
 from clawshot.patch import (
     bags,
@@ -40,6 +41,7 @@ from clawshot.patch import (
     shops,
     text,
     tokens,
+    trade,
     trials,
 )
 from clawshot.patch import events as chest_events
@@ -158,7 +160,7 @@ def make_seed(
         *trials.initial_values(seed, settings.trials_count),
     ]
     _, world = prepare(spec, settings, seed=seed)
-    table = item_actors.load()
+    table = trade.actor_table(settings.shuffle_trade_items)
     table.check(world.items)
     shuffled = shuffled_locations(world, settings)
     chests = [name for name in shuffled if world.locations[name].type == "Chest"]
@@ -387,6 +389,20 @@ def make_seed(
     if overlap := sorted(new_files.keys() & farewell_files.keys()):
         raise PatchError(f"Saria's farewell actor and another step both create {overlap}")
     new_files.update(farewell_files)
+    trade_checks = trade_policy.checks(settings.shuffle_trade_items)
+    trade_build = trade.build(
+        romfs,
+        {
+            name: custom.actors.get(name) or table.actor(out.placements[name])
+            for name in sorted(trade_checks)
+            if name in out.placements
+        },
+        mode=settings.shuffle_trade_items,
+    )
+    changes += trade_build.changes
+    if overlap := sorted(new_files.keys() & trade_build.new_files.keys()):
+        raise PatchError(f"trade sources and another step both create {overlap}")
+    new_files.update(trade_build.new_files)
     item_names: dict[str, str] = {}
     if out.hints:
         item_names, hint_changes = hint_step(romfs, out, table)
@@ -394,6 +410,7 @@ def make_seed(
     changes += (hookshot_hint_step(romfs, out),)
     changes += (trials.changes(romfs, seed=seed, count=settings.trials_count),)
     fast_files = (
+        *trade_build.files,
         *door.build(romfs, mode=settings.door_of_time, dungeon_rewards=settings.dungeon_rewards),
         *richard.build(romfs),
         *reward_bridge.build(romfs, mode=settings.bridge, count=settings.bridge_count),
@@ -443,6 +460,7 @@ def make_seed(
     changes += (key_changes,)
     plan, progressive_changes = progressive.changes(romfs, plan, prior_changes=changes)
     changes += (progressive_changes, bags.changes(romfs))
+    changes += trade_build.receipts
     # Both normal and camera-obstructed world receipts precede the shared keep-Time guard.
     if ocarina_delivery is not None and ocarina_delivery.receipt:
         changes += (ocarina_pickup.receipt_changes(romfs),)

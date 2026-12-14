@@ -1,0 +1,58 @@
+"""Headless Chromium proof of the shipped trade choice and its delivery dependencies."""
+
+from test_app import synthetic_run
+from test_ui import running_server
+from test_ui_browser import browser_page as browser_page
+from test_ui_browser import shot
+
+from clawshot.app import Jobs
+from clawshot.app.preferences import Preferences
+from clawshot.app.sharing import share_settings
+from clawshot.generate import Settings
+from clawshot.ui.server import Application
+from clawshot.world import load_spec
+
+
+def test_trade_choice_activates_with_gifts_and_replays_all_four_modes(browser_page, tmp_path):
+    from playwright.sync_api import expect
+
+    page = browser_page
+    app = Application(Jobs(synthetic_run), spec=load_spec(), preferences=Preferences(tmp_path / "paths.json"))
+    with running_server(app) as server:
+        page.goto(server.origin + server.prefix)
+        page.wait_for_function("() => document.documentElement.dataset.ready === 'true'")
+        page.get_by_role("button", name="No", exact=True).click()
+        page.locator('[data-screen="settings"]').click()
+        page.locator("#settings-string").fill(share_settings(Settings().to_string()))
+        with page.expect_response("**/api/import-settings") as initial:
+            page.locator("#apply-string").click()
+        assert initial.value.status == 200, initial.value.text()
+        choice = page.get_by_label("Trade items anywhere (experimental)", exact=True)
+        expect(choice).to_be_disabled()
+        expect(choice).to_have_value("off")
+        gift = page.locator('[data-setting="shuffle"] input[value="Gift"]').locator("xpath=..")
+        with page.expect_response("**/api/settings") as response:
+            gift.click()
+        assert response.value.status == 200, response.value.text()
+        expect(choice).to_be_enabled()
+        for mode in ("child", "adult", "both", "off"):
+            with page.expect_response("**/api/settings") as response:
+                choice.select_option(mode)
+            assert response.value.status == 200, response.value.text()
+            payload = response.value.json()
+            assert (
+                payload["settings_string"] == Settings(shuffle=("Chest", "Gift"), shuffle_trade_items=mode).to_string()
+            )
+            expect(page.locator("#settings-string")).to_have_value(payload["share_string"])
+            expect(choice).to_have_value(mode)
+            if mode == "both":
+                choice.scroll_into_view_if_needed()
+                shot(page, "trade-items-both.png")
+        with page.expect_response("**/api/settings") as response:
+            gift.click()
+        assert response.value.status == 200, response.value.text()
+        expect(choice).to_be_disabled()
+        payload = response.value.json()
+        assert payload["settings_string"] == Settings().to_string()
+        expect(page.locator("#settings-string")).to_have_value(payload["share_string"])
+        shot(page, "trade-items-off.png")

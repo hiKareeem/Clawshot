@@ -493,6 +493,35 @@ def test_a_song_container_the_scene_never_binds_emits_after_it_joins_the_event()
     assert emit.params["ELinkKey"] == "GetDemo" and out.events[emit.next].name == "Event9"
 
 
+def test_a_song_cleanup_subflow_keeps_its_offstage_without_starting_another_effect():
+    document = get_in_event()
+    document.flowchart.events[0].params = {"IsSleepXLink": True, "IsWaitEnd": True}
+    expected = copy.deepcopy(document)
+    expected.flowchart.actors[1].name = SONG_CONTAINER
+    data = evfl.write(document)
+    transformed = event_models.prop_transform(
+        "Dm_SY_GetInEvent", [(FLOWCHART, "Item_ZeldaLetter", "", SONG_CONTAINER)]
+    )(data)
+    assert evfl.read(transformed) == expected
+
+
+@pytest.mark.parametrize("use", ("unreferenced", "display", "mixed"))
+def test_a_missing_display_anchor_is_not_excused_as_cleanup(use):
+    document = get_in_event()
+    actor = document.flowchart.actors[1]
+    if use == "unreferenced":
+        document.flowchart.events = []
+        document.flowchart.entry_points[0].main_event = evfl.NONE
+    else:
+        actor.actions.append("EventPlayAS")
+        display = ActionEvent("SyntheticDisplay", 1, 1, params={"ASName": "SyntheticPose"})
+        document.flowchart.events = [display] if use == "display" else [*document.flowchart.events, display]
+    with pytest.raises(PatchError, match="never bound and never joins"):
+        event_models.prop_transform("Dm_SY_GetInEvent", [(FLOWCHART, "Item_ZeldaLetter", "", SONG_CONTAINER)])(
+            evfl.write(document)
+        )
+
+
 def test_a_song_container_on_a_timeline_gets_an_emit_clip_over_its_whole_presence():
     """Native timelines emit keys as clips (Dm_FinalBattle_BossIn, Dm_InsideGanonCastle_BossIn_Effect)."""
     data = evfl.write(presenting())

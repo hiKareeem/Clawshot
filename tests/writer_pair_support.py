@@ -109,6 +109,25 @@ def reaches(graph, start, target):
     return False
 
 
+def assert_handin_order(graph, accepted, grant, debit, done):
+    """Require reward-before-debit-before-commit on every accepted path, not arbitrary reverse reachability."""
+
+    def reachable_without(blocked):
+        pending, seen = [accepted], set()
+        while pending:
+            name = pending.pop()
+            if name == blocked or name in seen:
+                continue
+            seen.add(name)
+            pending.extend(graph.get(name, ()))
+        return seen
+
+    live = reachable_without(None)
+    assert {grant, debit, done} <= live, ("accepted hand-in lost a required effect", live)
+    assert debit not in reachable_without(grant), "debit bypasses grant"
+    assert done not in reachable_without(debit), "completion bypasses debit"
+
+
 def preserve_edits(path, before, after, graph, owners, owner):
     """Reject an earlier edit disappearing. Permit serial inserted guards, not arbitrary last-writer wins."""
     missing = object()

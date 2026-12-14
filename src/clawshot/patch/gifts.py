@@ -50,7 +50,6 @@ from clawshot.generate import Settings, prepare
 from clawshot.generate import tokens as token_policy
 from clawshot.generate.rewards import catalog as reward_catalog
 from clawshot.patch import bags, custom_items
-from clawshot.patch import items as item_actors
 from clawshot.patch.gamedata import GAME_DATA_LIST
 from clawshot.patch.items import ItemActors
 from clawshot.patch.key_targets import DUNGEON_TARGETS, DungeonGrant
@@ -1232,9 +1231,7 @@ def _table_end(data: Mapping, keep: Callable[[str, Mapping], bool]) -> int:
 
 
 def add_flags(tree: Mapping, names: Sequence[str]) -> None:
-    """Add a saved Bool per name to a parsed GameDataList, in place, and grow the save layout its MetaData gives:
-    progress.sav's entry table (``SaveDataOffsetPos[0]``, ``SaveDataSize[0]``) and the table of every saved entry
-    (``AllDataSaveOffset``, ``AllDataSaveSize``), each by one (key, value) pair per flag."""
+    """Add saved Bools, growing progress.sav's entry table and the table of every saved entry."""
     data, meta = tree["Data"], tree["MetaData"]
     file_end = _table_end(data, lambda t, e: int(e["SaveFileIndex"]) == SAVE_FILE)
     all_end = _table_end(data, lambda t, e: t not in UNSAVED_TYPES)
@@ -1251,7 +1248,12 @@ def add_flags(tree: Mapping, names: Sequence[str]) -> None:
             raise GiftPatchError(f"GameDataList already has an entry hashed like {name!r} ({key})")
         taken.add(key)
         new.append(
-            {"DefaultValue": False, "Hash": U32(key), "ResetTypeValue": I32(FLAG_RESET_TYPE), "SaveFileIndex": I32(0)}
+            {
+                "DefaultValue": False,
+                "Hash": U32(key),
+                "ResetTypeValue": I32(FLAG_RESET_TYPE),
+                "SaveFileIndex": I32(0),
+            }
         )
     data["Bool"].extend(new)
     grow = ENTRY_SIZE * len(new)
@@ -1452,6 +1454,9 @@ def logic_spec(spec: Mapping[str, Any], settings: Settings) -> Mapping[str, Any]
     An explicit native identity pin uses keep_vanilla and retains Blue Potion outside the fill.
     The tracker uses the same conversion through clawshot.patch.logic_world.
     """
+    from clawshot.generate import trade as trade_policy
+
+    spec = trade_policy.prepare_spec(spec, settings)
     if SHUFFLE not in settings.shuffle and "NPC" not in settings.shuffle:
         return spec
     spec = shopkeeper_spec(spec)
@@ -1638,10 +1643,17 @@ def seed_setup(
         settings,
         shuffle=tuple(dict.fromkeys(t for s in settings.shuffle for t in (GIFT_TYPES if s == SHUFFLE else (s,)))),
     )
+    from clawshot.patch import trade as trade_patch
+
     census, definitions = scan_gifts(romfs), census_definitions.load()
-    rules, actors = load(), item_actors.load()
+    rules, actors = load(), trade_patch.actor_table(settings.shuffle_trade_items)
     _, world = prepare(spec, settings)
     shuffled = seed_checks(world, census, definitions, rules, actors)
+    from clawshot.generate import trade as trade_policy
+
+    trade_checks = trade_policy.checks(settings.shuffle_trade_items)
+    if trade_checks:
+        shuffled += [name for name in world.locations if name in trade_checks and name not in shuffled]
     vanilla = {name: world.locations[name].vanilla for name in shuffled}
     chest_actors = {loc.vanilla_item for loc in scan(romfs) if loc.kind == CHEST}
     held = held_items(
@@ -1653,6 +1665,9 @@ def seed_setup(
         token_shuffle=token_policy.SHUFFLE in settings.shuffle,
         floor_kinds=floor_kinds(),
     )
+    if trade_checks:
+        trade_items = set(trade_policy.sources(settings.shuffle_trade_items).values())
+        held = {item: kinds for item, kinds in held.items() if item not in trade_items}
     songs = (SONG_TYPE,) if settings.songs == "song" else ()
     settings = replace(
         settings,
@@ -1663,6 +1678,7 @@ def seed_setup(
         },
         exclusive_location_types=tuple(t for t in settings.exclusive_location_types if t != SONG_TYPE) + songs,
     )
+    settings = trade_policy.restrict_settings(world, settings)
     dicts = zsdic.Dictionaries.from_romfs(Path(romfs))
     versions = {str(k): str(v) for k, v in read_romfs_byml(Path(romfs), dicts, FLOW_VERSIONS)["Versions"].items()}
     files = flow_files(Path(romfs), versions)
@@ -1684,7 +1700,7 @@ def seed_setup(
 
     location_actors = custom_items.foreign_actors(foreign or {})
     gift_step = seed_step(
-        shuffled,
+        [name for name in shuffled if name not in trade_checks] if trade_checks else shuffled,
         census,
         definitions,
         rules,

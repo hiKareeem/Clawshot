@@ -510,11 +510,38 @@ With `Gift`, the 40-token reward contributes **Bombchus (20)** to the pool and g
 assigned item, using the usual forty-token requirement and collected state. Without `Gift`,
 it stays the usual twenty-Bombchu bundle. Kareem passed the changed reward on Longshot rc.7
 on 2026-11-19; this does not certify every House reward or every possible replacement.
-The Weird Egg, Zelda's Letter and the adult trading items stay at their native checks.
-All fourteen share one trade inventory cell that shows a single owned item,
-adult items first (a child sees an owned adult item instead of the Cucco Talon must be shown), and every
-adult trade hand-in shows the item the previous native trade gave, as the logic assumes. Biggoron's
-final sword reward is still shuffled behind the native Claim Check.
+By default, the Weird Egg, Zelda's Letter and the adult trading items stay at their
+native checks. Biggoron's final reward is still shuffled behind the native Claim Check.
+
+**Trade items anywhere (experimental)** (`shuffle_trade_items`, CLI
+`--shuffle-trade-items`) offers `off`, `child`, `adult` and `both`; the default is
+`off`. It requires shuffled chests and gifts. Child adds the two source rewards
+(Weird Egg and Zelda's Letter); adult adds ten. The Cuccos hatch from their Eggs
+normally, rather than adding extra copies to the pool.
+
+Choose each held item from the **RB quick-select strip**, using By Type or Recently
+Selected. The visible Items grid does not expand or borrow equipment, bottle,
+mask or Amiibo cells. Each recipient still needs its actual input and normal age
+and access conditions; finding a later token does not imply completing earlier
+exchanges. Anju still needs the Talon/Epona prerequisites, and King Zora must be
+thawed. A source gives its assigned reward once, independently of other sources.
+Showing Zelda's Letter opens the Kakariko gate; the Mask Shop then uses that gate
+state, not a second copy of the Letter.
+
+With `adult` or `both`, adult ingredients do not spoil. Egg hatching and Claim Check's native three-day
+wait remain. The first successful Claim Check receipt starts that wait, not the
+Eyedrops exchange; collecting another copy does not restart it. Claim Check stays
+after the final reward. Fado moves slightly and one overlapping adult hostile
+Skull Kid is removed so both Lost Woods recipients remain usable.
+
+Deadline-free wording is **USen and EUen only**; other languages retain their
+native descriptions. Kareem played the adult strip/no-timer behavior and the child
+Talon, Zelda and guard interactions on Longshot 4.1.0. Independent Egg-from-chest
+receipt and the corrected no-Egg hatch rejection still need their replacement
+[acceptance rows](../plans/rounds/r30-trade-anywhere.md). Child Eggs use the native
+castle hatch area; Sun's Song/night is not required for that route. The full
+source shuffle remains an unreleased branch feature.
+The public option name and choice remain provisional.
 
 The Gerudo Membership Card stays at the captain under every preset and setting, never in the
 shuffled pool. Rescue four carpenters normally, or one with [Fast Fortress](#gerudo-fortress-carpenters),
