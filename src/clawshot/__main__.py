@@ -10,7 +10,7 @@ The opening movie is removed by default (fast start ``intro``); ``--skip`` alone
 ``--areas`` with ``--goal`` makes a slice: only those areas' regions, beaten when the goal holds (round 3's
 playtest: ``--areas KokiriForest LostWood InsideTheDekuTree --goal "'Defeat Queen Gohma'"``). ``--shuffle Gift`` also
 moves the event gifts that can be changed (``clawshot.patch.gifts``); the others keep their items.
-``--shuffle Scrub`` adds the four saved one-time scrub families; repeat vendors stay vanilla.
+``--shuffle Scrub`` adds the four saved one-time scrub families; fixed fees also cover the summoned scrub.
 ``--shuffle BossHeart`` adds the boss-heart pickups (off).
 ``--shuffle Freestanding`` adds the fourteen saved heart-piece floor checks (off).
 ``--shuffle Token`` (off) shuffles all 100 native Gold Skulltulas across explicitly played reward families
@@ -176,7 +176,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--shop-slots", type=int, help="0..8 shuffled shelves per shop (first native indices)")
     parser.add_argument(
-        "--scrub-prices", choices=("vanilla", "fixed"), help="price policy for supported shuffled once-sale scrubs"
+        "--scrub-prices",
+        choices=("vanilla", "fixed"),
+        help="with Scrub shuffle, price policy for one-time sales and the scrub summoned by a Scrub Business Seed",
     )
     parser.add_argument("--scrub-price", type=int, help="fixed scrub fee, 0..1000 rupees (default 10)")
     parser.add_argument(
@@ -224,6 +226,12 @@ def main(argv: list[str] | None = None) -> int:
         help="experimental: replace Saria's bridge farewell and gift animation with a plain item get (default off)",
     )
     parser.add_argument(
+        "--skip-deku-tree-story",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="experimental: shorten the Great Deku Tree's story after Gohma; keep the reward and farewell (default off)",
+    )
+    parser.add_argument(
         "--event-item-models",
         action=argparse.BooleanOptionalAction,
         default=None,
@@ -267,6 +275,7 @@ def main(argv: list[str] | None = None) -> int:
             ("skip", "fast_start"),
             ("skippable_story", "skippable_story"),
             ("skip_saria_farewell", "skip_saria_farewell"),
+            ("skip_deku_tree_story", "skip_deku_tree_story"),
             ("event_item_models", "event_item_models"),
             ("songs", "songs"),
             ("shop_prices", "shop_prices"),

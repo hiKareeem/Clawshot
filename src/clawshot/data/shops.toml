@@ -1851,10 +1851,24 @@ rule = "is_adult"
 source = "ShopParam release + DisplayShop availability, build e0f3ccfa; r5-shops.md"
 after = "This shelf opens as adult."
 
-[availability."Market Bazaar Item 5"]
-rule = "'Defeat King Dodongo'"
-source = "Npc_Hylia_018_Shop GoodsList[4].Release.SoldOutGameData=Get_StoneOfFire_IsCompleted_Exp; DisplayShop Event67/Event372"
-after = "Opens after defeating King Dodongo."
+# Bomb sales use the held-bag gate in DisplayShop, not a story release on the original Bazaar shelf.
+# The item's purchase rule follows it to any shelf; a different item placed here needs no bag.
+
+[purchase_rules."Buy Bombs (5) for 35 Rupees"]
+rule = "Bomb_Bag"
+source = "Kareem, 2026-12-13: any owned Bomb Bag; patch/story_gates.py replaces DisplayShop Event327/Event372 and removes the Bazaar Fire-completion release. Native funds/capacity stay."
+
+[purchase_rules."Buy Bombs (10)"]
+rule = "Bomb_Bag"
+source = "Kareem, 2026-12-13: bag-owned retail bomb eligibility; DisplayShop Event327/Event372, patch/story_gates.py. Native funds/capacity stay."
+
+[purchase_rules."Buy Bombs (20)"]
+rule = "Bomb_Bag"
+source = "Kareem, 2026-12-13: bag-owned retail bomb eligibility; DisplayShop Event327/Event372, patch/story_gates.py. Native funds/capacity stay."
+
+[purchase_rules."Buy Bombs (30)"]
+rule = "Bomb_Bag"
+source = "Kareem, 2026-12-13: bag-owned retail bomb eligibility; DisplayShop Event327/Event372, patch/story_gates.py. Native funds/capacity stay."
 
 [availability."Market Potion Shop Item 5"]
 rule = "Blue_Fire"

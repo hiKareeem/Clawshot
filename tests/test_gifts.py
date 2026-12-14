@@ -18,6 +18,7 @@ from clawshot.formats.evfl import (
 )
 from clawshot.generate import Settings, prepare
 from clawshot.generate.fill import allowed, shuffled_locations
+from clawshot.generate.rewards import catalog as reward_catalog
 from clawshot.patch import gifts
 from clawshot.patch import items as item_actors
 from clawshot.patch.gifts import GiftChange, GiftPatchError, Rule
@@ -261,6 +262,7 @@ def test_track_changes_no_gift_change_or_patched_flow():
 
 
 AUDIT_RECORD = "plans/tracker-auto-checks-audit.md"
+REWARD_AUDIT_RECORD = "plans/rounds/r30-tracker-boss-gate.md"
 FAILED_AUDIT = (  # spec tracker-auto-checks "Stays manual": failed the D2 audit
     "GC Rolling Goron as Adult",
     "Kak Anju as Adult",
@@ -285,18 +287,25 @@ PLAYED = {
 }
 
 
-def test_real_track_entries_are_accepted_only_where_played_cite_the_audit_and_sit_on_shuffled_world_checks():
+def test_real_track_entries_are_accepted_only_where_played_and_name_world_checks():
     rules = gifts.load()
     tracked = {name: rule for name, rule in rules.items() if rule.track}
-    assert len(tracked) == 51
     world = build_world(load_spec())
-    for name, rule in tracked.items():
-        assert name in world.locations, name
-        assert rule.cls != gifts.MORE, name
-        for entry in rule.track:
-            assert entry.accepted is (name in PLAYED), name
-            assert (entry.played_by is not None) is entry.accepted, name
-            assert entry.source.endswith(AUDIT_RECORD), name
+    groups = {
+        "ordinary": (AUDIT_RECORD, {name: rule for name, rule in tracked.items() if rule.cls != gifts.MORE}),
+        "dungeon rewards": (
+            REWARD_AUDIT_RECORD,
+            {name: rule for name, rule in tracked.items() if rule.cls == gifts.MORE},
+        ),
+    }
+    assert groups["dungeon rewards"][1].keys() == reward_catalog()["slots"].keys()
+    for label, (audit_record, group) in groups.items():
+        for name, rule in group.items():
+            assert name in world.locations, (label, name)
+            for entry in rule.track:
+                assert entry.accepted is (name in PLAYED), name
+                assert (entry.played_by is not None) is entry.accepted, name
+                assert entry.source.endswith(audit_record), (label, name, entry.source)
     assert not set(FAILED_AUDIT) & set(tracked)
 
 

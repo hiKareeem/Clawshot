@@ -36,6 +36,7 @@ State fields:
 Nothing is written anywhere: the seed's spoiler and the save are only read.
 """
 
+import ast
 import json
 import tomllib
 from collections import Counter
@@ -50,6 +51,7 @@ from clawshot.app.schema import validate
 from clawshot.generate import Settings
 from clawshot.generate.entrances import metadata as entrance_metadata
 from clawshot.generate.fill import shuffled_locations
+from clawshot.generate.rewards import catalog as reward_catalog
 from clawshot.patch import shops
 from clawshot.patch.logic_world import logic_world
 from clawshot.settings import shop_price
@@ -101,13 +103,15 @@ class CellMap:
 @dataclass(frozen=True)
 class StoryStep:
     """A saved logic name (``[story.<name>]``). ``vanilla_at`` limits item credit to its fixed source.
-    ``saved_only`` prevents the tracker projecting completion from reachable gear; ``after`` labels an area hint."""
+    ``saved_only`` keeps downstream completion saved; ``local_regions`` may project direct encounter references.
+    ``after`` labels an area hint."""
 
     flag: str
     source: str
     vanilla_at: str | None = None
     saved_only: bool = False
     after: str | None = None
+    local_regions: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -163,7 +167,12 @@ def load_mapping() -> Mapping_:
     }
     story = {
         name: StoryStep(
-            info["flag"], info["source"], info.get("vanilla_at"), bool(info.get("saved_only", False)), info.get("after")
+            info["flag"],
+            info["source"],
+            info.get("vanilla_at"),
+            bool(info.get("saved_only", False)),
+            info.get("after"),
+            tuple(info.get("local_regions", ())),
         )
         for name, info in data["story"].items()
     }
@@ -422,8 +431,8 @@ def search_items(inv: Inventory, world: World) -> list[str]:
 
 @dataclass(frozen=True)
 class VanillaRow:
-    """One fixed vanilla pick-up (spec D19). ``shared``: a shuffled check of the seed can also give the item, so
-    holding it does not say this location was taken (8.3; :func:`vanilla_rows` says how it is decided)."""
+    """One fixed vanilla pick-up (spec D19). ``shared``: another check can give the item, so ownership is ambiguous.
+    ``track`` reads a dungeon reward's native source receipt instead of its item, when version-compatible."""
 
     location: str
     label: str
@@ -434,6 +443,7 @@ class VanillaRow:
     item_label: str
     shared: bool
     kind: str
+    track: tuple[Any, ...] = ()
 
 
 def logic_reads(world: World) -> frozenset[str] | None:
@@ -505,6 +515,8 @@ def vanilla_rows(seed: Seed, world: World, scope: str | None = None) -> tuple[Va
     catalog = seeds.location_catalog()
     shown = names.item_names()
     rows = []
+    reward_sources = reward_catalog()["slots"]
+    same_version = seed.generator == f"clawshot {installed_version()}"
     for name, loc in world.locations.items():
         item = world.items.get(loc.vanilla) if loc.vanilla is not None else None
         if name in placed or item is None or not item.progression or loc.n64_only is not None:
@@ -531,7 +543,10 @@ def vanilla_rows(seed: Seed, world: World, scope: str | None = None) -> tuple[Va
                 item=loc.vanilla,
                 item_label=shown.get(loc.vanilla, loc.vanilla),
                 shared=any(_can_give(world, given, item.name) for given in pool),
-                kind=seeds._classify(name, place, described.ids if described else (), {}, {}, {})[0],
+                kind=seeds._classify(name, place, described.ids if described else (), {}, {}, {}, track=same_version)[
+                    0
+                ],
+                track=seeds._gift_track(name) if same_version and name in reward_sources else (),
             )
         )
     return tuple(rows)
@@ -598,7 +613,11 @@ def _reading(item: str, world: World, known: set[str], sources: Mapping[str, set
     return _Reading(kept, need, frozenset(tag for name, _ in kept for tag in sources.get(name, ())))
 
 
-def _collected(row: VanillaRow, inv: Inventory, reading: _Reading) -> tuple[bool | None, str | None]:
+def _collected(
+    row: VanillaRow, inv: Inventory, reading: _Reading, save: save_format.Save | None = None
+) -> tuple[bool | None, str | None]:
+    if row.track:
+        return (None, "no save read") if save is None else state._track(row.track, save)
     if row.shared:
         return None, f"A shuffled check of this seed can also give {row.item_label}."
     if row.item in inv.source_exceptions:
@@ -617,14 +636,20 @@ def _collected(row: VanillaRow, inv: Inventory, reading: _Reading) -> tuple[bool
 
 
 def vanilla_collected(
-    row: VanillaRow, inv: Inventory, world: World, mapping: Mapping_ | None = None
+    row: VanillaRow,
+    inv: Inventory,
+    world: World,
+    mapping: Mapping_ | None = None,
+    *,
+    save: save_format.Save | None = None,
 ) -> tuple[bool | None, str | None]:
     """(collected, reason when unknown) for a vanilla row (8.3), from the logic inventory: True when it counts the
     row's item (a fixed tier of a progressive item: the chain at that tier or higher, so Saria's Fairy Ocarina counts
     once the save holds the Ocarina of Time), False when every cell that could grant it was read, None when one was
-    not, the save has no cell for the item, or a shuffled check can also give it."""
+    not, the save has no cell for the item, or a shuffled check can also give it. Dungeon reward receipts read
+    ``save`` instead; ownership of any reward is not evidence of taking that source."""
     mapping = mapping or load_mapping()
-    return _collected(row, inv, _reading(row.item, world, mapping.logic_names(), _unknown_sources(mapping)))
+    return _collected(row, inv, _reading(row.item, world, mapping.logic_names(), _unknown_sources(mapping)), save)
 
 
 def save_age(save: save_format.Save | None) -> str | None:
@@ -1016,6 +1041,93 @@ def _stock_hint(entry: Mapping[str, Any], search: Search, rule: Rule, after: str
     return notes
 
 
+def _story_world(world: World, mapping: Mapping_) -> World:
+    """Keep saved downstream gates separate from a reachable encounter's own rewards and exits."""
+    gates = {name: step for name, step in mapping.story.items() if step.saved_only}
+    projected = {
+        event.name: f"Tracker reachable: {event.name}"
+        for event in world.events
+        if event.name in gates and event.region in gates[event.name].local_regions
+    }
+    local: dict[str, dict[str, str]] = {}
+    for name, alias in projected.items():
+        for region in gates[name].local_regions:
+            local.setdefault(region, {})[name] = alias
+    compiler = None
+
+    class EncounterReferences(ast.NodeTransformer):
+        def __init__(self, aliases: Mapping[str, str]) -> None:
+            self.aliases = aliases
+            self.changed = False
+
+        def visit_Constant(self, node: ast.Constant) -> ast.expr:
+            if isinstance(node.value, str) and node.value in self.aliases:
+                self.changed = True
+                # Saved completion still suffices if the player has since spent the fight's supplies.
+                return ast.BoolOp(op=ast.Or(), values=[node, ast.Constant(self.aliases[node.value])])
+            return node
+
+    def encounter(rule: Rule, region: str) -> Rule:
+        nonlocal compiler
+        aliases = local.get(region)
+        if not aliases or rule.reads is not None and not aliases.keys() & rule.reads:
+            return rule
+        references = EncounterReferences(aliases)
+        tree = references.visit(ast.parse(rule.text, mode="eval"))
+        if not references.changed:
+            return rule
+        if compiler is None:
+            spec = world_spec()
+            helpers = (load_spec() if spec is None else spec).get("helpers", {})
+            compiler = Compiler(
+                ItemFacts(
+                    frozenset(world.items),
+                    tuple(name for name, item in world.items.items() if item.bottle),
+                    tuple(name for name, item in world.items.items() if item.medallion),
+                    tuple(name for name, item in world.items.items() if item.stone),
+                ),
+                {name: value if isinstance(value, str) else value["rule"] for name, value in helpers.items()},
+                world.settings,
+            )
+            # Preserve the existing here()/at() identities, as in the tracker's bean projection.
+            for event in world.events:
+                if event.source == "here()/at()":
+                    compiler.compile(f"at({event.region!r}, {event.rule.text})", None, "tracker story registry")
+            compiler.take_subrules()
+        return compiler.compile(ast.unparse(tree), region, "tracker encounter")
+
+    events = {}
+    for event in world.events:
+        if event.name in gates:
+            if event.name in projected:
+                events[id(event)] = replace(event, name=projected[event.name])
+        else:
+            rule = encounter(event.rule, event.region)
+            events[id(event)] = event if rule is event.rule else replace(event, rule=rule)
+    locations = world.locations
+    for name, location in world.locations.items():
+        rule = encounter(location.rule, location.region)
+        if rule is not location.rule:
+            if locations is world.locations:
+                locations = dict(locations)
+            locations[name] = replace(location, rule=rule)
+    regions = world.regions
+    for name, region in world.regions.items():
+        if name not in local and not any(event.name in gates for event in region.events):
+            continue
+        exits = []
+        for exit in region.exits:
+            rule = encounter(exit.rule, name)
+            exits.append(exit if rule is exit.rule else replace(exit, rule=rule))
+        region_events = [events[id(event)] for event in region.events if id(event) in events]
+        region_locations = [locations[location.name] for location in region.locations]
+        if exits != region.exits or region_events != region.events or region_locations != region.locations:
+            if regions is world.regions:
+                regions = dict(regions)
+            regions[name] = replace(region, exits=exits, events=region_events, locations=region_locations)
+    return replace(world, events=list(events.values()), regions=regions, locations=locations)
+
+
 class SeedLogic:
     """One loaded seed's logic, kept by the tracker session for as long as the seed stays loaded. The search is
     rebuilt only when the inventory changes (3.5)."""
@@ -1050,7 +1162,8 @@ class SeedLogic:
         }
         self._purchases: dict[int, dict[str, Any]] = {}
         self._prices: dict[str, dict[str, Any]] = {}
-        events = [event for event in world.events if event.name not in self._gates] if world is not None else []
+        gated_world = _story_world(world, mapping) if self._gates else world
+        events = list(gated_world.events) if gated_world is not None else []
         if world is not None and loaded.settings is not None:
             # Use the same native copies and pricing function as world.shops; never inspect shuffled placements.
             slots: dict[str, shops.Slot] = {}
@@ -1082,7 +1195,7 @@ class SeedLogic:
                 events.append(event)
                 # Identity joins local provenance only; the exposed location ID is still its stable world name.
                 self._purchases[id(event)] = {"location": name, "shop": slot.shop, "price": price}
-        self._world = replace(world, events=events) if self._gates or self._purchases else world
+        self._world = replace(gated_world, events=events) if self._purchases else gated_world
         self._after_searches: dict[str, Search] | None = None
 
     def vanilla(self, seed: Seed) -> tuple[VanillaRow, ...]:
@@ -1183,7 +1296,7 @@ class SeedLogic:
         grouped: dict[str, list[dict[str, Any]]] = {}
         bracelet_owned = (_Reader(save).stock("Armor_Child_Gauntlet_Goron") or 0) > 0
         for row, reading in self._vanilla_readings(seed):
-            collected, reason = _collected(row, inv, reading)
+            collected, reason = _collected(row, inv, reading, save)
             empty = (
                 row.location == "GC Darunias Joy"
                 and row.item == "Goron Bracelet"
@@ -1199,7 +1312,7 @@ class SeedLogic:
                 "kind": row.kind,
                 "dungeon": row.dungeon,
                 "collected": collected,
-                "basis": "inventory" if collected is not None else None,
+                "basis": (seeds.TRACK if row.track else "inventory") if collected is not None else None,
                 "vanilla": True,
                 "item": row.item,
                 "item_label": row.item_label,
@@ -1209,6 +1322,7 @@ class SeedLogic:
                 entry["basis"] = "empty_bonus"
             if collected is None:
                 entry["reason"] = reason
+            if collected is None or (collected is False and any(not flag.accepted for flag in row.track)):
                 entry["markable"] = True  # as for the seed's own `?` checks (tracker.state.markable)
                 if row.location in marked:
                     entry["marked"] = True

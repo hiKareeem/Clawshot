@@ -123,6 +123,8 @@ class World:
     the order of play. A world built directly keeps fixed tiers counting (``Item.tier``)."""
     entrances: tuple[tuple[str, str], ...] = ()
     """Canonical (outer mouth ID, inner dungeon ID) pairs; empty with native entrances."""
+    shop_item_rules: dict[str, Rule] = field(default_factory=dict)
+    """Purchase prerequisites belonging to the sold item, independent of its shuffled shelf and price."""
 
     @property
     def age_return(self) -> tuple[str, str] | None:

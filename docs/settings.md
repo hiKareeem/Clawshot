@@ -173,7 +173,7 @@ in chests only; see [Progressive items](#progressive-items).
 | `Chest` | 178 of 184 ordinary chests; changed chest grants work in game. Includes the played bridge bean, ranch Hookshot, late windmill Longshot, Field/Lake, four-torch Lake grotto, Valley grottos, Fortress underground, Fountain scarecrow and Well hidden-hole routes. Goron City's sign-puzzle platform is reached and left with the adult's short Hookshot (Kareem, Longshot 3.2.0); its Time Block is absent. The Well requires the Lens conservatively. Duplicate/failure copies and repeat chests stay unchanged. Treasure Chest Game reward swap is built but untested and held; its 11 game boxes stay unchanged. |
 | `Shop` | Ordinary shop shelves, native-display items only; slot swaps, restock and Castle Town purchases have in-game evidence. Bought goods (refills, ammo, Bombchus, bottle contents, hearts and magic jars) go only to shop shelves in every seed; no setting moves one to a chest, gift, scrub, floor pickup or Skulltula. Mask loans stay unchanged. |
 | `Gift` | Eligible NPC and song gifts, including Great Fairies, Kokiri shopkeeper, the adult Rolling Goron's and King Zora's tunic gifts, all seven frog checks, and the first paid item from Medigoron, Granny and the Wasteland carpet seller. These families have in-game evidence, not every individual swap. The shopkeeper's late window passed. See the remaining held checks below. |
-| `Scrub` | Four kinds of one-time Deku Scrub sale; repeat vendors unchanged. The adult Mirror Shield purchase that previously froze now finishes; other item/age combinations are not all played. |
+| `Scrub` | Four kinds of one-time Deku Scrub sale. Repeat stock is not shuffled. The adult Mirror Shield purchase that previously froze now finishes; other item/age combinations are not all played. |
 | `BossHeart` | Eight boss-heart checks, off by default. Limited to the floor palette below. King Dodongo's Hylian Shield grant/no-respawn was observed; not every combination. |
 | `Freestanding` | Fourteen anchored floor Heart Pieces, off by default; the same floor palette below. The Fairy Ocarina is admitted again: the Kakariko Impa's-house Heart Piece spot that gave an empty roof as original child in an earlier build passed on 2026-12-02. Ranch tower Hylian Shield collected/equipped with its saved Hash set; other surfaces, underwater pickup and complete reload coverage are not all verified. |
 | `Token` | All 100 native Gold Skulltulas, off in both presets; needs `Chest` (Token alone is refused). Admitted rewards: native tokens, fixed Boomerang/Hammer, shields/swords/boots/tunics, new empty/Milk bottles, all rupee colours, Heart Pieces/Containers, fixed Nut/Stick capacity, ordinary arrow/bomb/nut/stick bundles, Bombchus, magic jars/spells/arrows, Lens, Echo Gem, Double Defense, Scrub Business Seed, both ocarinas and (with `--songs anywhere`) the twelve songs. Core, packets 1–3 and the separate first-Time-ocarina part passed on rc.3; each catalogue member still needs its own native structural check, not every member/boundary was played. See `src/clawshot/data/token_rewards.toml`. Tokens spill only into shuffled chests; non-token grants add no token. The Field tree works by day, the ranch tower needs night/retrieval, and wetlands needs the child wall kill before the adult crate. |
@@ -627,8 +627,8 @@ uses the early caller handoff described below ([scene checks](../plans/rounds/r1
 | `--cheap-deku-shield` | Provisionally on: an actual Deku Shield in Kokiri shop costs 10 even without Shop shuffle. |
 | `--no-cheap-deku-shield` | Disables that independent discount. |
 | `--shop-slots 0..8` | Default 8: first N native shelf indices in each ordinary shop; remaining stock unchanged. |
-| `--scrub-prices vanilla` | Default: retain the supported one-time sales' 40/100-rupee fees. |
-| `--scrub-prices fixed --scrub-price 10` | Exact selected fee, range 0–1000, for the four supported shuffled once-sales only. |
+| `--scrub-prices vanilla` | Default: keep native prices for one-time sales and the summoned scrub. |
+| `--scrub-prices fixed --scrub-price 10` | With **Scrub** shuffle, pay the chosen fee (0–1000 rupees) for each of the four one-time sales and every offer from the scrub summoned by a Scrub Business Seed. |
 | `--fairy-prices vanilla` | Default: retain the six Great Fairy fees, 25/50/100/200/300/500 rupees. |
 | `--fairy-prices fixed --fairy-price 10` | One fee, 0–1000 rupees, at **all six fountains**, even without Gift shuffle. Unlike scrubs, unshuffled fairy gifts change too. |
 
@@ -638,6 +638,11 @@ requirement and the native 200/500/1000 wallet capacities, retaining release, re
 gates. These fields replay through CS1. The 10-rupee Kokiri shield/nuts purchase and restock were
 observed (R6-PRICES); partial shelves and fixed scrub fees are built/tested, not independently
 certified in game by that observation.
+
+With **Scrub** shuffle off, even a saved fixed fee has no effect. The summoned scrub keeps its
+usual stock and purchase requirements. Its offers are not guaranteed supplies in logic or the tracker.
+Other repeat vendors keep native prices, including the price of buying a Scrub Business Seed.
+[Summoned prices and play limits](../plans/rounds/r30-scrub-seed-prices.md).
 
 Great Fairy prices replay through CS1 and use the same 200/500/1000 wallet capacities.
 Fixed fees retain Lullaby, Din's Fire and entrance requirements; logic assumes rupees can be replenished,
@@ -742,6 +747,13 @@ finished normally and the Deku Tree's mouth was open. Shuffled own-dungeon map/c
 credit is a separate bug, not a failure of this map-access correction.
 
 ## Scene handoffs (experimental)
+
+`--skip-deku-tree-story` (app: **Shorten the Great Deku Tree's story after Gohma**) is off by default.
+On the first blue warp, it skips the Tree's opening speech, the two story scenes and the dialogue
+before the reward. The animation, actual dungeon reward, menu and Tree's farewell remain.
+Collect the separate boss heart pickup in Gohma's room; the warp won't give it to you.
+This does not skip the first meeting with the Tree or Saria's bridge farewell.
+`--no-skip-deku-tree-story` restores the full story. [Not yet played](../plans/rounds/r30-story-skips.md).
 
 `--skip-saria-farewell` (app: **Skip Saria's bridge farewell**) is off by default.
 It skips both the bridge farewell movie and its animated gift, then gives that location's
@@ -986,6 +998,9 @@ Link has no Master Sword until he finds it. Logic models that adult without a bl
 Biggoron Sword still counts where a sword is needed, and the final battle requires the owned Master
 Sword. The breakable Giant's Knife is preserved as equipment, but logic does not rely on its
 unmodelled durability to reach another check.
+The chest shows a separate item-get presentation of the Master Sword, rather than its equipped
+weapon actor. Finding it as a child does not make it usable before adulthood. This presentation
+change is built but not yet played; the pedestal and equipped sword's appearance are unchanged.
 
 It requires two existing settings ([Master Sword play record](../plans/rounds/r19-sword.md)):
 

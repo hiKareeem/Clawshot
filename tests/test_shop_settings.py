@@ -12,6 +12,7 @@ from clawshot.formats import evfl
 from clawshot.generate import Settings, generate, prepare
 from clawshot.generate.fill import shuffled_locations
 from clawshot.patch import scrubs, shops
+from clawshot.patch.plan import PatchError
 from clawshot.world.load import load_spec
 
 
@@ -126,6 +127,79 @@ def test_every_scrub_tier_changes_price_without_touching_payment_or_once_control
             events[sale.selection].params["Value"] = "Obj_Heart_Piece"
     restore_offer_guard(after)
     assert after == before
+
+
+def summoned_shop():
+    events = []
+    for name, (actor, fee) in scrubs.SUMMONED_OFFERS.items():
+        bottle = name in {"Event59", "Event109", "Event110"}
+        params = {
+            "Enemy_Scrub_Business": evfl.ActorIdentifier(scrubs.SUMMONED_FLOW, "seed"),
+            "DisplayActor" if bottle else "Actor": actor,
+            "Price": fee,
+            "SellerMessageId": f"Test:{name}",
+        }
+        helper = "Bottle" if bottle else "Consume"
+        events.append(evfl.SubFlowEvent(name, scrubs.FLOW, f"SimpleShopSub_Scrub_Business_Seed_{helper}", params=params))
+    dispatch = evfl.EntryPoint("Variable", 0, list(range(len(events))))
+    events.append(evfl.SubFlowEvent("Other", scrubs.FLOW, "OtherSale", params={"Price": 30}))
+    chart = evfl.Flowchart(scrubs.SUMMONED_FLOW, events=events, entry_points=[dispatch])
+    return evfl.EventFlowFile(chart.name, flowchart=chart)
+
+
+def scrub_edits(policy, fee):
+    settings = Settings(shuffle=("Chest", "Scrub"), scrub_prices=policy, scrub_price=fee)
+    spec, _, step = scrubs.seed_setup(load_spec(), settings)
+    assert spec["settings"]["scrub_sale_prices"].keys() == scrubs.SALES.keys()
+    return step(dict.fromkeys(scrubs.SALES, "Boomerang"))
+
+
+@pytest.mark.parametrize("fee", [0, 10, 201, 1000])
+def test_fixed_scrubs_price_all_summoned_offers_and_only_their_price_arguments(fee):
+    edits = scrub_edits("fixed", fee)
+    before = summoned_shop()
+    after = evfl.read(edits[scrubs.SUMMONED_PATH](evfl.write(before)))
+    offers = after.flowchart.events[:-1]
+    assert len(offers) == 13
+    for event in offers:
+        assert event.params["Price"] == fee
+        event.params["Price"] = scrubs.SUMMONED_OFFERS[event.name][1]
+    assert after == before  # Includes the unrelated price outside the menu dispatch.
+    common = evfl.EventFlowFile(scrubs.FLOW, flowchart=scrub_chart())
+    grants = {name for sale in scrubs.SALES.values() for name, _ in sale.grants}
+    changed = evfl.read(edits[scrubs.PATH](evfl.write(common))).flowchart
+    assert {e.name: e.params["Price"] for e in changed.events if e.name in grants} == dict.fromkeys(grants, fee)
+
+
+def test_vanilla_scrub_step_keeps_previous_bytes_and_neither_off_path_writes_summoned_shop():
+    edits = scrub_edits("vanilla", 75)
+    previous = scrubs.changes(dict.fromkeys(scrubs.SALES, "Item_Boomerang"))
+    assert edits.keys() == previous.keys() == {scrubs.PATH}
+    raw = evfl.write(evfl.EventFlowFile(scrubs.FLOW, flowchart=scrub_chart()))
+    assert edits[scrubs.PATH](raw) == previous[scrubs.PATH](raw)
+    assert scrubs.SUMMONED_PATH not in scrubs.changes({})  # Unshuffled guard, independent of any carried fee.
+
+
+@pytest.mark.parametrize("drift", ["actor", "fee", "helper", "missing", "duplicate", "extra"])
+def test_changed_summoned_dispatch_refuses_partial_or_misdirected_price_patch(drift):
+    document = summoned_shop()
+    chart = document.flowchart
+    offer = next(e for e in chart.events if e.name == "Event109")
+    calls = chart.entry_point("Variable").sub_flow_events
+    if drift == "actor":
+        offer.params["DisplayActor"] = "Other"
+    elif drift == "fee":
+        offer.params["Price"] = 99
+    elif drift == "helper":
+        offer.entry_point = "OtherSale"
+    elif drift == "missing":
+        calls.pop()
+    elif drift == "duplicate":
+        calls.append(calls[0])
+    else:
+        calls.append(len(chart.events) - 1)
+    with pytest.raises(PatchError, match=scrubs.SUMMONED_FLOW):
+        scrubs._summoned_fee(evfl.write(document), price=10)
 
 
 def test_cli_override_and_settings_replay_cover_all_three_fields(capsys):

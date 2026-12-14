@@ -52,10 +52,13 @@ def test_satisfied_mido_release_does_not_blame_the_story_for_another_failure():
     assert logic._stock_hint(entry, search, rule, after) == {}
 
 
+def test_bazaar_bombs_have_no_fire_quest_stock_release():
+    assert "Market Bazaar Item 5" not in logic._stock_rules(closed_world())
+
+
 @pytest.mark.parametrize(
     "name,items,phrase",
     [
-        ("Market Bazaar Item 5", ["Defeat King Dodongo"], "defeating King Dodongo"),
         ("Market Bombchu Shop Item 1", ["Defeat King Dodongo"], "defeating King Dodongo"),
         ("Market Potion Shop Item 5", ["Blue Fire", "Bottle"], "acquiring Blue Fire"),
         ("Kak Potion Shop Item 5", ["Blue Fire", "Bottle"], "acquiring Blue Fire"),

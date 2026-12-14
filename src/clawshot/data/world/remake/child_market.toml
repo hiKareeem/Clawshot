@@ -61,39 +61,38 @@ rule = "(at_night and 'Time Flows')"
 was = "at_night"
 source = "Eurogamer, 'all new changes': time does not flow until Link has met Zelda (event 'Time Flows')"
 
-# Richard the Lost Dog (round 21, cs21f; chain in plans/rounds/r21-npcs.md): the remake's quest starts only after
-# Zelda's Letter is shown to the guard at Kakariko's Death Mountain gate. Until then the woman keeps Richard with her
-# (by day at the north end of the square, at night both inside her back-alley house, as Kareem saw on 0.2.5).
+# Richard's own quest starts independently of the mountain gate or Zelda's Letter.
+# patch/richard.py activates its native giver/dog schedules and population without changing the mountain.
+# Night and the remake's clock still apply; reward and repeat handling stay native.
 [locations."Market Lost Dog"]
-rule = "is_child and (at_night and 'Time Flows') and 'Kakariko Village Gate Open'"
+rule = "is_child and (at_night and 'Time Flows')"
 was = "is_child and at_night"
-source = "Build e0f3ccfa (cs21f, static; tightening). Gate: the three findable Richards (Market_Child_Static Animal_Dog_Richard_01 2049679476173821084, 14327379207017884455, 14347642661140999207) are created by HrlMarket_Child_Dog_Prefab_7574 nodes 0/1/7 only when Npc_Hylia_Soldier_003_GateOpen AND NOT SubEvent_FindRichard_RichardRivival AND RandomAppear_0k (nodes 2-9, 29-31); her own Richard 4292840208460850313 is deleted by the same flag (Market_Child_Prefab_f3a2 node 2 <- node 17). GateOpen is written only by Npc_Hylia_Soldier_003 ShowItem_ZeldaLetter Event3 and Dm_Kakariko_0010 Event18 (the guard reading the letter); RSDB Challenge SubEvent_FindRichard DependFlagName is the same flag. Reward: SubEvent_FindRichard Event16 hands over Obj_Heart_Piece inside SubEvent_FindRichard_ClearEvent, whose three callers (SubEvent_FindRichard Event52, Event131; Npc_Hylia_052_Child Event37) all need Market_Npc_Hylia_052_Child_BringRichard, set only by 7574 node 10 when one of those Richards follows Link. Night: the quest talk reaches the reward on EventQueryTimeDivision case 1 (nightTalk_moving; Talk_28 of the retry branch tells Link to search at night); quest schedules (Pack/AIScheduleParam SubEvent_FindRichard_Ready_*) put her at AnchorAction3 (1.7,100.1,26.6) from 19:00 and Richard on his back-alley rail from 21:00 to 05:00. 'Time Flows': Eurogamer, 'all new changes'"
+source = "Kareem, 2026-12-13: no Letter/mountain prerequisite. patch/richard.py rebinds only SubEvent_FindRichard's Challenge dependency and the three readers in HrlMarket_Child_Dog_Prefab_7574 node2 / Market_Child_Prefab_f3a2 nodes7,14 to an unsaved true flag. Native Ready/Step01 participants move the giver to Action3 from19:00 and Richard to his back-alley rail from21:00. Native turn-in, revival/random choice and reward/repeat flows stay; night/clock remain. Native chain: plans/rounds/r21-npcs.md; approved changes: plans/rounds/r30-story-gates.md."
 
-# Bombchu Bowling: the alley lady lets Link play only once the Stone of Fire quest is complete (Dodongo's Cavern
-# beaten), and lends ten Bombchus per round. Prizes in order: Bombchus (first clear), a bigger Bomb Bag (second),
-# the Heart Piece (third), then a red rupee. OoT Randomizer's explosives are kept (the conservative rule; King
-# Dodongo's own rule asks for explosives anyway).
+# Bombchu Bowling admits any owned Bomb Bag, independently of King Dodongo or personal ammunition/strength.
+# The native game lends ten Bombchus and charges ten rupees. Native prizes and Gift normalization stay.
+# patch/story_gates.py replaces only Event137's story admission and its old closed-for-deliveries reply.
 
 [locations."Market Bombchu Bowling First Prize"]
 vanilla = "Bomb Bag (30)"
-rule = "has_explosives and 'Defeat King Dodongo'"
+rule = "Bomb_Bag"
 was = "has_explosives"
-source = "Native MiniGame_BombchuBowling rents10 Bombchus and opens only after Get_StoneOfFire quest completion. Unshuffled order is Bombchus, upgrade, heart; Gift shuffle normalizes First Prize to win1, Second Prize to win2, then native red-rupee filler (cs10a section40). Fixed native medium Bomb Bag contributes30 capacity; existing explosives/King Dodongo rule stays."
+source = "Kareem, 2026-12-13: any owned Bomb Bag; patch/story_gates.py replaces MiniGame_BombchuBowling Event137. Native Event104 rents10 Bombchus; Event39/51/117 fee10 unchanged. No owned Bombchus/strength needed for the loan. Native upgrade is30; Gift normalization keeps win1/win2; later filler unchanged."
 
 [locations."Market Bombchu Bowling Second Prize"]
-rule = "has_explosives and 'Defeat King Dodongo'"
+rule = "Bomb_Bag"
 was = "has_explosives"
-source = "flow MiniGame_BombchuBowling: Get_StoneOfFire_IsCompleted_Exp gates the game; GetPrise: third clear gives Obj_Heart_Piece (HeartPieceAnchor MiniGame_BombchuBowling_ClearThirdTime at (-22,110,9)); Nintendo Life heart piece guide: after Dodongo Cavern, one prize is a Heart Piece"
+source = "Kareem, 2026-12-13: bag-owned Bowling admission; patch/story_gates.py, native Event137/104. Native fee10, rental10 and reward order remain; unshuffled heart is win3, Gift's second check is win2."
 
 [locations."Market Bombchu Bowling Bombchus"]
-rule = "found_bombchus and 'Defeat King Dodongo'"
+rule = "Bomb_Bag"
 was = "found_bombchus"
-source = "flow MiniGame_BombchuBowling: Get_StoneOfFire_IsCompleted_Exp gates the game; GetPrise: first clear gives Item_BombchuBundle_Medium"
+source = "Kareem, 2026-12-13: bag-owned Bowling admission, no King Dodongo/personal Bombchu requirement; patch/story_gates.py. Native first-win Item_BombchuBundle_Medium and rental are unchanged."
 
 [locations."Market Bombchu Bowling Bomb"]
-rule = "has_explosives and 'Defeat King Dodongo'"
+rule = "Bomb_Bag"
 was = "has_explosives"
-source = "flow MiniGame_BombchuBowling: Get_StoneOfFire_IsCompleted_Exp gates the game; GetPrise: every clear after the third gives Obj_Rupee_Red"
+source = "Kareem, 2026-12-13: bag-owned Bowling admission; patch/story_gates.py. Native wins after the third retain Obj_Rupee_Red; no story completion is required to play."
 
 # Shooting gallery: the child prize is a bigger bullet bag, never the Slingshot (the gallery lends one).
 

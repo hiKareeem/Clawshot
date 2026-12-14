@@ -79,11 +79,11 @@ def test_kokiri_short_stock_and_bombchu_release_gates(spec):
     assert rule({"Defeat King Dodongo": 1}, "child", 1)
 
 
-def test_bazaar_bombs_and_blue_fire_keep_their_original_release_flags(spec):
+def test_bazaar_loses_story_release_but_blue_fire_keeps_its_gate(spec):
     world = build_world(spec)
     bombs = world.locations["Market Bazaar Item 5"].rule
-    assert not bombs({}, "child", 1)
-    assert bombs({"Defeat King Dodongo": 1}, "child", 1)
+    assert bombs({}, "child", 1)
+    assert bombs({"Bomb Bag": 1}, "child", 1)
     for name in ("Market Potion Shop Item 5", "Kak Potion Shop Item 5"):
         rule = world.locations[name].rule
         assert not rule({}, "adult", 1)

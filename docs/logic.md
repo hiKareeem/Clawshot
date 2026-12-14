@@ -494,6 +494,14 @@ The Well floor replacement passed recovery and once-only leave/return/Continue c
 Shadow's floor key always stays in its usual place, under every setting
 ([floor-key record](../plans/rounds/r19-keys.md)). See [key placement limits](settings.md#door-of-time-and-returning-to-child).
 
+Child Link can pass King Zora both ways after delivering Ruto's Letter. Fish is needed for Jabu-Jabu,
+not for the Fountain or the walk back. Coming from Lake Hylia can leave the River owl and the
+River-side Domain introduction for later. In new seeds, neither first visit nor a late diving win
+resets the quest from the Letter-reading step onward. The first prize and win record are unchanged.
+These guards have not been played and do not repair old saves. On older seeds, take the River route
+and win the diving game **before** handing over the Letter
+([story order and limits](../plans/rounds/r30-king-zora.md)).
+
 With dungeon rewards shuffled, the closed Door uses the three owned Stones rather than child boss
 completion, retaining the instrument/song/send-off prerequisites. Kareem opened it before Dodongo and
 Jabu were done, with no escape/moat scene. With only Emerald and Ruby owned, the Door stayed closed
@@ -532,10 +540,12 @@ requires Dodongo's completion and available night. Sources: `remake/child_hyrule
 Kareem verified Saria before Darunia and the Step03 escape/reload controls on Longshot on
 2026-11-13; Bombchu Shop's entrance correction remains native-data evidence.
 
-**Richard and Cojiro (0.2.6).** Richard the Lost Dog's Heart Piece also requires `Kakariko Village Gate Open`:
-the findable Richard exists only after the Kakariko gate guard has read Zelda's Letter; before that the owner keeps
-him (at night both stay in her back-alley house, as Kareem saw). Static event-data evidence, a tightening, not played
-([NPC record](../plans/rounds/r21-npcs.md)). `Cojiro Access` also requires `Epona`: Kareem found in game that
+**Richard and Cojiro.** In new seeds, Richard can be found at night once the world clock has started.
+Neither Zelda's Letter nor opening the Kakariko mountain gate is required. Richard's quest enables the owner's
+normal search schedule and the roaming dog without opening the mountain gate. The reward and repeat handling stay
+unchanged. This change has native-data and synthetic coverage, but has not been played
+([story-gate record](../plans/rounds/r30-story-gates.md)).
+`Cojiro Access` also requires `Epona`: Kareem found in game that
 woken adult Talon stays until Epona is freed from Ingo. Sources: `remake/child_market.toml`, `remake/gifts.toml`.
 
 **Song lessons and no-instrument safety.** Logic conservatively requires an Ocarina for all twelve

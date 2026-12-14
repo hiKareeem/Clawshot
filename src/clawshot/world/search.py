@@ -383,6 +383,20 @@ class Search:
                 mandatory[name] = low
         return mandatory
 
+    def _spot_rule(self, location: Location, item: str) -> Rule:
+        base = location.rule
+        purchase = self.world.shop_item_rules.get(item) if location.type == "Shop" else None
+        if purchase is None or base.never:
+            return base
+        if base.always:
+            return purchase
+        reads = None if base.reads is None or purchase.reads is None else base.reads | purchase.reads
+        return Rule(
+            f"({base.text}) and ({purchase.text})",
+            lambda counts, age, tod: base.fn(counts, age, tod) and purchase.fn(counts, age, tod),
+            reads,
+        )
+
     def collect_spheres(
         self,
         placements: Mapping[str, str],
@@ -398,7 +412,7 @@ class Search:
         self._call += 1
         order = {name: i for i, name in enumerate(self.world.locations)}
         self._spots_todo = [
-            _Spot(self._call, name, location)
+            _Spot(self._call, name, location, self._spot_rule(location, placements[name]))
             for name, location in self.world.locations.items()
             if name in placements
             and (name not in self.collected or not self._return_open and name not in self._child_collected)
@@ -414,18 +428,19 @@ class Search:
                 if spot.name in self.collected and (self._return_open or spot.name in self._child_collected):
                     continue
                 location = spot.location
+                rule = spot.rule
                 region = location.region
-                child = self._passes_age(region, location.rule, CHILD)
-                adult = self._passes_age(region, location.rule, ADULT)
+                child = self._passes_age(region, rule, CHILD)
+                adult = self._passes_age(region, rule, ADULT)
                 global_item = spot.name not in self.collected and (child or adult)
                 child_item = child and spot.name not in self._child_collected
                 if global_item or child_item:
                     found.append((spot, child_item, global_item))
                 else:
-                    if location.rule.reads is None:
+                    if rule.reads is None:
                         self._spots_todo.append(spot)
                     elif region in self.reached[CHILD] or region in self.reached[ADULT]:
-                        self._park((id(location),), spot, location.rule.reads, region)
+                        self._park((id(location),), spot, rule.reads, region)
                     else:
                         self._park((id(location),), spot, (), region)
             if not found:
@@ -440,7 +455,7 @@ class Search:
                     self._child_collected.add(spot.name)
                 self._collect_item(placements[spot.name], child=child, global_item=global_item)
                 if not self._return_open and not child:
-                    self._park((id(spot.location),), spot, spot.location.rule.reads or (), spot.location.region)
+                    self._park((id(spot.location),), spot, spot.rule.reads or (), spot.location.region)
             if sphere:
                 spheres.append(sphere)
 
@@ -451,6 +466,7 @@ class _Spot(NamedTuple):
     call: int
     name: str
     location: Location
+    rule: Rule
 
 
 def reachable(world: World, items: Iterable[str] = ()) -> Search:

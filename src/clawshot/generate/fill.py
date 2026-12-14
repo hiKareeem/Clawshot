@@ -197,6 +197,7 @@ class Settings:
     # Reserved for reading old off-valued settings; the enabled feature is withdrawn.
     skippable_story: bool = DEFAULTS["skippable_story"]
     skip_saria_farewell: bool = DEFAULTS["skip_saria_farewell"]
+    skip_deku_tree_story: bool = DEFAULTS["skip_deku_tree_story"]
     event_item_models: bool = DEFAULTS["event_item_models"]
     songs: str = DEFAULTS["songs"]
     shop_prices: str = DEFAULTS["shop_prices"]
@@ -314,6 +315,8 @@ class Settings:
             raise ValueError("Skippable story dialogue isn't available yet")
         if type(self.skip_saria_farewell) is not bool:
             raise ValueError("skip_saria_farewell must be a boolean")
+        if type(self.skip_deku_tree_story) is not bool:
+            raise ValueError("skip_deku_tree_story must be a boolean")
         if type(self.event_item_models) is not bool:
             raise ValueError("event_item_models must be a boolean")
         if not isinstance(self.forest, str) or self.forest not in CATALOG["forest"]:
@@ -380,6 +383,8 @@ class Settings:
             out["starting_items"] = list(self.starting_items)
         if self.starting_hearts:
             out["starting_hearts"] = self.starting_hearts
+        if self.skip_deku_tree_story:
+            out["skip_deku_tree_story"] = True
         if not self.event_item_models:
             out["event_item_models"] = False  # absent when on (the default): existing strings keep their bytes
         if self.starting_full_wallet:

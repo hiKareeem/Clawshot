@@ -1,11 +1,13 @@
-"""Chest-only next-tier grants, through the existing source-bound chest lifecycle.
+"""Chest-only progressive acquisitions with one frozen content-entry selection.
 
-The native guest model remains the base acquisition actor. Selection happens
-before the get window, so its name/text and the actual grant use the same tier.
-Native unshuffled callers and named dungeon-key bindings are not changed.
+Fixed wrapper identities carry that tier through native transitions; the receipt,
+guide and popup never consult later ownership or global message state. Bomb Bag
+carriers keep canonical ownership unchanged before this selection. Unshuffled
+native callers keep their original paths.
 """
 
 import copy
+import hashlib
 from collections.abc import Sequence
 from dataclasses import replace
 from pathlib import Path
@@ -19,103 +21,212 @@ from clawshot.patch.write import FileChanges
 from clawshot.progressive import CHAINS
 from clawshot.save import key as save_key
 
+_RECEIPTS = frozenset(
+    {
+        "GetPouchContentByActorNameForTreasureBox",
+        "GetPouchContentByActorNameForShowPickUpWindow",
+        "DisplayGetByActorName",
+    }
+)
+
+
+def _grant(family: str, tier: int | None = None) -> DungeonGrant:
+    name = family.replace(" ", "")
+    return DungeonGrant(name if tier is None else f"{name}_Tier{tier}", "Content")
+
 
 class _Compiler(keys._Compiler):
-    """Specialize content dispatch, retaining the key compiler's native source binding."""
+    """Select at source entry, then compile fixed native lifecycle/receipt paths."""
 
     def __init__(self, documents, rows, analyzed_rows, families):
-        self.families = {DungeonGrant(name.replace(" ", ""), "Content").id: name for name in families}
-        super().__init__(
-            documents, rows, analyzed_rows, [DungeonGrant(name.replace(" ", ""), "Content") for name in families]
-        )
+        self.families = {}
+        self.tiers = {}
+        self.receipts = {}
+        grants = []
+        for family in sorted(families):
+            self.families[_grant(family).id] = family
+            for index in range(len(CHAINS[family])):
+                grant = _grant(family, index)
+                self.tiers[grant.id] = family, index
+                grants.append(grant)
+        super().__init__(documents, rows, analyzed_rows, grants)
 
-    def clone_node(self, flow: str, index: int, target: str, mode: str) -> int:
-        if index != evfl.NONE and flow in (keys.SMALL, keys.BIG):
-            old = self.old_chart(flow).events[index]
-            if isinstance(old, evfl.SwitchEvent):
-                actor = self.old_chart(flow).actors[old.actor]
-                if actor.name == "PouchSystemActor" and actor.queries[old.query] == "EventQueryCanAddToPorch":
-                    # The chest's physical base actor may already be owned. It must not
-                    # turn the next-tier grant into the native display-only/full path.
-                    if (old.params or {}).get("Actor") != evfl.Argument("ContentName"):
-                        raise PatchError(f"{flow}/{old.name}: unexpected capacity gate {old.params}")
-                    return self.clone_node(flow, dict(old.cases)[0], target, mode)
-        result = super().clone_node(flow, index, target, mode)
-        if index != evfl.NONE and flow in (keys.SMALL, keys.BIG):
-            old = self.old_chart(flow).events[index]
-            if (
-                isinstance(old, evfl.SubFlowEvent)
-                and isinstance(self.chart(flow).events[result], evfl.SubFlowEvent)
-                and old.flowchart == "ActionGuide"
-                and (old.params or {}).get("ActorName") == evfl.Argument("ContentName")
-            ):
-                self.selected_argument(flow, result, target)
-        return result
+    def _selector_actor(self, chart: evfl.Flowchart) -> int:
+        actors = [
+            index
+            for index, actor in enumerate(chart.actors)
+            if actor.name == "GameDataActor" and not actor.secondary_name and actor.entry_point == evfl.NONE
+        ]
+        if not actors:
+            donors = [
+                actor
+                for actor in self.old_chart(keys.POUCH).actors
+                if actor.name == "GameDataActor" and not actor.secondary_name and actor.entry_point == evfl.NONE
+            ]
+            if len(donors) != 1:
+                raise PatchError(f"{keys.POUCH}: expected one global GameDataActor donor, got {donors!r}")
+            actor = copy.deepcopy(donors[0])
+            actor.actions = []
+            actor.queries = []
+            actors = [len(chart.actors)]
+            chart.actors.append(actor)
+        if len(actors) != 1:
+            raise PatchError(f"{chart.name}: expected one global snapshot GameDataActor, got {actors!r}")
+        return actors[0]
 
-    def clone_entry(self, flow: str, name: str, target: str, mode: str) -> str:
-        if flow != keys.POUCH or name not in {
-            "GetPouchContentByActorNameForTreasureBox",
-            "GetPouchContentByActorNameForShowPickUpWindow",
-            "DisplayGetByActorName",
-        }:
-            return super().clone_entry(flow, name, target, mode)
-        key = (flow, name, target, mode)
-        if key in self.entries:
-            return self.entries[key]
-        chart = self.chart(flow)
-        chart.entry_point(name)  # Refuse a changed native contract before adding anything.
-        family = self.families[target]
+    def _select(self, chart: evfl.Flowchart, family: str, leaves: list[int]) -> int:
         tiers = CHAINS[family]
-        entry_name = f"Clawshot_{target}_{name}"
-        self.entries[key] = entry_name
-        ai, query = keys._operation(chart, "GameDataActor", "queries", "EventQueryIsGameDataBool")
+        target = _grant(family).id
+        actor = self._selector_actor(chart)
+        names = chart.actors[actor].queries
+
+        def query(name):
+            if name not in names:
+                names.append(name)
+            return names.index(name)
+
+        owned = query("EventQueryIsGameDataBool")
 
         def append(event):
-            event.name = f"Clawshot_{target}_{name}_{len(chart.events)}"
             index = len(chart.events)
+            event.name = f"Clawshot_{target}_Snapshot_{index}"
             chart.events.append(event)
             return index
 
-        grants = [append(evfl.SubFlowEvent("", "", name, params={"ActorName": tier.actor})) for tier in tiers]
-        # Highest acquired native item wins. IsGet survives upgrades and age changes,
-        # unlike the current equipment/stock view. Never re-grant a lower shared tier.
-        first = grants[0]
+        # Keep the canonical highest-owned, capped policy; only its timing changes.
+        first = leaves[0]
         for index, tier in enumerate(tiers):
             first = append(
                 evfl.SwitchEvent(
                     "",
-                    ai,
-                    query,
-                    [(0, grants[min(index + 1, len(tiers) - 1)]), (1, first)],
+                    actor,
+                    owned,
+                    [(0, leaves[min(index + 1, len(tiers) - 1)]), (1, first)],
                     {"GameDataName": f"IsGet.{tier.owned}", "Index": -1},
                 )
             )
         if family == "Progressive Magic":
-            _, has_magic = keys._operation(chart, "GameDataActor", "queries", "EventQueryIsGameDataInt")
             first = append(
                 evfl.SwitchEvent(
                     "",
-                    ai,
-                    has_magic,
-                    [(0, first), (1, first), (2, grants[-1])],
+                    actor,
+                    query("EventQueryIsGameDataInt"),
+                    [(0, first), (1, first), (2, leaves[-1])],
                     {"GameDataName": "PlayerStatus.MPMax", "Index": -1, "Value": 0},
                 )
             )
         if family in {"Progressive Strength", "Progressive Quiver", "Progressive Slingshot"}:
-            # Child Bracelet and weapon acquisition are independent of adult strength
-            # and ammunition capacity. Owning those upgrades must not skip either.
             first = append(
                 evfl.SwitchEvent(
                     "",
-                    ai,
-                    query,
-                    [(0, first), (1, grants[0])],
+                    actor,
+                    owned,
+                    [(0, first), (1, leaves[0])],
                     {"GameDataName": f"IsGet.{tiers[0].owned}", "Index": -1},
                 )
             )
-        chart.entry_points.append(evfl.EntryPoint(entry_name, first, grants))
+        return first
+
+    def bind(self, source: str, target: str) -> keys.Binding:
+        if target in self.tiers:
+            return super().bind(source, target)
+        key = source, target
+        if key in self.bindings:
+            return self.bindings[key]
+        family = self.families[target]
+        bindings = [self.bind(source, f"{target}_Tier{tier}") for tier in range(len(CHAINS[family]))]
+        rows = [self.row(binding.event) for binding in bindings]
+        root = Path(rows[0]["FlowchartFileName"]).stem
+        chart = self.chart(root)
+        source_id = hashlib.sha256(f"{source}\0snapshot".encode()).hexdigest()[:12]
+        event_name = f"Clawshot_Key_{target}_{source_id}"
+        if len(event_name.encode("utf-8")) >= 64:
+            raise PatchError(f"{source}: progressive binding exceeds String64: {event_name!r}")
+        entry_name = f"Clawshot_{target}_Snapshot_{source_id}"
+        leaves = []
+        for row in rows:
+            flow = Path(row["FlowchartFileName"]).stem
+            entry = row["EntryPointName"]
+            child = self.chart(flow)
+            arguments = {
+                str(value)
+                for index in keys._reachable(child, child.entry_point(entry).main_event)
+                for value in (getattr(child.events[index], "params", None) or {}).values()
+                if isinstance(value, evfl.Argument)
+            }
+            index = len(chart.events)
+            chart.events.append(
+                evfl.SubFlowEvent(
+                    f"Clawshot_{target}_Frozen_{index}",
+                    "" if flow == root else flow,
+                    entry,
+                    params={name: evfl.Argument(name) for name in sorted(arguments)},
+                )
+            )
+            leaves.append(index)
+        first = self._select(chart, family, leaves)
+        chart.entry_points.append(
+            evfl.EntryPoint(
+                entry_name,
+                first,
+                leaves,
+                variables=copy.deepcopy(chart.entry_point(rows[0]["EntryPointName"]).variables),
+            )
+        )
+        self.touched.add(root)
+        self.add_row(self.row_sources[bindings[0].event], event_name, root, entry_name)
+        binding = keys.Binding(source, target, event_name)
+        self.bindings[key] = binding
+        return binding
+
+    def clone_entry(self, flow: str, name: str, target: str, mode: str) -> str:
+        if flow != keys.POUCH or name not in _RECEIPTS:
+            return super().clone_entry(flow, name, target, mode)
+        family, _ = self.tiers[target]
+        key = family, name
+        if key in self.receipts:
+            return self.receipts[key]
+        chart = self.chart(flow)
+        chart.entry_point(name)
+        base = _grant(family).id
+        entry_name = f"Clawshot_{base}_{name}"
+        if any(entry.name == entry_name for entry in chart.entry_points):
+            raise PatchError(f"{flow}: frozen receipt collision: {entry_name}")
+        index = len(chart.events)
+        chart.events.append(
+            evfl.SubFlowEvent(
+                f"Clawshot_{base}_Receipt_{index}",
+                "",
+                name,
+                params={"ActorName": evfl.Argument("ActorName")},
+            )
+        )
+        chart.entry_points.append(evfl.EntryPoint(entry_name, index, [index]))
+        self.receipts[key] = entry_name
         self.touched.add(flow)
         return entry_name
+
+    def clone_node(self, flow: str, index: int, target: str, mode: str) -> int:
+        if index == evfl.NONE:
+            return index
+        old = self.old_chart(flow).events[index]
+        if flow in (keys.SMALL, keys.BIG) and isinstance(old, evfl.SwitchEvent):
+            actor = self.old_chart(flow).actors[old.actor]
+            if actor.name == "PouchSystemActor" and actor.queries[old.query] == "EventQueryCanAddToPorch":
+                if (old.params or {}).get("Actor") != evfl.Argument("ContentName"):
+                    raise PatchError(f"{flow}/{old.name}: unexpected capacity gate {old.params}")
+                return self.clone_node(flow, dict(old.cases)[0], target, mode)
+        result = super().clone_node(flow, index, target, mode)
+        if isinstance(old, (evfl.SubFlowEvent, evfl.SubFlowSwitchEvent)):
+            event = self.chart(flow).events[result]
+            family, tier = self.tiers[target]
+            chosen = CHAINS[family][tier].actor
+            called = old.flowchart or flow
+            if called == keys.POUCH and old.entry_point in _RECEIPTS:
+                event.params = dict(event.params or {}, ActorName=chosen)
+            elif called == "ActionGuide" and (old.params or {}).get("ActorName") == evfl.Argument("ContentName"):
+                event.params["ActorName"] = chosen
+        return result
 
     def rewrite_action(self, flow, original_index, index, event, target, mode):
         super().rewrite_action(flow, original_index, index, event, target, mode)
@@ -126,39 +237,8 @@ class _Compiler(keys._Compiler):
             and actor.actions[event.action] == "EventTriggerRequestOpenPickUpWindow"
             and (event.params or {}).get("ActorName") == evfl.Argument("ContentName")
         ):
-            self.selected_argument(flow, index, target)
-
-    def selected_argument(self, flow: str, index: int, target: str) -> None:
-        """Use the native get-window's latched actor after grant, never choose the *next* tier again."""
-        chart = self.chart(flow)
-        original = chart.events[index]
-        ai, query = keys._operation(chart, "GameDataActor", "queries", "EventQueryIsGameDataString64")
-        choices = []
-        tiers = CHAINS[self.families[target]]
-        for tier in tiers:
-            event = copy.deepcopy(original)
-            event.name += f"_{len(chart.events)}"
-            event.params["ActorName"] = tier.actor
-            choices.append(len(chart.events))
-            chart.events.append(event)
-        # An unrelated native UI target retains the original base presentation.
-        # Every progressive grant sets this target before this continuation.
-        first = choices[0]
-        for tier, choice in zip(tiers, choices, strict=True):
-            for value in dict.fromkeys((tier.actor, tier.owned)):
-                first_index = len(chart.events)
-                chart.events.append(
-                    evfl.SwitchEvent(
-                        f"Clawshot_{target}_Selected_{first_index}",
-                        ai,
-                        query,
-                        [(0, choice), (1, first)],
-                        {"GameDataName": "UI_MessageTargetActorName", "Index": -1, "Value": value},
-                    )
-                )
-                first = first_index
-        chart.events[index] = chart.events.pop()
-        chart.events[index].name = original.name
+            family, tier = self.tiers[target]
+            event.params["ActorName"] = CHAINS[family][tier].actor
 
 
 def compile_bindings(documents, rows, analyzed_rows, requests):

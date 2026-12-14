@@ -82,6 +82,11 @@ rule = "here(has_fire_source_with_torch or can_use(Bow)) and here(can_use(Slings
 was = "here(has_fire_source_with_torch or can_use(Bow)) and here(can_use(Slingshot) or can_use(Bow))"
 source = "Kareem in game via Claude, 2026-11-08: Boomerang activates the Slingshot-room Obj_EyeSwitch_A_02. Static Banc room 5 uses the same actor (Hash 10433048972954508847), no per-placement weapon override, with the same BootUp event output in module InsideTheDekuTree_Level_Room_F_Prefab_bdf4. Same switch response applied here; fire requirement retained"
 
+[locations."Deku Tree GS Basement Back Room"]
+rule = "here(has_fire_source_with_torch or can_use(Bow)) and (can_kill_skulltula or can_use(Bow)) and (can_use(Boomerang) or can_use(Hookshot))"
+was = "here(has_fire_source_with_torch or can_use(Bow)) and here(can_blast_or_smash) and (can_use(Boomerang) or can_use(Hookshot))"
+source = "Kareem in game, 2026-12-13, Longshot 4.1.0 / game 1.1.1: light a Deku Stick at the candle, burn the web, kill the blocking Skulltula and reach the Gold Skulltula at range; no blast gate. Room 8 wall web 8310019880332275040 leads to room 11. Inferred from damage and pickup data: the stick can also kill the blocker; Boomerang and Hookshot retrieve the drop but do not damage the blocker. Retain the Bow route (arrows damage the blocker even without a sword). See plans/rounds/r30-logic-0313.md."
+
 [events."Queen Gohma Boss Room"."Defeat Queen Gohma"]
 rule = "(Nuts or can_use(Slingshot) or can_use(Boomerang)) and can_jumpslash"
 was = "(Nuts or can_use(Slingshot)) and can_jumpslash"

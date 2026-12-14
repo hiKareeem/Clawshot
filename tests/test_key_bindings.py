@@ -6,12 +6,13 @@ from types import SimpleNamespace
 import pytest
 from test_mido_schedule import game_data as mido_game_data
 from test_mido_schedule import schedule as mido_schedule
+from test_richard import module_fixture, native_shaped_quest
 
 from clawshot import patch as patch_api
 from clawshot.census.gifts import FLOW_VERSIONS
 from clawshot.formats import byml, evfl, msbt, rstb, sarc, zsdic
 from clawshot.generate import Settings
-from clawshot.patch import getitem, key_text, keys, ocarina, scene_handoff, text
+from clawshot.patch import getitem, key_text, keys, ocarina, richard, scene_handoff, story_gates, text
 from clawshot.patch.key_targets import DungeonGrant
 from clawshot.patch.key_text import labels
 from clawshot.patch.plan import ChestChange, Plan
@@ -479,9 +480,10 @@ def test_named_reward_omits_old_item_comment_but_preserves_story_and_native_comm
     assert run.balloons == [354, 197]
 
 
+@pytest.mark.parametrize("bomb", [False, True], ids=["named-key", "named-key-and-progressive-bag"])
 @pytest.mark.parametrize("chest", ["Obj_TBox_A_01", "Obj_TBox_A_02"])
-def test_public_seed_preserves_named_key_credit_and_first_weapon_bag(tmp_path, zsdic_pack, monkeypatch, chest):
-    """Reversing bag/key registration makes the real key compiler reject the literal bag grant."""
+def test_public_seed_preserves_named_key_credit_and_first_weapon_bag(tmp_path, zsdic_pack, monkeypatch, chest, bomb):
+    """Compose scene, key, first-weapon and progressive-bag receipts through the public factory."""
     documents, rows = key_sources()
     handover = patch_api.bags.HANDOVER_FLOW
     documents[handover] = evfl.EventFlowFile(handover, flowchart=evfl.Flowchart(handover))
@@ -562,8 +564,26 @@ def test_public_seed_preserves_named_key_credit_and_first_weapon_bag(tmp_path, z
                 "SaveFileIndex": 0,
             }
         )
+    if bomb:
+        game_data["Data"]["Bool"].extend(
+            {
+                "Hash": byml.U32(save_key(f"IsGet.Item_BombBag_{tier}")),
+                "DefaultValue": False,
+                "ResetTypeValue": 8,
+                "SaveFileIndex": 0,
+            }
+            for tier in ("Small", "Medium", "Large")
+        )
     for kind, entries in mido_game_data()["Data"].items():
         game_data["Data"].setdefault(kind, []).extend(entries)
+    file_end = patch_api.gifts._table_end(game_data["Data"], lambda _, row: row["SaveFileIndex"] == 0)
+    all_end = patch_api.gifts._table_end(game_data["Data"], lambda kind, _: kind not in patch_api.gifts.UNSAVED_TYPES)
+    game_data["MetaData"] = {
+        "SaveDataOffsetPos": [byml.I32(file_end)],
+        "SaveDataSize": [byml.I32(file_end)],
+        "AllDataSaveOffset": byml.I32(all_end),
+        "AllDataSaveSize": byml.I32(all_end),
+    }
     originals["GameData/GameDataList.Product.110.byml.zs"] = byml.write(game_data)
     originals["Banc/Synthetic/Synthetic_Static.bcett.byml.zs"] = byml.write({"Actors": []})
     schedule_path = tmp_path / patch_api.mido_schedule.SCHEDULE
@@ -571,6 +591,18 @@ def test_public_seed_preserves_named_key_credit_and_first_weapon_bag(tmp_path, z
     schedule_path.write_bytes(byml.write(mido_schedule()))
     table = rstb.ResourceSizeTable()
     table.set(patch_api.mido_schedule.SCHEDULE, 1 << 20)
+    # Richard's population and shop refusal text are part of the public factory even in a key-only world.
+    modules = []
+    for native in richard.MODULES:
+        module, content, _, _ = module_fixture(native)
+        destination = tmp_path / module.path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(content)
+        table.set(module.path, len(content))
+        modules.append(module)
+    monkeypatch.setattr(richard, "MODULES", tuple(modules))
+    originals[richard.CHALLENGES] = byml.write([native_shaped_quest()])
+    table.set(richard.CHALLENGES, 1 << 20)
     originals[rstb.TABLE_PATH] = rstb.write(table)
     originals[text.archive_path("USen")] = sarc.write(
         {
@@ -580,11 +612,33 @@ def test_public_seed_preserves_named_key_credit_and_first_weapon_bag(tmp_path, z
             ),
             text.POUCH_TEXT: msbt.write(msbt.Msbt({key_text.KEY_NOUN: ["Invented Key"]}, buckets=2)),
             # The refusal writer runs for every seed, including this invented world.
+            **{
+                member: msbt.write(msbt.Msbt({"Shop_03": ["Invented shop line."]}, buckets=2))
+                for member in (story_gates.MESSAGE_FILE, *story_gates.STOCK_MESSAGE_FILES)
+            },
             "EventFlowMsg/Npc_Hylia_Dampe_002.msbt": msbt.write(
                 msbt.Msbt({"Talk_37": ["Invented gravedigger line."]}, buckets=2)
             ),
         }
     )
+    if bomb:
+        from test_progressive_carriers import DONOR_PACK, _archive, _pack, _registry_rows
+
+        from clawshot.patch import pickup_builder
+
+        originals[DONOR_PACK] = sarc.write(_pack())
+        registries = _registry_rows()
+        registries[pickup_builder.POUCH_ACTOR_INFO].extend(
+            {"__RowId": actor, "PouchGetType": "Small"} for actor in pickup_builder.large_get_actors()
+        )
+        registries[pickup_builder.POUCH_ACTOR_INFO].sort(key=lambda row: row["__RowId"])
+        originals.update({path: byml.write(rows) for path, rows in registries.items()})
+        path = text.archive_path("USen")
+        members = sarc.read(originals[path])
+        pouch = msbt.read(members[text.POUCH_TEXT])
+        pouch.messages.update(msbt.read(_archive("USen")[text.POUCH_TEXT]).messages)
+        members[text.POUCH_TEXT] = msbt.write(pouch)
+        originals[path] = sarc.write(members)
     dictionaries = zsdic.Dictionaries.from_pack(zsdic_pack)
     for path, data in {zsdic.PACK_PATH: zsdic_pack, **originals}.items():
         destination = tmp_path / path
@@ -608,6 +662,20 @@ def test_public_seed_preserves_named_key_credit_and_first_weapon_bag(tmp_path, z
         [],
         [],
     )
+    if bomb:
+        plan.changes.append(
+            ChestChange(
+                "Invented bomb chest",
+                2,
+                "Invented bomb chest",
+                ("Banc/Synthetic/Synthetic_Static.bcett.byml.zs",),
+                chest,
+                "Progressive Bomb Bag",
+                "TBox_Rupee_Blue",
+                "Item_BombBag_Small",
+                None,
+            )
+        )
     # The placement plan is invented; unrelated Sheik localization does not participate in this grant.
     # Keep the shared loader intact: lazy imports must not retain this world's empty table.
     empty_actors = patch_api.item_actors.loads("")
@@ -666,6 +734,20 @@ def test_public_seed_preserves_named_key_credit_and_first_weapon_bag(tmp_path, z
     assert run.state["DungeonInfo.ForestTemple.SmallKeyNum"] == 1
     assert run.state["DungeonInfo.ForestTemple.SmallKeyTotalNum"] == 1
     assert run.state["DungeonInfo.InsideTheDekuTree.SmallKeyNum"] == 0
+    if bomb:
+        from clawshot.patch.progressive_carriers import CARRIER, CARRIER_PACK
+
+        bag = output.plan.changes[1]
+        assert bag.new_actor == CARRIER
+        assert CARRIER_PACK in output.new_files
+        assert {save_key(f"{kind}.{CARRIER}") for kind in ("IsGet", "HavePlayedGetEvent")} <= {
+            int(row["Hash"]) for row in initial["Data"]["Bool"]
+        }
+        run.content = bag.new_actor
+        run.event(bag.key_event)
+        assert {actor: count for actor, count in run.stock.items() if actor.startswith("Item_BombBag_")} == {
+            "Item_BombBag_Small": 1
+        }
 
 
 @pytest.mark.parametrize("remaining,total,once", [(0, 0, False), (2, 5, True), (0, 5, True)])

@@ -14,6 +14,8 @@ from clawshot.app.preset_words import text
 from clawshot.app.sharing import import_settings, share_settings
 from clawshot.generate import Settings
 
+DEKU_STORY_DEFAULT = "Shorten the Great Deku Tree's story after Gohma (experimental): Off (default)."
+
 
 def synthetic_spec():
     """The same tiny world, declaring the logic switches exercised by these cases."""
@@ -387,12 +389,13 @@ def test_038_omitted_choices_use_published_defaults_on_a_newer_build(monkeypatch
     assert loaded["report"]["notice"] == ""
     assert loaded["report"]["missing"] == []
     assert loaded["report"]["added"] == [
+        DEKU_STORY_DEFAULT,
         "Great Fairy prices: Vanilla prices (default).",
         "Fixed Great Fairy fee: 10 (default).",
     ]
 
 
-def test_published_038_default_recipe_adds_only_fairy_controls_and_survives_restart(monkeypatch, tmp_path):
+def test_published_038_default_recipe_reports_new_controls_and_survives_restart(monkeypatch, tmp_path):
     from clawshot.app.preferences import Preferences
 
     monkeypatch.setattr(carryover, "version", lambda _: "0.3.10")
@@ -411,6 +414,7 @@ def test_published_038_default_recipe_adds_only_fairy_controls_and_survives_rest
         "lost": [],
         "renamed": [],
         "added": [
+            DEKU_STORY_DEFAULT,
             "Great Fairy prices: Vanilla prices (default).",
             "Fixed Great Fairy fee: 10 (default).",
         ],
@@ -461,7 +465,7 @@ def test_0310_omitted_choices_use_published_defaults_on_a_newer_build(monkeypatc
     assert loaded["share_string"].startswith("Clawshot-0.3.11:")
     assert loaded["report"]["notice"] == ""
     assert loaded["report"]["missing"] == []
-    assert loaded["report"]["added"] == []
+    assert loaded["report"]["added"] == [DEKU_STORY_DEFAULT]
 
 
 def test_0311_omitted_choices_use_published_defaults_on_a_newer_build(monkeypatch):
@@ -478,7 +482,7 @@ def test_0311_omitted_choices_use_published_defaults_on_a_newer_build(monkeypatc
     assert loaded["share_string"].startswith("Clawshot-0.3.12:")
     assert loaded["report"]["notice"] == ""
     assert loaded["report"]["missing"] == []
-    assert loaded["report"]["added"] == []
+    assert loaded["report"]["added"] == [DEKU_STORY_DEFAULT]
 
 
 def test_previous_patch_release_has_bundled_defaults():
@@ -503,8 +507,8 @@ def test_real_earlier_release_string_and_omitted_defaults_use_the_tagged_oracle(
     assert loaded["values"]["shop_slots"] == 3
     assert loaded["values"]["cheap_deku_shield"] is False
     assert list(loaded["values"]["fast_start"]) == []
-    # v0.3.3 had no Great Fairy controls: its tagged snapshot reports exactly those two at their Defaults.
     assert loaded["report"]["added"] == [
+        DEKU_STORY_DEFAULT,
         "Great Fairy prices: Vanilla prices (default).",
         "Fixed Great Fairy fee: 10 (default).",
     ]
@@ -540,8 +544,8 @@ def test_supplied_release_settings_remain_strict_and_survive_preset_restart(tmp_
     report = payload["report"]
     for key in ("lost", "renamed", "missing"):
         assert report[key] == []
-    # The supplied 0.3.4 choices predate the Great Fairy controls: both are reported at their Defaults.
     assert report["added"] == [
+        DEKU_STORY_DEFAULT,
         "Great Fairy prices: Vanilla prices (default).",
         "Fixed Great Fairy fee: 10 (default).",
     ]

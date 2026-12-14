@@ -57,6 +57,7 @@ def test_whole_seed_assigns_one_item_to_every_tier_and_copy_without_changing_pri
 
     output = make_seed(romfs, 7, Settings(shuffle=("Chest", "Scrub")))
     write_seed(output, romfs, tmp_path / "seed")
+    assert not (tmp_path / "seed" / "romfs" / scrubs.SUMMONED_PATH).exists()
     dicts, actors = zsdic.Dictionaries.from_romfs(romfs), load()
     data = dicts.decompress(scrubs.PATH, (romfs / scrubs.PATH).read_bytes())
     written = dicts.decompress(scrubs.PATH, (tmp_path / "seed" / "romfs" / scrubs.PATH).read_bytes())

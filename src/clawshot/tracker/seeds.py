@@ -120,8 +120,9 @@ class Check:
       when H and H xor 2 are both set, whatever the reward: the token stock is a separate count. Both unset is "not
       collected" only in the audited layout (:data:`SOURCE_SAVE_VERSION`); one without the other, or any other
       layout, is unknown.
-    - ``track``: gifts whose rule lists native once-flags in ``gift_rules.toml`` ``track`` (spec tracker-auto-checks
-      D1, D6): a saved Bool, ``HavePlayedEvent.<flow>``, or a quest's ``Step_<quest>`` enum equal to a named step.
+    - ``track``: gifts whose rule lists native once-flags in ``gift_rules.toml`` ``track``, including dungeon reward
+      handoff histories independent of their assigned item (spec tracker-auto-checks D1, D6): a saved Bool,
+      ``HavePlayedEvent.<flow>``, or a quest's ``Step_<quest>`` enum equal to a named step.
       Any true is collected; all present and false is not collected; otherwise unknown (D11). Only for seeds this
       version made (D8). ``provisional`` is true while any entry is unplayed (``accepted = false``, D2, D4).
     - ``none``: no audited record (shops restock, section 17; swap-only gifts): always unknown, with ``reason``.

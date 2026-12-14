@@ -33,11 +33,12 @@ dungeon_entrances = "off" # Round 25: experimental Forest/Fire only; adult front
 fast_start = ["intro"]
 skippable_story = false # reserved for old off-valued settings; enabling it is refused
 skip_saria_farewell = false # Round 19, Kareem: bridge timeline and animated grant become a plain item get
+skip_deku_tree_story = false # Shorten the first return from Gohma, not the opening tree talk
 event_item_models = true # event-items D7: default-on confirmed by Kareem, 2026-11-28; models only, merge play-held
 songs = "song"
 shop_prices = "vanilla"
 shop_slots = 8 # Round 8: first N native shelf indices per ordinary shop; 0 keeps all contents vanilla
-scrub_prices = "vanilla" # supported shuffled once-sales only; repeat vendors remain vanilla
+scrub_prices = "vanilla" # with Scrub shuffle: once-sales and the summoned shop, not placed repeat vendors
 scrub_price = 10 # rupees when scrub_prices = fixed; 0..1000 (largest native wallet)
 cheap_deku_shield = true # provisional, Round 6: 36 guaranteed forest rupees, near-total cost in seed 22
 forest = "closed" # D24, Kareem: defaults close to vanilla; closed_deku/open are opt-in advanced choices

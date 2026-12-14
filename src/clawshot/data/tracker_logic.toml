@@ -286,13 +286,15 @@ source = "data/world/remake/child_hyrule_castle.toml, event Time Flows: 'Field O
 flag = "HavePlayedEvent.Dm_HrlField_0020"
 source = "data/world/remake/child_hyrule_castle.toml, event Time Flows: 'Met Child Zelda' is HavePlayedEvent.Dm_HrlField_0020, Impa's send-off (round16 clock predicate); patch/door.py SENDOFF."
 
-# Readable completed actions are tracker gates, not predictions that the player could perform them now.
-# The generator retains its normal event derivation; these two are filtered only in tracker.SeedLogic.
+# Saved completion governs what lies beyond these actions, not the encounter's own obtainable rewards.
+# local_regions allows direct references in those encounter rules to also use the generator's event derivation.
 [story."Defeat Queen Gohma"]
 flag = "HavePlayedEvent.Dm_Deku_BossOut"
 saved_only = true
+local_regions = ["Queen Gohma Boss Room"]
 after = "Defeat Queen Gohma"
 source = "Overnight r22 tracker-2, Claude/Bender 2026-11-25: require actual saved Gohma completion for the closed forest. Native Get_StoneOfForest.bfevfl Event78/80 transition to Dm_Deku_BossOut after the Gohma win/outro path. GameDataList Product110 Bool Hash1484945036, default false/reset8/save0. Owned Emerald or enough combat gear is not this flag."
+# Local fight rule: world/remake/child_deku_tree.toml; own rewards/blue warp: world/deku_tree.toml.
 
 [story."Kakariko Village Gate Open"]
 flag = "Npc_Hylia_Soldier_003_GateOpen"

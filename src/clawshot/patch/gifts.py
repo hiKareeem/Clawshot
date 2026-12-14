@@ -48,6 +48,7 @@ from clawshot.formats import byml, evfl, zsdic
 from clawshot.formats.byml import I32, U32
 from clawshot.generate import Settings, prepare
 from clawshot.generate import tokens as token_policy
+from clawshot.generate.rewards import catalog as reward_catalog
 from clawshot.patch import bags, custom_items
 from clawshot.patch import items as item_actors
 from clawshot.patch.gamedata import GAME_DATA_LIST
@@ -289,8 +290,8 @@ def loads(text: str) -> dict[str, Rule]:
             raise GiftPatchError(f"{check}: class {MORE!r} needs a reason")
         if rule.track:
             # 1.2: the tracker already reads these; a second, native record would be a competing source.
-            if cls == MORE:
-                raise GiftPatchError(f"{check}: class {MORE!r} is never shuffled, so it has no track")
+            if cls == MORE and check not in reward_catalog()["slots"]:
+                raise GiftPatchError(f"{check}: class {MORE!r} only tracks catalogued dungeon rewards")
             if rule.flag is not None:
                 raise GiftPatchError(f"{check}: track beside a flag ({rule.flag}); the tracker reads the flag")
             if _adds_flag(check, rule):

@@ -17,6 +17,15 @@ def apply_shop_data(spec: dict[str, Any], data: Mapping[str, Any]) -> None:
     settings["native_shop_items"] = [*native, *data.get("display_aliases", {})]
     settings["shop_item_locations"] = data.get("item_locations", {})
     spec.setdefault("helpers", {}).update(data.get("helpers", {}))
+    purchase_rules = dict(data.get("purchase_rules", {}))
+    purchase_rules.update(
+        {
+            alias: purchase_rules[target]
+            for alias, target in data.get("display_aliases", {}).items()
+            if target in purchase_rules and alias in spec.get("items", {})
+        }
+    )
+    spec["shop_item_rules"] = purchase_rules
     for name, entry in native.items():
         old = spec.setdefault("items", {}).get(name, {})
         spec["items"][name] = {**old, "class": entry["class"]}

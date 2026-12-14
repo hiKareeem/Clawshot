@@ -6,6 +6,7 @@ import pytest
 from test_big_poe_lines import source_archive
 from test_hint_dungeon_names import shown
 from test_key_text import write_romfs
+from test_progressive_carriers import DONOR_PACK, _archive, _pack, _registry_rows, _store
 from writer_pair_registry import FILES
 
 from clawshot.census.gifts import FLOW_DIR, FLOW_SUFFIX, FLOW_VERSIONS
@@ -22,7 +23,9 @@ from clawshot.patch import (
     hint_step,
     items,
     key_text,
+    progressive_carriers,
     scrubs,
+    story_gates,
     talon,
     text,
     trials,
@@ -103,6 +106,7 @@ def message_writers(romfs, seed, table, marks, digging_changes):
             foreign={"Synthetic remote check": custom_items.Foreign("Synthetic Player", "Synthetic Item")},
             own_actors=(table.actor("Boomerang"),),
         ).changes,
+        "story_gates": story_gates.changes(romfs),
         "dampe_refusal": text.dampe_refusal_changes(romfs),
         "talon": talon.changes(romfs, seed.placements),
         "big_poes": big_poes.changes(romfs, count=count),
@@ -113,6 +117,7 @@ def message_writers(romfs, seed, table, marks, digging_changes):
         "gossip_hint": hint_step(romfs, seed, table)[1],
         "sheik_hint": text.sheik_hint_changes(romfs, ["Synthetic region"]),
         "trials": trials.changes(romfs, seed=seed.seed, count=seed.settings.trials_count),
+        "progressive_carriers": progressive_carriers.build(romfs).changes,
         "keys": key_text.changes(romfs, ["ForestTemple"]),
         "digging": digging_changes,
     }
@@ -229,7 +234,12 @@ def synthetic_messages(language, table):
         GOSSIP_MESSAGES: {"SyntheticStone": [voice, "Old rumor."]},
         key_text.GET_TEXT: {"UnchangedGet": ["Old pickup message."]},
         key_text.LOCATION_TEXT: {"ForestTemple": ["Forest Temple"]},
+        **{
+            member: {"Shop_03": [voice, "Shop offer."]}
+            for member in (story_gates.MESSAGE_FILE, *story_gates.STOCK_MESSAGE_FILES)
+        },
         text.POUCH_TEXT: {
+            **msbt.read(_archive(language)[text.POUCH_TEXT]).messages,
             key_text.KEY_NOUN: ["Tiny Key"],
             f"{table.actor('Boomerang')}_Name": [f"Returning Disc {language}"],
             f"{table.actor('Megaton Hammer')}_Name": [f"Silver Mallet {language}"],
@@ -276,6 +286,9 @@ def text_fixture(tmp_path_factory, zsdic_pack):
     donor = custom_items.DONOR
     actors = (donor, *(table.actor(item) for item in ("Boomerang", "Megaton Hammer", KEY)))
     (root / "Pack" / "Actor").mkdir()
+    _store(root, dictionaries, DONOR_PACK, sarc.write(_pack()))
+    for path, rows in _registry_rows().items():
+        _store(root, dictionaries, path, byml.write(rows))
     for actor in actors:
         path = text.ACTOR_PACK.format(actor=actor)
         params = byml.write({"Components": {"ActorNameRef": custom_items.ACTOR_NAME_REF.format(actor=actor)}})

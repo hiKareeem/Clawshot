@@ -2,10 +2,12 @@
 
 from functools import lru_cache
 from itertools import combinations
+from pathlib import Path
 
 import pytest
 from test_digging_composition import CARRIER_ROW, expected_carrier_row
 from test_fairy_prices_composition import assert_fee_operands
+from test_master_sword_get import plan as master_display_plan
 from test_songs import users_snapshot
 from writer_pair_registry import EXCLUSIVE_FILE_PAIRS, FILES, FLOW_PROFILE_OTHER_WITNESSES
 from writer_pair_support import preserve_edits, reaches, snapshot
@@ -27,6 +29,7 @@ from clawshot.patch import (
     dampe_first_race,
     dampe_safety,
     darunia,
+    deku_tree_story,
     digging,
     door,
     drops,
@@ -45,18 +48,23 @@ from clawshot.patch import (
     jail_keys,
     key_text,
     keys,
+    king_zora,
     lacs_guard,
     make_seed,
     master_sword,
+    master_sword_get,
     mido_schedule,
     ocarina,
     ocarina_pickup,
     pickup_builder,
     progressive,
     progressive_bonus,
+    progressive_carriers,
+    progressive_models,
     receive_event,
     reward_bridge,
     rewards,
+    richard,
     rupees,
     saria_farewell,
     scene_gifts,
@@ -65,6 +73,7 @@ from clawshot.patch import (
     shops,
     songs,
     start_items,
+    story_gates,
     talon,
     text,
     tokens,
@@ -74,6 +83,7 @@ from clawshot.patch import events as chest_events
 from clawshot.patch._goggles import longshot_vines
 from clawshot.patch.plan import ChestChange, Plan, link, make_plan, remake_vanilla, restrict_event_openings
 from clawshot.patch.write import patch_tree
+from clawshot.save import key
 from clawshot.world.fairy_prices import catalog as fairy_catalog
 from clawshot.world.load import load_spec
 
@@ -117,7 +127,7 @@ def test_public_generation_passes_nondefault_poe_count_to_the_moved_reward_write
 
 
 def test_all_message_writers_preserve_each_others_native_archive_edits(romfs):
-    """One native archive, thirteen real producers, and an independent union of their per-label edits."""
+    """One native archive, sixteen real producers, and an independent union of their per-label edits."""
     language, count = "USen", 1
     path = text.archive_path(language)
     table = items.load()
@@ -161,6 +171,7 @@ def test_all_message_writers_preserve_each_others_native_archive_edits(romfs):
                 own_keys=(own_key,),
             ),
         ),
+        ("story_gates", story_gates.changes(romfs)[path]),
         ("M03", text.dampe_refusal_changes(romfs)[path]),
         ("M04", talon.changes(romfs, placements)[path]),
         ("M05", big_poes.changes(romfs, count=count)[path]),
@@ -179,7 +190,9 @@ def test_all_message_writers_preserve_each_others_native_archive_edits(romfs):
         ),
         ("M11", text.sheik_hint_changes(romfs, ["Synthetic region"])[path]),
         ("M12", trials.changes(romfs, seed=seed.seed, count=0)[path]),
+        ("M14", progressive_carriers.build(romfs).changes[path]),
         ("M13", key_text.changes(romfs, ["ForestTemple"])[path]),
+        ("M15", digging.changes(romfs, {digging.CHECK: DIGGING_REGISTRY_REWARD}, table)[path]),
     ]
     native = dictionaries.decompress(path, (romfs / path).read_bytes())
     native_files = sarc.read(native)
@@ -224,6 +237,41 @@ def test_all_message_writers_preserve_each_others_native_archive_edits(romfs):
         assert msbt.read(actual[member]) == document, member
 
 
+@pytest.mark.parametrize("location", ["Market Bazaar Item 5", "Kak Bazaar Item 5"])
+def test_bazaar_stock_release_preserves_shuffled_goods_in_both_native_packs(romfs, location):
+    slot = next(slot for slot in shops.load() if slot.location == location)
+    path = slot.pack
+    sale = "Shop_ArrowBundle_01"
+    shop = shops.changes(romfs, {location: sale}, prices={location: 17})[path]
+    release = story_gates.changes(romfs)[path]
+    dictionaries = zsdic.Dictionaries.from_romfs(romfs)
+    data = dictionaries.decompress(path, (romfs / path).read_bytes())
+    shuffled = shop(data)
+    native, prior, written = map(sarc.read, (data, shuffled, release(shuffled)))
+    assert native.keys() == prior.keys() == written.keys(), path
+    assert shops.actor_name(shops.resolve_member(written, slot.member)["GoodsList"][slot.index]["Actor"]) == sale
+    removed = set()
+    for member, original in native.items():
+        if not member.startswith("Component/ShopParam/"):
+            assert written[member] == prior[member] == original, (path, member)
+            continue
+        before, _ = snapshot(member, original)
+        edited, _ = snapshot(member, prior[member])
+        after, _ = snapshot(member, written[member])
+        owners = {}
+        preserve_edits(member, before, edited, {}, owners, "shops")
+        preserve_edits(member, edited, after, {}, owners, "story_gates")
+        flags = {
+            site
+            for site, (_, value) in before.items()
+            if site[-2:] == ("Release", "SoldOutGameData") and value == story_gates.FIRE_COMPLETE
+        }
+        assert flags.isdisjoint(after), (path, member, flags & after.keys())
+        if flags:
+            removed.add(member)
+    assert removed, path
+
+
 @pytest.fixture(scope="module")
 def native_census(romfs):
     return scan(romfs)
@@ -261,7 +309,9 @@ def registry_writers(romfs, native_census):
         },
     )
     farewell, _ = saria_farewell.changes(romfs)
+    _, master_display, _ = master_sword_get.build(romfs, master_display_plan())
     digging_changes = digging.changes(romfs, {digging.CHECK: DIGGING_REGISTRY_REWARD}, items.load())
+    carrier = progressive_carriers.build(romfs)
     archives = {text.archive_path(language) for language in text.languages(romfs)}
     assert len(archives) == 16
     assert digging_changes.keys() == {
@@ -280,6 +330,8 @@ def registry_writers(romfs, native_census):
         ("floor_keys", floor.changes),
         ("event_models", models),
         ("saria_farewell", farewell),
+        ("master_sword_get", master_display),
+        ("progressive_carriers", carrier.changes),
         ("digging", digging_changes),
         ("getitem", getitem.ocarina_changes(romfs)),
         ("songs", song.changes),
@@ -334,6 +386,8 @@ def test_real_registry_writers_preserve_the_union_of_every_producers_rows(romfs,
             "ocarina_pickups",
             "world_pickups",
             "digging",
+            "master_sword_get",
+            "progressive_carriers",
         },
         tokens.GAME_ACTOR_INFO: {
             "tokens",
@@ -345,6 +399,8 @@ def test_real_registry_writers_preserve_the_union_of_every_producers_rows(romfs,
             "ocarina_pickups",
             "world_pickups",
             "digging",
+            "master_sword_get",
+            "progressive_carriers",
         },
         tokens.POUCH_ACTOR_INFO: {
             "large_get",
@@ -355,6 +411,8 @@ def test_real_registry_writers_preserve_the_union_of_every_producers_rows(romfs,
             "songs",
             "ocarina_pickups",
             "world_pickups",
+            "master_sword_get",
+            "progressive_carriers",
         },
     }
     assert set(active) == wanted[path]
@@ -578,8 +636,11 @@ def flow_writers(request, romfs, public_handoff):
             ("flags", {gamedata.GAME_DATA_LIST: gifts.game_data_transform([receive_event.FLAG])}),
             ("age", age.changes({}, free_time_travel=True)),
             ("door", door.changes({}, mode="open", dungeon_rewards=True)),
+            ("story_gates", story_gates.changes(romfs)),
+            ("richard", richard.changes()),
             ("start_items", start_items.changes(start)),
             ("equipment", equipment.changes()),
+            ("king_zora", king_zora.changes()),
             ("master_sword", master_sword.changes(placements)),
             ("dampe_safety", dampe_safety.changes()),
             ("dampe_first_race", dampe_first_race.changes()),
@@ -619,7 +680,7 @@ def flow_writers(request, romfs, public_handoff):
     plan = make_plan(initial, links, table, chest_events.load())
     plan, changes = keys.changes(romfs, plan, prior_changes=prior())
     steps.append(("keys", changes))
-    _, changes = progressive.changes(romfs, plan, prior_changes=prior())
+    plan, changes = progressive.changes(romfs, plan, prior_changes=prior())
     steps.extend([("progressive", changes), ("bags", bags.changes(romfs))])
     steps.append(("ocarina_receipt", ocarina_pickup.receipt_changes(romfs)))
     steps.append(("ocarina", ocarina.changes(romfs, prior_changes=prior())))
@@ -627,11 +688,24 @@ def flow_writers(request, romfs, public_handoff):
     steps.append(("fortress", fortress.changes(romfs, mode="fast")))
     steps.append(("fairy_prices", fairy_prices.changes(Settings(fairy_prices="fixed", fairy_price=10))))
     steps.append(("lacs_guard", lacs_guard.changes(romfs)))
-    return request.param, [(owner, cached_changes(changes)) for owner, changes in steps]
+    steps.append(("deku_tree_story", deku_tree_story.changes()))
+    selected = {change.key_event for change in plan.changes if change.item in progressive.CHAINS}
+    registered = read(keys.SETTINGS)
+    for _, step in steps:
+        if transform := step.get(keys.SETTINGS):
+            registered = transform(registered)
+    source_entries = {
+        (Path(row["FlowchartFileName"]).stem, row["EntryPointName"])
+        for row in byml.read(registered)
+        if row["__RowId"] in selected
+    }
+    model_changes, _ = progressive_models.changes(romfs, plan, prior_changes=prior())
+    steps.append(("progressive_models", model_changes))
+    return request.param, [(owner, cached_changes(changes)) for owner, changes in steps], selected, source_entries
 
 
 def test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units(romfs, flow_writers):
-    profile, flow_writers = flow_writers
+    profile, flow_writers, selected, source_entries = flow_writers
     dictionaries = zsdic.Dictionaries.from_romfs(romfs)
     paths = sorted(
         {
@@ -652,8 +726,54 @@ def test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units(ro
         active = []
         for owner, transform in users:
             before, _ = snapshot(path, data)
+            previous = data
             data = transform(data)
             after, graph = snapshot(path, data)
+            if owner == "progressive_models" and path in (keys.SETTINGS, keys.ANALYZED):
+                # Only selected source registrations are rebound to the copied receipt.
+                # Protect every other prior row and every non-routing field as before.
+                old_rows = {row["__RowId"]: row for row in byml.read(previous)}
+                new_rows = {row["__RowId"]: row for row in byml.read(data)}
+                routing = {"EntryPointName"} if path == keys.SETTINGS else {"SubFlowList", "ChildEventList"}
+                assert old_rows.keys() <= new_rows.keys()
+                for name, row in old_rows.items():
+                    replacement = new_rows[name]
+                    if name not in selected:
+                        assert byml.same(row, replacement), (path, name)
+                    else:
+                        assert byml.same(
+                            {key: value for key, value in row.items() if key not in routing},
+                            {key: value for key, value in replacement.items() if key not in routing},
+                        ), (path, name)
+                owners = {
+                    key: writer
+                    for key, writer in owners.items()
+                    if not (key[0] in selected and len(key) > 1 and key[1] in routing)
+                }
+            if owner == "progressive_models" and path.endswith(".bfevfl.zs"):
+                old, new = evfl.read(previous).flowchart, evfl.read(data).flowchart
+                old_entries = {entry.name: entry for entry in old.entry_points}
+                removed = old_entries.keys() - {entry.name for entry in new.entry_points}
+                assert {(old.name, name) for name in removed} <= source_entries, (path, removed)
+                exclusive = set().union(*(keys._reachable(old, old_entries[name].main_event) for name in removed))
+                for name, entry in old_entries.items():
+                    if name not in removed:
+                        exclusive.difference_update(keys._reachable(old, entry.main_event))
+                old_events = {event.name for event in old.events}
+                removed_events = old_events - {event.name for event in new.events}
+                assert removed_events <= {old.events[index].name for index in exclusive}, (path, removed_events)
+                owners = {
+                    key: writer
+                    for key, writer in owners.items()
+                    if not (
+                        len(key) > 2
+                        and key[0] == "flowchart"
+                        and (
+                            (key[1] == "entries" and key[2] in removed)
+                            or (key[1] == "events" and key[2] in removed_events)
+                        )
+                    )
+                }
             preserve_edits(path, before, after, graph, owners, owner)
             if before != after:
                 active.append(owner)
@@ -665,12 +785,25 @@ def test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units(ro
         seen.update(tuple(sorted(pair)) for pair in combinations(active, 2))
         if path == gamedata.GAME_DATA_LIST:
             native, written = byml.read(native_data), byml.read(data)
-            added = len(written["Data"]["Bool"]) - len(native["Data"]["Bool"])
-            assert added > 1, "gift flags and the separate receive flag must both be active"
+            saved = len(written["Data"]["Bool"]) - len(native["Data"]["Bool"]) - 1
+            fingerprint = byml.U32(key(richard.READY))
+            ready = [row for row in written["Data"]["Bool"] if row["Hash"] == fingerprint]
+            assert byml.same(
+                ready,
+                [
+                    {
+                        "DefaultValue": True,
+                        "Hash": fingerprint,
+                        "ResetTypeValue": byml.I32(0),
+                        "SaveFileIndex": byml.I32(-1),
+                    }
+                ],
+            )
+            assert saved > 1, "gift flags and the separate receive flag must both be active"
             for field in ("SaveDataOffsetPos", "SaveDataSize"):
-                assert written["MetaData"][field][0] == native["MetaData"][field][0] + 8 * added
+                assert written["MetaData"][field][0] == native["MetaData"][field][0] + 8 * saved
             for field in ("AllDataSaveOffset", "AllDataSaveSize"):
-                assert written["MetaData"][field] == native["MetaData"][field] + 8 * added
+                assert written["MetaData"][field] == native["MetaData"][field] + 8 * (saved + 1)
         if path == DIGGING_FLOW:
             assert active == ["gifts", "digging"]
             chart = evfl.read(data).flowchart

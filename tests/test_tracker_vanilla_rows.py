@@ -107,7 +107,12 @@ def chest_only():
     """A Chest-only seed's real logic world (dump-free) and a seed whose checks are its shuffled locations."""
     settings, world = logic_world(Settings(shuffle=("Chest",)))
     names = shuffled_locations(world, settings)
-    return SimpleNamespace(checks=[SimpleNamespace(location=name, item="Rupees (5)") for name in names]), world
+    return (
+        SimpleNamespace(
+            generator=GENERATOR, checks=[SimpleNamespace(location=name, item="Rupees (5)") for name in names]
+        ),
+        world,
+    )
 
 
 # B1 on a seed's world: the native chains count only copies, so their fixed tiers are a bonus no rule reads.
@@ -239,10 +244,15 @@ def test_rows_never_read_the_placed_items(tmp_path, world):
 def test_a_tier_is_shared_only_by_a_check_that_can_reach_it(chest_only):
     seed, world = chest_only
     # Saria's Fairy Ocarina (Ocarina 1) shuffled cannot give the Ocarina of Time (Ocarina 2), and the reverse can.
-    saria = SimpleNamespace(checks=[*seed.checks, SimpleNamespace(location="LW Gift from Saria", item="Rupees (5)")])
+    saria = SimpleNamespace(
+        generator=seed.generator,
+        checks=[*seed.checks, SimpleNamespace(location="LW Gift from Saria", item="Rupees (5)")],
+    )
     rows = {row.location: row for row in tracker_logic.vanilla_rows(saria, world)}
     assert "LW Gift from Saria" not in rows and rows["HF Ocarina of Time Item"].shared is False
-    drawbridge = SimpleNamespace(checks=[*seed.checks, SimpleNamespace(location="HF Ocarina of Time Item", item="x")])
+    drawbridge = SimpleNamespace(
+        generator=seed.generator, checks=[*seed.checks, SimpleNamespace(location="HF Ocarina of Time Item", item="x")]
+    )
     rows = {row.location: row for row in tracker_logic.vanilla_rows(drawbridge, world)}
     assert "HF Ocarina of Time Item" not in rows and rows["LW Gift from Saria"].shared is True
 

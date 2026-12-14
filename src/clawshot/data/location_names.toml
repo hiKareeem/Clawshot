@@ -2528,23 +2528,23 @@ ids = ["LostWood_ScrubForestStageElder_TrueMaskFirst/Event2", "LostWood_ScrubFor
 [[location]]
 location = "Market Bombchu Bowling Second Prize"
 name = "Bombchu Bowling Second Prize"
-where = "Child Market, Bombchu Bowling after Dodongo's Cavern: with Gift shuffle, the second win. Unshuffled, the native heart prize is the third win."
+where = "Child Market, Bombchu Bowling with a Bomb Bag: with Gift shuffle, the second win. Unshuffled, the native heart prize is the third win."
 oot_randomizer_name = "Market Bombchu Bowling Second Prize"
-source = "cs10a native MiniGame_BombchuBowling Event73/Event72 dispatch normalized for Gift; Event143 grant and native saved count/heart marker; section 40. Original native order recorded in child_market.toml."
+source = "Native MiniGame_BombchuBowling Event73/Event72 dispatch normalized for Gift; Event143 grant and native saved count/heart marker; section40. Bag-owned admission: patch/story_gates.py; plans/rounds/r30-story-gates.md."
 ids = ["MiniGame_BombchuBowling/Event143"]
 
 [[location]]
 location = "Market Bombchu Bowling First Prize"
 name = "Bombchu Bowling First Prize"
-where = "Child Market, Bombchu Bowling after Dodongo's Cavern: with Gift shuffle, the first win. Unshuffled, the native bomb-bag upgrade is the second win."
+where = "Child Market, Bombchu Bowling with a Bomb Bag: with Gift shuffle, the first win. Unshuffled, the native bomb-bag upgrade is the second win."
 oot_randomizer_name = "Market Bombchu Bowling First Prize"
-source = "cs10a native MiniGame_BombchuBowling Event73/Event72 dispatch normalized for Gift; Event304/Event306 grants both give the assigned fixed item; section 40. Opening and rental equipment remain native."
+source = "Native MiniGame_BombchuBowling Event73/Event72 dispatch normalized for Gift; Event304/Event306 grants both give the assigned fixed item; section40. Bag-owned admission: patch/story_gates.py; rental remains native; plans/rounds/r30-story-gates.md."
 ids = ["MiniGame_BombchuBowling/Event304", "MiniGame_BombchuBowling/Event306"]
 
 [[location]]
 location = "Market Bombchu Bowling Bombchus"
 name = "Bombchu Bowling Vanilla Bombchus"
-where = "Child Market, Bombchu Bowling: native unshuffled first-win Bombchus. With Gift shuffle this is not a third check; only First Prize and Second Prize are shuffled."
+where = "Child Market, Bombchu Bowling with a Bomb Bag: native unshuffled first-win Bombchus. With Gift shuffle this is not a third check; only First Prize and Second Prize are shuffled."
 oot_randomizer_name = "Market Bombchu Bowling Bombchus"
 source = "Native MiniGame_BombchuBowling Event309; round 10 Gift mode removes this extra payout from logic and keeps later native filler; section 40."
 ids = ["MiniGame_BombchuBowling/Event309"]
@@ -2856,9 +2856,9 @@ ids = ["SimpleShop/Event182"]
 [[location]]
 location = "Market Lost Dog"
 name = "Richard the Lost Dog"
-where = "Hyrule Castle Town (child, night, after showing Zelda's Letter to the Kakariko gate guard): Richard goes missing; from 21:00 he roams the back alley. Lead him to his owner, who waits in the square at night."
+where = "Hyrule Castle Town (child, night): from 21:00 Richard roams the back alley. Lead him to his owner, who waits in the square at night. You do not need Zelda's Letter or the mountain gate open."
 oot_randomizer_name = "Market Lost Dog"
-source = "https://www.eurogamer.net/all-heart-pieces-locations-zelda-ocarina-of-time#section-7; https://www.ign.com/wikis/ocarina-of-time-remake/All_Heart_Piece_Locations; https://www.nintendolife.com/guides/zelda-ocarina-of-time-heart-piece-locations-switch-2; data: census gift step(s) SubEvent_FindRichard/Event16 (src/clawshot/data/locations.toml; gift_rules.toml class swap; plans/03-game-data.md section 19); trigger and schedules: remake/child_market.toml Market Lost Dog (round 21)"
+source = "Census gift SubEvent_FindRichard/Event16 (locations.toml; gift_rules.toml class swap); native owner/dog schedules in plans/rounds/r21-npcs.md. Richard-only no-Letter/no-mountain activation: patch/richard.py; remake/child_market.toml; plans/rounds/r30-story-gates.md."
 ids = ["SubEvent_FindRichard/Event16"]
 
 [[location]]

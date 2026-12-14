@@ -194,12 +194,12 @@ def patch_goods(data: bytes, changes: tuple[tuple[Slot, Sale], ...]) -> bytes:
 def member_growth(before: bytes, after: bytes) -> dict[str, int]:
     """Rounded raw growth of changed ShopParams whose parsed allocation cannot grow.
 
-    Seller edits only replace actors/prices or remove conditional discounts. Keep
-    the original per-member parsed overhead; this is not a generic bgyml formula.
+    Seller edits replace actors/prices or prune conditional discounts and the audited SoldOutGameData /
+    IsCheckSoldOutGameData pair. Other Release fields stay identical; no parsed structure can grow.
     """
     original, changed = sarc.read(before), sarc.read(after)
     growth = {}
-    editable = {"Actor", "PriceOffset", "ConditionalPriceOffsetList"}
+    editable = {"Actor", "PriceOffset", "ConditionalPriceOffsetList", "Release"}
     for name, data in changed.items():
         if not name.startswith("Component/ShopParam/") or original.get(name) == data:
             continue
@@ -213,6 +213,20 @@ def member_growth(before: bytes, after: bytes) -> dict[str, int]:
         ):
             raise PatchError(f"{name}: ShopParam structure needs a new allocation formula")
         for left, right in zip(old_goods, new_goods, strict=True):
+            if "Release" in left or "Release" in right:
+                old_release, new_release = left.get("Release", {}), right.get("Release", {})
+                if (
+                    not isinstance(old_release, dict)
+                    or not isinstance(new_release, dict)
+                    or ("Release" in right and "Release" not in left)
+                    or not new_release.keys() <= old_release.keys()
+                    or any(
+                        key not in new_release and key not in ("SoldOutGameData", "IsCheckSoldOutGameData")
+                        for key in old_release
+                    )
+                    or any(not byml.same(value, old_release[key]) for key, value in new_release.items())
+                ):
+                    raise PatchError(f"{name}: ShopParam Release needs a new allocation formula")
             if not byml.same(
                 {k: v for k, v in left.items() if k not in editable},
                 {k: v for k, v in right.items() if k not in editable},
