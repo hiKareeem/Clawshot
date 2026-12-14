@@ -1,5 +1,6 @@
 """Native writer compositions, including the public registration handoff rather than rebuilt calls."""
 
+from collections import ChainMap
 from functools import lru_cache
 from itertools import combinations
 
@@ -8,7 +9,7 @@ from test_digging_composition import CARRIER_ROW, expected_carrier_row
 from test_fairy_prices_composition import assert_fee_operands
 from test_songs import users_snapshot
 from writer_pair_registry import EXCLUSIVE_FILE_PAIRS, FILES, FLOW_PROFILE_OTHER_WITNESSES
-from writer_pair_support import preserve_edits, reaches, snapshot
+from writer_pair_support import assert_handin_order, preserve_edits, reaches, snapshot
 
 from clawshot.census import definitions
 from clawshot.census.gifts import FLOW_VERSIONS, flow_files, reachable, scan_gifts
@@ -69,6 +70,7 @@ from clawshot.patch import (
     text,
     tokens,
     trade,
+    trade_handins,
     trade_text,
     trials,
 )
@@ -709,7 +711,29 @@ def test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units(ro
             assert events["Event54"].params["Num"] == -1
             sale_start = chart.events[chart.entry_point("Buy_BluePotion").main_event].name
             assert reaches(graph, sale_start, "Event12"), "Granny's independent sale grant became unreachable"
-            assert reaches(graph, "Event54", "Event167"), "Granny's Mushroom take lost its reward continuation"
+            check = trade_handins.load()[0]["Kak Granny Trade Odd Mushroom"]
+            completions = [
+                event.name
+                for event in chart.events
+                if isinstance(event, evfl.ActionEvent)
+                and chart.actors[event.actor].name == "GameDataActor"
+                and chart.actors[event.actor].actions[event.action] == "EventTriggerSetGameDataBool"
+                and (event.params or {}).get("GameDataName") == check.flag
+                and event.params.get("Value") is True
+            ]
+            assert len(completions) == 1
+            # The snapshot's preservation graph omits joins; the transaction resumes after brewing's fork.
+            order_graph = ChainMap(
+                {
+                    event.name: [*graph[event.name], chart.events[event.join].name]
+                    for event in chart.events
+                    if isinstance(event, evfl.ForkEvent) and event.join != evfl.NONE
+                },
+                graph,
+            )
+            for choice in check.choices:
+                accepted = chart.events[dict(events[choice].cases)[0]].name
+                assert_handin_order(order_graph, accepted, check.grant, check.take, completions[0])
         if path == gamedata.GAME_DATA_LIST:
             native, written = byml.read(native_data), byml.read(data)
             added = len(written["Data"]["Bool"]) - len(native["Data"]["Bool"])

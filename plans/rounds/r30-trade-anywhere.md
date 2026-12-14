@@ -765,3 +765,27 @@ closed-chest Bool before creating a packet or filling.
 These corrections add no product writer, resource input, game rule, setting or
 version change. The new native Granny witness and replacement hands remain
 unplayed; no dump-tier result or new native off-identity comparison is claimed.
+
+### Granny accepted transaction order
+
+The first follow-up witness inverted the transaction: arbitrary graph reach
+from debit back to grant rejected the native reward-first path and could accept
+a synthetic input-lost/no-reward path. The replacement requires the grant to
+dominate the debit and the debit to dominate completion from the accepted
+choice. Its graph includes brewing's fork join, which the generic edit-
+preservation snapshot deliberately omits.
+
+Static tracing of the native 1.1.1 Granny caller with the real trade transform
+shows accepted Event78, brewing/join Event177, reward Event167, live-input query
+Event60, debit Event54, then the new saved completion. With one Mushroom and
+room for the assigned Boomerang, the caller trace ends with Mushroom0 and
+Boomerang1. The pre-grant hand-over helper has no Pouch actions or nested calls.
+Thus this caller does not have the counterfactual debit-first ordering; this
+is static event-flow evidence, not an in-game result.
+
+Two executable synthetic order controls check the oracle against actual
+inventory/completion effects: reward-first succeeds; debit-first loses its
+reward and must be rejected. The production transformer still pins event
+sites, not every possible future caller's ordering, so no claim is made about
+a different native graph. This repair changes only tests and this record;
+the full native shared-writer test is unrun; hand rows remain unplayed.

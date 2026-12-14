@@ -3,6 +3,7 @@
 from collections import Counter
 
 import pytest
+from writer_pair_support import assert_handin_order, flow_snapshot
 
 from clawshot.formats import evfl
 from clawshot.patch.plan import PatchError
@@ -117,6 +118,37 @@ def test_acceptance_consumes_only_actual_input_and_commits_after_the_grant(capac
     stocks["ActualInput"] = 1  # A later duplicate never repeats this check.
     assert execute(chart, stocks, flags) == [("flag", "NativeCancel")]
     assert stocks["ActualInput"] == stocks["AssignedReward"] == stocks["OtherToken"] == 1
+
+
+@pytest.mark.parametrize("take_first", [False, True], ids=["grant-first", "debit-first-loses-reward"])
+def test_ordered_handin_witness_matches_actual_grant_debit_and_completion(take_first):
+    document, check, stages = fixture()
+    if take_first:
+        chart = document.flowchart
+        chart.events[0].cases = [(0, 2), (1, 4)]
+        chart.events[2].next = 1
+        chart.events[1].next = 3
+    encoded = caller_transform((check,), {check.name: "AssignedReward"}, stages)(evfl.write(document))
+    chart = evfl.read(encoded).flowchart
+    _, graph = flow_snapshot(encoded)
+    events = {event.name: event for event in chart.events}
+    accepted = chart.events[dict(events["Choice"].cases)[0]].name
+    done = next(
+        event.name
+        for event in chart.events
+        if isinstance(event, evfl.ActionEvent) and (event.params or {}).get("GameDataName") == check.flag
+    )
+    stocks, flags = Counter(ActualInput=1), {}
+    effects = execute(chart, stocks, flags)
+    if take_first:
+        assert effects == [("take", "ActualInput"), ("flag", check.flag)]
+        assert stocks["AssignedReward"] == 0
+        with pytest.raises(AssertionError, match="debit bypasses grant"):
+            assert_handin_order(graph, accepted, check.grant, check.take, done)
+    else:
+        assert effects == [("grant", "AssignedReward"), ("take", "ActualInput"), ("flag", check.flag)]
+        assert stocks == Counter(AssignedReward=1) and flags[check.flag]
+        assert_handin_order(graph, accepted, check.grant, check.take, done)
 
 
 def test_decline_then_accept_does_not_complete_or_consume_on_no():
