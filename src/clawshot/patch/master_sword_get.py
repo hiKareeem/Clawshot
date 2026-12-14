@@ -57,11 +57,15 @@ def build_pack(donor: Mapping[str, bytes], master: Mapping[str, bytes]) -> NewFi
     animation = getitem.animation_member(ACTOR)
     table = f"GameParameter/GameParameterTable/{ACTOR}.engine__actor__GameParameterTable.bgyml"
     equipment_member = f"GameParameter/PlayerEquipmentActor/{ACTOR}.game__actor__PlayerEquipmentActor.bgyml"
+    pouch_member = f"Component/PouchContentParam/{ACTOR}.game__component__PouchContentParam.bgyml"
+    pouch_document = byml.load(donor[pouch])
+    pouch_document.root["GetDemoOffsetPos"]["Y"] = byml.F32(0.2)
     document = byml.load(donor[old_actor])
     components = document.root["Components"]
     components["ActorNameRef"] = f"?ActorSystem/ActorName/{MASTER}.engine__actor__ActorName.bgyml"
     components["ModelInfoRef"] = actor_packs.component_ref(model)
     components["AnimationRef"] = actor_packs.component_ref(animation)
+    components["PouchContentRef"] = actor_packs.component_ref(pouch_member)
     components["GameParameterTableRef"] = actor_packs.component_ref(table)
     table_components["PlayerEquipmentActor"] = actor_packs.component_ref(equipment_member)
     new = {
@@ -69,10 +73,17 @@ def build_pack(donor: Mapping[str, bytes], master: Mapping[str, bytes]) -> NewFi
         animation: byml.write(COMMON_ANIMATION),
         table: byml.dump(table_document),
         equipment_member: byml.write({"Adult": actor_path(MASTER), "Child": actor_path(MASTER)}),
+        pouch_member: byml.dump(pouch_document),
     }
     packed = actor_packs.closure([new, donor, master], ACTOR)
     # Same native shapes/array cardinalities, or fewer animation resources. Retain measured overheads.
-    origins = {actor: old_actor, animation: old_animation, table: old_table, equipment_member: old_equipment}
+    origins = {
+        actor: old_actor,
+        animation: old_animation,
+        table: old_table,
+        equipment_member: old_equipment,
+        pouch_member: pouch,
+    }
     sized = {
         name: (old, max(0, ((len(new[name]) + 31) // 32 - (len(donor[old]) + 31) // 32) * 32))
         for name, old in origins.items()

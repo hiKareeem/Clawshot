@@ -41,16 +41,17 @@ unchanged adult-only use. The equipped weapon and pedestal must not change.
 only with the existing Master Sword shuffle enabled. The canonical actor table
 and all weapon/pedestal packs, flows, ownership fields and equipment UI stay native.
 
-The wrapper keeps the native item performer, dummy body/binding, common get
-animation and 0.4 get offset. It copies the Master model byte-identically, not the
+The wrapper keeps the native item performer, dummy body/binding and common get
+animation, with a private 0.2 Y get offset matching native Kokiri Sword, Hookshot
+and Boomerang item bodies. It copies the Master model byte-identically, not the
 weapon's effect/event lifecycle, and does not copy Biggoron's material animation.
 Its canonical ActorName and both equipment routes name `Weapon_Sword_Master`, as
 the native Biggoron wrapper routes both ages to its own canonical weapon. The
 existing Master pouch/ownership and adult-only UI remain unchanged. This native
 routing pattern is not a claim of a newly played grant.
 
-Only the wrapper's own actor parameter, animation list and equipment table/routes
-are created. New same-shape members retain measured donor overhead plus aligned
+Only the wrapper's own actor parameter, animation list, pouch parameter and
+equipment table/routes are created. New same-shape members retain measured donor overhead plus aligned
 growth; the animation list shrinks. Copied members retain exact provenance.
 Three actor registries receive sorted display rows; existing rows stay identical.
 No new saved inventory identity, text key, flag, age permission or universal scale
@@ -74,28 +75,48 @@ No game, bootcheck, visible viewer or staging is performed by this track. A
 serialized get wrapper is **built, not played**: neither grant routing, the actual
 child/adult hold nor the glow's appearance is certified without the hand row.
 
-## Required hand row — two minutes total
+## Required child control/fixed packet — two minutes total
 
-Use Longshot 4.x with supported game 1.1.1, isolated private library saves and
-slot 3, one fresh baseline per age. Maintainer stages/boots/launches; no real save
-or seed is an input. Start each copy directly before the same prepared Master
-chest, with Master unowned and chest unopened. Preserve ordinary get effects;
-no inventory, age or flag debug edits during a pass.
+The maintainer reduced hand scope to the reported child chest presentation:
+**fixed one minute plus main `1a30b6f2` control one minute**, using independent
+reset copies of the same untouched natural child save. The fixed implementation
+is `44db937c`. Adult use remains static/synthetic evidence, not an adult play
+claim; no new unowned-adult save is to be recorded.
 
-1. **Child, one minute:** open chest; Master has an ordinary item-get hold/spin,
-   not the oversized equipped-weapon pose or a wrong sword/colour. Message names
-   Master; canonical stock becomes one, no Biggoron or private wrapper stock.
-   The sword remains unusable as child; the currently usable sword is unchanged.
-2. **Adult, one minute:** open the same chest from an independent baseline;
-   correct Master appearance/message, canonical stock one and usable Master.
-   Inspect its equipped appearance: unchanged native sword/effect/size.
+The natural child Kakariko checkpoint by Anju has canonical Master unowned/stock
+zero, Kokiri Sword owned/equipped, and **Kak Open Grotto Chest**
+(`12902291359202819102`) explicitly closed in its native
+`IsTreasureBoxOpen.<Hash>` Bool. Qualification rejects true or missing named Bools
+before seed generation and again before baseline copying. It never clears flags
+or edits age, inventory, position, clocks or options. Independent arm copies keep
+the original account/caption/progress bytes. Adult acquisition is not staged.
 
-Require the runtime's `mods: <file> <- <path>` evidence for the generated wrapper
-pack, changed registries and chest file, plus the visible observations. Preserve
-private screenshots/logs. Stop FAIL/UNCLEAR on wrong identity/stock/equip, missing
-load proof, bad model/animation or budget expiry; never retry unchanged. Both
-ages are required: do not drop one to declare acceptance. Pedestal/age-travel
-appearance is intentionally untouched, not newly played by this two-minute row.
+The earlier Mido/bridge recipe is withdrawn: all four Mido named-open Bools were
+already true in that walk checkpoint (the library's helper chests). An absent
+actor Hash in `Bool64bitKey` does not mean an ordinary chest is closed. Its old
+arms were held before hand admission; all failed/held artifacts are preserved.
+
+The main arm generates an admitted Master-shuffle seed, places the single Master
+at the target with pool-preserving screened swaps and proves beatability. Fixed
+source receives exactly the same settings and canonical placements. Pair
+qualification permits only the wrapper pack, three registry resources, target
+chest files and derived allocations to differ at runtime.
+
+1. **Main control, one minute:** open the actual target chest and record its real
+   get presentation without requiring an invented visual failure. Check owned
+   Master, child unusability and unchanged usable Kokiri Sword. Save and Continue
+   in that same process; ownership and unusability persist.
+2. **Fixed, one minute:** repeat from the independently reset identical natural
+   save. Require an ordinary item-get Master hold/spin, correct mesh/message,
+   canonical ownership, child unusability and same-process persistence. No wrong
+   Biggoron identity, private inventory identity or oversized weapon hover.
+
+Use Longshot 4.x/game 1.1.1. Maintainer stages and boots both arms before any hand
+admission; the agent builds, stages and starts none. Require native load evidence
+plus visible outcomes. Stop FAIL/UNCLEAR at the minute limit, a wrong/opened chest,
+missing load, bad pose/identity/use, crash or missing persistence. Relaunch resets
+the baseline and is not Save/Continue proof. The private PREPARE-style recipe is
+unexecuted until the maintainer runs it on its own numbered lock line.
 
 ## Verification result
 
@@ -118,10 +139,10 @@ native execution used the supported read-only dump. Six new tests total: four
 synthetic and two native. Existing callers/ownership guards are included above.
 
 Not run: whole suites, packed-source parity matrix, visual runtime, staging or
-any hand row. No claim of child/adult get-pose quality or actual canonical grant
-is made from serialization alone. The two-minute checklist names the required
-private source checkpoints and qualification conditions; a dedicated hand packet
-and prepared baselines have not been built by this track.
+any hand row. No claim of actual canonical grant or child get-pose quality follows
+from serialization alone. Adult usability and appearance remain unplayed and
+static/synthetic only under the reduced hand scope above. A private two-arm
+recipe and baseline qualification are prepared, not built, staged or played.
 
 ## Frozen-review repairs
 
@@ -155,3 +176,44 @@ the real folder writer retains the measured member allocations. Both runs used
 two pytest workers, one Clawshot worker, BelowNormal/windowless execution and
 fresh zero-game checks. No whole suite, extra standalone seed, game, staging or
 hand row was run for this review repair. Runtime limits above still apply.
+
+The earlier child-only recipe passed Python Ruff/AST and PowerShell AST checks,
+but that did not certify its wrong closed-chest oracle. The maintainer's staged
+Mido arms are withdrawn from play. The replacement private recipe archives exact
+main `1a30b6f2` and fixed `44db937c` into isolated code roots and uses separate
+Python processes, untouched natural Kakariko save copies and the named chest
+Bool contract above. Runtime-file differences remain restricted to the wrapper,
+three registry resources, actual chest files and derived allocations.
+
+The replacement recipe is not built, staged, booted or played. No adult
+recording is needed. Generation, pair qualification and two map boots remain
+prerequisites before the two one-minute child observations; route timing is
+not yet a played result.
+
+## Played height feedback and approved fixed-only re-row
+
+Both child arms displayed the correct Master Sword message. Kareem confirmed
+the new item presentation spins, but asked to lower its remaining high hover.
+The raw-weapon/frontal small-get image matches control; the horizontal common-
+item/large-get image matches fixed. Message/spin feedback is not an unreported
+ownership or persistence pass.
+
+The actual played wrapper still referenced native `WeaponGetTypeMedium` with
+`GetDemoOffsetPos=(0,0.4,0)`. Native Kokiri Sword, Hookshot and Boomerang instead
+explicitly use `(0,0.2,0)`. The maintainer approved that measured one-handed-item
+height: a private wrapper-only pouch member changes Y to 0.2; X/Z, mesh/scale,
+common spin, canonical ownership, equipment permissions and pedestal stay
+unchanged. The donor pouch member is never edited.
+
+The next packet has only one fixed child arm, one minute. It reuses the
+already-played control's exact canonical placements without rebuilding that
+control and copies the same original closed-chest natural family without
+editing it. Require map boot, lower normal hold and retained spin, correct
+mesh/message, owned-but-child-unusable Master, usable Kokiri Sword and
+same-process Save/Continue. Adult use remains static/synthetic; no new adult
+recording is requested. This new height is not played until that row passes.
+
+Synthetic/native writer assertions compare the entire private pouch parameter
+against its native donor with only Y changed, while existing allocation, mesh,
+equipment, source-byte and absent-Master checks remain intact. Native checks,
+new packet generation, staging and runtime are not implied by these edits.

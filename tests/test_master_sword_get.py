@@ -164,6 +164,14 @@ def test_actual_chest_writer_uses_an_item_pose_and_keeps_canonical_grant_for_bot
     assert closure.components["ASRef"] == "?AS/Item_Common.root.asb"
     assert closure.components["EventPerformerRef"] == "?" + getitem.PERFORMER
     assert "ELinkRef" not in closure.components
+    native_donor = sarc.read(
+        dictionaries.decompress(getitem.pack_path(display.DONOR), original[root / getitem.pack_path(display.DONOR)])
+    )
+    private_pouch = actor_packs.reference(closure.components["PouchContentRef"])
+    expected_pouch = byml.read(native_donor[POUCH])
+    expected_pouch["GetDemoOffsetPos"]["Y"] = byml.F32(0.2)
+    assert private_pouch != POUCH
+    assert byml.read(pack[private_pouch]) == expected_pouch
     native_master = sarc.read(
         dictionaries.decompress(getitem.pack_path(display.MASTER), original[root / getitem.pack_path(display.MASTER)])
     )

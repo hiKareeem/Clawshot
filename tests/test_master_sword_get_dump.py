@@ -27,6 +27,15 @@ def test_native_display_wrapper_writes_without_changing_real_equipment_or_pedest
     assert components["ASRef"] == "?AS/Item_Common.root.asb"
     assert components["EventPerformerRef"] == "?" + getitem.PERFORMER
     assert "ELinkRef" not in components
+    donor_path = getitem.pack_path(display.DONOR)
+    donor = sarc.read(dictionaries.decompress(donor_path, (romfs / donor_path).read_bytes()))
+    donor_components = actor_packs.closure([donor], display.DONOR).components
+    original_pouch = actor_packs.reference(donor_components["PouchContentRef"])
+    private_pouch = actor_packs.reference(components["PouchContentRef"])
+    expected_pouch = byml.read(donor[original_pouch])
+    expected_pouch["GetDemoOffsetPos"]["Y"] = byml.F32(0.2)
+    assert private_pouch != original_pouch
+    assert byml.read(written[private_pouch]) == expected_pouch
     for table in custom_items.TABLES:
         before = byml.read(dictionaries.decompress(table, (romfs / table).read_bytes()))
         after = byml.read(dictionaries.decompress(table, (tmp_path / "romfs" / table).read_bytes()))
