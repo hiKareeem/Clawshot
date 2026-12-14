@@ -229,7 +229,8 @@ def main(argv: list[str] | None = None) -> int:
         "--skip-deku-tree-story",
         action=argparse.BooleanOptionalAction,
         default=None,
-        help="experimental: shorten the Great Deku Tree's story after Gohma; keep the reward and farewell (default off)",
+        help="experimental: shorten the Great Deku Tree's story after Gohma; "
+        "keep the reward and farewell (default off)",
     )
     parser.add_argument(
         "--event-item-models",

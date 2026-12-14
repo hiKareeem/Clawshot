@@ -189,11 +189,16 @@ def test_native_delta_keeps_every_other_action_and_all_edges(romfs):
                 continue
             actor = chart.actors[event.actor]
             op = actor.actions[event.action]
-            if path == RETURN and op == "EventTransition" and event.params["EventName"] in {
-                "Dm_Kokiri_0080",
-                "Dm_Kokiri_0095",
-                "Dm_Kokiri_0090",
-            }:
+            if (
+                path == RETURN
+                and op == "EventTransition"
+                and event.params["EventName"]
+                in {
+                    "Dm_Kokiri_0080",
+                    "Dm_Kokiri_0095",
+                    "Dm_Kokiri_0090",
+                }
+            ):
                 name, action = "GameDataActor", "EventTriggerSetGameDataBool"
                 history = "HavePlayedEvent." + event.params["EventName"]
                 event.params = {"GameDataName": history, "Index": -1, "Value": True}

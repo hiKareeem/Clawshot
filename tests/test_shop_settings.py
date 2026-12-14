@@ -140,7 +140,9 @@ def summoned_shop():
             "SellerMessageId": f"Test:{name}",
         }
         helper = "Bottle" if bottle else "Consume"
-        events.append(evfl.SubFlowEvent(name, scrubs.FLOW, f"SimpleShopSub_Scrub_Business_Seed_{helper}", params=params))
+        events.append(
+            evfl.SubFlowEvent(name, scrubs.FLOW, f"SimpleShopSub_Scrub_Business_Seed_{helper}", params=params)
+        )
     dispatch = evfl.EntryPoint("Variable", 0, list(range(len(events))))
     events.append(evfl.SubFlowEvent("Other", scrubs.FLOW, "OtherSale", params={"Price": 30}))
     chart = evfl.Flowchart(scrubs.SUMMONED_FLOW, events=events, entry_points=[dispatch])

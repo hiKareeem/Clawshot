@@ -36,7 +36,10 @@ def _operation(chart: evfl.Flowchart, name: str, action: str) -> tuple[int, int]
     matches = [
         (i, actor.actions.index(action))
         for i, actor in enumerate(chart.actors)
-        if actor.name == name and not actor.secondary_name and actor.entry_point == evfl.NONE and action in actor.actions
+        if actor.name == name
+        and not actor.secondary_name
+        and actor.entry_point == evfl.NONE
+        and action in actor.actions
     ]
     if len(matches) != 1:
         raise PatchError(f"{chart.name}: expected one plain {name}.{action}, found {matches}")
