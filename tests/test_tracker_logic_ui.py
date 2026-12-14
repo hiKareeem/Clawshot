@@ -11,6 +11,7 @@ from test_tracker_state import parse
 
 from clawshot.generate.names import load as location_names
 from clawshot.tracker.logic import LogicWorld, SeedLogic
+from clawshot.tracker.seeds import location_catalog, location_index
 from clawshot.ui import obs
 from clawshot.ui.server import ASSETS, STATIC
 from clawshot.ui.tracker import _label_rupees
@@ -553,6 +554,26 @@ def test_rupee_numbers_survive_filtering_priority_and_marks(tmp_path):
     assert [row["text"] for row in filtered["checks"] if row["shown"]] == ["Middle South Channel Green Rupee 5"]
     assert filtered["details"]["title"] == "ZR Middle South Channel Green Rupee 5"
     assert filtered["posts"] == [{"route": "tracker-mark", "body": {"check": east, "marked": True, "kind": "skip"}}]
+
+
+def test_all_skulltula_rows_drop_exactly_the_heading_and_keep_distinct_landmarks(tmp_path):
+    snap = snapshot()
+    catalog = location_catalog()
+    areas = {}
+    expected = {}
+    for key, place in location_index().items():
+        if place.type != "GS Token" or place.n64_only:
+            continue
+        label = catalog[key].name
+        prefix = f"{place.area}: "
+        assert label.startswith(prefix), key
+        expected[key] = label.removeprefix(prefix)
+        areas.setdefault(place.area, []).append(check(key, False) | {"label": label, "kind": "token"})
+    assert len(expected) == len(set(expected.values())) == 100
+    snap["state"]["areas"] = [{"name": area, "checks": rows} for area, rows in areas.items()]
+    rendered = tab(tmp_path, snap, actions=[{"check": "ZR GS Ladder", "event": "pointerover"}])
+    assert {row["id"]: row["text"] for row in rendered["checks"]} == expected
+    assert rendered["details"]["title"] == "Zora's River: Waterfall Ivy Skulltula"
 
 
 def test_obs_never_shows_warnings(tmp_path):

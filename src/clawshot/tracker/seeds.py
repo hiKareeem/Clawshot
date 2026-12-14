@@ -573,6 +573,9 @@ def load_seed(path: str | Path, *, index: Callable[[], Mapping[str, Place]] | No
             untracked = True
         label = description.get("name") if isinstance(description.get("name"), str) else name
         where = description.get("where") if isinstance(description.get("where"), str) else ""
+        # Old spoilers used the world key and region for unnamed Skulltulas. Keep authored labels and save IDs.
+        if kind == "token" and label == name and name in catalog:
+            label, where = catalog[name].name, catalog[name].where
         display = item_names.get(item) if isinstance(item_names.get(item), str) else item
         checks.append(
             Check(
