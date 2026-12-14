@@ -863,11 +863,18 @@ function supplySourcePlace(name) {
     const ages = check.in_logic;
     if (!ages) return "No logic data for this check.";
     let words;
+    const possible = check.collectible_as;
+    const only = possible === "child" ? "Child only." : possible === "adult" ? "Adult only." : "";
     if (ages.child && ages.adult) words = "In logic for child and adult.";
-    else if (ages.child) words = "In logic as child; adult can't reach it yet with what you hold.";
-    else if (ages.adult) words = "In logic as adult; child can't reach it yet with what you hold.";
-    else if (ages.either) words = "In logic using both ages: it needs a trip between them.";
-    else words = "Out of logic: neither age can reach it yet with what your save holds, even after fetching supplies.";
+    else if (ages.child || ages.adult) {
+      const age = ages.child ? "child" : "adult";
+      const other = ages.child ? "adult" : "child";
+      words = "In logic as " + age;
+      if (possible === "both") words += "; " + other + " can't reach it yet with what you hold.";
+      else words += possible === age ? ". " + only : ".";
+    } else if (ages.either) words = "In logic using both ages: it needs a trip between them.";
+    else if (possible === "both") words = "Out of logic: neither age can reach it yet with what your save holds, even after fetching supplies.";
+    else words = (only ? only + " " : "") + "Out of logic with what your save holds, even after fetching supplies.";
     // In logic is not a claim that the supplies are on hand: name the ages whose route must fetch some first.
     const fetching = (age) => ages[age] === true && (check.restock?.[age] === true || (check.assumed_sources?.[age] || []).length > 0);
     const ageList = ["child", "adult"].filter(fetching);

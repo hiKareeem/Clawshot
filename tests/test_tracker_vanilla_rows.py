@@ -84,6 +84,7 @@ def vanilla(state):
 def test_rows_are_unshuffled_unique_progression_pick_ups(tmp_path, world):
     state, seed, logic = state_for(tmp_path, {BOOMERANG: 0})
     assert list(vanilla(state)) == ["Boomerang Pickup"]
+    assert vanilla(state)["Boomerang Pickup"]["collectible_as"] == "child"
     every = tracker_logic.vanilla_rows(seed, logic.loaded.world, "all")
     assert [row.location for row in every] == ["Boomerang Pickup", "Lens Pickup A", "Lens Pickup B"]
     with pytest.raises(ValueError, match="scope"):

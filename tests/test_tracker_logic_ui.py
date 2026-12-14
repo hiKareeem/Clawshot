@@ -5,11 +5,12 @@ import re
 from collections import Counter
 
 import pytest
+from test_tracker_logic_inventory import seed, stock
 from test_tracker_options import NODE, render_tracker
+from test_tracker_state import parse
 
 from clawshot.generate.names import load as location_names
-from clawshot.tracker.logic import Inventory, _flag_open, _RestockLogic
-from clawshot.tracker.silver import Collection
+from clawshot.tracker.logic import LogicWorld, SeedLogic
 from clawshot.ui import obs
 from clawshot.ui.server import ASSETS, STATIC
 from clawshot.ui.tracker import _label_rupees
@@ -416,6 +417,7 @@ def test_the_side_panel_shows_the_pointed_checks_directions_save_and_logic(tmp_p
     snap = snapshot(unknown_items=["hookshot"])
     adult = snap["state"]["areas"][0]["checks"][1]
     adult |= {"where": "Field, behind the big tree", "reason": "shop slots restock and keep no sold record"}
+    adult["collectible_as"] = "both"
     idle = tab(tmp_path, snap)
     assert idle["details"]["title"] == "Checks" and idle["details"]["shown"]
     rendered = tab(tmp_path, snap, actions=[{"check": "Adult Chest", "event": "pointerover"}])
@@ -430,21 +432,35 @@ def test_the_side_panel_shows_the_pointed_checks_directions_save_and_logic(tmp_p
     assert "Collected (your save)" in done["body"] and "records this chest once it is opened" in done["body"]
 
 
-def test_stopped_adult_goron_is_not_labelled_in_logic_for_both_ages(tmp_path):
+@pytest.mark.parametrize(
+    ("region", "name", "age"),
+    [
+        ("Goron City", "GC Rolling Goron as Adult", "adult"),
+        ("Hyrule Field", "Hyrule Field Chest (Obj_Heart_Piece)", "child"),
+    ],
+)
+def test_collection_age_is_not_the_age_of_the_prerequisite_or_selected_view(tmp_path, region, name, age):
     spec = load_spec()
-    spec["start"] = "Goron City"
+    spec["start"] = region
     world = build_world(spec, {"free_time_travel": True})
-    restock = _RestockLogic(world, Inventory({"Goron Bracelet": 1}, ()), {}, {}, Collection(world, {}))
-    search = restock.search(frozenset())
-    name = "GC Rolling Goron as Adult"
     entry = check(name, False)
-    _flag_open([entry], search, restock)
-    assert entry["in_logic"] == {"child": False, "adult": True, "either": True}
-    snap = snapshot()
-    snap["state"]["areas"] = [{"name": "Goron City", "collected": 0, "total": 1, "checks": [entry]}]
-    rendered = tab(tmp_path, snap, actions=[{"check": name, "event": "pointerover"}])
-    assert "In logic as adult; child can't reach it yet" in rendered["details"]["body"]
-    assert "In logic for child and adult" not in rendered["details"]["body"]
+    area = area_with(region, entry)
+    logic = SeedLogic(LogicWorld(True, world=world))
+    logic.annotate({"areas": [area]}, seed(), parse({}, stock("Armor_Child_Gauntlet_Goron")))
+    assert entry["in_logic"] == {"child": age == "child", "adult": age == "adult", "either": True}
+    other = "adult" if age == "child" else "child"
+    rendered = tab(tmp_path, listing([area]), actions=at_age(other, {"check": name, "event": "pointerover"}))
+    assert rendered["details"]["rows"]["In logic"] == f"In logic as {age}. {age.title()} only."
+    assert styled(rendered, name) == "out"
+
+
+@pytest.mark.parametrize("age", ["child", "adult"])
+def test_blocked_age_locked_check_names_the_only_collector(tmp_path, age):
+    entry = check("Ledge", False, (False, False, False)) | {"collectible_as": age}
+    snap = listing([area_with("Field", entry)])
+    rendered = tab(tmp_path, snap, actions=[{"check": "Ledge", "event": "pointerover"}])
+    words = rendered["details"]["rows"]["In logic"]
+    assert words.startswith(f"{age.title()} only. Out of logic") and "yet" not in words
 
 
 def test_rows_drop_their_areas_prefix_and_the_panel_keeps_the_full_name(tmp_path):
@@ -1141,7 +1157,7 @@ def test_finished_rows_never_say_what_they_come_after(tmp_path, done):
 
 
 def test_an_age_that_cannot_reach_the_check_never_says_what_it_comes_after(tmp_path):
-    entry = check("Ice Chest", False, (True, False, True)) | {"after_puzzles": PUZZLES}
+    entry = check("Ice Chest", False, (True, False, True)) | {"after_puzzles": PUZZLES, "collectible_as": "both"}
     snap = listing([area_with("Ice Cavern", entry)])
     point = {"check": "Ice Chest", "event": "pointerover"}
     child = tab(tmp_path, snap, actions=at_age("child", point))

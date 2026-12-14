@@ -18,6 +18,7 @@ State fields:
   reachable replenishment. Collected, marked and skipped checks have none. ``reachable_now`` distinguishes the
   saved-quantity search; older assumed sources (bugs, vanilla shelves) are still shown as hollow diamonds.
   ``tracker_adjustments`` names held-item exceptions by age only where the check needs them.
+  ``collectible_as`` is the optimistic collection age (child, adult, both or neither), not a save result.
 - ``restock`` on open checks gives per-age known-shortage flags; on areas it counts hollow-diamond routes,
   including legacy assumed sources. ``restock_requirements`` names one sufficient set of approved shortages,
   source routes and price thresholds. ``supplies_on_hand`` names one sufficient set of held consumables.
@@ -38,6 +39,7 @@ Nothing is written anywhere: the seed's spoiler and the save are only read.
 
 import ast
 import json
+import sys
 import tomllib
 from collections import Counter
 from collections.abc import Mapping
@@ -1128,6 +1130,28 @@ def _story_world(world: World, mapping: Mapping_) -> World:
     return replace(world, events=list(events.values()), regions=regions, locations=locations)
 
 
+def _collection_ages(world: World) -> dict[str, str]:
+    """Which ages could collect each check, ignoring inventory shortages but not world or age restrictions.
+
+    Saturate logical counters before the first expansion, including the separate pre-return child view.
+    Derive events (including here/at) through the normal search: an adult prerequisite does not mean an
+    adult can collect the check. No placements, save reads or changes to the live search.
+    """
+    full = Search(world)
+    # Some event-typed names (e.g. Scarecrow Song) can also come directly from a save.
+    names = load_mapping().logic_names()
+    names.update(name for name, item in world.items.items() if item.type != "Event")
+    full.counts.update((name, sys.maxsize) for name in names)
+    if full._child_counts is not full.counts:
+        full._child_counts.update(full.counts)
+    result = {}
+    for name, location in world.locations.items():
+        child = full.can_access(location, CHILD)
+        adult = full.can_access(location, ADULT)
+        result[name] = "both" if child and adult else CHILD if child else ADULT if adult else "neither"
+    return result
+
+
 class SeedLogic:
     """One loaded seed's logic, kept by the tracker session for as long as the seed stays loaded. The search is
     rebuilt only when the inventory changes (3.5)."""
@@ -1142,6 +1166,7 @@ class SeedLogic:
         self._bean_world: World | None = None
         world = loaded.world
         self._stock = _stock_rules(world) if world is not None else {}
+        self._collection_ages = _collection_ages(world) if world is not None else {}
         mapping = load_mapping()
         self._puzzles = (
             silver.Collection(
@@ -1349,7 +1374,10 @@ class SeedLogic:
             if any(after.values()):
                 area["after_events"] = after
             for entry in area["checks"]:
-                if entry["id"] in self._stock and not any(entry.get(key) for key in ("collected", "marked", "skipped")):
+                if "in_logic" not in entry:
+                    continue
+                entry["collectible_as"] = self._collection_ages[entry["id"]]
+                if entry["id"] in self._stock:
                     rule, after = self._stock[entry["id"]]
                     notes = _stock_hint(entry, search, rule, after)
                     if notes:
