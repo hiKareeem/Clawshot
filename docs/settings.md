@@ -535,9 +535,12 @@ after the final reward. Fado moves slightly and one overlapping adult hostile
 Skull Kid is removed so both Lost Woods recipients remain usable.
 
 Deadline-free wording is **USen and EUen only**; other languages retain their
-native descriptions. Kareem played the adult strip and no-timer behavior, not the
-new source shuffle or child extension. Those remain built, not played, on this
-branch pending the [round's acceptance rows](../plans/rounds/r30-trade-anywhere.md).
+native descriptions. Kareem played the adult strip/no-timer behavior and the child
+Talon, Zelda and guard interactions on Longshot 4.1.0. Independent Egg-from-chest
+receipt and the corrected no-Egg hatch rejection still need their replacement
+[acceptance rows](../plans/rounds/r30-trade-anywhere.md). Child Eggs use the native
+castle hatch area; Sun's Song/night is not required for that route. The full
+source shuffle remains an unreleased branch feature.
 The public option name and choice remain provisional.
 
 The Gerudo Membership Card stays at the captain under every preset and setting, never in the

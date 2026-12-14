@@ -56,7 +56,6 @@ PROGRESS = {
     "Goto_HyruleCastle": {
         "Event14": ("Goto_HyruleCastle", "Step02"),
         "Event30": ("Goto_HyruleCastle", "Complete"),
-        "Event46": ("Goto_HyruleCastle", "Step03"),
         "Event51": ("Goto_HyruleCastle", "Step02_01"),
         "Event88": ("Goto_HyruleCastle", "Step03_02"),
     },
@@ -155,6 +154,18 @@ def source_transform(check: trade_handins.Check, reward: str, *, bind_malon: boo
                 raise PatchError(f"child Malon: native source gate differs: {old}")
             old.query = trade_handins._slot(chart.actors[old.actor].queries, "EventQueryIsGameDataBool")
             old.params = {"GameDataName": check.flag, "Index": -1}
+            # The old source always gave an Egg. A shuffled reward is not a hatch receipt.
+            start = _named(chart, "Event46")
+            event = chart.events[start]
+            if (
+                not isinstance(event, evfl.ActionEvent)
+                or chart.actors[event.actor].name != "ChallengeSystemActor"
+                or chart.actors[event.actor].actions[event.action] != "EventExecuteProgressChallengeStep"
+                or (event.params or {}).get("ChallengeName") != "Goto_HyruleCastle"
+                or (event.params or {}).get("StepName") != "Step03"
+            ):
+                raise PatchError(f"child Malon: native hatch initializer differs: {event}")
+            trade_handins._redirect(chart, start, event.next)
             if bind_malon:
                 _bind_malon(chart)
         return _encode(document)
@@ -209,6 +220,16 @@ def handin_transform(flow: str, entry: str, item: str, *, completed: str | None 
         return _encode(document)
 
     return transform
+
+
+def hatch_transform(data: bytes) -> bytes:
+    """A native hatch request requires its real Egg before conversion or story writes."""
+    document = evfl.read(data)
+    chart = _chart(document, "Goto_HyruleCastle")
+    for name in ("Step03_01_Npc_Navi_StepStart", "EggHatch"):
+        entry = chart.entry_point(name)
+        entry.main_event = trade_handins._stock(chart, "Item_WeirdEgg", entry.main_event, evfl.NONE)
+    return _encode(document)
 
 
 def definitions_transform(data: bytes) -> bytes:
@@ -511,4 +532,5 @@ def build(romfs: str | Path, rewards: Mapping[str, str]) -> Build:
         ),
     }
     admission = {flow_path(root, "Goto_HyruleCastle"): letter_admission(rewards[CHECKS[1].name])}
-    return Build((source_changes, progress, handins, admission), files)
+    hatch = {flow_path(root, "Goto_HyruleCastle"): hatch_transform}
+    return Build((source_changes, progress, handins, admission, hatch), files)

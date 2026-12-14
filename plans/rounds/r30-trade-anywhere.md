@@ -619,3 +619,84 @@ and Common archive are both **byte-identical to the maintainer-booted B03 pair**
 No new standalone seed, full suite, full off two-tree comparison, game or staging
 was run for this fix. Disabled/no-resource output remains covered by the focused
 tests. Full v4 generation and four-row map admission remain maintainer work.
+
+## Child hand results and native hatch correction
+
+Kareem played the fourth child packet on Longshot 4.1.0/game 1.1.1. Talon used
+Cucco while retaining Letter and Malon gave the assigned blue rupee; Zelda gave
+her assigned blue rupee while the other child items remained; the guard took
+Letter, retained Egg, opened the Mask Shop and survived reload. These are played
+results for those interactions, not acceptance of every child receipt path.
+
+The receipt row is **not a proved Egg-from-chest receipt**. Its original natural
+walk checkpoint already has all four Mido `IsTreasureBoxOpen.<Hash>` Bools true:
+the library's helper chests had been opened. The baseline has no Egg ownership
+and stock zero. Copied published and working progress files are byte-identical
+to that prepared baseline, so no saved after-state identifies another Egg source.
+An absent actor Hash in `Bool64bitKey` is not an ordinary-chest closed-state
+oracle. The already-open boxes are expected source state, not a trade mass-open
+defect; choosing that acquisition row was a packet qualification error.
+
+### Native hatch area, not a day-cycle requirement
+
+Native `Banc/HyruleCastle/HyruleCastle_Static.bcett.byml.zs` binds Area
+`4190489777303842820` and EventRequestActor `1546061575272787760` to
+`Logic/HyruleCastle_Prefab_ee1b.logic.module.ainb`. Nodes 2, 4 and 5 combine
+Player sensor contact with exactly `Goto_HyruleCastle` Step03. The request is
+`GotoHyruleCastle_Egghatch_Areaboot`; native EventSetting maps it to
+`Goto_HyruleCastle:Step03_01_Npc_Navi_StepStart`. That callback calls EggHatch:
+Event55 takes Weird Egg, Event20 grants child Cucco, Event88 writes Step03_02.
+This native area route contains no Sun's Song/night predicate. The private row's
+day-cycle instruction was wrong; existing item logic and public Egg wording did
+not impose one.
+
+The shuffled Malon source had retained its native unconditional Step03 write
+even when its reward was no longer an Egg. Native conversion assumes that quest
+step implies a real Egg and had no stock guard. Consequently, a hatch animation
+could not prove independent Egg acquisition; the unsaved hand report cannot
+identify which path ran.
+
+The approved correction removes Malon-source hatch initialization. Only a
+successful first real Egg receipt initializes the native path. Both the native
+callback and EggHatch entry require live Egg stock, before any conversion or
+castle progress. Native area selection, animations, consume order and time
+behavior remain unchanged; an empty request neither creates Cucco nor advances
+Step03_02. Other held items and independently completed sources remain intact.
+
+### Malon's ranch song follows hatch progress
+
+Native `HyruleField_Child_Static` Malon (`16230097737274633186`), Epona and Talon
+placements use `Goto_HyruleCastle_IsAfter_Step03_02_Exp`, not
+`Talon_AfterWakeUp` or Zelda. Malon's native schedule selects the ranch C0 row
+after that step, with day activity from 06:00 and sleep from 20:00. C0_T dispatches
+`Npc_Hylia_Malon_Child:AfterTaronIsBack_Talk`; Event56/71/72 perform her teaching
+talk and clear `Forbid_MelodyGet_Epona`. The inherited flow entry's name is not a
+Talon-wake condition.
+
+The existing child/Ocarina/day plus Egg-or-Cucco castle-access rule remains a
+sufficient reachability abstraction for the real native hatch route when Egg
+is shuffled. No new Zelda, castle-Malon reward or Talon-wake requirement is
+added; the inaccurate Talon-wake comment/provenance is corrected. Early remote
+Letter still does not advance the castle or substitute for Egg hatching.
+
+Replacement hand inputs use an explicitly false native named chest-open Bool
+at **Kak Open Grotto Chest** (`12902291359202819102`), never a cleared flag.
+The positive receipt row is three minutes; a separate two-minute negative row
+claims Malon's non-Egg reward with no Egg/Cucco, walks the native castle trigger,
+and requires no Cucco or hatch progress. Their private setup is disclosed and
+their maps must boot before hands. No new seed, dump tier, lock or game is run
+while waiting for GAME CLOSED; these replacement rows are not yet built/played.
+
+After the hatch edit, scoped Ruff passed on six Python files; Python/TOML and four
+private PowerShell wrappers parsed cleanly. Read-only baseline admission accepted
+the genuinely closed Kakariko candidate and rejected both an already-open Mido
+Bool and a missing named Bool. No save was edited by these checks.
+
+The focused synthetic run used one pytest worker, one Clawshot worker,
+BelowNormal/windowless execution and a fresh successful zero-game query:
+**85 passed, one failed in 16.16 seconds**. All twelve new hatch/source/ranch
+cases passed. The failure exposed existing trade-factory registry debt:
+`trade.build` and `trade.actor_table` were absent from the shared writer audit.
+The approved registry correction is a separate commit from this hatch change.
+Native composition/dump tests, new packet generation, off-folder recomparison,
+staging, boots and the replacement hands are not run for this correction yet.

@@ -120,6 +120,23 @@ def test_early_letter_opens_kakariko_without_faking_talon_or_zeldas_source(spec)
     assert store.rule.fn(Counter({"Kakariko Village Gate Open": 1}), CHILD, DAY)
 
 
+@pytest.mark.parametrize(
+    "held,expected",
+    [
+        (("Fairy Ocarina", "Weird Egg"), True),
+        (("Fairy Ocarina", "Chicken"), True),
+        (("Fairy Ocarina", "Zeldas Letter"), False),
+        (("Fairy Ocarina",), False),
+        (("Weird Egg",), False),
+    ],
+)
+def test_malon_song_follows_castle_hatch_access_not_letter_or_source_reward(spec, held, expected):
+    _, world = prepare(spec, selected("child"))
+    search = Search.child_only(world, held)
+    assert search.can_access(world.locations["Song from Malon"], CHILD) is expected
+    assert search.holds("Malon Song Source Cleared") is expected
+
+
 def test_raw_adult_chain_override_cannot_contradict_the_physical_mode(spec):
     with pytest.raises(FillError, match="agree"):
         prepare(

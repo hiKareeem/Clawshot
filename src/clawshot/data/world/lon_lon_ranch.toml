@@ -22,7 +22,9 @@ Epona = "can_play(Eponas_Song) and is_adult and at_day"  # Overworld.json:2780
 "LLR Rain Shed Pot 2" = "is_child"  # Overworld.json:2789
 "LLR Rain Shed Pot 3" = "is_child"  # Overworld.json:2790
 "LLR Child Crate" = "is_child and can_break_crate"  # Overworld.json:2791
-# Malon requires talking to her in Castle Grounds for her item and waking up Talon.
+# Remake: native HyruleField_Child_Static Malon/Epona presence follows the castle
+# hatch's Step03_02 expression, not Talon_AfterWakeUp or Zelda. Remote Egg receipt
+# starts Step03; visiting the native castle hatch area provides the same route.
 "Song from Malon" = "is_child and Ocarina and at_day and (skip_child_zelda or at('Hyrule Castle Grounds', is_child and (Weird_Egg or Chicken)))"  # Overworld.json:2793
 "LLR Epona Hurdle Wonderitem 1" = "can_ride_epona"  # Overworld.json:2796
 "LLR Epona Hurdle Wonderitem 2" = "can_ride_epona"  # Overworld.json:2797
