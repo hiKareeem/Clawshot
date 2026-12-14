@@ -65,7 +65,7 @@ FILES = {
     "Banc/ZoraRiver/ZoraRiver_Child_Dynamic.bcett.byml.zs": ("chests", "rupees"),
     "Banc/ZoraRiver/ZoraRiver_Child_Static.bcett.byml.zs": ("freestanding", "tokens"),
     "ELink2/elink2.Product.110.belnk.zs": ("event_models", "songs", "ocarina_pickups", "world_pickups", "digging"),
-    "Event/EventFlow/AllSage.bfevfl.zs": ("reward_bridge", "master_sword", "scene_handoff", "lacs_guard"),
+    "Event/EventFlow/AllSage.bfevfl.zs": ("reward_bridge", "master_sword", "scene_handoff", "lacs_guard", "first_pull"),
     "Event/EventFlow/Dm_Awake_Fire_Get.110.bfevfl.zs": ("rewards", "event_models"),
     "Event/EventFlow/Dm_Awake_Forest_Get.110.bfevfl.zs": ("rewards", "event_models"),
     "Event/EventFlow/Dm_Awake_Shadow_Get.110.bfevfl.zs": ("rewards", "event_models"),
@@ -101,6 +101,7 @@ FILES = {
         "darunia",
         "trade",
         "zelda_courtyard",
+        "first_pull",
     ),
     "Event/EventFlow/Enemy_Scrub_Business_Common.bfevfl.zs": ("scrubs", "scrub_hint"),
     "Event/EventFlow/Dm_SY_TreasureboxSmall.bfevfl.zs": ("keys", "progressive", "progressive_models"),
@@ -195,6 +196,7 @@ FILES = {
         "progressive_models",
         "trade",
         "zelda_courtyard",
+        "first_pull",
     ),
     "RSDB/GameActorInfo.Product.111.rstbl.byml.zs": (
         "tokens",
@@ -220,6 +222,7 @@ FILES = {
         "progressive_models",
         "trade",
         "zelda_courtyard",
+        "first_pull",
     ),
     "RSDB/PouchActorInfo.Product.111.rstbl.byml.zs": (
         "large_get",
@@ -2174,6 +2177,62 @@ COMPOSITION_TESTS = {
         "progressive_models",
         "zelda_courtyard",
     ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "darunia",
+        "first_pull",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "door",
+        "first_pull",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "first_pull",
+        "gifts",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "first_pull",
+        "keys",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "first_pull",
+        "lacs_guard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "first_pull",
+        "master_sword",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "first_pull",
+        "progressive",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "first_pull",
+        "receive_event",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "first_pull",
+        "reward_bridge",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "first_pull",
+        "scene_gifts",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "first_pull",
+        "scene_handoff",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "first_pull",
+        "progressive_models",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "first_pull",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "first_pull",
+        "zelda_courtyard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
 }
 
 PRODUCER_CALLS = {
@@ -2249,6 +2308,7 @@ PRODUCER_CALLS = {
     "trials.changes": 1,
     "trade.build": 1,
     "zelda_courtyard.build": 1,
+    "first_pull.build": 1,
 }
 
 NON_WRITING_CALLS = (
@@ -2363,6 +2423,7 @@ PRODUCER_WRITERS = {
     "trials.changes": ("trials",),
     "trade.build": ("trade",),
     "zelda_courtyard.build": ("zelda_courtyard",),
+    "first_pull.build": ("first_pull",),
 }
 
 EXTERNAL_WRITERS = ("gifts",)  # CLI/app supply gifts.seed_setup through extra_steps.
@@ -2402,6 +2463,7 @@ SINGLE_TARGETS = {
         "UI/Pouch/PouchTable/PouchTable.game__ui__PouchTable.bgyml",
     ),
     "zelda_courtyard": ("Event/EventFlow/Clawshot_ZeldaCourtyard.bfevfl.zs",),
+    "first_pull": ("Event/EventFlow/Clawshot_FirstPull.bfevfl.zs",),
 }
 
 # Factories cannot return an RSTB transform (write._patch_path rejects it). The common
@@ -2436,6 +2498,9 @@ DERIVED_FILES = {
         "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
     },
     "zelda_courtyard": {
+        "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
+    },
+    "first_pull": {
         "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
     },
 }
@@ -2561,11 +2626,21 @@ FILE_COMPOSITION_TESTS = {
         ("tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",),
     ),
     ("progressive_models", "RSDB/EventSetting.Product.111.rstbl.byml.zs"): (
-        ("receive_event", "scene_handoff", "keys", "progressive", "trade", "zelda_courtyard"),
+        ("receive_event", "scene_handoff", "keys", "progressive", "trade", "zelda_courtyard", "first_pull"),
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
     ),
     ("progressive_models", "RSDB/GameAnalyzedEventInfo.Product.111.rstbl.byml.zs"): (
-        ("gifts", "receive_event", "scene_gifts", "scene_handoff", "keys", "progressive", "trade", "zelda_courtyard"),
+        (
+            "gifts",
+            "receive_event",
+            "scene_gifts",
+            "scene_handoff",
+            "keys",
+            "progressive",
+            "trade",
+            "zelda_courtyard",
+            "first_pull",
+        ),
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
     ),
     ("progressive_models", "Event/EventFlow/Dm_SY_TreasureboxSmall.bfevfl.zs"): (
@@ -2897,7 +2972,7 @@ FILE_COMPOSITION_TESTS = {
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
     ),
     ("trade", "Event/EventFlow/DoorOfTime.bfevfl.zs"): (
-        ("door", "master_sword", "scene_handoff", "darunia", "zelda_courtyard"),
+        ("door", "master_sword", "scene_handoff", "darunia", "zelda_courtyard", "first_pull"),
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
     ),
     ("trade", "Event/EventFlow/GetPouchContent.bfevfl.zs"): (
@@ -3000,7 +3075,15 @@ FILE_COMPOSITION_TESTS = {
         ("tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",),
     ),
     ("trade", "RSDB/EventSetting.Product.111.rstbl.byml.zs"): (
-        ("receive_event", "scene_handoff", "keys", "progressive", "progressive_models", "zelda_courtyard"),
+        (
+            "receive_event",
+            "scene_handoff",
+            "keys",
+            "progressive",
+            "progressive_models",
+            "zelda_courtyard",
+            "first_pull",
+        ),
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
     ),
     ("trade", "RSDB/GameAnalyzedEventInfo.Product.111.rstbl.byml.zs"): (
@@ -3013,6 +3096,7 @@ FILE_COMPOSITION_TESTS = {
             "progressive",
             "progressive_models",
             "zelda_courtyard",
+            "first_pull",
         ),
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
     ),
@@ -3137,11 +3221,11 @@ FILE_COMPOSITION_TESTS = {
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
     ),
     ("zelda_courtyard", "Event/EventFlow/DoorOfTime.bfevfl.zs"): (
-        ("door", "master_sword", "scene_handoff", "darunia", "trade"),
+        ("door", "master_sword", "scene_handoff", "darunia", "trade", "first_pull"),
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
     ),
     ("zelda_courtyard", "RSDB/EventSetting.Product.111.rstbl.byml.zs"): (
-        ("receive_event", "scene_handoff", "keys", "progressive", "progressive_models", "trade"),
+        ("receive_event", "scene_handoff", "keys", "progressive", "progressive_models", "trade", "first_pull"),
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
     ),
     ("zelda_courtyard", "RSDB/GameAnalyzedEventInfo.Product.111.rstbl.byml.zs"): (
@@ -3154,6 +3238,7 @@ FILE_COMPOSITION_TESTS = {
             "progressive",
             "progressive_models",
             "trade",
+            "first_pull",
         ),
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
     ),
@@ -3164,6 +3249,40 @@ FILE_COMPOSITION_TESTS = {
     ("zelda_courtyard", "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs"): (
         ("write.write",),
         ("tests/test_zelda_courtyard_policy.py::test_common_writer_sizes_helper_and_preserves_prior_allocations",),
+    ),
+    ("first_pull", "Event/EventFlow/AllSage.bfevfl.zs"): (
+        ("reward_bridge", "master_sword", "scene_handoff", "lacs_guard"),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("first_pull", "Event/EventFlow/DoorOfTime.bfevfl.zs"): (
+        ("door", "master_sword", "scene_handoff", "darunia", "trade", "zelda_courtyard"),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("first_pull", "RSDB/EventSetting.Product.111.rstbl.byml.zs"): (
+        ("receive_event", "scene_handoff", "keys", "progressive", "progressive_models", "trade", "zelda_courtyard"),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("first_pull", "RSDB/GameAnalyzedEventInfo.Product.111.rstbl.byml.zs"): (
+        (
+            "gifts",
+            "receive_event",
+            "scene_gifts",
+            "scene_handoff",
+            "keys",
+            "progressive",
+            "progressive_models",
+            "trade",
+            "zelda_courtyard",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("first_pull", "Event/EventFlow/Clawshot_FirstPull.bfevfl.zs"): (
+        (),
+        ("tests/test_first_pull.py::test_common_writer_keeps_short_pull_helper_registrations_and_allocations",),
+    ),
+    ("first_pull", "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs"): (
+        ("write.write",),
+        ("tests/test_first_pull.py::test_common_writer_keeps_short_pull_helper_registrations_and_allocations",),
     ),
 }
 
@@ -3204,12 +3323,14 @@ TRADE_FLOW_PAIRS = (
     ("scene_gifts", "trade"),
     ("scene_handoff", "trade"),
     ("scrubs", "trade"),
+    ("first_pull", "trade"),
 )
 
 
 # Every excluded branch witness is required by the other native recipe, never waived globally.
 FLOW_PROFILE_OTHER_WITNESSES = {
     "heart-scenes": (
+        ("first_pull", "scene_gifts"),
         ("gifts", "ocarina"),
         ("ocarina", "saria_farewell"),
         ("event_models", "ocarina"),
@@ -3228,6 +3349,7 @@ FLOW_PROFILE_OTHER_WITNESSES = {
         ("pedestal_window", "scene_gifts"),
     ),
     "trade": (
+        ("first_pull", "zelda_courtyard"),
         ("custom_items", "scene_gifts"),
         ("progressive_bonus", "scene_gifts"),
         ("bags", "scene_gifts"),

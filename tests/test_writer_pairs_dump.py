@@ -39,6 +39,7 @@ from clawshot.patch import (
     event_lines,
     event_models,
     fairy_prices,
+    first_pull,
     floor_keys,
     fortress,
     freestanding,
@@ -723,6 +724,8 @@ def flow_writers(request, romfs, public_handoff, trade_writers):
     if not trading:
         courtyard = zelda_courtyard.build(romfs, prior_changes=prior())
         steps.append(("zelda_courtyard", courtyard.changes))
+    short_pull = first_pull.build(romfs, prior_changes=prior())
+    steps.append(("first_pull", short_pull.changes))
     steps.append(("darunia", darunia.changes()))
     source_seed = Seed(initial.world, initial.seed, initial.settings, placements, list(placements), [])
     steps.append(("progressive_bonus", progressive_bonus.changes(romfs, source_seed, prior_changes=prior())))

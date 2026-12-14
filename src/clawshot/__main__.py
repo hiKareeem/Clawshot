@@ -248,6 +248,15 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     parser.add_argument(
+        "--skip-first-master-sword-pull",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help=(
+            "experimental: shorten first pull, Rauru and first Sheik meeting; keep rewards and story (default off); "
+            "played on Longshot 4.0.0 only with runtime Skip cinematics ON; OFF and swordless second pull unplayed"
+        ),
+    )
+    parser.add_argument(
         "--event-item-models",
         action=argparse.BooleanOptionalAction,
         default=None,
@@ -294,6 +303,7 @@ def main(argv: list[str] | None = None) -> int:
             ("skip_saria_farewell", "skip_saria_farewell"),
             ("skip_deku_tree_story", "skip_deku_tree_story"),
             ("skip_zelda_courtyard", "skip_zelda_courtyard"),
+            ("skip_first_master_sword_pull", "skip_first_master_sword_pull"),
             ("event_item_models", "event_item_models"),
             ("songs", "songs"),
             ("shop_prices", "shop_prices"),

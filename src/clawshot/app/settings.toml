@@ -210,6 +210,11 @@ label = "Skip Zelda and Impa sequence (experimental)"
 kind = "boolean"
 group = "World"
 help = "Off by default. Complete the normal courtyard arrival with its two assigned checks and Impa's Field send-off; does not skip Egg/Talon/guards or grant starting items. Kareem passed both reward arms and Save/Continue on Longshot 4.0.0 with its Skip cinematics setting on. That runtime setting off remains unplayed. Has no effect while Trade anywhere (child) is on."
+[skip_first_master_sword_pull]
+label = "Short first Master Sword pull (experimental)"
+kind = "boolean"
+group = "World"
+help = "Off by default. Shorten the first pull, Chamber of Sages and first adult Sheik meeting. Keep the separate pedestal and Rauru rewards, adulthood and story progress. Does not grant Prelude, complete Forest or change later time travel. Separate from Fast start. Kareem played the first-pull and later Prelude cases on Longshot 4.0.0 with the runtime's Skip cinematics ON; OFF and the swordless second pull remain unplayed."
 [event_item_models]
 label = "Show shuffled items in events"
 kind = "boolean"

@@ -473,6 +473,14 @@ def make_seed(
     if courtyard is not None:
         changes += (courtyard.changes,)
         new_files.update(courtyard.new_files)
+    if settings.skip_first_master_sword_pull:
+        from clawshot.patch import first_pull
+
+        shortened = first_pull.build(romfs, prior_changes=changes)
+        changes += (shortened.changes,)
+        if overlap := sorted(new_files.keys() & shortened.new_files.keys()):
+            raise PatchError(f"first pull and another step both create {overlap}")
+        new_files.update(shortened.new_files)
     # Darunia's source flag and forward-only Fire step precede Event127's bonus wrapper, which keeps its next.
     changes += (darunia.changes(),)
     # Bonus guards and source-bound selections precede bag guards; unrelated native callers stay unchanged.

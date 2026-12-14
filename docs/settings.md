@@ -823,6 +823,21 @@ The [Minuet play record](../plans/rounds/r19-scenes.md#minuet-v2-played-pass-and
 separates that inference from direct load evidence. Logic still conservatively requires **any**
 ocarina for lessons; general Great Fairy/Rauru/story skips and non-instrument prerequisites are unchanged.
 
+`--skip-first-master-sword-pull` (app: **Short first Master Sword pull (experimental)**)
+is a provisional, default-off option. It replaces the first pull, Chamber of Sages and
+first adult Sheik scenes with short handoffs, retaining the native age change, travel,
+healing and story progress. Rauru gives the reward assigned to his slot, not an extra
+Light Medallion. The pedestal and Rauru rewards remain separate; the skip does not
+move either grant or add another reward. Prelude is a separate, later meeting and
+is not granted early. Later pedestal travel is unchanged.
+`--no-skip-first-master-sword-pull` restores the long first sequence.
+**Kareem played A, B and C on Longshot 4.0.0 with the runtime's own Skip cinematics ON**:
+the accepted Rauru windows and control/ownership results remain valid in that configuration.
+The earlier claim of a missing Rauru window in B was withdrawn; it is not the separate
+silent-pedestal issue. **Runtime Skip cinematics OFF and B2's swordless second pull remain
+unplayed.** The option stays off in both presets, pending the
+[first-pull checks](../plans/rounds/r30-first-pull.md).
+
 ## Items shown in events
 
 `--event-item-models` (setting `event_item_models`, app: **Show shuffled items in events**) is **on** by default; `--no-event-item-models` turns
@@ -886,8 +901,8 @@ with another item; they are checked against the written files only ([record](../
 It shuffles the three Spiritual Stones and six medallions only among their nine reward
 slots, including Rauru's Light Medallion on the first sword pull. Rewards cannot go
 to chests, gifts, shops or Skulltulas, and other items cannot occupy reward slots.
-The first pull retains the native song/story sequence. It still grants the sword unless the
-separate Master Sword shuffle option is on.
+The first pull retains the native song/story sequence unless **Short first Master Sword pull**
+is enabled. Either way it still grants the sword unless the separate Master Sword shuffle option is on.
 Placement obeys reachability: in a normal closed-Door seed the three Stones must
 come from Gohma, King Dodongo and Barinade, in a seeded order, before adult rewards.
 

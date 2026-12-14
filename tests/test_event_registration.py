@@ -544,6 +544,7 @@ RECIPES: dict[str, tuple[int, Settings, dict]] = {
             fast_start=("deku_tree", "intro", "kaepora", "saria"),
             skip_saria_farewell=True,
             skip_zelda_courtyard=True,
+            skip_first_master_sword_pull=True,
             songs="anywhere",
             shop_prices="affordable",
             scrub_prices="fixed",
@@ -587,6 +588,7 @@ _OPT_IN = _modules(
     "door",
     "event_models",  # event-items: events show the given item (setting on by default) once a gift or reward moves
     "fairy_prices",
+    "first_pull",
     "fortress",
     "gifts",
     "master_sword",
