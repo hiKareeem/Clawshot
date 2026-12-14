@@ -11,7 +11,7 @@ from pathlib import Path
 
 from clawshot.census.gifts import FLOW_VERSIONS, flow_files
 from clawshot.formats import byml, evfl, zsdic
-from clawshot.patch import trade_handins, trade_receipts
+from clawshot.patch import trade_child, trade_handins, trade_receipts
 from clawshot.patch.plan import PatchError
 from clawshot.patch.write import FileChanges
 
@@ -26,7 +26,7 @@ COMMITS = {
 def receipt_transform(flow: str, commits: tuple[str, ...], *, child: bool = False) -> Callable[[bytes], bytes]:
     egg = "Item_WeirdEgg" if child else EGG
     prefix = "ClawshotChildHatch" if child else "ClawshotHatch"
-    started = "Goto_HyruleCastle_IsAfter_Step02_01_Exp" if child else NATIVE_STARTED
+    predicate = trade_child.HATCH_BEFORE if child else NATIVE_STARTED
 
     def transform(data: bytes) -> bytes:
         document = evfl.read(data)
@@ -61,8 +61,8 @@ def receipt_transform(flow: str, commits: tuple[str, ...], *, child: bool = Fals
                 chart,
                 "GameDataActor",
                 "EventQueryIsGameDataBoolExp",
-                {"GameDataName": started},
-                [(0, continuation), (1, start)],
+                {"GameDataName": predicate},
+                [(0, start), (1, continuation)] if child else [(0, continuation), (1, start)],
             )
 
         for index in sites:

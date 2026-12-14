@@ -27,6 +27,7 @@ PLACEMENT = "Banc/HyruleCastle/HyruleCastle_Static.bcett.byml.zs"
 MALON_HASH = 3576280271882277111
 HIDDEN = "Clawshot.Trade.ChildMalonRetired"
 AFTER_HATCH = "Goto_HyruleCastle_IsAfter_Step03_02_Exp"
+HATCH_BEFORE = "Clawshot.Trade.ChildHatch.BeforeStep03"
 CHECKS = (
     trade_handins.Check(
         "HC Malon Egg",
@@ -242,6 +243,15 @@ def definitions_transform(data: bytes) -> bytes:
                 [byml.U64(11), byml.U64(key("Step_" + quest))],
                 [byml.U64(2), byml.U64(key(step))],
             ]
+    # Exclude equality explicitly: native "before/after" aliases are not a hatch-started signal.
+    expressions[HATCH_BEFORE] = [
+        [byml.U64(11), byml.U64(key("Step_Goto_HyruleCastle"))],
+        [byml.U64(2), byml.U64(key("Step03"))],
+        [byml.U64(1), byml.U64(key("Step_Goto_HyruleCastle"))],
+        [byml.U64(2), byml.U64(key("Step03"))],
+        [byml.U64(5), byml.U64(0)],
+        [byml.U64(3), byml.U64(0)],
+    ]
     taken = {int(row["Hash"]) for rows in tree.values() for row in rows}
     for name, values in expressions.items():
         if key(name) in taken:

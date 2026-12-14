@@ -789,3 +789,47 @@ reward and must be rejected. The production transformer still pins event
 sites, not every possible future caller's ordering, so no claim is made about
 a different native graph. This repair changes only tests and this record;
 the full native shared-writer test is unrun; hand rows remain unplayed.
+
+## Played chest Egg receipt and the Step03 bridge
+
+Kareem's receipt re-row acquired the actual Egg from the genuinely closed
+Kakariko grotto chest, but walking the native castle hatch area without first
+claiming Malon did not hatch it. The copied post-get autosave, not the unchanged
+manual baseline slot, confirms Egg1/owned, Cucco0, Letter1, chest open, Malon's
+source unclaimed and `Step_Goto_HyruleCastle=Step02_01`. The area requires exact
+Step03. Actor-key bits are not a persisted contact-history oracle.
+
+The independent Malon-no-Egg row passed: the blue rupee was granted once, no
+Egg/Cucco appeared, the area did not hatch, Talon could not wake and Letter
+remained. That guard/source result remains played evidence.
+
+The shipped ordinary and default-content chest paths both contain a valid
+pre-stock capture, the cloned real grant, the post-stock check and the child
+initializer. Their next decision is the old
+`Goto_HyruleCastle_IsAfter_Step02_01_Exp` surrogate. Its true branch grants the
+Egg but skips Step03, exactly the persisted failure shape; its false branch
+advances Step03. Thus the early-stage guard is the supported explanation, not a
+missing non-Malon adapter. **Inference boundary:** the runtime expression result
+itself was not sampled, so static routing is not a recording of engine queries.
+
+The maintainer approved an explicit native-enum before-Step03 predicate, with
+equality excluded, on the real first 0-to-1 Egg receipt. Step03 and later are
+preserved. The stock-transition capture, Malon's independent source, native
+area/live-Egg guard and no-clock design stay unchanged. The predicate is
+unsaved; no new inventory identity, public option or resource input is added.
+
+[Compiled chest cases](../../tests/test_trade_child_chest.py) run serialized
+key, bag, hatch-receipt and ocarina composition through both chest sizes before
+applying the exact native area step gate and live-Egg conversion. Coverage
+includes every earlier/equal/later castle phase, duplicates, failed/non-Egg
+grants and a Malon-without-Egg check followed by a remote real Egg. The old
+tests' injected started Bool and direct hatch-entry call did not prove that
+bridge and are not counted as its runtime acceptance.
+
+Only the three-minute receipt row is repeated next, from its original
+Egg0/Cucco0, closed-chest private baseline; the old Egg-owned played save is not
+a new-receipt baseline. The one-time Malon guard row is not repeated. Require
+map boot, actual chest receipt, hatch without Malon or clock workarounds,
+Letter retention and same-process persistence. New code and private recipes
+remain built-not-played until that row passes; no new native off-identity
+comparison or release gate is claimed here.

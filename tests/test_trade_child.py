@@ -192,7 +192,7 @@ def test_only_successful_first_child_egg_receipt_starts_native_hatching(owned, s
         document,
         stock={egg: int(owned)},
         success=success,
-        expressions={"Goto_HyruleCastle_IsAfter_Step02_01_Exp": started},
+        expressions={child.HATCH_BEFORE: not started},
     )
     assert stock[egg] == int(owned or success)
     assert [effect for effect in effects if effect[0] == "step"] == (
@@ -262,7 +262,7 @@ def test_native_hatch_request_without_egg_neither_grants_cucco_nor_advances_cast
 def test_real_remote_egg_receipt_hatches_once_without_malon_source_or_losing_letter():
     document, commits = receipt_fixture()
     document = evfl.read(trade_hatch.receipt_transform(document.name, commits, child=True)(evfl.write(document)))
-    stock, fields, effects = execute(document, stock={"Item_ZeldaLetter": 1})
+    stock, fields, effects = execute(document, stock={"Item_ZeldaLetter": 1}, expressions={child.HATCH_BEFORE: True})
     assert stock["Item_WeirdEgg"] == 1
     assert ("step", "Goto_HyruleCastle", "Step03") in effects
     assert not fields.get(child.CHECKS[0].flag, False)
