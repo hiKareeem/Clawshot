@@ -7,7 +7,7 @@ import pytest
 from test_event_registration import World, changed_dependencies, checked_entries, dump_events
 
 from clawshot.census.hints import flow_path
-from clawshot.formats import byml, evfl, sarc, zsdic
+from clawshot.formats import byml, evfl, rstb, sarc, zsdic
 from clawshot.generate import Settings, prepare
 from clawshot.generate import trade as policy
 from clawshot.generate.fill import shuffled_locations
@@ -142,9 +142,15 @@ def test_child_adult_composition_writes_a_self_contained_private_folder(romfs, f
                     assert row["Actor"], row["BtnName"]
     assert [actor["ActorShort"] for actor in pouch["ItemArray"][22]["Actor"]] == ["Item_WeirdEgg"]
     assert len(pouch["ItemArray"][24:]) == 13
+    dictionaries = zsdic.Dictionaries.from_romfs(romfs)
+    allocations = rstb.read(
+        dictionaries.decompress(rstb.TABLE_PATH, (tmp_path / "romfs" / rstb.TABLE_PATH).read_bytes())
+    )
     for file in written:
         if file.entry is not None and file.new_entry is not None:
             assert file.new_entry >= file.entry, file
+        if file.path != rstb.TABLE_PATH and file.new_entry is not None:
+            assert allocations.get(file.path) == file.new_entry, file
 
 
 def test_song_at_letter_source_emits_in_courtyard_but_only_sleeps_in_shared_cleanup(romfs):
@@ -175,3 +181,35 @@ def test_song_at_letter_source_emits_in_courtyard_but_only_sleeps_in_shared_clea
             and actor.actions[event.action] == event_models.EMIT
         ]
         assert emits and all(event.params["ELinkKey"] == "GetDemo" for event in emits)
+
+
+def test_registered_trade_footprint_covers_every_actual_native_and_new_resource(romfs, feature):
+    from writer_pair_registry import FILES, SINGLE_TARGETS
+
+    built, _ = feature
+    actual = {
+        *(path for changes in (*built.changes, *built.receipts) for path in changes),
+        *(file.path for file in built.files),
+        *built.new_files,
+    }
+    actual = {"Mals/<language>.Product.110.sarc.zs" if path.startswith("Mals/") else path for path in actual}
+    declared = {path for path, owners in FILES.items() if "trade" in owners} | set(SINGLE_TARGETS["trade"])
+    assert actual == declared, ("undeclared or nonexistent trade output", actual ^ declared)
+
+
+@pytest.mark.parametrize("mode", ("child", "adult", "both"))
+def test_trade_source_flows_are_not_also_compiled_by_the_external_gift_writer(romfs, mode):
+    requested = Settings(shuffle=("Chest", "Gift"), shuffle_trade_items=mode)
+    spec, settings, gift_step = gifts.seed_setup(romfs, load_spec(), requested)
+    _, world = prepare(spec, settings)
+    placements = dict.fromkeys(shuffled_locations(world, settings), "Boomerang")
+    changes = gift_step(placements)
+    owned = set()
+    if "child" in policy.families(mode):
+        owned.update(("Goto_HyruleCastle", "Dm_HrlCastle_0050"))
+    if "adult" in policy.families(mode):
+        owned.update(("Dm_DeathMtTrail_0050", "Npc_Goron_Biggoron_Adult"))
+    assert not {flow_path(romfs, flow) for flow in owned} & changes.keys()
+    child = trade.build(romfs, dict.fromkeys(trade.flags(mode), "Item_Boomerang"), mode=mode)
+    actual = {path for step in child.changes for path in step}
+    assert {flow_path(romfs, flow) for flow in owned} <= actual

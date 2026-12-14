@@ -700,3 +700,40 @@ cases passed. The failure exposed existing trade-factory registry debt:
 The approved registry correction is a separate commit from this hatch change.
 Native composition/dump tests, new packet generation, off-folder recomparison,
 staging, boots and the replacement hands are not run for this correction yet.
+
+### Separate writer-registry correction
+
+The hatch repair is isolated in `fe606de425`. A separate approved test-only
+correction declares `trade.build`, the read-only `trade.actor_table`, the full
+trade resource footprint and the common writer's derived allocation table.
+It names explicit shared peers rather than inheriting another producer's
+coverage. The two Bancs have real Skulltula/token writers; navigation/collision
+inputs remain read-only donors, not falsely declared outputs.
+
+Native witnesses now include trade in actor-registry row unions, message-label
+unions, and Banc actor preservation. A third flow recipe includes normal trade
+transforms before compilation and receipt captures after common grant writers.
+The two native-source recipes explicitly delegate trade pairs to that recipe;
+none is waived globally. Four source-flow ownership exclusions have native
+child/adult/both checks for external-gift ownership of selected trade sources.
+A separate native footprint oracle checks every actual
+direct/new resource, and the emitted allocation test checks final RSTB entries.
+
+After the final registry/witness edit, scoped Ruff and six repository Python AST
+checks passed. The complete synthetic writer audit plus all twelve new cases
+passed **21/21 in 3.24 seconds**, at one pytest worker and one Clawshot worker,
+BelowNormal/windowless after a fresh zero-game query. No dump/native fixture,
+new seed, full off-output comparison, staging, boot or replacement hand was run.
+The new native witnesses remain pending the next approved native gate.
+
+Expected integration conflicts with the parallel `king_zora` and Master-get
+registrations are additive audit metadata, not a reason to drop either writer:
+`FILES` (ActorInfo/GameActorInfo and any shared flow), `COMPOSITION_TESTS`,
+`PRODUCER_CALLS`, `NON_WRITING_CALLS`, `PRODUCER_WRITERS`, `SINGLE_TARGETS`,
+`DERIVED_FILES` and `FILE_COMPOSITION_TESTS`. On this branch their section
+anchors are lines 8, 394, 1690, 1754, 1793, 1859, 1889 and 1904 respectively.
+The source-classification change replaces the old direct `items.load` reader
+with `trade.actor_table`; keep the classification matching the merged caller.
+Any formerly single-target file that gains a peer must move into the shared
+footprint and name a real pair witness. No new resource-manifest input is added
+by the hatch or registry corrections.

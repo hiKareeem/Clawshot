@@ -68,6 +68,8 @@ from clawshot.patch import (
     talon,
     text,
     tokens,
+    trade,
+    trade_text,
     trials,
 )
 from clawshot.patch import events as chest_events
@@ -117,7 +119,7 @@ def test_public_generation_passes_nondefault_poe_count_to_the_moved_reward_write
 
 
 def test_all_message_writers_preserve_each_others_native_archive_edits(romfs):
-    """One native archive, thirteen real producers, and an independent union of their per-label edits."""
+    """One native archive and an independent union of every real producer's per-label edits."""
     language, count = "USen", 1
     path = text.archive_path(language)
     table = items.load()
@@ -180,6 +182,8 @@ def test_all_message_writers_preserve_each_others_native_archive_edits(romfs):
         ("M11", text.sheik_hint_changes(romfs, ["Synthetic region"])[path]),
         ("M12", trials.changes(romfs, seed=seed.seed, count=0)[path]),
         ("M13", key_text.changes(romfs, ["ForestTemple"])[path]),
+        ("M14", trade_text.changes()[path]),
+        ("M15", digging.changes(romfs, {digging.CHECK: DIGGING_REGISTRY_REWARD}, table)[path]),
     ]
     native = dictionaries.decompress(path, (romfs / path).read_bytes())
     native_files = sarc.read(native)
@@ -225,12 +229,31 @@ def test_all_message_writers_preserve_each_others_native_archive_edits(romfs):
 
 
 @pytest.fixture(scope="module")
+def trade_writers(romfs):
+    built = trade.build(romfs, dict.fromkeys(trade.flags("both"), "Item_Boomerang"), mode="both")
+
+    def compose(groups):
+        def at(path):
+            def transform(data):
+                for changes in groups:
+                    if path in changes:
+                        data = changes[path](data)
+                return data
+
+            return transform
+
+        return {path: at(path) for path in sorted({path for changes in groups for path in changes})}
+
+    return built, compose(built.changes), compose(built.receipts)
+
+
+@pytest.fixture(scope="module")
 def native_census(romfs):
     return scan(romfs)
 
 
 @pytest.fixture(scope="module")
-def registry_writers(romfs, native_census):
+def registry_writers(romfs, native_census, trade_writers):
     """Real producers, not placeholder rows; registered order is part of the composition contract."""
     song = songs.build(romfs, pickups=True)
     ocarinas = pickup_builder.build(romfs, ocarina_pickup.PICKUPS, with_static=False)
@@ -285,6 +308,7 @@ def registry_writers(romfs, native_census):
         ("songs", song.changes),
         ("ocarina_pickups", ocarinas.changes),
         ("world_pickups", world.changes),
+        ("trade", trade_writers[1]),
     ]
 
 
@@ -334,6 +358,7 @@ def test_real_registry_writers_preserve_the_union_of_every_producers_rows(romfs,
             "ocarina_pickups",
             "world_pickups",
             "digging",
+            "trade",
         },
         tokens.GAME_ACTOR_INFO: {
             "tokens",
@@ -345,6 +370,7 @@ def test_real_registry_writers_preserve_the_union_of_every_producers_rows(romfs,
             "ocarina_pickups",
             "world_pickups",
             "digging",
+            "trade",
         },
         tokens.POUCH_ACTOR_INFO: {
             "large_get",
@@ -512,8 +538,8 @@ def test_public_handoff_preserves_darunias_once_tail_and_the_started_storm_song(
     assert not reaches(without_bag, start, source.name), "A path to the grant bypasses the bag guard"
 
 
-@pytest.fixture(scope="module", params=["heart-scenes", "fairy-receipts"])
-def flow_writers(request, romfs, public_handoff):
+@pytest.fixture(scope="module", params=["heart-scenes", "fairy-receipts", "trade"])
+def flow_writers(request, romfs, public_handoff, trade_writers):
     """The native transform families, with forced branch witnesses and no extra fill."""
     (initial, links), _ = public_handoff
     table = items.load()
@@ -529,6 +555,8 @@ def flow_writers(request, romfs, public_handoff):
     placements = dict.fromkeys(selected, "Boomerang")
     placements.pop("GC Darunias Joy", None)
     heart = request.param == "heart-scenes"
+    trading = request.param == "trade"
+    trade_owned = trade.flags("both") if trading else {}
     placements[scene_gifts.MOAT] = "Piece of Heart" if heart else "Fairy Ocarina"
     if heart:
         placements["LW Gift from Saria"] = "Piece of Heart"
@@ -553,7 +581,7 @@ def flow_writers(request, romfs, public_handoff):
     given = {
         name: table.actor(item)
         for name, item in placements.items()
-        if name in rules and name not in reward_places and name != master_sword.PEDESTAL
+        if name in rules and name not in reward_places and name != master_sword.PEDESTAL and name not in trade_owned
     }
     gift_changes = gifts.file_changes(gifts.plan(given, native_gifts, defined, rules), files)
     start = Settings(starting_items=("Song of Storms",))
@@ -599,6 +627,8 @@ def flow_writers(request, romfs, public_handoff):
             ("mido_schedule", mido_schedule.changes(kept=True)),
         ]
     )
+    if trading:
+        steps.append(("trade", trade_writers[1]))
 
     memoized = {}
 
@@ -627,6 +657,8 @@ def flow_writers(request, romfs, public_handoff):
     steps.append(("fortress", fortress.changes(romfs, mode="fast")))
     steps.append(("fairy_prices", fairy_prices.changes(Settings(fairy_prices="fixed", fairy_price=10))))
     steps.append(("lacs_guard", lacs_guard.changes(romfs)))
+    if trading:
+        steps.append(("trade", trade_writers[2]))
     return request.param, [(owner, cached_changes(changes)) for owner, changes in steps]
 
 
@@ -718,7 +750,7 @@ def test_legacy_darunia_gift_and_prop_keep_the_source_once_guards(romfs):
     assert any(actor.name.startswith("Dm_Item_Clawshot_") for actor in chart.actors)
 
 
-def test_banc_writers_preserve_every_other_actors_native_edit(romfs, native_census, registry_writers):
+def test_banc_writers_preserve_every_other_actors_native_edit(romfs, native_census, registry_writers, trade_writers):
     dictionaries = zsdic.Dictionaries.from_romfs(romfs)
     cache = {}
 
@@ -811,6 +843,7 @@ def test_banc_writers_preserve_every_other_actors_native_edit(romfs, native_cens
         ("door", door.changes({}, mode="open")),
         ("talon", talon.changes(romfs, {talon.CHECK: "Boomerang"})),
         ("saria_farewell", registry["saria_farewell"]),
+        ("trade", trade_writers[1]),
     ]
     seen = set()
     for path in sorted({path for _, step in steps for path in step if path.startswith("Banc/")}):
