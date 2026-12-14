@@ -171,6 +171,47 @@ def test_project_links_are_visible_open_separately_and_never_enter_obs(browser_p
         assert page.locator("a[href^='https://']").count() == 0
 
 
+def test_rupee_checks_use_the_same_number_in_the_list_panel_and_accessible_name(browser_page, monkeypatch):
+    from copy import deepcopy
+
+    from test_tracker_logic_ui import area_with, check, listing
+
+    from clawshot.generate.names import load
+
+    page = browser_page
+    catalog = load()
+    areas = []
+    for code, area in (("ZR", "River"), ("ZD", "Domain"), ("ZF", "Fountain")):
+        rows = [
+            check(name, None) | {"kind": "freestanding", "where": entry.where}
+            for name, entry in catalog.items()
+            if name.startswith(code + " ") and " Rupee (" in name
+        ]
+        areas.append(area_with("Zora's " + area, *rows))
+    snap = listing(areas)
+    snap["status"] = "waiting"
+    with running_server() as server:
+        monkeypatch.setattr(server.app.tracker.session, "snapshot", lambda: deepcopy(snap))
+        page.goto(server.origin + server.prefix)
+        page.wait_for_function("() => document.documentElement.dataset.ready === 'true'")
+        page.get_by_role("button", name="No", exact=True).click()
+        page.locator("[data-screen='checks']").click()
+        for name, number in (
+            ("ZR Middle South Channel Green Rupee (1308828964686406569)", 2),
+            ("ZR Top Pool Green Rupee (15482102146451554097)", 1),
+            ("ZF Lakebed Ring Green Rupee (5767588505352617062)", 6),
+            ("ZD Grotto Blue Rupee (6454478348589065391)", 1),
+        ):
+            label = f"{name.rsplit(' (', 1)[0]} {number}"
+            button = page.locator(f"[data-check='{name}']")
+            button.hover()
+            playwright.expect(button).to_have_text(label[3:])
+            playwright.expect(button).to_have_accessible_name(re.compile("^" + re.escape(label + ":")))
+            playwright.expect(page.locator("#description-title")).to_have_text(label)
+            assert not re.search(r"\(\d+\)", button.get_attribute("title") or "")
+        shot(page, "rupee-checks.png")
+
+
 def test_closed_shelf_explains_only_the_selected_ages_unmet_release(browser_page):
     from test_tracker_logic_ui import check, snapshot
     from test_tracker_stock import closed_world

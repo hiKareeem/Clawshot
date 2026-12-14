@@ -1,13 +1,18 @@
 """The Checks tab's in-logic display, age control, list controls, manual marks and side panel: the shipped tracker.js
 under Node."""
 
+import re
+from collections import Counter
+
 import pytest
 from test_tracker_options import NODE, render_tracker
 
+from clawshot.generate.names import load as location_names
 from clawshot.tracker.logic import Inventory, _flag_open, _RestockLogic
 from clawshot.tracker.silver import Collection
 from clawshot.ui import obs
 from clawshot.ui.server import ASSETS, STATIC
+from clawshot.ui.tracker import _label_rupees
 from clawshot.world import build_world, load_spec
 
 pytestmark = pytest.mark.skipif(NODE is None, reason="Node is needed only for frontend rendering tests")
@@ -468,6 +473,70 @@ def test_rows_drop_their_areas_prefix_and_the_panel_keeps_the_full_name(tmp_path
         "KF Odd Row",  # another area's code stays
     ]
     assert rendered["details"]["title"] == "LH GS Bean Patch"
+
+
+def test_every_numeric_catalog_suffix_has_a_unique_checks_label(tmp_path):
+    # Exercise the real snapshot and renderer, not a second list of the groups we already know about.
+    suffix = re.compile(r"\s*\(\d+\)$")
+    names = {key: entry.name for key, entry in location_names().items() if suffix.search(entry.name)}
+    checks = [check(key, None) | {"label": name} for key, name in names.items()]
+    snap = listing([area_with("Test", *reversed(checks))])
+    snap["status"] = "waiting"
+    _label_rupees(snap["state"])
+    rows = tab(tmp_path, snap)["checks"]
+    assert names and {row["id"] for row in rows} == names.keys()
+    counts = Counter(suffix.sub("", name) for name in names.values())
+    seen = Counter()
+    for row in rows:
+        base = suffix.sub("", names[row["id"]])
+        seen[base] += 1
+        expected = base if counts[base] == 1 else f"{base} {seen[base]}"
+        assert row["text"] == expected, row["id"]
+        assert row["label"].startswith(expected + ":"), row["id"]
+
+
+def test_rupee_landmarks_and_floor_suffixes_are_not_stripped(tmp_path):
+    landmark = "DMC Lava Gully Green Rupee (Middle)"
+    other = "Chest (2F)"
+    snap = listing([area_with("Test", check(landmark, False), check(other, False))])
+    _label_rupees(snap["state"])
+    unchanged = tab(tmp_path, snap)
+    assert [row["text"] for row in unchanged["checks"]] == [landmark, other]
+
+
+def test_rupee_numbers_survive_filtering_priority_and_marks(tmp_path):
+    west = "ZR Middle South Channel Green Rupee (1391937830947703725)"
+    second = "ZR Middle South Channel Green Rupee (1308828964686406569)"
+    east = "ZR Middle South Channel Green Rupee (9119591811446675392)"
+    river = area_with(
+        "Zora's River",
+        check(second, None),
+        check("ZR Open Grotto Chest", False),
+        check(east, False, (True, True, True)) | {"skippable": True},
+        check(west, True) | {"item": "Bow"},
+    )
+    snap = listing([river])
+    _label_rupees(snap["state"])
+    result = tab(tmp_path, snap, actions=[{"check": second, "event": "click"}])
+    assert [row["text"] for row in result["checks"]] == [
+        "Middle South Channel Green Rupee 5",
+        "Open Grotto Chest",
+        "Middle South Channel Green Rupee 2",
+        "Middle South Channel Green Rupee 1: Bow",
+    ]
+    assert result["posts"] == [{"route": "tracker-mark", "body": {"check": second, "marked": True}}]
+    filtered = tab(
+        tmp_path,
+        snap,
+        actions=[
+            {"id": "tracker-show", "value": "logic", "event": "change"},
+            {"check": east, "event": "click"},
+            {"check": east, "event": "pointerover"},
+        ],
+    )
+    assert [row["text"] for row in filtered["checks"] if row["shown"]] == ["Middle South Channel Green Rupee 5"]
+    assert filtered["details"]["title"] == "ZR Middle South Channel Green Rupee 5"
+    assert filtered["posts"] == [{"route": "tracker-mark", "body": {"check": east, "marked": True, "kind": "skip"}}]
 
 
 def test_obs_never_shows_warnings(tmp_path):

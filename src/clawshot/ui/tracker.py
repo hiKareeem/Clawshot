@@ -4,6 +4,7 @@ import threading
 from pathlib import Path
 
 from clawshot.app.paths import absolute_path
+from clawshot.generate.names import rupee_labels
 from clawshot.tracker.icons import IconCache, icon_id
 from clawshot.tracker.saves import TrackerSession
 from clawshot.ui.obs_projection import project_obs
@@ -15,6 +16,23 @@ DUNGEON_ICONS = {
     "map": "Item_Dungeon_Map",
     "compass": "Item_Dungeon_Compass",
 }
+
+
+def _label_rupees(state):
+    """Only reorder the matching slots in the app's snapshot copy, before Checks sorts by priority."""
+    labels = rupee_labels()
+    for group in ("areas", "vanilla_areas"):
+        for area in state.get(group, ()):
+            checks = area.get("checks", ())
+            slots = [i for i, row in enumerate(checks) if row.get("id") in labels]
+            if not slots:
+                continue
+            by_id = {checks[i]["id"]: checks[i] for i in slots}
+            ordered = (key for key in labels if key in by_id)
+            for index, key in zip(slots, ordered, strict=True):
+                row = by_id[key]
+                row["label"] = labels[key]
+                checks[index] = row
 
 
 class TrackerController:
@@ -97,6 +115,8 @@ class TrackerController:
                 data["warnings"] = []
                 if state is not None:
                     state["warnings"] = []
+            elif state is not None:
+                _label_rupees(state)
             return data
 
     def mark(self, body):

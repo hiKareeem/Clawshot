@@ -67,6 +67,11 @@ remembered in this browser. Point at a check (or move to it with ↑ ↓) and th
 full name, our own directions to it, how your save tracks it, and whether it is in logic, what supplies its
 route needs, and why (including any items the save could not read, which count as not held).
 
+In Zora's River, Domain and Fountain, matching rupees have fixed numbers instead of long IDs.
+Count west to east, except in the River's Top Pool and the Domain grotto (north to south) and
+around the Fountain's lakebed ring (clockwise from north). A lone rupee needs no number.
+Hiding finished checks or changing age never renumbers the others.
+
 Each check's look shows its state; the one-line legend above the list repeats it (hover a word for
 more). A filled green dot is collected (your save shows it), a filled amber dot is marked done by you,
 a ring is open: green and highlighted when in logic, dimmed when out of logic. A square instead of a ring

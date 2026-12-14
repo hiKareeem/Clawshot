@@ -2,6 +2,7 @@
 
 import tomllib
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -45,6 +46,18 @@ def load(path: Path = CATALOG) -> dict[str, LocationName]:
             floor,
         )
     return result
+
+
+@cache
+def rupee_labels() -> dict[str, str]:
+    """Exact world key to Checks/clue label, in walking order, independent of the shuffled subset."""
+    with (CATALOG.parent / "rupee_labels.toml").open("rb") as stream:
+        groups = tomllib.load(stream)["groups"]
+    return {
+        f"{name} ({source})": name if len(sources) == 1 else f"{name} {number}"
+        for name, sources in groups.items()
+        for number, source in enumerate(sources, 1)
+    }
 
 
 def item_names(path: Path = ITEM_CATALOG) -> dict[str, str]:

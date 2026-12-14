@@ -694,7 +694,8 @@ def hookshot_hint_step(romfs: str | Path, seed: Seed) -> FileChanges:
     locations = []
     if source is not None:
         catalog = location_names.load()
-        locations.append(catalog[source].name if source in catalog else source)
+        label = catalog[source].name if source in catalog else source
+        locations.append(location_names.rupee_labels().get(source, label))
     return text.sheik_hint_changes(romfs, locations)
 
 

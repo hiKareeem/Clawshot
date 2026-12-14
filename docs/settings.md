@@ -1227,7 +1227,8 @@ source/target combination or a complete playthrough.
 
 Gossip Stones give English hints in all 16 language archives. `--hints always` is the default;
 `--hints mask` restores the Mask of Truth requirement. The balanced distribution includes required-route,
-barren-area and item hints. Location hints never name junk. The no-mask lines and corrected highlight
+barren-area and item hints. Location hints never name junk. Hints naming a rupee in Zora's River, Domain
+or Fountain use the [same numbers as Checks](tracker.md#checks). The no-mask lines and corrected highlight
 reset were observed in game; that is not certification of every distribution. Sheik's two repeat
 Hookshot directions and the first adult-arrival passage name the same copy as Dampé's diary:
 the Hookshot or Progressive Hookshot in the earliest sphere of the seed's logic playthrough.
