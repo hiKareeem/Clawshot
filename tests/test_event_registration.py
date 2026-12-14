@@ -574,6 +574,7 @@ _EVERY_RECIPE = _modules(
     "lacs_guard",  # Light Arrows quest guard: every seed whose dump has both story flows
     "ocarina",
     "progressive_bonus",
+    "richard_white_dog",
     "saria_farewell",  # event-items Q2/D9: the bridge Saria's own actor, every seed
     "scene_handoff",
     "scrubs",

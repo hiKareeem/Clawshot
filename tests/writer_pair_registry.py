@@ -120,6 +120,7 @@ FILES = {
     "Event/EventFlow/Npc_Hylia_Dampe_001.110.bfevfl.zs": ("gifts", "digging"),
     "Event/EventFlow/Npc_SkullKid_Child_02.bfevfl.zs": ("skull_kid", "gifts"),
     "Event/EventFlow/ReplaceEquipmentForEraChange.bfevfl.zs": ("equipment", "master_sword"),
+    "Event/EventFlow/SubEvent_FindRichard.bfevfl.zs": ("gifts", "richard_white_dog"),
     "GameData/GameDataList.Product.110.byml.zs": (
         "gamedata",
         "gifts",
@@ -1407,6 +1408,10 @@ COMPOSITION_TESTS = {
     ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
     (
         "gifts",
+        "richard_white_dog",
+    ): "tests/test_richard_white_dog.py::test_shuffled_reward_and_original_return_paths_survive",
+    (
+        "gifts",
         "saria_farewell",
     ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
     (
@@ -2056,6 +2061,7 @@ PRODUCER_CALLS = {
     "rewards.changes": 1,
     "richard.build": 1,
     "richard.changes": 1,
+    "richard_white_dog.changes": 1,
     "rupees.seed_setup": 1,
     "saria_farewell.changes": 1,
     "scene_gifts.changes": 1,
@@ -2167,6 +2173,7 @@ PRODUCER_WRITERS = {
     "rewards.changes": ("rewards",),
     "richard.build": ("richard",),
     "richard.changes": ("richard",),
+    "richard_white_dog.changes": ("richard_white_dog",),
     "rupees.seed_setup": ("rupees",),
     "saria_farewell.changes": ("saria_farewell",),
     "scene_gifts.changes": ("scene_gifts",),
@@ -2870,6 +2877,13 @@ FILE_COMPOSITION_TESTS = {
     ("trade", "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs"): (
         ("write.write",),
         ("tests/test_trade_dump.py::test_child_adult_composition_writes_a_self_contained_private_folder",),
+    ),
+    ("richard_white_dog", "Event/EventFlow/SubEvent_FindRichard.bfevfl.zs"): (
+        ("gifts",),
+        (
+            "tests/test_richard_white_dog.py::test_shuffled_reward_and_original_return_paths_survive",
+            "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+        ),
     ),
 }
 

@@ -320,6 +320,7 @@ def make_seed(
         mido_schedule,
         reward_bridge,
         richard,
+        richard_white_dog,
         scene_gifts,
         story_gates,
         talon,
@@ -519,6 +520,8 @@ def make_seed(
         changes += (fairy_prices.changes(settings),)
     # Guard at the final writer indices after the scene handoff, bridge and sword edits.
     changes += (lacs_guard.changes(romfs),)
+    # Copy the finalized reward, not its vanilla item or Richard-only actor choreography.
+    changes += (richard_white_dog.changes(),)
     if settings.skip_deku_tree_story:
         from clawshot.patch import deku_tree_story
 

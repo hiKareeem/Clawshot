@@ -66,6 +66,7 @@ from clawshot.patch import (
     reward_bridge,
     rewards,
     richard,
+    richard_white_dog,
     rupees,
     saria_farewell,
     scene_gifts,
@@ -721,6 +722,7 @@ def flow_writers(request, romfs, public_handoff, trade_writers):
     steps.append(("fortress", fortress.changes(romfs, mode="fast")))
     steps.append(("fairy_prices", fairy_prices.changes(Settings(fairy_prices="fixed", fairy_price=10))))
     steps.append(("lacs_guard", lacs_guard.changes(romfs)))
+    steps.append(("richard_white_dog", richard_white_dog.changes()))
     steps.append(("deku_tree_story", deku_tree_story.changes()))
     selected = {change.key_event for change in plan.changes if change.item in progressive.CHAINS}
     registered = read(keys.SETTINGS)
