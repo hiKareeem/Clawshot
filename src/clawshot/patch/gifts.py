@@ -1406,13 +1406,29 @@ def file_changes(
     return out
 
 
-# Native reward-preview labels (round 6 hints design note; section 35).
+# GatheringTokenGold:NextGoal tests the five claim flags in order. At 50–99 Dad can also
+# take ReturnTopic_LastChild or the recent-talk shortcut instead of NextGoal.
 SKULLTULA_HINTS = {
     f"Kak {count} Gold Skulltula Reward": (count, label)
-    for count, label in ((10, "Talk_28"), (20, "Talk_23"), (30, "Talk_24"), (40, "Talk_25"), (50, "Talk_26"))
+    for count, label in (
+        (10, "Talk_28"),
+        (20, "Talk_23"),
+        (30, "Talk_24"),
+        (40, "Talk_25"),
+        (50, "Talk_26"),
+        (100, "Talk_27"),
+    )
+}
+# The Kakariko 18ce module pairs the youngest son with the first cure, not the last.
+_CURSED_SONS = {
+    10: "Npc_SkullChild_005",
+    20: "Npc_SkullChild_004",
+    30: "Npc_SkullChild_003",
+    40: "Npc_SkullChild_002",
+    50: "Npc_SkullChild_001",
 }
 
-# Freed sons, not the still-cursed SkullChild actors. The first son also discusses
+# Freed sons, not the still-cursed SkullChild actors. The 10-token son also discusses
 # the later wallet reward; both must stop describing native wallet capacities.
 SKULLTULA_CHILDREN = {
     10: ("Npc_Hylia_029", ("Talk_12", "Talk_13", "Talk_14")),
@@ -1439,19 +1455,40 @@ SKULLTULA_APPEND = {
 }
 
 
-def skulltula_hint_changes(
-    romfs: str | Path, placements: Mapping[str, str], *, foreign: Mapping[str, custom_items.Foreign] | None = None
-) -> dict[str, Callable[[bytes], bytes]]:
-    """Name shuffled 10–50 rewards in Dad's previews and the freed sons' advice.
+def _skulltula_pages(target: str, item: str) -> list[str]:
+    """Keep each highlighted prize together, including a long multiworld player + item name."""
+    from clawshot.patch import get_text, text
 
-    English in every language follows D26. Both pending and claimed advice describes
-    the seed's item, never its vanilla effect. The separate first/repeat 100 reward
-    has no child and is outside these existing 10–50 preview lines.
+    intro = f"For {target}, the reward is"
+    name = get_text.wrap(item, 39)  # Leave room for the full stop.
+    prize = f"{text.FIELD_START}{name}{text.FIELD_END}."
+    if "\n" in name:
+        return [intro, prize]
+    line = f"{intro} {prize}"
+    return [line if text._columns(line) <= 40 else f"{intro}\n{prize}"]
+
+
+def skulltula_hint_changes(
+    romfs: str | Path,
+    placements: Mapping[str, str],
+    *,
+    foreign: Mapping[str, custom_items.Foreign] | None = None,
+    npc_shuffle: bool = True,
+) -> dict[str, Callable[[bytes], bytes]]:
+    """Name shuffled rewards in Dad's previews and the cursed and freed sons' dialogue.
+
+    English in every language follows D26. Only Dad previews the first 100 reward.
+    The native repeat payout and the conversation that grants it are separate.
+    Without NPC shuffle, retain the original 10–50 Dad and freed-son rewrites byte for byte.
     """
     from clawshot.formats import msbt, sarc
     from clawshot.patch import text
 
-    selected = {name: actor for name, actor in placements.items() if name in SKULLTULA_HINTS}
+    selected = {
+        name: actor
+        for name, actor in placements.items()
+        if name in SKULLTULA_HINTS and (npc_shuffle or name != token_policy.HOUSE_REWARD)
+    }
     if not selected:
         return {}
     # Preview names use the exact seed-local text builder as the final PouchContent writer.
@@ -1466,8 +1503,12 @@ def skulltula_hint_changes(
     path = text.archive_path(text.NAME_LANGUAGE)
     archive = sarc.read(dicts.decompress(path, (romfs / path).read_bytes()))
     pouch = msbt.read(archive[text.POUCH_TEXT])
-    lines: dict[str, dict[str, str]] = {"EventFlowMsg/Npc_SkullDad.msbt": {}}
+    dad: dict[str, list[str]] = {}
+    dad_file = "EventFlowMsg/Npc_SkullDad.msbt"
+    previews = {dad_file: dad} if npc_shuffle else {}
+    lines: dict[str, dict[str, str]] = {}
     reward_lines = {}
+    hundred: list[str] = []
 
     def child_lines(actor: str, labels: Sequence[str], line: str) -> None:
         file = f"EventFlowMsg/{actor}.msbt"
@@ -1487,11 +1528,25 @@ def skulltula_hint_changes(
         else:
             key = text.read_text_key(romfs, actor, dicts)
             item = msbt.plain(text.item_name(pouch, key))
+        if count == 100:
+            hundred = _skulltula_pages("all 100", item)
+            continue
         marked = f"{text.FIELD_START}{item}{text.FIELD_END}"
-        lines["EventFlowMsg/Npc_SkullDad.msbt"][label] = f"For {count} tokens, the reward is {marked}."
+        if npc_shuffle:
+            dad[label] = _skulltula_pages(f"{count} tokens", item)
+            previews[f"EventFlowMsg/{_CURSED_SONS[count]}.msbt"] = {"Talk_00": dad[label]}
+        else:
+            lines.setdefault(dad_file, {})[label] = f"For {count} tokens, the reward is {marked}."
         reward_lines[count] = f"{count}-token reward: {marked}."
         child, labels = SKULLTULA_CHILDREN[count]
         child_lines(child, labels, reward_lines[count])
+    if hundred:
+        for label, pages in dad.items():
+            # Two short sentences fit together; otherwise page between rewards in the same message.
+            both = pages + hundred
+            dad[label] = ["\n".join(both)] if len(both) == 2 and all("\n" not in p for p in both) else both
+        _, last = SKULLTULA_HINTS[token_policy.HOUSE_REWARD]
+        dad.update(dict.fromkeys((last, "Talk_201", "Talk_202"), hundred))
     if 30 in reward_lines:
         child_lines("Npc_Hylia_029", ("Talk_15", "Talk_16"), reward_lines[30])
     wallet = " ".join(reward_lines[count] for count in (10, 30) if count in reward_lines)
@@ -1501,9 +1556,15 @@ def skulltula_hint_changes(
     def transform(data: bytes) -> bytes:
         files = sarc.read(data)
         edits = {}
+        for file, pages_by_label in previews.items():
+            messages = msbt.read(files[file]).messages
+            edits[file] = {
+                label: text._paged_line(text._giver_style(messages[label]), pages, width=40, rows=2)
+                for label, pages in pages_by_label.items()
+            }
         for file, labels in lines.items():
             messages = msbt.read(files[file]).messages
-            width = text.HINT_WIDTH if file == "EventFlowMsg/Npc_SkullDad.msbt" else 40
+            width = text.HINT_WIDTH if file == dad_file else 40
             edits[file] = {
                 label: text.stone_line(messages[label], line, width=width, rows=2) for label, line in labels.items()
             }
@@ -1824,6 +1885,8 @@ def seed_setup(
                 if name in SKULLTULA_HINTS
             },
             foreign=foreign,
+            # seed_checks admits tiers individually, across *all* gift types, even for a Song-only CS1.
+            npc_shuffle="NPC" in settings.shuffle,
         )
         return {**gift_step(placements), **hints}
 

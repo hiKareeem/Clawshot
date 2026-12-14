@@ -1,6 +1,7 @@
 """Supplied custom gifts through native preparation, all patch consumers and the final writer."""
 
 import pytest
+from test_hint_dungeon_names import shown
 
 from clawshot.census import definitions
 from clawshot.census.gifts import scan_gifts
@@ -104,7 +105,12 @@ def test_custom_gifts_prepare_and_write_grants_story_displays_and_final_names(
         assert expected[check] in visible(pouch.messages[actor + "_GetMessage"]), check
         if check in gifts.SKULLTULA_HINTS:
             count, label = gifts.SKULLTULA_HINTS[check]
-            assert visible(dad.messages[label]) == f"For {count} tokens, the reward is {expected[check]}."
+            last = f"For all 100, the reward is {expected['Kak 100 Gold Skulltula Reward']}."
+            if count == 100:
+                assert shown(dad.messages[label]) == last
+                continue
+            first = f"For {count} tokens, the reward is {expected[check]}."
+            assert shown(dad.messages[label]) == f"{first} {last}"
             child, labels = gifts.SKULLTULA_CHILDREN[count]
             child_messages = msbt.read(archive[f"EventFlowMsg/{child}.msbt"]).messages
             for label in labels:

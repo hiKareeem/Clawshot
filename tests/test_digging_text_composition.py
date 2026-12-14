@@ -252,7 +252,14 @@ def synthetic_messages(language, table):
             f"{table.actor('Megaton Hammer')}_Name": [f"Silver Mallet {language}"],
         },
         "EventFlowMsg/Npc_SkullDad.msbt": {
-            label: [voice, "The token prize."] for _, label in gifts.SKULLTULA_HINTS.values()
+            f"Talk_{i}": [voice, "The token prize."] for i in (23, 24, 25, 26, 27, 28, 201, 202)
+        },
+        **{
+            f"EventFlowMsg/Npc_SkullChild_{i:03}.msbt": {
+                "Talk_00": [voice, msbt.Tag(0, 0, b"\x01\x00\x03\x00x"), "A curse."],
+                "Mask_05": [voice, "A private thought."],
+            }
+            for i in range(1, 6)
         },
         **{
             f"EventFlowMsg/{actor}.msbt": dict.fromkeys(
