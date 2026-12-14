@@ -238,6 +238,16 @@ def main(argv: list[str] | None = None) -> int:
         "keep the reward and farewell (default off)",
     )
     parser.add_argument(
+        "--skip-zelda-courtyard",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help=(
+            "experimental, default off: shorten the real Zelda/Impa courtyard sequence, retaining both assigned "
+            "checks and the Field send-off; Egg/Talon/guards remain. Played on Longshot 4.0.0 with Skip cinematics "
+            "on; that runtime setting off remains unplayed. Has no effect while Trade anywhere (child) is on"
+        ),
+    )
+    parser.add_argument(
         "--event-item-models",
         action=argparse.BooleanOptionalAction,
         default=None,
@@ -283,6 +293,7 @@ def main(argv: list[str] | None = None) -> int:
             ("skippable_story", "skippable_story"),
             ("skip_saria_farewell", "skip_saria_farewell"),
             ("skip_deku_tree_story", "skip_deku_tree_story"),
+            ("skip_zelda_courtyard", "skip_zelda_courtyard"),
             ("event_item_models", "event_item_models"),
             ("songs", "songs"),
             ("shop_prices", "shop_prices"),

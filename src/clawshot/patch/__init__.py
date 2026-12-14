@@ -97,6 +97,16 @@ OPTIONAL_STEPS = (OCARINA_GET_MODEL, SONG_GET_EFFECTS, OCARINA_PICKUPS, WORLD_PI
 """Public display-step names: native cosmetics follow settings; world pickup bodies follow actual placements."""
 
 
+def _courtyard_handoff(romfs: str | Path, settings: Settings, prior_changes: Sequence[FileChanges]):
+    # The independent trade branch adds this setting. An absent field on the
+    # current base means trade is off; do not import or bypass its transaction.
+    if not settings.skip_zelda_courtyard or getattr(settings, "shuffle_trade_items", "off") in ("child", "both"):
+        return None
+    from clawshot.patch import zelda_courtyard
+
+    return zelda_courtyard.build(romfs, prior_changes=prior_changes)
+
+
 def make_seed(
     romfs: str | Path,
     seed: int,
@@ -453,6 +463,10 @@ def make_seed(
     handoff = scene_handoff.build(romfs, skip_saria_farewell=settings.skip_saria_farewell, prior_changes=changes)
     changes += (handoff.changes,)
     new_files.update(handoff.new_files)
+    courtyard = _courtyard_handoff(romfs, settings, changes)
+    if courtyard is not None:
+        changes += (courtyard.changes,)
+        new_files.update(courtyard.new_files)
     # Darunia's source flag and forward-only Fire step precede Event127's bonus wrapper, which keeps its next.
     changes += (darunia.changes(),)
     # Bonus guards and source-bound selections precede bag guards; unrelated native callers stay unchanged.

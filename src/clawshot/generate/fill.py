@@ -199,6 +199,7 @@ class Settings:
     skippable_story: bool = DEFAULTS["skippable_story"]
     skip_saria_farewell: bool = DEFAULTS["skip_saria_farewell"]
     skip_deku_tree_story: bool = DEFAULTS["skip_deku_tree_story"]
+    skip_zelda_courtyard: bool = DEFAULTS["skip_zelda_courtyard"]
     event_item_models: bool = DEFAULTS["event_item_models"]
     songs: str = DEFAULTS["songs"]
     shop_prices: str = DEFAULTS["shop_prices"]
@@ -324,6 +325,8 @@ class Settings:
             raise ValueError("skip_saria_farewell must be a boolean")
         if type(self.skip_deku_tree_story) is not bool:
             raise ValueError("skip_deku_tree_story must be a boolean")
+        if type(self.skip_zelda_courtyard) is not bool:
+            raise ValueError("skip_zelda_courtyard must be a boolean")
         if type(self.event_item_models) is not bool:
             raise ValueError("event_item_models must be a boolean")
         if not isinstance(self.forest, str) or self.forest not in CATALOG["forest"]:
@@ -386,6 +389,8 @@ class Settings:
             out["shuffle_trade_items"] = self.shuffle_trade_items
         if self.shuffle_100_token_reward:
             out["shuffle_100_token_reward"] = True  # absent when off, like shuffle_hideout_keys
+        if self.skip_zelda_courtyard:
+            out["skip_zelda_courtyard"] = True  # absent when off: existing output keeps its bytes
         if self.excluded_locations:
             out["excluded_locations"] = list(self.excluded_locations)
         if self.starting_items:

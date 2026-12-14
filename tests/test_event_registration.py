@@ -543,6 +543,7 @@ RECIPES: dict[str, tuple[int, Settings, dict]] = {
             logic={"free_time_travel": True},
             fast_start=("deku_tree", "intro", "kaepora", "saria"),
             skip_saria_farewell=True,
+            skip_zelda_courtyard=True,
             songs="anywhere",
             shop_prices="affordable",
             scrub_prices="fixed",

@@ -35,6 +35,7 @@ fast_start = ["intro"]
 skippable_story = false # reserved for old off-valued settings; enabling it is refused
 skip_saria_farewell = false # Round 19, Kareem: bridge timeline and animated grant become a plain item get
 skip_deku_tree_story = false # Shorten the first return from Gohma, not the opening tree talk
+skip_zelda_courtyard = false # Provisional round 30: shorten the actual courtyard visit, not a starting grant
 event_item_models = true # event-items D7: default-on confirmed by Kareem, 2026-11-28; models only, merge play-held
 songs = "song"
 shop_prices = "vanilla"

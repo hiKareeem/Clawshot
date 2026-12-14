@@ -788,6 +788,20 @@ actual reward through the normal get window. It preserves the source's completio
 and native travel/lighting continuation. `--no-skip-saria-farewell` restores the native sequence.
 This is separate from fast start's Saria **opening** scene and from skippable dialogue.
 
+`--skip-zelda-courtyard` (app: **Skip Zelda and Impa sequence (experimental)**) is a
+provisional, default-off option. **Kareem passed both reward arms and Save/Continue on
+Longshot 4.0.0 on 12 December 2026 with its Skip cinematics setting on; that runtime
+setting off remains unplayed.** At the normal courtyard arrival,
+it replaces the Zelda scenes and Impa lesson/send-off with the two checks' actual rewards
+and the native transfer to Hyrule Field. Egg, Talon and courtyard guards remain; nothing
+is granted at New Game. Story progression, time-flow prerequisites and Door of Time modes
+retain their existing requirements. `--no-skip-zelda-courtyard` keeps the native sequence.
+This does not enable the withdrawn story-dialogue Skip button or the unsupported
+`skip_child_zelda` logic override.
+Has no effect while **Trade anywhere (child)** is on (child or both trade families):
+the native courtyard plays and keeps the Letter transaction. Adult-only trade does not
+disable the skip. Combining the shortened courtyard with child trade is deferred.
+
 An always-on softlock guard replaces song lessons with a normal item get only when **both**
 Fairy Ocarina and Ocarina of Time have zero pouch stock. Either instrument keeps the entire
 native lesson at either age, regardless of the selected instrument or historical `IsGet` flags.

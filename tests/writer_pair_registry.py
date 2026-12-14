@@ -94,7 +94,14 @@ FILES = {
     "Event/EventFlow/Dm_SageRoom_0005.bfevfl.zs": ("rewards", "event_models"),
     "Event/EventFlow/Dm_TimeTemple_0130.bfevfl.zs": ("gifts", "event_models"),
     "Event/EventFlow/Dm_ZoraFountain_0030.bfevfl.zs": ("rewards", "event_models"),
-    "Event/EventFlow/DoorOfTime.bfevfl.zs": ("door", "master_sword", "scene_handoff", "darunia", "trade"),
+    "Event/EventFlow/DoorOfTime.bfevfl.zs": (
+        "door",
+        "master_sword",
+        "scene_handoff",
+        "darunia",
+        "trade",
+        "zelda_courtyard",
+    ),
     "Event/EventFlow/Enemy_Scrub_Business_Common.bfevfl.zs": ("scrubs", "scrub_hint"),
     "Event/EventFlow/Dm_SY_TreasureboxSmall.bfevfl.zs": ("keys", "progressive", "progressive_models"),
     "Event/EventFlow/Dm_SY_Treasurebox.bfevfl.zs": ("keys", "progressive", "progressive_models"),
@@ -110,7 +117,14 @@ FILES = {
         "ocarina",
         "trade",
     ),
-    "Event/EventFlow/Goto_HyruleCastle.bfevfl.zs": ("gifts", "door", "saria_farewell", "scene_handoff", "trade"),
+    "Event/EventFlow/Goto_HyruleCastle.bfevfl.zs": (
+        "gifts",
+        "door",
+        "saria_farewell",
+        "scene_handoff",
+        "trade",
+        "zelda_courtyard",
+    ),
     "Event/EventFlow/MiniGame_BombchuBowling.bfevfl.zs": ("gifts", "story_gates"),
     "Event/EventFlow/MiniGame_DampeRace.bfevfl.zs": ("dampe_safety", "dampe_first_race"),
     "Event/EventFlow/Minigame_FindOutCucco.bfevfl.zs": ("gifts", "talon"),
@@ -178,6 +192,7 @@ FILES = {
         "progressive",
         "progressive_models",
         "trade",
+        "zelda_courtyard",
     ),
     "RSDB/GameActorInfo.Product.111.rstbl.byml.zs": (
         "tokens",
@@ -202,6 +217,7 @@ FILES = {
         "progressive",
         "progressive_models",
         "trade",
+        "zelda_courtyard",
     ),
     "RSDB/PouchActorInfo.Product.111.rstbl.byml.zs": (
         "large_get",
@@ -231,6 +247,11 @@ EXCLUSIVE_FILE_PAIRS = (
     ("Event/EventFlow/Dm_HrlCastle_0050.bfevfl.zs", ("gifts", "trade")),
     ("Event/EventFlow/Goto_HyruleCastle.bfevfl.zs", ("gifts", "trade")),
     ("Event/EventFlow/Npc_Goron_Biggoron_Adult.bfevfl.zs", ("gifts", "trade")),
+    # Only child trade writes these files, and child trade keeps the native courtyard.
+    ("Event/EventFlow/DoorOfTime.bfevfl.zs", ("trade", "zelda_courtyard")),
+    ("Event/EventFlow/Goto_HyruleCastle.bfevfl.zs", ("trade", "zelda_courtyard")),
+    ("RSDB/EventSetting.Product.111.rstbl.byml.zs", ("trade", "zelda_courtyard")),
+    ("RSDB/GameAnalyzedEventInfo.Product.111.rstbl.byml.zs", ("trade", "zelda_courtyard")),
 )
 
 SAME_UNIT_PAIRS = (
@@ -2007,6 +2028,50 @@ COMPOSITION_TESTS = {
         "story_gates",
         "trade",
     ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "darunia",
+        "zelda_courtyard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "door",
+        "zelda_courtyard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "gifts",
+        "zelda_courtyard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "keys",
+        "zelda_courtyard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "master_sword",
+        "zelda_courtyard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "progressive",
+        "zelda_courtyard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "receive_event",
+        "zelda_courtyard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "saria_farewell",
+        "zelda_courtyard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "scene_gifts",
+        "zelda_courtyard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "scene_handoff",
+        "zelda_courtyard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "progressive_models",
+        "zelda_courtyard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
 }
 
 PRODUCER_CALLS = {
@@ -2080,6 +2145,7 @@ PRODUCER_CALLS = {
     "tokens.seed_delivery": 1,
     "trials.changes": 1,
     "trade.build": 1,
+    "zelda_courtyard.build": 1,
 }
 
 NON_WRITING_CALLS = (
@@ -2192,6 +2258,7 @@ PRODUCER_WRITERS = {
     "tokens.seed_delivery": ("tokens",),
     "trials.changes": ("trials",),
     "trade.build": ("trade",),
+    "zelda_courtyard.build": ("zelda_courtyard",),
 }
 
 EXTERNAL_WRITERS = ("gifts",)  # CLI/app supply gifts.seed_setup through extra_steps.
@@ -2230,6 +2297,7 @@ SINGLE_TARGETS = {
         "UI/Layout2Archive/Common.Product.100.Nin_Ounce_NVN2.blarc.zs",
         "UI/Pouch/PouchTable/PouchTable.game__ui__PouchTable.bgyml",
     ),
+    "zelda_courtyard": ("Event/EventFlow/Clawshot_ZeldaCourtyard.bfevfl.zs",),
 }
 
 # Factories cannot return an RSTB transform (write._patch_path rejects it). The common
@@ -2258,6 +2326,9 @@ DERIVED_FILES = {
         "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
     },
     "trade": {
+        "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
+    },
+    "zelda_courtyard": {
         "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
     },
 }
@@ -2336,11 +2407,11 @@ FILE_COMPOSITION_TESTS = {
         ("tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",),
     ),
     ("progressive_models", "RSDB/EventSetting.Product.111.rstbl.byml.zs"): (
-        ("receive_event", "scene_handoff", "keys", "progressive", "trade"),
+        ("receive_event", "scene_handoff", "keys", "progressive", "trade", "zelda_courtyard"),
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
     ),
     ("progressive_models", "RSDB/GameAnalyzedEventInfo.Product.111.rstbl.byml.zs"): (
-        ("gifts", "receive_event", "scene_gifts", "scene_handoff", "keys", "progressive", "trade"),
+        ("gifts", "receive_event", "scene_gifts", "scene_handoff", "keys", "progressive", "trade", "zelda_courtyard"),
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
     ),
     ("progressive_models", "Event/EventFlow/Dm_SY_TreasureboxSmall.bfevfl.zs"): (
@@ -2670,7 +2741,7 @@ FILE_COMPOSITION_TESTS = {
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
     ),
     ("trade", "Event/EventFlow/DoorOfTime.bfevfl.zs"): (
-        ("door", "master_sword", "scene_handoff", "darunia"),
+        ("door", "master_sword", "scene_handoff", "darunia", "zelda_courtyard"),
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
     ),
     ("trade", "Event/EventFlow/GetPouchContent.bfevfl.zs"): (
@@ -2678,7 +2749,7 @@ FILE_COMPOSITION_TESTS = {
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
     ),
     ("trade", "Event/EventFlow/Goto_HyruleCastle.bfevfl.zs"): (
-        ("gifts", "door", "saria_farewell", "scene_handoff"),
+        ("gifts", "door", "saria_farewell", "scene_handoff", "zelda_courtyard"),
         (
             "tests/test_trade_dump.py::test_trade_source_flows_are_not_also_compiled_by_the_external_gift_writer",
             "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
@@ -2762,11 +2833,20 @@ FILE_COMPOSITION_TESTS = {
         ("tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",),
     ),
     ("trade", "RSDB/EventSetting.Product.111.rstbl.byml.zs"): (
-        ("receive_event", "scene_handoff", "keys", "progressive", "progressive_models"),
+        ("receive_event", "scene_handoff", "keys", "progressive", "progressive_models", "zelda_courtyard"),
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
     ),
     ("trade", "RSDB/GameAnalyzedEventInfo.Product.111.rstbl.byml.zs"): (
-        ("gifts", "receive_event", "scene_gifts", "scene_handoff", "keys", "progressive", "progressive_models"),
+        (
+            "gifts",
+            "receive_event",
+            "scene_gifts",
+            "scene_handoff",
+            "keys",
+            "progressive",
+            "progressive_models",
+            "zelda_courtyard",
+        ),
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
     ),
     ("trade", "Component/AIScheduleParam/Npc_Hylia_049_Adult.game__component__AIScheduleParam.bgyml"): (
@@ -2885,6 +2965,39 @@ FILE_COMPOSITION_TESTS = {
             "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
         ),
     ),
+    ("zelda_courtyard", "Event/EventFlow/Goto_HyruleCastle.bfevfl.zs"): (
+        ("gifts", "door", "saria_farewell", "scene_handoff", "trade"),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("zelda_courtyard", "Event/EventFlow/DoorOfTime.bfevfl.zs"): (
+        ("door", "master_sword", "scene_handoff", "darunia", "trade"),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("zelda_courtyard", "RSDB/EventSetting.Product.111.rstbl.byml.zs"): (
+        ("receive_event", "scene_handoff", "keys", "progressive", "progressive_models", "trade"),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("zelda_courtyard", "RSDB/GameAnalyzedEventInfo.Product.111.rstbl.byml.zs"): (
+        (
+            "gifts",
+            "receive_event",
+            "scene_gifts",
+            "scene_handoff",
+            "keys",
+            "progressive",
+            "progressive_models",
+            "trade",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("zelda_courtyard", "Event/EventFlow/Clawshot_ZeldaCourtyard.bfevfl.zs"): (
+        (),
+        ("tests/test_zelda_courtyard_dump.py::test_new_helper_and_changed_callers_have_no_new_registration_gaps",),
+    ),
+    ("zelda_courtyard", "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs"): (
+        ("write.write",),
+        ("tests/test_zelda_courtyard_policy.py::test_common_writer_sizes_helper_and_preserves_prior_allocations",),
+    ),
 }
 
 CALLER_PRODUCERS = {
@@ -2934,6 +3047,7 @@ FLOW_PROFILE_OTHER_WITNESSES = {
         ("event_models", "ocarina"),
         ("receive_event", "scene_gifts"),
         ("progressive_models", "scene_gifts"),
+        ("scene_gifts", "zelda_courtyard"),
         *TRADE_FLOW_PAIRS,
     ),
     "fairy-receipts": (
@@ -2950,5 +3064,16 @@ FLOW_PROFILE_OTHER_WITNESSES = {
         ("bags", "scene_gifts"),
         ("saria_farewell", "scene_gifts"),
         ("event_models", "saria_farewell"),
+        ("darunia", "zelda_courtyard"),
+        ("door", "zelda_courtyard"),
+        ("gifts", "zelda_courtyard"),
+        ("keys", "zelda_courtyard"),
+        ("master_sword", "zelda_courtyard"),
+        ("progressive", "zelda_courtyard"),
+        ("progressive_models", "zelda_courtyard"),
+        ("receive_event", "zelda_courtyard"),
+        ("saria_farewell", "zelda_courtyard"),
+        ("scene_gifts", "zelda_courtyard"),
+        ("scene_handoff", "zelda_courtyard"),
     ),
 }

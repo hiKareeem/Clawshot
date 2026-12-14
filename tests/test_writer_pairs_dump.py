@@ -83,6 +83,7 @@ from clawshot.patch import (
     trade_handins,
     trade_text,
     trials,
+    zelda_courtyard,
 )
 from clawshot.patch import events as chest_events
 from clawshot.patch._goggles import longshot_vines
@@ -706,7 +707,11 @@ def flow_writers(request, romfs, public_handoff, trade_writers):
         return tuple(cached_changes(changes) for _, changes in steps)
 
     handoff = scene_handoff.build(romfs, skip_saria_farewell=True, prior_changes=prior())
-    steps.extend([("scene_handoff", handoff.changes), ("darunia", darunia.changes())])
+    steps.append(("scene_handoff", handoff.changes))
+    if not trading:
+        courtyard = zelda_courtyard.build(romfs, prior_changes=prior())
+        steps.append(("zelda_courtyard", courtyard.changes))
+    steps.append(("darunia", darunia.changes()))
     source_seed = Seed(initial.world, initial.seed, initial.settings, placements, list(placements), [])
     steps.append(("progressive_bonus", progressive_bonus.changes(romfs, source_seed, prior_changes=prior())))
     plan = make_plan(initial, links, table, chest_events.load())

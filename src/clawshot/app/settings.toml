@@ -205,6 +205,11 @@ label = "Shorten the Great Deku Tree's story after Gohma (experimental)"
 kind = "boolean"
 group = "World"
 help = "Off by default. Skip the story scenes and dialogue before the dungeon reward. The blue warp, reward animation, menu and the Great Deku Tree's farewell still play. Pick up the separate boss heart reward in Gohma's room. Not yet played."
+[skip_zelda_courtyard]
+label = "Skip Zelda and Impa sequence (experimental)"
+kind = "boolean"
+group = "World"
+help = "Off by default. Complete the normal courtyard arrival with its two assigned checks and Impa's Field send-off; does not skip Egg/Talon/guards or grant starting items. Kareem passed both reward arms and Save/Continue on Longshot 4.0.0 with its Skip cinematics setting on. That runtime setting off remains unplayed. Has no effect while Trade anywhere (child) is on."
 [event_item_models]
 label = "Show shuffled items in events"
 kind = "boolean"
