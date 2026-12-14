@@ -651,14 +651,14 @@ def flow_writers(request, romfs, public_handoff, trade_writers):
     steps.append(("keys", changes))
     _, changes = progressive.changes(romfs, plan, prior_changes=prior())
     steps.extend([("progressive", changes), ("bags", bags.changes(romfs))])
+    if trading:
+        steps.append(("trade", trade_writers[2]))
     steps.append(("ocarina_receipt", ocarina_pickup.receipt_changes(romfs)))
     steps.append(("ocarina", ocarina.changes(romfs, prior_changes=prior())))
     steps.append(("digging", digging.changes(romfs, placements, table)))
     steps.append(("fortress", fortress.changes(romfs, mode="fast")))
     steps.append(("fairy_prices", fairy_prices.changes(Settings(fairy_prices="fixed", fairy_price=10))))
     steps.append(("lacs_guard", lacs_guard.changes(romfs)))
-    if trading:
-        steps.append(("trade", trade_writers[2]))
     return request.param, [(owner, cached_changes(changes)) for owner, changes in steps]
 
 
@@ -673,6 +673,10 @@ def test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units(ro
             if path.endswith(".bfevfl.zs") or path in (gamedata.GAME_DATA_LIST, keys.SETTINGS, keys.ANALYZED)
         }
     )
+    if profile == "trade":
+        granny = "Event/EventFlow/Npc_Hylia_053_Adult.bfevfl.zs"
+        granny_users = {owner for owner, changes in flow_writers if granny in changes}
+        assert {"gifts", "trade"} <= granny_users, ("Missing Granny per-file writer", granny_users)
     seen = set()
     for path in paths:
         users = [(owner, changes[path]) for owner, changes in flow_writers if path in changes]
@@ -695,6 +699,17 @@ def test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units(ro
                 assert independent != original
                 active.append(owner)
         seen.update(tuple(sorted(pair)) for pair in combinations(active, 2))
+        if profile == "trade" and path == "Event/EventFlow/Npc_Hylia_053_Adult.bfevfl.zs":
+            assert active == ["gifts", "trade"], ("Granny needs both actual writers in this file", active)
+            chart = evfl.read(data).flowchart
+            events = {event.name: event for event in chart.events}
+            assert events["Event12"].params["ActorName"] == "Item_Boomerang"
+            assert events["Event167"].params["ReveiveItem"] == "Item_Boomerang"
+            assert events["Event54"].params["Actor"] == "Item_OddMushroom"
+            assert events["Event54"].params["Num"] == -1
+            sale_start = chart.events[chart.entry_point("Buy_BluePotion").main_event].name
+            assert reaches(graph, sale_start, "Event12"), "Granny's independent sale grant became unreachable"
+            assert reaches(graph, "Event54", "Event167"), "Granny's Mushroom take lost its reward continuation"
         if path == gamedata.GAME_DATA_LIST:
             native, written = byml.read(native_data), byml.read(data)
             added = len(written["Data"]["Bool"]) - len(native["Data"]["Bool"])

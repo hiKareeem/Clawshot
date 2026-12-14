@@ -115,6 +115,7 @@ FILES = {
     "Event/EventFlow/Npc_Goron_Biggoron_Adult.bfevfl.zs": ("gifts", "event_models", "trade"),
     "Event/EventFlow/Npc_Hylia_009_Adult.bfevfl.zs": ("gifts", "start_items", "scene_handoff"),
     "Event/EventFlow/Npc_Hylia_048_BottleShop.bfevfl.zs": ("gifts", "big_poes"),
+    "Event/EventFlow/Npc_Hylia_053_Adult.bfevfl.zs": ("gifts", "trade"),
     "Event/EventFlow/Npc_Hylia_Dampe_001.110.bfevfl.zs": ("gifts", "digging"),
     "Event/EventFlow/Npc_SkullKid_Child_02.bfevfl.zs": ("skull_kid", "gifts"),
     "Event/EventFlow/ReplaceEquipmentForEraChange.bfevfl.zs": ("equipment", "master_sword"),
@@ -1870,7 +1871,6 @@ SINGLE_TARGETS = {
         "Event/EventFlow/Npc_Hylia_017_Adult.bfevfl.zs",
         "Event/EventFlow/Npc_Hylia_045_Adult.bfevfl.zs",
         "Event/EventFlow/Npc_Hylia_049_Adult.bfevfl.zs",
-        "Event/EventFlow/Npc_Hylia_053_Adult.bfevfl.zs",
         "Event/EventFlow/Npc_Hylia_Malon_Child_Trade.bfevfl.zs",
         "Event/EventFlow/Npc_Hylia_Soldier_003.bfevfl.zs",
         "Event/EventFlow/Npc_Kokiri_Fado_Adult.bfevfl.zs",
@@ -2189,9 +2189,10 @@ FILE_COMPOSITION_TESTS = {
         ),
     ),
     ("trade", "Event/EventFlow/Npc_Hylia_053_Adult.bfevfl.zs"): (
-        (),
+        ("gifts",),
         (
             "tests/test_trade_handins_dump.py::test_every_native_grant_and_take_is_guarded_without_rewriting_native_presentation",
+            "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
         ),
     ),
     ("trade", "Event/EventFlow/Npc_Hylia_Malon_Child_Trade.bfevfl.zs"): (

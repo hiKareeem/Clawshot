@@ -737,3 +737,31 @@ with `trade.actor_table`; keep the classification matching the merged caller.
 Any formerly single-target file that gains a peer must move into the shared
 footprint and name a real pair witness. No new resource-manifest input is added
 by the hatch or registry corrections.
+
+### Follow-up: fixture readers and Granny's shared transaction flow
+
+The two public key-chest synthetic variants now bind their invented empty actor
+table at `trade.actor_table`, the actual public seed reader, without bypassing
+its table check or the key/bag receipt assertions. Real trade-OFF loading is
+unchanged.
+
+Granny's `Npc_Hylia_053_Adult` is shared, not trade-only: the independent Blue
+Potion sale at Event12 remains an external gift, while trade owns the Odd
+Mushroom hand-in at Event167 and its local conversation routing. Both writers
+are declared per file. The native composition recipe requires both actual
+writers in that file, preserves the sale and hand-in grants, checks the native
+Mushroom debit and both reward continuations; a pair seen elsewhere cannot
+satisfy it. Trade receipts now run immediately after bags and before both
+ocarina stages, matching production.
+
+The private hand recipe's failed Egg lookup was not a missing forced placement:
+its caller omitted `gifts.seed_setup`, leaving the literal `Gift` input alias
+unexpanded while the child source checks are NPCs. The replacement caller
+retains the same restricted spec, effective settings and gift patch step as
+the app/CLI for both fill and controlled replay. Read-only preflight checks
+child source admission, exact family pool cardinality and the original named
+closed-chest Bool before creating a packet or filling.
+
+These corrections add no product writer, resource input, game rule, setting or
+version change. The new native Granny witness and replacement hands remain
+unplayed; no dump-tier result or new native off-identity comparison is claimed.
