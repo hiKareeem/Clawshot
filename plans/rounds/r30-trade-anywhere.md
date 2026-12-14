@@ -833,3 +833,68 @@ map boot, actual chest receipt, hatch without Malon or clock workarounds,
 Letter retention and same-process persistence. New code and private recipes
 remain built-not-played until that row passes; no new native off-identity
 comparison or release gate is claimed here.
+
+## Kaepora and child trade coexistence
+
+The union review found that Kaepora's fast-start writer changes
+`Dm_SY_BancChange_EscapeDungeon/Event4` from `Goto_HyruleCastle:Step01` to Step02
+before the child progress transform. Requiring only the native Step01 caused
+`child progress boundary differs` for Kaepora with child or both trade, independently
+of the courtyard option. This is a synthetic build failure, not a played crash.
+
+The child writer now admits exactly those two targets at that exact quest/event
+boundary. It retains the effective action and guards against that action's own
+target: Step02 uses `Clawshot.Trade.ChildBefore.Goto_HyruleCastle.Step02`, not the
+Step01 predicate. Other actor, operation, quest, event and target checks remain
+fail-closed. Later castle progress cannot rewind. The Step02 predicate already
+exists; no new GameData, settings, resource input or registration is added.
+Natural Step01 retains its previous guard, and trade OFF retains the existing
+natural/Kaepora output byte-for-byte in the synthetic control.
+
+No owl merge or test branch was needed: the current trade branch's
+`owl_skips.advance_skipped_field_quest` function is AST-identical to `e14cdb07`.
+Tests run the real fast-start factory before the real child transform, in the
+production order, without bringing in the owl presentation changes.
+
+[The new cases](../../tests/test_trade_child_owl.py) cover 120 combinations of
+Kaepora off/on, trade off/child/both, every synthetic castle phase and strict or
+inclusive before comparison; eight real Egg-receipt/Deku-return orderings;
+and six malformed or unaudited boundary negatives. Egg-first and return-first
+both reach Step03 without a later return rewinding it or retiring Malon's check.
+These are serialized execution tests, not native engine observations.
+
+Verification after the final code edit:
+
+```sh
+uv run --frozen ruff format --check src/clawshot/patch/trade_child.py tests/test_trade_child_owl.py
+uv run --frozen ruff check src/clawshot/patch/trade_child.py tests/test_trade_child_owl.py
+uv run --frozen --with pytest-xdist pytest -n 1 -m 'not dump' tests/test_trade_child_owl.py tests/test_trade_child.py tests/test_trade_child_chest.py tests/test_trade_hatch.py tests/test_trade_settings.py tests/test_owl_skips.py -q -x
+```
+
+Both scoped Ruff checks passed; **239 synthetic tests passed in 19.11 seconds**,
+including all 134 new cases and the receipt/progress callers. One worker,
+BelowNormal/windowless, successful fresh process query under rule 5a, dump
+variables unset. No dump tier, full union seed, native output comparison,
+packet build, staging or game run was performed.
+
+### Courtyard Letter transaction seam
+
+The original two protections are `trade_child.letter_admission(actual_reward)`
+on `Goto_HyruleCastle/Event31`, and `source_transform(CHECKS[1], actual_reward)`
+on `Dm_HrlCastle_0050/Event59`. The latter commits the independent source Bool
+`Clawshot.Trade.CheckDone.Dm_HrlCastle_0050.Event59` after the successful grant.
+Copying the reward actor or grant event does not copy that transaction.
+
+A shortened courtyard must retain or factor the child transaction, not decide
+from movie history: a completed Letter skips only that grant and continues
+Impa; an incomplete Letter checks the actual reward's capacity before any
+story/history retirement; cases 0/1 grant, case 2 aborts without completion;
+the successful grant writes the exact source Bool before the Impa tail.
+This preserves independent retries, including history-only and done-only states.
+
+The existing `letter_admission` is pinned to the original movie site, not an
+arbitrary helper chart. Do not substitute `trade_handins._admission` with one
+shared rejection tail: already done must continue Impa while capacity rejection
+must abort. Do not use `_complete_after`, which also advances the adult Biggoron
+quest. A reusable courtyard adapter must preserve the child's Boolean-only
+completion and separate admission tails. No courtyard code changed here.

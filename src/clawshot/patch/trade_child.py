@@ -181,12 +181,21 @@ def progress_transform(flow: str, writes: Mapping[str, tuple[str, str]]) -> Call
         for name, (quest, step) in writes.items():
             at = _named(chart, name)
             event = chart.events[at]
+            allowed_steps = (step,)
+            if (flow, name, quest, step) == (
+                "Dm_SY_BancChange_EscapeDungeon",
+                "Event4",
+                "Goto_HyruleCastle",
+                "Step01",
+            ):
+                # Kaepora's fast-start writer runs first and advances the native initializer.
+                allowed_steps = (step, "Step02")
             if (
                 not isinstance(event, evfl.ActionEvent)
                 or chart.actors[event.actor].name != "ChallengeSystemActor"
                 or chart.actors[event.actor].actions[event.action] != "EventExecuteProgressChallengeStep"
                 or (event.params or {}).get("ChallengeName") != quest
-                or event.params.get("StepName") != step
+                or event.params.get("StepName") not in allowed_steps
             ):
                 raise PatchError(f"{flow}/{name}: child progress boundary differs: {event}")
             first = len(chart.events)
@@ -194,7 +203,7 @@ def progress_transform(flow: str, writes: Mapping[str, tuple[str, str]]) -> Call
                 chart,
                 "GameDataActor",
                 "EventQueryIsGameDataBoolExp",
-                {"GameDataName": before_flag(quest, step)},
+                {"GameDataName": before_flag(quest, event.params["StepName"])},
                 [(0, at), (1, event.next)],
             )
             trade_handins._redirect(chart, at, guard, limit=first)
