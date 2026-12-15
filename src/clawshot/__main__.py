@@ -240,7 +240,7 @@ def main(argv: list[str] | None = None) -> int:
         help=(
             "experimental, default off: shorten the real Zelda/Impa courtyard sequence, retaining both assigned "
             "checks and the Field send-off; Egg/Talon/guards remain. Played on Longshot 4.0.0 with Skip cinematics "
-            "on; that runtime setting off remains unplayed. Has no effect while Trade anywhere (child) is on"
+            "on; that runtime setting off remains unplayed."
         ),
     )
     parser.add_argument(

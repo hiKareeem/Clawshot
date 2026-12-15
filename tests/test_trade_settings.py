@@ -40,7 +40,12 @@ def test_cli_and_app_off_replay_without_advertising_trade(spec, capsys):
     with pytest.raises(SystemExit) as help_exit:
         main(["--help"])
     assert help_exit.value.code == 0
-    assert "--shuffle-trade-items" not in capsys.readouterr().out
+    help_text = " ".join(capsys.readouterr().out.split())
+    assert "--skip-zelda-courtyard" in help_text
+    assert "Egg/Talon/guards remain." in help_text
+    assert "--shuffle-trade-items" not in help_text
+    assert "Trade anywhere" not in help_text
+    assert "Trade items anywhere" not in help_text
     assert main(["--shuffle", "Chest", "Gift", "--shuffle-trade-items", "off", "--print-settings"]) == 0
     text = capsys.readouterr().out.strip()
     assert text == Settings(shuffle=("Chest", "Gift")).to_string()
