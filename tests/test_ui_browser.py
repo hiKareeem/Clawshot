@@ -38,6 +38,75 @@ def shot(page, name):
         page.screenshot(path=target / name, full_page=True)
 
 
+def test_settings_import_reveals_errors_without_scrolling_on_success(browser_page):
+    from clawshot.app.sharing import share_settings
+
+    page = browser_page
+    with running_server() as server:
+        page.goto(server.origin + server.prefix)
+        page.wait_for_function("() => document.documentElement.dataset.ready === 'true'")
+        page.get_by_role("button", name="No", exact=True).click()
+        page.locator('[data-screen="settings"]').click()
+        panel = page.locator(".main-panel")
+        field = page.locator("#settings-string")
+        apply = page.locator("#apply-string")
+        alert = page.locator("#alert")
+
+        # Reapply the same choices so no change in form height can mask a scroll jump.
+        apply.scroll_into_view_if_needed()
+        before = panel.evaluate("el => el.scrollTop")
+        assert before > 0
+        with page.expect_response("**/api/import-settings") as success:
+            apply.click()
+        assert success.value.status == 200
+        playwright.expect(page.locator("#settings-state")).to_have_text("Settings string applied to all controls")
+        assert panel.evaluate("el => el.scrollTop") == before
+        playwright.expect(apply).to_be_in_viewport(ratio=1)
+
+        for value, button, route in (
+            (share_settings("CS1.!"), apply, "import-settings"),
+            ("Clawshot-0.3.8:CS1.!", page.locator("#carry-string"), "carry-settings"),
+        ):
+            field.fill(value)
+            button.scroll_into_view_if_needed()
+            playwright.expect(alert).not_to_be_in_viewport()
+            with page.expect_response(f"**/api/{route}") as refused:
+                button.click()
+            assert refused.value.status == 400
+            playwright.expect(alert).to_have_text(refused.value.json()["error"])
+            playwright.expect(alert).to_be_in_viewport(ratio=1)
+            playwright.expect(field).to_have_value(value)
+            shot(page, f"{route}-error.png")
+
+
+def test_preset_conflict_keeps_alert_in_view_after_report_focus(browser_page, tmp_path):
+    from test_ui_presets import application
+
+    app = application(tmp_path / "paths.json")
+    app.preferences.presets.save(
+        "Conflict",
+        {
+            "generator_version": "0.3.3",
+            "values": {"shuffle": ["Shop"], "dungeon_items": "anywhere"},
+            "known_options": [],
+        },
+    )
+    page = browser_page
+    with running_server(app) as server:
+        page.goto(server.origin + server.prefix)
+        page.wait_for_function("() => document.documentElement.dataset.ready === 'true'")
+        page.get_by_role("button", name="No", exact=True).click()
+        page.locator('[data-screen="settings"]').click()
+        with page.expect_response("**/api/load-preset") as loaded:
+            page.locator(".saved-preset-load").click()
+        assert loaded.value.status == 200 and not loaded.value.json()["valid"]
+        playwright.expect(page.locator("#carry-report")).to_be_focused()
+        alert = page.locator("#alert")
+        playwright.expect(alert).to_have_text(loaded.value.json()["error"])
+        playwright.expect(alert).to_be_in_viewport(ratio=1)
+        shot(page, "load-preset-error.png")
+
+
 @pytest.mark.parametrize("status,playing", [("running", False), ("idle", True), ("idle", False)])
 def test_missed_status_retries_backs_off_and_recovers_without_reload(browser_page, status, playing):
     page = browser_page
