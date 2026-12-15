@@ -3,6 +3,7 @@
 from itertools import takewhile
 
 import pytest
+import test_trade_text as trade_fixture
 from test_big_poe_lines import source_archive
 from test_hint_dungeon_names import shown
 from test_key_text import write_romfs
@@ -25,6 +26,7 @@ from clawshot.patch import (
     scrubs,
     talon,
     text,
+    trade_text,
     trials,
 )
 from clawshot.world.load import load_spec
@@ -110,6 +112,7 @@ def message_writers(romfs, seed, table, marks, digging_changes):
         "static_hint": text.static_hint_changes(romfs, seed, table),
         "giver_hint": text.giver_hint_changes(romfs, seed, table),
         "event_lines": event_lines.changes(romfs, moved, big_poe_count=count),
+        "trade": trade_text.changes(),
         "gossip_hint": hint_step(romfs, seed, table)[1],
         "sheik_hint": text.sheik_hint_changes(romfs, ["Synthetic region"]),
         "trials": trials.changes(romfs, seed=seed.seed, count=seed.settings.trials_count),
@@ -131,6 +134,9 @@ def assert_composition(native, writers, language):
     written = native
     counted = None
     for owner, changes in writers.items():
+        if owner == "trade" and language not in ("USen", "EUen"):
+            assert path not in changes, (language, owner)
+            continue
         assert path in changes, (language, owner)
         transform = changes[path]
         # Only the marked Big Poe line requires a preceding edit: its validated fingerprint is for the new count.
@@ -209,6 +215,7 @@ def synthetic_messages(language, table):
     voice = msbt.Tag(3, 0, b"\x0f\x00\x00")
     return {
         big_poes.MESSAGES: poe,
+        trade_fixture.FILE: {trade_fixture.LABEL: trade_fixture.original()},
         digging.MESSAGES: {
             "Talk_33": [voice, f"The tour starts now ({language})."],
             "Talk_26": [voice, "The tour prize is a crystal."],
@@ -295,7 +302,8 @@ def text_fixture(tmp_path_factory, zsdic_pack):
     return root, archives, marks, table, composition_seed("Synthetic Stone", "SyntheticStone")
 
 
-def test_digging_text_composes_with_every_message_writer_in_every_language(text_fixture):
+def test_digging_text_composes_with_every_message_writer_in_every_language(text_fixture, monkeypatch):
+    monkeypatch.setattr(trade_text, "load", lambda: (trade_fixture.line(),))
     romfs, archives, marks, table, seed = text_fixture
     instructions = digging.instruction_changes(romfs)
     assert instructions.keys() == {text.archive_path(language) for language in LANGUAGES}
