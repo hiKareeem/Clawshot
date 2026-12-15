@@ -501,9 +501,7 @@ def play_note(seed: Seed, log: Mapping[str, Any] | None = None) -> str:
         for family in selected_trade:
             if policy()[family]["cucco_source"] in seed.shuffled:
                 cucco = "Cucco" if family == "child" else "Pocket Cucco"
-                lines.append(
-                    f"{cucco} is shuffled directly; its Egg source gives a shuffled reward, not an extra Egg."
-                )
+                lines.append(f"{cucco} is shuffled directly; its Egg source gives a shuffled reward, not an extra Egg.")
         if "adult" in selected_trade:
             lines.append("Claim Check still needs its native three-day wait.")
         lines.append("")
