@@ -10,10 +10,13 @@ from held_trade import HeldTradeSettings
 from test_app_carryover import encoded
 from test_trade_child import execute as execute_child
 from test_trade_handins import fixture as handin_fixture
+from test_ui import request, running_server
+from test_ui_presets import application
 
 from clawshot.__main__ import main
 from clawshot.app.carryover import carry_string
 from clawshot.app.schema import validate
+from clawshot.app.sharing import share_settings
 from clawshot.formats import evfl, msbt, sarc
 from clawshot.generate import (
     FillError,
@@ -297,3 +300,29 @@ def test_unknown_tracker_trade_mode_is_a_clear_seed_error_not_a_generator_failur
     )
     with pytest.raises(SeedError, match="spoiler has an unknown trade item mode"):
         load_seed(tmp_path, index=dict)
+
+
+@pytest.mark.parametrize("mode", ("adult", "both"))
+def test_held_trade_cannot_be_loaded_saved_or_queued_through_app_presets_and_sharing(tmp_path, mode):
+    app = application(tmp_path / "paths.json")
+    values = {"shuffle": ["Chest", "Gift"], "shuffle_trade_items": mode}
+    app.preferences.presets.save(
+        "Private", {"generator_version": "0.3.12", "values": values, "known_options": list(values)}
+    )
+    before = app.preferences.presets.path.read_bytes()
+    cs1 = encoded(values).partition(":")[2]
+    shared = share_settings(cs1)
+    with running_server(app) as server:
+        for route, body in (
+            ("settings", {"values": values}),
+            ("import-settings", {"settings_string": shared}),
+            ("shared-seed", {"settings_string": shared, "seed": 42}),
+            ("carry-settings", {"settings_string": encoded(values, "0.3.11")}),
+            ("save-preset", {"name": "New", "values": values}),
+            ("load-preset", {"name": "Private"}),
+            ("generate", {"settings": cs1, "seed": 42, "dump": str(tmp_path), "output": str(tmp_path / "out")}),
+        ):
+            status, _, response = request(server, route, body)
+            assert status == 400 and REFUSAL in response["error"], (route, status, response)
+        assert request(server, "job")[2]["status"] == "idle"
+    assert app.preferences.presets.path.read_bytes() == before

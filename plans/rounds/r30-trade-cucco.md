@@ -287,3 +287,27 @@ READY claim. The native timestamp is read as saved UInt; missing is not zero.
 Added marker instructions may perturb timing, so success on an instrumented path
 would not alone qualify an uninstrumented controller, three-day wait or final reward.
 
+### Post-gate focused verification — 15 December 2026
+
+After the final code/test edits, **576 public synthetic/caller cases passed** at
+`-n 1`, workers1, BelowNormal/windowless, with all three dump variables unset. This
+includes the zero-source note, exact-starter partial notes, malformed tracker
+mode, actual app/preset/import/share/generation refusal routes, start inventory,
+Claim, hints, writer audit, and headless child/off Settings. Both screenshots
+`trade-items-child.png` and `trade-items-off.png` were viewed.
+
+The private observation and pool-exchange cases separately passed **17 cases** at
+one worker with no native input. Scoped Ruff lint/format passed **20 public and 6
+private Python files**. Both PowerShell recipes passed AST syntax parsing only;
+neither was executed.
+
+The runner checked player processes before each focused run and would terminate
+its own test tree if the release-chain lock appeared. No interruption occurred.
+No full suite, dump, new OFF two-tree comparison, native/seed build, packet PREPARE,
+staging, boot or play ran. The combined native fixture fix remains dump-unverified.
+
+The release assembly hold now defers the private read-only native preflight until
+publication; only then can the recipe become READY. Adult/both remain refused and
+no child hand admission or Claim repair is claimed. All five wording strings are
+Kareem-approved; the two prior working-set additions remain maintainer-owned.
+
