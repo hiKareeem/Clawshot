@@ -594,6 +594,7 @@ _OPT_IN = _modules(
     "master_sword",
     "mido",
     "owl_skips",
+    "pedestal_window",
     "receive_event",
     "reward_bridge",
     "rewards",

@@ -3350,6 +3350,9 @@ FLOW_PROFILE_OTHER_WITNESSES = {
     ),
     "trade": (
         ("first_pull", "zelda_courtyard"),
+        # Trade owns Malon's Egg and this profile leaves Saria vanilla. Heart-scenes exercises the
+        # pair on Dm_Kokiri_0155; fairy-receipts still requires it on Goto_HyruleCastle.
+        ("gifts", "saria_farewell"),
         ("custom_items", "scene_gifts"),
         ("progressive_bonus", "scene_gifts"),
         ("bags", "scene_gifts"),

@@ -611,6 +611,18 @@ def test_public_handoff_preserves_darunias_once_tail_and_the_started_storm_song(
     assert not reaches(without_bag, start, source.name), "A path to the grant bypasses the bag guard"
 
 
+def assert_trade_farewell_writers(files, gift_changes, built):
+    # The trade profile leaves Saria vanilla and gives Malon's Egg to trade, not gifts. Thus only
+    # the castle flow overlaps trade and saria_farewell; the two farewell scenes must stay independent.
+    scenes = {files["Dm_Kokiri_0150"], files["Dm_Kokiri_0155"]}
+    castle = files["Goto_HyruleCastle"]
+    trade_paths = {path for group in (*built.changes, *built.receipts) for path in group}
+    trade_paths.update(file.path for file in built.files)
+    trade_paths.update(built.new_files)
+    assert castle in trade_paths and not scenes & trade_paths, ("trade farewell overlap", scenes & trade_paths)
+    assert not (scenes | {castle}) & gift_changes.keys(), "revisit the trade profile's gifts/farewell witness"
+
+
 @pytest.fixture(scope="module", params=["heart-scenes", "fairy-receipts", "trade"])
 def flow_writers(request, romfs, public_handoff, trade_writers):
     """The native transform families, with forced branch witnesses and no extra fill."""
@@ -704,6 +716,7 @@ def flow_writers(request, romfs, public_handoff, trade_writers):
         ]
     )
     if trading:
+        assert_trade_farewell_writers(files, gift_changes, trade_writers[0])
         steps.append(("trade", trade_writers[1]))
 
     memoized = {}

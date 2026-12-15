@@ -1,6 +1,7 @@
 """Price-only field diffs and full affordable seed, without running the game."""
 
 import pytest
+from test_shop_settings_dump import without_bazaar_fire_release
 
 from clawshot.formats import byml, rstb, sarc, zsdic
 from clawshot.generate import Settings
@@ -34,6 +35,19 @@ def test_unshuffled_kokiri_shield_changes_only_exact_price_fields(romfs):
     assert shops.patch_step(romfs, (), cheap_deku_shield=False)({}) == {}
 
 
+def assert_stock(original, goods, *, remove_fire, where):
+    """Keep field presence and types, including unrelated conditions on the ungated shelf."""
+    if remove_fire:
+        assert original["Release"]["SoldOutGameData"] == "Get_StoneOfFire_IsCompleted_Exp", where
+        assert original["Release"]["IsCheckSoldOutGameData"] is True, where
+        original = without_bazaar_fire_release(original)
+
+    def stock(row):
+        return {key: row[key] for key in ("Release", "StockNum") if key in row}
+
+    assert byml.same(stock(goods), stock(original)), (where, goods, original)
+
+
 def test_affordable_full_seed_has_exact_prices_and_original_release_stock(romfs, tmp_path):
     settings = Settings(shuffle=("Chest", "Shop"), shop_prices="affordable")
     output = make_seed(romfs, 7, settings)
@@ -53,6 +67,7 @@ def test_affordable_full_seed_has_exact_prices_and_original_release_stock(romfs,
         return cache[key]
 
     count = 0
+    bazaars = set()
     for slot in shops.load():
         if slot.location not in output.seed.shuffled:
             continue
@@ -62,10 +77,21 @@ def test_affordable_full_seed_has_exact_prices_and_original_release_stock(romfs,
         assert shops.actor_name(goods["Actor"]) == target["display"]
         assert int(goods.get("PriceOffset", 0)) + target["price"] == 10, (slot, goods, target)
         assert not goods.get("ConditionalPriceOffsetList"), (slot, goods)
-        assert goods.get("StockNum") == original.get("StockNum")
-        assert goods.get("Release") == original.get("Release")
+        # Only the child Bazaar's effective shelf loses Fire. Kakariko's override stays intact.
+        assert_stock(original, goods, remove_fire=slot.location == "Market Bazaar Item 5", where=slot)
+        if slot.location in ("Market Bazaar Item 5", "Kak Bazaar Item 5"):
+            bazaars.add(slot.pack)
         count += 1
     assert count == 120  # all ordinary physical copies, masks excluded
+
+    # Both packs also contain the base ShopParam, shadowed by the adult override in Kakariko.
+    assert len(bazaars) == 2
+    member = "Component/ShopParam/Npc_Hylia_018_Shop.game__component__ShopParam.bgyml"
+    for path in sorted(bazaars):
+        before = byml.read(pack(path, False)[member])["GoodsList"]
+        after = byml.read(pack(path, True)[member])["GoodsList"]
+        for index, (original, goods) in enumerate(zip(before, after, strict=True)):
+            assert_stock(original, goods, remove_fire=index == 4, where=(path, member, index))
     table_file = out / "romfs" / rstb.TABLE_PATH
     table = rstb.read(dictionaries.decompress(rstb.TABLE_PATH, table_file.read_bytes()))
     sized_like = {path: file.sized_like for path, file in output.new_files.items() if file.sized_like is not None}
