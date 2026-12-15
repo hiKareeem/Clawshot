@@ -41,6 +41,8 @@ that output. Clawshot is not affiliated with or endorsed by Nintendo.
    choose the launcher folder or its data folder. Play uses the Longshot 4 version your current launcher profile
    uses (the one the launcher's own Play starts), or the launcher's default version when the profile names none,
    even if the launcher also keeps 3.x builds; choosing a 3.x game folder containing `bin` directly still uses 3.x.
+   On Linux, choose the Longshot 4 `launcher` folder containing `library.json`, not a folder inside `versions`.
+   See [Linux folder choices](docs/ui.md#does-it-work-on-linux-or-macos).
    For Hookshot, choose its game folder containing `bin`. Quit any running game and wait for any Longshot start or build to finish,
    then press **Play**. If Longshot 4 needs building or preparing:
    In the Longshot Launcher, make a profile with no mods, choose this Longshot version for it, press Play once, close the game, keep that profile selected, then check again.
@@ -230,9 +232,9 @@ On Longshot rc.2 (2026-11-13), Kareem passed Mido's Hookshot→Longshot and Silv
 separate-chest retest of every remaining top tier ([progressive-chest record](plans/rounds/r14-progressive.md));
 not every collection order or pickup combination has been played.
 
-**First progressive Bomb Bag:** With **Chests** shuffled and no Bomb Bag already owned, a chest giving a
-progressive Bomb Bag can show the small bag while announcing and granting 30-bomb capacity instead of 20.
-This can happen in **Defaults** or **Recommended**; no additional option is required.
+**Progressive Bomb Bags:** In new seeds, the first chest upgrade with no bag gives capacity for
+20 bombs, not 30. On Longshot 4.1.0, Kareem saw the small bag, the correct message and 20 on the
+item screen. This does not repair earlier seeds or saves.
 
 Experimental [paired dungeon mouths](docs/settings.md#dungeon-entrances-experimental) are off by default:
 **only Forest and Fire can swap**. Their adult front routes, spawns and Save/Continue passed on Longshot 3.2.0;
@@ -449,6 +451,10 @@ Later human checks on Longshot 4.0.0 covered four fountains as listed above; the
 older automated visits into hand play or qualify Zora's Fountain, Desert Colossus or every reward.
 
 ### Known issues
+
+- **Mido can speak from off screen** on the path after Gohma. Kareem saw this once on Longshot
+  4.1.0 with the forest closed, the castle quest complete and **Shorten the Great Deku Tree's story
+  after Gohma (experimental)** on. The option doesn't skip that conversation. The cause is unknown.
 
 - **Fortress jail keys (experimental): leave it off for new seeds unless you accept the risk.**
   In one played seed on 0.3.8 and Longshot 4.0.0, a beaten guard's reward never appeared or paid,

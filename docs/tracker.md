@@ -60,12 +60,18 @@ those records were checked on.
 ## Checks
 
 The **Checks** tab lists each area's checks by name; their rewards stay hidden unless spoiler mode is
-on. Under an area's heading a check's name drops the area part ("Lake Hylia: ", "LH GS " becomes
-"Skulltula: "). Areas flow in two or three columns, depending on the window's width. Click an area's
-name to fold it away; **Collapse all** and **Expand all** do every area, and the folded areas are
-remembered in this browser. Point at a check (or move to it with ↑ ↓) and the right-hand panel shows its
-full name, our own directions to it, how your save tracks it, and whether it is in logic, what supplies its
-route needs, and why (including any items the save could not read, which count as not held).
+on. Under an area's heading the list drops the area part of a name. All 100 Gold Skulltulas
+now have landmark names. For example, **Zora's River: Waterfall Ivy Skulltula** appears as
+**Waterfall Ivy Skulltula**. Checks can also supply missing names for older seeds without
+rewriting them or moving your marks. Areas flow in two or three columns, depending on the
+window's width. Click an area's name to fold it away; **Collapse all** and **Expand all** do
+every area. Your browser remembers which areas you fold. Point at a check (or move to it with ↑ ↓)
+and the right-hand panel shows its full name, directions, how your save tracks it, whether it is
+in logic, what supplies its route needs and why (including any items the save could not read,
+which count as not held).
+When only one age can collect a check under the seed's rules, the panel says **Child only**
+or **Adult only**. The other age might still have to do something first. If only one age can reach
+it now but both can collect it, the panel says the other age can't reach it yet.
 
 In Zora's River, Domain and Fountain, matching rupees have fixed numbers instead of long IDs.
 Count west to east, except in the River's Top Pool and the Domain grotto (north to south) and
@@ -186,16 +192,20 @@ can be marked.
   the letter only: as in the seed's logic, the letter is not also an empty bottle.
 - **Hearts** count whole hearts; loose Pieces of Heart are not added.
 - **Story steps.** Meeting Zelda (Impa's send-off), the owl's arrival in Hyrule Field, defeating Queen Gohma,
-  and showing Zelda's Letter to the Kakariko guard are read from the save. Closed-forest exits wait for
-  saved Gohma completion; Keaton Mask access waits for the saved letter-show event, not merely the letter.
+  and showing Zelda's Letter to the Kakariko guard are read from the save. At Gohma, Checks
+  can count the heart, dungeon reward and blue warp as reachable if you can win the fight,
+  even before you win it. Closed-forest exits still wait for saved Gohma completion. Keaton
+  Mask access waits for the saved letter-show event, not merely the letter.
   An area blocked solely by one undone event can show an **After:** hint. Other story steps are worked
   out from the logic itself; the generator's reachability is unchanged.
 - **Shop shelf releases.** Point at an out-of-logic shelf to see **Shelf release** in the side
   panel when its own stock-release requirement is unmet for the selected age. For example,
   five Kokiri shelves say **Opens after Mido lets you past** as child. This note disappears
   once the release is satisfied; a price or route failure alone does not blame the story.
-  Adult-only shelves, King Dodongo releases and the prior-Blue-Fire releases have their own
-  plain-language guidance. This changes no search result, availability, price or placement.
+  For example, the Market Bombchu Shop shelves still open after King Dodongo. Buying ordinary bombs
+  instead requires a Bomb Bag, wherever they are sold. Adult-only shelves and those that wait
+  for you to acquire Blue Fire have their own guidance. The note itself changes no search
+  result, availability, price or placement.
 - **Goron's Bracelet.** A child's Bracelet your save shows you own counts for child strength wherever
   you found it, including a chest. Adult Silver or Golden Gauntlets alone do not count as the child's
   Bracelet. This is a tracker-only adjustment: the seed's own logic still relies only on Darunia's gift.
@@ -275,6 +285,11 @@ Kakariko Shooting Gallery prize and the man on the Kakariko roof. These show no 
 Reading these records needs a seed made by this same Clawshot version; for other seeds the tracker says
 so in one line and reads gifts as before ([design record](../plans/tracker-auto-checks.md)).
 
+**Dungeon rewards.** For the eight bosses and Rauru, Checks looks for the saved reward scene,
+not whether you hold the item, beat the boss or took its heart. This applies to shuffled and
+vanilla rewards from this version. If a reward you took still looks open, you can mark it
+yourself. These save records still need confirmation in play.
+
 **Merchants.** With Gift shuffle, Medigoron (**Medigoron's Blade**), Granny (**Granny's Blue Potion Sale**)
 and the Wasteland carpet seller (**Mirage Desert Carpet Merchant**) each sell one shuffled item once. The seed
 saves its own record of that sale only when the purchase completes, and the tracker reads it, so these checks
@@ -293,7 +308,7 @@ you can mark it done. A few rows always need marking, because the save cannot te
 Magic Bean salesman and Talon's bottle of milk when that gift is not shuffled.
 
 Only items that come from that one place, and that your seed's logic uses, are listed. For example:
-songs and trade items when they are not shuffled, the ocarinas, Ruto's and Zelda's Letters, the Gerudo
+songs when they are not shuffled, the usual trade items, the ocarinas, Ruto's and Zelda's Letters, the Gerudo
 card, the Great Fairies' spells, the Fire and Light Arrows, masks, and the stones and medallions the
 logic asks for. Items found in many places, such as Gold Skulltula tokens, silver rupees and ordinary
 Pieces of Heart, are not listed. Neither are items your seed's logic never counts, such as a fixed

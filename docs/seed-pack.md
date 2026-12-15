@@ -81,7 +81,8 @@ Longshot 4 has the build-check limit below.
 
 Clawshot plays the Longshot 4 version your current launcher profile uses, or the launcher's default version when the profile names none. If that version is not built, Clawshot says so and does not switch to another one.
 It checks that the build is up to date with the version's
-`Longshot.exe` (Linux: `Longshot`) using `info --profile <absolute profile path> --output json`.
+`Longshot.exe` (Linux: `Longshot` or `Longshot.x86_64`)
+using `info --profile <absolute profile path> --output json`.
 If refused, the plain game copy needs building or preparing. Longshot keeps a separate copy for
 profiles with code mods; Clawshot needs the plain one.
 In the Longshot Launcher, make a profile with no mods, choose this Longshot version for it, press Play once, close the game, keep that profile selected, then check again.
