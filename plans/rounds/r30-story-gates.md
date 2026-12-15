@@ -4,6 +4,8 @@ Base: `1a30b6f2` (0.3.12). The tracker boss-gate changes are on a separate branc
 Kareem approved all three always-on changes on 13 December 2026: bag-owned retail bombs, bag-owned Bowling,
 and Richard's quest without a Letter or mountain-gate prerequisite. No new setting.
 
+The early status and checklists below predate the [played results](#played-results).
+
 ## A. Retail bombs: implemented, not played
 
 A player who owns any Bomb Bag tier can buy bombs from an accessible regular shop shelf before completing
@@ -270,3 +272,26 @@ was inspected for the disjoint shared-test hunk, not merged or rerun here.
   retain child stdout, so no individual case counts are claimed for this follow-up.
 - The single serialized hold ended with zero game processes and released its own lock. No external hand
   packet build, staging, game or full gate was run for this follow-up.
+
+## Played results
+
+**14 December 2026 · Longshot 4.1.0.** Kareem played the changes at
+`b10fe1fd366c7ff05a134eb3967327d0989aa3a1` and compared the Kokiri Shop and Richard
+with the earlier version (`1a30b6f28d47d2cf33ebda06e4227f2cdc47f91a`).
+
+- **Buying bombs.** Before the fix, the Kokiri Shop refused bombs but sold Bombchus. With a bag
+  and the fix, Kareem bought five bombs before finishing Dodongo's Cavern. He lacked the rupees
+  for a second purchase. Without the Bracelet he couldn't use the bombs, but Bombchus worked.
+  In the Market Bazaar with no bag, he saw “You need a Bomb Bag before you can buy bombs.”
+  No rupees were taken. With a bag, he filled it to 20 and got “not enough room”. In the Goron
+  Shop he reached 30 (“bag is full”) and 40 with the larger bags. This did not cover every shelf,
+  another Kokiri purchase or reloading.
+- **Bombchu Bowling.** Without a bag: “You need a Bomb Bag to play Bombchu Bowling.” With one he
+  could play and won a Blue Rupee. The announcement still described a rupee that “holds 30 bombs”
+  and offered the Blue Rupee again. He did not report a second win here; the offer does not prove
+  a duplicate payout. See the [later prize text check](r30-bowling-prize.md) for the separate fix.
+- **Finding Richard.** With the clock set to 21:00, the owner walked home in the earlier version.
+  With the fix she was at the search spot. Kareem found Richard on the left among three white dogs
+  in the alley and received the Purple Rupee once, with no repeat. That position is not guaranteed.
+  No independent gate check or reload was reported. Accepting another white dog was a
+  [separate change](r30-richard-white-dog.md).
