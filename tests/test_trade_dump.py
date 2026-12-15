@@ -24,7 +24,7 @@ pytestmark = pytest.mark.dump
 
 @pytest.fixture(scope="module")
 def feature(romfs):
-    rewards = {check.name: "Item_Boomerang" for check in trade_child.CHECKS}
+    rewards = dict.fromkeys(trade.flags("both"), "Item_Boomerang")
     built = trade.build(romfs, rewards, mode="both")
     steps = (*built.changes, bags.changes(romfs), *built.receipts)
     return built, steps

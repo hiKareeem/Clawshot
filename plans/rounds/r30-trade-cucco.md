@@ -252,3 +252,22 @@ No full suite, dump tier, seed/native build, fresh OFF two-tree comparison, stag
 boot or play was run for this follow-up. No new working-set input was added beyond
 the two previously listed packs; native and played acceptance remain outstanding.
 
+### Gate-time follow-up — written, verification deferred
+
+The note and native writer now share the same effective-family predicate. A
+zero-source slice retains the native trade-slot note without a strip/direct-Cucco
+promise. A partial family mentions direct Cucco acquisition only when its exact
+Egg-source check is shuffled; child-only source slices do not advertise adult
+selection or Claim's changed controller.
+
+The native combined fixture supplies all `trade.flags("both")` rewards, not only
+the two child checks. Unknown tracker trade modes are rejected as a clear
+`SeedError` before native indexing or generator policy resolution.
+
+Authored zero-source note, partial-family/starter and malformed tracker metadata
+cases were added; the item-alias caller assertion was updated for its world with
+no native trade source. **No checks were run after these writing-only edits:**
+the maintainer's release gate prohibits even focused pytest. The prior541-pass
+record applies to `46915476`, not to this follow-up. Focused synthetic/static
+verification and any native qualification wait for explicit permission.
+

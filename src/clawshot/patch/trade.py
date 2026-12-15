@@ -5,8 +5,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from clawshot.census.hints import flow_path
-from clawshot.generate.trade import checks as family_checks
-from clawshot.generate.trade import families, policy
+from clawshot.generate.trade import effective_families, families, policy
 from clawshot.patch import items as item_actors
 from clawshot.patch import (
     trade_availability,
@@ -57,7 +56,7 @@ class Build:
 
 
 def build(romfs: str | Path, rewards: Mapping[str, str], *, mode: str = "off") -> Build:
-    selected = tuple(family for family in families(mode) if rewards.keys() & family_checks(family))
+    selected = effective_families(mode, rewards)
     if not selected:
         return Build((), (), (), {})
     effective_mode = "both" if len(selected) == 2 else selected[0]

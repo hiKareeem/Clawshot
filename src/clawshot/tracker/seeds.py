@@ -537,11 +537,14 @@ def load_seed(path: str | Path, *, index: Callable[[], Mapping[str, Place]] | No
         )
 
     settings = spoiler.get("settings") if isinstance(spoiler.get("settings"), dict) else {}
+    trade_mode = settings.get("shuffle_trade_items", "off")
+    if trade_mode not in ("off", "child", "adult", "both"):
+        raise SeedError(f"The spoiler has an unknown trade item mode: {trade_mode!r}")
     trade_flags = {}
-    if same_version and settings.get("shuffle_trade_items") in ("child", "adult", "both"):
+    if same_version and trade_mode != "off":
         from clawshot.patch import trade
 
-        trade_flags = trade.flags(settings["shuffle_trade_items"])
+        trade_flags = trade.flags(trade_mode)
     places = (index or location_index)()
     chests = _chest_hashes(spoiler)
     tokens = _token_sources(spoiler)
@@ -549,7 +552,7 @@ def load_seed(path: str | Path, *, index: Callable[[], Mapping[str, Place]] | No
     catalog = location_catalog()
     from clawshot.generate.trade import location_names
 
-    trade_labels = location_names(settings.get("shuffle_trade_items", "off"), placements)
+    trade_labels = location_names(trade_mode, placements)
     checks = []
     added: list[tuple[str, ...]] = []
     unplaced = 0

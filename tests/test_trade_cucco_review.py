@@ -15,13 +15,22 @@ from clawshot.__main__ import main
 from clawshot.app.carryover import carry_string
 from clawshot.app.schema import validate
 from clawshot.formats import evfl, msbt, sarc
-from clawshot.generate import FillError, Settings, from_placements, generate, play_note, prepare, spoiler
+from clawshot.generate import (
+    FillError,
+    Seed,
+    Settings,
+    from_placements,
+    generate,
+    play_note,
+    prepare,
+    spoiler,
+)
 from clawshot.generate.fill import allowed, fill, shuffled_locations
 from clawshot.generate.hints import Hint
 from clawshot.generate.names import for_seed
 from clawshot.patch import hint_step, text, trade, trade_child, trade_handins, trade_text
 from clawshot.tracker import load_seed
-from clawshot.tracker.seeds import Place, installed_version
+from clawshot.tracker.seeds import Place, SeedError, installed_version
 from clawshot.world import load_spec
 
 ANJU = "Kak Anju as Adult"
@@ -110,6 +119,12 @@ def test_zero_trade_check_slice_writes_no_trade_files_or_fallbacks(spec, tmp_pat
     assert not rewards
     built = trade.build(tmp_path / "not-a-romfs", rewards, mode=mode)
     assert built.changes == built.receipts == built.files == () and built.new_files == {}
+    placements = {name: loc.vanilla for name, loc in world.locations.items() if loc.vanilla is not None}
+    seed = Seed(world, 1, effective, placements, shuffled_locations(world, effective), spheres=[])
+    note = play_note(seed)
+    assert "## Trade-slot order" in note
+    assert "## Trade items anywhere (experimental)" not in note
+    assert "shuffled directly" not in note and "RB quick-select strip" not in note
 
 
 def isolate_native_inputs(monkeypatch):
@@ -234,3 +249,51 @@ def test_anju_label_reaches_spoiler_play_note_game_hint_and_tracker_without_rena
     (tmp_path / "spoiler.json").write_text(json.dumps(log), encoding="utf-8")
     tracked = load_seed(tmp_path, index=lambda: {ANJU: Place("Synthetic", None, "NPC")})
     assert tracked.checks[0].location == ANJU and tracked.checks[0].label == expected
+
+
+@pytest.mark.parametrize(
+    "mode,source,family,cucco",
+    (
+        ("child", "HC Zeldas Letter", "child", None),
+        ("child", "HC Malon Egg", "child", "Cucco"),
+        ("both", "HC Zeldas Letter", "child", None),
+        ("both", ANJU, "adult", "Pocket Cucco"),
+        ("adult", "LW Trade Cojiro", "adult", None),
+    ),
+)
+def test_partial_trade_note_names_only_the_effective_family_and_actual_cucco_source(mode, source, family, cucco):
+    spec = {
+        "start": "Root",
+        "goal": "Coin",
+        "items": {"Coin": {}},
+        "locations": {source: {"type": "Chest", "vanilla": "Coin"}},
+        "regions": [{"name": "Root", "locations": {source: "True"}}],
+    }
+    seed = generate(spec, 1, Settings(shuffle=("Chest",)))
+    cls = Settings if mode == "child" else HeldTradeSettings
+    seed = replace(seed, settings=cls(shuffle=("Chest", "Gift"), shuffle_trade_items=mode))
+    note = play_note(seed)
+    assert f"Shuffled families in this seed: {family}." in note
+    assert "RB quick-select strip" in note
+    if cucco is None:
+        assert "shuffled directly" not in note
+    else:
+        assert f"{cucco} is shuffled directly;" in note
+    assert ("Claim Check still needs its native three-day wait." in note) is (family == "adult")
+
+
+@pytest.mark.parametrize("mode", ("future", "child+adult", None, True, {"child": True}))
+def test_unknown_tracker_trade_mode_is_a_clear_seed_error_not_a_generator_failure(tmp_path, mode):
+    (tmp_path / "spoiler.json").write_text(
+        json.dumps(
+            {
+                "generator": f"clawshot {installed_version()}",
+                "seed": 1,
+                "settings": {"shuffle_trade_items": mode},
+                "placements": {},
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(SeedError, match="spoiler has an unknown trade item mode"):
+        load_seed(tmp_path, index=dict)

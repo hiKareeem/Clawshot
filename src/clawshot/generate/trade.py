@@ -38,6 +38,11 @@ def checks(mode: str) -> frozenset[str]:
     return frozenset(selected)
 
 
+def effective_families(mode: str, shuffled: Collection[str]) -> tuple[str, ...]:
+    """Only requested families with an actually shuffled source participate."""
+    return tuple(family for family in families(mode) if any(name in shuffled for name in checks(family)))
+
+
 def location_names(mode: str, shuffled: Collection[str]) -> dict[str, str]:
     """Labels of effectively shuffled sources, without changing their stable world keys."""
     return {

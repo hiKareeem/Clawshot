@@ -155,4 +155,5 @@ def test_shuffled_cucco_is_named_in_spoiler_hints_and_play_note_without_changing
     assert "Wake-Up Cucco" in log["hints"][0]["text"]
     assert "Wake-Up Cucco" in play_note(seed, log)
     assert "Trade-slot order" in play_note(base)
-    assert "Trading items stay at their native checks" not in play_note(seed, log)
+    # This authored world has no native trade source; an item alias does not enable the selector.
+    assert "Trading items stay at their native checks" in play_note(seed, log)

@@ -473,7 +473,10 @@ def play_note(seed: Seed, log: Mapping[str, Any] | None = None) -> str:
     else:
         lines.append("No shuffled age-locked reward is reachable by the wrong age at its first search frontier.")
     lines.append("")
-    if seed.settings.shuffle_trade_items == "off":
+    from clawshot.generate.trade import effective_families, policy
+
+    selected_trade = effective_families(seed.settings.shuffle_trade_items, seed.shuffled)
+    if not selected_trade:
         lines.extend(
             [
                 "## Trade-slot order",
@@ -490,13 +493,20 @@ def play_note(seed: Seed, log: Mapping[str, Any] | None = None) -> str:
             [
                 "## Trade items anywhere (experimental)",
                 "",
-                f"Selected families: {seed.settings.shuffle_trade_items}. Their Cuccos are shuffled directly;"
-                " their Egg sources give shuffled rewards, not extra Eggs.",
+                f"Shuffled families in this seed: {', '.join(selected_trade)}.",
                 "Choose each held trade item in the RB quick-select strip. Native ages and recipient access remain.",
-                "The unselected family's trade rewards stay native. Claim Check still needs its native three-day wait.",
-                "",
+                "Only effectively shuffled sources give assigned rewards; other trade sources stay native.",
             ]
         )
+        for family in selected_trade:
+            if policy()[family]["cucco_source"] in seed.shuffled:
+                cucco = "Cucco" if family == "child" else "Pocket Cucco"
+                lines.append(
+                    f"{cucco} is shuffled directly; its Egg source gives a shuffled reward, not an extra Egg."
+                )
+        if "adult" in selected_trade:
+            lines.append("Claim Check still needs its native three-day wait.")
+        lines.append("")
     progressive = log.get("progressive_grants") or {}
     lines.extend(
         [
