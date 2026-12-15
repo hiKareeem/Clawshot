@@ -71,11 +71,12 @@ mismatches. Focused native coverage writes the real pack/registries and a scoped
 production Master-shuffle seed. Existing sword/equipment/logic/settings and chest
 writer callers are checked alongside it. Exact command/results follow after runs.
 
-No game, bootcheck, visible viewer or staging is performed by this track. A
-serialized get wrapper is **built, not played**: neither grant routing, the actual
-child/adult hold nor the glow's appearance is certified without the hand row.
+No game, bootcheck, visible viewer or staging is performed by this track. The
+latest fixed child height is **PLAYED PASS**, as recorded below. Canonical saved
+ownership, child item-screen unusability and persistence are separate evidence;
+the reported message and improved height do not certify those steps.
 
-## Required child control/fixed packet — two minutes total
+## Original child control/fixed packet — two minutes total
 
 The maintainer reduced hand scope to the reported child chest presentation:
 **fixed one minute plus main `1a30b6f2` control one minute**, using independent
@@ -118,7 +119,7 @@ missing load, bad pose/identity/use, crash or missing persistence. Relaunch rese
 the baseline and is not Save/Continue proof. The private PREPARE-style recipe is
 unexecuted until the maintainer runs it on its own numbered lock line.
 
-## Verification result
+## Initial implementation verification result
 
 - Scoped Ruff formatting and lint: **four Python files passed**.
 - `uv run --with pytest-xdist pytest -n 2 -m 'not dump'` with
@@ -163,8 +164,8 @@ the union of every producer's rows. Native folder writing also verifies the
 generated members' donor-based resource allocations.
 
 No native weapon, pedestal, ownership, age permission, setting, resource input or
-version is changed by these repairs. The same two-minute child/adult hand row
-remains mandatory; no runtime claim follows from registry agreement alone.
+version is changed by these repairs. These checks alone did not establish runtime
+acceptance; the reduced child-only hand scope and later height result below govern.
 
 After the last code change, scoped Ruff formatting/lint passed on five Python
 files. The synthetic command above, adding `test_writer_pairs.py`, passed
@@ -185,10 +186,9 @@ Python processes, untouched natural Kakariko save copies and the named chest
 Bool contract above. Runtime-file differences remain restricted to the wrapper,
 three registry resources, actual chest files and derived allocations.
 
-The replacement recipe is not built, staged, booted or played. No adult
-recording is needed. Generation, pair qualification and two map boots remain
-prerequisites before the two one-minute child observations; route timing is
-not yet a played result.
+At that recipe revision the replacement was not built, staged, booted or played.
+No adult recording was needed. Generation, pair qualification and two map boots
+were prerequisites before the original two one-minute child observations.
 
 ## Played height feedback and approved fixed-only re-row
 
@@ -198,22 +198,42 @@ The raw-weapon/frontal small-get image matches control; the horizontal common-
 item/large-get image matches fixed. Message/spin feedback is not an unreported
 ownership or persistence pass.
 
-The actual played wrapper still referenced native `WeaponGetTypeMedium` with
+The earlier played wrapper still referenced native `WeaponGetTypeMedium` with
 `GetDemoOffsetPos=(0,0.4,0)`. Native Kokiri Sword, Hookshot and Boomerang instead
 explicitly use `(0,0.2,0)`. The maintainer approved that measured one-handed-item
 height: a private wrapper-only pouch member changes Y to 0.2; X/Z, mesh/scale,
 common spin, canonical ownership, equipment permissions and pedestal stay
 unchanged. The donor pouch member is never edited.
 
-The next packet has only one fixed child arm, one minute. It reuses the
-already-played control's exact canonical placements without rebuilding that
-control and copies the same original closed-chest natural family without
-editing it. Require map boot, lower normal hold and retained spin, correct
-mesh/message, owned-but-child-unusable Master, usable Kokiri Sword and
-same-process Save/Continue. Adult use remains static/synthetic; no new adult
-recording is requested. This new height is not played until that row passes.
+The fixed-only v4 packet has one child arm, one minute. It reuses the already-played
+control's exact canonical placements without rebuilding that control and copies
+the same original closed-chest natural family without editing it. Its checklist
+requires map boot, lower normal hold, retained spin, correct mesh/message,
+owned-but-child-unusable Master, usable Kokiri Sword and same-process Save/Continue.
+The height result is now played, as recorded below; unreported checklist steps
+remain unobserved. Adult use stays static/synthetic; no new adult recording is requested.
 
 Synthetic/native writer assertions compare the entire private pouch parameter
 against its native donor with only Y changed, while existing allocation, mesh,
 equipment, source-byte and absent-Master checks remain intact. Native checks,
 new packet generation, staging and runtime are not implied by these edits.
+
+## 15 December — fixed-only v4 height PLAYED PASS
+
+Kareem played the fixed-only v4 arm on Longshot 4.1.0 and said:
+**“Much better height.”** The maintainer's reported screenshot shows the sword
+just above child Link's raised hands over the open grotto chest, with
+**“You got the Master Sword!”** The reported manual save is slot3 at 09:22,
+KakarikoVillage_Child; that timestamp is save metadata, not time of day.
+
+This is a **played acceptance of the lowered chest-get presentation**, not a new
+adult-use claim or automatic acceptance of every checklist step. The item-screen
+ownership/unusable-as-child observation was not reported. No after-get ownership
+readback from a stable played Master save accompanies this record, so canonical
+saved ownership also remains **unobserved** here. Correct message text alone is
+not that readback. Continued Kokiri Sword use and in-session Save/Continue were
+not reported either.
+
+Native equipment permissions and the existing synthetic adult-only ownership/use
+guards are unchanged; they remain static/synthetic evidence. This entry changes
+only the played record. No product code, new build, staging or game run was made.

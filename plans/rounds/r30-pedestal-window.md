@@ -53,10 +53,11 @@ The pedestal fix itself depends on no short-pull module or setting and can ship 
 No saved key or pending latch is introduced. Synthetic replay resumes the same native
 Rauru entry with serialized item/history values and checks no second pedestal grant;
 a completed first pull still selects unchanged repeat travel. This is not proof of the
-runtime's cold-load dispatcher. Actual reload between ownership and presentation, and
-presentation/control on either runtime, remain **unplayed** until the hand check. Native
-resource qualification and a current-base whole-tree comparison also remain pending an
-authorized turn. The earlier sword gameplay pass does not certify this new text.
+runtime's cold-load dispatcher. The short-pull notice and repeat travel now have the
+played evidence below. A cold quit between ownership and presentation and the full
+native 0/7/8 profiles remain **owed**. The played packet's selected receipt path and
+16 locale archives were qualified before staging; this does not replace those full
+native profiles or the pending current-base whole-tree comparison.
 
 ## Verification and handoff
 
@@ -109,5 +110,47 @@ implemented as a raw-get fallback here. Actual cold-load dispatch is still unpla
 Final corrected-head verification: **309 distinct synthetic cases passed**: the 90
 selected-path/locale/writer/review cases, five real compiler integration cases and
 214 existing sword/settings/registration/key-binding/app-schema callers (64 and 150
-in separate bounded commands). Final scoped Ruff checks passed. All used one worker;
-native cases/profiles, real output comparisons, builds and gameplay remain unrun.
+in separate bounded commands). Final scoped Ruff checks passed. All used one worker.
+These are implementation-freeze counts: native cases/profiles, real output comparisons,
+builds and gameplay were unrun then. Subsequent packet and played evidence follows.
+
+## Played notice and repeat pull — Longshot 4.1.0
+
+**PLAYED PASS — Kareem, 15 December 2026, Skip cinematics off.** The controlled
+packet combined the notice and short-first-pull changes at source
+`40d6aeede6eba5043b9f82914ff9bbdfc4e7759a`, tree
+`d517c6b0189485b38a7219f68a229cccbeeb2749`. Before play, its actual written
+selected path qualified with one receipt and one reward add, all 16 locale archives
+qualified, and the original baseline's ownership/get flags were false.
+
+The English screenshots show the separate sage reward first, followed by the
+source-attributed pedestal notice. The latter fits two centred lines without clipping.
+Kareem reported: "Great, no issues aside from Link standing with his back turned lmao,
+messages are good, everything else skipped".
+
+Read-only copies of both the automatic and manual saves contain the assigned child-only
+shield owned with stock one, but not equipped; both era shield selectors retain the
+previously owned shield. The separate sage reward has stock one and its native get flag
+set. The assigned pedestal item's standalone get flag remains false, as expected for the
+unchanged atomic no-get receipt; naming it in the sage message does not run another grant.
+Master Sword and Prelude ownership remain false, and all six first-pull histories are
+set. This proves the relevant state was written to both saves, not by itself a cold reload
+or a historical no-duplicate-grant test.
+
+Kareem subsequently clarified: "No worries about the back-turn. I saved and continued I
+thought, went to child and back, no repeat."
+
+- **Child return and second adult pull: PLAYED PASS**, with no repeated reward or message.
+- **Save/Continue: reported, not certain.** His "I thought" is retained as uncertainty;
+  the decoded saves establish the saved state, not independent observation of Continue.
+- **Back-facing pose: ACCEPTED as is, closed.** Earlier first-pull play already showed
+  the same standing, back-facing presentation without the pedestal notice. The native-reward
+  short-pull helper and notice helper both omit cinematic pose/camera actions. The inspected
+  native alternatives depend on movie bindings or scene anchors, not a qualified single
+  unchanged command for this helper. No cosmetic fix was made.
+
+**Still owed, unchanged:** a cold quit after the atomic pedestal grant but before
+Rauru's text, and the full native 0/7/8 profiles. The short-pull English play does not
+certify an uninterrupted native first-pull movie, every reward arm or the other
+15 locales in game. The saved-state read and this documentation update ran no pytest,
+seed build, staging, game or gate lock.

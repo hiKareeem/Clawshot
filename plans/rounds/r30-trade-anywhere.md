@@ -898,3 +898,70 @@ shared rejection tail: already done must continue Impa while capacity rejection
 must abort. Do not use `_complete_after`, which also advances the adult Biggoron
 quest. A reusable courtyard adapter must preserve the child's Boolean-only
 completion and separate admission tails. No courtyard code changed here.
+
+## Fairy-price every-message fixture repair
+
+The rehearsal's three fixed-price cases loaded native trade-caption marks into
+invented message archives. On `162bf092` alone the same three cases failed one
+step earlier: the shared every-message helper omitted the registered trade
+writer entirely. Neither failure is an OFF product leak. The all-writers helper
+deliberately invokes `trade_text.changes()` independently of its seed settings;
+production composes it only through the enabled adult no-spoil adapter, and
+trade OFF returns before that adapter reads any archive.
+
+The test-only repair adds the registered producer, its existing authored
+`SyntheticDelivery/DeliveryNote` surface and the English-only composition scope
+to the shared fixture. Both synthetic callers explicitly select those authored
+marks with a function-scoped monkeypatch, restored after each case. The real
+archive transform and independent per-message composition oracle still run;
+fixed-price number and grammar controls must remain byte-identical. Native
+message fingerprints, missing-label errors and production code are unchanged.
+
+Read-only inspection of the supported native archives found
+`ActorMsg/PouchContent.msbt:Item_EyeDrop_Caption` in all 16 locales. Every native
+trade mark matched its fingerprint in both approved English archives.
+The existing [working-set manifest](../../src/clawshot/pack/resources.toml)
+includes complete `Mals/*.Product.110.sarc.zs` resources; this is not a new loose
+input. No NUP extraction/cache build or folder-versus-NUP comparison was run.
+
+The test search covered every-message helper callers, writer-pair audits, key
+bindings and hint/gift text composition. Final focused command:
+
+```sh
+uv run --frozen --with pytest-xdist pytest -n 1 -m 'not dump' tests/test_fairy_prices_composition.py tests/test_digging_text_composition.py tests/test_trade_text.py tests/test_trade_settings.py tests/test_writer_pairs.py tests/test_key_bindings.py tests/test_giver_hints.py tests/test_hint_dungeon_names.py tests/test_event_lines.py -q -x
+```
+
+**129 passed in 30.59 seconds**, including prices 0, 10 and 1000 across all
+16 authored archives. Scoped Ruff format/check passed for both changed test
+files. One worker, BelowNormal/windowless, fresh successful process query and
+all dump variables unset. The native-only writer-pair, digging-composition and
+fairy-price dump files were inspected but not run. No dump-tier tests, seed
+build, staging, boot or game run; no product/settings/resources/version change.
+
+## Native hatch control and receipt observation: boot only
+
+The maintainer reports both new private rows reached their maps on Longshot
+4.1.0 with Skip cinematics off and no crash:
+
+| Row | Boot map | RomFS files loaded |
+|---|---|---|
+| Native Egg control, trade off | Hyrule Castle, child | 191 |
+| Instrumented chest receipt | Kakariko Village, child | 205 |
+
+Both boot logs attribute GameDataList, GetPouchContent, Dm_SY_GetInEvent and
+Goto_HyruleCastle to the mod. This is **BOOT ONLY**, not a played receipt,
+initializer or hatch result. Child/both remains held. No morning requirement
+has been established; the earlier morning premise was unverified, not a
+maintainer fact or a native-file finding.
+
+Each row still requests a pause-menu Save immediately after the get and
+another past the native area. The maintainer's stable-write watcher retains
+the entire private save folder after every write, including all autosaves:
+the player need not remain paused for a capture command. The maintainer will
+supply the immutable played saves and actual runtime logs for diagnosis.
+
+The packet-only observer and compiled chest callers passed **95 synthetic
+cases at one worker**. Scoped Ruff, six Python syntax parses, two PowerShell
+syntax parses and the read-only immutable-input preflight passed. No native
+build, staging or game was run by this track for that handoff; preparation,
+settings application and these boot observations belong to the maintainer.

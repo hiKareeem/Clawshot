@@ -50,9 +50,9 @@ native fingerprints remain required; the converter preserves the authored
 template. Preview edits retain each phase's original continuations.
 Native exact-delta assertions were updated but were **not run**.
 
-No native run, packet build, staging or game has been performed for this
-correction. Native rendering, any separately managed visual prize prop
-and the two-win hand row remain unproven.
+At initial verification, no native run, packet build, staging or game had
+been performed for this correction. The later played result below updates
+that limit without claiming unreported visual or repeat-payout behavior.
 
 ## Partial-shuffle compatibility
 
@@ -87,5 +87,43 @@ story-gates change; do not edit story flags to arrange it.
 3. If time remains, read the following offer: native repeat filler, not
    either shuffled check. A third win is not part of the three-minute row.
 
-No hand result is claimed here. No resources entry or public option is
-added by this correction.
+This was the initial hand-row outline. No resources entry or public
+option is added by this correction.
+
+## Played offer sequence and two wins — Longshot 4.1.0
+
+Kareem played the private packet built from
+`bf34591e1c7c4f9c14118f88079491439da157a8` and reported:
+
+> Blue rupee, red rupee, red rupee, perfect.
+
+The packet assigns Blue Rupee (5) to the first check and Red Rupee (20)
+to the second. After both checks, the native repeat filler is also
+Red Rupee (20). Thus the third Red Rupee offer is **correct**, not a
+failure or an assumed change to an unnamed repeat prize.
+
+The written flow routes both-clear previews to the native repeat labels:
+initial `Event30/Talk_12`, counter `Event214/Talk_32`, and post-win
+`Event256/Talk_71`. Its repeat payout remains `Event81`, calling
+`NpcCommon_HandOver_NpcToPlayer_NoDisplay` with
+`ReveiveItem = Obj_Rupee_Red`. Repeating the second reward's name is
+expected here because the shuffled second reward and native filler happen
+to be the same item.
+
+The reported save values also support two completed wins: staged wallet
+78, then autosaves 73 and 83, with manual wallet 83. The two 10-rupee
+entry fees and rewards of 5 then 20 give those exact balances.
+**PLAYED PASS for the reported offer order and two wins.**
+
+**Not observed:** a third win or actual repeat payout, a separately
+managed prize prop, loss/retry behavior, or other placements/locales.
+Removal of the obsolete bomb-capacity wording was not separately
+described in the hand report, so the three item names alone are not
+treated as a full transcript of those lines.
+
+No matching row-specific runtime `mods:` load line was retained in this
+read-back; the shared runtime log already belonged to another row. Full
+runtime-load evidence is not claimed from a different profile's log.
+
+This is a documentation-only play record. No new test, seed build,
+staging, lock, launcher or game run was made for this interpretation.
