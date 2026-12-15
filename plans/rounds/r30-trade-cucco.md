@@ -190,7 +190,8 @@ fight and travel are not omitted, and this is not a staged Kakariko start.
 
 ## Claim diagnostic and admission boundary
 
-A separate **PLAN only**, no diagnostic/product repair implemented: use the same
+A separate private maintainer recipe is **written, not prepared or played**. It
+does not implement a product repair. It uses the same
 qualified natural adult copy (Claim stock0/IsGet false) and closed Redead chest for
 one first Claim receipt. Private saved markers observe flow/commit entry, pre/post
 stock branch, initializer entry, timestamp write and started-flag write. Add a read
@@ -270,4 +271,19 @@ no native trade source. **No checks were run after these writing-only edits:**
 the maintainer's release gate prohibits even focused pytest. The prior541-pass
 record applies to `46915476`, not to this follow-up. Focused synthetic/static
 verification and any native qualification wait for explicit permission.
+
+### Private Claim recipe status
+
+The observation-only recipe and deterministic synthetic cases are written outside
+the repository. It requires a pool-conserving forced Claim placement and unchanged
+natural-baseline hashes before certifying output, with both common receipt flows
+configured for observation when the maintainer runs it.
+Existing waited message/end callbacks record whether receipt entry was already
+seen; no after-grant observation window or guessed delay is assumed.
+
+No private diagnostic test, offline preflight, native preparation, staging, boot or
+play ran during the gate. These and the pending follow-up checks must precede any
+READY claim. The native timestamp is read as saved UInt; missing is not zero.
+Added marker instructions may perturb timing, so success on an instrumented path
+would not alone qualify an uninstrumented controller, three-day wait or final reward.
 
