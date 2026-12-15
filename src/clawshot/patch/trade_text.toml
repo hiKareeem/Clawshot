@@ -284,7 +284,7 @@ replace = [
     { at = [2, 0, 6], with = "Take care!" },
 ]
 
-# Cucco acquisition wording is provisional pending Kareem's approval.
+# Kareem approved all four Cucco acquisition strings on 2026-12-15.
 [[line]]
 family = "child"
 file = "ActorMsg/PouchContent.msbt"

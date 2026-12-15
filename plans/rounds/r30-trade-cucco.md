@@ -70,10 +70,10 @@ non-native receipt, particularly Claim Check's first timestamp and native wait.
   experimental strip. This is documentation in the source pack, not a seed payload
   rewrite. The accepted strip, hidden bindings and nonempty native cell23 remain.
 
-### English game text — provisional
+### English game text — approved by Kareem
 
-**Kareem's approval of the four new strings is pending.** They were submitted before
-freezing. Only an **effectively shuffled Cucco source's** USen/EUen get message and
+**Kareem approved all four strings on 15 December 2026:** “Yeah that wording looks great.”
+Only an **effectively shuffled Cucco source's** USen/EUen get message and
 inventory caption are changed. Fingerprinted part-local edits preserve all message
 controls; unshuffled source labels and other archives stay unchanged.
 Existing loud-crow get captions are not rewritten. Authored strings live in
@@ -223,10 +223,10 @@ not clone or rewrite an unshuffled Malon source; adult fallbacks keep their nati
 actor rather than substituting a Pocket Cucco. Acquired wording is selected only
 by the exact Cucco source, not by another shuffled check in the same family.
 
-**Proposed, approval pending:** Anju's selected check displays as **Cucco Lady's
-Adult Gift** in spoiler, play note, hints and tracker. Its stable key remains
-`Kak Anju as Adult`; off, child-only and unshuffled Anju retain the native label.
-This fifth string awaits Kareem's approval with the four acquired-message strings.
+**Approved by Kareem on 15 December 2026:** Anju's selected check displays as
+**Cucco Lady's Adult Gift** in spoiler, play note, hints and tracker. Its stable
+key remains `Kak Anju as Adult`; off, child-only and unshuffled Anju retain the
+native label. This was approved with the four acquired-message strings above.
 
 ### Follow-up verification
 
