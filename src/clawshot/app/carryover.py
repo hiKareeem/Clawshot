@@ -15,6 +15,7 @@ from clawshot.app.schema import _rows, form_payload, validate, validate_value
 from clawshot.app.sharing import import_settings, player_settings
 from clawshot.app.updates import is_newer, parse_version
 from clawshot.generate import Settings
+from clawshot.generate.fill import require_trade_off
 from clawshot.patch import gifts
 from clawshot.settings import validate_logic_overrides
 from clawshot.world.load import build_world, load_spec
@@ -203,6 +204,8 @@ def carry_values(
     rules: tuple[Rename, ...] | None = None,
 ) -> dict:
     """Filter leaves first; preserve mutually conflicting supported choices for manual correction."""
+    # Unlike retired preferences, a requested shuffle must not silently disappear in the hidden-field filter.
+    require_trade_off(values.get("shuffle_trade_items", "off"))
     rows = _rows()
     known = {row["key"]: row for row in rows}
     defaults = asdict(Settings())

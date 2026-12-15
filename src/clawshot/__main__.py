@@ -33,7 +33,7 @@ from pathlib import Path
 
 from clawshot.generate import FillError, Settings
 from clawshot.generate import hints as hint_choices
-from clawshot.generate.fill import DUNGEON_ITEM_CHOICES
+from clawshot.generate.fill import DUNGEON_ITEM_CHOICES, require_trade_off
 from clawshot.pack import PackError
 from clawshot.pack.source import local_romfs
 from clawshot.patch import PatchError, gamedata, gifts, make_seed, write_seed
@@ -121,11 +121,7 @@ def main(argv: list[str] | None = None) -> int:
             "later pedestal bag changes are unplayed"
         ),
     )
-    parser.add_argument(
-        "--shuffle-trade-items",
-        choices=("off", "child", "adult", "both"),
-        help="experimental, default off: trade items in chests/gifts, quick-select strip, native hatch and Claim wait",
-    )
+    parser.add_argument("--shuffle-trade-items", action="append", help=argparse.SUPPRESS)
     parser.add_argument("--bridge", choices=("vanilla", "stones", "medallions", "rewards", "tokens"))
     parser.add_argument(
         "--bridge-count",
@@ -278,6 +274,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
+        for mode in args.shuffle_trade_items or ():
+            require_trade_off(mode)
         settings = Settings.from_string(args.settings) if args.settings is not None else Settings()
         overrides = {}
         for option, field in (
@@ -288,7 +286,6 @@ def main(argv: list[str] | None = None) -> int:
             ("shuffle_100_token_reward", "shuffle_100_token_reward"),
             ("dungeon_rewards", "dungeon_rewards"),
             ("shuffle_master_sword", "shuffle_master_sword"),
-            ("shuffle_trade_items", "shuffle_trade_items"),
             ("starting_items", "starting_items"),
             ("starting_hearts", "starting_hearts"),
             ("starting_full_wallet", "starting_full_wallet"),

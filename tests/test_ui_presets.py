@@ -8,6 +8,7 @@ import pytest
 from test_app import app_source as app_source
 from test_app import synthetic_run, wait_job
 from test_app import synthetic_spec as minimal_spec
+from test_app_carryover import encoded
 from test_ui import request, running_server
 
 from clawshot.app import Jobs, validate
@@ -102,6 +103,31 @@ def test_stale_saved_entry_reports_losses_added_defaults_and_preserves_original(
     assert app.preferences.presets.path.read_bytes() == before
 
 
+def test_private_trade_preset_and_settings_cannot_be_applied_saved_or_generated(tmp_path):
+    app = application(tmp_path / "paths.json")
+    values = {"shuffle": ["Chest", "Gift"], "shuffle_trade_items": "both"}
+    record = {"generator_version": "0.3.12", "values": values, "known_options": list(values)}
+    app.preferences.presets.save("Private", record)
+    before = app.preferences.presets.path.read_bytes()
+    cs1 = encoded(values).partition(":")[2]
+    shared = share_settings(cs1)
+    with running_server(app) as server:
+        for route, body in (
+            ("settings", {"values": values}),
+            ("import-settings", {"settings_string": shared}),
+            ("shared-seed", {"settings_string": shared, "seed": 42}),
+            ("carry-settings", {"settings_string": encoded(values, "0.3.11")}),
+            ("save-preset", {"name": "New", "values": values}),
+            ("load-preset", {"name": "Private"}),
+            ("generate", {"settings": cs1, "seed": 42, "dump": str(tmp_path), "output": str(tmp_path / "out")}),
+        ):
+            status, _, result = request(server, route, body)
+            assert status == 400, (route, result)
+            assert "Trade items anywhere is not available in this version" in result["error"], (route, result)
+        assert request(server, "job")[2]["status"] == "idle"
+    assert app.preferences.presets.path.read_bytes() == before
+
+
 def test_conflicting_saved_choices_load_for_correction_but_cannot_be_saved_again(tmp_path):
     app = application(tmp_path / "paths.json")
     app.preferences.presets.save(
@@ -185,6 +211,7 @@ def test_preset_and_explicit_compatibility_requests_write_identical_synthetic_se
         assert request(server, "save-preset", {"name": "Bytes", "values": choices})[0] == 200
     app = application(tmp_path / "preferences/paths.json")
     old_values = asdict(validate(choices, spec=synthetic_spec()))
+    old_values.pop("shuffle_trade_items")  # Released presets never contained the private field.
     app.preferences.presets.save("Old bytes", {"generator_version": "0.3.3", "values": old_values, "known_options": []})
     with running_server(app) as server:
         loaded = request(server, "load-preset", {"name": "Bytes"})[2]

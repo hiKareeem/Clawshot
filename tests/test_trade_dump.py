@@ -4,11 +4,12 @@ from collections import Counter
 from copy import deepcopy
 
 import pytest
+from held_trade import HeldTradeSettings
 from test_event_registration import World, changed_dependencies, checked_entries, dump_events
 
 from clawshot.census.hints import flow_path
 from clawshot.formats import byml, evfl, rstb, sarc, zsdic
-from clawshot.generate import Settings, prepare
+from clawshot.generate import prepare
 from clawshot.generate import trade as policy
 from clawshot.generate.fill import shuffled_locations
 from clawshot.patch import bags, event_models, gifts, trade, trade_child, trade_hatch, trade_selector
@@ -39,7 +40,7 @@ def patched(romfs, dictionaries, steps, path):
 
 @pytest.mark.parametrize("mode", ("child", "adult", "both"))
 def test_native_setup_releases_exact_source_items_without_extra_cuccos(romfs, mode):
-    original = Settings(shuffle=("Chest", "Gift"), shuffle_trade_items=mode)
+    original = HeldTradeSettings(shuffle=("Chest", "Gift"), shuffle_trade_items=mode)
     spec, settings, _ = gifts.seed_setup(romfs, load_spec(), original)
     effective, world = prepare(spec, settings)
     shuffled = shuffled_locations(world, effective)
@@ -51,7 +52,7 @@ def test_native_setup_releases_exact_source_items_without_extra_cuccos(romfs, mo
     assert pool["Chicken"] == pool["Pocket Cucco"] == 0
     assert "Hideout Gerudo Membership Card" not in shuffled
     assert "DMT Biggoron" in shuffled
-    replay, again = prepare(spec, Settings.from_string(effective.to_string()))
+    replay, again = prepare(spec, HeldTradeSettings.from_string(effective.to_string()))
     assert replay.to_string() == effective.to_string()
     assert shuffled_locations(again, replay) == shuffled
 
@@ -199,7 +200,7 @@ def test_registered_trade_footprint_covers_every_actual_native_and_new_resource(
 
 @pytest.mark.parametrize("mode", ("child", "adult", "both"))
 def test_trade_source_flows_are_not_also_compiled_by_the_external_gift_writer(romfs, mode):
-    requested = Settings(shuffle=("Chest", "Gift"), shuffle_trade_items=mode)
+    requested = HeldTradeSettings(shuffle=("Chest", "Gift"), shuffle_trade_items=mode)
     spec, settings, gift_step = gifts.seed_setup(romfs, load_spec(), requested)
     _, world = prepare(spec, settings)
     placements = dict.fromkeys(shuffled_locations(world, settings), "Boomerang")

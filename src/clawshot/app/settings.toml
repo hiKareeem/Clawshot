@@ -41,15 +41,12 @@ group = "Items"
 help = "Off by default; needs shuffled chests and Free time travel on for now. The pedestal's first pull gives a shuffled item instead of the Master Sword. Unless you choose the Master Sword as a starting item, adult Link must find it in a shuffled chest. The pedestal still moves Link between ages. Played on Longshot 3.0.0: pulls without the sword, finding and using it in a chest, and pulls with it. Rauru's existing get text now also names the pedestal item separately; that deferred receipt is built, not played."
 enabled_when = [{ key = "shuffle", contains = "Chest", reason = "Shuffle chests to move the Master Sword." }]
 [shuffle_trade_items]
-label = "Trade items anywhere (experimental)"
+label = "Trade items anywhere"
 kind = "choice"
 choices = ["off", "child", "adult", "both"]
 group = "Items"
-help = "Shuffle child, adult, or both trade chains. Choose each held item from the quick-select strip. Eggs hatch normally. Adult ingredients do not spoil; Claim Check keeps its native three-day wait."
-enabled_when = [
-    { key = "shuffle", contains = "Chest", reason = "Shuffle chests to move trade items." },
-    { key = "shuffle", contains = "Gift", reason = "Shuffle gifts to move trade items." },
-]
+hidden = true
+help = "Trade items anywhere is not available in this version."
 [shuffle_trade_items.labels]
 off = "Off (native trade rewards)"
 child = "Child trade items"
@@ -57,9 +54,9 @@ adult = "Adult trade items"
 both = "Child and adult trade items"
 [shuffle_trade_items.choice_help]
 off = "Keep child and adult trade rewards at their native sources; Biggoron's final reward follows Gift shuffle."
-child = "Shuffle Weird Egg and Zelda's Letter. The Egg hatches into Cucco; Talon and the guard still need their items."
-adult = "Shuffle ten adult trade tokens. Ingredients do not spoil; Pocket Egg hatching and Claim Check's wait remain."
-both = "Shuffle both chains, with independent strip entries for all fourteen items. Native ages and hand-ins remain."
+child = "Not available in this version."
+adult = "Not available in this version."
+both = "Not available in this version."
 [excluded_locations]
 label = "Excluded locations"
 kind = "multi"
@@ -209,7 +206,7 @@ help = "Off by default. Skip the story scenes and dialogue before the dungeon re
 label = "Skip Zelda and Impa sequence (experimental)"
 kind = "boolean"
 group = "World"
-help = "Off by default. Complete the normal courtyard arrival with its two assigned checks and Impa's Field send-off; does not skip Egg/Talon/guards or grant starting items. Kareem passed both reward arms and Save/Continue on Longshot 4.0.0 with its Skip cinematics setting on. That runtime setting off remains unplayed. Has no effect while Trade anywhere (child) is on."
+help = "Off by default. Complete the normal courtyard arrival with its two assigned checks and Impa's Field send-off; does not skip Egg/Talon/guards or grant starting items. Kareem passed both reward arms and Save/Continue on Longshot 4.0.0 with its Skip cinematics setting on. That runtime setting off remains unplayed."
 [skip_first_master_sword_pull]
 label = "Short first Master Sword pull (experimental)"
 kind = "boolean"

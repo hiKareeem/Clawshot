@@ -15,7 +15,6 @@ from clawshot.app.sharing import import_settings, share_settings
 from clawshot.generate import Settings
 
 ADDED_SINCE_0311 = [
-    "Trade items anywhere (experimental): Off (native trade rewards) (default).",
     "Shorten the Great Deku Tree's story after Gohma (experimental): Off (default).",
     "Skip Zelda and Impa sequence (experimental): Off (default).",
     "Short first Master Sword pull (experimental): Off (default).",
@@ -123,6 +122,23 @@ def test_explicit_canonical_override_wins_over_a_projected_switch():
     result = carry({"free_time_travel": True, "logic": {"free_time_travel": False}})
     assert result["valid"] and result["values"]["free_time_travel"] is False
     assert result["values"]["logic"] == {"free_time_travel": False}
+
+
+@pytest.mark.parametrize("source", ["0.3.8", "0.3.10", "0.3.11", "0.3.12"])
+def test_private_trade_requests_are_not_filtered_out_of_older_strings(monkeypatch, source):
+    monkeypatch.setattr(carryover, "version", lambda _: "0.3.13")
+    monkeypatch.setattr("clawshot.app.sharing.version", lambda _: "0.3.13")
+    # Released versions omitted the field. An explicit mode can come from a private build or hand-edited string.
+    for mode in ("child", "adult", "both"):
+        value = encoded({"shuffle": ["Chest", "Gift"], "shuffle_trade_items": mode}, source)
+        with pytest.raises(ValueError, match="Trade items anywhere is not available in this version"):
+            carry_string(value, spec=synthetic_spec())
+    original = carry_string(f"Clawshot-{source}:CS1", spec=synthetic_spec())
+    explicit = carry_string(encoded({"shuffle_trade_items": "off"}, source), spec=synthetic_spec())
+    for result in (original, explicit):
+        assert result["valid"] and result["settings_string"] == "CS1"
+        assert "shuffle_trade_items" not in result["values"]
+        assert "Trade items anywhere" not in str(result["report"])
 
 
 def test_retired_on_value_is_reported_but_old_off_value_is_harmless():

@@ -145,6 +145,11 @@ class FillError(RuntimeError):
         self.frontier = frontier
 
 
+def require_trade_off(mode: str) -> None:
+    if mode != "off":
+        raise ValueError("Trade items anywhere is not available in this version.")
+
+
 @dataclass(frozen=True)
 class Settings:
     """What a seed shuffles. ``shuffle`` lists OoT Randomizer location types whose items are shuffled among
@@ -272,12 +277,7 @@ class Settings:
             raise ValueError("shuffle_hideout_keys must be a boolean")
         if self.shuffle_hideout_keys and "Chest" not in self.shuffle:
             raise ValueError("shuffle_hideout_keys moves the jail keys into shuffled chests: shuffle Chest")
-        if self.shuffle_trade_items not in ("off", "child", "adult", "both"):
-            raise ValueError("shuffle_trade_items must be off, child, adult or both")
-        if self.shuffle_trade_items != "off" and (
-            "Chest" not in self.shuffle or not {"Gift", "NPC"} & set(self.shuffle)
-        ):
-            raise ValueError("Trade items anywhere needs shuffled Chest and Gift")
+        require_trade_off(self.shuffle_trade_items)
         if type(self.shuffle_100_token_reward) is not bool:
             raise ValueError("shuffle_100_token_reward must be a boolean")
         # ``clawshot.patch.gifts.seed_setup`` expands Gift to NPC; an effective (spoiler) string names NPC.

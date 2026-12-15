@@ -4,6 +4,8 @@ from collections import Counter
 from copy import deepcopy
 
 import pytest
+from held_trade import HeldTradeSettings
+from test_app_carryover import encoded
 
 from clawshot.__main__ import main
 from clawshot.app.schema import settings_payload, validate
@@ -19,7 +21,7 @@ def spec():
 
 
 def selected(mode="both"):
-    return Settings(shuffle=("Chest", *gifts.GIFT_TYPES), shuffle_trade_items=mode, forest="open")
+    return HeldTradeSettings(shuffle=("Chest", *gifts.GIFT_TYPES), shuffle_trade_items=mode, forest="open")
 
 
 def test_off_keeps_existing_recipe_and_world_untouched(spec):
@@ -31,31 +33,52 @@ def test_off_keeps_existing_recipe_and_world_untouched(spec):
     assert Settings.from_string("CS1").shuffle_trade_items == "off"
 
 
-@pytest.mark.parametrize("mode", ("off", "child", "adult", "both"))
-def test_cli_and_app_replay_the_same_mode_and_effective_world(spec, capsys, mode):
-    assert main(["--shuffle", "Chest", "Gift", "--shuffle-trade-items", mode, "--print-settings"]) == 0
+REFUSAL = "Trade items anywhere is not available in this version"
+
+
+def test_cli_and_app_off_replay_without_advertising_trade(spec, capsys):
+    with pytest.raises(SystemExit) as help_exit:
+        main(["--help"])
+    assert help_exit.value.code == 0
+    assert "--shuffle-trade-items" not in capsys.readouterr().out
+    assert main(["--shuffle", "Chest", "Gift", "--shuffle-trade-items", "off", "--print-settings"]) == 0
     text = capsys.readouterr().out.strip()
-    settings = Settings.from_string(text)
-    assert settings.shuffle_trade_items == mode
+    assert text == Settings(shuffle=("Chest", "Gift")).to_string()
     restored = validate(text=text, spec=spec)
-    assert restored.to_string() == text
     effective, world = prepare(spec, restored)
-    assert world.settings["adult_trade_shuffle"] is (mode in ("adult", "both"))
+    assert world.settings["adult_trade_shuffle"] is False
     replay = validate(text=effective.to_string(), spec=spec)
-    assert replay.shuffle_trade_items == mode
-    assert settings_payload(replay)["values"]["shuffle_trade_items"] == mode
+    assert replay.shuffle_trade_items == "off"
+    payload = settings_payload(replay)
+    assert "shuffle_trade_items" not in payload["values"]
+    assert "shuffle_trade_items" not in settings_payload(Settings())["inactive"]
 
 
 @pytest.mark.parametrize("mode", ("child", "adult", "both"))
-@pytest.mark.parametrize("shuffle", (("Chest",), ("Gift",), ()))
-def test_missing_delivery_family_is_refused_before_generation(mode, shuffle):
-    with pytest.raises(ValueError, match="Chest and Gift"):
-        Settings(shuffle=shuffle, shuffle_trade_items=mode)
+def test_trade_refused_by_api_cs1_app_and_cli_even_if_followed_by_off(capsys, mode):
+    values = {"shuffle": ["Chest", "Gift"], "shuffle_trade_items": mode}
+    text = encoded(values).partition(":")[2]
+    with pytest.raises(ValueError, match=REFUSAL):
+        Settings(**values)
+    with pytest.raises(ValueError, match=REFUSAL):
+        Settings.from_string(text)
+    with pytest.raises(ValueError, match=REFUSAL):
+        validate(values)
+    for args in (
+        ["--shuffle", "Chest", "Gift", "--shuffle-trade-items", mode],
+        ["--shuffle-trade-items", mode, "--shuffle-trade-items", "off"],
+        ["--settings", text, "--shuffle-trade-items", "off"],
+    ):
+        with pytest.raises(SystemExit) as error:
+            main([*args, "--print-settings"])
+        assert error.value.code == 2
+        output = capsys.readouterr()
+        assert not output.out and REFUSAL in output.err
 
 
 @pytest.mark.parametrize("mode", (True, False, None, "yes", "children"))
-def test_only_the_approved_four_choice_values_are_accepted(mode):
-    with pytest.raises(ValueError, match="off, child, adult or both"):
+def test_only_off_is_accepted(mode):
+    with pytest.raises(ValueError, match=REFUSAL):
         Settings(shuffle=("Chest", "Gift"), shuffle_trade_items=mode)
 
 
@@ -140,5 +163,8 @@ def test_malon_song_follows_castle_hatch_access_not_letter_or_source_reward(spec
 def test_raw_adult_chain_override_cannot_contradict_the_physical_mode(spec):
     with pytest.raises(FillError, match="agree"):
         prepare(
-            spec, Settings(shuffle=("Chest", "Gift"), shuffle_trade_items="adult", logic={"adult_trade_shuffle": False})
+            spec,
+            HeldTradeSettings(
+                shuffle=("Chest", "Gift"), shuffle_trade_items="adult", logic={"adult_trade_shuffle": False}
+            ),
         )

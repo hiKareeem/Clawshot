@@ -26,6 +26,7 @@ from unittest import mock
 
 import pytest
 from dampe_flow import assert_first_race_cycle
+from held_trade import HeldTradeSettings
 
 from clawshot.census.gifts import FLOW_DIR, FLOW_SUFFIX, FLOW_VERSIONS, flow_files, reachable
 from clawshot.census.scan import read_romfs_byml
@@ -511,7 +512,7 @@ RECIPES: dict[str, tuple[int, Settings, dict]] = {
     "defaults": (1, Settings(), {}),
     "progressive_models": (1, Settings(), {"dev_strength_models": True}),
     "rupees": (1, Settings(shuffle=("Chest", "Gift", "Rupee"), songs="anywhere"), {}),
-    "trade": (1, Settings(shuffle=("Chest", "Gift"), shuffle_trade_items="both", songs="anywhere"), {}),
+    "trade": (1, HeldTradeSettings(shuffle=("Chest", "Gift"), shuffle_trade_items="both", songs="anywhere"), {}),
     "starting": (
         1,
         Settings(
