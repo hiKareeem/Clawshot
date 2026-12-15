@@ -41,6 +41,9 @@ that output. Clawshot is not affiliated with or endorsed by Nintendo.
    choose the launcher folder or its data folder. Play uses the Longshot 4 version your current launcher profile
    uses (the one the launcher's own Play starts), or the launcher's default version when the profile names none,
    even if the launcher also keeps 3.x builds; choosing a 3.x game folder containing `bin` directly still uses 3.x.
+   On Linux, choose the Longshot 4 `launcher` folder containing `library.json`, not a folder inside `versions`.
+   Clawshot looks for `versions` and `profiles` beside `launcher` or inside it.
+   See [Linux folder choices](docs/ui.md#does-it-work-on-linux-or-macos).
    For Hookshot, choose its game folder containing `bin`. Quit any running game and wait for any Longshot start or build to finish,
    then press **Play**. If Longshot 4 needs building or preparing:
    In the Longshot Launcher, make a profile with no mods, choose this Longshot version for it, press Play once, close the game, keep that profile selected, then check again.
@@ -66,7 +69,8 @@ and healed, and Talon's shuffled first prize worked without the milk prop or bot
 combination is played.
 On **Longshot 4.0.0**, Kareem made a new seed, started it through **Play**, saved and continued it,
 and the tracker followed his tested chests (2026-12-06, a Clawshot test build, not the published 0.3.8 download). Moving an existing
-Longshot 3 seed to 4 was tested by automated runs, not played by hand. Linux Play remains unplayed.
+Longshot 3 seed to 4 was tested by automated runs, not played by hand. On Linux the maintainers
+tested detection with sample folders for both layouts described above. They didn't start the game there.
 
 Keep the terminal open. **My seeds** finds your earlier seeds after a restart. Copy the number,
 settings and short hash to share a seed recipe, never the generated game files. **On Discord, use
@@ -94,10 +98,10 @@ chests on 4.0.0. Other in-logic routes and manual marks remain unplayed ([tracke
 - **Shuffled now:** chests, shop shelves, NPC gifts and songs, one-time Deku Scrub sales.
 - **Optional:** boss Heart Containers, floor Heart Pieces, Gold Skulltulas (requires chests),
   and small keys outside their own dungeon (opt-in **Small keys anywhere**, including the Well floor key).
-  Shadow's floor key stays unchanged. **Fortress jail keys** are a separate experimental, default-off option;
+  Shadow's floor key stays unchanged. **Fortress jail keys (experimental)** is separate and off by default;
   one rescue and its once-only replacement passed on rc.7; on Longshot 3.0.0 (2026-11-21) four keys from four chests,
   all four rescues, the card once and Training Ground entry also passed.
-  Experimental **All dungeon items anywhere** also releases maps, compasses and boss keys.
+  **All dungeon items anywhere (experimental)** also releases maps, compasses and boss keys.
 - **Experimental, default off:** dungeon rewards shuffled among their nine usual rewards (Rauru included), and a stones/medallions/rewards-count bridge. First-pull reward delivery and the medallion-count bridge passed in game; this is not a full shuffled playthrough.
 - **Experimental:** a Gold Skulltula token-count bridge (`--bridge tokens --bridge-count N`,
   0–100, including chest tokens), and 0–6 Ganon trials remaining (`--trials-count N`, default6).
@@ -174,8 +178,8 @@ on Longshot 4.0.0 (2026-12-08). Earlier Boomerang and Megaton Hammer appearances
 song appearances and the remaining interruption/payment cases are not played ([digging coverage](plans/rounds/r29-digging.md#played-results-on-the-shipped-flow)).
 On Longshot 4.1.0 with game version 1.1.1, the shuffled Boomerang rose without the Piece of Heart glow.
 
-With **Gift** on, **Medigoron, Granny and the Wasteland carpet seller** each sell one shuffled
-item once at their normal price, then return to normal sales. Granny refills an existing empty
+With **Gifts and songs** on, **Medigoron, Granny and the Wasteland carpet seller** each sell one
+shuffled item once at their normal price, then return to normal sales. Granny refills an existing empty
 bottle with Blue Potion for 100 rupees; the carpet seller sells Bombchus; Medigoron sells a
 replacement Knife only after it breaks. Granny's Blue Potion is replaced by **Rupees (5)** in
 the shuffled pool. Medigoron needs no wallet upgrade. Reach the carpet seller from the Fortress
@@ -210,12 +214,12 @@ that order. Existing affected saves are not repaired
 including other dungeons and the overworld. The Well replacement keeps a key-shaped model; leaving it,
 recovering it, collecting it once, returning and Continue passed in game. Shadow's floor key always stays in
 its usual place, under every setting ([floor-key record](plans/rounds/r19-keys.md)).
-**Fortress jail keys** is a separate experimental, default-off switch. After answering Yes to the carpenter
+**Fortress jail keys (experimental)** is separate and off by default. After answering Yes to the carpenter
 boss, one guard encounter, rescue and 20-rupee drop passed; the drop stayed collected after returning and Continue.
 On Longshot 3.0.0 (2026-11-21) the option also passed four keys from four chests, the guards' 20-rupee drops,
 all four rescues, the captain's card once and Training Ground entry with its 30-rupee fee
 ([Fortress play record](plans/rounds/r20-cows.md)). That is not a full playthrough; it stays experimental.
-Experimental **All dungeon items anywhere** also releases maps, compasses and boss keys, including
+**All dungeon items anywhere (experimental)** also releases maps, compasses and boss keys, including
 Ganon's Castle's boss key. Map/compass display and a remote boss key opening its door have passed in game.
 Defaults and both presets keep every dungeon item home.
 A dungeon item found outside its dungeon names that dungeon in its pickup messages
@@ -230,9 +234,9 @@ On Longshot rc.2 (2026-11-13), Kareem passed Mido's Hookshot→Longshot and Silv
 separate-chest retest of every remaining top tier ([progressive-chest record](plans/rounds/r14-progressive.md));
 not every collection order or pickup combination has been played.
 
-**First progressive Bomb Bag:** With **Chests** shuffled and no Bomb Bag already owned, a chest giving a
-progressive Bomb Bag can show the small bag while announcing and granting 30-bomb capacity instead of 20.
-This can happen in **Defaults** or **Recommended**; no additional option is required.
+**Progressive Bomb Bags:** In new seeds, the first chest upgrade with no bag gives capacity for
+20 bombs, not 30. On Longshot 4.1.0, Kareem saw the small bag, the correct message and 20 on the
+item screen. This does not repair earlier seeds or saves.
 
 Experimental [paired dungeon mouths](docs/settings.md#dungeon-entrances-experimental) are off by default:
 **only Forest and Fire can swap**. Their adult front routes, spawns and Save/Continue passed on Longshot 3.2.0;
@@ -450,6 +454,11 @@ older automated visits into hand play or qualify Zora's Fountain, Desert Colossu
 
 ### Known issues
 
+- **Mido on the path after Gohma.** **Shorten the Great Deku Tree's story after Gohma (experimental)**
+  leaves the path conversation unchanged. Kareem tried it on Longshot 4.1.0. Once, on a save
+  where Link had already visited Zelda but the forest was still closed, Mido spoke from off screen.
+  The cause is unknown.
+
 - **Fortress jail keys (experimental): leave it off for new seeds unless you accept the risk.**
   In one played seed on 0.3.8 and Longshot 4.0.0, a beaten guard's reward never appeared or paid,
   then counted as collected. 0.3.10 repairs one cause found in the game's files; in one paired
@@ -511,7 +520,7 @@ older automated visits into hand play or qualify Zora's Fountain, Desert Colossu
   Hookshot mod. Packs built before 2026-11-10 used Hookshot's older overlay loading
   (`HOS_FS_OVERLAY`), which now crashes at start-up; rebuild the pack from current source.
 - **Hookshot 2.1.0 text icons:** while a seed is loaded, ordinary text shows Switch buttons instead of
-  your controller's. **Longshot v3.0.0-rc.2 kept Xbox button prompts** during Kareem's seed-101 app check
+  your controller's. **Longshot v3.0.0-rc.2 kept Xbox button prompts** during Kareem's app check
   on 2026-11-13. Longshot merges button-prompt sizes into the mod's size table (Longshot README, *Mods*).
   The ocarina note interface is drawn separately.
 - A Market guard-house crash on Hookshot 2.0.11 matched upstream Hookshot issue #1112 (Hookshot's GitHub

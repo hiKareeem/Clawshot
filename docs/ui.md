@@ -54,6 +54,9 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
   - for **Longshot 4 (Launcher 2)**, the launcher's program folder or its data folder: by default
     `%LOCALAPPDATA%\Longshot\data` on Windows, `Longshot/data` beside the portable launcher, or
     `~/.local/share/longshot` on Linux ([Longshot folder guide](https://longshot.magicbean.dev/saves/#where-the-files-go)).
+    On Linux you can also choose the `launcher` folder containing `library.json`. With no custom data folder,
+    Clawshot looks beside `launcher` for `versions` and `profiles`. If neither folder is there, it
+    looks inside `launcher` instead. Don't choose a folder inside `versions`.
     Clawshot plays the Longshot 4 version your current launcher profile uses, or the launcher's default version when the profile names none. If that version is not built, Clawshot says so and does not switch to another one.
     If Clawshot asks for a plain game copy:
     In the Longshot Launcher, make a profile with no mods, choose this Longshot version for it, press Play once, close the game, keep that profile selected, then check again.
@@ -132,7 +135,8 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
 The new output layout is `output/seed/romfs` with the note and spoiler beside romfs. Play shares
 the pack's checked launch code. For **Hookshot and Longshot 3.x**, it starts the game in `bin`, never
 the folder-root launcher, with `HOS_MODS=output`, `--user output/user`, no `HOS_FS_OVERLAY`, and the game's
-update check off. For **Longshot 4**, Play starts the built version's `Longshot.exe` (Linux: `Longshot`)
+update check off. For **Longshot 4**, Play starts the built version's `Longshot.exe`
+(Linux: `Longshot` or `Longshot.x86_64`)
 with the seed's own profile ([Longshot advanced setup](https://longshot.magicbean.dev/settings/advanced/)).
 It checks the build is up to date immediately before starting. If refused:
 In the Longshot Launcher, make a profile with no mods, choose this Longshot version for it, press Play once, close the game, keep that profile selected, then check again.
@@ -193,7 +197,7 @@ A legacy Linux source build without `bin` is refused, as is a build for the othe
 Neither Hookshot nor Longshot has a macOS build (Longshot README,
 *What you need*: Windows 10/11 or Linux), so Play stays off there. Linux Play is **built, not accepted by
 the maintainers in game**; Linux Make verification does not certify the Linux UI.
-Windows app Play on **Longshot v3.0.0-rc.2** passed Kareem's 2026-11-13 seed-101 check:
+Windows app Play on **Longshot v3.0.0-rc.2** passed Kareem's 2026-11-13 app check:
 isolated saves, game options including Ocarina controls, shuffled rewards, Xbox prompts and reload.
 Later gameplay checks passed on **Longshot 3.0.0** and **3.2.0**, including story-scene rewards on
 2026-11-25 ([played results](../plans/rounds/r22-scenes.md#v2-played-acceptance-and-withdrawn-equipment-intervention)).
@@ -479,6 +483,9 @@ the sender use **Copy for Discord**. Do not guess the missing characters.
 
 On Linux, use `clawshot.sh`; Play supports a Linux Hookshot Builder game folder with `bin/hookshot`
 and a Longshot 3.x game folder with `bin/longshot`, or a built Longshot 4 version through Launcher 2.
+For a standard Linux installation, choose the Longshot 4 data folder or its `launcher` folder.
+On Linux, detection worked with sample folders matching both the usual layout and a reported
+layout with `versions` and `profiles` inside `launcher`. This did not test starting the game.
 Linux's seed-pack Make was checked in WSL with matching Windows output; Linux Play has not yet
 been accepted in game by the maintainers. **macOS is untested; a contributor is testing it.**
 Use `Clawshot.command` there; macOS has no Play, but can generate and copy to an emulator.
@@ -538,12 +545,14 @@ give the version, OS and whole UI error text (terminal error if it never opens).
   a fresh seed with a newer Clawshot and start a new game; keep the old folder and saves.
   Newer versions never put keys there while dungeon items stay home; with **Small keys
   anywhere** a hand chest can hold a small key named to its own dungeon, so it is not lost.
-- Bombchu Bowling prizes show the original prize but give the seed's item.
+- **Bombchu Bowling:** In new seeds with **Gifts and songs**, the first two offers name the two
+  shuffled prizes in order. After both wins the next offer is a Red Rupee. Don't rely on the separate
+  prize display; it may still show the original prize. Older seeds keep their original text.
 - **Saves started with older builds:** Save and Continue after an age-unusable pickup before using other
   items; changing areas does not clear the old item-bar jam. New games initialize an empty nut slot (0/20);
   child Bow first followed by Boomerang use without a reload passed Kareem's 2026-11-12 check.
 - On **Hookshot 2.1.0**, ordinary text shows Switch button icons while a seed is loaded.
-  **Longshot v3.0.0-rc.2 showed Xbox prompts correctly** in Kareem's 2026-11-13 seed-101
+  **Longshot v3.0.0-rc.2 showed Xbox prompts correctly** in Kareem's 2026-11-13
   app check. Longshot merges button-prompt sizes into the mod's size table (Longshot README, *Mods*).
   The ocarina note interface is drawn separately.
 - Earlier seeds can also lose boss keys, maps and compasses moved to small chests inside their
@@ -551,7 +560,7 @@ give the version, OS and whole UI error text (terminal error if it never opens).
   and menus, boss-key credit, pickup indicator and normal boss-door opening passed in-game.
   Rebuilding cannot re-award opened chests.
 - Dungeon items stay in their own dungeon by default. **Small keys anywhere** moves dungeon chest keys
-  and the Well floor key to supported shuffled chests. Experimental **All dungeon items anywhere** also
+  and the Well floor key to supported shuffled chests. **All dungeon items anywhere (experimental)** also
   moves maps, compasses and boss keys, including Ganon's Castle's boss key. Pickup messages name the
   item's dungeon; the game's key counters still show only the dungeon you are in.
   [Dungeon-item settings](settings.md).

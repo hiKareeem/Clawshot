@@ -122,6 +122,10 @@ Skulltula with a pot thrown from the same room, and walked into the token (2026-
 0.3.8 / Longshot 4.0.0). It requires only `is_child and can_break_crate`, not a carried weapon.
 The native child room contains 44 liftable pots; this does not loosen either tree rule.
 
+For the Gold Skulltula in the Deku Tree's basement back room, burn the web and deal with the
+ordinary Skulltula. You don't need to blast a separate wall. Logic still requires the Boomerang
+for child Link to retrieve the reward. [Back room route](../plans/rounds/r30-logic-0313.md)
+
 Inside the Graveyard's Shield Grave, child Link can open the chest from the side past the living
 ReDead without a weapon.
 
@@ -156,13 +160,14 @@ so Bracelet + Bow reaches the Bomb Bag without bag explosives or a durable sword
 carried to each cited wall; a Hammer hitting a growing fruit does not imply transport or a working
 staircase chain. No global strength/rock policy changes. [Per-rule audit](../plans/rounds/r22-logic.md).
 
-**Lost Woods ↔ Goron City shortcut (0.3.1):** Bow is not a Bomb Flower ignition method here:
-Kareem's RG-WB candidate failed after he acquired the private Mido chest's Bow.
-Din's Fire opened the shortcut from both the City and Lost Woods sides (RG-WD / RG-WD-LW,
-Longshot3.2.0, report2026-11-29). Remove only the City-side Bow alternative; retain Din's
-on both sides and the existing explosives/Hammer/played flower-lift methods.
-This does not restore Din's Fire as a method of stopping the rolling Goron.
-[Played packet results](../plans/rounds/r24-goron.md#031-shortcut-results).
+**Lost Woods ↔ Goron City shortcut:** A normal arrow won't light the Bomb Flowers. On Longshot 3.2.0,
+Din's Fire opened the shortcut from both sides. Logic accepts Din's Fire with magic, the Hammer
+as an adult, usable bag bombs or a found Bombchu pack with a Bomb Bag. An adult can carry a
+Bomb Flower with the Bracelet, but a child can't pick up the flowers on this wall.
+On Longshot 4.1.0, Kareem opened the shortcut from Goron City as a child with a lit Deku Stick.
+For the stick route, logic requires reaching the fire in Darunia's room as a child by playing
+Zelda's Lullaby. Din's Fire still doesn't count as a way to stop the rolling Goron.
+[Earlier checks](../plans/rounds/r24-goron.md#031-shortcut-results) · [Child route](../plans/rounds/r30-gc-woods-logic.md)
 
 **Adult Rolling Goron (0.3.1):** Bow alone no longer stops him in logic. Kareem's repeated arrows
 and Hammer swings with no strength did not stop him (Longshot 3.2.0, 2026-11-28); Hammer was never
@@ -192,6 +197,19 @@ stayed vanilla (the Wasteland Bombchu Salesman, then held vanilla in every seed,
 unless gifts were shuffled). Shuffled packs already went only where the bag is guaranteed (D25); with Gift
 shuffle the salesman's pack is now one of them (merchants below). The tracker's in-logic view rebuilds the
 same world, so it follows. [Decision D30](../plans/decisions.md).
+
+**Bomb sales and Bombchu Bowling.** In new seeds, any Bomb Bag lets you buy bombs at an
+accessible shop shelf without first beating King Dodongo. You still need room and enough rupees.
+The bag requirement follows the bombs, not the old Bazaar shelf. Child Link still needs the
+Bracelet to use them unless **Bag bombs without the Bracelet** is on. The separate Bombchu Shop
+shelves still wait for King Dodongo. At Bombchu Bowling, child Link needs a Bomb Bag and 10 rupees
+to play. The alley lends ten Bombchus; you don't need your own or the Bracelet. Unlike the ten
+on loan, the Bombchus you win can open routes outside the alley. Logic can now count on them
+before you get the Bracelet or beat King Dodongo.
+On Longshot 4.1.0, Kareem bought bombs at the Kokiri Shop and Market Bazaar. At the Goron Shop
+he saw 30/30 and 40/40 and was refused more at 30/30.
+Without a bag, both the Bazaar bomb sale and Bowling were refused. With one he could play.
+[Shop and Bowling checks](../plans/rounds/r30-story-gates.md#played-results)
 
 **Merchants under Gift shuffle.** With Gift shuffle, `GC Medigoron`, `Kak Granny Buy Blue Potion` and
 `Wasteland Bombchu Salesman` are shuffled checks. Each sells one shuffled item once at its native price
@@ -498,8 +516,10 @@ Child Link can pass King Zora both ways after delivering Ruto's Letter. Fish is 
 not for the Fountain or the walk back. Coming from Lake Hylia can leave the River owl and the
 River-side Domain introduction for later. In new seeds, neither first visit nor a late diving win
 resets the quest from the Letter-reading step onward. The first prize and win record are unchanged.
-These guards have not been played and do not repair old saves. On older seeds, take the River route
-and win the diving game **before** handing over the Letter
+On Longshot 4.1.0, Kareem reproduced the blockage before the fix. With the fix he could pass
+after a late diving win, and the late child visit from the River also worked. Existing blocked
+saves are not repaired. On older seeds, take the River route and
+win the diving game **before** handing over the Letter
 ([story order and limits](../plans/rounds/r30-king-zora.md)).
 
 With dungeon rewards shuffled, the closed Door uses the three owned Stones rather than child boss
@@ -542,9 +562,13 @@ Kareem verified Saria before Darunia and the Step03 escape/reload controls on Lo
 
 **Richard and Cojiro.** In new seeds, Richard can be found at night once the world clock has started.
 Neither Zelda's Letter nor opening the Kakariko mountain gate is required. Richard's quest enables the owner's
-normal search schedule and the roaming dog without opening the mountain gate. The reward and repeat handling stay
-unchanged. This change has native-data and synthetic coverage, but has not been played
-([story-gate record](../plans/rounds/r30-story-gates.md)).
+normal search schedule and the roaming dog without opening the mountain gate. For the first reward,
+any white dog following you will do. With the clock set to night on Longshot 4.1.0, Kareem
+found the owner at her search spot and got the reward once. In a separate development build
+he tried the white dog on the Market entrance road. The owner accepted it, the dog stopped
+following and the shuffled reward arrived. She refused a brown dog. She leaves after the reward, so Kareem
+could not bring her a second white dog. Later rewards still require Richard.
+[Quest access](../plans/rounds/r30-story-gates.md) · [White dogs](../plans/rounds/r30-richard-white-dog.md)
 `Cojiro Access` also requires `Epona`: Kareem found in game that
 woken adult Talon stays until Epona is freed from Ingo. Sources: `remake/child_market.toml`, `remake/gifts.toml`.
 

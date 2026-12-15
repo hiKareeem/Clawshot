@@ -43,6 +43,8 @@ Synthetic tests cover the five pairs, all Dad routes, single-tier and absent sel
 colour resets, unrelated dialogue and composition with other message writers. The dump tests additionally
 check the original language archives; these and play are separate from the focused synthetic checks.
 
+The early status and checklists below predate the [played results](#played-results).
+
 **Two minutes, Longshot 4.1.0, game 1.1.1, not yet played on this branch.** Use a private Gift-shuffled build,
 100-token progression allowed, six distinct recognizable rewards, a fresh zero-token child save at the House,
 no mask and no prior Dad conversation. Keep the six expected names from that build for the checker.
@@ -53,3 +55,14 @@ no mask and no prior Dad conversation. Keep the six expected names from that bui
    must show the Fifth Son's 10 reward and the distinct 100 reward, both highlighted. Advance any pages;
    no clipping, colour bleed or grant. Confirm zero tokens and the runtime `mods:` load for the active
    `Mals/<language>.Product.110.sarc.zs` from this build.
+
+## Played results
+
+**15 December 2026 · Longshot 4.1.0 · House of Skulltula at zero tokens**
+(`ea31bf3fab5b43cb3d1f8a18563b6720363d0818`). Kareem passed the reward-preview check:
+“Perfect, this is so much better.” It covered the five cursed sons' own rewards from 10 through
+50 tokens and the father's next reward and 100-token reward after the introduction.
+
+This was a check of the conversations before collecting any tokens, not a transcript of each line.
+It did not test collecting the rewards, the father's later prompts, repeat payouts, reloading or
+every language.

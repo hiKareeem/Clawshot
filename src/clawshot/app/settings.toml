@@ -38,7 +38,7 @@ label = "Master Sword shuffle (experimental)"
 kind = "boolean"
 group = "Items"
 # Played evidence: plans/rounds/r19-sword.md, final v4 acceptance (2026-11-20, Longshot 3.0.0 stable).
-help = "Off by default; needs shuffled chests and Free time travel on for now. The pedestal's first pull gives a shuffled item instead of the Master Sword. Unless you choose the Master Sword as a starting item, adult Link must find it in a shuffled chest. The pedestal still moves Link between ages. Played on Longshot 3.0.0: pulls without the sword, finding and using it in a chest, and pulls with it. Rauru's existing get text now also names the pedestal item separately; that deferred receipt is built, not played."
+help = "Off by default; needs shuffled chests and Free time travel on for now. The pedestal's first pull gives a shuffled item instead of the Master Sword. Unless you start with it, find the Master Sword in a shuffled chest. You can find it as a child but use it only as an adult. The pedestal still moves Link between ages. Played on Longshot 3.0.0: pulls without the sword, finding and using it in a chest, and pulls with it. Rauru's reward message also names the pedestal item separately. On Longshot 4.1.0 with the short first pull enabled and Skip cinematics off, Kareem saw both rewards named. Returning to child and back gave no repeat."
 enabled_when = [{ key = "shuffle", contains = "Chest", reason = "Shuffle chests to move the Master Sword." }]
 [shuffle_trade_items]
 label = "Trade items anywhere"
@@ -201,17 +201,17 @@ help = "Off by default. Skip the bridge farewell movie and gift animation, givin
 label = "Shorten the Great Deku Tree's story after Gohma (experimental)"
 kind = "boolean"
 group = "World"
-help = "Off by default. Skip the story scenes and dialogue before the dungeon reward. The blue warp, reward animation, menu and the Great Deku Tree's farewell still play. Pick up the separate boss heart reward in Gohma's room. Not yet played."
+help = "Off by default. Skip the story scenes and dialogue before the dungeon reward. The blue warp, reward animation, menu and the Great Deku Tree's farewell still play. Pick up the separate boss heart reward in Gohma's room. On Longshot 4.1.0 with Skip cinematics off, Kareem got the normal and shuffled dungeon rewards in separate games. Mido and Saria's scenes still played on the way out. Taking the warp again did not repeat the story or rewards. You may see brief camera cuts before the reward. This option leaves the path conversation unchanged. Once, on a save where Link had already visited Zelda but the forest was still closed, Mido spoke from off screen. The cause is unknown."
 [skip_zelda_courtyard]
 label = "Skip Zelda and Impa sequence (experimental)"
 kind = "boolean"
 group = "World"
-help = "Off by default. Complete the normal courtyard arrival with its two assigned checks and Impa's Field send-off; does not skip Egg/Talon/guards or grant starting items. Kareem passed both reward arms and Save/Continue on Longshot 4.0.0 with its Skip cinematics setting on. That runtime setting off remains unplayed."
+help = "Off by default. Complete the normal courtyard arrival with its two assigned checks and Impa's Field send-off; does not skip Egg/Talon/guards or grant starting items. During development, Kareem got Zelda's Letter with either Zelda's Lullaby or a shuffled song on Longshot 4.0.0 (Skip cinematics on) and 4.1.0 (off). On 4.0.0 the rewards did not repeat after Save/Continue. On 4.1.0 the shuffled song worked in Hyrule Field and both rewards survived a reload."
 [skip_first_master_sword_pull]
 label = "Short first Master Sword pull (experimental)"
 kind = "boolean"
 group = "World"
-help = "Off by default. Shorten the first pull, Chamber of Sages and first adult Sheik meeting. Keep the separate pedestal and Rauru rewards, adulthood and story progress. Does not grant Prelude, complete Forest or change later time travel. Separate from Fast start. Kareem played the first-pull and later Prelude cases on Longshot 4.0.0 with the runtime's Skip cinematics ON; OFF and the swordless second pull remain unplayed."
+help = "Off by default. Shorten the first pull, Chamber of Sages and first adult Sheik meeting. Keep the separate pedestal and Rauru rewards, adulthood and story progress. Does not grant Prelude, complete Forest or change later time travel. Separate from Fast start. During development, Kareem played the first pull and later Prelude lesson on Longshot 4.0.0 (Skip cinematics on) and 4.1.0 (off). On 4.1.0 with the sword shuffled, he saw the pedestal notice, returned to child and pulled again without the sword. Neither reward nor its message repeated. Link may face away during the messages."
 [event_item_models]
 label = "Show shuffled items in events"
 kind = "boolean"

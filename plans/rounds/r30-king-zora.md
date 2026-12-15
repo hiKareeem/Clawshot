@@ -1,5 +1,7 @@
 # Child King Zora — late diving win and River visits
 
+The early status and checklists below predate the [played results](#played-results).
+
 0.3.12, game 1.1.1 (e0f3ccfa), Longshot 4.1.0. **Built, not played.** The maintainer requested guards on the diving prize and late River visits from Water `Step06` onwards. This is an always-on event-flow fix for newly generated mods, not a new setting, placement rule, adult passage change or repair for an already regressed save.
 
 ## Diagnosis
@@ -49,3 +51,14 @@ Follow-up: scoped `uv run ruff format --check --diff` and `uv run ruff check` pa
 4. Walk into the Fountain again, Save/Continue there, then walk back past the King and exit toward the River. The clear and item must persist. No warp, age change or movement cheats during the row. Map transition alone is not a pass. Drop a repeat minigame before either crossing.
 
 **Late visits — 4 minutes, drop before the diving row.** Private `king-zora` packet with both guards, owl skip off. Use a separate copy of the same library slot, child, staged at the Field end of the River with the room 13 help flag and MeetImpa set, `Step07`, Letter demo played, both first-visit histories false and a playable Lullaby. Capture both mod-load lines. Trigger the owl, then enter the Domain through the waterfall. Require both first visits, no stuck fade or loss of control, Water still `Step07` after each, and passage on foot to the Fountain and back. Verify `Dm_ZoraRiver_0000` and `Dm_Zora_0000` histories persist and neither scene repeats. This does not play the adult or no-guide variants.
+
+## Played results
+
+**13 December 2026 · Longshot 4.1.0 · King Zora after diving.** Kareem reproduced the blockage
+before the fix (`1a30b6f28d47d2cf33ebda06e4227f2cdc47f91a`). With the fix
+(`ab7d4de88231d9d7c7fbe756d2f03b806a031a1e`), he could pass even when he won the diving game
+after delivering Ruto's Letter. The late child visit from the River also worked. This did not
+cover an adult arrival or a visit without meeting the guide.
+
+These visits did not cover every later quest step. The fix prevents a rollback in new seeds;
+it does not repair an already blocked save.
