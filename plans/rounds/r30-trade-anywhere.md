@@ -937,3 +937,31 @@ files. One worker, BelowNormal/windowless, fresh successful process query and
 all dump variables unset. The native-only writer-pair, digging-composition and
 fairy-price dump files were inspected but not run. No dump-tier tests, seed
 build, staging, boot or game run; no product/settings/resources/version change.
+
+## Native hatch control and receipt observation: boot only
+
+The maintainer reports both new private rows reached their maps on Longshot
+4.1.0 with Skip cinematics off and no crash:
+
+| Row | Boot map | RomFS files loaded |
+|---|---|---|
+| Native Egg control, trade off | Hyrule Castle, child | 191 |
+| Instrumented chest receipt | Kakariko Village, child | 205 |
+
+Both boot logs attribute GameDataList, GetPouchContent, Dm_SY_GetInEvent and
+Goto_HyruleCastle to the mod. This is **BOOT ONLY**, not a played receipt,
+initializer or hatch result. Child/both remains held. No morning requirement
+has been established; the earlier morning premise was unverified, not a
+maintainer fact or a native-file finding.
+
+Each row still requests a pause-menu Save immediately after the get and
+another past the native area. The maintainer's stable-write watcher retains
+the entire private save folder after every write, including all autosaves:
+the player need not remain paused for a capture command. The maintainer will
+supply the immutable played saves and actual runtime logs for diagnosis.
+
+The packet-only observer and compiled chest callers passed **95 synthetic
+cases at one worker**. Scoped Ruff, six Python syntax parses, two PowerShell
+syntax parses and the read-only immutable-input preflight passed. No native
+build, staging or game was run by this track for that handoff; preparation,
+settings application and these boot observations belong to the maintainer.
