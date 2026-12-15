@@ -6,10 +6,11 @@ Research target: supported build `e0f3ccfa`, normal child courtyard arrival thro
 
 **Provisional maintainer decision, 12 December 2026 (Kareem may overturn):** `skip_zelda_courtyard = false`; label **Skip Zelda and Impa sequence (experimental)**. Help: complete the normal courtyard arrival with its two assigned checks and Impa's Field send-off; does not skip Egg/Talon/guards or grant starting items. The implementation must stay easy to move between settings surfaces.
 
-**Played status:** Z1–Z3 **PLAYED PASS with `skip_cinematics=true` only**, Kareem,
-12 December 2026, Longshot 4.0.0. These remain valid for his actual runtime configuration,
-but **`skip_cinematics=false` is unplayed**. Optional Z4/Z5 remain unplayed. The option
-remains provisional and default off; the minimal OFF replay plan is below.
+**Played status:** Z1–Z3 **PLAYED PASS with `skip_cinematics=false`**, Kareem,
+15 December 2026, Longshot 4.1.0. The earlier 12 December Longshot 4.0.0 skipper-on
+passes remain valid historical evidence. The new OFF observations and checklist
+limits are recorded below; they do not certify every runtime or reward assignment.
+Optional Z4/Z5 remain unplayed. The option remains provisional and default off.
 
 Premise corrections:
 
@@ -227,6 +228,10 @@ those static tests nor the ON-config gameplay establishes its OFF-config runtime
 
 ### Minimal replay with `skip_cinematics=false` — 7 minutes
 
+This is the pre-play replay plan. The later OFF acceptance below supersedes its
+unplayed status and the earlier missing music/song-response reports, not its
+remaining measurements or optional checks.
+
 Replay only the two reward arms and the other-song arm's continuation, not the long
 native sequence, another ON control or optional Z4/Z5. No new seed, placement, save edit
 or product code is needed. The stager now forces the developer setting off for new rows.
@@ -355,3 +360,48 @@ not either writer or the deferred child-trade rule.
 After this metadata edit, all **9 writer-audit synthetic tests passed in 1.33 seconds**
 with one worker; scoped format and lint passed. The native profiles remain unrun.
 
+## Skipper-OFF acceptance — Kareem, 15 December 2026
+
+**Z1-OFF and Z2/Z3-OFF: PLAYED PASS**, Longshot 4.1.0, source `4f722ba1`.
+Both isolated staged profiles explicitly retain `skip_cinematics=false`; the
+maintainer also reports that setting during play. These reuse the frozen packets
+and pristine baselines, not a rebuilt merged-base seed. The earlier ON plays used
+4.0.0, so this is a new qualified runtime result, not a same-version timing experiment.
+
+Kareem called Z1 "Perfect, this'll be so nice to have." For Z2/Z3 he reported the
+assigned warp song playing after the Field arrival, declining its warp, reloading
+with both rewards retained, and normal music and day/night cycling after the
+Market load. These are human observations; save flags do not prove usable notes,
+audible music, an advancing clock or a reload.
+
+Read-only copies of the three published checkpoints and their three working-save
+counterparts match byte-for-byte in each pair. Against the original baseline,
+both arms have Letter stock one, child age, Castle Complete, Door Step02, Fire's
+Kakariko NPC step, Field arrival and the courtyard/lesson/send-off histories.
+The native-assignment arm owns only its expected song; the alternative arm owns
+its assigned song without the native bonus. Fairy Ocarina stock remains one,
+Time Ocarina zero, the Field environment hold is clear and the Kakariko gate is
+still closed. These prove written source/story state, not how many windows played.
+
+Actual mod-load receipts identify both registries, `Goto_HyruleCastle`,
+`DoorOfTime` and `Clawshot_ZeldaCourtyard` in each new log. The second log also
+records Field, Market and Field again. The first checkpoint is at the native
+Field send-off X/Z; no invented starting reward or early adult progress is inferred.
+
+Checklist limits:
+
+- Arrival-to-control durations and exact movie/control intervals were not timed.
+- The reported song play, declined warp, reload, music and day/night cycle close
+  those earlier missing observations for this row; they do not establish a measured
+  30-second clock sample.
+- Pause-map opening, the exact Save/Title menu path and a deliberate courtyard
+  revisit to test another reward request were not separately described. Saved
+  one-stock rewards/history guards alone cannot prove those interactions.
+- Optional Z4/Z5, other Door modes, missing instruments, other reward kinds and
+  child-trade composition are not new played coverage. Child/both trade still
+  disables this skip by policy.
+- Native merged writer profiles and current-base whole-tree disabled-output parity
+  remain owed; the old frozen-packet plays do not replace them.
+
+This update changes the round record only. No product/default/help change, pytest,
+native test, build, staging, game or lock action accompanied the read-only evidence.

@@ -206,9 +206,10 @@ no age/inventory/story cheats. Preserve exact runtime resource-load evidence
 for DoorOfTime, AllSage, Clawshot_FirstPull and both event registries, **plus**
 Kareem's visible/control/inventory observations and new private saved state.
 
-The feature remains provisional and default-off on this branch. Played evidence
-below is limited to Longshot's cinematic skipper **on**; the required skipper-off
-replays and outstanding swordless repeat-pull row are listed at the end.
+The feature remains provisional and default-off on this branch. The original
+played evidence below is qualified to Longshot's cinematic skipper **on**.
+The later skipper-OFF acceptance records A and C on 4.1.0; the distinct standalone
+B/B2 replay profile and the remaining checklist limits are not silently certified.
 
 ## Played observations and saved-state diagnosis — 12 December 2026, skipper on
 
@@ -379,3 +380,54 @@ and lint passed. Each command used one worker and finished below two minutes.
 Native marked cases, serial native profiles and current-base output parity were
 not run. The file-only replay admission checks pins without staging or claiming
 runtime evidence.
+
+## Skipper-OFF A/C acceptance — Kareem, 15 December 2026
+
+**A-OFF and C-OFF: PLAYED PASS**, Longshot 4.1.0, source `4f722ba1`,
+with explicit `skip_cinematics=false` in each isolated profile. Frozen packets
+and original baselines were reused. This is not a same-version comparison with
+the earlier Longshot 4.0.0 skipper-on plays or a new merged-base seed build.
+
+For A, Kareem reported: "Everything as expected, no Prelude, same on reload."
+For C: "Prelude scene plays, usable, no extra scenes or repeat. Prelude works."
+The actual lesson/usability, absence of extra scenes and A's reload are human
+observations, not conclusions from inventory Bools.
+
+Read all three published checkpoints and all three working-save counterparts per
+arm; each published/working pair is byte-identical. A's earliest automatic slot is
+still child, before either grant; it is not a failed adult result. The later adult
+automatic and manual saves have Master Sword and Light reward stock one, both owned,
+all six first-pull histories true, Door/Light Complete and AllSage/Forest Step01.
+Prelude ownership, get, scene history and area completion remain false. The original
+baseline had neither source reward and none of those first-pull histories.
+
+C starts from the documented adult, Forest-complete library baseline, not a new
+first pull or a played Forest clear. All its resulting checkpoints newly set
+Prelude ownership/get, lesson history and the native Prelude-area completion flag.
+Existing sword/reward stocks remain one and earlier first-pull histories remain
+set. Song ownership uses the explicit Bool fields, not a nonexistent Int stock.
+These are written-state corroboration; capped stock alone cannot count prior grants.
+
+The A log loads both registries, `DoorOfTime`, `Clawshot_FirstPull` and `AllSage`;
+its actual maps are child Market, child SageRoom, adult SageRoom and adult Market.
+C loads the relevant `AllSage` caller and registries in adult Market. No overridden
+file receipt is invented for its unchanged native lesson: Kareem's scene observation
+and newly set native flags establish that part of the result.
+
+Checklist limits:
+
+- Exact durations, A's separate pause/map and Temple-music checks, and a deliberate
+  pre-Forest pedestal-refusal interaction were not individually described.
+- A's reload is explicitly reported; exact menu buttons and an independent
+  cold-load trace are not claimed from the saved files.
+- C's scene and usable song are explicitly passed; its optional Save/Title/Continue
+  step was not reported.
+- The standalone shuffled B/B2 OFF profile was not among these plays. The separate
+  combined pedestal-notice packet already has its own played child/back repeat
+  pass, not a retroactive run of this older standalone profile.
+- Native merged writer profiles and current-base off-output parity remain owed.
+  Other reward assignments, every opening combination and runtime independence
+  are not certified by A/C.
+
+Only this round record changed. No pytest, native test, build, staging, game or
+gate lock was run while reading and recording the played evidence.

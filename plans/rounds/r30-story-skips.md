@@ -1,9 +1,11 @@
 # Post-Gohma Great Deku Tree story
 
-Built, **not played**. Kareem asked to shorten the Emerald sequence. The maintainer approved the
-narrow cut below for testing, not release. **Kareem: approve the proposed `skip_deku_tree_story`
-name, “Shorten the Great Deku Tree's story after Gohma (experimental)” and default off?**
-The provisional [World switch](../../src/clawshot/app/settings.toml) and `--skip-deku-tree-story`
+All planned hand rows are now **PLAYED PASS for 0.3.13**. Kareem accepted
+the brief camera cuts as a cosmetic and closed that question.
+Kareem asked to shorten the Emerald sequence. This record describes the
+narrow cut and its now-complete hand coverage; release-gate status remains
+separate. The existing [World switch](../../src/clawshot/app/settings.toml)
+and `--skip-deku-tree-story`
 are independent of Fast start's first meeting, Saria's bridge farewell and reward shuffle.
 
 ## Static trace (1.1.1, e0f3ccfa)
@@ -97,14 +99,16 @@ No Ruff, full suite, dump tests, seed builds, browser or game during the stream.
 compare complete off output for identical seed/settings against `1a30b6f2` (including spoiler and
 play note), run gates and play the rows. Off byte identity is expected, not measured.
 
-## Private hand rows — not staged, 12 minutes maximum
+## Initial private hand-row plan — 12 minutes maximum
 
 Longshot 4.x, game 1.1.1, isolated slot 3, no inventory/event/quest cheats. Record actual version,
 revision, seed/settings, named expected items and before/after stock privately. Require runtime mod-load
 receipts for `Event/EventFlow/Dm_SY_BancChange_EscapeDungeon.bfevfl.zs` and
 `Event/EventFlow/Dm_Kokiri_0130.bfevfl.zs`, plus the pickup's changed placement when shuffled.
-The library has **no pre-Gohma slot**. `child-deku-tree-gohma-beaten` is already at the blue warp;
-it cannot prove the boss outro or that a fresh heart was collectible.
+The initial library had **no pre-Gohma slot**. A later naturally played
+watcher snapshot supplied the fresh-kill row without rewinding flags or
+fabricating a fight. The older `child-deku-tree-gohma-beaten` source
+remains useful only for the native-award return.
 
 1. **First clear, 6 min.** Packet `story-first`: new private child save immediately before Queen
    Gohma with sword, shield and loaded Slingshot, first boss win/heart/warp still pending, bridge
@@ -125,3 +129,132 @@ it cannot prove the boss outro or that a fresh heart was collectible.
    Kaepora and Saria skips off. Take the warp. Same short lead-in, one Emerald and menu, native
    farewell and control; check Forest Complete and normal Castle initialization. Do not count this
    row as a fresh kill or pickup check.
+
+## Played first returns — Longshot 4.1.0, cinematics skipping off
+
+Kareem played the private packets from `b500d3a86661414581c9ac7898251ce3bc5956f2`.
+
+### Fresh kill and moved rewards
+
+Kareem reported: “Great, everything worked as expected. Did not approach
+Mido/Saria for the next cutscene, assuming that's part 2.”
+The reported screenshot shows the Hammer at the floor pickup beside the
+reward pickup and blue warp. This row starts before the boss dies, unlike
+the native-award source.
+
+The newest persisted forest-path save passes the complete moved-row proof
+list: Gohma defeat and BossOut true; all five outside histories true;
+Forest Complete; one Hammer and one Goron Ruby; no Kokiri Emerald; the
+floor placement collected; Mido's follow-up still false.
+Castle remains Complete, and both Saria histories were already true in
+this row's natural source. Those pre-existing states do not prove a new
+Castle initialization or first bridge farewell.
+
+The earlier arrival save also qualifies, while the pre-warp autosave
+has the Hammer but no outside award. The untouched staged baseline is
+not a played save. Continuation preparation selects the last-written
+qualified persisted save and records every candidate's times and hashes;
+it does not assume that play overwrites the staged slot number.
+
+### Native Emerald return
+
+Kareem reported: “Same, a few flash cuts between the Deku Tree and Link
+(first frame of each cutscene I think) then reward granted, final cutscene
+skippable, saved again in the path before Mido/Saria.”
+
+Both persisted copies pass the native-row proof list: Gohma defeat and
+BossOut true; all five outside histories true; Forest Complete and Castle
+Step01; one Kokiri Emerald, no Ruby or Hammer; the optional floor heart
+and placement remain uncollected; Mido and both Saria histories remain
+false. The most recent copy is selected for the separate exit row.
+
+### Runtime proof and limits
+
+The played logs match the intended InsideTheDekuTree starts and private
+profiles: 172 RomFS files for the moved row, 131 for the native row.
+Both contain explicit `mods:` load receipts for
+`Event/EventFlow/Dm_SY_BancChange_EscapeDungeon.bfevfl.zs` and
+`Event/EventFlow/Dm_Kokiri_0130.bfevfl.zs` from their own mods.
+The moved row also loads its changed InsideTheDekuTree placement.
+This is not borrowed load evidence from another profile.
+
+**Rows 11 and 12: PLAYED PASS for the first-return rows as reported.**
+The saved facts establish receipt and completion, not every transient
+camera, live effect or menu frame independently. The native row explicitly
+establishes that the retained final scene is skippable in this run.
+The reported brief camera cuts are recorded as a cosmetic observation,
+not a reported failure. No camera or timing code is changed by this record.
+
+The continuation outcomes below complete the planned hand coverage.
+Full default-off output identity and the release gates are separate and
+are not claimed by these hand results.
+
+### Camera-join interpretation
+
+In both written arms, caller Event8, Event315 and Event245 are plain
+history writes with unchanged successors. They do not enter 0080, 0095
+or 0090, so those removed scenes' opening frames are not a supported
+explanation. Event2 still enters the actual reward scene, 0130.
+
+The two 0130 graphs have the same cameras, fades, waits, forks and joins;
+normalizing the award actor, grant and Notes target removes their item
+differences. Tree cuts C01/C02 and Link cuts C04/C05 retain native camera
+operations such as Event144 and Event131, while the seven dialogue arms
+are now one-frame waits. The retained shots also have longer waits and
+animation arms: the files do not demonstrate literal one-frame shots.
+
+**Inference:** Kareem's brief glimpses are likely those retained 0130
+camera cuts without their dialogue, not heads of the bypassed stories.
+Which frames he saw cannot be established without captured frames.
+Row 11 has the same joins even though only row 12 called them out.
+
+**Kareem's decision:** “Nah, keep the flash cuts.” Accepted cosmetic,
+closed; no camera or timing change is requested. The static trace did not
+establish a small demonstrably safe removal.
+
+### Continuation preparation and subsequent play
+
+The maintainer built and staged both continuations and booted each on
+Longshot 4.1.0 with crash count zero: exit uses the native-award source
+and 131 RomFS files; repeat uses the moved-award source and 172 files.
+Those initial boots were not play; the results below supersede BOOT ONLY.
+
+The operator budgets are three minutes for exit and four for repeat.
+Debug Teleport reaches the dungeon entrance, not the boss room. The
+world data describes five room transitions and two torch/fire-source
+gates, plus Slingshot and shield gates, on a first traversal; that does
+not prove which mechanisms need repeating in this already-cleared save.
+Before play, the approximately two-minute walk was only an operator
+estimate. Kareem subsequently reported “two drops, like 30 seconds, no
+problem.” The four-minute row budget was ample in that run; no author-run
+timing or boot was used to measure it.
+
+## Played continuations — Longshot 4.1.0
+
+Kareem played both continuations from the same frozen code and private
+packet as the first-return rows.
+
+**Row 21, exit: PLAYED PASS.** “Mido/Saria cutscene and Saria farewell both
+play correctly, Made it to the Field.” The newest persisted save is in
+HyruleField_Child, with 0145, Mido's completion flag, Saria's warp flag
+and both 0150/0155 histories true. Forest remains Complete; the one
+Emerald remains, with no Ruby or Hammer, and the optional floor heart
+remains uncollected. Castle remains Step01. The owl histories were already
+true in the source: reaching the Field does not prove a fresh first owl
+meeting. The matched 131-file runtime log loads the own-profile
+Goto_HyruleCastle and 0150/0155 flows.
+
+**Row 22, repeat: PLAYED PASS.** “Gohma's room empty, hammer/ruby in
+inventory, took the warp, landed in front of the Tree without any
+cutscenes/repeats. Walk is two drops, like 30 seconds, no problem.”
+The persisted forest save retains one Hammer and one Ruby, no Emerald,
+the collected floor placement, Gohma/BossOut and all outside histories;
+Forest and the previously completed Castle quest remain Complete.
+Its matched 172-file runtime log loads the own-profile escape flow.
+Mido/0145 are also complete in the end save; that saved fact is not used
+to invent an additional narrated observation.
+
+Together with rows 11/12, these finish the planned hand proof of the
+current Deku Tree story skip: initial defeat/receipt, native award,
+persistence, repeat arrival, preserved follow-up and exit.
+The accepted camera cuts are not an outstanding fix.
