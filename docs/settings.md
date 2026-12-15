@@ -629,7 +629,7 @@ uses the early caller handoff described below ([scene checks](../plans/rounds/r1
 | `--no-cheap-deku-shield` | Disables that independent discount. |
 | `--shop-slots 0..8` | Default 8: first N native shelf indices in each ordinary shop; remaining stock unchanged. |
 | `--scrub-prices vanilla` | Default: keep native prices for one-time sales and the summoned scrub. |
-| `--scrub-prices fixed --scrub-price 10` | With **Scrub** shuffle, pay the chosen fee (0–1000 rupees) for each of the four one-time sales and every offer from the scrub summoned by a Scrub Business Seed. |
+| `--scrub-prices fixed --scrub-price 10` | With **One-time scrub sales** on, pay the chosen fee (0–1000 rupees) for each of the four one-time sales and every offer from the scrub summoned by a Scrub Business Seed. |
 | `--fairy-prices vanilla` | Default: retain the six Great Fairy fees, 25/50/100/200/300/500 rupees. |
 | `--fairy-prices fixed --fairy-price 10` | One fee, 0–1000 rupees, at **all six fountains**, even without Gift shuffle. Unlike scrubs, unshuffled fairy gifts change too. |
 
@@ -639,7 +639,7 @@ requirement and the native 200/500/1000 wallet capacities, retaining release, re
 gates. These fields replay through CS1. The 10-rupee Kokiri shield/nuts purchase and restock were
 observed. That purchase did not test partial shelves or fixed scrub fees.
 
-With **Scrub** shuffle off, even a saved fixed fee has no effect. The summoned scrub keeps its
+With **One-time scrub sales** off, even a saved fixed fee has no effect. The summoned scrub keeps its
 usual stock and purchase requirements. Its offers are not guaranteed supplies in logic or the tracker.
 Other repeat vendors keep native prices, including the price of buying a Scrub Business Seed.
 On an adjusted save on Longshot 4.1.0 with **Fixed fee** set to 10, Kareem saw every offer
@@ -713,7 +713,7 @@ location UI and required for the Field map. Like the Saria skip's Kokiri Forest 
 also reveals the area's pause map before the first visit. This new-game minimap/full-map correction
 still awaits in-game verification; existing saved visit state is not migrated.
 
-The optional, default-off `kaepora` fast-start selection remains **experimental**, including under
+**Skip Kaepora's introductions** is experimental and off in both Defaults and Recommended.
 It skips the later introductions, including the camera moves and fly-aways, but keeps flight offers
 and travel. The following 3.0.0 observations describe the earlier, shorter conversations.
 On Longshot 3.0.0 stable (2026-11-19/20), Kareem played the castle arrival: no speech, a short
@@ -763,12 +763,13 @@ This does not skip the first meeting with the Tree or Saria's bridge farewell.
 `--no-skip-deku-tree-story` restores the full story. On Longshot 4.1.0 with Skip cinematics
 off, Kareem received the Emerald normally and a different dungeon reward when shuffled.
 You may see brief cuts between Link and the Tree before the reward. The final scene was
-skippable. The later path conversation still plays in full. Mido can be out of view while
-speaking. Saria's farewell still played on the way to Hyrule Field. Taking the warp again
-with shuffled rewards repeated neither the story nor the rewards.
+skippable. Saria's farewell still played on the way to Hyrule Field. Taking the warp again
+with shuffled rewards repeated neither the story nor the rewards. This option leaves the path
+conversation unchanged. Once, on a save where Link had already visited Zelda but the forest
+was still closed, Mido spoke from off screen. The cause is unknown.
 [Story skip checks](../plans/rounds/r30-story-skips.md)
 
-`--skip-saria-farewell` (app: **Skip Saria's bridge farewell**) is off by default.
+`--skip-saria-farewell` (app: **Skip Saria's bridge farewell (experimental)**) is off by default.
 It skips both the bridge farewell movie and its animated gift, then gives that location's
 actual reward through the normal get window. It preserves the source's completion flags
 and native travel/lighting continuation. `--no-skip-saria-farewell` restores the native sequence.
@@ -888,7 +889,7 @@ with another item; they are checked against the written files only ([record](../
 
 ## Dungeon rewards and Ganon's Castle bridge
 
-`--dungeon-rewards` (app: **Dungeon reward shuffle**) is experimental and off by default.
+`--dungeon-rewards` (app: **Dungeon reward shuffle (experimental)**) is off by default.
 It shuffles the three Spiritual Stones and six medallions only among their nine reward
 slots, including Rauru's Light Medallion on the first sword pull. Rewards cannot go
 to chests, gifts, shops or Skulltulas, and other items cannot occupy reward slots.
@@ -1057,7 +1058,7 @@ look the same as before.
 
 It requires two existing settings ([Master Sword play record](../plans/rounds/r19-sword.md)):
 
-- **Chest shuffle.** Without `Chest` the settings are refused everywhere: a settings string, the
+- **Chests**. Without `Chest` the settings are refused everywhere: a settings string, the
   command line, `--print-settings` and the app.
 - **Free time travel** (`--logic free_time_travel=true`, or the app's **Free time travel**
   switch). Natively an adult returns to child only after the Forest Temple, which an
@@ -1207,7 +1208,7 @@ item pool, access rules or when a pickup counts as collected. In one check on **
 Which pickup lost the rupees, and whether this shares the original no-appearance fault's cause,
 are not established. [Played evidence and limits](../plans/rounds/r29-fortress-guards.md#played-paired-follow-up--9-december-2026).
 
-The experimental `--dungeon-items all_anywhere` (UI: **All dungeon items anywhere**) also
+`--dungeon-items all_anywhere` (UI: **All dungeon items anywhere (experimental)**) also
 releases maps, compasses and boss keys, including Ganon's Castle's boss key, into supported
 shuffled chests. It is off in defaults and both presets. Source-bound grants write only the
 intended dungeon's saved ownership flag, never the standing dungeon's. Both pickup messages

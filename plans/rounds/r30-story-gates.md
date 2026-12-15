@@ -282,16 +282,15 @@ with the earlier version (`1a30b6f28d47d2cf33ebda06e4227f2cdc47f91a`).
 - **Buying bombs.** Before the fix, the Kokiri Shop refused bombs but sold Bombchus. With a bag
   and the fix, Kareem bought five bombs before finishing Dodongo's Cavern. He lacked the rupees
   for a second purchase. Without the Bracelet he couldn't use the bombs, but Bombchus worked.
-  In the Market Bazaar with no bag, he saw “You need a Bomb Bag before you can buy bombs.”
-  No rupees were taken. With a bag, he filled it to 20 and got “not enough room”. In the Goron
-  Shop he reached 30 (“bag is full”) and 40 with the larger bags. This did not cover every shelf,
-  another Kokiri purchase or reloading.
+  In the Market Bazaar without a bag, he saw a warning that he needed a Bomb Bag. No rupees were
+  taken. With a bag he bought bombs and was refused more at 20/20. In the Goron Shop he saw 30/30
+  and 40/40 and was refused more at 30/30. This did not cover every shelf, another Kokiri purchase
+  or reloading.
 - **Bombchu Bowling.** Without a bag: “You need a Bomb Bag to play Bombchu Bowling.” With one he
-  could play and won a Blue Rupee. The announcement still described a rupee that “holds 30 bombs”
-  and offered the Blue Rupee again. He did not report a second win here; the offer does not prove
-  a duplicate payout. See the [later prize text check](r30-bowling-prize.md) for the separate fix.
+  could play and won the first shuffled prize. The announcement incorrectly described a capacity
+  of 30 bombs and offered the first prize again. He did not report a second win here; the offer
+  does not prove a duplicate payout. See the [later prize text check](r30-bowling-prize.md).
 - **Finding Richard.** With the clock set to 21:00, the owner walked home in the earlier version.
-  With the fix she was at the search spot. Kareem found Richard on the left among three white dogs
-  in the alley and received the Purple Rupee once, with no repeat. That position is not guaranteed.
+  With the fix she was at the search spot. Kareem received the assigned reward once, with no repeat.
   No independent gate check or reload was reported. Accepting another white dog was a
   [separate change](r30-richard-white-dog.md).

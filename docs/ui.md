@@ -197,7 +197,7 @@ A legacy Linux source build without `bin` is refused, as is a build for the othe
 Neither Hookshot nor Longshot has a macOS build (Longshot README,
 *What you need*: Windows 10/11 or Linux), so Play stays off there. Linux Play is **built, not accepted by
 the maintainers in game**; Linux Make verification does not certify the Linux UI.
-Windows app Play on **Longshot v3.0.0-rc.2** passed Kareem's 2026-11-13 seed-101 check:
+Windows app Play on **Longshot v3.0.0-rc.2** passed Kareem's 2026-11-13 app check:
 isolated saves, game options including Ocarina controls, shuffled rewards, Xbox prompts and reload.
 Later gameplay checks passed on **Longshot 3.0.0** and **3.2.0**, including story-scene rewards on
 2026-11-25 ([played results](../plans/rounds/r22-scenes.md#v2-played-acceptance-and-withdrawn-equipment-intervention)).
@@ -552,7 +552,7 @@ give the version, OS and whole UI error text (terminal error if it never opens).
   items; changing areas does not clear the old item-bar jam. New games initialize an empty nut slot (0/20);
   child Bow first followed by Boomerang use without a reload passed Kareem's 2026-11-12 check.
 - On **Hookshot 2.1.0**, ordinary text shows Switch button icons while a seed is loaded.
-  **Longshot v3.0.0-rc.2 showed Xbox prompts correctly** in Kareem's 2026-11-13 seed-101
+  **Longshot v3.0.0-rc.2 showed Xbox prompts correctly** in Kareem's 2026-11-13
   app check. Longshot merges button-prompt sizes into the mod's size table (Longshot README, *Mods*).
   The ocarina note interface is drawn separately.
 - Earlier seeds can also lose boss keys, maps and compasses moved to small chests inside their
@@ -560,7 +560,7 @@ give the version, OS and whole UI error text (terminal error if it never opens).
   and menus, boss-key credit, pickup indicator and normal boss-door opening passed in-game.
   Rebuilding cannot re-award opened chests.
 - Dungeon items stay in their own dungeon by default. **Small keys anywhere** moves dungeon chest keys
-  and the Well floor key to supported shuffled chests. Experimental **All dungeon items anywhere** also
+  and the Well floor key to supported shuffled chests. **All dungeon items anywhere (experimental)** also
   moves maps, compasses and boss keys, including Ganon's Castle's boss key. Pickup messages name the
   item's dungeon; the game's key counters still show only the dungeon you are in.
   [Dungeon-item settings](settings.md).

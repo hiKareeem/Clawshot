@@ -300,11 +300,12 @@ seller's Bombchus, Medigoron's replacement Knife) are not checks.
 Ruto's Letter at the bottom of Lake Hylia is one: until you hold it, Jabu-Jabu's Belly stays out of
 logic. So the tracker also lists these places in their area, tagged **vanilla**, with their usual item
 shown even in spoiler-free mode (your settings decide it, not the seed). They get the same in-logic
-styling, and the area heading counts them with the area's own checks. One counts as collected once
-the save shows you hold its item (or ever had it, for used-up items as above; Saria's Fairy Ocarina
-also counts once you hold the Ocarina of
-Time). If the save cannot tell, or a shuffled check could also give that item, it shows a square and
-you can mark it done. A few rows always need marking, because the save cannot tell which source gave the item: the
+styling, and the area heading counts them with the area's own checks. Usually a check counts as
+collected once the save shows you hold its item (or ever had it, for used-up items as above;
+Saria's Fairy Ocarina also counts once you hold the Ocarina of Time). For the eight bosses and
+Rauru, the saved reward scene counts instead, even when the reward isn't shuffled. If the save
+cannot tell, or a shuffled check could also give that item, it shows a square and you can mark it
+done. A few rows always need marking, because the save cannot tell which source gave the item: the
 Magic Bean salesman and Talon's bottle of milk when that gift is not shuffled.
 
 Only items that come from that one place, and that your seed's logic uses, are listed. For example:

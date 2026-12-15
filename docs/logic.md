@@ -161,10 +161,12 @@ carried to each cited wall; a Hammer hitting a growing fruit does not imply tran
 staircase chain. No global strength/rock policy changes. [Per-rule audit](../plans/rounds/r22-logic.md).
 
 **Lost Woods ↔ Goron City shortcut:** A normal arrow won't light the Bomb Flowers. On Longshot 3.2.0,
-Din's Fire opened the shortcut from both sides. Explosives and the Hammer still count. An adult
-can carry a Bomb Flower with the Bracelet, but a child can't pick up the flowers on this wall.
-On Longshot 4.1.0, Kareem opened it from Goron City as a child with a lit Deku Stick. This does
-not restore Din's Fire as a way to stop the rolling Goron.
+Din's Fire opened the shortcut from both sides. Logic accepts Din's Fire with magic, the Hammer
+as an adult, usable bag bombs or a found Bombchu pack with a Bomb Bag. An adult can carry a
+Bomb Flower with the Bracelet, but a child can't pick up the flowers on this wall.
+On Longshot 4.1.0, Kareem opened the shortcut from Goron City as a child with a lit Deku Stick.
+For the stick route, logic requires reaching the fire in Darunia's room as a child by playing
+Zelda's Lullaby. Din's Fire still doesn't count as a way to stop the rolling Goron.
 [Earlier checks](../plans/rounds/r24-goron.md#031-shortcut-results) · [Child route](../plans/rounds/r30-gc-woods-logic.md)
 
 **Adult Rolling Goron (0.3.1):** Bow alone no longer stops him in logic. Kareem's repeated arrows
@@ -201,8 +203,11 @@ accessible shop shelf without first beating King Dodongo. You still need room an
 The bag requirement follows the bombs, not the old Bazaar shelf. Child Link still needs the
 Bracelet to use them unless **Bag bombs without the Bracelet** is on. The separate Bombchu Shop
 shelves still wait for King Dodongo. At Bombchu Bowling, child Link needs a Bomb Bag and 10 rupees
-to play. The alley lends ten Bombchus; you don't need your own or the Bracelet.
-On Longshot 4.1.0, Kareem bought bombs at the Kokiri Shop, Market Bazaar and Goron Shop.
+to play. The alley lends ten Bombchus; you don't need your own or the Bracelet. Unlike the ten
+on loan, the Bombchus you win can open routes outside the alley. Logic can now count on them
+before you get the Bracelet or beat King Dodongo.
+On Longshot 4.1.0, Kareem bought bombs at the Kokiri Shop and Market Bazaar. At the Goron Shop
+he saw 30/30 and 40/40 and was refused more at 30/30.
 Without a bag, both the Bazaar bomb sale and Bowling were refused. With one he could play.
 [Shop and Bowling checks](../plans/rounds/r30-story-gates.md#played-results)
 
@@ -511,9 +516,9 @@ Child Link can pass King Zora both ways after delivering Ruto's Letter. Fish is 
 not for the Fountain or the walk back. Coming from Lake Hylia can leave the River owl and the
 River-side Domain introduction for later. In new seeds, neither first visit nor a late diving win
 resets the quest from the Letter-reading step onward. The first prize and win record are unchanged.
-On Longshot 4.1.0, Kareem saw the King block the exit on returning from the Fountain after diving.
-In the fixed version the King stayed aside, even after Save/Continue and on a late visit from
-the River. Existing blocked saves are not repaired. On older seeds, take the River route and
+On Longshot 4.1.0, Kareem reproduced the blockage before the fix. With the fix he could pass
+after a late diving win, and the late child visit from the River also worked. Existing blocked
+saves are not repaired. On older seeds, take the River route and
 win the diving game **before** handing over the Letter
 ([story order and limits](../plans/rounds/r30-king-zora.md)).
 

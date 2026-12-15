@@ -54,17 +54,11 @@ Follow-up: scoped `uv run ruff format --check --diff` and `uv run ruff check` pa
 
 ## Played results
 
-**13 December 2026 · Longshot 4.1.0 · King Zora after diving.** Kareem tried winning the first
-diving prize after delivering Ruto's Letter as a child. He started both versions from the same
-save before delivering the Letter, with the same shuffled prize.
-
-- Before the fix (`1a30b6f28d47d2cf33ebda06e4227f2cdc47f91a`), the King stayed aside immediately
-  after diving. Only after the trip to the Fountain and back did he return to the centre and block the exit.
-- With the fix (`ab7d4de88231d9d7c7fbe756d2f03b806a031a1e`), he stayed aside throughout, including
-  Save/Continue. Link could walk past him on the way back.
-- **Late River visit**, same fixed version: the King was already aside when the child arrived in the
-  Domain and never moved back. This covered the route after meeting the guide, not an adult arrival
-  or a visit without meeting the guide.
+**13 December 2026 · Longshot 4.1.0 · King Zora after diving.** Kareem reproduced the blockage
+before the fix (`1a30b6f28d47d2cf33ebda06e4227f2cdc47f91a`). With the fix
+(`ab7d4de88231d9d7c7fbe756d2f03b806a031a1e`), he could pass even when he won the diving game
+after delivering Ruto's Letter. The late child visit from the River also worked. This did not
+cover an adult arrival or a visit without meeting the guide.
 
 These visits did not cover every later quest step. The fix prevents a rollback in new seeds;
 it does not repair an already blocked save.

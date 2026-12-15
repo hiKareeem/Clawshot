@@ -173,7 +173,7 @@ folder there, plus the in-game result.
 **Known cosmetic issue, by game:** on **Hookshot 2.1.0**, button icons in ordinary text show Switch
 buttons instead of your controller's while a seed is loaded. Controls are unchanged. Do not delete the
 seed's resource size table or change seed bytes to restore icons.
-**Longshot v3.0.0-rc.2 kept Xbox prompts correctly** in Kareem's 2026-11-13 seed-101 app check.
+**Longshot v3.0.0-rc.2 kept Xbox prompts correctly** in Kareem's 2026-11-13 app check.
 It merges button-prompt sizes into the mod's table (Longshot README, *Mods*).
 
 ### Longshot 4 manual mods route
@@ -268,7 +268,7 @@ Copy generated files locally from your own dump; never redistribute the overlay.
 ## Publisher
 
 ```sh
-OOT_ROMFS=E:/Games/Hookshot/romfs uv run python -m clawshot.pack --settings <CS1> --seed 8 --out E:/OOTRemake/work/seed-8-next.zip
+OOT_ROMFS="$DUMP" uv run python -m clawshot.pack --settings <CS1> --seed "$SEED" --out "$OUTPUT_ZIP"
 ```
 
 `--romfs <path>` may replace `OOT_ROMFS`; either accepts a RomFS folder, a `.nup` or an `.nx` file. The publisher needs the read-only supported dump to compute
