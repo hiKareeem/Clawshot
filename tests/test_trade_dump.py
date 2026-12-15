@@ -4,11 +4,12 @@ from collections import Counter
 from copy import deepcopy
 
 import pytest
+from held_trade import HeldTradeSettings as Settings
 from test_event_registration import World, changed_dependencies, checked_entries, dump_events
 
 from clawshot.census.hints import flow_path
 from clawshot.formats import byml, evfl, rstb, sarc, zsdic
-from clawshot.generate import Settings, prepare
+from clawshot.generate import prepare
 from clawshot.generate import trade as policy
 from clawshot.generate.fill import shuffled_locations
 from clawshot.patch import bags, event_models, gifts, trade, trade_child, trade_receipts, trade_selector

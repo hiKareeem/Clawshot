@@ -514,10 +514,11 @@ By default, the Weird Egg, Zelda's Letter and the adult trading items stay at th
 native checks. Biggoron's final reward is still shuffled behind the native Claim Check.
 
 **Trade items anywhere (experimental)** (`shuffle_trade_items`, CLI
-`--shuffle-trade-items`) offers `off`, `child`, `adult` and `both`; the default is
-`off`. It requires shuffled chests and gifts. Child adds two source rewards
-(Cucco and Zelda's Letter); adult adds ten, starting with Pocket Cucco. Enabled
-families shuffle Cuccos directly, without Eggs or duplicate hatch rewards.
+`--shuffle-trade-items`) currently offers `off` and `child`; the default is `off`.
+It requires shuffled chests and gifts. Child adds two source rewards (Cucco and
+Zelda's Letter), without Eggs or duplicate hatch rewards. **Adult and both are
+refused** until Claim Check's receipt is repaired and played. Their dormant design
+adds ten adult tokens, starting with Pocket Cucco.
 
 Choose each held item from the **RB quick-select strip**, using By Type or Recently
 Selected. The visible Items grid does not expand or borrow equipment, bottle,
@@ -528,8 +529,8 @@ thawed. A source gives its assigned reward once, independently of other sources.
 Showing Zelda's Letter opens the Kakariko gate; the Mask Shop then uses that gate
 state, not a second copy of the Letter.
 
-With `adult` or `both`, adult ingredients do not spoil. Claim Check's native three-day
-wait remains. The first successful Claim Check receipt is intended to start that wait, not the
+The held adult/both design keeps adult ingredients fresh and Claim Check's native
+three-day wait. The first successful Claim Check receipt is intended to start that wait, not the
 Eyedrops exchange; collecting another copy does not restart it. Claim Check stays
 after the final reward. Fado moves slightly and one overlapping adult hostile
 Skull Kid is removed so both Lost Woods recipients remain usable.

@@ -48,16 +48,12 @@ def native_return():
 
 
 def composed(mode, kaepora):
-    settings = Settings(
-        shuffle=("Chest", "Gift"),
-        shuffle_trade_items=mode,
-        fast_start=("kaepora",) if kaepora else (),
-    )
+    settings = Settings(fast_start=("kaepora",) if kaepora else ())
     native = evfl.write(native_return())
     initial = gamedata.changes(gamedata.select(gamedata.load(), list(settings.fast_start)))
     legacy = initial.get(owl_skips.DEKU_RETURN, lambda data: data)(native)
     result = legacy
-    if "child" in families(settings.shuffle_trade_items):
+    if "child" in families(mode):
         result = child.progress_transform(FLOW, child.PROGRESS[FLOW])(result)
     return evfl.read(result), legacy
 

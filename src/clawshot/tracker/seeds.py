@@ -547,6 +547,9 @@ def load_seed(path: str | Path, *, index: Callable[[], Mapping[str, Place]] | No
     tokens = _token_sources(spoiler)
     scrubs = _scrub_flags()
     catalog = location_catalog()
+    from clawshot.generate.trade import location_names
+
+    trade_labels = location_names(settings.get("shuffle_trade_items", "off"), placements)
     checks = []
     added: list[tuple[str, ...]] = []
     unplaced = 0
@@ -571,6 +574,7 @@ def load_seed(path: str | Path, *, index: Callable[[], Mapping[str, Place]] | No
         if not same_version and kind == "gift" and _gift_track(name):
             untracked = True
         label = description.get("name") if isinstance(description.get("name"), str) else name
+        label = trade_labels.get(name, label)
         where = description.get("where") if isinstance(description.get("where"), str) else ""
         display = item_names.get(item) if isinstance(item_names.get(item), str) else item
         checks.append(

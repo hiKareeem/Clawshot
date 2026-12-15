@@ -4,6 +4,7 @@
 destinations = ["Chest", "NPC", "Song", "Cutscene", "Boss"]
 
 [child]
+cucco_source = "HC Malon Egg"
 source = "Native Goto_HyruleCastle/Event35 and Dm_HrlCastle_0050/Event59; canonical Cucco wakes Talon directly and his movie advances Step04. Malon's shuffled check never starts the native Egg hatch. Soldier009 Event6 accepts Cucco history, retaining been-caught and the ten-rupee fee. Kareem's Cucco decision, 2026-12-15."
 [child.sources]
 "HC Malon Egg" = "Chicken"
@@ -24,6 +25,7 @@ source = "Native Goto_HyruleCastle/Event35 and Dm_HrlCastle_0050/Event59; canoni
 "Market Mask Shop Storefront" = "'Kakariko Village Gate Open'"
 
 [adult]
+cucco_source = "Kak Anju as Adult"
 source = "Native trade_checks.toml source/consume identities and trade_availability routes; independent saved source flags and actual held inputs replace the scalar chain. Kareem approved persistent ingredients and Fado/Skull Kid presence changes, 2026-12-12. Native ages, thaw, Anju's Epona/Talon gates, the carpenter's free introduction and Claim's elapsed wait remain."
 [adult.sources]
 "Kak Anju as Adult" = "Pocket Cucco"
@@ -36,6 +38,9 @@ source = "Native trade_checks.toml source/consume identities and trade_availabil
 "ZD Trade Prescription" = "Eyeball Frog"
 "LH Trade Eyeball Frog" = "Eyedrops"
 "DMT Trade Eyedrops" = "Claim Check"
+
+[adult.check_names]
+"Kak Anju as Adult" = "Cucco Lady's Adult Gift"
 
 [adult.actors]
 "Pocket Cucco" = "Item_PocketCucco"

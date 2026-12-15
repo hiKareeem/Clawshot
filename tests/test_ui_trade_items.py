@@ -13,7 +13,7 @@ from clawshot.ui.server import Application
 from clawshot.world import load_spec
 
 
-def test_trade_choice_activates_with_gifts_and_replays_all_four_modes(browser_page, tmp_path):
+def test_trade_choice_admits_child_only_with_gift_dependency(browser_page, tmp_path):
     from playwright.sync_api import expect
 
     page = browser_page
@@ -34,8 +34,9 @@ def test_trade_choice_activates_with_gifts_and_replays_all_four_modes(browser_pa
         with page.expect_response("**/api/settings") as response:
             gift.click()
         assert response.value.status == 200, response.value.text()
+        expect(choice.locator("option")).to_have_text(["Off (native trade rewards)", "Child trade items"])
         expect(choice).to_be_enabled()
-        for mode in ("child", "adult", "both", "off"):
+        for mode in ("child", "off"):
             with page.expect_response("**/api/settings") as response:
                 choice.select_option(mode)
             assert response.value.status == 200, response.value.text()
@@ -45,9 +46,9 @@ def test_trade_choice_activates_with_gifts_and_replays_all_four_modes(browser_pa
             )
             expect(page.locator("#settings-string")).to_have_value(payload["share_string"])
             expect(choice).to_have_value(mode)
-            if mode == "both":
+            if mode == "child":
                 choice.scroll_into_view_if_needed()
-                shot(page, "trade-items-both.png")
+                shot(page, "trade-items-child.png")
         with page.expect_response("**/api/settings") as response:
             gift.click()
         assert response.value.status == 200, response.value.text()

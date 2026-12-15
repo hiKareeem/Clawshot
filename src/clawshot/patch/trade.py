@@ -5,6 +5,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from clawshot.census.hints import flow_path
+from clawshot.generate.trade import checks as family_checks
 from clawshot.generate.trade import families, policy
 from clawshot.patch import items as item_actors
 from clawshot.patch import (
@@ -56,20 +57,21 @@ class Build:
 
 
 def build(romfs: str | Path, rewards: Mapping[str, str], *, mode: str = "off") -> Build:
-    selected = families(mode)
+    selected = tuple(family for family in families(mode) if rewards.keys() & family_checks(family))
     if not selected:
         return Build((), (), (), {})
-    selector = trade_selector.build(romfs, enabled=True, mode=mode)
+    effective_mode = "both" if len(selected) == 2 else selected[0]
+    selector = trade_selector.build(romfs, enabled=True, mode=effective_mode)
     changes = [selector.changes]
     receipts = []
     files = list(selector.files)
     new_files = {}
-    actors = actor_table(mode)
-    defaults = {name: actors.actor(item) for family in selected for name, item in policy()[family]["sources"].items()}
-    changes.extend(trade_text.changes(family=family) for family in selected)
+    changes.extend(
+        trade_text.changes(family=family) for family in selected if policy()[family]["cucco_source"] in rewards
+    )
     if "child" in selected:
         child = trade_child.build(
-            romfs, {check.name: rewards.get(check.name, defaults[check.name]) for check in trade_child.CHECKS}
+            romfs, {check.name: rewards[check.name] for check in trade_child.CHECKS if check.name in rewards}
         )
         changes.extend(child.changes)
         new_files.update(child.new_files)
@@ -77,9 +79,7 @@ def build(romfs: str | Path, rewards: Mapping[str, str], *, mode: str = "off") -
         checks, _ = trade_handins.load()
         changes.append(trade_no_spoil.build(romfs, enabled=True))
         changes.append(
-            trade_handins.build_transactions(
-                romfs, {name: rewards.get(name, defaults.get(name, check.vanilla)) for name, check in checks.items()}
-            )
+            trade_handins.build_transactions(romfs, {name: rewards[name] for name in checks if name in rewards})
         )
         availability = trade_availability.build_routes(romfs)
         del availability[trade_availability.ANJU_SCHEDULE]

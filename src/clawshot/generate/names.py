@@ -1,7 +1,7 @@
 """Player-facing labels; world identities, placements and access rules stay unchanged."""
 
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -44,6 +44,16 @@ def load(path: Path = CATALOG) -> dict[str, LocationName]:
             tuple(row["ids"]),
             floor,
         )
+    return result
+
+
+def for_seed(seed: "Seed") -> dict[str, LocationName]:
+    from clawshot.generate.trade import location_names
+
+    result = load()
+    for name, label in location_names(seed.settings.shuffle_trade_items, seed.shuffled).items():
+        if name in result:
+            result[name] = replace(result[name], name=label)
     return result
 
 

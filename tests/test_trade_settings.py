@@ -4,6 +4,7 @@ from collections import Counter
 from copy import deepcopy
 
 import pytest
+from held_trade import HeldTradeSettings
 
 from clawshot.__main__ import main
 from clawshot.app.schema import settings_payload, validate
@@ -20,7 +21,8 @@ def spec():
 
 
 def selected(mode="both"):
-    return Settings(shuffle=("Chest", *gifts.GIFT_TYPES), shuffle_trade_items=mode, forest="open")
+    cls = HeldTradeSettings if mode in ("adult", "both") else Settings
+    return cls(shuffle=("Chest", *gifts.GIFT_TYPES), shuffle_trade_items=mode, forest="open")
 
 
 def test_off_keeps_existing_recipe_and_world_untouched(spec):
@@ -32,7 +34,7 @@ def test_off_keeps_existing_recipe_and_world_untouched(spec):
     assert Settings.from_string("CS1").shuffle_trade_items == "off"
 
 
-@pytest.mark.parametrize("mode", ("off", "child", "adult", "both"))
+@pytest.mark.parametrize("mode", ("off", "child"))
 def test_cli_and_app_replay_the_same_mode_and_effective_world(spec, capsys, mode):
     assert main(["--shuffle", "Chest", "Gift", "--shuffle-trade-items", mode, "--print-settings"]) == 0
     text = capsys.readouterr().out.strip()
@@ -47,11 +49,10 @@ def test_cli_and_app_replay_the_same_mode_and_effective_world(spec, capsys, mode
     assert settings_payload(replay)["values"]["shuffle_trade_items"] == mode
 
 
-@pytest.mark.parametrize("mode", ("child", "adult", "both"))
 @pytest.mark.parametrize("shuffle", (("Chest",), ("Gift",), ()))
-def test_missing_delivery_family_is_refused_before_generation(mode, shuffle):
+def test_missing_delivery_family_is_refused_before_generation(shuffle):
     with pytest.raises(ValueError, match="Chest and Gift"):
-        Settings(shuffle=shuffle, shuffle_trade_items=mode)
+        Settings(shuffle=shuffle, shuffle_trade_items="child")
 
 
 @pytest.mark.parametrize("mode", (True, False, None, "yes", "children"))
@@ -146,7 +147,10 @@ def test_malon_song_follows_cucco_castle_access_not_letter_egg_or_source_reward(
 def test_raw_adult_chain_override_cannot_contradict_the_physical_mode(spec):
     with pytest.raises(FillError, match="agree"):
         prepare(
-            spec, Settings(shuffle=("Chest", "Gift"), shuffle_trade_items="adult", logic={"adult_trade_shuffle": False})
+            spec,
+            HeldTradeSettings(
+                shuffle=("Chest", "Gift"), shuffle_trade_items="adult", logic={"adult_trade_shuffle": False}
+            ),
         )
 
 

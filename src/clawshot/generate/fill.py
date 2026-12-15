@@ -145,6 +145,24 @@ class FillError(RuntimeError):
         self.frontier = frontier
 
 
+TRADE_EGG_MODES = {"Weird Egg": ("child", "both"), "Pocket Egg": ("adult", "both")}
+
+
+def require_trade_mode(mode: str) -> None:
+    if mode not in ("off", "child", "adult", "both"):
+        raise ValueError("shuffle_trade_items must be off, child, adult or both")
+    if mode in ("adult", "both"):
+        raise ValueError("Adult trade shuffle is unavailable until Claim Check receipt is repaired and played.")
+
+
+def validate_trade_pool(settings: "Settings", vanilla: Mapping[str, str]) -> None:
+    if settings.shuffle_trade_items == "off":
+        return
+    for name, item in vanilla.items():
+        if settings.shuffle_trade_items in TRADE_EGG_MODES.get(item, ()):
+            raise FillError(f"Enabled trade families cannot contain Eggs in pool overrides: {name!r}: {item!r}")
+
+
 @dataclass(frozen=True)
 class Settings:
     """What a seed shuffles. ``shuffle`` lists OoT Randomizer location types whose items are shuffled among
@@ -269,8 +287,7 @@ class Settings:
             raise ValueError("shuffle_hideout_keys must be a boolean")
         if self.shuffle_hideout_keys and "Chest" not in self.shuffle:
             raise ValueError("shuffle_hideout_keys moves the jail keys into shuffled chests: shuffle Chest")
-        if self.shuffle_trade_items not in ("off", "child", "adult", "both"):
-            raise ValueError("shuffle_trade_items must be off, child, adult or both")
+        require_trade_mode(self.shuffle_trade_items)
         if self.shuffle_trade_items != "off" and (
             "Chest" not in self.shuffle or not {"Gift", "NPC"} & set(self.shuffle)
         ):
@@ -483,6 +500,8 @@ def _in_dungeon_area(world: World, location: str, dungeon: str) -> bool:
 def allowed(world: World, settings: Settings, location: str, item: str) -> bool:
     """Whether ``item`` may go to ``location`` at all, reachable or not. A world from :func:`with_screens` (every
     :func:`fill`, every external assignment) also carries the seed's tier and ammo-container screens."""
+    if settings.shuffle_trade_items in TRADE_EGG_MODES.get(item, ()):
+        return False
     if item in world.locations[location].excluded_items:
         return False
     if location in world.settings.get("tier_forbidden", {}).get(item, ()):
@@ -1247,6 +1266,7 @@ def fill(
     ``vanilla`` replaces the world's vanilla item (OoT Randomizer's) of the locations it names with the remake's
     own, so the pool is what the remake hands out."""
     vanilla = vanilla or {}
+    validate_trade_pool(settings, vanilla)
 
     def vanilla_item(name: str) -> str | None:
         return vanilla.get(name, world.locations[name].vanilla)

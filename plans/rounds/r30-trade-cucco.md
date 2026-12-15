@@ -10,7 +10,9 @@ Kareem chose **Cucco and Pocket Cucco instead of the Eggs**. The selected child
 family contributes Cucco and Zelda's Letter; selected adult contributes ten tokens,
 starting with Pocket Cucco. Malon and adult Anju keep their shuffled check rewards,
 not native Eggs in addition. There are no extra hatch copies. Off and unselected
-families retain native source policy. The four-way setting remains default off.
+families retain native source policy. The setting remains default off; only child
+is admitted on this development branch, pending its own played acceptance. Adult
+and both are refused until Claim Check receipt is repaired and played.
 
 The maintainer explicitly rejected a trade-pool version marker and private-folder
 compatibility code: this is unreleased work, not a released format migration. None
@@ -71,10 +73,10 @@ non-native receipt, particularly Claim Check's first timestamp and native wait.
 ### English game text — provisional
 
 **Kareem's approval of the four new strings is pending.** They were submitted before
-freezing. Only the selected family's USen/EUen get message and inventory caption are
-changed. Fingerprinted part-local edits preserve all message controls; unselected
-family labels and other archives stay unchanged. Existing loud-crow get captions
-are not rewritten. Authored strings live in
+freezing. Only an **effectively shuffled Cucco source's** USen/EUen get message and
+inventory caption are changed. Fingerprinted part-local edits preserve all message
+controls; unshuffled source labels and other archives stay unchanged.
+Existing loud-crow get captions are not rewritten. Authored strings live in
 [trade_text.toml](../../src/clawshot/patch/trade_text.toml).
 
 | Native label | Enabled family | Source fingerprint |
@@ -99,7 +101,7 @@ at this check. The maintainer will extend that fixture before a later dump GO. N
 fixture copy was made on this track. Existing event/Mals patterns cover the new gate
 writer and English archives.
 
-## Verification on the completed code
+## Initial cutover verification on `d6a37136`
 
 Focused synthetic, dump variables unset, CLAWSHOT_WORKERS=1, BelowNormal/windowless:
 
@@ -193,12 +195,60 @@ qualified natural adult copy (Claim stock0/IsGet false) and closed Redead chest 
 one first Claim receipt. Private saved markers observe flow/commit entry, pre/post
 stock branch, initializer entry, timestamp write and started-flag write. Add a read
 at an existing waited get-dialog completion boundary, not a blind delay. Compare
-saved stock and all timestamp members after get and after Continue; record actual
+saved stock and the native UInt timestamp after get and after Continue; record actual
 mod loading. No Biggoron trip or three-day wait belongs in this <=5m diagnostic.
 It only diagnoses first receipt; it does not qualify the whole Claim chain.
 
 **Child-only has no Claim dependency or receipt capture.** It can be considered
 separately after its own played Cucco/Letter/bribe, native-file and OFF identity
 acceptance. Preloaded Letter use is not new remote receipt proof. Any future release
-admission should allow only off/child while adult/both are still explicitly refused;
-this branch does not change 0.3.13's all-trade hold or claim that admission happened.
+admission allows only off/child while adult/both are still explicitly refused;
+this branch does not change 0.3.13's all-trade hold or claim played admission.
+
+## Admission and effective-source boundaries
+
+The follow-up refuses adult/both at the same shared settings-construction boundary
+as the release hold. CLI occurrences and carry-over are checked before an enabled
+request could be overwritten or filtered away; the app offers only off/child.
+The dormant adult policy and writer tests use explicit test-only held settings,
+not a product decoder bypass.
+
+Enabled-family Eggs are rejected both as external placements and as explicit pool
+overrides, before normalization could hide an invalid override. Unselected
+families retain their native policy.
+
+Native preparation passes only effectively shuffled trade checks to the trade
+writer. A zero-check area slice emits no trade payload. Partial child sources do
+not clone or rewrite an unshuffled Malon source; adult fallbacks keep their native
+actor rather than substituting a Pocket Cucco. Acquired wording is selected only
+by the exact Cucco source, not by another shuffled check in the same family.
+
+**Proposed, approval pending:** Anju's selected check displays as **Cucco Lady's
+Adult Gift** in spoiler, play note, hints and tracker. Its stable key remains
+`Kak Anju as Adult`; off, child-only and unshuffled Anju retain the native label.
+This fifth string awaits Kareem's approval with the four acquired-message strings.
+
+### Follow-up verification
+
+After the final code and assertion edits, scoped Ruff lint and format check passed
+on **19 Python files**. The focused set above, with the review controls, app
+carry-over, hint text, dungeon-hint naming and location-name callers, ran with
+Playwright supplied: **541 passed in 58.10 seconds**, `-n 1`, dump variables unset,
+workers1, BelowNormal/windowless. The child-only and off headless screenshots
+`trade-items-child.png` and `trade-items-off.png` were viewed.
+
+The first run stopped at five stale carry-over expectations after495 passes:
+the historical reports correctly included the newly exposed trade choice's default.
+All six directly affected assertions now include that line; the tagged release
+snapshots and supplied historical string remain unchanged. The aimed rerun passed.
+
+Controls exercise API, CS1, form, CLI, repeated CLI followed by off, CS1 overridden
+by off, and historical carry-over refusal; plando and both generator/external pool
+overrides; no-trade slices, exact-source English bytes, unshuffled native Anju
+fallback, Letter-only compilation, and neutral check labels through spoiler,
+play note, generated game hint and tracker.
+
+No full suite, dump tier, seed/native build, fresh OFF two-tree comparison, staging,
+boot or play was run for this follow-up. No new working-set input was added beyond
+the two previously listed packs; native and played acceptance remain outstanding.
+

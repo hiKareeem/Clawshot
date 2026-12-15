@@ -384,7 +384,7 @@ def make_seed(
         {
             name: custom.actors.get(name) or table.actor(out.placements[name])
             for name in sorted(trade_checks)
-            if name in out.placements
+            if name in shuffled_placements
         },
         mode=settings.shuffle_trade_items,
     )
@@ -637,7 +637,7 @@ def hookshot_hint_step(romfs: str | Path, seed: Seed) -> FileChanges:
     source = stone_hints.hookshot_location(seed)
     locations = []
     if source is not None:
-        catalog = location_names.load()
+        catalog = location_names.for_seed(seed)
         locations.append(catalog[source].name if source in catalog else source)
     return text.sheik_hint_changes(romfs, locations)
 
@@ -663,7 +663,7 @@ def hint_step(romfs: str | Path, seed: Seed, table: item_actors.ItemActors) -> t
             "Compass",
         }
     )
-    catalog = location_names.load()
+    catalog = location_names.for_seed(seed)
     lines = {
         hint.label: stone_hints.text(
             hint,

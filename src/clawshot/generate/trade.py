@@ -1,7 +1,7 @@
 """Default-off trade family policy shared by the generator, native setup and tracker."""
 
 import tomllib
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import replace
 from functools import cache
 from pathlib import Path
@@ -36,6 +36,16 @@ def checks(mode: str) -> frozenset[str]:
     if "adult" in families(mode):
         selected.add("DMT Biggoron")
     return frozenset(selected)
+
+
+def location_names(mode: str, shuffled: Collection[str]) -> dict[str, str]:
+    """Labels of effectively shuffled sources, without changing their stable world keys."""
+    return {
+        name: label
+        for family in families(mode)
+        for name, label in policy()[family].get("check_names", {}).items()
+        if name in shuffled
+    }
 
 
 def prepare_spec(spec: Mapping[str, Any], settings: Settings) -> Mapping[str, Any]:

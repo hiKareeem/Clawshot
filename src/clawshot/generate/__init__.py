@@ -29,6 +29,7 @@ from clawshot.generate.fill import (
     fill,
     return_guarantee_conflict,
     shuffled_locations,
+    validate_trade_pool,
     with_screens,
 )
 from clawshot.generate.itembar import age_locked_pickups
@@ -87,6 +88,7 @@ def generate(
     """
     settings, world = prepare(spec, settings, seed=seed)
     vanilla = dict(vanilla or {})
+    validate_trade_pool(settings, vanilla)
     vanilla.update(normalize_pool(world, settings, vanilla))
     vanilla.update(starting_inventory.replace_pool(world, settings, vanilla))
     unknown = sorted(name for name in vanilla if name not in world.locations)
@@ -137,6 +139,7 @@ def from_placements(
     never assume a remote future item is already held."""
     settings, world = prepare(spec, settings, seed=seed)
     vanilla = dict(vanilla or {})
+    validate_trade_pool(settings, vanilla)
     shuffled = shuffled_locations(world, settings)
     shuffled_set = set(shuffled)
     fixed = {
@@ -256,7 +259,7 @@ def spoiler(seed: Seed, item_names: Mapping[str, str] | None = None) -> dict[str
         {name: seed.placements[name] for name in sphere if items[seed.placements[name]].progression}
         for sphere in seed.spheres
     ]
-    catalog = location_names.load()
+    catalog = location_names.for_seed(seed)
     shops = location_names.shops(seed)
     scrub_prices = seed.world.settings.get("scrub_sale_prices", {})
 
@@ -401,7 +404,7 @@ def play_note(seed: Seed, log: Mapping[str, Any] | None = None) -> str:
             lines.append("| " + " | ".join(_markdown_cell(value) for value in values) + " |")
         lines.append("")
     if seed.settings.excluded_locations:
-        catalog = location_names.load()
+        catalog = location_names.for_seed(seed)
         lines.extend(["## Excluded locations", "", "These checks never hold progression in this seed.", ""])
         for name in seed.settings.excluded_locations:
             description = descriptions.get(name) or catalog.get(name)
