@@ -76,11 +76,11 @@ The unsupported heart rules gain no new physical pickup link.
 
 **Sacred Forest Meadow's upper hole:** `can_blast_or_smash` matches Zora's Domain's cover
 predicate, as Kareem accepted on 2026-11-30 for the same native bomb-cover class.
-Adult ordinary bombs were played on 2026-11-09; Hammer and child bombs are accepted
-by analogy, not site play. The helper retains its existing Bombchu branch without a separate
-site receipt. The chest and Gossip Stone use this cover gate but retain their **adult + Song
-of Time** clearing gates; child entry alone does not admit those checks. Storms still opens
-only the separate Wolfos hole. The ordinary bag/lift and adult-only Hammer capability are unchanged.
+On 2026-11-09, adult Link opened it with ordinary bombs. Logic also accepts the Hammer and
+child Link's bombs by analogy, plus Bombchus. Those three methods weren't tried there.
+The chest and Gossip Stone still require **adult Link and the Song of Time** to clear the way;
+child entry alone isn't enough. The Song of Storms opens only the separate Wolfos hole.
+The usual Bomb Bag and lifting requirements still apply, and only adults can use the Hammer.
 
 **Forest Temple's blue warp:** first-clear and repeat escapes land in **Kokiri Forest**,
 not Sacred Forest Meadow. Native `Dm_SY_BancChange_EscapeDungeon` Event209 and
@@ -94,8 +94,8 @@ are unchanged. Native-file provenance and the unplayed position-precedence limit
 **DMT cavern-roof Heart Piece:** adult Link must ride the bean sprout. The rule retains
 `here(can_plant_bean and (plant_beans or has_explosives or Progressive_Strength_Upgrade))`,
 including access to the planting spot; neither damage/backflips nor Hover Boots substitutes for it.
-This is Kareem's approved tightening (2026-11-27, Bender audit R10), not a new movement-trick
-admission or an extra play requirement. The child cannot collect it even with bean-plot access.
+Kareem confirmed this requirement on 2026-11-27. Child Link can plant the bean but can't
+collect the Heart Piece. Logic doesn't assume a movement trick.
 
 **Deku Sticks and Nuts: pots are not a source.** A child has sticks in logic from held or bought
 Deku Sticks (`Buy Deku Stick (1)`/`(5)`, or a shuffled `Deku Stick (1)`) or from a child Kokiri Sword
@@ -171,11 +171,10 @@ Zelda's Lullaby. Din's Fire still doesn't count as a way to stop the rolling Gor
 
 **Adult Rolling Goron (0.3.1):** Bow alone no longer stops him in logic. Kareem's repeated arrows
 and Hammer swings with no strength did not stop him (Longshot 3.2.0, 2026-11-28); Hammer was never
-in this event's rule. In the private candidate checks reported 2026-11-29, one Bombchu stopped him
-(Bomb Bag, no strength), but Din's Fire was too slow even to hit him. Bombchus stay; the Din's
-alternative and its sole-purpose imported trick are withdrawn. This is a timing observation,
-not a claim of fire immunity. The native CLI/app already refuse
-`logic_link_goron_dins=true`; there is no player-facing switch. Legacy explicit `false` remains valid.
+in this event's rule. During development on 2026-11-29, one Bombchu stopped him with a Bomb Bag
+and no strength upgrade. Din's Fire was too slow to hit him. That doesn't mean he's immune to fire.
+Logic still counts Bombchus but no longer counts Din's Fire. The command line and app refuse
+`logic_link_goron_dins=true`; there's no switch for it. Older settings with `false` still work.
 The tunic gift still requires adult Link after the persistent stop event; the same stop rule gates
 adult shop and Darunia's chamber access, without changing their child routes.
 [Evidence and audit](../plans/rounds/r24-goron.md).
@@ -362,10 +361,10 @@ A spell, the Lens or magic arrows open the native meter; at run time that makes 
 double meter, never an extra copy. A port must model these as counted chain items, not as their
 first tier's fixed item.
 
-**Destination-scoped grant evidence:** Din's Fire's played chest receipt releases only `Chest`
-(R25 PT2). It does not certify a scrub sale or Master Sword pedestal grant. The spell's ordinary
-NPC gift and its independently played Token destination retain their existing admission; the
-receipt restriction changes placement, not the spell's native magic-meter behavior.
+**Where Din's Fire can appear:** The spell was found in a chest during play. This doesn't
+allow it at a scrub sale or the Master Sword pedestal. It can still come from its usual gift
+or a Gold Skulltula, where it was checked separately. These limits affect placement, not how
+the spell opens the magic meter.
 
 Fixed strength levels **MAX-combine**, never add: Bracelet plus Silver is strength 2, not 3.
 **Played evidence (Kareem, 2026-11-12, 21:15):** switching ages with Silver/Golden Gauntlets
@@ -573,32 +572,32 @@ could not bring her a second white dog. Later rewards still require Richard.
 woken adult Talon stays until Epona is freed from Ingo. Sources: `remake/child_market.toml`, `remake/gifts.toml`.
 
 **Song lessons and no-instrument safety.** Logic conservatively requires an Ocarina for all twelve
-`Dm_MelodyGet_*` checks: either instrument at either age. Kareem reproduced the old no-ocarina Minuet
-softlock and passed its Ocarina control on
-2026-11-18. On 2026-11-20 his [Minuet control](../plans/rounds/r19-scenes.md) (adult, Fairy Ocarina
-only, main build) played the native lesson and granted its Boomerang; the earlier issue #34 control had
-already played adult Sun's Song with Fairy selected and Time also owned
-([check13](../plans/rounds/r18-equipment.md#check13-acceptance-and-combined-integration)). Lessons therefore
-accept either instrument at either age. That dated lesson receipt stands on its own, apart from the ordinary
-song rules below. Age, story, source and weapon prerequisites stay.
+`Dm_MelodyGet_*` checks: either instrument at either age. On 2026-11-18, before the fix,
+Kareem got stuck at Minuet without an ocarina but could finish the lesson with one. On
+2026-11-20, adult Link completed the [Minuet lesson](../plans/rounds/r19-scenes.md) with only
+the Fairy Ocarina and received the Boomerang. Earlier, adult Link played Sun's Song with the Fairy Ocarina selected
+while also owning the Ocarina of Time ([issue #34](../plans/rounds/r18-equipment.md#check13-acceptance-and-combined-integration)).
+Lessons accept either instrument at either age. The rules for playing songs outside lessons are
+separate. Age, story, source and weapon prerequisites still apply.
 Shuffled gifts retain the native lesson when either instrument has pouch stock.
 The post-lesson Impa send-off and Ice Cavern Water-quest event share the requirement; the moat Ocarina
 and Iron Boots chest rewards are given before their lessons, so those reward rules are not gated.
 The physical guard now replaces the lesson with a normal get only when **both instruments have zero
 pouch stock**, independently of age, selection or historical ownership. That fixes the former
 no-ocarina lesson-freeze known issue without relaxing the model's conservative instrument requirement.
-On Longshot 3.0.0 stable, 2026-11-20, the morning Minuet/Impa checks skipped lessons and gave
-Boomerang; Impa retained normal Hyrule Field dialogue. The separate `skip_saria_farewell` option gave
-correct item text and continued straight to Hyrule Field without the farewell movie; Saria's brief
-pop-in is cosmetic. The Minuet stock check passed at 14:16 with adult Fairy retaining the native lesson,
-then Boomerang, and zero stock of both instruments going straight to a normal get.
-Continue/re-entry was not reported; the play record distinguishes the accepted native-arm inference
-from its missing load lines ([scene checks](../plans/rounds/r19-scenes.md)).
+On Longshot 3.0.0 (2026-11-20), Kareem got the Boomerang without a lesson at Minuet and
+from Impa. Impa kept her usual Hyrule Field dialogue. With `skip_saria_farewell` on, Saria gave
+the correct item text and Link went straight to Hyrule Field without the movie. Saria briefly
+appeared on screen. Later that day, with only the Fairy Ocarina, adult Link had the Minuet lesson
+before getting the Boomerang. With neither ocarina, he got the Boomerang immediately. Kareem
+didn't report reloading or returning. The [play record](../plans/rounds/r19-scenes.md#minuet-v2-played-pass-and-accepted-logger-gap)
+explains what was inferred from the lesson and saved reward rather than confirmed by the log.
 
 The fixed `Ocarina` alias MAX-combines Fairy tier1 and Time tier2; it is not a count of two progressive
-copies. Issue #34 showed that a later Fairy receipt can overwrite the native selected instrument while
-logic retains tier2. New outputs preserve Time selection after the genuine Fairy grant when Time is
-owned; stock, `IsGet` and source flags remain native. Kareem passed the child and adult checks on
+copies. Issue #34 showed that picking up the Fairy Ocarina later can change the selected instrument
+while logic still counts the Ocarina of Time. In new seeds, if Link already owns the Ocarina of
+Time, it stays selected when he gets the Fairy Ocarina. Inventory and the records of where and
+when he got the item are unchanged. Kareem passed the child and adult checks on
 Longshot rc.7 on 2026-11-19: adult Sun's Song worked and Time remained selected after Continue.
 **Adult Fairy Ocarina, Longshot 3.2.0, 2026-12-01/02.** On the unmodified game with a private edited adult
 save, Kareem took out a preselected Fairy Ocarina without owning Time. Sun's Song was recognized in
