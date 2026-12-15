@@ -3,7 +3,7 @@
 import pytest
 
 from clawshot.formats import evfl
-from clawshot.patch import trade_claim, trade_handins, trade_hatch, trade_no_spoil
+from clawshot.patch import trade_claim, trade_handins, trade_no_spoil
 
 CHECKS, _ = trade_handins.load()
 FINAL = CHECKS["DMT Biggoron"]
@@ -40,7 +40,6 @@ def receipt_graph(count=1):
 def receipt(count=1):
     document, commits = receipt_graph(count)
     data = evfl.write(document)
-    data = trade_hatch.receipt_transform(document.name, commits)(data)
     return evfl.read(trade_claim.receipt_transform(document.name, commits)(data))
 
 
@@ -77,8 +76,6 @@ def run(document, *, entry="Give", reward=trade_claim.CLAIM, stock=None, fields=
                 name = params["GameDataName"]
                 if name == trade_handins.ALL_CHECKS_DONE:
                     answer = all(fields.get(check.flag, False) for check in CHECKS.values())
-                elif name == trade_hatch.NATIVE_STARTED:
-                    answer = True
                 else:
                     answer = fields.get(name, False)
             elif command == "EventQueryCheckElapsedTime":

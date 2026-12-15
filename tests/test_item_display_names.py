@@ -134,3 +134,25 @@ def test_opening_rewards_and_requirements_use_display_names_without_renaming_the
     assert any("Lenses of Truth (step " in row[4] for row in rows if row[1] == "Complete")
     assert "Stone of Agony" not in note and "Lens of Truth" not in note
     assert seed.placements == placements
+
+
+def test_shuffled_cucco_is_named_in_spoiler_hints_and_play_note_without_changing_off_aliases():
+    base = remake_seed()
+    target = next(name for name, item in base.placements.items() if item == "Coin")
+    item = replace(base.world.items["Coin"], name="Chicken")
+    seed = replace(
+        base,
+        world=replace(base.world, items={**base.world.items, "Chicken": item}),
+        settings=Settings(shuffle=("Chest", "Gift"), shuffle_trade_items="child"),
+        placements={**base.placements, target: "Chicken"},
+        hints=(Hint("KF Gossip Stone", "GOSSIP_KOKIRI_FOREST_01", "random", location=target, item="Chicken"),),
+    )
+    assert "Chicken" not in item_names()
+    assert "Chicken" not in item_names(trade_mode="adult")
+    log = spoiler(seed)
+    assert log["placements"][target] == "Chicken"
+    assert log["item_names"]["Chicken"] == "Wake-Up Cucco"
+    assert "Wake-Up Cucco" in log["hints"][0]["text"]
+    assert "Wake-Up Cucco" in play_note(seed, log)
+    assert "Trade-slot order" in play_note(base)
+    assert "Trading items stay at their native checks" not in play_note(seed, log)

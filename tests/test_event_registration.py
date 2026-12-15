@@ -603,9 +603,7 @@ WRITERS = {
     "starting": _EVERY_RECIPE | _modules("text", "start_items"),
     "rupees": _EVERY_RECIPE | _modules("gifts", "ocarina_pickup"),
     "trade": _EVERY_RECIPE
-    | _modules(
-        "gifts", "trade_child", "trade_handins", "trade_availability", "trade_claim", "trade_hatch", "trade_no_spoil"
-    ),
+    | _modules("gifts", "trade_child", "trade_handins", "trade_availability", "trade_claim", "trade_no_spoil"),
 }
 FLOW_WRITERS = frozenset().union(*WRITERS.values())
 

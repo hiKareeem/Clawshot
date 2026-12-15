@@ -1,4 +1,4 @@
-"""Child trade sources, native hatch compatibility and a Castle-only Malon instance.
+"""Child Cucco/Letter sources and a Castle-only Malon instance.
 
 The native source flow/event and placement Hash remain stable. The other Malon
 instances retain their original pack, schedule and dialogue, including the Ranch song.
@@ -27,7 +27,6 @@ PLACEMENT = "Banc/HyruleCastle/HyruleCastle_Static.bcett.byml.zs"
 MALON_HASH = 3576280271882277111
 HIDDEN = "Clawshot.Trade.ChildMalonRetired"
 AFTER_HATCH = "Goto_HyruleCastle_IsAfter_Step03_02_Exp"
-HATCH_BEFORE = "Clawshot.Trade.ChildHatch.BeforeStep03"
 CHECKS = (
     trade_handins.Check(
         "HC Malon Egg",
@@ -232,13 +231,19 @@ def handin_transform(flow: str, entry: str, item: str, *, completed: str | None 
     return transform
 
 
-def hatch_transform(data: bytes) -> bytes:
-    """A native hatch request requires its real Egg before conversion or story writes."""
+def gate_transform(data: bytes) -> bytes:
+    """Change only the outer gate's acquired-item history; native capture and payment stay intact."""
     document = evfl.read(data)
-    chart = _chart(document, "Goto_HyruleCastle")
-    for name in ("Step03_01_Npc_Navi_StepStart", "EggHatch"):
-        entry = chart.entry_point(name)
-        entry.main_event = trade_handins._stock(chart, "Item_WeirdEgg", entry.main_event, evfl.NONE)
+    chart = _chart(document, "Npc_Hylia_Soldier_009_Child")
+    event = chart.events[_named(chart, "Event6")]
+    if (
+        not isinstance(event, evfl.SwitchEvent)
+        or chart.actors[event.actor].name != "GameDataActor"
+        or chart.actors[event.actor].queries[event.query] != "EventQueryIsGameDataBool"
+        or event.params != {"Index": -1, "GameDataName": "IsGet.Item_WeirdEgg"}
+    ):
+        raise PatchError(f"child trade: outer gate history predicate differs: {event}")
+    event.params["GameDataName"] = "IsGet.Item_AlarmCucco"
     return _encode(document)
 
 
@@ -252,15 +257,6 @@ def definitions_transform(data: bytes) -> bytes:
                 [byml.U64(11), byml.U64(key("Step_" + quest))],
                 [byml.U64(2), byml.U64(key(step))],
             ]
-    # Exclude equality explicitly: native "before/after" aliases are not a hatch-started signal.
-    expressions[HATCH_BEFORE] = [
-        [byml.U64(11), byml.U64(key("Step_Goto_HyruleCastle"))],
-        [byml.U64(2), byml.U64(key("Step03"))],
-        [byml.U64(1), byml.U64(key("Step_Goto_HyruleCastle"))],
-        [byml.U64(2), byml.U64(key("Step03"))],
-        [byml.U64(5), byml.U64(0)],
-        [byml.U64(3), byml.U64(0)],
-    ]
     taken = {int(row["Hash"]) for rows in tree.values() for row in rows}
     for name, values in expressions.items():
         if key(name) in taken:
@@ -551,5 +547,5 @@ def build(romfs: str | Path, rewards: Mapping[str, str]) -> Build:
         ),
     }
     admission = {flow_path(root, "Goto_HyruleCastle"): letter_admission(rewards[CHECKS[1].name])}
-    hatch = {flow_path(root, "Goto_HyruleCastle"): hatch_transform}
-    return Build((source_changes, progress, handins, admission, hatch), files)
+    gate = {flow_path(root, "Npc_Hylia_Soldier_009_Child"): gate_transform}
+    return Build((source_changes, progress, handins, admission, gate), files)

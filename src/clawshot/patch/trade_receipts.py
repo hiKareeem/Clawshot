@@ -7,6 +7,11 @@ from clawshot.formats import evfl
 from clawshot.patch import trade_handins
 from clawshot.patch.plan import PatchError
 
+COMMITS = {
+    "GetPouchContent": ("Event0",),
+    "Dm_SY_GetInEvent": ("Event124", "Event442", "Event430"),
+}
+
 
 def global_actor(chart: evfl.Flowchart, name: str) -> int:
     """Bind a service like a native global actor, retaining its non-null creation metadata."""

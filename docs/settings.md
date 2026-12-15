@@ -515,9 +515,9 @@ native checks. Biggoron's final reward is still shuffled behind the native Claim
 
 **Trade items anywhere (experimental)** (`shuffle_trade_items`, CLI
 `--shuffle-trade-items`) offers `off`, `child`, `adult` and `both`; the default is
-`off`. It requires shuffled chests and gifts. Child adds the two source rewards
-(Weird Egg and Zelda's Letter); adult adds ten. The Cuccos hatch from their Eggs
-normally, rather than adding extra copies to the pool.
+`off`. It requires shuffled chests and gifts. Child adds two source rewards
+(Cucco and Zelda's Letter); adult adds ten, starting with Pocket Cucco. Enabled
+families shuffle Cuccos directly, without Eggs or duplicate hatch rewards.
 
 Choose each held item from the **RB quick-select strip**, using By Type or Recently
 Selected. The visible Items grid does not expand or borrow equipment, bottle,
@@ -528,20 +528,21 @@ thawed. A source gives its assigned reward once, independently of other sources.
 Showing Zelda's Letter opens the Kakariko gate; the Mask Shop then uses that gate
 state, not a second copy of the Letter.
 
-With `adult` or `both`, adult ingredients do not spoil. Egg hatching and Claim Check's native three-day
-wait remain. The first successful Claim Check receipt starts that wait, not the
+With `adult` or `both`, adult ingredients do not spoil. Claim Check's native three-day
+wait remains. The first successful Claim Check receipt is intended to start that wait, not the
 Eyedrops exchange; collecting another copy does not restart it. Claim Check stays
 after the final reward. Fado moves slightly and one overlapping adult hostile
 Skull Kid is removed so both Lost Woods recipients remain usable.
 
-Deadline-free wording is **USen and EUen only**; other languages retain their
-native descriptions. Kareem played the adult strip/no-timer behavior and the child
-Talon, Zelda and guard interactions on Longshot 4.1.0. Independent Egg-from-chest
-receipt and the corrected no-Egg hatch rejection still need their replacement
-[acceptance rows](../plans/rounds/r30-trade-anywhere.md). Child Eggs use the native
-castle hatch area; Sun's Song/night is not required for that route. The full
-source shuffle remains an unreleased branch feature.
-The public option name and choice remain provisional.
+Acquisition and deadline-free wording is **USen and EUen only**; other languages
+retain native descriptions. Kareem played the adult strip/no-timer behavior and
+the child Talon, Zelda and guard interactions on Longshot 4.1.0, but those used
+pre-owned Cuccos/Letter rather than proving new chest receipts. Two shuffled Egg
+hatch rows failed; the native Malon Egg control passed at the location trigger
+in daylight. The Cucco cutover has not been played. Claim Check's first-receipt
+initializer and wait remain a separate unresolved blocker for adult/both.
+The feature is excluded from 0.3.13; the public option remains provisional.
+See [Cucco scope and acceptance](../plans/rounds/r30-trade-cucco.md).
 
 The Gerudo Membership Card stays at the captain under every preset and setting, never in the
 shuffled pool. Rescue four carpenters normally, or one with [Fast Fortress](#gerudo-fortress-carpenters),

@@ -311,7 +311,7 @@ def spoiler(seed: Seed, item_names: Mapping[str, str] | None = None) -> dict[str
             "steps": [describe_step(step) for step in route.steps],
         }
     progressive = _progressive_grants(seed)
-    display = {**location_names.item_names(), **(item_names or {})}
+    display = {**location_names.item_names(trade_mode=seed.settings.shuffle_trade_items), **(item_names or {})}
     display.update((entry["family"], entry["family"]) for entry in progressive.values())
     named = {tier for entry in progressive.values() for tier in entry["possible_tiers"]}
     named.update(seed.placements.values())
@@ -470,17 +470,30 @@ def play_note(seed: Seed, log: Mapping[str, Any] | None = None) -> str:
     else:
         lines.append("No shuffled age-locked reward is reachable by the wrong age at its first search frontier.")
     lines.append("")
-    lines.extend(
-        [
-            "## Trade-slot order",
-            "",
-            "Trading items stay at their native checks. Wake child Talon with the Cucco and show Zelda's Letter"
-            " before taking Anju's adult Pocket Egg.",
-            "Child and adult trade items share one displayed slot; an owned adult trade item hides the Cucco."
-            " Save and Continue does not change that ownership-based slot choice.",
-            "",
-        ]
-    )
+    if seed.settings.shuffle_trade_items == "off":
+        lines.extend(
+            [
+                "## Trade-slot order",
+                "",
+                "Trading items stay at their native checks. Wake child Talon with the Cucco and show Zelda's Letter"
+                " before taking Anju's adult Pocket Egg.",
+                "Child and adult trade items share one displayed slot; an owned adult trade item hides the Cucco."
+                " Save and Continue does not change that ownership-based slot choice.",
+                "",
+            ]
+        )
+    else:
+        lines.extend(
+            [
+                "## Trade items anywhere (experimental)",
+                "",
+                f"Selected families: {seed.settings.shuffle_trade_items}. Their Cuccos are shuffled directly;"
+                " their Egg sources give shuffled rewards, not extra Eggs.",
+                "Choose each held trade item in the RB quick-select strip. Native ages and recipient access remain.",
+                "The unselected family's trade rewards stay native. Claim Check still needs its native three-day wait.",
+                "",
+            ]
+        )
     progressive = log.get("progressive_grants") or {}
     lines.extend(
         [

@@ -1,4 +1,4 @@
-"""Selected trade pools and reachability, including the early Letter/Egg ordering."""
+"""Selected Cucco trade pools and reachability, without Egg hatch or chain-order assumptions."""
 
 from collections import Counter
 from copy import deepcopy
@@ -8,6 +8,7 @@ import pytest
 from clawshot.__main__ import main
 from clawshot.app.schema import settings_payload, validate
 from clawshot.generate import FillError, Settings, prepare, trade
+from clawshot.generate.fill import shuffled_locations
 from clawshot.patch import gifts
 from clawshot.world import Search, load_spec
 from clawshot.world.rules import ADULT, CHILD, DAY
@@ -70,16 +71,20 @@ def test_only_selected_source_holds_are_released_and_tokens_can_enter_chests(spe
                 assert not {"Token", "BossHeart", "Freestanding"} & set(settings.item_location_types[item])
             elif spec["locations"][name].get("keep_vanilla"):
                 assert world.locations[name].keep_vanilla == spec["locations"][name]["keep_vanilla"]
+            assert world.locations[name].vanilla == (
+                item if family in trade.families(mode) else spec["locations"][name]["vanilla"]
+            )
     assert world.locations["Hideout Gerudo Membership Card"].keep_vanilla
-    assert "Chicken" not in trade.sources(mode).values()
-    assert "Pocket Cucco" not in trade.sources(mode).values()
+    pool = Counter(world.locations[name].vanilla for name in shuffled_locations(world, settings))
+    assert pool["Weird Egg"] == pool["Pocket Egg"] == 0
+    assert pool["Chicken"] == int("child" in trade.families(mode))
+    assert pool["Pocket Cucco"] == int("adult" in trade.families(mode))
 
 
 @pytest.mark.parametrize(
     "check,item,extra",
     [
         ("Kak Anju Trade Pocket Cucco", "Pocket Cucco", {"Wake Up Adult Talon": 1, "Epona": 1}),
-        ("Kak Anju Trade Pocket Cucco", "Pocket Egg", {"Wake Up Adult Talon": 1, "Epona": 1}),
         ("LW Trade Cojiro", "Cojiro", {}),
         ("Kak Granny Trade Odd Mushroom", "Odd Mushroom", {}),
         ("LW Trade Odd Potion", "Odd Potion", {}),
@@ -108,9 +113,10 @@ def test_early_letter_opens_kakariko_without_faking_talon_or_zeldas_source(spec)
     assert letter.holds("Kakariko Village Gate Open")
     assert letter.can_reach("Kak Behind Gate", CHILD)
     assert not letter.can_reach("HC Garden", CHILD)
-    egg = Search.child_only(world, ["Weird Egg"])
-    assert egg.can_reach("HC Garden", CHILD)
-    assert not egg.holds("Kakariko Village Gate Open")
+    cucco = Search.child_only(world, ["Chicken"])
+    assert cucco.can_reach("HC Garden", CHILD)
+    assert not cucco.holds("Kakariko Village Gate Open")
+    assert not Search.child_only(world, ["Weird Egg"]).can_reach("HC Garden", CHILD)
     store = next(
         exit
         for region in world.regions.values()
@@ -123,14 +129,14 @@ def test_early_letter_opens_kakariko_without_faking_talon_or_zeldas_source(spec)
 @pytest.mark.parametrize(
     "held,expected",
     [
-        (("Fairy Ocarina", "Weird Egg"), True),
+        (("Fairy Ocarina", "Weird Egg"), False),
         (("Fairy Ocarina", "Chicken"), True),
         (("Fairy Ocarina", "Zeldas Letter"), False),
         (("Fairy Ocarina",), False),
         (("Weird Egg",), False),
     ],
 )
-def test_malon_song_follows_castle_hatch_access_not_letter_or_source_reward(spec, held, expected):
+def test_malon_song_follows_cucco_castle_access_not_letter_egg_or_source_reward(spec, held, expected):
     _, world = prepare(spec, selected("child"))
     search = Search.child_only(world, held)
     assert search.can_access(world.locations["Song from Malon"], CHILD) is expected
@@ -142,3 +148,11 @@ def test_raw_adult_chain_override_cannot_contradict_the_physical_mode(spec):
         prepare(
             spec, Settings(shuffle=("Chest", "Gift"), shuffle_trade_items="adult", logic={"adult_trade_shuffle": False})
         )
+
+
+def test_pocket_egg_cannot_stand_in_for_a_shuffled_pocket_cucco(spec):
+    _, world = prepare(spec, selected("adult"))
+    held = Counter({"Pocket Egg": 1, "Wake Up Adult Talon": 1, "Epona": 1})
+    assert not world.locations["Kak Anju Trade Pocket Cucco"].rule.fn(held, ADULT, DAY)
+    held["Pocket Cucco"] = 1
+    assert world.locations["Kak Anju Trade Pocket Cucco"].rule.fn(held, ADULT, DAY)

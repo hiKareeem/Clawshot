@@ -88,11 +88,11 @@ KNOWN ISSUES
   the bridge before beating Gohma (only possible with an open forest). The
   unmodified game does the same. Only cosmetic; "Skip Saria's bridge
   farewell" skips the movie.
-- The Weird Egg, Zelda's Letter and the adult trading items are not shuffled.
-  Child and adult trade items share one inventory slot, which shows an adult
-  item first. As a child, wake Talon with the Cucco (and show Zelda's Letter
-  to the Kakariko guard) before taking the Pocket Egg as an adult.
-  Save and Continue does not change what that slot shows.
+- By default, the Weird Egg, Zelda's Letter and adult trading items stay native.
+  Those native items share one displayed slot: wake child Talon and show
+  Zelda's Letter before taking the adult Pocket Egg.
+  The unreleased experimental trade shuffle instead gives Cuccos directly
+  and uses independent RB quick-select entries. See the seed's play note.
 - The Gerudo Pass stays with the Gerudo captain in every preset and setting.
   Free all four carpenters, then receive the pass from her to clear the fortress.
 - Bombchu Bowling: your first two wins give the seed's two prizes; later wins

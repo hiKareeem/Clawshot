@@ -11,7 +11,7 @@ from clawshot.formats import byml, evfl, rstb, sarc, zsdic
 from clawshot.generate import Settings, prepare
 from clawshot.generate import trade as policy
 from clawshot.generate.fill import shuffled_locations
-from clawshot.patch import bags, event_models, gifts, trade, trade_child, trade_hatch, trade_selector
+from clawshot.patch import bags, event_models, gifts, trade, trade_child, trade_receipts, trade_selector
 from clawshot.patch.gamedata import GAME_DATA_LIST
 from clawshot.patch.plan import Plan
 from clawshot.patch.write import write
@@ -38,7 +38,7 @@ def patched(romfs, dictionaries, steps, path):
 
 
 @pytest.mark.parametrize("mode", ("child", "adult", "both"))
-def test_native_setup_releases_exact_source_items_without_extra_cuccos(romfs, mode):
+def test_native_setup_releases_exact_source_items_with_cuccos_instead_of_eggs(romfs, mode):
     original = Settings(shuffle=("Chest", "Gift"), shuffle_trade_items=mode)
     spec, settings, _ = gifts.seed_setup(romfs, load_spec(), original)
     effective, world = prepare(spec, settings)
@@ -48,7 +48,7 @@ def test_native_setup_releases_exact_source_items_without_extra_cuccos(romfs, mo
     for name, item in policy.sources("both").items():
         assert (name in shuffled) == (name in selected), (mode, name, world.locations[name])
         assert pool[item] == int(name in selected), (mode, item, pool[item])
-    assert pool["Chicken"] == pool["Pocket Cucco"] == 0
+    assert pool["Weird Egg"] == pool["Pocket Egg"] == 0
     assert "Hideout Gerudo Membership Card" not in shuffled
     assert "DMT Biggoron" in shuffled
     replay, again = prepare(spec, Settings.from_string(effective.to_string()))
@@ -118,7 +118,7 @@ def test_all_new_source_bools_are_saved_and_receipt_services_keep_creation_metad
         row = saved[key(flag)]
         assert row["SaveFileIndex"] == 0 and row["ResetTypeValue"] == 8 and row["DefaultValue"] is False
     for flow, name in (
-        *((flow, "ChallengeSystemActor") for flow in trade_hatch.COMMITS),
+        *((flow, "GameDataActor") for flow in trade_receipts.COMMITS),
         ("Dm_HrlCastle_0050", "PouchSystemActor"),
     ):
         path = flow_path(romfs, flow)

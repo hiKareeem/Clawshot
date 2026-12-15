@@ -3,7 +3,7 @@
 import pytest
 
 from clawshot.formats import byml, evfl, zsdic
-from clawshot.patch import bags, gifts, trade_claim, trade_handins, trade_hatch
+from clawshot.patch import bags, gifts, trade_claim, trade_handins, trade_receipts
 from clawshot.patch.gamedata import GAME_DATA_LIST
 from clawshot.patch.plan import Plan
 from clawshot.patch.write import write
@@ -67,13 +67,12 @@ def assert_receipt_contract(before, after):
         assert after.entry_point(entry.name).variables == entry.variables
 
 
-@pytest.mark.parametrize("flow", tuple(trade_hatch.COMMITS))
-def test_claim_receipts_compose_after_native_bag_and_hatch_commits(sources, flow):
+@pytest.mark.parametrize("flow", tuple(trade_receipts.COMMITS))
+def test_claim_receipts_compose_after_native_bag_commits(sources, flow):
     changes, source = sources
     path = flow_path(changes, flow)
     compiler = bags.transform if flow == bags.FLOW else bags.handover_transform
     raw = compiler(source[path])
-    raw = trade_hatch.receipt_transform(flow, trade_hatch.COMMITS[flow])(raw)
     before = evfl.read(raw).flowchart
     after = evfl.read(changes[path](raw)).flowchart
     assert_receipt_contract(before, after)

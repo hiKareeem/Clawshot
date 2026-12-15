@@ -1,0 +1,204 @@
+# Trade Cucco cutover
+
+## Scope and decisions — 15 December 2026
+
+This branch starts at the frozen trade-anywhere head `33e0732b`. It does not alter
+that branch or its 0.3.13 union input. Kareem excluded trade-anywhere from 0.3.13;
+this work does not remove the release's separate refusal of the setting.
+
+Kareem chose **Cucco and Pocket Cucco instead of the Eggs**. The selected child
+family contributes Cucco and Zelda's Letter; selected adult contributes ten tokens,
+starting with Pocket Cucco. Malon and adult Anju keep their shuffled check rewards,
+not native Eggs in addition. There are no extra hatch copies. Off and unselected
+families retain native source policy. The four-way setting remains default off.
+
+The maintainer explicitly rejected a trade-pool version marker and private-folder
+compatibility code: this is unreleased work, not a released format migration. None
+was added. Stable check names and native input bindings still identify the original
+Egg sources; those are not the enabled pool tokens.
+
+Related evidence: [earlier trade work](r30-trade-anywhere.md),
+[played adult strip](r29-trade-anywhere.md), [native policy](../../src/clawshot/data/trade.toml).
+
+## Why the Egg receipt design was removed
+
+The native Malon control passed: Egg stock1/Step03 became Egg0/Cucco1/Step03_02 at
+the castle location trigger in daylight. No new-morning requirement was demonstrated.
+The chest arm really awarded Egg1, but its immediate post-grant pouch query returned
+absent; the initializer and even its quest-step guard were never reached. The
+modified files were present in the played runtime logs. All copied C snapshots kept
+Step02_01 and the area history false.
+
+That disproves the synchronous grant/readback assumption. Queued mutation versus a
+stale query result remains unproven; it is not a lost Egg award or an established
+wrong-cell query. Removing the two Egg initializers avoids relying on that path for
+either Cucco. Claim Check alone still uses it and remains an independent blocker.
+The general report that all adult items could be selected/used did not certify each
+non-native receipt, particularly Claim Check's first timestamp and native wait.
+
+## Implementation
+
+- `generate/trade.py` replaces effective selected-source pool identities, not only
+  their descriptive table. Base world data is not globally renamed.
+- `data/trade.toml` supplies canonical actor mappings for Chicken/Item_AlarmCucco and
+  Pocket Cucco/Item_PocketCucco only in their selected families. Native source grant
+  validation still expects the original Egg actor in the unmodified input file.
+- `patch/trade_hatch.py` and its two Egg capture compositions were deleted. Shared
+  commit identifiers now belong to `trade_receipts`; Claim's existing controller is
+  otherwise unchanged. No receipt repair or diagnostic instrument was added here.
+- `trade_child` retains independent source state, Letter admission/completion,
+  forward-only story progress and owl compatibility. Its hatch guard/initializer-only
+  expression were removed. Malon's old Step03 grant write remains bypassed; adult
+  caller handling already bypasses Anju's native StartSubEvent write too.
+- Child/both modifies **only Soldier009/Event6's history operand**, from
+  IsGet.Item_WeirdEgg to IsGet.Item_AlarmCucco. Been-caught, ten-rupee fee, refusal,
+  choices and scene remain native. The failed Egg row had been-caught=false, which
+  already explains its refused bribe despite true Egg history.
+- Selected child routes require Cucco castle access, not an Egg that is assumed to
+  hatch. Talon's native movie advances Step04, later than the Step03_02 threshold
+  for ranch Malon/Epona presence; no fake hatch-stage write is necessary. Instrument,
+  day, skip-child-Zelda and other unselected rules are retained.
+- Adult Talon/Anju rules require Pocket Cucco, retaining real wake/departure/Epona
+  prerequisites. Other recipients retain their actual input and access requirements.
+- Spoiler/hints/play note display the scoped Cucco name; OFF's existing trade-order
+  note is retained verbatim. The existing tracker independently counts each owned or
+  acquired trade actor; a synthetic Cucco+Pocket Cucco+Letter case proves no Egg
+  history or scalar-tier replacement is required. No legacy tracker path was added.
+- Source-pack documentation now distinguishes default native order from the held
+  experimental strip. This is documentation in the source pack, not a seed payload
+  rewrite. The accepted strip, hidden bindings and nonempty native cell23 remain.
+
+### English game text — provisional
+
+**Kareem's approval of the four new strings is pending.** They were submitted before
+freezing. Only the selected family's USen/EUen get message and inventory caption are
+changed. Fingerprinted part-local edits preserve all message controls; unselected
+family labels and other archives stay unchanged. Existing loud-crow get captions
+are not rewritten. Authored strings live in
+[trade_text.toml](../../src/clawshot/patch/trade_text.toml).
+
+| Native label | Enabled family | Source fingerprint |
+|---|---|---|
+| Item_AlarmCucco_GetMessage | child | 61c231a926c841f9 |
+| Item_AlarmCucco_Caption | child | fa9a88a1d3f82a21 |
+| Item_PocketCucco_GetMessage | adult | 6376de158e7a4f64 |
+| Item_PocketCucco_Caption | adult | d3712f09f022ccd0 |
+
+Both supported English archives have the same four input fingerprints. Native text
+bodies are not stored here; synthetic fixtures contain invented dialogue and tags.
+
+### Working-set inputs
+
+`pack/resources.toml` adds:
+
+- `Pack/Actor/Item_AlarmCucco.pack.zs`
+- `Pack/Actor/Item_PocketCucco.pack.zs`
+
+Both exist in the supported RomFS and both were absent from the layered dump fixture
+at this check. The maintainer will extend that fixture before a later dump GO. No
+fixture copy was made on this track. Existing event/Mals patterns cover the new gate
+writer and English archives.
+
+## Verification on the completed code
+
+Focused synthetic, dump variables unset, CLAWSHOT_WORKERS=1, BelowNormal/windowless:
+
+```sh
+uv run --with pytest-xdist pytest -n 1 -m 'not dump' -q --maxfail=5 \
+  tests/test_trade_settings.py tests/test_trade_child.py \
+  tests/test_trade_child_chest.py tests/test_trade_child_owl.py \
+  tests/test_trade_claim.py tests/test_trade_text.py tests/test_tracker_trade.py \
+  tests/test_trade_selector.py tests/test_trade_handins.py tests/test_trade_no_spoil.py \
+  tests/test_trade_availability.py tests/test_trade_anju_availability.py \
+  tests/test_item_display_names.py tests/test_fairy_prices_composition.py \
+  tests/test_digging_text_composition.py tests/test_writer_pairs.py \
+  tests/test_key_bindings.py tests/test_event_registration.py \
+  tests/test_ui_trade_items.py tests/test_generate.py
+```
+
+**406 passed, 1 optional UI skip, 70.11 seconds.** The UI dependency was absent in
+that environment; supplying it for the actual headless surface gave:
+
+```sh
+uv run --with pytest-xdist --with playwright pytest -n 1 -q -rs tests/test_ui_trade_items.py
+```
+
+**1 passed, 27.73 seconds.** Installed Edge ran headlessly; both/off screenshot
+artifacts `trade-items-both.png` and `trade-items-off.png` were viewed, not committed.
+No game, native viewer or visible browser was launched.
+
+`uv run ruff check` and `uv run ruff format --check` on the 23 changed Python files:
+**PASS** (23 formatted). Import sorting/formatting was completed before the tests.
+
+Coverage includes selected source pool counts, inactive-family source identity,
+small/large compiled chest delivery with immediate and deferred visibility, direct
+Cucco/Talon at Step02_01, independent Malon reward, Letter preservation, failed and
+other-item gets, both owl orders, caught/uncaught gate history and fee preservation,
+English partial-family untouched bytes, changed fingerprint refusal, tracker
+co-ownership, generated names/hints/note and shared writer declarations. Both Cucco
+text families also compose with every existing message writer and fixed fairy
+prices0/10/1000 without losing any locale's price controls.
+
+**NOT run:** whole suite/gate, dump tier, folder/NUP generation, a seed build, a
+fresh OFF two-tree comparison, staging, boot or in-game Cucco acceptance. Earlier
+OFF identity at the frozen parent does not substitute for the new branch's future
+two-tree check. Source/format green is not a played claim.
+
+## First Cucco packet — proposed, not prepared
+
+Longshot4.1.0, game1.1.1, private copies and actual loading receipts. Use actual named
+chest-open Bools; never re-close a chest, preload the tested reward, or fake story
+completion. The adult row drops first if travel/opening cannot fit.
+
+| Row | Cap | Required proof |
+|---|---:|---|
+| Child chest Cucco -> Talon | 4m | Closed chest really grants Cucco, no Egg, castle still Step02_01 after the get. Skip Malon; show Cucco to Talon, see native wake/Step04, preserve Letter and menu Save. |
+| Child bribe | 4m | Earned Cucco history, no Egg history: no-caught refuses. Climb entrance ivy, drop onto the inner road and run directly into spotting Soldier011 at[13,114,-64.5]; let capture return Link to the entrance. Budget45s, stop at60s rather than edit a flag. Decline does not charge; accepting costs10 and opens the paid road gate, retained after reload. |
+| Adult chest Pocket Cucco -> Talon | 5m | Natural adult Market checkpoint, both Talon flags false and neither Pocket item ever owned. Real walk, Storms opener, both Redead kills, closed chest get, Kakariko house wake, menu Save. Details below. |
+
+### Adult opener and baseline qualification
+
+Read-only natural save facts: Biggoron=Ready and Epona=Ready via the Enum accessor,
+not the Int accessor; Crowed/Leave false; both Pocket stocks0 and IsGet false;
+Master Sword1, Time Ocarina1, Storms acquired, bombs10 with small Bomb Bag1, Hammer0,
+seven full hearts. Native house placement and default bed-sleep schedule predict
+Talon asleep; that has not been visually observed on this row.
+
+The chosen closed source is **Kak Redead Grotto Chest**, hash5755485285664292988;
+its named IsTreasureBoxOpen Bool is false. It is ordinary native purple currency,
+not a dungeon key or a separately pinned scripted reward. A private recipe can swap
+the one Pocket Cucco token into it without pinning additional placements, then must
+rerun beatability. Two nearer vanilla Kakariko checkpoints already opened it.
+
+The remake's actual cover is Land_Kokiri_HidingHoleCover_A_01,
+hash14656437530366949192 at[163,156,27], in Hyrule Field beside the Kakariko stairs.
+[The override](../../src/clawshot/data/world/remake/child_kakariko.toml#L51) requires
+Storms. Native cover -> ocarina module -> ReplaceEventParam binds
+GimmickFlow_Common/HidingHoleCoverDisappearStrom_Disappear: Event105 requests
+recommended melody5, Event106 checks it, Event28 signals removal. Dm_SY_Ocarina
+Event45/case5 reaches the Item_Melody_StormSong grant, identifying that number
+independently of the actor's spelling. The cover's declared Bool64 actor bit is
+unset; do not replace it with an invented named open flag or infer lifetime/reset
+semantics from the bit alone. Visibly open the cover with Storms before entering.
+
+Unplayed route budget: Market -> Hyrule Field -> leaf hole1m45; play Storms/enter30s;
+kill both Redeads with the Master Sword, get/save1m; leave/climb Kakariko stairs and
+enter Talon's house45s; show Pocket Cucco/wake/save45s. Total4m45, hard5m stop. The
+fight and travel are not omitted, and this is not a staged Kakariko start.
+
+## Claim diagnostic and admission boundary
+
+A separate **PLAN only**, no diagnostic/product repair implemented: use the same
+qualified natural adult copy (Claim stock0/IsGet false) and closed Redead chest for
+one first Claim receipt. Private saved markers observe flow/commit entry, pre/post
+stock branch, initializer entry, timestamp write and started-flag write. Add a read
+at an existing waited get-dialog completion boundary, not a blind delay. Compare
+saved stock and all timestamp members after get and after Continue; record actual
+mod loading. No Biggoron trip or three-day wait belongs in this <=5m diagnostic.
+It only diagnoses first receipt; it does not qualify the whole Claim chain.
+
+**Child-only has no Claim dependency or receipt capture.** It can be considered
+separately after its own played Cucco/Letter/bribe, native-file and OFF identity
+acceptance. Preloaded Letter use is not new remote receipt proof. Any future release
+admission should allow only off/child while adult/both are still explicitly refused;
+this branch does not change 0.3.13's all-trade hold or claim that admission happened.

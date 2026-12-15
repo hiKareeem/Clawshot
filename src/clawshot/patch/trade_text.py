@@ -1,4 +1,4 @@
-"""Approved English-only no-spoil clauses, composed only by the adult-trade C adapter.
+"""English-only no-spoil clauses and family-scoped Cucco acquisition wording.
 
 The marks contain source fingerprints and character spans, never native message text.
 Edits stay within text parts: voice, colour, page, choice and dynamic-field tags survive.
@@ -40,7 +40,7 @@ def fingerprint(parts: list[msbt.Part]) -> str:
     return hashlib.sha256(msbt.encode_text(parts)).hexdigest()[:16]
 
 
-def load() -> tuple[Line, ...]:
+def load(*, family: str | None = None) -> tuple[Line, ...]:
     data = tomllib.loads(MARKS.read_text(encoding="utf-8"))
     return tuple(
         Line(
@@ -50,6 +50,7 @@ def load() -> tuple[Line, ...]:
             tuple(Edit(*edit["at"], edit["with"]) for edit in row["replace"]),
         )
         for row in data["line"]
+        if row.get("family") == family
     )
 
 
@@ -89,7 +90,7 @@ def archive_transform(lines: Sequence[Line]) -> Callable[[bytes], bytes]:
     return transform
 
 
-def changes() -> FileChanges:
-    """Only the two approved English archives; the caller owns the existing option gate."""
-    transform = archive_transform(load())
+def changes(*, family: str | None = None) -> FileChanges:
+    """Only the two English archives; the caller gates no-spoil or one selected Cucco family."""
+    transform = archive_transform(load() if family is None else load(family=family))
     return {text.archive_path(language): transform for language in LANGUAGES}

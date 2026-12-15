@@ -186,6 +186,8 @@ def test_all_message_writers_preserve_each_others_native_archive_edits(romfs):
         ("M13", key_text.changes(romfs, ["ForestTemple"])[path]),
         ("M14", trade_text.changes()[path]),
         ("M15", digging.changes(romfs, {digging.CHECK: DIGGING_REGISTRY_REWARD}, table)[path]),
+        ("M16", trade_text.changes(family="child")[path]),
+        ("M17", trade_text.changes(family="adult")[path]),
     ]
     native = dictionaries.decompress(path, (romfs / path).read_bytes())
     native_files = sarc.read(native)

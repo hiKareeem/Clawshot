@@ -1873,6 +1873,7 @@ SINGLE_TARGETS = {
         "Event/EventFlow/Npc_Hylia_049_Adult.bfevfl.zs",
         "Event/EventFlow/Npc_Hylia_Malon_Child_Trade.bfevfl.zs",
         "Event/EventFlow/Npc_Hylia_Soldier_003.bfevfl.zs",
+        "Event/EventFlow/Npc_Hylia_Soldier_009_Child.bfevfl.zs",
         "Event/EventFlow/Npc_Kokiri_Fado_Adult.bfevfl.zs",
         "Event/EventFlow/Npc_Zora_KingZora_adult.bfevfl.zs",
         "Event/EventFlow/SubEvent_GetSwordBigGoron.bfevfl.zs",
@@ -2202,6 +2203,10 @@ FILE_COMPOSITION_TESTS = {
         ),
     ),
     ("trade", "Event/EventFlow/Npc_Hylia_Soldier_003.bfevfl.zs"): (
+        (),
+        ("tests/test_trade_dump.py::test_child_adult_composition_writes_a_self_contained_private_folder",),
+    ),
+    ("trade", "Event/EventFlow/Npc_Hylia_Soldier_009_Child.bfevfl.zs"): (
         (),
         ("tests/test_trade_dump.py::test_child_adult_composition_writes_a_self_contained_private_folder",),
     ),

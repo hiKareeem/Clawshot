@@ -26,6 +26,8 @@ files = [
     "Pack/Actor/Item_OddMushroom.pack.zs", # R30: mode-scoped adult token actor
     "Pack/Actor/Item_EyeballFrog.pack.zs", # R30: mode-scoped adult token actor
     "Pack/Actor/Item_EyeDrop.pack.zs", # R30: mode-scoped adult token actor
+    "Pack/Actor/Item_AlarmCucco.pack.zs", # selected child trade: direct Cucco acquisition
+    "Pack/Actor/Item_PocketCucco.pack.zs", # selected adult trade: direct Cucco acquisition
     "Logic/LostWood_Adult_Prefab_b5e7.logic.module.ainb", # R26: provisional trade NPC presence
     "Phive/NavMesh/LostWood_Adult.Nin_Ounce_NVN2.bphnm.zs", # R26: native same-polygon target
     "Phive/StaticCompoundBody/LostWood/LostWood_Adult_X0_Z0.Nin_Ounce_NVN2.bphsc.zs", # R26: native terrain floor

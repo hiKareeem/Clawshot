@@ -47,9 +47,15 @@ def load(path: Path = CATALOG) -> dict[str, LocationName]:
     return result
 
 
-def item_names(path: Path = ITEM_CATALOG) -> dict[str, str]:
-    """The remake's name for each logic item whose name differs from the logic's; any other item shows its own."""
-    return tomllib.loads(path.read_text(encoding="utf-8"))["items"]
+def item_names(path: Path = ITEM_CATALOG, *, trade_mode: str = "off") -> dict[str, str]:
+    """Display aliases, with Cucco names added only for the selected trade families."""
+    result = tomllib.loads(path.read_text(encoding="utf-8"))["items"]
+    if trade_mode != "off":
+        from clawshot.generate.trade import families, policy
+
+        for family in families(trade_mode):
+            result.update(policy()[family].get("names", {}))
+    return result
 
 
 def shops(seed: "Seed") -> dict[str, dict]:

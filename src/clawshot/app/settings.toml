@@ -45,7 +45,7 @@ label = "Trade items anywhere (experimental)"
 kind = "choice"
 choices = ["off", "child", "adult", "both"]
 group = "Items"
-help = "Shuffle child, adult, or both trade chains. Choose each held item from the quick-select strip. Eggs hatch normally. Adult ingredients do not spoil; Claim Check keeps its native three-day wait."
+help = "Shuffle child, adult, or both trade chains. Choose each held item from the quick-select strip. Find Cuccos directly, without Egg hatching. Adult ingredients do not spoil; Claim Check keeps its native three-day wait."
 enabled_when = [
     { key = "shuffle", contains = "Chest", reason = "Shuffle chests to move trade items." },
     { key = "shuffle", contains = "Gift", reason = "Shuffle gifts to move trade items." },
@@ -57,9 +57,9 @@ adult = "Adult trade items"
 both = "Child and adult trade items"
 [shuffle_trade_items.choice_help]
 off = "Keep child and adult trade rewards at their native sources; Biggoron's final reward follows Gift shuffle."
-child = "Shuffle Weird Egg and Zelda's Letter. The Egg hatches into Cucco; Talon and the guard still need their items."
-adult = "Shuffle ten adult trade tokens. Ingredients do not spoil; Pocket Egg hatching and Claim Check's wait remain."
-both = "Shuffle both chains, with independent strip entries for all fourteen items. Native ages and hand-ins remain."
+child = "Shuffle Cucco and Zelda's Letter. Talon and the guard still need their items."
+adult = "Shuffle ten adult trade tokens, starting with Pocket Cucco. Ingredients do not spoil; Claim Check's wait remains."
+both = "Shuffle both chains, with independent strip entries. Native ages and hand-ins remain."
 [excluded_locations]
 label = "Excluded locations"
 kind = "multi"

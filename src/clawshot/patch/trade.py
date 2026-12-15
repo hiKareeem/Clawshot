@@ -12,27 +12,28 @@ from clawshot.patch import (
     trade_child,
     trade_claim,
     trade_handins,
-    trade_hatch,
     trade_no_spoil,
     trade_presence,
+    trade_receipts,
     trade_selector,
+    trade_text,
 )
 from clawshot.patch.gamedata import BuiltFile
 from clawshot.patch.write import FileChanges, NewFile
 
 
 def actor_table(mode: str) -> item_actors.ItemActors:
-    """Add the three formerly held producer actors only to an enabled adult seed."""
+    """Add canonical producer actors only for the selected trade families."""
     table = item_actors.load()
-    if "adult" not in families(mode):
+    selected = families(mode)
+    if not selected:
         return table
-    data = policy()["adult"]
-    extra = data["actors"]
-    return replace(
-        table,
-        actors={**table.actors, **extra},
-        sources={**table.sources, **{name: data["source"] for name in extra}},
-    )
+    extra, sources = {}, {}
+    for family in selected:
+        data = policy()[family]
+        extra.update(data["actors"])
+        sources.update((name, data["source"]) for name in data["actors"])
+    return replace(table, actors={**table.actors, **extra}, sources={**table.sources, **sources})
 
 
 def flags(mode: str) -> dict[str, str]:
@@ -63,19 +64,21 @@ def build(romfs: str | Path, rewards: Mapping[str, str], *, mode: str = "off") -
     receipts = []
     files = list(selector.files)
     new_files = {}
+    actors = actor_table(mode)
+    defaults = {name: actors.actor(item) for family in selected for name, item in policy()[family]["sources"].items()}
+    changes.extend(trade_text.changes(family=family) for family in selected)
     if "child" in selected:
         child = trade_child.build(
-            romfs, {check.name: rewards.get(check.name, check.vanilla) for check in trade_child.CHECKS}
+            romfs, {check.name: rewards.get(check.name, defaults[check.name]) for check in trade_child.CHECKS}
         )
         changes.extend(child.changes)
         new_files.update(child.new_files)
-        receipts.append(trade_hatch.build_receipts(romfs, child=True))
     if "adult" in selected:
         checks, _ = trade_handins.load()
         changes.append(trade_no_spoil.build(romfs, enabled=True))
         changes.append(
             trade_handins.build_transactions(
-                romfs, {name: rewards.get(name, check.vanilla) for name, check in checks.items()}
+                romfs, {name: rewards.get(name, defaults.get(name, check.vanilla)) for name, check in checks.items()}
             )
         )
         availability = trade_availability.build_routes(romfs)
@@ -83,9 +86,8 @@ def build(romfs: str | Path, rewards: Mapping[str, str], *, mode: str = "off") -
         changes.append(availability)
         files.append(trade_availability.build_schedule(romfs))
         claim = trade_claim.build(romfs, enabled=True)
-        receipt_paths = {flow_path(romfs, flow) for flow in trade_hatch.COMMITS}
+        receipt_paths = {flow_path(romfs, flow) for flow in trade_receipts.COMMITS}
         changes.append({path: transform for path, transform in claim.items() if path not in receipt_paths})
-        receipts.insert(0, trade_hatch.build_receipts(romfs))
         receipts.append({path: transform for path, transform in claim.items() if path in receipt_paths})
         presence, presence_files = trade_presence.build_presence(romfs, enabled=True)
         changes.append(presence)
