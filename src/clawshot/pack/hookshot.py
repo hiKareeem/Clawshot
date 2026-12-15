@@ -134,6 +134,10 @@ def _child_name(value, what: str) -> str:
     return value
 
 
+def _has_profile_data(folder: Path) -> bool:
+    return (folder / "versions").is_dir() or (folder / "profiles").is_dir()
+
+
 def _profile_location(selected: Path) -> tuple[Path, Path, Path] | None:
     """Launcher data, library record and current profile; no binaries or saves read.
 
@@ -201,14 +205,13 @@ def _profile_location(selected: Path) -> tuple[Path, Path, Path] | None:
             break
     if choice is None:
         # A separate settings-root registry is the documented current format, even if an old data registry survives.
-        choice = next(
-            (
-                (data, root / "library.json", root)
-                for root, data in layouts
-                if root != data and (root / "library.json").is_file()
-            ),
-            None,
-        )
+        for root, data in layouts:
+            if root != data and (library := root / "library.json").is_file():
+                # Also accept versions/profiles inside launcher/ (#50), but never displace a partial data tree.
+                if not _has_profile_data(data) and _has_profile_data(root):
+                    data = root
+                choice = data, library, root
+                break
     if choice is None:
         choice = next(
             ((data, data / "library.json", root) for root, data in layouts if (data / "library.json").is_file()),
