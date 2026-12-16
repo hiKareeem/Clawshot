@@ -124,8 +124,9 @@ a time, from 10 to 100 rupees) and any rupees you are short. Once he has sold al
 bean is out of logic. Beans are never assumed beyond what your save holds or the seller still has.
 His ten beans cost 550 rupees total (150 for the first five, 400 for the last five); the starting
 200-rupee wallet can pay every individual price, with rupees earned between visits.
-Unreadable seller stock is not assumed to be available. A planted receipt opens only its own spot, not every
-bean route; an unplanted spot still needs child access to plant. These tracker adjustments do not change seeds.
+Unreadable seller stock is not assumed to be available. A saved planting counts only at that
+spot. To plant elsewhere, you still need to reach that spot as a child. These tracker adjustments
+do not change seeds.
 
 A rupee shortfall means earning more; the tracker does not model where you earn those rupees.
 

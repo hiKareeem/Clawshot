@@ -401,7 +401,7 @@ In-game checks are credited to the people who reported them.
   ([Poe scope](docs/settings.md#big-poe-count-experimental)).
 - **Extra hints:** Malon's invitation and one repeat, Dampé's diary, the Open Door altar and the frogs'
   first-prize offer were read without reported clipping. This does not qualify every branch or language
-  ([reading receipt](plans/rounds/r25-hints.md)).
+  ([what Kareem read](plans/rounds/r25-hints.md)).
 
 **Longshot 3.2.0 (2026-12-01 to 03):**
 

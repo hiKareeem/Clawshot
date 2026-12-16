@@ -223,9 +223,9 @@ to one-time scrub sales. Fixed Deku Stick and Nut capacity upgrades may be found
 scrub sales and, with Token on, at Skulltulas. On Longshot 3.2.0 (2026-11-25) Kareem checked each of these chest
 rewards (right model and text, and the item works) and the Stick upgrade from a Skulltula; the Nut upgrade's
 Skulltula pickup passed earlier on rc.3 ([evidence](../plans/rounds/r22-lifts.md)).
-Din's Fire's older chest receipt is also explicitly Chest-only: it does not release the spell
-at a one-time scrub, grotto scrub or Master Sword pedestal. Its native NPC gift and independently
-played Token grant remain admitted (R25 PT2).
+Din's Fire can appear in a chest, but not at a one-time scrub sale, a grotto scrub or the
+Master Sword pedestal. It can still come from its usual gift or a Gold Skulltula. The
+Skulltula pickup was checked separately from the chest.
 Token placement retains the existing seeded random ordering; there is no target percentage or weighting.
 Reachability, container requirements, pool composition and earlier fill stages still limit the result.
 
@@ -563,12 +563,13 @@ The Ocarina of Time plays songs. Din's Fire, Adult's Wallet and the eight gift i
 Other gift actors remain subject to the sourced chest allowlist and destination holds, not blanket
 permission for every gift to go in a chest. Authoritative restrictions: `data/settings.toml`.
 
-Ocarinas may use item-display hand-overs only with the required get model: both ocarina actor packs and
-ActorInfo changes, never native-pack fallback. On Longshot 3.2.0 (2026-11-25) Kareem received both ocarinas
-at the child Market Shooting Gallery with that model; without it, the Ocarina of Time crashed there.
-BBender's H1/H2 on Longshot 3.1.1 (2026-11-24) also played both ocarinas at the Kokiri shopkeeper and
-Lost Woods scrub, in both orders. Other hand-overs were not each played. Gift destinations require an
-audited native receipt. Chests and direct story grants remain allowed under the same settings rule.
+Clawshot changes how both instruments are displayed when Link receives them, keeping their
+original models. On Longshot 3.2.0 (2026-11-25), Kareem received both ocarinas at the child
+Market Shooting Gallery. Without the display change, the Ocarina of Time crashed the game there.
+On Longshot 3.1.1 (2026-11-24), BBender got both ocarinas
+from the Kokiri shopkeeper and the Lost Woods scrub, in both orders. Not every handover was tried.
+Only gifts with a verified way to give Link the instrument are eligible. Chests and direct
+story gifts remain available under the same settings.
 Shops never sell an ocarina or a song. See the [played scope and limits](../plans/rounds/r22-lifts.md).
 
 On Longshot 3.2.0 (2026-12-01), Kareem also received both instruments from Saria's lesson, the moat,
@@ -594,17 +595,17 @@ The closed Door still requires the Ocarina of Time itself.
 The separate [scene handoff](#scene-handoffs-experimental) handles zero stock of both instruments.
 Existing seed folders and saves are not repaired.
 
-### Cross-age equipment receipts
+### Finding equipment at either age
 
 Age restrictions govern **use**, not ownership. There is no blanket matching-age placement rule.
 Native shops still refuse child tunic purchases; unsupported shelf displays and the
 boss-heart/floor palette remain restricted. Trade-cell items stay vanilla.
 
-Newly generated scrub shield sales keep the native inventory grant and one-frame yield, then
-finish without requiring any shield to equip. This covers an adult owning only the unusable Deku
-Shield, as in issue #33, and opposite-age Mirror/Deku receipts. The patch does **not request forced
-auto-equip** or enable wrong-age shield use. Inventory, native auto-selection and equipment are
-separate; manual equipment remains available at the usable age. Kareem passed the adult Mirror Shield
+In new seeds, a scrub adds the shield to your inventory, waits one frame and then resumes the
+usual steps to finish the sale, even if Link can't equip a shield. This covers adult Link owning only the Deku Shield
+(issue #33), an adult buying a Deku Shield and a child buying a Mirror Shield. The change doesn't
+force Link to equip a shield or let him use one at the wrong age. Owning, selecting and equipping
+a shield are separate. You can equip it yourself at the right age. Kareem passed the adult Mirror Shield
 purchase on Longshot rc.7 on 2026-11-19. Other shield/age combinations are not all played;
 old generated folders are not repaired.
 
@@ -674,9 +675,10 @@ grotto's front scrub, the Hyrule Field password scrub and the Death Mountain Cra
 Repeat vendors are not shuffled; their native weapon/magic/bottle gates can hide every offer.
 The no-offers guard for [#26](https://github.com/hiKareeem/Clawshot/issues/26) ends that
 conversation before opening an empty shop menu. It applies even without Scrub shuffle.
-Kareem reproduced the control's second-talk softlock on Longshot rc.3 and passed the repair:
-repeated empty-offer talks, Song of Storms for 10 rupees, normal seed refill and Save/Continue
-(2026-11-14). Decline-then-Leave and full-capacity refusal were not exercised.
+Before the fix, Kareem got stuck on the second conversation on Longshot rc.3. On 2026-11-14
+he tried again with the fix: repeated conversations with no offers, Song of Storms for 10 rupees,
+a normal seed refill and Save/Continue worked. Declining and then leaving, and a refusal at full
+capacity, weren't tried.
 Existing seed folders are not changed.
 
 ## Forest and fast start
@@ -795,19 +797,25 @@ Shuffled lessons give the placed reward, not an additional vanilla song; native 
 scene-history and once-only effects remain. The moat's item and Time-song reward are distinct
 and both survive its replacement.
 
-Kareem passed the morning candidates on **Longshot 3.0.0 stable, 2026-11-20**: Minuet gave Boomerang
-without a lesson; Impa skipped its lesson, gave Boomerang and kept the normal Hyrule Field dialogue.
-With `skip_saria_farewell` on, Saria gave the correct item text and went straight to Hyrule Field
-without the farewell movie; her brief pop-in is cosmetic
-([morning played results](../plans/rounds/r19-scenes.md#played-results-and-stock-only-correction--2026-11-20)).
-Both corrected Minuet stock-v2 candidates also **played pass at 14:16**: adult Fairy keeps the
-native lesson, then Boomerang; zero stock of both instruments skips straight to a normal get.
-Both give correct text, with saved ownership/source completion, no extra Minuet and unchanged ocarina stocks.
-Continue/re-entry was not reported. The native arm's override is inferred from its played lesson
-and saved shuffled reward; two expected file-load lines are absent for an unexplained logger gap.
-The [Minuet play record](../plans/rounds/r19-scenes.md#minuet-v2-played-pass-and-accepted-logger-gap)
-separates that inference from direct load evidence. Logic still conservatively requires **any**
-ocarina for lessons. **Short first Master Sword pull (experimental)** skips the long Rauru scene,
+On the morning of **2026-11-20**, on **Longshot 3.0.0 stable**, adult Link played the Minuet
+lesson with just the Fairy Ocarina and got the Boomerang in the earlier main build. The first
+version of the change skipped that lesson even with the Fairy Ocarina. Both Minuet and Impa
+gave the Boomerang without a lesson. Impa kept her usual Hyrule Field dialogue.
+With `skip_saria_farewell` on, Saria gave
+the correct item text and Link went straight to Hyrule Field without the farewell movie. Saria's
+brief appearance is cosmetic ([what Kareem saw](../plans/rounds/r19-scenes.md#played-results-and-stock-only-correction--2026-11-20)).
+
+Kareem tried the corrected version from 14:10 to 14:16 that day, also on Longshot 3.0.0 stable.
+With only the Fairy Ocarina, adult Link played the usual Minuet lesson and got the Boomerang.
+With neither ocarina, he got the Boomerang immediately. Both times the text was
+correct and the save recorded the reward and the completed visit. Link didn't also learn Minuet,
+and neither instrument changed. Kareem didn't report reloading or returning. With the Fairy
+Ocarina, the lesson and saved reward indicated that the change worked. Two expected lines were
+missing from the log, so it didn't confirm that directly. The reason is unknown.
+[Minuet play record](../plans/rounds/r19-scenes.md#minuet-v2-played-pass-and-accepted-logger-gap)
+
+Logic still requires **an ocarina** for lessons. **Short first Master Sword pull (experimental)**
+skips the long Rauru scene,
 not his reward. The lesson safeguard itself changes no other story or Great Fairy scenes and
 does not remove any other lesson requirements.
 
@@ -1071,8 +1079,9 @@ It requires two existing settings ([Master Sword play record](../plans/rounds/r1
 Kareem completed the first pull without Master Sword,
 returned to child, then passed the second unowned pull that had frozen in an earlier test build. Zora's River chest granted
 and immediately equipped a usable Master Sword; the owned child/adult round trip also passed.
-Exactly two unowned pulls were played, not three; the maintainer accepted the repeated-path coverage.
-The main v4 control also passed. These checks do not certify a full playthrough or finale refusal.
+Kareem tried two pulls without owning the sword, not three. With the sword in its usual place,
+he also received it at the pedestal, returned to child and became an adult again with the sword.
+These visits didn't cover a full playthrough or a refusal at the finale.
 That played build credited the pedestal silently; the deferred source-naming text above is new
 and not covered by that pass. No item window is inserted into the white-faded handoff. Design,
 deviation and evidence: [Master Sword play record](../plans/rounds/r19-sword.md) and
