@@ -115,7 +115,7 @@ label = "Song placement"
 kind = "choice"
 choices = ["song", "anywhere"]
 group = "Items"
-help = "Choose where songs can appear. Moving them requires Gifts and songs; by default they stay at song checks. Logic accepts either ocarina for lessons and adult songs, but some uses are untested. The closed Door requires the Ocarina of Time."
+help = "Choose where songs can appear. Moving them requires Gifts and songs; by default they stay at song checks. Logic accepts either ocarina for lessons and adult songs, though some uses are untested. Logic expects the Ocarina of Time for the closed Door; the Fairy Ocarina there is untried."
 [forest]
 label = "Kokiri Forest"
 kind = "choice"
@@ -353,7 +353,7 @@ Gift = "Shuffle gifts and songs from characters, including Great Fairies, frogs,
 Scrub = "Shuffle one-time Deku Scrub purchases. A fixed fee also changes the summoned scrub's prices, not its stock. Not every reward is confirmed at both ages."
 BossHeart = "Shuffle the Heart Containers bosses leave behind. Press the pick-up button even for a rupee; the Boomerang and Hookshot can't fetch it. Ammo is lost if your bag is full."
 Freestanding = "Shuffle loose Pieces of Heart with the same rewards as boss hearts. Off in both presets. Use the pick-up button, not the Boomerang or Hookshot."
-Token = "Give all 100 Gold Skulltulas shuffled rewards and let tokens appear in chests. Requires Chests; off in both presets. Your total only goes up when you collect a token."
+Token = "Give all 100 Gold Skulltulas shuffled rewards and let tokens appear in chests. Requires Chests; off in both presets. Only collected tokens count. Only House rewards up to 50 tokens can hold items you need unless you enable 100-token reward; the Rainbow Bridge can require more tokens separately."
 # Round 24: kind, label and off-in-every-preset per Claude's GO; evidence in plans/rounds/r24-rupees.md.
 Rupee = "Shuffle loose green, blue, red and purple rupees, including underwater ones, but not silver rupees or drops. Walk into rewards or use the Boomerang or Hookshot. Off in both presets; collecting a spot clears it for both ages."
 [dungeon_items.choice_help]
@@ -368,7 +368,7 @@ closed = "Show Mido your sword and shield. The bridge opens after Gohma."
 closed_deku = "Open the bridge immediately. You still need to show Mido your sword and shield, even after an early visit to Zelda."
 open = "Open the bridge and pass Mido without a sword or shield."
 [door_of_time.choice_help]
-closed = "Finish the stone quests and play the Song of Time on the Ocarina of Time. With dungeon reward shuffle, owning the three stones replaces finishing the quests."
+closed = "Finish the stone quests and play the Song of Time. With dungeon reward shuffle, owning all three stones replaces finishing the quests. Logic expects the Ocarina of Time; opening the Door with only the Fairy Ocarina is untested."
 song_only = "After Impa's send-off, play the Song of Time on either ocarina without needing stones. Not every early return to the moat has been tried with this choice."
 open = "Open the Door after Impa's send-off without stones, an ocarina or songs. You can still trigger Zelda's escape and collect both moat rewards later. This won't fix a frozen clock in an old save."
 [gerudo_fortress.choice_help]

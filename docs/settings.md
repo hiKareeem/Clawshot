@@ -252,8 +252,8 @@ compasses; every `Buy*`/shop-stock item (including refills and bottle contents);
 (Gerudo Membership Card). Their existing destination/pool holds remain unchanged. Fire Arrows and other
 out-of-pool items are not silently added.
 
-By default the 100-token House reward accepts only non-progression items, including Gift shuffle with
-Token off. This is an explicit placement rule, not a consequence of which Skulltulas are reachable.
+With Gifts and songs, the 10, 20, 30, 40 and 50-token House rewards can hold needed items. The 100-token
+reward cannot by default, even with token shuffle off. This rule doesn't limit the Rainbow Bridge's token count.
 
 `--shuffle-100-token-reward` (app: **100-token reward**, under Items) is a separate
 default-off opt-in for [#12](https://github.com/hiKareeem/Clawshot/issues/12); both presets keep it off.
@@ -615,7 +615,7 @@ Automated checks reached the Prelude and Minuet destinations, not every warp esc
 Saria's Song at Mido, Scarecrow summons, gossip-stone fairies and choosing a newly acquired Fairy from
 an empty instrument slot remain unplayed. A controlled day/night change was not separately checked
 ([song evidence](../plans/rounds/r26-adult-fairy-ocarina.md#policy-nine-response-switches)).
-The closed Door still requires the Ocarina of Time itself.
+Logic expects the Ocarina of Time for the closed Door. Opening it with only the Fairy Ocarina is untested.
 The separate [scene handoff](#scene-handoffs-experimental) handles zero stock of both instruments.
 Existing seed folders and saves are not repaired.
 
@@ -939,9 +939,9 @@ is on. Either way it grants the sword unless the separate Master Sword shuffle o
 Placement obeys reachability: in a normal closed-Door seed the three Stones must
 come from Gohma, King Dodongo and Barinade, in a seeded order, before adult rewards.
 
-With reward shuffle on, the **closed Door needs the three owned Spiritual Stones**,
-not child dungeon completions, plus its existing Ocarina of Time, learned Song of Time
-and real Impa send-off requirements. Open and song-only keep their existing clock/send-off
+With reward shuffle on, the **closed Door checks the three owned Spiritual Stones**,
+not child dungeon completions. Logic also expects the Ocarina of Time, the learned Song of Time
+and Impa's send-off. Open and song-only keep their existing clock/send-off
 gates. An early opening cannot strand the later native escape or moat rewards.
 Boss deaths, blue warps, sage scenes, world restoration, carpenters/card and reverse
 time travel remain completion-driven. Prelude follows Forest completion; Light Arrows
@@ -1125,7 +1125,7 @@ deviation and evidence: [Master Sword play record](../plans/rounds/r19-sword.md)
 
 | Option | Requirement / effect |
 |---|---|
-| `--door-of-time closed` | Default: meet Zelda and Impa, then Ocarina of Time and playable Song of Time. With vanilla rewards, keep the native completed-stone route. With reward shuffle, require all three **owned** Spiritual Stones instead; finding stones never completes their dungeons. |
+| `--door-of-time closed` | Default: meet Zelda and Impa, then play the Song of Time. Logic expects the Ocarina of Time; the Fairy Ocarina alone is untested. With vanilla rewards, complete the stone quests. With reward shuffle, you need all three **owned** Spiritual Stones instead; finding stones never completes their dungeons. |
 | `--door-of-time song_only` | Field-arrival clock state and Impa's real field send-off, then either child ocarina and the learned Song of Time. No stones needed to open the Door. |
 | `--door-of-time open` | The Door waits for Field-arrival clock state and Impa's real field send-off, then opens without songs or stones; the first-pull pedestal has no extra item gate. |
 | `--logic free_time_travel=true` | Default off: adult return before Forest completion. The app's **Free time travel** switch is the same override. Required by [Master Sword shuffle](#master-sword-shuffle). |
@@ -1191,7 +1191,7 @@ Early travel can leave adult Link with only Fairy. A player confirmed Sun's Song
 then Epona's Song, Song of Storms and Zelda's Lullaby at the sites described above. Automated checks
 reached the Prelude and Minuet destinations; other responses and escape situations remain inferred.
 The logic already counts either ocarina, without a separate song-response option. Free travel does
-not teach songs, grant an instrument or remove the closed Door's Time ownership check.
+not teach songs, grant an instrument or change which ocarina logic expects for the closed Door.
 
 The app shows this override as the **Free time travel** switch under World, not as a
 separate generator setting. On writes the same settings string as `--logic free_time_travel=true`;
