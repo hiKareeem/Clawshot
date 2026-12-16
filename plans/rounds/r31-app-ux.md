@@ -13,7 +13,7 @@ Keep five tabs, in this order:
    Keep the separate action for an older version. Enter a shared seed still sets both the number and the choices.
    Below presets, keep the shuffle cards, rows and help. Close Excluded locations, Starting inventory and
    Advanced by default. Show what changed on each closed heading and open the right one on an error.
-2. **My seeds.** Select a finished seed once to follow it in Tracker, Checks and OBS. Stay on the list and show
+2. **My seeds.** Select a seed you’ve made once to follow it in Tracker, Checks and OBS. Stay on the list and show
    which run is being followed. Moving focus, opening a folder or reading a note must not switch runs. If the
    files no longer match, explain why and leave the previous run alone. Never launch a game just by selecting.
 3. **Tracker.** Show the save slot, any warning and the keys table first. Keep direct links to Tracker & saves
@@ -30,7 +30,7 @@ files passed the check, not that Play is available. Only Play needs Hookshot or 
 seed just because its original dump moved.
 
 **Put Generate beside the settings, not at the bottom.** Keep the number, Random, folder, Browse and Generate
-above the focused help. Keep keyboard access short. Show stages and Cancel while working, then the finished seed
+above the focused help. Keep keyboard access short. Show stages and Cancel while working, then the new seed
 and its Play target before Make another seed. Don't change tabs when a background run finishes. Keep Q/E outside
 editors, and don't let a parked pointer change the help while the player moves with the keyboard.
 
@@ -38,13 +38,23 @@ A newly selected seed starts with its own saves, newest slot and spoilers off. K
 way back to the selected seed. Do not put the seed name, warnings or location details on stream. The private OBS
 link stays the same when switching runs.
 
-## Decisions for Kareem before building
+## Kareem’s decisions, 15 December
 
-- **Does finishing a new seed change what is on stream?** Recommendation: **no**. Show the result, but wait for
-  Select and track this seed or Play. This decides what happens at completion, not the one-click My seeds rule.
-- **Where does an opted-in player land after successfully reopening a seed?** Recommendation: **Tracker**.
-  Otherwise start on Seed settings after setup. If the run cannot reopen, say why and offer My seeds; never
-  pick a substitute. Reopening never starts the game.
+**Making a seed does not change what Tracker, Checks and OBS follow. Select and track and Play do.**
+**When reopening is on and succeeds, start on Tracker.** The remaining layout choice is how to show help.
+
+Kareem found “finished” sounded like a completed playthrough. Proposed wording, **provisional until reviewed**:
+
+| Previous | Proposed |
+|---|---|
+| Select a finished seed to follow it in Tracker, Checks and OBS. | Select a seed you’ve made to follow it in Tracker, Checks and OBS. |
+| finished seeds / finished runs | your seeds |
+| view a finished seed | view a seed you’ve made |
+| Move the finished seed into your new output folder. | Move the new seed into your output folder. |
+| Seed ready / Seed [number] is ready | Seed created / Created seed [number] |
+| No completed seed is available | Choose a seed in My seeds first. |
+| Ready to play. Your current settings are unchanged. | Seed files verified. Your current settings are unchanged. |
+| View seed | Select and track |
 
 ## What the pictures show
 
