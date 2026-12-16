@@ -123,3 +123,15 @@ names for invented rewards. The warning still applies to unrecognized locations;
 The compatibility test exported **Defaults** and **Recommended** on main (`fd03e78b`) and used the app
 to read and write each on `dd496c8b`: all 19 and 95 bytes respectively matched. The ordered setting
 schema, preset order and default settings matched as well. This checks settings, not a seed build.
+
+### Help layout — decision needed before moving Generate
+
+**Recommendation: A, a reading strip.** Put the seed number, output folder and Generate across the top.
+Keep a short explanation below the list. Read more or F1 opens the full explanation; Esc returns to the row.
+Tracker can put inventory beside keys at 1280 × 720. Check details still open at the side. The cost is one
+extra action to read long text and less list height while reading it.
+
+**B, a narrower panel**, keeps Generate above the full explanation until the player hides the panel. More
+rows fit vertically but less fits across, and short explanations still leave empty space. Both keep cautions,
+unavailable reasons and refusals at the point of choice. Compare `help-layout/index.html` (three minutes).
+The layouts are examples only. No player review of either is recorded yet.
