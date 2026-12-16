@@ -87,7 +87,7 @@ nav button {
   min-width: 105px;
   height: 51px;
   font: 600 21px var(--serif);
-  padding: 0 22px;
+  padding: 0 15px;
   border: 0;
   background: transparent;
   color: var(--ink);
@@ -683,10 +683,24 @@ summary {
   margin: 0 0 10px;
   color: var(--amber);
 }
+.side-panel:has(#result:not([hidden])) {
+  padding-top: 27px;
+}
 #result {
-  margin-top: 20px;
-  padding-top: 18px;
-  border-top: 1px solid var(--border);
+  margin-bottom: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+#result .alert,
+.seed-entry .alert {
+  margin: 10px 0 0;
+}
+.seed-entry.selected {
+  border-color: var(--amber);
+  box-shadow: inset 3px 0 var(--amber);
+}
+.seed-entry .result-actions {
+  margin-top: 8px;
 }
 #result-summary {
   font-size: 13px;
@@ -865,6 +879,8 @@ dialog p {
     justify-content: center;
   }
   nav {
+    flex-wrap: wrap;
+    height: auto;
     justify-content: center;
   }
   .workspace {

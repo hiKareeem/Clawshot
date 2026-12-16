@@ -84,3 +84,6 @@ were supplied to the screens, not obtained by generating or playing a seed.
 
 **Paste wording** (requested after the first comparison): unreadable text asks the player to paste the whole
 string again. Older versions name the version and the separate action for reusing only the settings.
+
+**My seeds** has its own tab. Play and the launch target come before sharing and spoilers. Viewing a seed
+leaves the next draft alone. Compare `slice-3/index.html` (one minute).

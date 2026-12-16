@@ -82,7 +82,7 @@ class TrackerController:
         if seed is None:
             result = app.result_for({})
             if not result:
-                raise ValueError("Choose a seed output folder, or first View a seed on Generate.")
+                raise ValueError("Choose a seed output folder, or choose a seed in My seeds first.")
             seed = result["output"]
         seed = absolute_path(seed, "Seed output", allow_links=True)
         folder = body.get("save_folder")

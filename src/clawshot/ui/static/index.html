@@ -25,6 +25,7 @@
           Game</button
         ><button data-screen="settings">Settings</button
         ><button data-screen="generate">Generate</button
+        ><button data-screen="seeds">My seeds</button
         ><button data-screen="tracker">Tracker</button
         ><button data-screen="checks">Checks</button><kbd>E</kbd>
       </nav>
@@ -222,8 +223,8 @@
         </section>
         <section id="generate" class="screen" hidden>
           <div class="heading">
-            <h1 id="generate-title">Generate a seed</h1>
-            <p id="generate-subtitle">
+            <h1 class="generate-title">Generate a seed</h1>
+            <p>
               Each seed is checked to make sure you can finish before it is
               written.
             </p>
@@ -275,15 +276,18 @@
               ><button class="primary" id="start-job">Generate seed</button>
             </div>
           </div>
-          <section id="seed-library" data-interface="seeds">
-            <h2 class="section-title">My seeds</h2>
+        </section>
+        <section id="seeds" class="screen" hidden>
+          <div class="heading">
+            <h1>My seeds</h1>
             <div class="result-actions">
               <button id="refresh-seeds">Refresh</button>
               <button data-browse="seeds">Find seeds…</button>
+              <button data-next="generate">Make a seed</button>
             </div>
             <p id="seed-library-status" class="help" aria-live="polite"></p>
-            <div id="seed-list"></div>
-          </section>
+          </div>
+          <div id="seed-list"></div>
         </section>
         <section id="tracker" class="screen" hidden
           data-help-title="Tracker"
@@ -298,18 +302,34 @@
       </main>
       <aside class="side-panel">
         <section class="description-panel" aria-live="polite">
-          <h2 id="description-title">Your game</h2>
-          <p id="description-text">
-            Choose your game dump first. Hookshot or Longshot is optional, only for Play.
-          </p>
-          <p id="description-note" class="description-note">
-            Choose your game files. Only pressing Play starts the chosen game.
-          </p>
-          <div id="check-details" class="check-details" hidden></div>
           <div id="result" hidden>
-            <h3>Seed ready</h3>
+            <h3 id="result-title">Seed created</h3>
             <p id="result-summary"></p>
             <code id="result-path"></code>
+            <p id="launch-target" class="help" aria-live="polite">
+              Launches: unknown — Detect on Game.
+            </p>
+            <div class="result-actions">
+              <button id="play-seed" class="primary" data-interface="play" disabled>Play</button>
+              <button id="open-folder">Open seed folder</button>
+              <button id="copy-emulator" data-interface="emulator">
+                Copy to my emulator
+              </button>
+            </div>
+            <p id="play-status" class="help" aria-live="polite"></p>
+            <p id="play-paths" class="help"></p>
+            <p id="save-isolation" class="help">
+              Hookshot or Longshot Play keeps saves inside this seed's output folder:
+              Longshot 4 in the seed's own profile folder, earlier versions in its user
+              folder. Your normal saves are never touched.
+            </p>
+            <div id="emulator-steps" class="help">
+              <p>Back up your emulator saves before starting a New Game.</p>
+              <p>Add the seed folder's romfs as a mod for this game.</p>
+              <p>
+                Enable only this seed in your emulator's Add-ons or Mods menu.
+              </p>
+            </div>
             <div class="share-line">
               <label for="result-number">Seed</label
               ><input id="result-number" readonly /><button
@@ -337,37 +357,23 @@
               </button>
             </div>
             <p id="share-status" class="help" role="status"></p>
-            <p id="launch-target" class="help" aria-live="polite">
-              Launches: unknown — Detect on Game.
-            </p>
             <div class="result-actions">
-              <button id="play-seed" data-interface="play" disabled>Play</button>
-              <button id="open-folder">Open seed folder</button>
-              <button id="copy-emulator" data-interface="emulator">
-                Copy to my emulator
-              </button>
               <button id="read-note">Play note (spoilers)</button>
               <button id="reveal-spoiler">Reveal spoiler…</button>
-            </div>
-            <p id="play-status" class="help" aria-live="polite"></p>
-            <p id="play-paths" class="help"></p>
-            <p id="save-isolation" class="help">
-              Hookshot or Longshot Play keeps saves inside this seed's output folder:
-              Longshot 4 in the seed's own profile folder, earlier versions in its user
-              folder. Your normal saves are never touched.
-            </p>
-            <div id="emulator-steps" class="help">
-              <p>Back up your emulator saves before starting a New Game.</p>
-              <p>Add the seed folder's romfs as a mod for this game.</p>
-              <p>
-                Enable only this seed in your emulator's Add-ons or Mods menu.
-              </p>
             </div>
             <p class="help">
               Play note (spoilers) reveals item locations, the opening route and
               all shuffled rewards. Open it only if you want spoilers.
             </p>
           </div>
+          <h2 id="description-title">Your game</h2>
+          <p id="description-text">
+            Choose your game dump first. Hookshot or Longshot is optional, only for Play.
+          </p>
+          <p id="description-note" class="description-note">
+            Choose your game files. Only pressing Play starts the chosen game.
+          </p>
+          <div id="check-details" class="check-details" hidden></div>
         </section>
         <div
           id="key-hints"

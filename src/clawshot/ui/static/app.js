@@ -3,7 +3,7 @@
 const $ = (id) => document.getElementById(id);
 const base = location.pathname;
 const token = base.split("/")[2];
-const screens = ["game", "settings", "generate", "tracker", "checks"];
+const screens = ["game", "settings", "generate", "seeds", "tracker", "checks"];
 let metadata = [],
   values = {},
   inputs = {},
@@ -18,7 +18,7 @@ let settingsString = "CS1",
 let pollMisses = 0;
 let shareString = "";
 let busy = false,
-  resultShown = false,
+  resultScreen = null,
   activeScreen = "game";
 let outputRoot = "",
   outputCustom = false,
@@ -111,14 +111,15 @@ function show(name, focusTab = false) {
     if (selected) el.setAttribute("aria-current", "page");
     else el.removeAttribute("aria-current");
   });
-  $("result").hidden = name !== "generate" || !resultShown;
+  $("result").hidden = name !== resultScreen;
+  document.querySelector(".description-panel").scrollTop = 0;
   bindHelp($(name), inputs[name]);
   describe($(name));
   history.replaceState(null, "", "#" + name);
   document.querySelector(".main-panel").scrollTop = 0;
   if (focusTab) document.querySelector(`[data-screen=${name}]`).focus();
   updateHints();
-  if (name === "generate" && resultShown) refreshLaunchTarget();
+  if (name === resultScreen) refreshLaunchTarget();
 }
 function updateHints() {
   const hints = $("key-hints");
@@ -169,7 +170,7 @@ function updateHints() {
 }
 function navigable() {
   const areas = [$(activeScreen)];
-  if (activeScreen === "generate" && resultShown) areas.push($("result"));
+  if (activeScreen === resultScreen) areas.push($("result"));
   return areas
     .flatMap((area) => [
       ...area.querySelectorAll(
@@ -1064,6 +1065,11 @@ function preferenceWarning(message) {
 }
 function updateLibraryActions() {
   for (const { button, kind, entry } of libraryActions) {
+    if (kind === "view") {
+      const selected = resultScreen === "seeds" && resultOutput === entry.output;
+      button.closest(".seed-entry").classList.toggle("selected", selected);
+      button.setAttribute("aria-current", String(selected));
+    }
     button.disabled =
       kind === "play"
         ? busy ||
@@ -1085,6 +1091,7 @@ async function refreshSeeds() {
   try {
     const data = await api("seeds");
     preferenceWarning(data.warning);
+    if ($("seed-list").contains($("alert"))) error("");
     $("seed-list").replaceChildren();
     libraryActions = [];
     for (const entry of data.seeds) {
@@ -1122,7 +1129,8 @@ async function refreshSeeds() {
           try {
             await action();
           } catch (e) {
-            error(e.message);
+            error(e.message, actions);
+            $("alert").scrollIntoView({ block: "nearest" });
           }
         });
         libraryActions.push({ button, kind, entry });
@@ -1148,7 +1156,7 @@ async function refreshSeeds() {
       $("seed-list").append(card);
     }
     $("seed-library-status").textContent = data.seeds.length
-      ? "Saved seeds are checked before Play. Find seeds opens another folder."
+      ? "View or Play checks the seed files. Your current settings are unchanged."
       : "No saved seeds found. Generate one, or choose Find seeds.";
     updateLibraryActions();
   } catch (e) {
@@ -1360,22 +1368,14 @@ function renderJob(state) {
   const previousOutput = resultOutput;
   const wasRunning = playState.running;
   busy = ["running", "cancelling"].includes(state.status);
-  resultShown = ["succeeded", "loaded"].includes(state.status);
+  const loaded = state.status === "loaded",
+    created = state.status === "succeeded";
+  resultScreen = loaded ? "seeds" : created ? "generate" : null;
   playState = state.play || { running: false };
   resultOutput = state.result?.output || "";
-  const loaded = state.status === "loaded";
-  $("generation-inputs").hidden = loaded;
-  $("job-progress").hidden = loaded;
-  $("generate-title").textContent = loaded
-    ? "Saved seed " + state.result.seed
-    : "Generate a seed";
-  $("generate-subtitle").textContent = loaded
-    ? "Ready to play. Your current settings are unchanged."
-    : "Each seed is checked to make sure you can finish before it is written.";
-  $("start-job").textContent = resultShown
-    ? "Make another seed"
-    : "Generate seed";
-  $("start-job").dataset.keyAction = resultShown ? "Edit" : "Generate";
+  $("result-title").textContent = loaded ? "Seed files verified" : "Seed created";
+  $("start-job").textContent = created ? "Make another seed" : "Generate seed";
+  $("start-job").dataset.keyAction = created ? "Edit" : "Generate";
   const stages = state.stages.length ? state.stages : initialStages;
   $("stages").replaceChildren();
   const names = {
@@ -1421,11 +1421,13 @@ function renderJob(state) {
       ? "Cancelled. Existing seeds were left alone."
       : state.status === "succeeded"
         ? "Complete. Previous seeds are unchanged."
-        : loaded
-          ? "Loaded from My seeds."
-          : "Your current game stays as it is.";
-  $("result").hidden = activeScreen !== "generate" || !resultShown;
-  if (state.error) error(state.error.type + ": " + state.error.message);
+        : "Your current game stays as it is.";
+  $("result").hidden = activeScreen !== resultScreen;
+  if (resultOutput !== previousOutput) {
+    $("share-status").textContent = "";
+    if (!$("result").hidden) document.querySelector(".description-panel").scrollTop = 0;
+  }
+  if (state.error) error(state.error.message);
   if (state.result) {
     const count = (number, noun) =>
       number + " " + noun + (number === 1 ? "" : "s");
@@ -1442,7 +1444,7 @@ function renderJob(state) {
     $("result-path").textContent = state.result.output;
   }
   renderPlay();
-  if (resultShown && (resultOutput !== previousOutput || (wasRunning && !playState.running)))
+  if (resultScreen && (resultOutput !== previousOutput || (wasRunning && !playState.running)))
     refreshLaunchTarget();
   updateLibraryActions();
   if (state.status === "succeeded" && resultOutput !== lastLibraryOutput) {
@@ -1475,7 +1477,7 @@ async function normalizePath(input) {
   if (input.value === original) input.value = data.path;
 }
 async function startJob() {
-  if (resultShown) {
+  if (resultScreen === "generate") {
     try {
       renderJob(await api("select-seed", { output: null }));
     } catch (e) {
@@ -1489,7 +1491,7 @@ async function startJob() {
   }
   const seed = Number($("seed").value);
   if (!$("seed").value || !Number.isSafeInteger(seed)) {
-    error("Seed needs a whole number in the exact integer range");
+    error("Enter a whole seed number between −9007199254740991 and 9007199254740991, or choose Random.");
     return;
   }
   $("start-job").disabled = true;
@@ -1838,7 +1840,7 @@ document
   .querySelectorAll("dialog")
   .forEach((dialog) => dialog.addEventListener("close", updateHints));
 window.addEventListener("focus", () => {
-  if (document.documentElement.dataset.ready === "true" && resultShown && !busy)
+  if (document.documentElement.dataset.ready === "true" && resultScreen && !busy)
     refreshLaunchTarget();
 });
 window.addEventListener("beforeunload", (event) => {

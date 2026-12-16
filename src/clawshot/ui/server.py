@@ -345,7 +345,7 @@ class Application:
         if method == "POST" and route in ("result", "open"):
             result = self.result_for(body)
             if result is None:
-                raise ValueError("No completed seed is available")
+                raise ValueError("Choose a seed in My seeds first.")
             base = absolute_path(result["output"], "Result")
             root = absolute_path(str(base / "seed"), "Seed files") if (base / "seed").is_dir() else base
             if route == "open":

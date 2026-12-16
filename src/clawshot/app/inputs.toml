@@ -51,7 +51,7 @@ label = "Write and verify the mod"
 help = "Write the changed game files, play note and spoiler into a temporary folder, then check them."
 [stage-publish]
 label = "Finish the new seed folder"
-help = "Move the finished seed into your new output folder. If another seed is already there, stop instead of replacing it."
+help = "Move the new seed into your output folder. If another seed is already there, stop instead of replacing it."
 [play]
 label = "Play"
 help = "Play gives this seed separate saves. Longshot 4 copies your current Longshot settings only when it creates profile. If this seed already has Longshot 3 saves in user, it copies those once and leaves user unchanged; otherwise it carries over only your game options, not normal progress. Longshot 3 and Hookshot keep saves in user and copy game options only when that folder is created. The seed's save and settings files are kept. Its Longshot version, language, upscaler and game copy follow your current launcher profile each time you press Play. The launcher default is used when your current profile names no version. Play does not switch to another built version if the selected one is unbuilt. Recorded app Play checks used Longshot 4.0.0; some in-game checks were also played on Longshot 4.1.0 with game version 1.1.1."

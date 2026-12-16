@@ -30,7 +30,7 @@ def launch_screen(tmp_path, home):
 
 
 def open_launch_screen(page, server):
-    page.goto(server.origin + server.prefix + "#generate")
+    page.goto(server.origin + server.prefix + "#seeds")
     page.wait_for_function("() => document.documentElement.dataset.ready === 'true'")
     page.get_by_role("button", name="No", exact=True).click()
     return page.locator("#launch-target")
@@ -56,7 +56,7 @@ def test_play_line_refreshes_the_last_selected_launcher_profile(browser_page, tm
         assert files(home.launcher) == changed
         page.locator("[data-screen='game']").click()
         page.locator("#game-folder").fill(str(tmp_path / "not-an-installation"))
-        page.locator("[data-screen='generate']").click()
+        page.locator("[data-screen='seeds']").click()
         expect(line).to_have_text("Launches: unknown — Detect on Game.")
         assert files(home.launcher) == changed
 

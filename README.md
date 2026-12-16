@@ -35,7 +35,7 @@ that output. Clawshot is not affiliated with or endorsed by Nintendo.
 3. On **Game**, Browse to your own supported **romfs folder, .nup or .nx** and Check it.
    Hookshot or Longshot is optional: one of them is only needed for the Play button.
 4. Go to **Generate**. Recommended settings, a random seed and a new Documents folder are ready;
-   leave them alone for a first seed, then choose **Generate seed**. Wait for **Seed ready**.
+   leave them alone for a first seed, then choose **Generate seed**. Wait for **Seed created**.
    **Play note (spoilers)** is optional: it reveals item locations and all shuffled rewards; it does not open automatically.
 5. **Hookshot or Longshot:** on Game, select your runtime and press **Detect**. For **Longshot 4** (Launcher 2),
    choose the launcher folder or its data folder. Play uses the Longshot 4 version your current launcher profile
@@ -72,7 +72,7 @@ and the tracker followed his tested chests (2026-12-06, a Clawshot test build, n
 Longshot 3 seed to 4 was tested by automated runs, not played by hand. On Linux the maintainers
 tested detection with sample folders for both layouts described above. They didn't start the game there.
 
-Keep the terminal open. **My seeds** finds your earlier seeds after a restart. Copy the number,
+Keep the terminal open. The **My seeds** tab finds your earlier seeds after a restart. Copy the number,
 settings and short hash to share a seed recipe, never the generated game files. **On Discord, use
 Copy for Discord** or put the settings string inside single backticks (`` `Clawshot-…` ``): Discord
 otherwise reads text between two `_` as italics and drops them, and the string stops working.

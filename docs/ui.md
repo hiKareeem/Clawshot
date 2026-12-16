@@ -105,7 +105,7 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
   refused, the reason appears beside it and the text stays there for correction. Copy copies it, or selects it with keyboard-copy instructions if
   permission is denied. **Clawshot updates** on Settings is an app preference, not a seed setting:
   settings strings never include it ([update check](#update-check)).
-  **Copy for Discord** (here and under Seed ready) copies the same string inside single backticks.
+  **Copy for Discord** (here and under Seed created) copies the same string inside single backticks.
   Discord reads text between two `_` as italics and drops them, which breaks a pasted string; inside
   backticks it stays exact. If you copy the plain string, wrap it in single backticks yourself.
   Paste the whole string into **Apply**, **Use these settings in this version** or **Enter a shared
@@ -127,13 +127,13 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
   profile copy are refused without rewriting them; generate into a fresh folder and keep the old saves.
   The log should name the files read from the seed (`mods: <file> <- <path in this seed>`); check the matching
   in-game reward too, since loading files alone does not prove gameplay.
-- **My seeds:** finished seeds remain available after restarting Clawshot. The default output
+- **My seeds:** your seeds remain available after restarting Clawshot. The default output
   folder and folders opened with Find seeds are remembered in your user configuration folder.
-  Each entry offers Play, Open folder and **Play note (spoilers)**, with a short hash. Only folders with
+  On the **My seeds** tab, each entry offers **View seed**, Play, Open folder and **Play note (spoilers)**, with a short hash. Only folders with
   seed information or an older seed/romfs or romfs layout appear; unrelated folders are ignored.
   Older seeds get a calm regeneration message. Newest information files appear first.
   Listing reads only the small information file; View and Play check the seed's actual digest.
-  Changed files are refused then, without repairing them. Finished seeds do not need the old dump path.
+  Changed files are refused then, without repairing them. Your seeds do not need the old dump path.
 - **Tracker:** saved inventory, tiers and keys held/found per dungeon, with automatic save refresh
   and a compact, control-free OBS view. Default mode hides unvisited location rewards.
   By default, choose a seed again after a restart. To pick up where you left off, turn on
@@ -479,7 +479,7 @@ emulator steps instead.
 
 ### What is the hash, and what if mine differs?
 
-**Hash** under Seed ready on Generate, also beside entries in My seeds, is a short fingerprint
+**Hash** under Seed created on Generate, also beside entries in My seeds, is a short fingerprint
 of the finished files, not the seed number. Share the number, whole settings string and hash.
 If yours differs, check the Clawshot version, number, whole settings string and supported game
 files match the shared recipe. Report both hashes and the recipe if it still differs; never edit

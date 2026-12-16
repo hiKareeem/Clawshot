@@ -19,7 +19,7 @@ check has not been checked in a newly generated seed with **Gold Skulltula token
 
 ## Start tracking
 
-1. Generate a seed, or **View seed** under Generate → My seeds.
+1. Generate a seed, or **View seed** on the **My seeds** tab.
 2. Open **Tracker** and press **Use selected seed**. Alternatively Browse to, or paste, the
    seed's output folder and press **Track seed**. Both `output/seed/spoiler.json` and a raw
    generator folder containing `spoiler.json` are accepted.
