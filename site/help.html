@@ -39,19 +39,25 @@
 <section id="known">
 <h2>Known issues</h2>
 <p id="release-baseline">
-<strong>Known issues as of Clawshot 0.3.12.</strong> See the <a href="https://github.com/hiKareeem/Clawshot/releases/latest">latest release notes</a> for changes and additional cautions. Updating the app does not repair an existing seed.</p>
-<h3 id="bomb-bag">First progressive Bomb Bag</h3>
-<p>With Chests shuffled and no Bomb Bag already owned, a chest giving a progressive Bomb Bag can show the small bag while announcing and granting 30-bomb capacity instead of 20. This can happen with Defaults or Recommended; no additional option is needed.</p>
+<strong>Known issues as of Clawshot 0.3.13.</strong> See the <a href="https://github.com/hiKareeem/Clawshot/releases/latest">latest release notes</a> for changes and additional cautions. Updating the app does not repair an existing seed.</p>
+<h3 id="bomb-bag">Progressive chest appearances</h3>
+<p>In new seeds, the first progressive Bomb Bag from a chest gives 20-bomb capacity when you do not already own a bag. Earlier seeds can still give 30 first. A progressive chest can still show its first-tier model while giving an upgrade; the text and capacity can name a different tier. The 40-bomb upgrade’s appearance has not been tried with this repair.</p>
 <h3 id="boss-heart">King Dodongo’s missing reward on Longshot</h3>
 <p>A player reported that King Dodongo’s shuffled reward never appeared on Longshot 4.1.0 but did after switching to 4.0.0. In our own try with the same seed and the supported game update, the reward appeared on 4.1.0. No fix is claimed. Save before a boss and <a href="#report">report the Longshot version if its reward never appears</a>.</p>
 <aside id="fortress" class="notice warning">
-<strong>Fortress jail keys: leave it off for new seeds unless you accept the risk.</strong>
+<strong>Fortress jail keys (experimental): leave it off for new seeds unless you accept the risk.</strong>
 <p>A repair is included, but the original report of a beaten guard’s reward never appearing has not been reproduced on either the old or repaired version. The missing-reward problem is not known to be gone. Losing a real jail key could block the membership card. Old seed folders are not repaired; no workaround for an affected seed in progress is known.</p>
 </aside>
+<h3 id="first-start">Windows first start</h3>
+<p>While preparing the app, Windows can report that Clawshot could not download uv because it could not write to the <code>.tools</code> folder, even though the download worked. Double-click <code>Clawshot.bat</code> again: when this happened, the second start worked. The cause is not confirmed.</p>
 <h3 id="runtime">Longshot</h3>
 <p>Longshot 4.0.0 and 4.1.0 have been used with Clawshot’s Play. Every Play follows your current launcher profile’s runtime version, or its default when none is named, even for a seed started on another 4.x version. It does not switch to another built version for you.</p>
 <p>Seeds need Longshot’s plain game copy. A launcher profile with code mods (such as the speedrun timer) gets its own separate copy, which Clawshot does not use. If Play says the version is not built yet: in the Longshot Launcher, make a profile with no mods, choose that Longshot version for it, press Play once and close the game, then keep that profile selected. Seeds never use your launcher profile’s mods.</p>
-<p>If Detect names an unexpected folder or version, keep its message and report it rather than switching builds to get past it. The detector has not been tried with every launcher layout. Linux Play and manual-loading routes have not been played by the maintainers.</p>
+<p>If Detect names an unexpected folder or version, keep its message and report it rather than switching builds to get past it. Linux detection has been tried with sample folders keeping versions and profiles beside or inside <code>launcher</code>, but the game was not started there. Other actual launcher layouts and manual-loading routes have not all been tried by the maintainers.</p>
+<h3 id="owl-limits">Later owl skips</h3>
+<p>The later owl removal was tried entering Lost Woods from Goron City and returning through that tunnel. The Kokiri entrance, other forced owl scenes, rides, mask interactions and Save and Continue were not newly tried. Flights you choose and their destinations remain.</p>
+<h3 id="settings-limits">Settings errors and reused choices</h3>
+<p>Scrolling import or preset errors into view, and reusing the previous version’s settings, have not yet been tried by a player. Keep any error text, and review <strong>Settings carried over</strong> before generating.</p>
 <h3 id="fairies">Great Fairies</h3>
 <p>Shuffled Heart Containers have been tried at four fountains, but the changed explanations at Zora’s Fountain and Desert Colossus, other rewards, languages and every reload case have not. Natural travel to the Crater fountain and taking the summit reward before owning magic also remain untried. Sister advice still describes the original gifts.</p>
 <h3 id="fairy-prices">Changing Great Fairy prices</h3>
@@ -59,13 +65,27 @@
 <h3 id="digging">Dampé’s digging tour</h3>
 <p>Only the instructed plot guarantees the first prize. At tour start, follow his directions: face out from the Royal Tomb and dig just past the middle grave in the first row of seven. Normal fees apply.</p>
 <p>Dampé’s directions, the usual Piece of Heart and another ordinary dig after Save and Continue have been tried in game. A shuffled Boomerang was also collected without the Piece of Heart glow. Other replacements, running out of money, stopping a dig, declining and retrying, and later-night tours have not all been tried. Keep an earlier save if you plan to interrupt the tour.</p>
+<h3 id="shops-bowling">Shops and Bombchu Bowling</h3>
+<p>Bomb purchases were tried at the Kokiri Shop and Market Bazaar. At the Goron Shop, 30/30 and 40/40 were seen, with more refused at 30/30. Not every shelf, retry or reload has been tried. Buying bombs does not remove their strength requirement: child Link needs the Goron Bracelet, and adult Link needs a strength upgrade, unless <strong>Bag bombs without the Bracelet</strong> is on.</p>
+<p>Bowling’s changed announcements were tried through two wins and the next offer, not a third payout on that visit or every loss and retry. The displayed prize prop can still be the original item even when the announcement and reward are shuffled.</p>
+<h3 id="richard">Richard’s quest</h3>
+<p>The quest is available at night once the world clock is running, without showing Zelda’s Letter at Kakariko’s mountain gate. The first reward accepts any following white dog; brown dogs are still refused. The ordinary entrance-road white dog was returned and stopped following after the reward. Once the owner left, another white dog could not be tried on that visit. The other white dogs and Richard’s 72-hour repeat were not tried there.</p>
+<h3 id="king-zora">King Zora after the Letter</h3>
+<p>New seeds keep King Zora from blocking the way after a late diving win. The late dive and child visit from the River were tried, not every age or quest order. A save already affected by the blockage is not repaired.</p>
+<h3 id="scrub-prices">Summoned scrub prices and offers</h3>
+<p>With <strong>One-time scrub sales</strong> on and <strong>Scrub prices</strong> set to <strong>Fixed fee</strong>, <strong>Fixed scrub fee</strong> also applies to the summoned scrub’s four offers. Only the 10-rupee quotes, declining without spending the Seed or money, and one potion purchase have been tried. Other fees, stock, languages and reloads have not all been tried.</p>
+<p>The fee changes prices, not how the menu is chosen. Declining and using the returned Seed again kept the same offers. During play they changed after a purchase consumed the Seed and another Scrub Business Seed was used; a new offer is not promised on every summon.</p>
+<h3 id="story-skips">Story shortening</h3>
+<p><strong>Shorten the Great Deku Tree's story after Gohma (experimental)</strong> leaves the path conversation with Mido, Saria and Navi unchanged; it cannot be skipped. Once, on a save where Link had already visited Zelda but the forest was still closed, Mido spoke from off screen. The cause is unknown.</p>
+<p><a href="shuffle.html#hints">All three experimental story-shortening options</a> are off by default. Brief Tree/Link camera cuts remain, and Rauru can show Link facing away during the short pull. Not every reward, Door of Time setting, instrument state or later interaction has been tried. The first Hyrule Field owl has not been tried with the Deku Tree shortening. Keep an earlier save before changing age: quitting between the pedestal handoff and Rauru’s notice has not been tried.</p>
 <h3>Before becoming adult</h3>
 <p>Learn Epona’s Song as a child before your first adult trip: the supported game update has a bug that can prevent Malon teaching it. Wake Talon and show Zelda’s Letter before taking Anju’s adult Pocket Egg; adult trade items can hide the child’s Cucco in the shared slot.</p>
 <h3>Crater routes and experimental settings</h3>
 <p>Keep an earlier safe save outside the Crater. The summit-side Hammer descent wearing the Goron Tunic in a seed, and bean exits, have not been played through. Experimental settings can expect routes that have not been tried through a full adventure.</p>
 <p>Custom hints and some dialogue remain English in every language. Some original lines, voice-over and scene models still describe the old reward.</p>
-<h3 id="sword">Master Sword shuffle</h3>
-<p>The pedestal gives its reward without a separate item window, then changes your age. Unless you choose the Master Sword as a starting item, adult Link must find it in a shuffled chest. Finding and using the sword and changing age have been tried, but not a full shuffled playthrough.</p>
+<h3 id="sword">Master Sword shuffle (experimental)</h3>
+<p>The pedestal still changes your age. Rauru’s existing item message names what the pedestal gave you, separately from his own reward; it does not add a window during the white-faded age change. Unless you start with the sword, find it in a shuffled chest. You can find it as a child but use it only as an adult.</p>
+<p>The chest’s lower sword presentation has been seen on child Link. The item-screen restriction, saved ownership, Save and Continue and adult use with that new presentation have not been observed. The existing adult-only use rule is unchanged.</p>
 <h3 id="entrances">Swapped dungeon entrances</h3>
 <p>Adult front entrances, spawns and saving and continuing have been tried. Boss-clear and blue-warp travel and a full shuffled playthrough have not. A working front door does not establish that every way back is safe.</p>
 <h3 id="trials">Fewer Ganon trials</h3>
@@ -73,9 +93,10 @@
 <h3 id="ocarina">Ocarina appearance</h3>
 <p>After taking the Ocarina of Time from a Skulltula while Fairy is selected, Fairy’s model and sound can stay until Save and Continue. Time is still owned and selected, and songs work.</p>
 <h3 id="tracker-limits">Tracker guidance</h3>
+<p>The eight boss rewards and Rauru are read from their saved reward scenes rather than which items you hold, but those readings remain provisional. The collection-age wording, review of manual marks, and new location names have not yet been reviewed by a player in a fresh game.</p>
 <p>Some automatic gift readings, floor-key rewards and guard rewards have not been confirmed during play. Bean-plot guidance has only been tried individually at Zora’s River; other plots and the Bracelet-from-a-chest adjustment remain untried in game. If a mark or route disagrees with your saved progress, keep the app’s message and <a href="#report">report what happened</a>. Do not assume a reward can be skipped because the tracker says it is done.</p>
-<h3 id="names">A Skulltula’s name changed</h3>
-<p>New seeds call the waterfall-wall Skulltula <strong>Zora River: Waterfall Ivy Skulltula</strong>. Older seeds keep their generated names.</p>
+<h3 id="names">Location names and older seeds</h3>
+<p>New seeds use remake landmarks and directions for all 100 Gold Skulltulas. “Zora's River: Bean Seller Soil Skulltula” is in the soil beside the bean seller, not a tree. Rupees in Zora’s River, Domain and Fountain use stable numbers that match their location clues; filtering finished locations or changing age does not renumber them. Older seed folders keep names already written into them.</p>
 <h3 id="obs-limits">OBS layouts</h3>
 <p>The default OBS link has kept working through an app restart and a change of seed. Other layouts and port changes have not been tried in OBS. Check the picture before streaming, and read warnings in the app’s Tracker tab.</p>
 </section>

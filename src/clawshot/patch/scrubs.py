@@ -1,16 +1,17 @@
-"""Saved one-time scrub rewards; repeat/rotating vendors remain vanilla.
+"""Saved one-time scrub rewards and the Scrub Business Seed's summoned shop.
 
 Keep the Banc offer selectors: the common flow dispatches known names, not arbitrary
 items. Rewrite every grant of a logical check, including both capacity tiers, and
 its explicit selection identity. When native gates hide every repeat offer, finish
 before opening the shop UI. Puzzle, cancel/shortfall paths, ordinary menus and
-success-only saved flags stay native; optional fees cover only shuffled families.
+success-only saved flags stay native. Placed repeat vendors keep their own prices.
 A shield reward also removes the shared get's equipment prerequisite (``patch.scrub_shields``).
 """
 
 import tomllib
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
+from functools import partial
 from typing import Any
 
 from clawshot.formats import evfl
@@ -25,6 +26,8 @@ from clawshot.settings import CATALOG
 
 FLOW = "Enemy_Scrub_Business_Common"
 PATH = f"Event/EventFlow/{FLOW}.bfevfl.zs"
+SUMMONED_FLOW = "Enemy_Scrub_Business_Seed"
+SUMMONED_PATH = f"Event/EventFlow/{SUMMONED_FLOW}.bfevfl.zs"
 SHUFFLE = "Scrub"
 CAPACITIES = ("Deku Stick Capacity", "Deku Nut Capacity")
 
@@ -85,6 +88,62 @@ SALES = {
         (("Event318", "Item_NutBag_Large"), ("Event326", "Item_NutBag_Medium")),
     ),
 }
+
+
+# The summoned shop's Variable entry dispatches the four menu slots to these calls.
+# Placed vendors call the same Common helpers from a different file, with their own fees.
+SUMMONED_OFFERS = {
+    "Event83": ("Item_BombBundle_Small", 35),
+    "Event100": ("Shop_DekuStickBundle_Medium", 40),
+    "Event104": ("Shop_DekuNutBundle_01", 20),
+    "Event105": ("Shop_DekuSeedBundle_02", 15),
+    "Event106": ("Shop_ArrowBundle_01", 20),
+    "Event107": ("Shop_BombchuBundle_01", 100),
+    "Event108": ("Shop_Weapon_Shield_Deku", 40),
+    "Event109": ("Item_Bottle_RedPotion", 30),
+    "Event110": ("Item_Bottle_GreenPotion", 30),
+    "Event59": ("Item_Bottle_Bug", 30),
+    "Event80": ("Shop_MagicJar_Small", 10),
+    "Event66": ("Shop_Heart", 10),
+    "Event74": ("Shop_Heart_Bundle", 20),
+}
+
+
+def _summoned_fee(data: bytes, *, price: int) -> bytes:
+    """Common uses this single argument for the localized quote, funds check and debit."""
+    document = evfl.read(data)
+    fc = document.flowchart
+    if fc is None or fc.name != SUMMONED_FLOW:
+        raise PatchError(f"{SUMMONED_PATH}: expected {SUMMONED_FLOW} flowchart")
+    entries = [entry for entry in fc.entry_points if entry.name == "Variable"]
+    if len(entries) != 1:
+        raise PatchError(f"{SUMMONED_FLOW}: expected one Variable dispatch, found {len(entries)}")
+    remaining = SUMMONED_OFFERS.copy()
+    seller = evfl.ActorIdentifier(SUMMONED_FLOW, "seed")
+    for index in entries[0].sub_flow_events:
+        event = fc.events[index]
+        expected = remaining.pop(event.name, None)
+        if not expected or not isinstance(event, evfl.SubFlowEvent):
+            raise PatchError(f"{SUMMONED_FLOW}: unexpected offer {event!r}")
+        actor, native = expected
+        bottle = actor.startswith("Item_Bottle_")
+        helper = "Bottle" if bottle else "Consume"
+        params = event.params or {}
+        if not (
+            event.flowchart == FLOW
+            and event.entry_point == f"SimpleShopSub_Scrub_Business_Seed_{helper}"
+            and params.get("Enemy_Scrub_Business") == seller
+            and params.get("DisplayActor" if bottle else "Actor") == actor
+            and params.get("Price") == native
+        ):
+            raise PatchError(f"{SUMMONED_FLOW}/{event.name}: stale offer {event!r}")
+        params["Price"] = price
+    if remaining:
+        raise PatchError(f"{SUMMONED_FLOW}: missing offers {sorted(remaining)}")
+    written = evfl.write(document)
+    if evfl.read(written) != document:
+        raise PatchError(f"{SUMMONED_PATH}: changed flow does not read back")
+    return written
 
 
 def patch_flowchart(
@@ -347,8 +406,12 @@ def seed_setup(spec: Mapping[str, Any], settings: Settings):
     def step(placements: Mapping[str, str]) -> FileChanges:
         # Even an unchanged capacity placement must normalize both native tier
         # branches to the single fixed item represented in the pool.
-        return changes(
+        edits = changes(
             {name: actors.actor(placements[name]) for name in checks}, prices={name: prices[name] for name in checks}
         )
+        # Only Scrub shuffle installs this step. The summoned shop is not a placement or logic source.
+        if settings.scrub_prices == "fixed":
+            return {**edits, SUMMONED_PATH: partial(_summoned_fee, price=settings.scrub_price)}
+        return edits
 
     return spec, settings, step

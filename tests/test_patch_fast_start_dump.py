@@ -4,7 +4,7 @@ import pytest
 
 from clawshot.formats import byml, zsdic
 from clawshot.generate import Settings
-from clawshot.patch import lacs_guard, make_seed, write_seed
+from clawshot.patch import lacs_guard, make_seed, richard, write_seed
 from clawshot.patch.gamedata import GAME_DATA_LIST, OPENING_FLOW, _find, opening_without_movie
 from clawshot.patch.mido_schedule import AFTER_CLEAR
 from clawshot.save import key
@@ -39,4 +39,14 @@ def test_default_seed_removes_the_opening_movie_without_story_flags(romfs, tmp_p
     assert all(row["SaveFileIndex"] == -1 and row["ResetTypeValue"] == 0 for row in guarded)
     for row in guarded:
         expressions.remove(row)
+    # Richard adds only an unsaved readiness Bool and eight bytes outside the saved layouts.
+    ready = [row for row in actual["Data"]["Bool"] if int(row["Hash"]) == key(richard.READY)]
+    assert len(ready) == 1
+    assert ready[0]["DefaultValue"] is True
+    assert int(ready[0]["ResetTypeValue"]) == 0
+    assert int(ready[0]["SaveFileIndex"]) == -1
+    actual["Data"]["Bool"].remove(ready[0])
+    for field in ("AllDataSaveOffset", "AllDataSaveSize"):
+        assert int(actual["MetaData"][field]) == int(expected["MetaData"][field]) + 8
+        actual["MetaData"][field] = expected["MetaData"][field]
     assert byml.difference(actual, expected) is None

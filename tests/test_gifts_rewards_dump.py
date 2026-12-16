@@ -26,6 +26,8 @@ def test_skulltula_previews_name_assigned_items_without_erasing_stone_hints(romf
     file = "EventFlowMsg/Npc_SkullDad.msbt"
     assert {name for name in before if before[name] != changed[name]} == {
         file,
+        "EventFlowMsg/Npc_SkullChild_005.msbt",
+        "EventFlowMsg/Npc_SkullChild_002.msbt",
         "EventFlowMsg/Npc_Hylia_029.msbt",
         "EventFlowMsg/Npc_Hylia_026.msbt",
     }

@@ -2528,23 +2528,23 @@ ids = ["LostWood_ScrubForestStageElder_TrueMaskFirst/Event2", "LostWood_ScrubFor
 [[location]]
 location = "Market Bombchu Bowling Second Prize"
 name = "Bombchu Bowling Second Prize"
-where = "Child Market, Bombchu Bowling after Dodongo's Cavern: with Gift shuffle, the second win. Unshuffled, the native heart prize is the third win."
+where = "Child Market, Bombchu Bowling with a Bomb Bag: with Gift shuffle, the second win. Unshuffled, the native heart prize is the third win."
 oot_randomizer_name = "Market Bombchu Bowling Second Prize"
-source = "cs10a native MiniGame_BombchuBowling Event73/Event72 dispatch normalized for Gift; Event143 grant and native saved count/heart marker; section 40. Original native order recorded in child_market.toml."
+source = "Native MiniGame_BombchuBowling Event73/Event72 dispatch normalized for Gift; Event143 grant and native saved count/heart marker; section40. Bag-owned admission: patch/story_gates.py; plans/rounds/r30-story-gates.md."
 ids = ["MiniGame_BombchuBowling/Event143"]
 
 [[location]]
 location = "Market Bombchu Bowling First Prize"
 name = "Bombchu Bowling First Prize"
-where = "Child Market, Bombchu Bowling after Dodongo's Cavern: with Gift shuffle, the first win. Unshuffled, the native bomb-bag upgrade is the second win."
+where = "Child Market, Bombchu Bowling with a Bomb Bag: with Gift shuffle, the first win. Unshuffled, the native bomb-bag upgrade is the second win."
 oot_randomizer_name = "Market Bombchu Bowling First Prize"
-source = "cs10a native MiniGame_BombchuBowling Event73/Event72 dispatch normalized for Gift; Event304/Event306 grants both give the assigned fixed item; section 40. Opening and rental equipment remain native."
+source = "Native MiniGame_BombchuBowling Event73/Event72 dispatch normalized for Gift; Event304/Event306 grants both give the assigned fixed item; section40. Bag-owned admission: patch/story_gates.py; rental remains native; plans/rounds/r30-story-gates.md."
 ids = ["MiniGame_BombchuBowling/Event304", "MiniGame_BombchuBowling/Event306"]
 
 [[location]]
 location = "Market Bombchu Bowling Bombchus"
 name = "Bombchu Bowling Vanilla Bombchus"
-where = "Child Market, Bombchu Bowling: native unshuffled first-win Bombchus. With Gift shuffle this is not a third check; only First Prize and Second Prize are shuffled."
+where = "Child Market, Bombchu Bowling with a Bomb Bag: native unshuffled first-win Bombchus. With Gift shuffle this is not a third check; only First Prize and Second Prize are shuffled."
 oot_randomizer_name = "Market Bombchu Bowling Bombchus"
 source = "Native MiniGame_BombchuBowling Event309; round 10 Gift mode removes this extra payout from logic and keeps later native filler; section 40."
 ids = ["MiniGame_BombchuBowling/Event309"]
@@ -2856,9 +2856,9 @@ ids = ["SimpleShop/Event182"]
 [[location]]
 location = "Market Lost Dog"
 name = "Richard the Lost Dog"
-where = "Hyrule Castle Town (child, night, after showing Zelda's Letter to the Kakariko gate guard): Richard goes missing; from 21:00 he roams the back alley. Lead him to his owner, who waits in the square at night."
+where = "Hyrule Castle Town (child, night): from 21:00 Richard roams the back alley. Lead him to his owner, who waits in the square at night. You do not need Zelda's Letter or the mountain gate open."
 oot_randomizer_name = "Market Lost Dog"
-source = "https://www.eurogamer.net/all-heart-pieces-locations-zelda-ocarina-of-time#section-7; https://www.ign.com/wikis/ocarina-of-time-remake/All_Heart_Piece_Locations; https://www.nintendolife.com/guides/zelda-ocarina-of-time-heart-piece-locations-switch-2; data: census gift step(s) SubEvent_FindRichard/Event16 (src/clawshot/data/locations.toml; gift_rules.toml class swap; plans/03-game-data.md section 19); trigger and schedules: remake/child_market.toml Market Lost Dog (round 21)"
+source = "Census gift SubEvent_FindRichard/Event16 (locations.toml; gift_rules.toml class swap); native owner/dog schedules in plans/rounds/r21-npcs.md. Richard-only no-Letter/no-mountain activation: patch/richard.py; remake/child_market.toml; plans/rounds/r30-story-gates.md."
 ids = ["SubEvent_FindRichard/Event16"]
 
 [[location]]
@@ -4095,18 +4095,809 @@ oot_randomizer_name = ""
 source = "Native build e0f3ccfa, r24 S0/S2; Banc/ZoraRiver/ZoraRiver_Adult_Dynamic.bcett.byml.zs, Banc/ZoraRiver/ZoraRiver_Child_Dynamic.bcett.byml.zs; Hash 18049114647202169539; Obj_Rupee_Green"
 ids = ["18049114647202169539"]
 
+# Gold Skulltulas: one description per source, including shared age and alternate-map copies.
+# Remake guide references: Eurogamer contents section, Nintendo Life and RPG Site printed numbers.
+# https://www.eurogamer.net/all-gold-skulltulas-locations-zelda-ocarina-of-time
+# https://www.nintendolife.com/guides/zelda-ocarina-of-time-gold-skulltula-locations-rewards-switch-2
+# https://www.rpgsite.net/guide/21634-the-legend-zelda-ocarina-time-remake-gold-skulltula-locations-guide-all-100-token-locations
+# https://polygon.com/zelda-ocarina-of-time-remake-oot-gold-skulltula-token-locations-where-to-find
+
 [[location]]
-location = "ZR GS Ladder"
-name = "Zora River: Waterfall Ivy Skulltula"
-where = "Zora's River: on the wall beside the climbable ivy near the waterfall to Zora's Domain."
-oot_randomizer_name = "ZR GS Ladder"
-source = "Kareem, 2026-12-08: on a wall by the vine climb, still by the waterfall, not a ladder; data/world/remake/child_zora_river.toml: Enemy_Skulltula_Gold_Nocturnal 8695975724114049706 by the climbable ivy near the Domain waterfall (build e0f3ccfa)."
-ids = ["8695975724114049706"]
+location = "Bottom of the Well GS East Inner Room"
+name = "Bottom of the Well: East Keese Cell Skulltula"
+where = "Use a key on the east door inside the hidden central chamber; follow the hidden path past the Keese."
+oot_randomizer_name = "Bottom of the Well GS East Inner Room"
+source = "Eurogamer §81; Nintendo Life #83–84; Polygon, Bottom of the Well; e0f3ccfa Banc/BottomOfTheWell/BottomOfTheWell_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 12165938013608963606 (2.6, 103.8, -30.5)."
+ids = ["12165938013608963606"]
+
+[[location]]
+location = "Bottom of the Well GS Like Like Cage"
+name = "Bottom of the Well: Like Like Crawlspace Skulltula"
+where = "Crawl through the northeast opening, cross the hidden floor by the Beamos and enter the Like Like room."
+oot_randomizer_name = "Bottom of the Well GS Like Like Cage"
+source = "Eurogamer §82; Nintendo Life #82; RPG Site #76; Polygon, Bottom of the Well; e0f3ccfa Banc/BottomOfTheWell/BottomOfTheWell_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 3889761319471426870 (32.0, 104.8, -14.9)."
+ids = ["3889761319471426870"]
+
+[[location]]
+location = "Bottom of the Well GS West Inner Room"
+name = "Bottom of the Well: West Deku Baba Cell Skulltula"
+where = "In the hidden central chamber, unlock the west cell and look past the Deku Baba."
+oot_randomizer_name = "Bottom of the Well GS West Inner Room"
+source = "Eurogamer §80; Nintendo Life #83–84; RPG Site #77; Polygon, Bottom of the Well; e0f3ccfa Banc/BottomOfTheWell/BottomOfTheWell_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 7460556442932201772 (-8.2, 103.8, -31.9)."
+ids = ["7460556442932201772"]
+
+[[location]]
+location = "DMC GS Bean Patch"
+name = "Death Mountain Crater: Warp Pad Soil Skulltula"
+where = "Release bugs on the soft soil by the Bolero warp pad near the Fire Temple entrance."
+oot_randomizer_name = "DMC GS Bean Patch"
+source = "Eurogamer §79; Nintendo Life #48; RPG Site #60; e0f3ccfa Banc/DeathMountainCrater/DeathMountainCrater_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 6397182598322965076 (3.8, 111.2, -0.8)."
+ids = ["6397182598322965076"]
+
+[[location]]
+location = "DMC GS Crate"
+name = "Death Mountain Crater: Summit Entrance Crates Skulltula"
+where = "Enter from the summit and roll into the shaking crate of the pair on your left, a little way inside."
+oot_randomizer_name = "DMC GS Crate"
+source = "Eurogamer §26; Nintendo Life #47; RPG Site #22; Polygon, Death Mountain Crater; e0f3ccfa Banc/DeathMountainCrater/DeathMountainCrater_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 18219295034534354574 (-2.9, 128.2, 48.7)."
+ids = ["18219295034534354574"]
+
+[[location]]
+location = "DMT GS Above Dodongos Cavern"
+name = "Death Mountain Trail: Bomb Flower Rock Skulltula"
+where = "On the shelf above Dodongo's Cavern toward Goron City, hammer the dark rock near the Bomb Flower."
+oot_randomizer_name = "DMT GS Above Dodongos Cavern"
+source = "Eurogamer §63; Nintendo Life #39; RPG Site #59; e0f3ccfa Banc/DeathMountainTrail/DeathMountainTrail_Adult_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 17669199296215821346 (-31.0, 125.1, -18.0)."
+ids = ["17669199296215821346"]
+
+[[location]]
+location = "DMT GS Bean Patch"
+name = "Death Mountain Trail: Cavern Entrance Soil Skulltula"
+where = "Open the boulder blocking Dodongo's Cavern, then release bugs in the soil just inside the entrance."
+oot_randomizer_name = "DMT GS Bean Patch"
+source = "Eurogamer §19; Nintendo Life #36; RPG Site #15; Polygon, Death Mountain Trail; e0f3ccfa Banc/DeathMountainTrail/DeathMountainTrail_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 17425319789138387506 (-45.5, 109.2, -20.2)."
+ids = ["17425319789138387506"]
+
+[[location]]
+location = "DMT GS Falling Rocks Path"
+name = "Death Mountain Trail: Summit Climb Rock Skulltula"
+where = "At the foot of the final climb to the summit, smash the dark rock beside the climbable wall with the Hammer."
+oot_randomizer_name = "DMT GS Falling Rocks Path"
+source = "Eurogamer §62; Nintendo Life #38; RPG Site #58; e0f3ccfa Banc/DeathMountainTrail/DeathMountainTrail_Adult_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 832677387023638406 (3.2, 187.3, -111.3)."
+ids = ["832677387023638406"]
+
+[[location]]
+location = "DMT GS Near Kak"
+name = "Death Mountain Trail: Lower Trail Wall Skulltula"
+where = "Break the cracked cliff wall on the lower trail near the Kakariko gate and look in the recess."
+oot_randomizer_name = "DMT GS Near Kak"
+source = "Eurogamer §24; Nintendo Life #37; RPG Site #20; e0f3ccfa Banc/DeathMountainTrail/DeathMountainTrail_Adult_Static.bcett.byml.zs, DeathMountainTrail_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 351345377871782696 (-51.2, 102.8, 27.2)."
+ids = ["351345377871782696"]
+
+[[location]]
+location = "Deku Tree GS Basement Back Room"
+name = "Deku Tree: Larva Room Web Passage Skulltula"
+where = "Burn the side web in the Gohma larva room, go past the Deku Baba and large spider, then look up the vines."
+oot_randomizer_name = "Deku Tree GS Basement Back Room"
+source = "Eurogamer §5; Nintendo Life #7; RPG Site #4; Polygon, Deku Tree; e0f3ccfa Banc/InsideTheDekuTree/InsideTheDekuTree_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 17501688996789643983 (-81.9, 86.7, -7.4)."
+ids = ["17501688996789643983"]
+
+[[location]]
+location = "Deku Tree GS Basement Gate"
+name = "Deku Tree: Basement Grate Skulltula"
+where = "Look on the metal bars by the water, torch and web; jump to the drop after defeating the spider."
+oot_randomizer_name = "Deku Tree GS Basement Gate"
+source = "Eurogamer §4; Nintendo Life #6; RPG Site #3; Polygon, Deku Tree; e0f3ccfa Banc/InsideTheDekuTree/InsideTheDekuTree_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 18075358844331090388 (-18.1, 78.7, -13.0)."
+ids = ["18075358844331090388"]
+
+[[location]]
+location = "Deku Tree GS Basement Vines"
+name = "Deku Tree: Basement Return Vines Skulltula"
+where = "After falling through the central web into water, turn around and look up the vines leading back out."
+oot_randomizer_name = "Deku Tree GS Basement Vines"
+source = "Eurogamer §3; Nintendo Life #5; RPG Site #2; e0f3ccfa Banc/InsideTheDekuTree/InsideTheDekuTree_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 16101480770659370603 (3.3, 86.9, 1.1)."
+ids = ["16101480770659370603"]
+
+[[location]]
+location = "Deku Tree GS Compass Room"
+name = "Deku Tree: Compass Room Alcove Skulltula"
+where = "Raise the timed platforms and take the left branch past the ordinary spider to the side alcove."
+oot_randomizer_name = "Deku Tree GS Compass Room"
+source = "Eurogamer §2; Nintendo Life #4; RPG Site #1; e0f3ccfa Banc/InsideTheDekuTree/InsideTheDekuTree_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 13609975487234437568 (-29.8, 121.0, 13.0)."
+ids = ["13609975487234437568"]
+
+[[location]]
+location = "Colossus GS Bean Patch"
+name = "Desert Colossus: Temple Entrance Soil Skulltula"
+where = "Empty a bottle of bugs onto the soft soil beside the Spirit Temple entrance."
+oot_randomizer_name = "Colossus GS Bean Patch"
+source = "Eurogamer §94; Nintendo Life #93; RPG Site #90; e0f3ccfa Banc/DesertColossus/DesertColossus_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 234735562946824289 (-157.5, 95.7, 17.2)."
+ids = ["234735562946824289"]
+
+[[location]]
+location = "Colossus GS Hill"
+name = "Desert Colossus: Bean Ride Plateau Skulltula"
+where = "Plant a bean outside the temple as a child; ride the plant as an adult and jump off onto the high plateau."
+oot_randomizer_name = "Colossus GS Hill"
+source = "Eurogamer §98; Nintendo Life #94; RPG Site #94; e0f3ccfa Banc/DesertColossus/DesertColossus_Adult_Static.bcett.byml.zs, DesertColossus_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 11160993739666517210 (-73.9, 105.3, -5.7)."
+ids = ["11160993739666517210"]
+
+[[location]]
+location = "Colossus GS Tree"
+name = "Desert Colossus: Guay Cliff Skulltula"
+where = "Look high on the northwest cliff by the birds, on the side of the temple without the Gossip Stone."
+oot_randomizer_name = "Colossus GS Tree"
+source = "Eurogamer §93; Nintendo Life #95; RPG Site #89; Polygon, Desert Colossus; e0f3ccfa Banc/DesertColossus/DesertColossus_Adult_Static.bcett.byml.zs, DesertColossus_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 15057756765324812936 (-170.1, 101.8, -47.9)."
+ids = ["15057756765324812936"]
+
+[[location]]
+location = "Dodongos Cavern GS Alcove Above Stairs"
+name = "Dodongo's Cavern: Skull Bridge Rock Spire Skulltula"
+where = "Bomb the upper hall wall beside the bridge over the giant skull; circle the rock between two Dodongos."
+oot_randomizer_name = "Dodongos Cavern GS Alcove Above Stairs"
+source = "Eurogamer §22; Nintendo Life #42; RPG Site #17; Polygon, Dodongo's Cavern; e0f3ccfa Banc/DodongoCavern/DodongoCavern_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 4565265801822094851 (21.5, 112.4, -55.9)."
+ids = ["4565265801822094851"]
+
+[[location]]
+location = "Dodongos Cavern GS Back Room"
+name = "Dodongo's Cavern: Skull Mouth Block Room Skulltula"
+where = "Go through the giant skull's mouth, move the blocks and break the northwest wall into the Armos room."
+oot_randomizer_name = "Dodongos Cavern GS Back Room"
+source = "Eurogamer §23; Nintendo Life #43; RPG Site #19; e0f3ccfa Banc/DodongoCavern/DodongoCavern_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 13690401647626643497 (-48.8, 96.6, -104.2)."
+ids = ["13690401647626643497"]
+
+[[location]]
+location = "Dodongos Cavern GS Scarecrow"
+name = "Dodongo's Cavern: Larva Hall Ledge Skulltula"
+where = "In the lower east Baby Dodongo passage, look up at the left ledge by the scarecrow spot."
+oot_randomizer_name = "Dodongos Cavern GS Scarecrow"
+source = "Eurogamer §64; Nintendo Life #44; RPG Site #51; Polygon, Dodongo's Cavern; e0f3ccfa Banc/DodongoCavern/DodongoCavern_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 960362013021648957 (58.2, 104.5, -19.9)."
+ids = ["960362013021648957"]
+
+[[location]]
+location = "Dodongos Cavern GS Side Room Near Lower Lizalfos"
+name = "Dodongo's Cavern: Larva Hall Side Room Skulltula"
+where = "In the southeast larva corridor, break the right wall with an exploding larva or bomb and enter the side room."
+oot_randomizer_name = "Dodongos Cavern GS Side Room Near Lower Lizalfos"
+source = "Eurogamer §20; Nintendo Life #40; RPG Site #18; e0f3ccfa Banc/DodongoCavern/DodongoCavern_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 1171854281537584829 (64.0, 98.5, 15.9)."
+ids = ["1171854281537584829"]
+
+[[location]]
+location = "Dodongos Cavern GS Vines Above Stairs"
+name = "Dodongo's Cavern: Stairway Mesh Skulltula"
+where = "Raise the Bomb Flower stairs and look up the climbing mesh near the top, beside a Skullwalltula."
+oot_randomizer_name = "Dodongos Cavern GS Vines Above Stairs"
+source = "Eurogamer §21; Nintendo Life #41; RPG Site #16; e0f3ccfa Banc/DodongoCavern/DodongoCavern_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 8470399761714006011 (-48.4, 120.3, -40.1)."
+ids = ["8470399761714006011"]
+
+[[location]]
+location = "Fire Temple GS Boss Key Loop"
+name = "Fire Temple: Lower Tile Room Rock Skulltula"
+where = "On the lower Boss Key route, hammer the grey rock in the room with flying tiles and a Like Like."
+oot_randomizer_name = "Fire Temple GS Boss Key Loop"
+source = "Eurogamer §61; Nintendo Life #72; RPG Site #57; e0f3ccfa Banc/FireTemple/FireTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 14706322686481615109 (11.2, 101.5, -43.2)."
+ids = ["14706322686481615109"]
+
+[[location]]
+location = "Fire Temple GS Boulder Maze"
+name = "Fire Temple: Boulder Maze Alcove Skulltula"
+where = "Break the hollow wall in the northeast part of the lower rolling-boulder maze."
+oot_randomizer_name = "Fire Temple GS Boulder Maze"
+source = "Eurogamer §58; Nintendo Life #69; RPG Site #54; e0f3ccfa Banc/FireTemple/FireTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 12751796212121957464 (59.0, 148.4, -30.0)."
+ids = ["12751796212121957464"]
+
+[[location]]
+location = "Fire Temple GS Scarecrow Climb"
+name = "Fire Temple: Elevator Climb Door Skulltula"
+where = "From the upper boulder maze use Pierre and the lift, climb the mesh, then look on the wall by the top door."
+oot_randomizer_name = "Fire Temple GS Scarecrow Climb"
+source = "Eurogamer §59; Nintendo Life #70; RPG Site #55; e0f3ccfa Banc/FireTemple/FireTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 5556173334779815044 (40.0, 189.1, -19.8)."
+ids = ["5556173334779815044"]
+
+[[location]]
+location = "Fire Temple GS Scarecrow Top"
+name = "Fire Temple: Upper Round Chamber Skulltula"
+where = "Go through the door past the elevator climb and look high on the brick wall of the round room."
+oot_randomizer_name = "Fire Temple GS Scarecrow Top"
+source = "Eurogamer §60; Nintendo Life #71; RPG Site #56; e0f3ccfa Banc/FireTemple/FireTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 9172014785497046138 (36.6, 187.7, -5.2)."
+ids = ["9172014785497046138"]
+
+[[location]]
+location = "Fire Temple GS Song of Time Room"
+name = "Fire Temple: Lava Bridge Time Block Skulltula"
+where = "From the long lava bridge go north, move the Time Block with the Song of Time and enter the tile room."
+oot_randomizer_name = "Fire Temple GS Song of Time Room"
+source = "Eurogamer §57; Nintendo Life #68; RPG Site #53; e0f3ccfa Banc/FireTemple/FireTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 6789992996625105554 (67.7, 115.3, -47.0)."
+ids = ["6789992996625105554"]
+
+[[location]]
+location = "Forest Temple GS Basement"
+name = "Forest Temple: Rotating Hall Alcove Skulltula"
+where = "Ride the main lift down and rotate the basement walls to expose the southern alcove before the boss."
+oot_randomizer_name = "Forest Temple GS Basement"
+source = "Eurogamer §55; Nintendo Life #67; RPG Site #50; e0f3ccfa Banc/ForestTemple/ForestTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 3072474196008424241 (-3.4, 65.6, 17.2)."
+ids = ["3072474196008424241"]
+
+[[location]]
+location = "Forest Temple GS First Room"
+name = "Forest Temple: Entrance Vines Skulltula"
+where = "Look at the top of the vines on the right in the first courtyard, before going indoors."
+oot_randomizer_name = "Forest Temple GS First Room"
+source = "Eurogamer §51; Nintendo Life #63; RPG Site #46; e0f3ccfa Banc/ForestTemple/ForestTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 11081821111317815057 (11.3, 119.8, 64.0)."
+ids = ["11081821111317815057"]
+
+[[location]]
+location = "Forest Temple GS Level Island Courtyard"
+name = "Forest Temple: West Garden Wall Skulltula"
+where = "In the northwest courtyard with the water, follow the upper ledge south and check the wall."
+oot_randomizer_name = "Forest Temple GS Level Island Courtyard"
+source = "Eurogamer §53; Nintendo Life #65; RPG Site #48; e0f3ccfa Banc/ForestTemple/ForestTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 10970805784153267902 (-38.1, 112.9, -4.4)."
+ids = ["10970805784153267902"]
+
+[[location]]
+location = "Forest Temple GS Lobby"
+name = "Forest Temple: Four Torches Hall Skulltula"
+where = "In the four-torch hall with the lift, check the wall near the north door."
+oot_randomizer_name = "Forest Temple GS Lobby"
+source = "Eurogamer §52; Nintendo Life #64; RPG Site #47; e0f3ccfa Banc/ForestTemple/ForestTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 17612196129225973969 (8.8, 109.6, -23.6)."
+ids = ["17612196129225973969"]
+
+[[location]]
+location = "Forest Temple GS Raised Island Courtyard"
+name = "Forest Temple: East Garden Ledge Skulltula"
+where = "In the northeast courtyard, summon Pierre on the east ledge above the moat and hook up to him."
+oot_randomizer_name = "Forest Temple GS Raised Island Courtyard"
+source = "Eurogamer §54; Nintendo Life #66; RPG Site #49; e0f3ccfa Banc/ForestTemple/ForestTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 2014780391754316762 (44.3, 112.1, -38.2)."
+ids = ["2014780391754316762"]
+
+[[location]]
+location = "GV GS Bean Patch"
+name = "Gerudo Valley: Cow Ledge Soil Skulltula"
+where = "Glide down with a Cucco to the cow ledge by the waterfall and put bugs in its soft soil."
+oot_randomizer_name = "GV GS Bean Patch"
+source = "Eurogamer §42; Nintendo Life #25; RPG Site #41; e0f3ccfa Banc/GerudoValley/GerudoValley_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 8326970197618554626 (-11.0, 48.0, 2.4)."
+ids = ["8326970197618554626"]
+
+[[location]]
+location = "GV GS Behind Tent"
+name = "Gerudo Valley: Tent Cliff Skulltula"
+where = "On the fortress side of the canyon, check the cliff immediately behind the carpenters' tent."
+oot_randomizer_name = "GV GS Behind Tent"
+source = "Eurogamer §88; Nintendo Life #27; RPG Site #85; Polygon, Gerudo Valley; e0f3ccfa Banc/GerudoValley/GerudoValley_Adult_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 13584527502619061465 (-45.7, 106.2, -35.6)."
+ids = ["13584527502619061465"]
+
+[[location]]
+location = "GV GS Pillar"
+name = "Gerudo Valley: Camp Rock Pillar Skulltula"
+where = "Cross to the carpenters' camp and look up the back of the rock pillar south of the tent."
+oot_randomizer_name = "GV GS Pillar"
+source = "Eurogamer §89; Nintendo Life #28; RPG Site #84; Polygon, Gerudo Valley; e0f3ccfa Banc/GerudoValley/GerudoValley_Adult_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 11535915511003753934 (-34.5, 110.0, 10.3)."
+ids = ["11535915511003753934"]
+
+[[location]]
+location = "GV GS Small Bridge"
+name = "Gerudo Valley: Under the First Bridge Skulltula"
+where = "From the field, check under the small plank bridge over water before the main canyon; use the Boomerang."
+oot_randomizer_name = "GV GS Small Bridge"
+source = "Eurogamer §41; Nintendo Life #26; RPG Site #40; Polygon, Gerudo Valley; e0f3ccfa Banc/GerudoValley/GerudoValley_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 15265071047503310220 (50.8, 97.4, 5.1)."
+ids = ["15265071047503310220"]
+
+[[location]]
+location = "GF GS Archery Range"
+name = "Gerudo's Fortress: Archery End Target Skulltula"
+where = "At the far end of the horseback archery range, check the back of the northeast target."
+oot_randomizer_name = "GF GS Archery Range"
+source = "Eurogamer §91; Nintendo Life #90; RPG Site #87; e0f3ccfa Banc/GerudoFortress/GerudoFortress_Adult_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 13037049463363052038 (181.7, 125.6, -88.6)."
+ids = ["13037049463363052038"]
+
+[[location]]
+location = "GF GS Top Floor"
+name = "Gerudo's Fortress: Upper Fortress Wall Skulltula"
+where = "Reach the upper fortress roof and look up the wall by the highest doorway."
+oot_randomizer_name = "GF GS Top Floor"
+source = "Eurogamer §90; Nintendo Life #91; RPG Site #86; e0f3ccfa Banc/GerudoFortress/GerudoFortress_Adult_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 9362225887419425752 (55.3, 131.9, -70.2)."
+ids = ["9362225887419425752"]
+
+[[location]]
+location = "GC GS Boulder Maze"
+name = "Goron City: Boulder Maze Crate Skulltula"
+where = "Blast through the west boulder maze; roll into the shaking crate by the pair of chests at the back."
+oot_randomizer_name = "GC GS Boulder Maze"
+source = "Eurogamer §25; Nintendo Life #45; RPG Site #21; e0f3ccfa Banc/GoronCity/GoronCity_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 569390966671955163 (-48.2, 113.7, -7.8)."
+ids = ["569390966671955163"]
+
+[[location]]
+location = "GC GS Center Platform"
+name = "Goron City: Hanging Stone Platform Skulltula"
+where = "Go around the ring one floor down from the entrance and hook the back of the suspended central stone."
+oot_randomizer_name = "GC GS Center Platform"
+source = "Eurogamer §56; Nintendo Life #46; Polygon, Goron City; e0f3ccfa Banc/GoronCity/GoronCity_Adult_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 18139423190738716302 (0.5, 113.4, -1.2)."
+ids = ["18139423190738716302"]
+
+[[location]]
+location = "Graveyard GS Bean Patch"
+name = "Graveyard: Hut Soil Skulltula"
+where = "Turn left on entering the graveyard and release bugs into the soil near the gravekeeper's hut."
+oot_randomizer_name = "Graveyard GS Bean Patch"
+source = "Eurogamer §18; Nintendo Life #20; RPG Site #12; e0f3ccfa Banc/Graveyard/Graveyard_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 16798263777516949500 (-12.1, 103.4, -12.2)."
+ids = ["16798263777516949500"]
+
+[[location]]
+location = "Graveyard GS Wall"
+name = "Graveyard: Dampé's Hut Wall Skulltula"
+where = "Check behind the gravekeeper's hut at night; use the Boomerang as child or try the Hookshot as adult."
+oot_randomizer_name = "Graveyard GS Wall"
+source = "Eurogamer §39; Nintendo Life #21; RPG Site #36; Polygon, Graveyard; e0f3ccfa Banc/Graveyard/Graveyard_Adult_Static.bcett.byml.zs, Graveyard_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 229475726653285413 (-20.2, 104.3, 26.4)."
+ids = ["229475726653285413"]
+
+[[location]]
+location = "Wasteland GS"
+name = "Haunted Wasteland: Guide Hut Torches Skulltula"
+where = "Descend the ladder inside the stone building where the phantom guide appears; look between the torches."
+oot_randomizer_name = "Wasteland GS"
+source = "Eurogamer §92; Nintendo Life #92; RPG Site #88; e0f3ccfa Banc/HountedWasteland/HountedWasteland_Adult_Static.bcett.byml.zs, HountedWasteland_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 14910672274965350769 (16.0, 88.8, -99.8)."
+ids = ["14910672274965350769"]
+
+[[location]]
+location = "HC GS Storms Grotto"
+name = "Hyrule Castle: Moat Storms Grotto Skulltula"
+where = "Play the Song of Storms beside the tree near the moat crawlspace, then bomb the grotto wall and use the Boomerang."
+oot_randomizer_name = "HC GS Storms Grotto"
+source = "Eurogamer §78; Nintendo Life #13; RPG Site #75; Polygon, Hyrule Castle; e0f3ccfa Banc/HyruleCastle/HyruleCastle_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 9162653017526462607 (39.0, 101.1, -116.1)."
+ids = ["9162653017526462607"]
+
+[[location]]
+location = "HC GS Tree"
+name = "Hyrule Castle: Moat Garden Tree Skulltula"
+where = "Before climbing the vines to the moat, enter the small garden on the right and roll into the tree."
+oot_randomizer_name = "HC GS Tree"
+source = "Eurogamer §8; Nintendo Life #12; RPG Site #74; Polygon, Hyrule Castle; e0f3ccfa Banc/HyruleCastle/HyruleCastle_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 2504273934093629549 (-12.4, 121.8, -94.9)."
+ids = ["2504273934093629549"]
+
+[[location]]
+location = "HF GS Lone Tree"
+name = "Hyrule Field: Forest Approach Tree Skulltula"
+where = "From the Kokiri exit head west toward the ranch and roll into the isolated tree just west of the river."
+oot_randomizer_name = ""
+source = "Eurogamer §43; Nintendo Life #8; RPG Site #37; Polygon, Hyrule Field; e0f3ccfa Banc/HyruleField/HyruleField_Adult_Static.bcett.byml.zs, HyruleField_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 2177746409373494991 (70.5, 167.4, 263.8)."
+ids = ["2177746409373494991"]
+
+[[location]]
+location = "HF GS Near Kak Grotto"
+name = "Hyrule Field: Southern Woods Grotto Skulltula"
+where = "Bomb the hole in the woods south of the ranch; look up the wall beyond the big spider and use Boomerang or Hookshot."
+oot_randomizer_name = "HF GS Near Kak Grotto"
+source = "Eurogamer §44; Nintendo Life #10; RPG Site #99; Polygon, Hyrule Field; e0f3ccfa Banc/HyruleField/HyruleField_Adult_Static.bcett.byml.zs, HyruleField_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 12007978132755687032 (-147.9, 129.9, 322.5)."
+ids = ["12007978132755687032"]
+
+[[location]]
+location = "HF GS Wetland Grotto Crate"
+name = "Hyrule Field: Wetland Grotto Crate Skulltula"
+where = "Bomb the wetland hole north of the lake. Kill the wall spider as child, then break the crate as adult."
+oot_randomizer_name = ""
+source = "Eurogamer §45; Nintendo Life #9; RPG Site #98; Polygon, Hyrule Field; e0f3ccfa Banc/HyruleField/HyruleField_Adult_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 9047381233010434881 (56.5, 126.3, 342.6)."
+ids = ["9047381233010434881"]
+
+[[location]]
+location = "Ice Cavern GS Heart Piece Room"
+name = "Ice Cavern: Compass Room Pillar Skulltula"
+where = "Go through the east passage; facing away from the Compass chest, look behind the pillar on the right."
+oot_randomizer_name = "Ice Cavern GS Heart Piece Room"
+source = "Eurogamer §69; Nintendo Life #74; RPG Site #65; e0f3ccfa Banc/IceCavern/IceCavern_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 1612219105489330028 (83.7, 108.3, -0.5)."
+ids = ["1612219105489330028"]
+
+[[location]]
+location = "Ice Cavern GS Push Block Room"
+name = "Ice Cavern: Ice Block Room Entrance Skulltula"
+where = "Enter the sliding-block room from the blade chamber and look high to the left near the entrance."
+oot_randomizer_name = "Ice Cavern GS Push Block Room"
+source = "Eurogamer §70; Nintendo Life #75; RPG Site #66; e0f3ccfa Banc/IceCavern/IceCavern_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 14822647495538506998 (-18.1, 108.7, -16.6)."
+ids = ["14822647495538506998"]
+
+[[location]]
+location = "Ice Cavern GS Spinning Scythe Room"
+name = "Ice Cavern: Spinning Blade Wall Skulltula"
+where = "Look up the wall in the room with the large rotating blade and use the Hookshot."
+oot_randomizer_name = "Ice Cavern GS Spinning Scythe Room"
+source = "Eurogamer §68; Nintendo Life #73; RPG Site #64; e0f3ccfa Banc/IceCavern/IceCavern_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 7165255787572043804 (-1.4, 107.2, -6.2)."
+ids = ["7165255787572043804"]
+
+[[location]]
+location = "Jabu Jabus Belly GS Lobby Basement Lower"
+name = "Jabu-Jabu's Belly: Pit North Wall Skulltula"
+where = "Drop through the north opening in the room where Ruto fell; aim the Boomerang up the north wall."
+oot_randomizer_name = "Jabu Jabus Belly GS Lobby Basement Lower"
+source = "Eurogamer §33; Nintendo Life #58; Polygon, Jabu-Jabu's Belly; e0f3ccfa Banc/InsideJabuJabuBelly/InsideJabuJabuBelly_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 13852835165271311030 (-2.2, 88.4, -95.0)."
+ids = ["13852835165271311030"]
+
+[[location]]
+location = "Jabu Jabus Belly GS Lobby Basement Upper"
+name = "Jabu-Jabu's Belly: Big Octo Passage Skulltula"
+where = "After clearing the tentacles, drop through the northwest hole and search the tunnel leading to Big Octo."
+oot_randomizer_name = "Jabu Jabus Belly GS Lobby Basement Upper"
+source = "Eurogamer §34; Nintendo Life #59; RPG Site #29; Polygon, Jabu-Jabu's Belly; e0f3ccfa Banc/InsideJabuJabuBelly/InsideJabuJabuBelly_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 11283202900158580106 (-15.4, 90.3, -82.9)."
+ids = ["11283202900158580106"]
+
+[[location]]
+location = "Jabu Jabus Belly GS Near Boss"
+name = "Jabu-Jabu's Belly: Boss Door Vine Pillar Skulltula"
+where = "In the final room before the boss, check high on the back of the vine-covered pillar; shoot and climb."
+oot_randomizer_name = "Jabu Jabus Belly GS Near Boss"
+source = "Eurogamer §35; Nintendo Life #60; RPG Site #30; e0f3ccfa Banc/InsideJabuJabuBelly/InsideJabuJabuBelly_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 15983944335296207002 (38.3, 106.1, -49.1)."
+ids = ["15983944335296207002"]
+
+[[location]]
+location = "Jabu Jabus Belly GS Water Switch Room"
+name = "Jabu-Jabu's Belly: Water Switch Alcove Skulltula"
+where = "Raise the water with the floor switch, swim to the vines and climb to the wall in the alcove on the left."
+oot_randomizer_name = "Jabu Jabus Belly GS Water Switch Room"
+source = "Eurogamer §32; Nintendo Life #57; RPG Site #27; Polygon, Jabu-Jabu's Belly; e0f3ccfa Banc/InsideJabuJabuBelly/InsideJabuJabuBelly_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 11513774157335944149 (17.4, 81.7, -59.3)."
+ids = ["11513774157335944149"]
+
+[[location]]
+location = "Kak GS Above Impas House"
+name = "Kakariko Village: Impa's Roof Cliff Skulltula"
+where = "Hook up the ivy beside Impa's house, cross the roof and check the cliff behind it."
+oot_randomizer_name = "Kak GS Above Impas House"
+source = "Eurogamer §47; Nintendo Life #19; RPG Site #42; e0f3ccfa Banc/KakarikoVillage/KakarikoVillage_Adult_Alternative_Static.bcett.byml.zs, KakarikoVillage_Adult_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 3310819903461047792 (-38.7, 113.7, 115.5)."
+ids = ["3310819903461047792"]
+
+[[location]]
+location = "Kak GS House Under Construction"
+name = "Kakariko Village: Building Site Bricks Skulltula"
+where = "Circle the unfinished building opposite the Cucco pen and check the central brickwork."
+oot_randomizer_name = "Kak GS House Under Construction"
+source = "Eurogamer §16; Nintendo Life #14; RPG Site #9; e0f3ccfa Banc/KakarikoVillage/KakarikoVillage_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 14107117960174262321 (-60.7, 102.1, 59.5)."
+ids = ["14107117960174262321"]
+
+[[location]]
+location = "Kak GS Near Gate Guard"
+name = "Kakariko Village: Mountain Gate House Skulltula"
+where = "Near the Death Mountain guard, check the side and back of the northwest house."
+oot_randomizer_name = "Kak GS Near Gate Guard"
+source = "Eurogamer §14; Nintendo Life #18; RPG Site #11; e0f3ccfa Banc/KakarikoVillage/KakarikoVillage_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 11629189455828560791 (-75.0, 105.3, 2.2)."
+ids = ["11629189455828560791"]
+
+[[location]]
+location = "Kak GS Skulltula House"
+name = "Kakariko Village: Cursed Family Door Skulltula"
+where = "Look beside the front door of the House of Skulltula, outside the building."
+oot_randomizer_name = "Kak GS Skulltula House"
+source = "Eurogamer §17; Nintendo Life #15; RPG Site #8; e0f3ccfa Banc/KakarikoVillage/KakarikoVillage_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 15314554401574296838 (-29.1, 103.1, 60.5)."
+ids = ["15314554401574296838"]
+
+[[location]]
+location = "Kak GS Tree"
+name = "Kakariko Village: Village Gate Tree Skulltula"
+where = "Just inside the gate from Hyrule Field, roll into the lone tree on the way to the village square."
+oot_randomizer_name = "Kak GS Tree"
+source = "Eurogamer §13; Nintendo Life #16; RPG Site #10; Polygon, Kakariko Village; e0f3ccfa Banc/KakarikoVillage/KakarikoVillage_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 7677963516305772491 (-73.6, 104.5, 43.5)."
+ids = ["7677963516305772491"]
+
+[[location]]
+location = "Kak GS Watchtower"
+name = "Kakariko Village: Watchtower Ladder Skulltula"
+where = "Look up the tall ladder toward the mountain gate; shoot the spider and climb for the drop."
+oot_randomizer_name = "Kak GS Watchtower"
+source = "Eurogamer §15; Nintendo Life #17; RPG Site #7; e0f3ccfa Banc/KakarikoVillage/KakarikoVillage_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 15118290503807073158 (-48.1, 110.9, 18.4)."
+ids = ["15118290503807073158"]
+
+[[location]]
+location = "KF GS Bean Patch"
+name = "Kokiri Forest: Shop Soil Skulltula"
+where = "Go behind the Kokiri Shop on the east side and release bugs into the soft soil."
+oot_randomizer_name = "KF GS Bean Patch"
+source = "Eurogamer §10; Nintendo Life #1; RPG Site #14; e0f3ccfa Banc/KokiriForest/KokiriForest_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 9623998892552467148 (8.2, 112.6, -23.3)."
+ids = ["9623998892552467148"]
+
+[[location]]
+location = "KF GS House of Twins"
+name = "Kokiri Forest: Twins' House Wall Skulltula"
+where = "Check high on the back of the twins' southeast house and use the Hookshot."
+oot_randomizer_name = "KF GS House of Twins"
+source = "Eurogamer §48; Nintendo Life #2; RPG Site #43; e0f3ccfa Banc/KokiriForest/KokiriForest_Adult_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 7116603238806634901 (18.0, 117.2, 18.9)."
+ids = ["7116603238806634901"]
+
+[[location]]
+location = "KF GS Know It All House"
+name = "Kokiri Forest: Know-It-All House Skulltula"
+where = "Look behind the Know-It-All Brothers' house on the west side of the forest."
+oot_randomizer_name = "KF GS Know It All House"
+source = "Eurogamer §6; Nintendo Life #3; RPG Site #13; e0f3ccfa Banc/KokiriForest/KokiriForest_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 17067594426901953848 (-83.8, 117.9, -17.6)."
+ids = ["17067594426901953848"]
+
+[[location]]
+location = "LH GS Bean Patch"
+name = "Lake Hylia: Laboratory Soil Skulltula"
+where = "Outside the Lakeside Laboratory, pour bugs onto the soft soil beside the building."
+oot_randomizer_name = "LH GS Bean Patch"
+source = "Eurogamer §30; Nintendo Life #29; RPG Site #25; e0f3ccfa Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 7014193622407727514 (-167.7, 137.9, 413.5)."
+ids = ["7014193622407727514"]
+
+[[location]]
+location = "LH GS Lab Crate"
+name = "Lake Hylia: Laboratory Tank Crate Skulltula"
+where = "Sink to the bottom of the lab tank in Iron Boots, roll into the crate and use the Hookshot."
+oot_randomizer_name = "LH GS Lab Crate"
+source = "Eurogamer §71; Nintendo Life #76; RPG Site #73; e0f3ccfa Banc/HyruleField/HyruleField_Adult_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 7388645484070660331 (-175.1, 128.5, 415.6)."
+ids = ["7388645484070660331"]
+
+[[location]]
+location = "LH GS Lab Wall"
+name = "Lake Hylia: Laboratory Outer Wall Skulltula"
+where = "Look up the lakeside wall of the laboratory from outside and use the Boomerang."
+oot_randomizer_name = "LH GS Lab Wall"
+source = "Eurogamer §40; Nintendo Life #31; RPG Site #32; e0f3ccfa Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 13944703896577680014 (-178.3, 142.0, 426.4)."
+ids = ["13944703896577680014"]
 
 [[location]]
 location = "LH GS Small Island"
-name = "Lake Hylia Southwest Shore Tunnel Skulltula"
-where = "Lake Hylia: swim south along the western shore, keeping close to the wall, to the small landing in the southwest corner. Crawl through the shoreline tunnel to the Skulltula at its end; it is not on an island."
+name = "Lake Hylia: Southwest Shore Tunnel Skulltula"
+where = "Follow the west shore south to the tiny landing and crawl into the tunnel at its end, not onto an island."
 oot_randomizer_name = "LH GS Small Island"
-source = "Kareem, 2026-12-12: a cave along the lake's margin, not an island; https://www.eurogamer.net/zelda-ocarina-of-time-lake-hylia; https://www.videogameschronicle.com/guide/all-lake-hylia-gold-skulltula-locations-in-zelda-ocarina-of-time-switch-2/; data/world/remake/child_lake_hylia.toml: Enemy_Skulltula_Gold 8655370827943125875 at the southwest crawl tunnel (build e0f3ccfa)."
+source = "Kareem, 2026-12-12: a cave along the lake's margin, not an island; Eurogamer §31; Nintendo Life #30; RPG Site #33; Polygon, Lake Hylia; e0f3ccfa Banc/HyruleField/HyruleField_Adult_Static.bcett.byml.zs, HyruleField_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 8655370827943125875 (-295.6, 132.0, 597.8)."
 ids = ["8655370827943125875"]
+
+[[location]]
+location = "LH GS Tree"
+name = "Lake Hylia: Island Treetop Skulltula"
+where = "Longshot to the vines on the tall tree by the Water Temple and climb to the top of the trunk."
+oot_randomizer_name = "LH GS Tree"
+source = "Eurogamer §77; Nintendo Life #32; RPG Site #72; e0f3ccfa Banc/HyruleField/HyruleField_Adult_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 789492162651991711 (-197.0, 150.3, 517.4)."
+ids = ["789492162651991711"]
+
+[[location]]
+location = "OGC GS"
+name = "Land outside Ganon's Castle: Ruined Gate Skulltula"
+where = "Outside the castle, look up the ruined gate nearest the Great Fairy entrance and use the Hookshot."
+oot_randomizer_name = "OGC GS"
+source = "Eurogamer §46; Nintendo Life #61; RPG Site #97; e0f3ccfa Banc/GanonCastle/GanonCastle_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 5626064870824758772 (78.4, 94.1, 328.4)."
+ids = ["5626064870824758772"]
+
+[[location]]
+location = "LLR GS House Window"
+name = "Lon Lon Ranch: Barn-Facing Window Skulltula"
+where = "Face the ranch house from the barn and throw the Boomerang at the upper window."
+oot_randomizer_name = "LLR GS House Window"
+source = "Eurogamer §37; Nintendo Life #22; RPG Site #34; e0f3ccfa Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 15889002414176907668 (-63.2, 156.4, 212.4)."
+ids = ["15889002414176907668"]
+
+[[location]]
+location = "LLR GS Tower"
+name = "Lon Lon Ranch: Storage Tower Vines Skulltula"
+where = "Inside the southwest storage tower look above the boxes on the vines; throw the Boomerang or use the Hookshot."
+oot_randomizer_name = ""
+source = "Eurogamer §38; Nintendo Life #23; RPG Site #35; Polygon, Lon Lon Ranch; e0f3ccfa Banc/HyruleField/HyruleField_Adult_Static.bcett.byml.zs, HyruleField_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 2730878115209290675 (-147.4, 159.2, 268.2)."
+ids = ["2730878115209290675"]
+
+[[location]]
+location = "LLR GS Tree"
+name = "Lon Lon Ranch: Cucco Garden Tree Skulltula"
+where = "Take the left path behind the ranch house with the Cucco game and roll into the thin garden tree."
+oot_randomizer_name = "LLR GS Tree"
+source = "Eurogamer §9; Nintendo Life #24; RPG Site #6; Polygon, Lon Lon Ranch; e0f3ccfa Banc/HyruleField/HyruleField_Adult_Static.bcett.byml.zs, HyruleField_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 341792603838029977 (-39.6, 158.2, 200.7)."
+ids = ["341792603838029977"]
+
+[[location]]
+location = "LW GS Above Theater"
+name = "Lost Woods: Forest Stage Bean Ride Skulltula"
+where = "Plant a bean by the two Business Scrubs as child; ride it as adult to the high ledge over the Forest Stage."
+oot_randomizer_name = "LW GS Above Theater"
+source = "Eurogamer §49; Nintendo Life #35; RPG Site #44; e0f3ccfa Banc/LostWood/LostWood_Adult_Static.bcett.byml.zs, LostWood_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 4335656213162247230 (14.5, 105.9, -56.4)."
+ids = ["4335656213162247230"]
+
+[[location]]
+location = "LW GS Bean Patch Near Bridge"
+name = "Lost Woods: Bridge Clearing Soil Skulltula"
+where = "From Kokiri Forest turn left twice past Skull Kid, then release bugs in the soil near the field bridge."
+oot_randomizer_name = "LW GS Bean Patch Near Bridge"
+source = "Eurogamer §11; Nintendo Life #33; Polygon, Lost Woods; e0f3ccfa Banc/LostWood/LostWood_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 9333354743976439033 (-33.2, 100.2, 31.4)."
+ids = ["9333354743976439033"]
+
+[[location]]
+location = "LW GS Bean Patch Near Theater"
+name = "Lost Woods: Forest Stage Soil Skulltula"
+where = "From the forest take right, left, right, left, left; release bugs by the two Business Scrubs."
+oot_randomizer_name = "LW GS Bean Patch Near Theater"
+source = "Eurogamer §12; Nintendo Life #34; RPG Site #39; e0f3ccfa Banc/LostWood/LostWood_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 17796658857969527112 (10.9, 99.8, -52.1)."
+ids = ["17796658857969527112"]
+
+[[location]]
+location = "Market GS Guard House"
+name = "Market: Guardhouse Crates Skulltula"
+where = "In the guardhouse inside the market gate, roll into the shaking crate beyond the pots and throw a pot at the spider."
+oot_randomizer_name = "Market GS Guard House"
+source = "Eurogamer §7; Nintendo Life #11; RPG Site #5; e0f3ccfa Banc/Market/Market_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 8942465719711548237 (17.4, 102.1, 58.4)."
+ids = ["8942465719711548237"]
+
+[[location]]
+location = "SFM GS"
+name = "Sacred Forest Meadow: East Maze Wall Skulltula"
+where = "From the top of the square maze, aim the Hookshot at the east wall above the path."
+oot_randomizer_name = "SFM GS"
+source = "Eurogamer §50; Nintendo Life #62; RPG Site #45; e0f3ccfa Banc/SacredForestMeadow/SacredForestMeadow_Adult_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 14473218207379268379 (7.8, 107.4, 13.2)."
+ids = ["14473218207379268379"]
+
+[[location]]
+location = "Shadow Temple GS Falling Spikes Room"
+name = "Shadow Temple: Spike Press Ledge Skulltula"
+where = "Use the block by the falling spikes, ride a press up and check the northeast corner of the room."
+oot_randomizer_name = "Shadow Temple GS Falling Spikes Room"
+source = "Eurogamer §84; Nintendo Life #88; RPG Site #80; Polygon, Shadow Temple; e0f3ccfa Banc/ShadowTemple/ShadowTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 15148554628675590606 (33.4, 73.8, 86.2)."
+ids = ["15148554628675590606"]
+
+[[location]]
+location = "Shadow Temple GS Invisible Blades Room"
+name = "Shadow Temple: Hidden Scythe Cell Skulltula"
+where = "From the guillotines cross the invisible platforms, pass the hidden blades and Like Like, then enter the rear cell."
+oot_randomizer_name = "Shadow Temple GS Invisible Blades Room"
+source = "Eurogamer §83; RPG Site #79; Polygon, Shadow Temple; e0f3ccfa Banc/ShadowTemple/ShadowTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 16933078188088206331 (179.8, 62.5, 96.9)."
+ids = ["16933078188088206331"]
+
+[[location]]
+location = "Shadow Temple GS Near Ship"
+name = "Shadow Temple: Ship Landing Cage Skulltula"
+where = "Before boarding the ship, call Pierre on the opposite caged platform and Longshot across."
+oot_randomizer_name = "Shadow Temple GS Near Ship"
+source = "Eurogamer §86; Nintendo Life #89; RPG Site #82; Polygon, Shadow Temple; e0f3ccfa Banc/ShadowTemple/ShadowTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 8823884712433934372 (104.6, 52.0, -39.8)."
+ids = ["8823884712433934372"]
+
+[[location]]
+location = "Shadow Temple GS Single Giant Pot"
+name = "Shadow Temple: Wind Tunnel Gap Skulltula"
+where = "After hooking across the fan corridor gap, turn back and look below the crossing; use the Longshot."
+oot_randomizer_name = "Shadow Temple GS Single Giant Pot"
+source = "Eurogamer §85; Nintendo Life #87; RPG Site #81; Polygon, Shadow Temple; e0f3ccfa Banc/ShadowTemple/ShadowTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 15564367841356014861 (75.8, 53.4, 6.3)."
+ids = ["15564367841356014861"]
+
+[[location]]
+location = "Shadow Temple GS Triple Giant Pot"
+name = "Shadow Temple: Rotating Skull Pots Skulltula"
+where = "Beyond the boat, take the west door in the hidden maze; bomb all three spinning skulls and watch the last one."
+oot_randomizer_name = "Shadow Temple GS Triple Giant Pot"
+source = "Eurogamer §87; RPG Site #83; Polygon, Shadow Temple; e0f3ccfa Banc/ShadowTemple/ShadowTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 10270336409167849808 (-212.3, 41.3, -37.4)."
+ids = ["10270336409167849808"]
+
+[[location]]
+location = "Spirit Temple GS Boulder Room"
+name = "Spirit Temple: Boulder Room Time Block Skulltula"
+where = "Take the boulder room off the adult entrance and play the Song of Time at the blocked alcove."
+oot_randomizer_name = "Spirit Temple GS Boulder Room"
+source = "Eurogamer §99; Nintendo Life #99; RPG Site #95; e0f3ccfa Banc/SpiritTemple/SpiritTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 8120267919866495114 (39.0, 104.2, -62.9)."
+ids = ["8120267919866495114"]
+
+[[location]]
+location = "Spirit Temple GS Hall After Sun Block Room"
+name = "Spirit Temple: Iron Knuckle Hall Skulltula"
+where = "After the sun-block puzzle, turn back in the hall before the Iron Knuckle and look above the lower door."
+oot_randomizer_name = "Spirit Temple GS Hall After Sun Block Room"
+source = "Eurogamer §97; Nintendo Life #98; RPG Site #93; e0f3ccfa Banc/SpiritTemple/SpiritTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 10127391959410674946 (-55.7, 136.6, -7.3)."
+ids = ["10127391959410674946"]
+
+[[location]]
+location = "Spirit Temple GS Lobby"
+name = "Spirit Temple: Statue Floor Corner Skulltula"
+where = "Stay on the floor of the giant statue hall and check the corner to the right of the statue."
+oot_randomizer_name = "Spirit Temple GS Lobby"
+source = "Eurogamer §96; Nintendo Life #97; RPG Site #92; Polygon, Spirit Temple; e0f3ccfa Banc/SpiritTemple/SpiritTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 12959656942046734931 (14.7, 115.2, -68.8)."
+ids = ["12959656942046734931"]
+
+[[location]]
+location = "Spirit Temple GS Metal Fence"
+name = "Spirit Temple: Crawlspace Grate Skulltula"
+where = "Crawl in as child and take the right branch; look high on the metal grating and use the Boomerang."
+oot_randomizer_name = "Spirit Temple GS Metal Fence"
+source = "Eurogamer §95; Nintendo Life #96; RPG Site #91; e0f3ccfa Banc/SpiritTemple/SpiritTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 10530233152473742636 (-9.6, 107.4, -56.0)."
+ids = ["10530233152473742636"]
+
+[[location]]
+location = "Spirit Temple GS Sun on Floor Room"
+name = "Spirit Temple: Statue Hand Ledge Skulltula"
+where = "In the giant statue hall, reach its right hand, summon Pierre and Longshot to the northwest ledge."
+oot_randomizer_name = "Spirit Temple GS Sun on Floor Room"
+source = "Eurogamer §100; Nintendo Life #100; RPG Site #96; e0f3ccfa Banc/SpiritTemple/SpiritTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 5086449036385341804 (-23.1, 129.7, -66.7)."
+ids = ["5086449036385341804"]
+
+[[location]]
+location = "Water Temple GS Behind Gate"
+name = "Water Temple: Central Tower Basement Skulltula"
+where = "Raise the water inside the tower, sink beneath the floating block, hit the switch and look by the grate beyond."
+oot_randomizer_name = "Water Temple GS Behind Gate"
+source = "Eurogamer §72; RPG Site #67; Polygon, Water Temple; e0f3ccfa Banc/WaterTemple/WaterTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 16157272130665282352 (1.4, 95.2, 0.5)."
+ids = ["16157272130665282352"]
+
+[[location]]
+location = "Water Temple GS Central Pillar"
+name = "Water Temple: Central Tower Top Skulltula"
+where = "Inside the central pillar, Longshot up toward the ceiling and look in the northeast corner above the water."
+oot_randomizer_name = "Water Temple GS Central Pillar"
+source = "Eurogamer §75; Nintendo Life #78; RPG Site #69; e0f3ccfa Banc/WaterTemple/WaterTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 11571778270592589517 (-1.2, 126.0, -7.9)."
+ids = ["11571778270592589517"]
+
+[[location]]
+location = "Water Temple GS Falling Platform Room"
+name = "Water Temple: Ruto Passage Wall Skulltula"
+where = "At middle water, return to Ruto's east passage, surface and blast the wall to the Shell Blade room."
+oot_randomizer_name = "Water Temple GS Falling Platform Room"
+source = "Eurogamer §73; Nintendo Life #79; RPG Site #71; Polygon, Water Temple; e0f3ccfa Banc/WaterTemple/WaterTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 4399424945134189769 (35.1, 112.5, -9.5)."
+ids = ["4399424945134189769"]
+
+[[location]]
+location = "Water Temple GS Near Boss Key Chest"
+name = "Water Temple: Boulder Falls Skulltula"
+where = "In the Boss Key corridor, wait for the boulder, then look up through the small waterfall with the Longshot."
+oot_randomizer_name = "Water Temple GS Near Boss Key Chest"
+source = "Eurogamer §76; Nintendo Life #81; RPG Site #70; Polygon, Water Temple; e0f3ccfa Banc/WaterTemple/WaterTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 186694424287048567 (18.6, 107.5, -65.7)."
+ids = ["186694424287048567"]
+
+[[location]]
+location = "Water Temple GS River"
+name = "Water Temple: Whirlpool River Wall Skulltula"
+where = "Past Dark Link, sink with Iron Boots in the whirlpool channel and aim up the north wall."
+oot_randomizer_name = "Water Temple GS River"
+source = "Eurogamer §74; Nintendo Life #80; RPG Site #68; e0f3ccfa Banc/WaterTemple/WaterTemple_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 15506432733081566465 (-54.5, 114.0, -59.3)."
+ids = ["15506432733081566465"]
+
+[[location]]
+location = "ZD GS Frozen Waterfall"
+name = "Zora's Domain: Frozen Diving Ledge Skulltula"
+where = "From the former diving-game ledge by the throne, look left above the frozen waterfall and use the Hookshot."
+oot_randomizer_name = "ZD GS Frozen Waterfall"
+source = "Eurogamer §67; Nintendo Life #53; RPG Site #63; e0f3ccfa Banc/ZoraDomain/ZoraDomain_Adult_Alternative_Static.bcett.byml.zs, ZoraDomain_Adult_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 9600417828645642589 (17.3, 115.5, 2.7)."
+ids = ["9600417828645642589"]
+
+[[location]]
+location = "ZF GS Above the Log"
+name = "Zora's Fountain: South Cliff Above Log Skulltula"
+where = "South of Jabu-Jabu, climb out by the log and use the Boomerang on the cliff across the water."
+oot_randomizer_name = "ZF GS Above the Log"
+source = "Eurogamer §36; Nintendo Life #55; RPG Site #31; e0f3ccfa Banc/ZoraFountain/ZoraFountain_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 7152962033963346563 (14.0, 107.8, 22.8)."
+ids = ["7152962033963346563"]
+
+[[location]]
+location = "ZF GS Hidden Cave"
+name = "Zora's Fountain: Silver Rock Passage Skulltula"
+where = "By the Great Fairy entrance lift the silver rock, use the Lens through the hidden passage and hook the spider above."
+oot_randomizer_name = "ZF GS Hidden Cave"
+source = "Eurogamer §101; Nintendo Life #56; RPG Site #100; Polygon, Zora's Fountain; e0f3ccfa Banc/ZoraFountain/ZoraFountain_Adult_Static.bcett.byml.zs, ZoraFountain_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 9537398183107003742 (80.0, 133.4, 12.9)."
+ids = ["9537398183107003742"]
+
+[[location]]
+location = "ZF GS Tree"
+name = "Zora's Fountain: South Bank Tree Skulltula"
+where = "At the south end of the fountain, roll into the thin tree near the Great Fairy side of the bank."
+oot_randomizer_name = "ZF GS Tree"
+source = "Eurogamer §29; Nintendo Life #54; RPG Site #26; e0f3ccfa Banc/ZoraFountain/ZoraFountain_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 17355397719442343054 (49.3, 110.4, 32.0)."
+ids = ["17355397719442343054"]
+
+[[location]]
+location = "ZR GS Above Bridge"
+name = "Zora's River: Waterfall Bridge Cliff Skulltula"
+where = "Cross the last bridge toward the Domain waterfall and look high on the left cliff."
+oot_randomizer_name = "ZR GS Above Bridge"
+source = "Eurogamer §66; Nintendo Life #52; RPG Site #62; e0f3ccfa Banc/ZoraRiver/ZoraRiver_Adult_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 9450239379321634455 (76.3, 126.8, -46.4)."
+ids = ["9450239379321634455"]
+
+[[location]]
+location = "ZR GS Ladder"
+name = "Zora's River: Waterfall Ivy Skulltula"
+where = "By the Domain waterfall, go behind the rock with climbable ivy and check the wall at the foot of the ramps."
+oot_randomizer_name = "ZR GS Ladder"
+source = "Kareem, 2026-12-08: on a wall by the vine climb, still by the waterfall, not a ladder; Eurogamer §28; Nintendo Life #50; RPG Site #24; Polygon, Zora's River; e0f3ccfa Banc/ZoraRiver/ZoraRiver_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 8695975724114049706 (112.6, 111.8, -48.8)."
+ids = ["8695975724114049706"]
+
+[[location]]
+location = "ZR GS Near Raised Grottos"
+name = "Zora's River: Grotto Hill Cliff Skulltula"
+where = "Climb the hill by the river grottos and look up the cliff from the southern ledge."
+oot_randomizer_name = "ZR GS Near Raised Grottos"
+source = "Eurogamer §65; Nintendo Life #51; RPG Site #61; e0f3ccfa Banc/ZoraRiver/ZoraRiver_Adult_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 10917372215719266172 (-35.0, 118.8, 12.5)."
+ids = ["10917372215719266172"]
+
+[[location]]
+location = "ZR GS Tree"
+name = "Zora's River: Bean Seller Soil Skulltula"
+where = "Past the entrance boulders, drop bottled bugs on the soft soil beside the Magic Bean seller."
+oot_randomizer_name = "ZR GS Tree"
+source = "Eurogamer §27; Nintendo Life #49; RPG Site #23; e0f3ccfa Banc/ZoraRiver/ZoraRiver_Child_Static.bcett.byml.zs; Enemy_Skulltula_Gold Hash 12370559827741970774 (-54.6, 100.6, -11.9)."
+ids = ["12370559827741970774"]

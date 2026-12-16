@@ -128,15 +128,23 @@ def test_altar_and_ganondorf_name_regions_not_checks_or_junk_in_every_language(r
         assert after == before
 
 
-def test_all_freed_sons_name_the_seed_rewards_without_native_item_advice(romfs):
-    chosen = {10: "Rupees (20)", 20: "Boomerang", 30: "Megaton Hammer", 40: "Hookshot", 50: "Heart Container"}
+def test_skulltula_family_names_the_seed_rewards_without_native_item_advice(romfs):
+    chosen = {
+        10: "Rupees (20)",
+        20: "Boomerang",
+        30: "Megaton Hammer",
+        40: "Hookshot",
+        50: "Heart Container",
+        100: "Deku Stick Capacity",
+    }
     table = items.load()
     changes = gifts.skulltula_hint_changes(
         romfs, {f"Kak {count} Gold Skulltula Reward": table.actor(item) for count, item in chosen.items()}
     )
     names = text.item_names(romfs, chosen.values(), table)
     expected = {
-        "Npc_SkullDad": ("Talk_28", "Talk_23", "Talk_24", "Talk_25", "Talk_26"),
+        "Npc_SkullDad": ("Talk_28", "Talk_23", "Talk_24", "Talk_25", "Talk_26", "Talk_27", "Talk_201", "Talk_202"),
+        **{f"Npc_SkullChild_{i:03}": ("Talk_00",) for i in range(1, 6)},
         "Npc_Hylia_029": ("Talk_12", "Talk_13", "Talk_14", "Talk_15", "Talk_16", "Talk_17", "Talk_18", "Talk_19"),
         "Npc_Hylia_028": (
             "Talk_11",
@@ -158,6 +166,14 @@ def test_all_freed_sons_name_the_seed_rewards_without_native_item_advice(romfs):
         raw = dictionaries.decompress(path, (romfs / path).read_bytes())
         before, after = sarc.read(raw), sarc.read(transform(raw))
         documents = {actor: msbt.read(after[f"EventFlowMsg/{actor}.msbt"]) for actor in expected}
+        last = f"For all 100, the reward is {names[chosen[100]]}."
+        dad = documents["Npc_SkullDad"].messages
+        for label in ("Talk_27", "Talk_201", "Talk_202"):
+            assert visible(dad[label]) == last
+        for count, son, label in ((10, 5, 28), (20, 4, 23), (30, 3, 24), (40, 2, 25), (50, 1, 26)):
+            first = f"For {count} tokens, the reward is {names[chosen[count]]}."
+            assert visible(documents[f"Npc_SkullChild_{son:03}"].messages["Talk_00"]) == first
+            assert visible(dad[f"Talk_{label}"]) == f"{first} {last}"
         for count, actor, label in (
             (10, "Npc_Hylia_029", "Talk_13"),
             (20, "Npc_Hylia_028", "Talk_08"),
@@ -175,7 +191,10 @@ def test_all_freed_sons_name_the_seed_rewards_without_native_item_advice(romfs):
             file = f"EventFlowMsg/{actor}.msbt"
             original, changed = msbt.read(before[file]), documents[actor]
             for label in labels:
-                assert text.keep_style(changed.messages[label], []) == text.keep_style(original.messages[label], [])
+                style = text.keep_style(original.messages[label], [])
+                if actor.startswith("Npc_Skull"):
+                    style = [part for part in style if (part.group, part.type) != (0, 0)]  # Old Japanese ruby.
+                assert text.keep_style(changed.messages[label], []) == style
                 changed.messages[label] = original.messages[label]
             assert changed == original
             after[file] = before[file]

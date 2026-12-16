@@ -262,9 +262,52 @@ def test_open_checks_carry_per_age_and_either_in_logic(tmp_path, world):
     assert checks["Adult Chest"]["in_logic"] == {"child": False, "adult": True, "either": True}
     assert checks["Boomerang Chest"]["in_logic"] == {"child": False, "adult": False, "either": False}
     assert checks["Ledge Chest"]["in_logic"] == {"child": False, "adult": False, "either": False}
+    assert {name: row["collectible_as"] for name, row in checks.items()} == {
+        "Adult Chest": "adult",
+        "Child Chest": "child",
+        "Boomerang Chest": "both",
+        "Ledge Chest": "child",  # the region gate, not the chest rule, excludes adults
+    }
     held, _ = logic_state(tmp_path, open_save(), {"PouchData.Item_Boomerang.StockNum": 1}, name="held")
     assert entries(held)["Ledge Chest"]["in_logic"] == {"child": True, "adult": False, "either": True}
     assert entries(held)["Boomerang Chest"]["in_logic"] == {"child": True, "adult": True, "either": True}
+
+
+@pytest.mark.parametrize("free", [False, True])
+def test_collection_ages_in_the_remake_with_and_without_free_time_travel(free):
+    _, world = tracker_logic.logic_world(Settings(logic={"free_time_travel": free}))
+    ages = tracker_logic._collection_ages(world)
+    assert ages["Hyrule Field Chest (Obj_Heart_Piece)"] == "child"
+    assert ages["GC Rolling Goron as Adult"] == "adult"
+
+
+@pytest.mark.parametrize("free", [False, True])
+@pytest.mark.parametrize("start", ["child", "adult"])
+def test_collection_age_follows_world_settings_not_the_save_age(start, free):
+    from clawshot.world import build_world
+
+    spec = {
+        "start": "Root",
+        "goal": "True",
+        "settings": {"starting_age": start, "free_time_travel": free},
+        "items": {"Key": {}},
+        "regions": [
+            {
+                "name": "Root",
+                "exits": {"Hall": "age == starting_age or free_time_travel"},
+                "locations": {
+                    "Later": {"rule": "age == 'child' or (Key, 5)", "type": "Chest"},
+                    "Never": {"rule": "False", "type": "Chest"},
+                },
+            },
+            {"name": "Hall", "locations": {"Prize": {"rule": "True", "type": "Chest"}}},
+        ],
+    }
+    assert tracker_logic._collection_ages(build_world(spec)) == {
+        "Prize": "both" if free else start,
+        "Later": "both",
+        "Never": "neither",
+    }
 
 
 def test_unknown_checks_are_open(tmp_path, world):
@@ -291,6 +334,7 @@ def test_collected_checks_carry_no_in_logic_and_areas_count_by_age(tmp_path, wor
     state, _ = logic_state(tmp_path, open_save(Child_Chest=True))
     checks = entries(state)
     assert "in_logic" not in checks["Child Chest"]
+    assert "collectible_as" not in checks["Child Chest"]
     [area] = state["areas"]
     assert area["in_logic"] == {"child": 0, "adult": 1, "either": 1}
 

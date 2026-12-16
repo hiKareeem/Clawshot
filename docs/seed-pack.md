@@ -81,7 +81,8 @@ Longshot 4 has the build-check limit below.
 
 Clawshot plays the Longshot 4 version your current launcher profile uses, or the launcher's default version when the profile names none. If that version is not built, Clawshot says so and does not switch to another one.
 It checks that the build is up to date with the version's
-`Longshot.exe` (Linux: `Longshot`) using `info --profile <absolute profile path> --output json`.
+`Longshot.exe` (Linux: `Longshot` or `Longshot.x86_64`)
+using `info --profile <absolute profile path> --output json`.
 If refused, the plain game copy needs building or preparing. Longshot keeps a separate copy for
 profiles with code mods; Clawshot needs the plain one.
 In the Longshot Launcher, make a profile with no mods, choose this Longshot version for it, press Play once, close the game, keep that profile selected, then check again.
@@ -172,7 +173,7 @@ folder there, plus the in-game result.
 **Known cosmetic issue, by game:** on **Hookshot 2.1.0**, button icons in ordinary text show Switch
 buttons instead of your controller's while a seed is loaded. Controls are unchanged. Do not delete the
 seed's resource size table or change seed bytes to restore icons.
-**Longshot v3.0.0-rc.2 kept Xbox prompts correctly** in Kareem's 2026-11-13 seed-101 app check.
+**Longshot v3.0.0-rc.2 kept Xbox prompts correctly** in Kareem's 2026-11-13 app check.
 It merges button-prompt sizes into the mod's table (Longshot README, *Mods*).
 
 ### Longshot 4 manual mods route
@@ -267,7 +268,7 @@ Copy generated files locally from your own dump; never redistribute the overlay.
 ## Publisher
 
 ```sh
-OOT_ROMFS=E:/Games/Hookshot/romfs uv run python -m clawshot.pack --settings <CS1> --seed 8 --out E:/OOTRemake/work/seed-8-next.zip
+OOT_ROMFS="$DUMP" uv run python -m clawshot.pack --settings <CS1> --seed "$SEED" --out "$OUTPUT_ZIP"
 ```
 
 `--romfs <path>` may replace `OOT_ROMFS`; either accepts a RomFS folder, a `.nup` or an `.nx` file. The publisher needs the read-only supported dump to compute

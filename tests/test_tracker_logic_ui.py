@@ -1,13 +1,20 @@
 """The Checks tab's in-logic display, age control, list controls, manual marks and side panel: the shipped tracker.js
 under Node."""
 
-import pytest
-from test_tracker_options import NODE, render_tracker
+import re
+from collections import Counter
 
-from clawshot.tracker.logic import Inventory, _flag_open, _RestockLogic
-from clawshot.tracker.silver import Collection
+import pytest
+from test_tracker_logic_inventory import seed, stock
+from test_tracker_options import NODE, render_tracker
+from test_tracker_state import parse
+
+from clawshot.generate.names import load as location_names
+from clawshot.tracker.logic import LogicWorld, SeedLogic
+from clawshot.tracker.seeds import location_catalog, location_index
 from clawshot.ui import obs
 from clawshot.ui.server import ASSETS, STATIC
+from clawshot.ui.tracker import _label_rupees
 from clawshot.world import build_world, load_spec
 
 pytestmark = pytest.mark.skipif(NODE is None, reason="Node is needed only for frontend rendering tests")
@@ -182,8 +189,7 @@ def test_clicking_a_check_the_save_cannot_read_marks_it(tmp_path):
 
 
 def test_a_markable_not_collected_check_has_the_toggle_and_keeps_in_logic_styling(tmp_path):
-    """tracker-auto-checks 3.2: a provisional track read of "not collected" stays open with Mark done; marked, it
-    shows as marked done like a marked unknown check. Round 21: the row itself is the toggle."""
+    """A provisional false read keeps the same mark toggle and finished status, with a distinct badge."""
     snap = snapshot()
     lake = snap["state"]["areas"][1]["checks"]
     lake.append(check("Maybe Gift", False, (True, True, True), markable=True))
@@ -192,6 +198,7 @@ def test_a_markable_not_collected_check_has_the_toggle_and_keeps_in_logic_stylin
     found = classes(rendered)
     assert not found["Maybe Gift"]["disabled"] and styled(rendered, "Maybe Gift") == "in"
     assert not found["Kept Gift"]["disabled"] and styled(rendered, "Kept Gift") == "marked"
+    assert "Unconfirmed" in found["Kept Gift"]["text"] and "Unconfirmed" not in found["Shop Item"]["text"]
     assert found["Far Chest"]["disabled"]  # not collected without markable: no toggle
     assert rendered["posts"] == [{"route": "tracker-mark", "body": {"check": "Maybe Gift", "marked": True}}]
     unmark = tab(tmp_path, snap, actions=[{"check": "Kept Gift", "event": "click"}])
@@ -411,6 +418,7 @@ def test_the_side_panel_shows_the_pointed_checks_directions_save_and_logic(tmp_p
     snap = snapshot(unknown_items=["hookshot"])
     adult = snap["state"]["areas"][0]["checks"][1]
     adult |= {"where": "Field, behind the big tree", "reason": "shop slots restock and keep no sold record"}
+    adult["collectible_as"] = "both"
     idle = tab(tmp_path, snap)
     assert idle["details"]["title"] == "Checks" and idle["details"]["shown"]
     rendered = tab(tmp_path, snap, actions=[{"check": "Adult Chest", "event": "pointerover"}])
@@ -425,21 +433,35 @@ def test_the_side_panel_shows_the_pointed_checks_directions_save_and_logic(tmp_p
     assert "Collected (your save)" in done["body"] and "records this chest once it is opened" in done["body"]
 
 
-def test_stopped_adult_goron_is_not_labelled_in_logic_for_both_ages(tmp_path):
+@pytest.mark.parametrize(
+    ("region", "name", "age"),
+    [
+        ("Goron City", "GC Rolling Goron as Adult", "adult"),
+        ("Hyrule Field", "Hyrule Field Chest (Obj_Heart_Piece)", "child"),
+    ],
+)
+def test_collection_age_is_not_the_age_of_the_prerequisite_or_selected_view(tmp_path, region, name, age):
     spec = load_spec()
-    spec["start"] = "Goron City"
+    spec["start"] = region
     world = build_world(spec, {"free_time_travel": True})
-    restock = _RestockLogic(world, Inventory({"Goron Bracelet": 1}, ()), {}, {}, Collection(world, {}))
-    search = restock.search(frozenset())
-    name = "GC Rolling Goron as Adult"
     entry = check(name, False)
-    _flag_open([entry], search, restock)
-    assert entry["in_logic"] == {"child": False, "adult": True, "either": True}
-    snap = snapshot()
-    snap["state"]["areas"] = [{"name": "Goron City", "collected": 0, "total": 1, "checks": [entry]}]
-    rendered = tab(tmp_path, snap, actions=[{"check": name, "event": "pointerover"}])
-    assert "In logic as adult; child can't reach it yet" in rendered["details"]["body"]
-    assert "In logic for child and adult" not in rendered["details"]["body"]
+    area = area_with(region, entry)
+    logic = SeedLogic(LogicWorld(True, world=world))
+    logic.annotate({"areas": [area]}, seed(), parse({}, stock("Armor_Child_Gauntlet_Goron")))
+    assert entry["in_logic"] == {"child": age == "child", "adult": age == "adult", "either": True}
+    other = "adult" if age == "child" else "child"
+    rendered = tab(tmp_path, listing([area]), actions=at_age(other, {"check": name, "event": "pointerover"}))
+    assert rendered["details"]["rows"]["In logic"] == f"In logic as {age}. {age.title()} only."
+    assert styled(rendered, name) == "out"
+
+
+@pytest.mark.parametrize("age", ["child", "adult"])
+def test_blocked_age_locked_check_names_the_only_collector(tmp_path, age):
+    entry = check("Ledge", False, (False, False, False)) | {"collectible_as": age}
+    snap = listing([area_with("Field", entry)])
+    rendered = tab(tmp_path, snap, actions=[{"check": "Ledge", "event": "pointerover"}])
+    words = rendered["details"]["rows"]["In logic"]
+    assert words.startswith(f"{age.title()} only. Out of logic") and "yet" not in words
 
 
 def test_rows_drop_their_areas_prefix_and_the_panel_keeps_the_full_name(tmp_path):
@@ -468,6 +490,90 @@ def test_rows_drop_their_areas_prefix_and_the_panel_keeps_the_full_name(tmp_path
         "KF Odd Row",  # another area's code stays
     ]
     assert rendered["details"]["title"] == "LH GS Bean Patch"
+
+
+def test_every_numeric_catalog_suffix_has_a_unique_checks_label(tmp_path):
+    # Exercise the real snapshot and renderer, not a second list of the groups we already know about.
+    suffix = re.compile(r"\s*\(\d+\)$")
+    names = {key: entry.name for key, entry in location_names().items() if suffix.search(entry.name)}
+    checks = [check(key, None) | {"label": name} for key, name in names.items()]
+    snap = listing([area_with("Test", *reversed(checks))])
+    snap["status"] = "waiting"
+    _label_rupees(snap["state"])
+    rows = tab(tmp_path, snap)["checks"]
+    assert names and {row["id"] for row in rows} == names.keys()
+    counts = Counter(suffix.sub("", name) for name in names.values())
+    seen = Counter()
+    for row in rows:
+        base = suffix.sub("", names[row["id"]])
+        seen[base] += 1
+        expected = base if counts[base] == 1 else f"{base} {seen[base]}"
+        assert row["text"] == expected, row["id"]
+        assert row["label"].startswith(expected + ":"), row["id"]
+
+
+def test_rupee_landmarks_and_floor_suffixes_are_not_stripped(tmp_path):
+    landmark = "DMC Lava Gully Green Rupee (Middle)"
+    other = "Chest (2F)"
+    snap = listing([area_with("Test", check(landmark, False), check(other, False))])
+    _label_rupees(snap["state"])
+    unchanged = tab(tmp_path, snap)
+    assert [row["text"] for row in unchanged["checks"]] == [landmark, other]
+
+
+def test_rupee_numbers_survive_filtering_priority_and_marks(tmp_path):
+    west = "ZR Middle South Channel Green Rupee (1391937830947703725)"
+    second = "ZR Middle South Channel Green Rupee (1308828964686406569)"
+    east = "ZR Middle South Channel Green Rupee (9119591811446675392)"
+    river = area_with(
+        "Zora's River",
+        check(second, None),
+        check("ZR Open Grotto Chest", False),
+        check(east, False, (True, True, True)) | {"skippable": True},
+        check(west, True) | {"item": "Bow"},
+    )
+    snap = listing([river])
+    _label_rupees(snap["state"])
+    result = tab(tmp_path, snap, actions=[{"check": second, "event": "click"}])
+    assert [row["text"] for row in result["checks"]] == [
+        "Middle South Channel Green Rupee 5",
+        "Open Grotto Chest",
+        "Middle South Channel Green Rupee 2",
+        "Middle South Channel Green Rupee 1: Bow",
+    ]
+    assert result["posts"] == [{"route": "tracker-mark", "body": {"check": second, "marked": True}}]
+    filtered = tab(
+        tmp_path,
+        snap,
+        actions=[
+            {"id": "tracker-show", "value": "logic", "event": "change"},
+            {"check": east, "event": "click"},
+            {"check": east, "event": "pointerover"},
+        ],
+    )
+    assert [row["text"] for row in filtered["checks"] if row["shown"]] == ["Middle South Channel Green Rupee 5"]
+    assert filtered["details"]["title"] == "ZR Middle South Channel Green Rupee 5"
+    assert filtered["posts"] == [{"route": "tracker-mark", "body": {"check": east, "marked": True, "kind": "skip"}}]
+
+
+def test_all_skulltula_rows_drop_exactly_the_heading_and_keep_distinct_landmarks(tmp_path):
+    snap = snapshot()
+    catalog = location_catalog()
+    areas = {}
+    expected = {}
+    for key, place in location_index().items():
+        if place.type != "GS Token" or place.n64_only:
+            continue
+        label = catalog[key].name
+        prefix = f"{place.area}: "
+        assert label.startswith(prefix), key
+        expected[key] = label.removeprefix(prefix)
+        areas.setdefault(place.area, []).append(check(key, False) | {"label": label, "kind": "token"})
+    assert len(expected) == len(set(expected.values())) == 100
+    snap["state"]["areas"] = [{"name": area, "checks": rows} for area, rows in areas.items()]
+    rendered = tab(tmp_path, snap, actions=[{"check": "ZR GS Ladder", "event": "pointerover"}])
+    assert {row["id"]: row["text"] for row in rendered["checks"]} == expected
+    assert rendered["details"]["title"] == "Zora's River: Waterfall Ivy Skulltula"
 
 
 def test_obs_never_shows_warnings(tmp_path):
@@ -563,6 +669,102 @@ def at_age(age, *more):
 def notes_by_area(rendered, kind):
     """Area name -> its heading's ``kind`` ("ready" or "after") note texts, for each area that shows one."""
     return {head["name"]: head[kind] for head in rendered["areaHeads"] if head[kind]}
+
+
+REVIEW = {"id": "tracker-review-marks", "event": "click"}
+
+
+def review_snapshot(**options):
+    def gift(name, ages):
+        return check(name, False, marked=True, markable=True) | {
+            "basis": "track",
+            "kind": "gift",
+            "would_be_in_logic": dict(zip(AGE_ORDER, ages, strict=True)),
+        }
+
+    return listing(
+        [
+            area_with(
+                "Market",
+                gift("Bowling Prize", (True, False, True)),
+                gift("Gallery Prize", (False, True, True)),
+                gift("Locked Gift", (False, False, False)),
+                check("Shop Slot", None, marked=True),
+            ),
+            area_with("Field", check("Open Chest", False, (True,) * 3)),
+        ],
+        [
+            area_with(
+                "Lake",
+                pickup("Skipped Pickup", False, skipped=True, would_be_in_logic=dict.fromkeys(AGE_ORDER, True)),
+            )
+        ],
+        **options,
+    )
+
+
+def test_review_leaves_normal_counts_and_filters_alone_and_opens_only_matches_through_folds(tmp_path):
+    snap = review_snapshot()
+    prefs = {SHOW_KEY: "logic", FINISHED_KEY: "1", COLLAPSED_KEY: '["Market","Lake"]'}
+    normal = tab(tmp_path, snap, storage=prefs)
+    assert normal["review"] == [
+        "2 checks you marked would be in logic and are not confirmed by your save.",
+        "1 skipped check would be in logic.",
+        "Review marks and skips",
+    ]
+    assert [row["id"] for row in normal["checks"] if row["shown"]] == ["Open Chest"]
+    assert [head["text"] for head in normal["areaHeads"]] == [
+        "4 / 4 done · 0 in logic",
+        "0 / 1 done · 1 in logic",
+        "1 / 1 done · 0 in logic",
+    ]
+    point = {"check": "Bowling Prize", "event": "focus"}
+    review = tab(tmp_path, snap, storage=prefs, actions=[REVIEW, point])
+    shown = [row["id"] for row in review["checks"] if row["shown"]]
+    assert shown == ["Bowling Prize", "Gallery Prize", "Skipped Pickup"]
+    assert review["posts"] == [] and review["storage"] == prefs
+    assert [head["text"] for head in review["areaHeads"]] == [head["text"] for head in normal["areaHeads"]]
+    rows = classes(review)
+    words = "Marked by you. Your save does not confirm it."
+    assert words in rows["Bowling Prize"]["label"] and "Unconfirmed" in rows["Bowling Prize"]["text"]
+    assert "Unconfirmed" not in rows["Skipped Pickup"]["text"] and "confirm" not in rows["Shop Slot"]["label"]
+    detail = review["details"]["rows"]
+    assert detail["State"] == words and "Would be in logic" in detail["In logic"] and "Item" not in detail
+    back = tab(
+        tmp_path, snap, storage=prefs, actions=[REVIEW, {"id": "tracker-collapse-all", "event": "click"}, REVIEW]
+    )
+    assert back["checks"] == normal["checks"] and back["storage"] == prefs
+
+
+@pytest.mark.parametrize(
+    ("age", "gift"), [("child", "Bowling Prize"), ("adult", "Gallery Prize"), ("save", "Gallery Prize")]
+)
+def test_review_tracks_age_and_vanilla_visibility_and_undo_only_changes_one_mark(tmp_path, age, gift):
+    snap = review_snapshot(save_age="adult")
+    prefs = {VANILLA_KEY: "hidden"}
+    review = tab(tmp_path, snap, storage=prefs, actions=at_age(age, REVIEW))
+    warning = "1 check you marked would be in logic and is not confirmed by your save."
+    assert review["review"] == [warning, "Back to checks"]
+    assert [row["id"] for row in review["checks"] if row["shown"]] == [gift]
+    after = review_snapshot(save_age="adult")
+    row = next(c for c in after["state"]["areas"][0]["checks"] if c["id"] == gift)
+    del row["marked"]
+    row["in_logic"] = row.pop("would_be_in_logic")
+    actions = at_age(age, REVIEW, {"check": gift, "event": "click"})
+    undo = tab(tmp_path, snap, storage=prefs, actions=actions, after=after)
+    assert undo["posts"] == [{"route": "tracker-mark", "body": {"check": gift, "marked": False}}]
+    assert undo["review"] == [] and classes(undo)["Open Chest"]["shown"] and styled(undo, gift) == "in"
+
+
+def test_skips_alone_are_informational_and_unavailable_logic_never_claims_a_route(tmp_path):
+    snap = review_snapshot()
+    snap["state"]["areas"] = []
+    info = tab(tmp_path, snap, actions=[REVIEW])
+    assert info["review"] == ["1 skipped check would be in logic.", "Back to checks"]
+    assert classes(info)["Skipped Pickup"]["shown"]
+    for data in (snapshot(), unsaved(review_snapshot()), review_snapshot(available=False, reason="old seed")):
+        assert tab(tmp_path, data)["review"] == []
+    assert render_tracker(tmp_path, review_snapshot(), obs=True)["review"] == []
 
 
 def ordering():
@@ -1072,7 +1274,7 @@ def test_finished_rows_never_say_what_they_come_after(tmp_path, done):
 
 
 def test_an_age_that_cannot_reach_the_check_never_says_what_it_comes_after(tmp_path):
-    entry = check("Ice Chest", False, (True, False, True)) | {"after_puzzles": PUZZLES}
+    entry = check("Ice Chest", False, (True, False, True)) | {"after_puzzles": PUZZLES, "collectible_as": "both"}
     snap = listing([area_with("Ice Cavern", entry)])
     point = {"check": "Ice Chest", "event": "pointerover"}
     child = tab(tmp_path, snap, actions=at_age("child", point))

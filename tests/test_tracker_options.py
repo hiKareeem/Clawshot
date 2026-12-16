@@ -194,6 +194,8 @@ const context = {
       };
     }),
     notes: text('tracker-logic-note'),
+    review: all().filter((el) => el.classList.contains('tracker-mark-notice') && shown(el))
+      .flatMap((el) => el.childNodes.filter(shown).map((child) => child.textContent)),
     warnings: text('tracker-warnings'),
     controls: {
       age: control('tracker-age'), show: control('tracker-show'), finished: control('tracker-hide-finished'),

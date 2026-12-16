@@ -11,7 +11,7 @@ beatability search are ``clawshot.generate``'s.
 
 import json
 from collections.abc import Callable, Collection, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -97,6 +97,16 @@ OPTIONAL_STEPS = (OCARINA_GET_MODEL, SONG_GET_EFFECTS, OCARINA_PICKUPS, WORLD_PI
 """Public display-step names: native cosmetics follow settings; world pickup bodies follow actual placements."""
 
 
+def _courtyard_handoff(romfs: str | Path, settings: Settings, prior_changes: Sequence[FileChanges]):
+    # The independent trade branch adds this setting. An absent field on the
+    # current base means trade is off; do not import or bypass its transaction.
+    if not settings.skip_zelda_courtyard or getattr(settings, "shuffle_trade_items", "off") in ("child", "both"):
+        return None
+    from clawshot.patch import zelda_courtyard
+
+    return zelda_courtyard.build(romfs, prior_changes=prior_changes)
+
+
 def make_seed(
     romfs: str | Path,
     seed: int,
@@ -109,6 +119,7 @@ def make_seed(
     possessive_text: bool = False,
     receive_event: bool = False,
     event_models: Collection[str] | None = None,
+    dev_strength_models: bool = False,
 ) -> SeedOutput:
     """Fill a seed; kind-specific steps turn placements into decompressed file transforms.
 
@@ -117,7 +128,11 @@ def make_seed(
     ``foreign`` names the player and item of each location placed ``Archipelago Item``; ``possessive_text`` makes
     the get line of every item the seed holds say "your" (``clawshot.patch.custom_items``); ``receive_event`` adds
     the event a runtime module requests to give an item with the game's own notice (``patch.receive_event``).
-    A solo seed places neither custom item and sets neither switch, so none of this changes its output."""
+    A solo seed places neither custom item and sets neither switch, so none of this changes its output.
+
+    ``dev_strength_models`` retains the private, default-off progressive chest model experiment.
+    It is not a public seed setting.
+    """
     validate_generation_settings(settings)
     spec = load_spec() if spec is None else spec
     validate_logic_overrides(spec, settings.logic)
@@ -309,11 +324,15 @@ def make_seed(
         dampe_safety,
         door,
         equipment,
+        king_zora,
         lacs_guard,
         master_sword,
         mido_schedule,
         reward_bridge,
+        richard,
+        richard_white_dog,
         scene_gifts,
+        story_gates,
         talon,
     )
 
@@ -321,7 +340,10 @@ def make_seed(
         door.changes(out.placements, mode=settings.door_of_time, dungeon_rewards=settings.dungeon_rewards),
         start_items.changes(settings),
         bombs.changes(enabled=world.settings.get("bombs_without_bracelet", False)),
+        story_gates.changes(romfs),
+        richard.changes(),
         equipment.changes(),
+        king_zora.changes(),
         *([master_sword.changes(out.placements)] if settings.shuffle_master_sword else []),
         dampe_safety.changes(),
         dampe_first_race.changes(),
@@ -401,17 +423,64 @@ def make_seed(
     fast_files = (
         *trade_build.files,
         *door.build(romfs, mode=settings.door_of_time, dungeon_rewards=settings.dungeon_rewards),
+        *richard.build(romfs),
         *reward_bridge.build(romfs, mode=settings.bridge, count=settings.bridge_count),
     )
     kept_mido = settings.forest != "open"
     changes += (mido_schedule.changes(kept=kept_mido),)
     fast_files += tuple(mido_schedule.build(romfs, kept=kept_mido))
     plan = make_plan(out, links, table, chest_events.load(), overrides=custom.actors)
-    from clawshot.patch import getitem, keys, ocarina, progressive, progressive_bonus, scene_handoff
+    if settings.shuffle_master_sword:
+        from clawshot.patch import master_sword_get
 
+        plan, display_changes, display_files = master_sword_get.build(romfs, plan)
+        changes += (display_changes,)
+        new_files.update(display_files)
+    from clawshot.patch import (
+        getitem,
+        keys,
+        ocarina,
+        progressive,
+        progressive_bonus,
+        progressive_carriers,
+        scene_handoff,
+    )
+
+    if any(change.item == progressive_carriers.FAMILY for change in plan.changes):
+        carrier = progressive_carriers.build(romfs)
+        changes += (carrier.changes, {GAME_DATA_LIST: gifts.game_data_transform(carrier.flags)})
+        if overlap := sorted(new_files.keys() & carrier.new_files.keys()):
+            raise PatchError(f"another step and the progressive carrier both create {overlap}")
+        new_files.update(carrier.new_files)
+        plan = replace(
+            plan,
+            changes=[
+                replace(change, new_actor=carrier.actors[change.item]) if change.item in carrier.actors else change
+                for change in plan.changes
+            ],
+        )
+
+    if settings.shuffle_master_sword:
+        from clawshot.patch import pedestal_window
+
+        changes += (
+            pedestal_window.changes(romfs, out.placements, table, prior_changes=changes, location_actors=custom.actors),
+        )
     handoff = scene_handoff.build(romfs, skip_saria_farewell=settings.skip_saria_farewell, prior_changes=changes)
     changes += (handoff.changes,)
     new_files.update(handoff.new_files)
+    courtyard = _courtyard_handoff(romfs, settings, changes)
+    if courtyard is not None:
+        changes += (courtyard.changes,)
+        new_files.update(courtyard.new_files)
+    if settings.skip_first_master_sword_pull:
+        from clawshot.patch import first_pull
+
+        shortened = first_pull.build(romfs, prior_changes=changes)
+        changes += (shortened.changes,)
+        if overlap := sorted(new_files.keys() & shortened.new_files.keys()):
+            raise PatchError(f"first pull and another step both create {overlap}")
+        new_files.update(shortened.new_files)
     # Darunia's source flag and forward-only Fire step precede Event127's bonus wrapper, which keeps its next.
     changes += (darunia.changes(),)
     # Bonus guards and source-bound selections precede bag guards; unrelated native callers stay unchanged.
@@ -479,6 +548,21 @@ def make_seed(
         changes += (fairy_prices.changes(settings),)
     # Guard at the final writer indices after the scene handoff, bridge and sword edits.
     changes += (lacs_guard.changes(romfs),)
+    # Copy the finalized reward, not its vanilla item or Richard-only actor choreography.
+    changes += (richard_white_dog.changes(),)
+    if settings.skip_deku_tree_story:
+        from clawshot.patch import deku_tree_story
+
+        changes += (deku_tree_story.changes(),)
+    # Copy the shared receipt only after bag guards and all other receipt finalizers, including LACS.
+    if dev_strength_models:
+        from clawshot.patch import progressive_models
+
+        model_changes, model_files = progressive_models.changes(romfs, plan, prior_changes=changes)
+        changes += (model_changes,)
+        if overlap := sorted(new_files.keys() & model_files.keys()):
+            raise PatchError(f"another step and the progressive model receipt both create {overlap}")
+        new_files.update(model_files)
     return SeedOutput(out, links, plan, changes, fast_files, item_names, new_files, token_rows, tuple(steps))
 
 
@@ -638,7 +722,8 @@ def hookshot_hint_step(romfs: str | Path, seed: Seed) -> FileChanges:
     locations = []
     if source is not None:
         catalog = location_names.for_seed(seed)
-        locations.append(catalog[source].name if source in catalog else source)
+        label = catalog[source].name if source in catalog else source
+        locations.append(location_names.rupee_labels().get(source, label))
     return text.sheik_hint_changes(romfs, locations)
 
 

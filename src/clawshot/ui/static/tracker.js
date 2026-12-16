@@ -190,6 +190,10 @@ function supplySourcePlace(name) {
     } catch { return new Set(); }
   }
   const collapsed = storedCollapsed();
+  // Review is temporary. It opens matching areas without overwriting the player's folds or Show choice.
+  let reviewing = false;
+  const reviewFolds = new Set();
+  const folds = () => reviewing ? reviewFolds : collapsed;
   function storeCollapsed() {
     try {
       if (collapsed.size) window.localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsed].sort()));
@@ -330,6 +334,11 @@ function supplySourcePlace(name) {
   const checksHeading = node("div", "heading");
   const checksStatus = node("p", "tracker-checks-status");
   const checksNotes = node("div", "tracker-checks-notes");
+  const markNotice = node("div", "tracker-mark-notice");
+  const markCount = node("span", "tracker-mark-count");
+  const skipCount = node("span", "tracker-skip-count");
+  const reviewMarks = node("button");
+  markNotice.hidden = true;
   const checksList = node("div", "tracker-areas");
   const entranceList = node("section", "tracker-entrances");
   entranceList.hidden = true;
@@ -355,8 +364,8 @@ function supplySourcePlace(name) {
       button.type = "button";
       button.id = fold ? "tracker-collapse-all" : "tracker-expand-all";
       button.addEventListener("click", () => {
-        for (const area of lastAreas) fold ? collapsed.add(area) : collapsed.delete(area);
-        storeCollapsed();
+        for (const area of lastAreas) fold ? folds().add(area) : folds().delete(area);
+        if (!reviewing) storeCollapsed();
         redraw();
       });
       tools.append(button);
@@ -373,7 +382,17 @@ function supplySourcePlace(name) {
     tools.append(clearMarks);
     legend = node("div", "tracker-legend");
     legend.setAttribute("aria-label", "What the marks mean");
-    checksRoot.append(checksHeading, bar, tools, legend, checksStatus, checksNotes, entranceList, checksList);
+    reviewMarks.type = "button";
+    reviewMarks.id = "tracker-review-marks";
+    reviewMarks.addEventListener("click", () => {
+      reviewing = !reviewing;
+      reviewFolds.clear();
+      selected = null;
+      redraw();
+    });
+    markCount.setAttribute("role", "status");
+    markNotice.append(markCount, skipCount, reviewMarks);
+    checksRoot.append(checksHeading, bar, tools, legend, checksStatus, markNotice, checksNotes, entranceList, checksList);
   }
   // The OBS appearance, in the fragment's field order. The OBS link service remembers it for the next start.
   function obsLayout() {
@@ -737,7 +756,36 @@ function supplySourcePlace(name) {
   // Sticks, Deku Nuts, Magic Beans or rupees), otherwise filled when it uses consumables the save holds enough of.
   // Finished checks have neither, so a stale flag never shows.
   const markable = (check) => check.markable === true;
+  const unconfirmed = (check) => check.marked === true && check.collected === false;
+  const UNCONFIRMED = "Marked by you. Your save does not confirm it.";
+  const reviewable = (check, key) => key && check.would_be_in_logic?.[key] === true;
+  // Count the listed checks before applying Show, Hide finished or any folds. Nothing here changes open totals.
+  function updateMarkSummary(state, key) {
+    let marked = 0, skipped = 0;
+    const count = (areas) => {
+      for (const area of areas || []) for (const check of area.checks || []) {
+        if (!reviewable(check, key)) continue;
+        if (check.marked) marked++;
+        else if (check.skipped) skipped++;
+      }
+    };
+    if (key) {
+      count(state.areas);
+      if (vanillaToggle.checked) count(state.vanilla_areas);
+    }
+    markNotice.hidden = !marked && !skipped;
+    if (markNotice.hidden) reviewing = false;
+    markCount.hidden = !marked;
+    markCount.textContent = marked ? marked + (marked === 1 ? " check" : " checks") +
+      " you marked would be in logic and " + (marked === 1 ? "is" : "are") + " not confirmed by your save." : "";
+    skipCount.hidden = !skipped;
+    skipCount.textContent = skipped ? skipped + " skipped " + (skipped === 1 ? "check" : "checks") + " would be in logic." : "";
+    const targets = marked && skipped ? "marks and skips" : marked ? "marks" : "skips";
+    reviewMarks.textContent = reviewing ? "Back to checks" : "Review " + targets;
+    reviewMarks.setAttribute("aria-pressed", String(reviewing));
+  }
   function checkState(check, key, noSave) {
+    const pending = unconfirmed(check);
     const done = check.empty ? "empty" : check.collected === true ? "collected" : check.skipped ? "skipped" : check.marked ? "marked" : null;
     const open = !done;
     const inLogic = key && open && check.in_logic ? check.in_logic[key] ?? null : null;
@@ -755,13 +803,14 @@ function supplySourcePlace(name) {
     const onHand = inLogic === true && !short && !sources.length ? check.supplies_on_hand?.[key] || [] : [];
     const diamond = short || sources.length ? "needs-supplies" : onHand.length ? "on-hand" : null;
     const adjustments = inLogic === true ? check.tracker_adjustments?.[key] || [] : [];
-    return {done, open, inLogic, manual, action, needs, sources, onHand, diamond, adjustments};
+    return {done, open, pending, inLogic, manual, action, needs, sources, onHand, diamond, adjustments};
   }
   const STATE_WORDS = {collected: "Collected (your save)", marked: "Marked done by you", skipped: "Skipped by you", empty: "Empty vanilla bonus"};
   // Kareem approved this single hollow/filled amber diamond family and these player-facing names.
   const DIAMOND_WORDS = {"needs-supplies": "Needs supplies", "on-hand": "Supplies on hand"};
   const needCount = (count) => count + (count === 1 ? " needs" : " need") + " supplies";
   function stateWords(state, noSave) {
+    if (state.pending) return UNCONFIRMED;
     if (state.done) return STATE_WORDS[state.done];
     if (noSave) return "Not read yet: no save";
     const logic = state.inLogic === true ? ", in logic" : state.inLogic === false ? ", out of logic" : "";
@@ -842,6 +891,7 @@ function supplySourcePlace(name) {
   };
   function howWords(check) {
     if (check.empty) return "Darunia's vanilla bonus gives nothing while you own the child's Bracelet. Inferred from current stock; not a permanent mark.";
+    if (unconfirmed(check)) return "This record hasn't been verified in play. If you did the check, keep your mark.";
     if (check.vanilla) return "Not shuffled in this seed: it keeps its usual item. Read from your inventory, as the logic counts it.";
     if (markable(check) && check.collected == null) return "Your save can't show this check" + (check.reason ? " (" + check.reason + ")" : "") + ". Click it when you have it.";
     if (markable(check)) return "Your save reads it through a flag not yet confirmed in play; if it is wrong, click it when you have it.";
@@ -859,15 +909,23 @@ function supplySourcePlace(name) {
     if (logicReason) return "Unavailable: " + logicReason;
     if (state.done === "collected") return "Collected; no longer counted.";
     if (state.done === "empty") return "Empty bonus; no remaining check while the child's Bracelet is owned.";
+    if (reviewable(check, view.key)) return "Would be in logic for this age view. Not counted as open.";
     if (state.done) return "Done by you; no longer counted.";
     const ages = check.in_logic;
     if (!ages) return "No logic data for this check.";
     let words;
+    const possible = check.collectible_as;
+    const only = possible === "child" ? "Child only." : possible === "adult" ? "Adult only." : "";
     if (ages.child && ages.adult) words = "In logic for child and adult.";
-    else if (ages.child) words = "In logic as child; adult can't reach it yet with what you hold.";
-    else if (ages.adult) words = "In logic as adult; child can't reach it yet with what you hold.";
-    else if (ages.either) words = "In logic using both ages: it needs a trip between them.";
-    else words = "Out of logic: neither age can reach it yet with what your save holds, even after fetching supplies.";
+    else if (ages.child || ages.adult) {
+      const age = ages.child ? "child" : "adult";
+      const other = ages.child ? "adult" : "child";
+      words = "In logic as " + age;
+      if (possible === "both") words += "; " + other + " can't reach it yet with what you hold.";
+      else words += possible === age ? ". " + only : ".";
+    } else if (ages.either) words = "In logic using both ages: it needs a trip between them.";
+    else if (possible === "both") words = "Out of logic: neither age can reach it yet with what your save holds, even after fetching supplies.";
+    else words = (only ? only + " " : "") + "Out of logic with what your save holds, even after fetching supplies.";
     // In logic is not a claim that the supplies are on hand: name the ages whose route must fetch some first.
     const fetching = (age) => ages[age] === true && (check.restock?.[age] === true || (check.assumed_sources?.[age] || []).length > 0);
     const ageList = ["child", "adult"].filter(fetching);
@@ -941,6 +999,7 @@ function supplySourcePlace(name) {
     panel.text.textContent = check.where || "No directions recorded for this check.";
     const list = node("dl", "tracker-detail-list");
     const add = (term, value) => { if (value) list.append(node("dt", "", term), node("dd", "", value)); };
+    if (state.pending) list.classList.add("tracker-detail-unconfirmed");
     add("State", stateWords(state, noSaveNow));
     add("In logic", logicWords(entry));
     if (state.inLogic === false) add("Shelf release", (check.stock_release?.[view.key] || []).join(" "));
@@ -993,6 +1052,11 @@ function supplySourcePlace(name) {
     line.append(marker(kind));
     const label = check.label || check.name || check.id;
     line.append(node("span", "tracker-check-label", shortLabel(label, area) + (check.item ? ": " + (check.item_label || check.item) : "")));
+    if (state.pending) {
+      const tag = node("span", "tracker-unconfirmed", "Unconfirmed");
+      tag.title = UNCONFIRMED;
+      line.append(tag);
+    }
     if (state.diamond) {
       line.classList.add("tracker-check-" + state.diamond);
       line.append(marker(state.diamond));
@@ -1007,7 +1071,8 @@ function supplySourcePlace(name) {
     // Hover and screen readers also get the counted supplies (held / needed); the reward stays hidden.
     const counted = [...state.needs, ...state.onHand].map((entry) => entry.item + " " + entry.held + "/" + entry.required).join(", ");
     const extra = counted ? " (" + counted + ")" : "";
-    line.title = words + extra + (state.action ? ". " + ACTION_WORDS[state.action] : "");
+    line.title = words + extra;
+    if (state.action) line.title += (words.endsWith(".") ? " " : ". ") + ACTION_WORDS[state.action];
     line.setAttribute("aria-label", label + ": " + words + extra);
     if (!state.action) line.setAttribute("aria-disabled", "true");
     else line.dataset.keyAction = state.action === "mark" ? "Mark done" : state.action === "skip" ? "Skip" : "Undo";
@@ -1016,7 +1081,8 @@ function supplySourcePlace(name) {
     line.addEventListener("focus", () => choose(check.id));
     if (selected === check.id) line.classList.add("tracker-check-selected");
     rows.set(check.id, {check, state, area});
-    line.hidden = (filter === "open" && !state.open) || (filter === "logic" && (view.key ? state.inLogic !== true : !state.open));
+    line.hidden = reviewing ? !reviewable(check, view.key) :
+      (filter === "open" && !state.open) || (filter === "logic" && (view.key ? state.inLogic !== true : !state.open));
     return {line, state};
   }
   function renderChecks(data, state, noSave) {
@@ -1028,7 +1094,9 @@ function supplySourcePlace(name) {
     const seed = state.seed || {};
     checksHeading.querySelector("p").textContent = "Seed " + show(seed.seed ?? seed.number) + " · " + (state.areas || []).reduce((sum, area) => sum + (area.checks || []).length, 0) +
       " checks · " + (state.show_locations ? "LOCATION SPOILERS ON" : "spoiler-free");
-    clearMarks.disabled = showSelect.disabled = hideFinished.disabled = noSave;
+    updateMarkSummary(state, view.key);
+    clearMarks.disabled = noSave;
+    showSelect.disabled = hideFinished.disabled = noSave || reviewing;
     checksStatus.textContent = noSave ? "No save loaded yet. This is the seed's check list; done and in-logic states appear once you save in the game." : "";
     checksStatus.classList.toggle("tracker-no-save", noSave);
     checksNotes.replaceChildren(...view.notes.map((note) => node("p", "tracker-logic-note", note)));
@@ -1054,7 +1122,7 @@ function supplySourcePlace(name) {
       const inLogic = lines.filter(({state}) => state.inLogic === true).length;
       const fetching = lines.filter(({state}) => state.diamond === "needs-supplies").length;
       const clearable = view.key !== null && inLogic > 0 && inLogic === lines.length - finished;
-      const folded = collapsed.has(area.name);
+      const folded = folds().has(area.name);
       const item = node("section", "tracker-area" + (folded ? " tracker-area-collapsed" : ""));
       const head = node("button", "tracker-area-head");
       head.type = "button";
@@ -1073,21 +1141,23 @@ function supplySourcePlace(name) {
       if (view.key && !inLogic && after.length) head.append(node("span", "tracker-area-after", "After: " + after.join(" / ")));
       head.title = (folded ? "Expand " : "Collapse ") + area.name;
       head.addEventListener("click", () => {
-        folded ? collapsed.delete(area.name) : collapsed.add(area.name);
-        storeCollapsed();
+        folded ? folds().delete(area.name) : folds().add(area.name);
+        if (!reviewing) storeCollapsed();
         redraw();
       });
       const body = node("div", "tracker-area-checks");
       body.hidden = folded;
       body.append(...lines.map(({line}) => line));
       item.append(head, body);
-      item.hidden = (!noSave && hideFinished.checked && finished === lines.length) ||
-        (filter !== "all" && !lines.some(({line}) => !line.hidden));
+      item.hidden = (!noSave && !reviewing && hideFinished.checked && finished === lines.length) ||
+        ((reviewing || filter !== "all") && !lines.some(({line}) => !line.hidden));
       checksList.append(item);
     }
     skipOffered = skippable;
     drawLegend(skippable, noSave, empty);
-    if (selected && !rows.has(selected)) selected = null;
+    if (selected && (!rows.has(selected) || (reviewing && !reviewable(rows.get(selected).check, view.key)))) {
+      selected = null;
+    }
     showDetails();
     if (focused) [...checksList.querySelectorAll("[data-check]")].find((row) => row.dataset.check === focused)?.focus();
   }
@@ -1168,6 +1238,7 @@ function supplySourcePlace(name) {
       checksList.replaceChildren();
       rows = new Map();
       if (checksRoot) {
+        updateMarkSummary(null, null);
         checksStatus.textContent = idle ? "Choose a seed on the Tracker tab." : (labels[data.status] || data.status);
         showDetails();
       }

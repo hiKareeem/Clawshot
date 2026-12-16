@@ -22,6 +22,8 @@ A *spec* is the data as plain dicts, merged from the files (``load_spec``) or wr
     missing first tier first: checked against the grant catalog by ``clawshot.generate.progressive``),
     ``destinations`` (location types a copy may go to; see ``World.progressive``) and ``copies_only`` (a seed's
     world, set by ``clawshot.generate.progressive.prepare_spec``: only copies count, ``World.progressive_copies_only``).
+``shop_item_rules``
+    inventory requirements keyed by sold item, applied in addition to a Shop location's access/price rule.
 ``locked``
     logic settings the world pins (``{name: value}``): a seed's logic may not change them.
 """
@@ -521,6 +523,13 @@ def build_world(spec: Mapping[str, Any], logic: Mapping[str, Any] | None = None)
                 rule = compiler.compile(text, name, where)
                 region.exits.append(Exit(name, target, rule, extra.get("source", region.source)))
 
+        shop_item_rules = {}
+        for item, value in spec.get("shop_item_rules", {}).items():
+            if item not in items:
+                raise WorldError(f"shop purchase rule names unknown item {item!r}")
+            where = f"shop purchase of {item!r}"
+            text, _ = _rule_entry(value, where)
+            shop_item_rules[item] = compiler.compile(text, None, where)
         goal = compiler.compile(spec["goal"], None, "goal")
         # here() and at() make events while compiling, and compiling those may make more.
         while subrules := compiler.take_subrules():
@@ -556,6 +565,7 @@ def build_world(spec: Mapping[str, Any], logic: Mapping[str, Any] | None = None)
         progressive=chains,
         progressive_destinations=destinations,
         progressive_copies_only=copies_only,
+        shop_item_rules=shop_item_rules,
     )
 
 

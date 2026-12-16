@@ -149,10 +149,8 @@ TRADE_EGG_MODES = {"Weird Egg": ("child", "both"), "Pocket Egg": ("adult", "both
 
 
 def require_trade_mode(mode: str) -> None:
-    if mode not in ("off", "child", "adult", "both"):
-        raise ValueError("shuffle_trade_items must be off, child, adult or both")
-    if mode in ("adult", "both"):
-        raise ValueError("Adult trade shuffle is unavailable until Claim Check receipt is repaired and played.")
+    if mode != "off":
+        raise ValueError("Trade items anywhere is not available in this version.")
 
 
 def validate_trade_pool(settings: "Settings", vanilla: Mapping[str, str]) -> None:
@@ -216,6 +214,9 @@ class Settings:
     # Reserved for reading old off-valued settings; the enabled feature is withdrawn.
     skippable_story: bool = DEFAULTS["skippable_story"]
     skip_saria_farewell: bool = DEFAULTS["skip_saria_farewell"]
+    skip_deku_tree_story: bool = DEFAULTS["skip_deku_tree_story"]
+    skip_zelda_courtyard: bool = DEFAULTS["skip_zelda_courtyard"]
+    skip_first_master_sword_pull: bool = DEFAULTS["skip_first_master_sword_pull"]
     event_item_models: bool = DEFAULTS["event_item_models"]
     songs: str = DEFAULTS["songs"]
     shop_prices: str = DEFAULTS["shop_prices"]
@@ -234,6 +235,9 @@ class Settings:
     starting_items: tuple[str, ...] = tuple(DEFAULTS["starting_items"])
     starting_hearts: int = DEFAULTS["starting_hearts"]
     starting_full_wallet: bool = DEFAULTS["starting_full_wallet"]
+
+    def _validate_trade_admission(self) -> None:
+        require_trade_mode(self.shuffle_trade_items)
 
     def __post_init__(self) -> None:
         for name in (
@@ -287,7 +291,7 @@ class Settings:
             raise ValueError("shuffle_hideout_keys must be a boolean")
         if self.shuffle_hideout_keys and "Chest" not in self.shuffle:
             raise ValueError("shuffle_hideout_keys moves the jail keys into shuffled chests: shuffle Chest")
-        require_trade_mode(self.shuffle_trade_items)
+        self._validate_trade_admission()
         if self.shuffle_trade_items != "off" and (
             "Chest" not in self.shuffle or not {"Gift", "NPC"} & set(self.shuffle)
         ):
@@ -338,6 +342,12 @@ class Settings:
             raise ValueError("Skippable story dialogue isn't available yet")
         if type(self.skip_saria_farewell) is not bool:
             raise ValueError("skip_saria_farewell must be a boolean")
+        if type(self.skip_deku_tree_story) is not bool:
+            raise ValueError("skip_deku_tree_story must be a boolean")
+        if type(self.skip_zelda_courtyard) is not bool:
+            raise ValueError("skip_zelda_courtyard must be a boolean")
+        if type(self.skip_first_master_sword_pull) is not bool:
+            raise ValueError("skip_first_master_sword_pull must be a boolean")
         if type(self.event_item_models) is not bool:
             raise ValueError("event_item_models must be a boolean")
         if not isinstance(self.forest, str) or self.forest not in CATALOG["forest"]:
@@ -398,14 +408,20 @@ class Settings:
             out["shuffle_master_sword"] = True
         if self.shuffle_trade_items != "off":
             out["shuffle_trade_items"] = self.shuffle_trade_items
+        if self.skip_first_master_sword_pull:
+            out["skip_first_master_sword_pull"] = True
         if self.shuffle_100_token_reward:
             out["shuffle_100_token_reward"] = True  # absent when off, like shuffle_hideout_keys
+        if self.skip_zelda_courtyard:
+            out["skip_zelda_courtyard"] = True  # absent when off: existing output keeps its bytes
         if self.excluded_locations:
             out["excluded_locations"] = list(self.excluded_locations)
         if self.starting_items:
             out["starting_items"] = list(self.starting_items)
         if self.starting_hearts:
             out["starting_hearts"] = self.starting_hearts
+        if self.skip_deku_tree_story:
+            out["skip_deku_tree_story"] = True
         if not self.event_item_models:
             out["event_item_models"] = False  # absent when on (the default): existing strings keep their bytes
         if self.starting_full_wallet:

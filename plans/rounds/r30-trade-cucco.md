@@ -1,5 +1,9 @@
 # Trade Cucco cutover
 
+Historical round-30 snapshot. The [round-31 integration](r31-trade-cucco.md)
+restores the public all-modes hold and prepares a separate child-only admission
+lift; the development-branch admission described below is not the current policy.
+
 ## Scope and decisions — 15 December 2026
 
 This branch starts at the frozen trade-anywhere head `33e0732b`. It does not alter

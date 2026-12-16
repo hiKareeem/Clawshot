@@ -160,7 +160,7 @@ def _intended(fc: evfl.Flowchart, flow: str, changes) -> set[int]:
         if change.check == gifts.MARKET_BOTTLE_CHECK and flow == gifts.MARKET_BOTTLE_FLOW:
             out.add(index["Event6"])
         if change.check in gifts.BOWLING_CHECKS and flow == gifts.BOWLING_FLOW:
-            out |= {index["Event73"], index["Event72"]}
+            out |= {index[f"Event{n}"] for n in (4, 72, 73, 210, 212, 213, 250, 300, 310, 311, 342, 371)}
         if change.check == gifts.DAMPE_CHECK and flow == change.steps[0].flow:
             out.add(index["Event449"])
         if change.expert and flow == change.steps[0].flow:

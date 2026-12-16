@@ -10,9 +10,10 @@ from clawshot.app.paths import detect_game
 from clawshot.pack import PackError, hookshot, runtime
 
 
-def reported_layout(tmp_path, monkeypatch, *, platform="linux", frontend=None):
+def reported_layout(tmp_path, monkeypatch, *, platform="linux", frontend=None, nested=False):
     monkeypatch.setattr(hookshot.sys, "platform", platform)
-    data = tmp_path / "home/.local/share/longshot"
+    launcher = tmp_path / "home/.local/share/longshot/launcher"
+    data = launcher if nested else launcher.parent
     version_id = "65a63bc74f65ded7"
     version = data / "versions" / version_id
     build = version / "builds/default"
@@ -32,8 +33,8 @@ def reported_layout(tmp_path, monkeypatch, *, platform="linux", frontend=None):
     write_json(version / "longshot_release.json", {})
     write_json(version / "version.json", {"name": "v4.1.0"})
     write_json(build / "longshot_build.json", {})
-    write_json(data / "launcher/library.json", {"format": 1, "default": version_id})
-    write_json(data / "launcher/launcher-settings.json", {"currentProfile": "default"})
+    write_json(launcher / "library.json", {"format": 1, "default": version_id})
+    write_json(launcher / "launcher-settings.json", {"currentProfile": "default"})
     write_json(
         data / "profiles/default/profile.json",
         {"v": 1, "name": "Linux player", "version": version_id, "game": str(tmp_path / "synthetic.nup")},
@@ -52,6 +53,64 @@ def test_reported_linux_x86_64_layout_is_built_and_plan_uses_that_frontend(tmp_p
     assert plan["command"] == [str(home.frontend), "play", "--profile", str(seed / "profile"), "--output", "user"]
     assert detect_game(str(home.data))["exe"] == str(home.frontend)
     assert files(tmp_path) == before
+
+
+@pytest.mark.parametrize(
+    "nested,settings",
+    [
+        (True, None),
+        (True, {"currentProfile": "chosen"}),
+        (True, {"dataFolder": "."}),
+        (False, {"currentProfile": "chosen"}),
+    ],
+)
+def test_linux_data_root_is_shared_by_detection_and_play(tmp_path, monkeypatch, seed, nested, settings):
+    home = reported_layout(tmp_path, monkeypatch, nested=nested)
+    user = tmp_path / "home"
+    share = user / ".local/share/longshot"
+    launcher = share / "launcher"
+    config = launcher / "launcher-settings.json"
+    if settings is None:
+        config.unlink()
+    else:
+        write_json(config, settings)
+    profile = home.data / "profiles" / (settings or {}).get("currentProfile", "default")
+    # Use the library default rather than a version override in the profile.
+    write_json(profile / "profile.json", {"v": 1, "game": str(tmp_path / "synthetic.nup")})
+    before = files(tmp_path)
+    for pick in (user, share, launcher):
+        info = hookshot.detect(pick)
+        assert info.supports_mods and not info.reason, (pick, info)
+        assert (info.launcher, info.exe, info.player_profile) == (home.data, home.frontend, profile)
+        assert hookshot.game_folders(pick) == info.folders
+        assert detect_game(str(pick))["exe"] == str(home.frontend)
+        plan = runtime.launch_plan(seed, pick)
+        assert plan["command"] == [str(home.frontend), "play", "--profile", str(seed / "profile"), "--output", "user"]
+        assert plan["info_command"][0] == str(home.frontend)
+        assert (plan["cwd"], plan["player_profile"]) == (str(home.version), str(profile))
+    assert files(tmp_path) == before
+
+
+@pytest.mark.parametrize("marker", ["versions", "profiles"])
+def test_partial_documented_data_is_not_replaced_by_a_built_nested_copy(tmp_path, monkeypatch, marker):
+    home = reported_layout(tmp_path, monkeypatch, nested=True)
+    share = home.data.parent
+    (share / marker).mkdir()
+    info = hookshot.detect(home.data)
+    assert info.launcher == share and not info.supports_mods
+    assert info.player_profile == share / "profiles/default"
+    assert info.folder == share / "versions" / home.version.name
+
+
+@pytest.mark.parametrize("key", ["dataFolder", "portableHome"])
+def test_empty_explicit_data_home_does_not_fall_back_to_nested_copy(tmp_path, monkeypatch, key):
+    home = reported_layout(tmp_path, monkeypatch, nested=True)
+    redirected = tmp_path / "empty"
+    redirected.mkdir()
+    write_json(home.data / "launcher-settings.json", {key: str(redirected)})
+    info = hookshot.detect(home.data)
+    assert info.launcher == redirected and not info.supports_mods
+    assert info.player_profile == redirected / "profiles/default"
 
 
 def test_linux_x86_64_frontend_passes_native_start_preflight():

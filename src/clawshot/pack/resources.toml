@@ -4,6 +4,7 @@
 files = [
     "Pack/ZsDic.pack.zs",
     "GameData/GameDataList.Product.110.byml.zs",
+    "RSDB/Challenge.Product.111.rstbl.byml.zs", # Richard's quest dependency
     "RSDB/EventSetting.Product.111.rstbl.byml.zs",
     "RSDB/GameAnalyzedEventInfo.Product.111.rstbl.byml.zs", # source-bound small-key event registration
     "RSDB/PouchActorInfo.Product.111.rstbl.byml.zs",
@@ -32,6 +33,8 @@ files = [
     "Phive/NavMesh/LostWood_Adult.Nin_Ounce_NVN2.bphnm.zs", # R26: native same-polygon target
     "Phive/StaticCompoundBody/LostWood/LostWood_Adult_X0_Z0.Nin_Ounce_NVN2.bphsc.zs", # R26: native terrain floor
     "Logic/Market_Common_f252.logic.module.ainb", # Round10 Door of Time open mode (cs10b)
+    "Logic/HrlMarket_Child_Dog_Prefab_7574.logic.module.ainb", # Richard's roaming dogs
+    "Logic/Market_Child_Prefab_f3a2.logic.module.ainb", # Richard's owner and ordinary pet
     "Logic/HyruleField_Child_Prefab_0ce5.logic.module.ainb", # R16: late escape area
     "Logic/HyruleField_Child_Prefab_9e35.logic.module.ainb", # R16: escape storm
     "Logic/HyruleField_Child_Prefab_91f9.logic.module.ainb", # R16: late moat pickup

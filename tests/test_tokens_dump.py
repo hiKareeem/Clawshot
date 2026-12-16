@@ -22,6 +22,7 @@ from clawshot.patch import (
     items,
     make_seed,
     pickup_builder,
+    progressive_carriers,
     saria_farewell,
     tokens,
     write_seed,
@@ -413,7 +414,8 @@ def test_custom_chest_items_and_token_pickups_write_one_valid_set_of_tables(romf
         foreign={eligible[1]: Foreign("Other player", "Other item")},
     )
     generated = {row.drop_actor for row in output.token_sources} - {None}
-    expected = {NOTHING, "Item_Clawshot_AP_000"} | generated
+    assert any(change.item == progressive_carriers.FAMILY for change in output.plan.changes)
+    expected = {NOTHING, "Item_Clawshot_AP_000", progressive_carriers.CARRIER} | generated
     event_items = {saria_farewell.pack_path(saria_farewell.FAREWELL)}  # every seed (event-items D9)
     actor_packs = {
         path

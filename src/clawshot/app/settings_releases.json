@@ -727,6 +727,11 @@
       "snapshot": "8b4e8cb2824a09b2",
       "tag": "v0.3.11"
     },
+    "0.3.12": {
+      "commit": "3ec3399719f449c9cc909363462aef02b92db51e",
+      "snapshot": "8b4e8cb2824a09b2",
+      "tag": "v0.3.12"
+    },
     "0.3.2": {
       "commit": "109d8cbc2b055dea871a9948a1e9eb21677edf37",
       "snapshot": "f78c8d8a1b194076",

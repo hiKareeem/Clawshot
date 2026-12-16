@@ -56,7 +56,7 @@ def test_rows_become_positions_and_fingerprints_with_counts_and_no_span_text():
         row("C", "EUde", "T1", "-", "", "COVERED BY T0"),
         row("C", "USen", "T0", "-", "", "NOT NAMED"),
     ]
-    lines, counts, problems = convert.build(rows, MESSAGES, {"C"}, {})
+    lines, counts, problems = convert.build(rows, MESSAGES, {"C"}, {}, templates={("C", FILE + ".msbt", "T1"): "prize"})
     assert problems == []
     assert counts == {"rows": 4, "covered": 1, "not named": 1}
     raw = "Win a big\nbag, a big bag!"
@@ -73,15 +73,16 @@ def test_rows_become_positions_and_fingerprints_with_counts_and_no_span_text():
             "item": "Item_A|Item_B",
             "file": FILE + ".msbt",
             "label": "T1",
+            "template": "prize",
             "marks": {"USen": {"fingerprint": event_lines.fingerprint([raw]), "at": [[17, 7]]}},
         },
     ]
     written = convert.dumps(lines, counts)
     assert "big" not in written and "Tasche" not in written
-    assert [line.marks for line in event_lines.loads(written)] == [
-        {"EUde": event_lines.Marks(lines[0]["marks"]["EUde"]["fingerprint"], ((5, 6),))},
-        {"USen": event_lines.Marks(lines[1]["marks"]["USen"]["fingerprint"], ((17, 7),))},
-    ]
+    first, second = event_lines.loads(written)
+    assert first.marks == {"EUde": event_lines.Marks(lines[0]["marks"]["EUde"]["fingerprint"], ((5, 6),))}
+    assert second.marks == {"USen": event_lines.Marks(lines[1]["marks"]["USen"]["fingerprint"], ((17, 7),))}
+    assert first.template is None and second.template == "prize"
 
 
 def test_unmapped_checks_missing_spans_and_overlaps_are_listed():

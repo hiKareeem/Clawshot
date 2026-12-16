@@ -13,7 +13,8 @@ from clawshot.census import definitions
 from clawshot.census.gifts import EVENT_SETTING, FLOW_VERSIONS, flow_files, scan_gifts
 from clawshot.census.scan import read_romfs_byml
 from clawshot.formats import evfl, zsdic
-from clawshot.patch import gifts
+from clawshot.generate.rewards import catalog as reward_catalog
+from clawshot.patch import gifts, rewards
 
 NEW_ITEM = "Item_Boomerang"
 # Walks the game cannot take, each a fact of the flows (audit note 2): MiniGameClearCount sets ClearSecondTime only
@@ -30,14 +31,24 @@ def patched(romfs):
     dicts = zsdic.Dictionaries.from_romfs(romfs)
     versions = {str(k): str(v) for k, v in read_romfs_byml(romfs, dicts, FLOW_VERSIONS)["Versions"].items()}
     flows = {}
-    for flow, path in flow_files(romfs, versions).items():
+    paths = flow_files(romfs, versions)
+    for flow, path in paths.items():
         tree = evfl.read(dicts.decompress(path, (romfs / path).read_bytes()))
         if tree.flowchart is not None:
             flows[flow] = tree.flowchart
     rules = gifts.load()
     tracked = {name: rule for name, rule in rules.items() if rule.track}
+    reward_slots = reward_catalog()["slots"]
+    assert reward_slots.keys() <= tracked.keys(), "every dungeon reward receipt must be audited"
+    for slot in reward_slots.values():
+        # Use the real, separate reward writer, with a different legal reward actor at every source.
+        actor = next(other["actor"] for other in reward_slots.values() if other["actor"] != slot["actor"])
+        path = paths[slot["flow"]]
+        raw = dicts.decompress(path, (romfs / path).read_bytes())
+        flows[slot["flow"]] = evfl.read(rewards.transform(slot, actor)(raw)).flowchart
     census = scan_gifts(romfs)
-    changes = gifts.plan(dict.fromkeys(tracked, NEW_ITEM), census, definitions.load(), rules)
+    ordinary = {name: NEW_ITEM for name in tracked if name not in reward_slots}
+    changes = gifts.plan(ordinary, census, definitions.load(), rules)
     for flow in gifts.flows_changed(changes):
         flows[flow] = copy.deepcopy(flows[flow])
         gifts.patch_flowchart(flows[flow], flow, changes)

@@ -38,12 +38,12 @@ from clawshot.world import load_spec
 
 ANJU = "Kak Anju as Adult"
 ANJU_LABEL = "Cucco Lady's Adult Gift"
-REFUSAL = "Adult trade shuffle is unavailable until Claim Check receipt is repaired and played"
+REFUSAL = "Trade items anywhere is not available in this version"
 
 
-@pytest.mark.parametrize("mode", ("adult", "both"))
+@pytest.mark.parametrize("mode", ("child", "adult", "both"))
 @pytest.mark.parametrize("route", ("api", "cs1", "app", "cli", "cli-then-off", "cs1-then-off", "carry"))
-def test_held_adult_families_cannot_be_admitted_or_silently_discarded(mode, route, capsys):
+def test_unplayed_trade_families_cannot_be_admitted_or_silently_discarded(mode, route, capsys):
     values = {"shuffle": ["Chest", "Gift"], "shuffle_trade_items": mode}
     raw = encoded(values).partition(":")[2]
     calls = {
@@ -68,14 +68,12 @@ def test_held_adult_families_cannot_be_admitted_or_silently_discarded(mode, rout
     assert not output.out and REFUSAL in output.err
 
 
-def test_cli_explains_direct_child_cucco_and_the_adult_hold(capsys):
+def test_cli_keeps_unplayed_trade_unadvertised(capsys):
     with pytest.raises(SystemExit) as help_exit:
         main(["--help"])
     assert help_exit.value.code == 0
     help_text = " ".join(capsys.readouterr().out.split())
-    assert "shuffle child Cucco/Letter without hatching" in help_text
-    assert "adult/both are unavailable" in help_text
-    assert "native hatch" not in help_text
+    assert "--shuffle-trade-items" not in help_text
 
 
 @pytest.fixture(scope="module")
@@ -88,8 +86,7 @@ def spec():
 )
 @pytest.mark.parametrize("route", ("plando", "generator-pool", "plando-pool", "fill-pool"))
 def test_selected_eggs_are_rejected_on_every_external_placement_and_pool_path(spec, mode, egg, route):
-    cls = Settings if mode == "child" else HeldTradeSettings
-    requested = cls(shuffle=("Chest", "NPC"), shuffle_trade_items=mode, forest="open")
+    requested = HeldTradeSettings(shuffle=("Chest", "NPC"), shuffle_trade_items=mode, forest="open")
     effective, world = prepare(spec, requested)
     shuffled = shuffled_locations(world, effective)
     target = next(name for name in shuffled if world.locations[name].type == "Chest")
@@ -114,9 +111,9 @@ def test_selected_eggs_are_rejected_on_every_external_placement_and_pool_path(sp
 
 @pytest.mark.parametrize("mode", ("child", "adult", "both"))
 def test_zero_trade_check_slice_writes_no_trade_files_or_fallbacks(spec, tmp_path, mode):
-    cls = Settings if mode == "child" else HeldTradeSettings
     effective, world = prepare(
-        spec, cls(shuffle=("Chest", "NPC"), shuffle_trade_items=mode, areas=("KokiriForest",), goal="True")
+        spec,
+        HeldTradeSettings(shuffle=("Chest", "NPC"), shuffle_trade_items=mode, areas=("KokiriForest",), goal="True"),
     )
     rewards = {name: "TBox_Rupee_Blue" for name in shuffled_locations(world, effective) if name in trade.flags(mode)}
     assert not rewards
@@ -228,7 +225,7 @@ def test_anju_label_reaches_spoiler_play_note_game_hint_and_tracker_without_rena
         "regions": [{"name": "Root", "locations": {ANJU: "True"}}],
     }
     seed = generate(spec, 1, Settings(shuffle=("Chest",)))
-    cls = HeldTradeSettings if mode in ("adult", "both") else Settings
+    cls = HeldTradeSettings if mode != "off" else Settings
     seed = replace(
         seed,
         settings=cls(shuffle=("Chest", "Gift"), shuffle_trade_items=mode, hints="mask"),
@@ -273,8 +270,7 @@ def test_partial_trade_note_names_only_the_effective_family_and_actual_cucco_sou
         "regions": [{"name": "Root", "locations": {source: "True"}}],
     }
     seed = generate(spec, 1, Settings(shuffle=("Chest",)))
-    cls = Settings if mode == "child" else HeldTradeSettings
-    seed = replace(seed, settings=cls(shuffle=("Chest", "Gift"), shuffle_trade_items=mode))
+    seed = replace(seed, settings=HeldTradeSettings(shuffle=("Chest", "Gift"), shuffle_trade_items=mode))
     note = play_note(seed)
     assert f"Shuffled families in this seed: {family}." in note
     assert "RB quick-select strip" in note
@@ -302,7 +298,7 @@ def test_unknown_tracker_trade_mode_is_a_clear_seed_error_not_a_generator_failur
         load_seed(tmp_path, index=dict)
 
 
-@pytest.mark.parametrize("mode", ("adult", "both"))
+@pytest.mark.parametrize("mode", ("child", "adult", "both"))
 def test_held_trade_cannot_be_loaded_saved_or_queued_through_app_presets_and_sharing(tmp_path, mode):
     app = application(tmp_path / "paths.json")
     values = {"shuffle": ["Chest", "Gift"], "shuffle_trade_items": mode}

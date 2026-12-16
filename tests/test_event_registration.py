@@ -33,7 +33,7 @@ from clawshot.census.scan import read_romfs_byml
 from clawshot.formats import byml, evfl, zsdic
 from clawshot.generate import Settings, from_placements
 from clawshot.generate.fill import FillError, allowed, with_screens
-from clawshot.patch import SeedOutput, gifts, make_seed, ocarina_pickup, scrubs
+from clawshot.patch import SeedOutput, gifts, make_seed, ocarina_pickup, scrubs, story_gates
 from clawshot.patch.keys import ANALYZED, SETTINGS
 from clawshot.world.load import load_spec
 
@@ -510,6 +510,7 @@ RECIPES: dict[str, tuple[int, Settings, dict]] = {
     # Generator defaults: chests in their dungeons, closed Door of Time without dungeon rewards, Gossip Stone hints
     # without the Mask of Truth, the closed forest, the intro skip.
     "defaults": (1, Settings(), {}),
+    "progressive_models": (1, Settings(), {"dev_strength_models": True}),
     "rupees": (1, Settings(shuffle=("Chest", "Gift", "Rupee"), songs="anywhere"), {}),
     "trade": (1, HeldTradeSettings(shuffle=("Chest", "Gift"), shuffle_trade_items="both", songs="anywhere"), {}),
     "starting": (
@@ -543,6 +544,8 @@ RECIPES: dict[str, tuple[int, Settings, dict]] = {
             logic={"free_time_travel": True},
             fast_start=("deku_tree", "intro", "kaepora", "saria"),
             skip_saria_farewell=True,
+            skip_zelda_courtyard=True,
+            skip_first_master_sword_pull=True,
             songs="anywhere",
             shop_prices="affordable",
             scrub_prices="fixed",
@@ -570,12 +573,15 @@ _EVERY_RECIPE = _modules(
     "equipment",
     "gamedata",
     "keys",
+    "king_zora",
     "lacs_guard",  # Light Arrows quest guard: every seed whose dump has both story flows
     "ocarina",
     "progressive_bonus",
+    "richard_white_dog",
     "saria_farewell",  # event-items Q2/D9: the bridge Saria's own actor, every seed
     "scene_handoff",
     "scrubs",
+    "story_gates",
 )
 _OPT_IN = _modules(
     "big_poes",
@@ -583,11 +589,13 @@ _OPT_IN = _modules(
     "door",
     "event_models",  # event-items: events show the given item (setting on by default) once a gift or reward moves
     "fairy_prices",
+    "first_pull",
     "fortress",
     "gifts",
     "master_sword",
     "mido",
     "owl_skips",
+    "pedestal_window",
     "receive_event",
     "reward_bridge",
     "rewards",
@@ -603,6 +611,7 @@ WRITERS = {
     "broad": _EVERY_RECIPE | _OPT_IN | _modules("ocarina_pickup"),
     "starting": _EVERY_RECIPE | _modules("text", "start_items"),
     "rupees": _EVERY_RECIPE | _modules("gifts", "ocarina_pickup"),
+    "progressive_models": _EVERY_RECIPE | _modules("text", "progressive_models"),
     "trade": _EVERY_RECIPE
     | _modules("gifts", "trade_child", "trade_handins", "trade_availability", "trade_claim", "trade_no_spoil"),
 }
@@ -783,4 +792,15 @@ def test_production_seed_declares_every_event_dependency_it_adds(romfs, recipe):
     found = writers(output)
     assert WRITERS[recipe] <= found, f"{recipe} no longer runs {sorted(WRITERS[recipe] - found)}"
     assert found <= FLOW_WRITERS, f"event writers no recipe covers: {sorted(found - FLOW_WRITERS)}"
+    story_flows = {
+        (path, transform)
+        for changes in output.extra_changes
+        for path, transform in changes.items()
+        if _event_file(path) and transform.__module__ == story_gates.__name__
+    }
+    assert story_flows == {
+        (story_gates.SHOP_FLOW, story_gates.shop_bombs),
+        (story_gates.BOWLING_FLOW, story_gates.bowling),
+    }
+    assert {"DisplayShop", gifts.BOWLING_FLOW} <= set(written), written
     assert_first_race_cycle(patched.charts["MiniGame_DampeRace"])

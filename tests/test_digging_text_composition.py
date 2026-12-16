@@ -7,6 +7,8 @@ import test_trade_text as trade_fixture
 from test_big_poe_lines import source_archive
 from test_hint_dungeon_names import shown
 from test_key_text import write_romfs
+from test_pedestal_window import authored_sources
+from test_progressive_carriers import DONOR_PACK, _archive, _pack, _registry_rows, _store
 from writer_pair_registry import FILES
 
 from clawshot.census.gifts import FLOW_DIR, FLOW_SUFFIX, FLOW_VERSIONS
@@ -23,7 +25,12 @@ from clawshot.patch import (
     hint_step,
     items,
     key_text,
+    keys,
+    master_sword,
+    pedestal_window,
+    progressive_carriers,
     scrubs,
+    story_gates,
     talon,
     text,
     trade_text,
@@ -105,6 +112,7 @@ def message_writers(romfs, seed, table, marks, digging_changes):
             foreign={"Synthetic remote check": custom_items.Foreign("Synthetic Player", "Synthetic Item")},
             own_actors=(table.actor("Boomerang"),),
         ).changes,
+        "story_gates": story_gates.changes(romfs),
         "dampe_refusal": text.dampe_refusal_changes(romfs),
         "talon": talon.changes(romfs, seed.placements),
         "big_poes": big_poes.changes(romfs, count=count),
@@ -116,8 +124,15 @@ def message_writers(romfs, seed, table, marks, digging_changes):
         "gossip_hint": hint_step(romfs, seed, table)[1],
         "sheik_hint": text.sheik_hint_changes(romfs, ["Synthetic region"]),
         "trials": trials.changes(romfs, seed=seed.seed, count=seed.settings.trials_count),
+        "progressive_carriers": progressive_carriers.build(romfs).changes,
         "keys": key_text.changes(romfs, ["ForestTemple"]),
         "digging": digging_changes,
+        "pedestal_window": pedestal_window.changes(
+            romfs,
+            {master_sword.PEDESTAL: "Boomerang"},
+            table,
+            prior_changes=({master_sword.DOOR: master_sword.pedestal_transform(table.actor("Boomerang"))},),
+        ),
     }
     assert set(writers) == set(FILES["Mals/<language>.Product.110.sarc.zs"])
     return writers
@@ -234,15 +249,27 @@ def synthetic_messages(language, table):
         text.SHEIK_ARRIVAL_MESSAGES: dict.fromkeys(text.SHEIK_ARRIVAL_LABELS, [voice, "Old instructions."]),
         trials.MESSAGE_FILE: dict.fromkeys((trials.MESSAGE, trials.ZERO_MESSAGE), ["A barrier."]),
         GOSSIP_MESSAGES: {"SyntheticStone": [voice, "Old rumor."]},
-        key_text.GET_TEXT: {"UnchangedGet": ["Old pickup message."]},
+        key_text.GET_TEXT: {"UnchangedGet": ["Old pickup message."], "GetMessage": [msbt.Tag(2, 23)]},
         key_text.LOCATION_TEXT: {"ForestTemple": ["Forest Temple"]},
+        **{
+            member: {"Shop_03": [voice, "Shop offer."]}
+            for member in (story_gates.MESSAGE_FILE, *story_gates.STOCK_MESSAGE_FILES)
+        },
         text.POUCH_TEXT: {
+            **msbt.read(_archive(language)[text.POUCH_TEXT]).messages,
             key_text.KEY_NOUN: ["Tiny Key"],
             f"{table.actor('Boomerang')}_Name": [f"Returning Disc {language}"],
             f"{table.actor('Megaton Hammer')}_Name": [f"Silver Mallet {language}"],
         },
         "EventFlowMsg/Npc_SkullDad.msbt": {
-            label: [voice, "The token prize."] for _, label in gifts.SKULLTULA_HINTS.values()
+            f"Talk_{i}": [voice, "The token prize."] for i in (23, 24, 25, 26, 27, 28, 201, 202)
+        },
+        **{
+            f"EventFlowMsg/Npc_SkullChild_{i:03}.msbt": {
+                "Talk_00": [voice, msbt.Tag(0, 0, b"\x01\x00\x03\x00x"), "A curse."],
+                "Mask_05": [voice, "A private thought."],
+            }
+            for i in range(1, 6)
         },
         **{
             f"EventFlowMsg/{actor}.msbt": dict.fromkeys(
@@ -283,6 +310,9 @@ def text_fixture(tmp_path_factory, zsdic_pack):
     donor = custom_items.DONOR
     actors = (donor, *(table.actor(item) for item in ("Boomerang", "Megaton Hammer", KEY)))
     (root / "Pack" / "Actor").mkdir()
+    _store(root, dictionaries, DONOR_PACK, sarc.write(_pack()))
+    for path, rows in _registry_rows().items():
+        _store(root, dictionaries, path, byml.write(rows))
     for actor in actors:
         path = text.ACTOR_PACK.format(actor=actor)
         params = byml.write({"Components": {"ActorNameRef": custom_items.ACTOR_NAME_REF.format(actor=actor)}})
@@ -296,6 +326,12 @@ def text_fixture(tmp_path_factory, zsdic_pack):
     chart = evfl.Flowchart(get_flow, [], [], [evfl.EntryPoint("Talk")])
     get_data = evfl.write(evfl.EventFlowFile(get_flow, flowchart=chart))
     (root / get_path).write_bytes(dictionaries.compress(get_path, get_data))
+    for flow, document in authored_sources(master_sword.MASTER).items():
+        if flow == "DoorOfTime":
+            grant = pedestal_window._event(document.flowchart, "Event115")
+            grant.params.update(IsSetMessageTargetActorName=True, IsEquipDIrect=True)
+        path = keys.flow_path(flow)
+        (root / path).write_bytes(dictionaries.compress(path, evfl.write(document)))
     marks = tuple(
         event_lines.Line(check, actor, *site, marks_by_site[site]) for site, (check, actor, _) in sites.items()
     )

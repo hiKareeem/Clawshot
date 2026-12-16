@@ -1,0 +1,77 @@
+# Round 31: held Cucco trade integration
+
+## Scope and admission
+
+Kareem approved the Cucco redesign for the 0.3.14 lineup. This integrates the
+[round-30 Cucco cutover](r30-trade-cucco.md) with shipped 0.3.13 behavior; it does not
+admit an unplayed shuffle. See the [round overview](r31-overview.md).
+
+**Maintainer-provisional decision, not a Kareem admission decision:** keep the
+public all-modes hold until Kareem's child rows pass. `off` remains the only public
+value; API, CLI, app, carry-over and shared settings refuse child, adult and both.
+Adult/both additionally remain blocked by the separate Claim Check receipt fault.
+
+Private child packets use a test-only settings subclass that overrides only the
+admission hook. The selected family remains set throughout every other constructor
+check, including the Chest+Gift dependency. Pool preparation, source transactions,
+selector, English text and output writers are the production path, not a private
+implementation. The prior temporary-`off` helper is removed because it also skipped
+the delivery-family check.
+
+A separate `r31/trade-cucco-admit` branch prepares **one** child-only admission
+commit on top of the held integration: default off, adult and both still refused.
+That commit must be reviewed and must not be merged before the child rows pass.
+If the test-only path cannot remain admission-only, the alternative is to keep the
+whole feature branch off main until played; widening the private exception needs a
+new maintainer decision.
+
+## Integration invariants
+
+- Preserve every shipped story, courtyard, Master Sword, King Zora, pedestal and
+  compact-rupee-label change, including their writer-pair and composition oracles.
+- Keep Cucco/Pocket Cucco pool tokens and exact-source text/grant/note scoping.
+- Delete the reintroduced child/adult Egg receipt controllers and their tests;
+  Cucco acquisition does not depend on a synchronous post-grant stock query.
+- Keep the independent child sources, Letter admission/completion and native
+  caught/fee/refusal conditions at the outer castle gate.
+- Keep the separate unresolved Claim controller dormant; this integration does
+  not claim to repair its delayed-stock failure.
+- Keep trade off output byte-identical to the shipped main code with the same
+  seed, settings and generator version. New packs are inputs, not unconditional
+  output files.
+
+The merge picked up a plan-only main advance to `fd03e78b`; product code and tests
+are unchanged from the requested `89dab13b` control (0.3.13).
+
+## Required proof
+
+Focused synthetic checks run at two pytest workers; native input checks, complete
+OFF two-tree comparison and packet preparation are separate maintainer-owned,
+serialized steps. No game is started by this track.
+
+`test_trade_admission.py` checks the retained delivery-family failures and compares
+the held path with a constructor whose admission hook alone is lifted. Synthetic
+pool equality and actual native grant/text byte equality are separate cases.
+The native case belongs to the dump tier, not the focused synthetic run.
+
+Child hand packets must prove direct chest Cucco use at the original castle step
+and the caught-guard bribe. Existing Egg rows are not Cucco receipt proof. The
+adult Pocket Cucco and Claim diagnostic rows remain separate and cannot admit
+adult/both. The maintainer extends the layered fixture with the two declared
+Cucco actor packs; this track does not copy those inputs.
+
+Verification of the held integration:
+
+- Focused synthetic/caller set: **847 passed, 1 skipped**, 39 files, `-n 2`,
+  `CLAWSHOT_WORKERS=1`, BelowNormal/windowless, all dump variables unset.
+  The skip was the optional Playwright module, not a native pass.
+- Headless Chromium held-surface case, with Playwright enabled: **1 passed**.
+  The viewed private screenshot `trade-held.png` shows no trade control and a
+  clear refusal when an imported settings string requests child trade.
+- Ruff format-check and check: **52 scoped Python files passed**.
+- A fresh fail-closed process query and the run monitor saw no Longshot/Hookshot
+  game or launcher process during either focused run.
+
+Native byte parity, integrated OFF two-tree identity and new packet preparation
+are **not run** here; those await the maintainer's serial heavy steps. No new
+Cucco boot or played acceptance is claimed.

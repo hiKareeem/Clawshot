@@ -3,6 +3,8 @@
 import json
 from dataclasses import replace
 
+from held_trade import HeldTradeSettings
+
 from clawshot.generate import Settings, generate, play_note, spoiler, spoiler_json
 from clawshot.generate.hints import Hint
 from clawshot.generate.names import item_names
@@ -143,7 +145,7 @@ def test_shuffled_cucco_is_named_in_spoiler_hints_and_play_note_without_changing
     seed = replace(
         base,
         world=replace(base.world, items={**base.world.items, "Chicken": item}),
-        settings=Settings(shuffle=("Chest", "Gift"), shuffle_trade_items="child"),
+        settings=HeldTradeSettings(shuffle=("Chest", "Gift"), shuffle_trade_items="child"),
         placements={**base.placements, target: "Chicken"},
         hints=(Hint("KF Gossip Stone", "GOSSIP_KOKIRI_FOREST_01", "random", location=target, item="Chicken"),),
     )

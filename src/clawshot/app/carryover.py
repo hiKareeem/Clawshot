@@ -204,6 +204,7 @@ def carry_values(
     rules: tuple[Rename, ...] | None = None,
 ) -> dict:
     """Filter leaves first; preserve mutually conflicting supported choices for manual correction."""
+    # Unlike retired preferences, a requested shuffle must not silently disappear in the hidden-field filter.
     require_trade_mode(values.get("shuffle_trade_items", "off"))
     rows = _rows()
     known = {row["key"]: row for row in rows}

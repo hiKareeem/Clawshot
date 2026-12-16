@@ -25,6 +25,7 @@ from clawshot.patch import (
     ocarina,
     ocarina_pickup,
     pickup_builder,
+    progressive_carriers,
     songs,
     write_seed,
 )
@@ -46,6 +47,7 @@ ROW_STEPS = {
     "clawshot.patch.custom_items",
     "clawshot.patch.floor_keys",
     "clawshot.patch.jail_keys",
+    progressive_carriers.__name__,
     digging.__name__,  # The always-on held carrier updates only its own appearance row, audited independently below.
 }
 
@@ -254,6 +256,8 @@ def test_actor_info_differs_from_the_dump_only_by_the_calc_priorities_and_named_
     names = sorted({step_module(transform) for transform in other})
     print(f"ActorInfo row steps before the ocarina step: {names}")
     assert set(names) <= ROW_STEPS, names
+    bag_chest = any(change.item == progressive_carriers.FAMILY for change in output.plan.changes)
+    assert sum(step_module(t) == progressive_carriers.__name__ for t in other) == int(bag_chest)
     expected = native(getitem.ACTOR_INFO)
     before = {row["__RowId"]: row for row in byml.read(expected)}
     reward = output.seed.placements.get(digging.CHECK)  # The synthetic Gift-only world has no tour check.
@@ -272,8 +276,15 @@ def test_actor_info_differs_from_the_dump_only_by_the_calc_priorities_and_named_
         else:
             expected = transform(expected)
     expected_rows = byml.read(expected)
+    added = {row["__RowId"]: row for row in expected_rows if row["__RowId"] not in before}
+    carrier = progressive_carriers.CARRIER
+    assert (carrier in added) == bag_chest
+    if bag_chest:
+        donor = before[progressive_carriers.DONOR]
+        assert byml.same(added[carrier], {**donor, "__RowId": carrier, "ActorName": carrier})
     if "Token" in output.seed.settings.shuffle:
-        assert [row["__RowId"] for row in expected_rows if row["__RowId"] not in before], "Token pickups add rows"
+        drops = {source.drop_actor for source in output.token_sources if source.drop_actor}
+        assert drops and drops <= added.keys(), "Token pickups add their own rows"
     for row in expected_rows:
         if row["__RowId"] in getitem.OCARINAS:
             assert row.pop("CalcPriority") == "After", row["__RowId"]

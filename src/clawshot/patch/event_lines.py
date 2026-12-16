@@ -8,6 +8,9 @@ in, always the same form and with no grammar fixed around it (decision 5.6, BBen
 marks keeps its line (it names the item in an earlier box, or nowhere). The repository keeps no game text (AGENTS.md
 rule 1): the marks are positions; ``tools/event_marks`` converts the reading sheets, kept outside, into them.
 
+The Bowling bag-capacity lines use a full prize announcement instead: the unchanged marks and fingerprint
+guard the native input, but no description of the original prize carries over.
+
 A line whose text in the dump is not the one marked (its fingerprint differs: a game update changed it) is refused
 with :class:`PatchError`, never guessed at.
 """
@@ -32,6 +35,25 @@ FORMS_TAG = (201, 10)
 # The grammar tag a language puts before a name (its gender and number); it belongs to the word that follows.
 GENDER_TAG = (201, 0)
 FINGERPRINT_SIZE = 16  # hex digits of the sha256 of the raw text
+_PRIZE_WORDING = {
+    "CNzh": ("奖品：", "。"),
+    "EUde": ("Gewinn: ", "."),
+    "EUen": ("Prize: ", "."),
+    "EUes": ("Premio: ", "."),
+    "EUfr": ("Récompense : ", "."),
+    "EUit": ("Premio: ", "."),
+    "EUnl": ("Prijs: ", "."),
+    "EUpl": ("Nagroda: ", "."),
+    "EUru": ("Приз: ", "."),
+    "JPja": ("賞品：", "。"),
+    "KRko": ("상품: ", "."),
+    "TWzh": ("獎品：", "。"),
+    "USen": ("Prize: ", "."),
+    "USes": ("Premio: ", "."),
+    "USfr": ("Récompense : ", "."),
+    "USpt": ("Prêmio: ", "."),
+}
+
 # Merchants whose first sale is a shuffled check and who return to their native sale afterwards (main's merchant
 # sales: gifts.MERCHANT_SHOPS and gifts.GRANNY_CHECK). Both sales speak the same messages, so a renamed offer would
 # keep naming the shuffled item on every repeat sale: their marks wait, like decision D's re-offers (Claude,
@@ -60,6 +82,7 @@ class Line:
     file: str  # "EventFlowMsg/<name>.msbt"
     label: str
     marks: Mapping[str, Marks]  # language -> its marks; a language without marks keeps its line
+    template: str | None = None  # "prize" announces the given name without any of the original sentence
 
 
 def _form(tag: msbt.Tag) -> str:
@@ -98,8 +121,12 @@ def raw_text(parts: Sequence[Part]) -> str:
     )
 
 
+def _fingerprint(raw: str) -> str:
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:FINGERPRINT_SIZE]
+
+
 def fingerprint(parts: Sequence[Part]) -> str:
-    return hashlib.sha256(raw_text(parts).encode("utf-8")).hexdigest()[:FINGERPRINT_SIZE]
+    return _fingerprint(raw_text(parts))
 
 
 def collapse(raw: str) -> tuple[str, list[int]]:
@@ -196,9 +223,14 @@ def _span(value: object) -> Span:
 def loads(data: str) -> tuple[Line, ...]:
     out = []
     for entry in tomllib.loads(data).get("line", []):
-        if set(entry) != FIELDS or not all(isinstance(entry[k], str) and entry[k] for k in FIELDS - {"marks"}):
+        if entry.keys() - {"template"} != FIELDS or not all(
+            isinstance(entry[k], str) and entry[k] for k in FIELDS - {"marks"}
+        ):
             raise PatchError(f"event line {entry!r}: needs {sorted(FIELDS)}, each but marks a non-empty string")
         where = f"{entry['file']}:{entry['label']} ({entry['check']})"
+        template = entry.get("template")
+        if template is not None and template != "prize":
+            raise PatchError(f"{where}: unsupported template {template!r}")
         if not isinstance(entry["marks"], dict) or not entry["marks"]:
             raise PatchError(f"{where}: marks must map languages to their marks")
         marks = {}
@@ -211,7 +243,7 @@ def loads(data: str) -> tuple[Line, ...]:
             if any(a + n > b for (a, n), (b, _) in zip(spans, spans[1:], strict=False)):
                 raise PatchError(f"{where} {language}: marks overlap")
             marks[language] = Marks(value["fingerprint"], spans)
-        out.append(Line(entry["check"], entry["item"], entry["file"], entry["label"], marks))
+        out.append(Line(entry["check"], entry["item"], entry["file"], entry["label"], marks, template=template))
     keys = [(line.check, line.file, line.label) for line in out]
     if len(set(keys)) != len(keys):
         raise PatchError("an event line is listed twice for one check")
@@ -228,30 +260,49 @@ Swaps = Mapping[Message, Sequence[tuple[Line, str]]]
 
 def _validated_marks(language: str, parts: Sequence[Part], line: Line) -> Marks | None:
     mine = line.marks.get(language)
-    if mine is not None and (found := fingerprint(parts)) != mine.fingerprint:
+    if mine is None:
+        return None
+    raw = raw_text(parts)
+    if (found := _fingerprint(raw)) != mine.fingerprint:
         raise PatchError(
             f"{line.file}:{line.label} {language}: the line is not the one marked (fingerprint {found}, marks "
             f"read on {mine.fingerprint}): a game update changed it; read its marks again"
         )
+    if line.template == "prize":
+        for start, length in mine.spans:
+            if start + length > len(raw):
+                raise PatchError(
+                    f"{line.file}:{line.label} {language}: mark {start}+{length} is outside the line's text"
+                )
     return mine
 
 
 def edit_line(language: str, parts: Sequence[Part], swaps: Sequence[tuple[Line, Sequence[Part]]]) -> list[Part] | None:
-    """One language's ``parts`` with every swap's marks replaced by its given name, or None when no swap marks
+    """Replace marked names (or announce the prize for a templated line), or return None when no swap marks
     anything in that language. A fingerprint that differs from the line's refuses it. The same words marked for two
     moved checks (a line said before either of two events) take the first swap's name."""
     marks: dict[Span, Sequence[Part]] = {}
+    announcement = None
     for line, given in swaps:
         mine = _validated_marks(language, parts, line)
         if mine is None:
             continue
-        for span in mine.spans:
-            marks.setdefault(span, given)
+        if line.template == "prize":
+            if (wording := _PRIZE_WORDING.get(language)) is None:
+                raise PatchError(f"{line.file}:{line.label} {language}: no wording for the prize template")
+            if announcement is None:
+                prefix, suffix = wording
+                announcement = msbt.normalized([prefix, *given, suffix])
+        else:
+            for span in mine.spans:
+                marks.setdefault(span, given)
+    if announcement is not None:
+        return announcement
     return apply_marks(parts, [(start, length, given) for (start, length), given in marks.items()]) if marks else None
 
 
 def archive_transform(language: str, swaps: Swaps) -> Callable[[bytes], bytes]:
-    """``language``'s archive transform: each line's marked words replaced by the given item's name."""
+    """``language``'s archive transform: update each marked line to name the given item."""
 
     def transform(data: bytes) -> bytes:
         files = sarc.read(data)

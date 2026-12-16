@@ -8,7 +8,7 @@ import pytest
 
 from clawshot.census import definitions
 from clawshot.formats import msbt, sarc
-from clawshot.formats.msbt import Tag
+from clawshot.formats.msbt import Part, Tag
 from clawshot.generate.rewards import catalog
 from clawshot.patch import event_lines, gifts, talon, text
 from clawshot.patch.event_lines import Line, Marks
@@ -17,6 +17,25 @@ from clawshot.patch.plan import PatchError
 COLOUR, RESET = Tag(0, 3, b"\x00\x00"), Tag(0, 3, b"\xff\xff")
 GENDER = Tag(201, 0, b"\x03\x02\x02\x01")
 FILE = "EventFlowMsg/Npc_Test.msbt"
+BOWLING_FILE = "EventFlowMsg/Npc_Hylia_067_Shop_Child.msbt"
+BOWLING_PRIZE = {
+    "CNzh": ("奖品：", "。"),
+    "EUde": ("Gewinn: ", "."),
+    "EUen": ("Prize: ", "."),
+    "EUes": ("Premio: ", "."),
+    "EUfr": ("Récompense : ", "."),
+    "EUit": ("Premio: ", "."),
+    "EUnl": ("Prijs: ", "."),
+    "EUpl": ("Nagroda: ", "."),
+    "EUru": ("Приз: ", "."),
+    "JPja": ("賞品：", "。"),
+    "KRko": ("상품: ", "."),
+    "TWzh": ("獎品：", "。"),
+    "USen": ("Prize: ", "."),
+    "USes": ("Premio: ", "."),
+    "USfr": ("Récompense : ", "."),
+    "USpt": ("Prêmio: ", "."),
+}
 
 
 def form_tag(*forms: str) -> Tag:
@@ -156,6 +175,74 @@ def test_lines_of_checks_that_keep_their_vanilla_item_change_nothing_and_moved_o
     assert moved == {(FILE, "Talk_04"): [(EN, "Obj_Heart_Piece")], (FILE, "Talk_03"): [(DE, "Obj_Heart_Piece")]}
 
 
+@pytest.fixture(scope="module")
+def bowling_lines():
+    return [line for line in event_lines.load() if line.file == BOWLING_FILE and line.label in {"Talk_06", "Talk_22"}]
+
+
+def bowling_archive(language: str, lines: list[Line], given: list[Part]) -> tuple[bytes, list[Line]]:
+    prizes = {"Talk_06": ("larger sack", 30), "Talk_22": ("largest sack", 40)}
+    start = "Today's prize is a "
+    messages = {"Talk_05": ["The game starts soon."]}
+    marked = []
+    for line in lines:
+        name, capacity = prizes[line.label]
+        parts = [start, COLOUR, name, RESET, f". It holds {capacity} bombs."]
+        messages[line.label] = parts
+        marks = Marks(event_lines.fingerprint(parts), ((len(start), len(name)),))
+        marked.append(replace(line, marks={language: marks}))
+    pouch = msbt.Msbt({"Bell_Name": given, "Item_BombBag_Medium_Name": ["Bomb Bag"]}, buckets=101)
+    dialogue = msbt.Msbt(messages, buckets=101)
+    return sarc.write({text.POUCH_TEXT: msbt.write(pouch), BOWLING_FILE: msbt.write(dialogue)}), marked
+
+
+@pytest.mark.parametrize("language", BOWLING_PRIZE)
+def test_moved_bowling_bag_lines_announce_only_the_localized_nonbag_name(language, bowling_lines):
+    name = [COLOUR, GENDER, form_tag(f"Silver Bell {language}", f"Silver Bells {language}"), RESET]
+    data, lines = bowling_archive(language, bowling_lines, name)
+    moved = event_lines.moved_lines(
+        lines, {gifts.BOWLING_FIRST: "Silver Bell"}, {gifts.BOWLING_FIRST: "Bomb Bag (30)"}, {"Silver Bell": "Bell"}.get
+    )
+    before = sarc.read(data)
+    after = sarc.read(event_lines.archive_transform(language, moved)(data))
+    prefix, suffix = BOWLING_PRIZE[language]
+    assert after[text.POUCH_TEXT] == before[text.POUCH_TEXT]
+    assert msbt.read(after[BOWLING_FILE]).messages == {
+        "Talk_05": ["The game starts soon."],
+        "Talk_06": [prefix, *name, suffix],
+        "Talk_22": [prefix, *name, suffix],
+    }
+
+
+@pytest.mark.parametrize("gift_off", [True, False], ids=["gifts-off", "native-assignment"])
+def test_bowling_keeps_archive_bytes_when_not_moved(gift_off, bowling_lines):
+    data, lines = bowling_archive("USen", bowling_lines, ["Silver Bell"])
+    vanilla = {gifts.BOWLING_FIRST: "Bomb Bag (30)"}
+    moved = event_lines.moved_lines(
+        lines, {} if gift_off else vanilla, vanilla, {"Bomb Bag (30)": "Item_BombBag_Medium"}.get
+    )
+    assert event_lines.archive_transform("USen", moved)(data) == data
+
+
+def test_bowling_prize_template_refuses_stale_input_and_marks_outside_the_native_line(bowling_lines):
+    data, (line, _) = bowling_archive("USen", bowling_lines, ["Silver Bell"])
+    parts = msbt.read(sarc.read(data)[line.file]).messages[line.label]
+    given = ["Silver Bell"]
+    with pytest.raises(PatchError, match=r"Talk_06 USen: the line is not the one marked"):
+        event_lines.edit_line("USen", [*parts, " Wait!"], [(line, given)])
+
+    outside = replace(line.marks["USen"], spans=((len(event_lines.raw_text(parts)), 1),))
+    with pytest.raises(PatchError, match=r"Talk_06 USen: mark .* is outside the line's text"):
+        event_lines.edit_line("USen", parts, [(replace(line, marks={"USen": outside}), given)])
+
+
+def test_bowling_prize_template_rejects_an_unsupported_marked_locale(bowling_lines):
+    data, (line, _) = bowling_archive("XXxx", bowling_lines, ["Silver Bell"])
+    parts = msbt.read(sarc.read(data)[line.file]).messages[line.label]
+    with pytest.raises(PatchError, match=r"Talk_06 XXxx: no wording for the prize template"):
+        event_lines.edit_line("XXxx", parts, [(line, ["Silver Bell"])])
+
+
 def test_custom_marked_rewards_resolve_by_location_and_still_require_the_native_fingerprint():
     first = replace(EN, check="First")
     second = replace(DE, check="Second")
@@ -215,11 +302,17 @@ marks.USen = { fingerprint = "0123456789abcdef", at = [[9, 2], [0, 3]] }
 """
     (line,) = event_lines.loads(data)
     assert line.marks == {"USen": Marks("0123456789abcdef", ((0, 3), (9, 2)))}
+    assert line.template is None
+    (prize,) = event_lines.loads(data.replace('label = "L"', 'label = "L"\ntemplate = "prize"'))
+    assert prize == replace(line, template="prize")
     for bad in (
         data.replace("[[9, 2], [0, 3]]", "[[0, 3], [2, 2]]"),  # overlap
         data.replace("[[9, 2], [0, 3]]", "[[0, 0]]"),  # empty
         data.replace("0123456789abcdef", "0123"),  # short fingerprint
         data.replace('label = "L"\n', ""),
+        data.replace('label = "L"', 'label = "L"\nunknown = "prize"'),
+        data.replace('label = "L"', 'label = "L"\ntemplate = "offer"'),
+        data.replace('label = "L"', 'label = "L"\ntemplate = ["prize"]'),
         data + data,  # twice for one check
     ):
         with pytest.raises(PatchError):
@@ -253,10 +346,16 @@ def test_the_marks_data_holds_positions_only_for_known_checks():
     ]
     # Dropped by decision D (a replacement shield, not the gift): the Kokiri shopkeeper's Talk_0102.
     assert not any(label == "Talk_0102" and "Kokiri_001" in file for _, file, label in keys)
-    # No game text (AGENTS.md rule 1): every value is a name, a hex fingerprint or numbers.
+    assert {(line.check, line.item, line.file, line.label) for line in lines if line.template} == {
+        (gifts.BOWLING_FIRST, "Item_BombBag_Medium", BOWLING_FILE, "Talk_06"),
+        (gifts.BOWLING_FIRST, "Item_BombBag_Large", BOWLING_FILE, "Talk_22"),
+    }
+    assert all(line.marks.keys() == BOWLING_PRIZE.keys() for line in lines if line.template)
+    # No game text (AGENTS.md rule 1): every value is a name, a mode, a hex fingerprint or numbers.
     body = [s for s in event_lines.MARKS_TOML.read_text(encoding="utf-8").splitlines() if s and not s.startswith("#")]
     allowed = re.compile(
         r'\[\[line\]\]|(check|item|file|label) = "[^"]+"'
+        r'|template = "prize"'
         r'|marks\.[A-Za-z]{4} = \{ fingerprint = "[0-9a-f]{16}", at = \[(\[\d+, \d+\](, )?)+\] \}'
     )
     assert [s for s in body if not allowed.fullmatch(s)] == []

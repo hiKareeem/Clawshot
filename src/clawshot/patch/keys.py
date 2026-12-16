@@ -458,6 +458,7 @@ class _Compiler:
             chart = inverse.flowchart
             chart.events = chart.events[: len(old.events)]
             chart.entry_points = chart.entry_points[: len(old.entry_points)]
+            chart.actors = chart.actors[: len(old.actors)]
             for actor, prior in zip(chart.actors, old.actors, strict=True):
                 actor.actions = actor.actions[: len(prior.actions)]
                 actor.queries = actor.queries[: len(prior.queries)]
@@ -498,9 +499,11 @@ def _append_flow(original: evfl.EventFlowFile, changed: evfl.EventFlowFile):
             raise PatchError(f"{original.name}: another patch changed named-key index bindings")
         now.events.extend(copy.deepcopy(new.events[len(old.events) :]))
         now.entry_points.extend(copy.deepcopy(new.entry_points[len(old.entry_points) :]))
-        for actor, source in zip(now.actors, new.actors, strict=True):
+        for index, actor in enumerate(now.actors):
+            source = new.actors[index]
             actor.actions = source.actions.copy()
             actor.queries = source.queries.copy()
+        now.actors.extend(copy.deepcopy(new.actors[len(old.actors) :]))
         encoded = evfl.write(current)
         if evfl.read(encoded) != current:
             raise PatchError(f"{original.name}: composed named-key read-back differs")
