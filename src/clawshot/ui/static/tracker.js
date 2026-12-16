@@ -920,6 +920,7 @@ function supplySourcePlace(name) {
     text: document.getElementById("description-text"),
     note: document.getElementById("description-note"),
     details: document.getElementById("check-details"),
+    toggle: document.getElementById("read-more"),
   } : null;
   let selected = null;  // the selected check's id
   let rows = new Map();  // check id -> {check, state, area}
@@ -1065,11 +1066,15 @@ function supplySourcePlace(name) {
     panel.details.append(list);
   }
   function choose(id) {
-    if (selected === id) return;
+    if (selected === id || panel.toggle.ariaExpanded === "true") return;
     selected = id;
     for (const row of checksList.querySelectorAll("[data-check]")) row.classList.toggle("tracker-check-selected", row.dataset.check === id);
     showDetails();
   }
+  // A player can have keyboard focus on one row and point at another before pressing F1.
+  checksList.addEventListener("keydown", (event) => {
+    if (event.key === "F1" && event.target.dataset.check) choose(event.target.dataset.check);
+  });
   if (panel?.screen && typeof MutationObserver !== "undefined") {
     new MutationObserver(() => {
       if (!panel.screen.hidden) { showDetails(); refresh(); }
@@ -1117,9 +1122,11 @@ function supplySourcePlace(name) {
     if (!state.action) line.setAttribute("aria-disabled", "true");
     else line.dataset.keyAction = state.action === "mark" ? "Mark done" : state.action === "skip" ? "Skip" : "Undo";
     line.addEventListener("click", () => { choose(check.id); if (state.action) act(check, state.action); });
-    line.addEventListener("pointerover", () => choose(check.id));
+    // Reflow fires pointerover even when the pointer is parked. Only real motion selects.
+    line.addEventListener("pointermove", (event) => {
+      if (event.movementX || event.movementY) choose(check.id);
+    });
     line.addEventListener("focus", () => choose(check.id));
-    if (selected === check.id) line.classList.add("tracker-check-selected");
     rows.set(check.id, {check, state, area});
     line.hidden = reviewing ? !reviewable(check, view.key) :
       (filter === "open" && !state.open) || (filter === "logic" && (view.key ? state.inLogic !== true : !state.open));
@@ -1146,7 +1153,7 @@ function supplySourcePlace(name) {
     const vanillaShown = view.key !== null && vanillaToggle.checked;
     const vanilla = new Map(vanillaShown ? (state.vanilla_areas || []).map((area) => [area.name, area]) : []);
     const listed = [...(state.areas || []), ...[...vanilla.keys()].filter((name) => !(state.areas || []).some((area) => area.name === name)).map((name) => ({name, checks: []}))];
-    let skippable = false, empty = false;
+    let skippable = false, empty = false, selectedLine = null;
     lastAreas = listed.map((area) => area.name);
     checksList.replaceChildren();
     for (const area of listed) {
@@ -1190,13 +1197,14 @@ function supplySourcePlace(name) {
       item.append(head, body);
       item.hidden = (!noSave && !reviewing && hideFinished.checked && finished === lines.length) ||
         ((reviewing || filter !== "all") && !lines.some(({line}) => !line.hidden));
+      if (selected && !selectedLine && !item.hidden && !folded)
+        selectedLine = lines.find(({line}) => !line.hidden && line.dataset.check === selected)?.line;
       checksList.append(item);
     }
     skipOffered = skippable;
     drawLegend(skippable, noSave, empty);
-    if (selected && (!rows.has(selected) || (reviewing && !reviewable(rows.get(selected).check, view.key)))) {
-      selected = null;
-    }
+    if (selectedLine) selectedLine.classList.add("tracker-check-selected");
+    else selected = null;
     showDetails();
     if (focused) [...checksList.querySelectorAll("[data-check]")].find((row) => row.dataset.check === focused)?.focus();
   }
@@ -1288,6 +1296,7 @@ function supplySourcePlace(name) {
       if (standalone) heading.querySelector("p").textContent = idleHeading;
       content.replaceChildren();
       checksList.replaceChildren();
+      selected = null;
       rows = new Map();
       if (checksRoot) {
         updateMarkSummary(null, null);

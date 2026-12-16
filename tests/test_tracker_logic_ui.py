@@ -163,7 +163,7 @@ def test_unavailable_logic_disables_the_controls_and_says_why(tmp_path):
 
 # 11.5 (6.5); round 21: the unread items are named in the side panel's In logic row, not above the list.
 def test_unknown_items_say_in_logic_may_be_conservative(tmp_path):
-    point = [{"check": "Child Chest", "event": "pointerover"}]
+    point = [{"check": "Child Chest", "event": "pointermove"}]
     rendered = tab(tmp_path, snapshot(unknown_items=["hookshot", "Forest Temple small keys"]), actions=point)
     assert not [note for note in rendered["notes"] if "conservative" in note]
     body = rendered["details"]["body"]
@@ -409,7 +409,7 @@ def test_the_side_panel_shows_the_pointed_checks_directions_save_and_logic(tmp_p
     adult["collectible_as"] = "both"
     idle = tab(tmp_path, snap)
     assert idle["details"]["title"] == "Checks" and idle["details"]["shown"]
-    rendered = tab(tmp_path, snap, actions=[{"check": "Adult Chest", "event": "pointerover"}])
+    rendered = tab(tmp_path, snap, actions=[{"check": "Adult Chest", "event": "pointermove"}])
     details = rendered["details"]
     assert (details["title"], details["text"]) == ("Adult Chest", "Field, behind the big tree")
     assert "In logic as adult; child can't reach it yet" in details["body"]
@@ -417,7 +417,7 @@ def test_the_side_panel_shows_the_pointed_checks_directions_save_and_logic(tmp_p
     assert "Your save can't show this check (shop slots restock and keep no sold record)" in details["body"]
     assert "Area" in details["body"] and "Field" in details["body"] and "marks it done" in details["body"]
     assert rendered["posts"] == []  # pointing only selects
-    done = tab(tmp_path, snap, actions=[{"check": "Done Chest", "event": "pointerover"}])["details"]
+    done = tab(tmp_path, snap, actions=[{"check": "Done Chest", "event": "pointermove"}])["details"]
     assert "Collected (your save)" in done["body"] and "records this chest once it is opened" in done["body"]
 
 
@@ -438,7 +438,7 @@ def test_collection_age_is_not_the_age_of_the_prerequisite_or_selected_view(tmp_
     logic.annotate({"areas": [area]}, seed(), parse({}, stock("Armor_Child_Gauntlet_Goron")))
     assert entry["in_logic"] == {"child": age == "child", "adult": age == "adult", "either": True}
     other = "adult" if age == "child" else "child"
-    rendered = tab(tmp_path, listing([area]), actions=at_age(other, {"check": name, "event": "pointerover"}))
+    rendered = tab(tmp_path, listing([area]), actions=at_age(other, {"check": name, "event": "pointermove"}))
     assert rendered["details"]["rows"]["In logic"] == f"In logic as {age}. {age.title()} only."
     assert styled(rendered, name) == "out"
 
@@ -447,7 +447,7 @@ def test_collection_age_is_not_the_age_of_the_prerequisite_or_selected_view(tmp_
 def test_blocked_age_locked_check_names_the_only_collector(tmp_path, age):
     entry = check("Ledge", False, (False, False, False)) | {"collectible_as": age}
     snap = listing([area_with("Field", entry)])
-    rendered = tab(tmp_path, snap, actions=[{"check": "Ledge", "event": "pointerover"}])
+    rendered = tab(tmp_path, snap, actions=[{"check": "Ledge", "event": "pointermove"}])
     words = rendered["details"]["rows"]["In logic"]
     assert words.startswith(f"{age.title()} only. Out of logic") and "yet" not in words
 
@@ -467,7 +467,7 @@ def test_rows_drop_their_areas_prefix_and_the_panel_keeps_the_full_name(tmp_path
     snap["state"]["areas"] = [
         {"name": area, "checks": [check(name, False) for name in rows]} for area, rows in names.items()
     ]
-    rendered = tab(tmp_path, snap, actions=[{"check": "LH GS Bean Patch", "event": "pointerover"}])
+    rendered = tab(tmp_path, snap, actions=[{"check": "LH GS Bean Patch", "event": "pointermove"}])
     assert [entry["text"] for entry in rendered["checks"]] == [
         "Skulltula: Bean Patch",
         "Island Chest",
@@ -536,7 +536,7 @@ def test_rupee_numbers_survive_filtering_priority_and_marks(tmp_path):
         actions=[
             {"id": "tracker-show", "value": "logic", "event": "change"},
             {"check": east, "event": "click"},
-            {"check": east, "event": "pointerover"},
+            {"check": east, "event": "pointermove"},
         ],
     )
     assert [row["text"] for row in filtered["checks"] if row["shown"]] == ["Middle South Channel Green Rupee 5"]
@@ -559,7 +559,7 @@ def test_all_skulltula_rows_drop_exactly_the_heading_and_keep_distinct_landmarks
         areas.setdefault(place.area, []).append(check(key, False) | {"label": label, "kind": "token"})
     assert len(expected) == len(set(expected.values())) == 100
     snap["state"]["areas"] = [{"name": area, "checks": rows} for area, rows in areas.items()]
-    rendered = tab(tmp_path, snap, actions=[{"check": "ZR GS Ladder", "event": "pointerover"}])
+    rendered = tab(tmp_path, snap, actions=[{"check": "ZR GS Ladder", "event": "pointermove"}])
     assert {row["id"]: row["text"] for row in rendered["checks"]} == expected
     assert rendered["details"]["title"] == "Zora's River: Waterfall Ivy Skulltula"
 
@@ -598,7 +598,7 @@ def source_snapshot():
 def test_source_marker_follows_the_selected_age_and_names_the_derived_source_not_a_reward(tmp_path):
     actions = [
         {"id": "tracker-age", "value": "child", "event": "change"},
-        {"check": "Child Chest", "event": "pointerover"},
+        {"check": "Child Chest", "event": "pointermove"},
     ]
     rendered = tab(tmp_path, source_snapshot(), actions=actions)
     row = classes(rendered)["Child Chest"]
@@ -975,7 +975,7 @@ def test_a_purchase_source_names_the_shop_price_and_budget_and_no_reward(tmp_pat
     needs = [{"item": "Buy Deku Shield", "sources": [source]}]
     snap["state"]["areas"][0]["checks"][0]["assumed_sources"] = {"child": needs, "adult": [], "either": needs}
     rendered = tab(
-        tmp_path, snap, preferences={"age": "child"}, actions=[{"check": "Child Chest", "event": "pointerover"}]
+        tmp_path, snap, preferences={"age": "child"}, actions=[{"check": "Child Chest", "event": "pointermove"}]
     )
     row = classes(rendered)["Child Chest"]
     assert "tracker-check-needs-supplies" in row["className"] and row["text"] == "Child Chest"
@@ -991,7 +991,7 @@ def test_held_bracelet_adjustment_explains_the_seed_difference_only_for_the_affe
     child = snap["state"]["areas"][0]["checks"][0]
     child["in_logic"] = {"child": True, "adult": True, "either": True}
     child["tracker_adjustments"] = {"child": ["Goron Bracelet"], "adult": [], "either": []}
-    point = {"check": "Child Chest", "event": "pointerover"}
+    point = {"check": "Child Chest", "event": "pointermove"}
     shown = tab(tmp_path, snap, preferences={"age": "child"}, actions=[point])
     diamonds = {"tracker-check-needs-supplies", "tracker-check-on-hand"}
     assert not diamonds & set(classes(shown)["Child Chest"]["className"].split())
@@ -1054,7 +1054,7 @@ def mixed():
     ],
 )
 def test_the_diamond_follows_the_age_and_a_missing_supply_outranks_one_on_hand(tmp_path, age, diamond, state, counted):
-    rendered = tab(tmp_path, mixed(), actions=at_age(age, {"check": "Stick Chest", "event": "pointerover"}))
+    rendered = tab(tmp_path, mixed(), actions=at_age(age, {"check": "Stick Chest", "event": "pointermove"}))
     row = classes(rendered)["Stick Chest"]
     assert styled(rendered, "Stick Chest") == "in" and row["text"] == "Stick Chest"  # the ring stays; no reward
     assert row["markers"] == [
@@ -1077,7 +1077,7 @@ def test_needs_supplies_names_each_shortfall_its_restock_source_and_any_assumed_
     entry = supplied("Stick Chest", (True, False, True), short=("child",), needs=[noted, RUPEES])
     nut_source = {"region": "KF Outside Deku Tree", "ages": ["adult"], "rule": "True"}
     entry["assumed_sources"] = {"child": [{"item": "Deku Nut Drop", "sources": [nut_source]}]}
-    point = [{"check": "Stick Chest", "event": "pointerover"}]
+    point = [{"check": "Stick Chest", "event": "pointermove"}]
     rendered = tab(tmp_path, listing([area_with("Field", entry)]), preferences={"age": "child"}, actions=point)
     rows = rendered["details"]["rows"]
     words = rows["Needs supplies"]
@@ -1106,7 +1106,7 @@ def test_a_bean_spot_names_the_one_bean_it_needs_the_sellers_next_price_and_any_
         "note": "Earn rupees; the tracker has no modelled source.",
     }
     entry = supplied("Bean Spot Chest", (True, False, True), short=("child", "either"), needs=[beans, cash])
-    point = [{"check": "Bean Spot Chest", "event": "pointerover"}]
+    point = [{"check": "Bean Spot Chest", "event": "pointermove"}]
     rendered = tab(tmp_path, listing([area_with("River", entry)]), preferences={"age": "child"}, actions=point)
     words = rendered["details"]["rows"]["Needs supplies"]
     stall_words = "buy at the Magic Bean seller at Zora's River · 60 rupees (saved rupees), as child"
@@ -1140,7 +1140,7 @@ def test_hollow_rows_sort_after_ready_ones_but_count_in_logic_and_the_heading_co
     }
     # All in logic counts hollow rows, as the details say: it is not a claim that every supply is on hand.
     assert notes_by_area(rendered, "ready") == {"Lake": ["All in logic"]}
-    lake = tab(tmp_path, snap, actions=[{"check": "Lake Chest", "event": "pointerover"}])["details"]["rows"]
+    lake = tab(tmp_path, snap, actions=[{"check": "Lake Chest", "event": "pointermove"}])["details"]["rows"]
     assert lake["In logic"].endswith("As child and adult it needs supplies first.") and "Needs supplies" in lake
     only = tab(tmp_path, snap, actions=[{"id": "tracker-show", "value": "logic", "event": "change"}])
     shown = {name for name, row in classes(only).items() if row["shown"]}
@@ -1151,7 +1151,7 @@ def test_hollow_rows_sort_after_ready_ones_but_count_in_logic_and_the_heading_co
 def test_finished_checks_never_show_a_stale_supply_diamond(tmp_path, done):
     stale = supplied("Stick Chest", (True,) * 3, short=AGE_ORDER, needs=[STICKS], on_hand=[NUTS_HELD]) | {done: True}
     snap = listing([area_with("Field", stale, check("Plain Chest", False, (True,) * 3))])
-    rendered = tab(tmp_path, snap, actions=[{"check": "Stick Chest", "event": "pointerover"}])
+    rendered = tab(tmp_path, snap, actions=[{"check": "Stick Chest", "event": "pointermove"}])
     assert classes(rendered)["Stick Chest"]["markers"] == [f"tracker-state tracker-state-{done}"]
     assert not {"Needs supplies", "Supplies on hand"} & set(rendered["details"]["rows"])
     assert rendered["areaHeads"][0]["text"] == "1 / 2 done · 1 in logic"
@@ -1175,7 +1175,7 @@ def test_held_bracelet_note_can_explain_a_route_that_also_needs_supplies(tmp_pat
     entry = supplied("Lift Chest", (True, False, True), short=("child", "either"), needs=[STICKS])
     entry["tracker_adjustments"] = {"child": ["Goron Bracelet"], "either": ["Goron Bracelet"]}
     snap = listing([area_with("Goron City", entry)])
-    point = [{"check": "Lift Chest", "event": "pointerover"}]
+    point = [{"check": "Lift Chest", "event": "pointermove"}]
     child = tab(tmp_path, snap, preferences={"age": "child"}, actions=point)["details"]["rows"]
     assert {"Tracker adjustment", "Needs supplies"} <= set(child)
     assert "Bracelet" not in child["Needs supplies"]  # held stock is never a supply still to fetch
@@ -1192,7 +1192,7 @@ def test_supply_data_changes_nothing_without_a_save_or_logic_and_never_reaches_o
     for rendered in (tab(tmp_path, unsaved(snap())), tab(tmp_path, snap(available=False, reason="old seed"))):
         assert [len(row["markers"]) for row in rendered["checks"]] == [1, 1]  # no diamond
         assert not any("supplies" in head["text"] for head in rendered["areaHeads"])
-    unread = tab(tmp_path, snap(unknown_items=["hookshot"]), actions=[{"check": "Stick Chest", "event": "pointerover"}])
+    unread = tab(tmp_path, snap(unknown_items=["hookshot"]), actions=[{"check": "Stick Chest", "event": "pointermove"}])
     words = unread["details"]["rows"]["In logic"]
     assert "it needs supplies first" in words and "May be conservative: the save could not read Hookshot" in words
     obs = render_tracker(tmp_path, snap(), obs=True)
@@ -1225,19 +1225,19 @@ def solved_ice(**options):
     [("child", SCYTHE + " and " + BLOCKS), ("adult", SCYTHE), ("either", BLOCKS)],
 )
 def test_an_in_logic_check_says_which_reachable_silver_puzzles_it_comes_after(tmp_path, age, phrases):
-    rendered = tab(tmp_path, ice(), actions=at_age(age, {"check": "Ice Chest", "event": "pointerover"}))
+    rendered = tab(tmp_path, ice(), actions=at_age(age, {"check": "Ice Chest", "event": "pointermove"}))
     assert rendered["details"]["rows"]["After"] == phrases + AFTER
     assert rendered["details"]["rows"]["State"] == "Open, in logic"
 
 
 def test_once_the_save_records_the_puzzles_solved_the_after_row_disappears(tmp_path):
-    point = [{"check": "Ice Chest", "event": "pointerover"}]
+    point = [{"check": "Ice Chest", "event": "pointermove"}]
     assert "After" in tab(tmp_path, ice(), actions=point)["details"]["rows"]
     assert "After" not in tab(tmp_path, solved_ice(), actions=point)["details"]["rows"]
 
 
 def test_the_after_row_claims_no_collection_and_changes_no_marker_or_state(tmp_path):
-    point = [{"check": "Ice Chest", "event": "pointerover"}]
+    point = [{"check": "Ice Chest", "event": "pointermove"}]
     puzzled, plain = tab(tmp_path, ice(), actions=point), tab(tmp_path, solved_ice(), actions=point)
     assert classes(puzzled)["Ice Chest"] == classes(plain)["Ice Chest"]  # same classes, markers, label and text
     assert puzzled["details"]["rows"]["State"] == plain["details"]["rows"]["State"] == "Open, in logic"
@@ -1257,14 +1257,14 @@ def test_a_markable_check_behind_puzzles_still_marks_done_on_click(tmp_path):
 def test_finished_rows_never_say_what_they_come_after(tmp_path, done):
     entry = check("Ice Chest", False, (True,) * 3) | {"after_puzzles": PUZZLES, done: True}
     snap = listing([area_with("Ice Cavern", entry)])
-    rendered = tab(tmp_path, snap, actions=[{"check": "Ice Chest", "event": "pointerover"}])
+    rendered = tab(tmp_path, snap, actions=[{"check": "Ice Chest", "event": "pointermove"}])
     assert "After" not in rendered["details"]["rows"]
 
 
 def test_an_age_that_cannot_reach_the_check_never_says_what_it_comes_after(tmp_path):
     entry = check("Ice Chest", False, (True, False, True)) | {"after_puzzles": PUZZLES, "collectible_as": "both"}
     snap = listing([area_with("Ice Cavern", entry)])
-    point = {"check": "Ice Chest", "event": "pointerover"}
+    point = {"check": "Ice Chest", "event": "pointermove"}
     child = tab(tmp_path, snap, actions=at_age("child", point))
     assert child["details"]["rows"]["After"] == SCYTHE + " and " + BLOCKS + AFTER
     adult = tab(tmp_path, snap, actions=at_age("adult", point))
@@ -1273,7 +1273,7 @@ def test_an_age_that_cannot_reach_the_check_never_says_what_it_comes_after(tmp_p
 
 
 def test_without_a_save_or_usable_logic_no_row_says_what_it_comes_after(tmp_path):
-    point = [{"check": "Ice Chest", "event": "pointerover"}]
+    point = [{"check": "Ice Chest", "event": "pointermove"}]
     old = tab(tmp_path, ice(available=False, reason="This seed was made by clawshot 0.0.1"), actions=point)
     for rendered in (tab(tmp_path, unsaved(ice()), actions=point), old):
         assert "After" not in rendered["details"]["rows"]

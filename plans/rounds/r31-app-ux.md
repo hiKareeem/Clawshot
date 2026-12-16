@@ -164,3 +164,27 @@ on the right. This was a static mock with invented data, not a second mode in th
 a draft that needs fixing. Long free-form values are shortened in the heading, not in the editor.
 Compare `slice-7d/index.html`, especially `long.png` and `changed.png` (one minute). Headless only;
 no player or game check of the pinned heading.
+
+### Review corrections and hand check
+
+While reading a check, moving the mouse over another row or opening the side panel under a parked
+pointer must not change which check **Esc** returns to or **Enter** marks. **F1** from a filter or
+tab returns there. Folding or filtering away a check clears its directions and details. The long-help
+example in the browser test uses invented text, independent of the length of the shipped instructions.
+Headless pictures: `review/reading-parked.png`, `review/reading-hover.png`, `review/hidden-fold.png`,
+`review/hidden-filter.png` and `review/synthetic-long-help.png`.
+
+**Unproven: a real Play launch and switch.** This is more than a layout change. Play sends the launcher,
+seed folder and expected seed identity (`game`, `output`, `expected`). Before launching, the app checks
+the seed for tracking and verifies its manifest. A successful Play or Select and track switches Tracker,
+Checks and OBS to that seed. Generating alone does not. A stand-in launcher and a local OBS request
+are not a real launch or a live OBS client.
+
+**Kareem’s hand check — two minutes, existing seeds only.**
+
+1. Start the app. In **My seeds**, use **Select and track** on one seed. Choose another with a different
+   number and an existing save. Check the Play target, then press **Play** on that second row, without
+   selecting it first.
+2. Confirm the game opens. Return to the app: **Tracker** must show the second seed’s number and saved
+   inventory, and **Checks** must show that same number and its progress. Neither should require another
+   selection. Stop and report a refusal, the wrong run, or either tab still following the first seed.

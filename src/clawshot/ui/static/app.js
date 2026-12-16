@@ -99,19 +99,29 @@ function setReading(open) {
   description.tabIndex = open ? 0 : -1;
   description.scrollTop = 0;
 }
-function toggleReading() {
+// Capture the opener before the side panel moves the columns. A later save can replace
+// its button, so restore a check by its original id, never by the latest hover.
+let readingOrigin = null;
+function toggleReading(keyboardOrigin) {
   const opening = !workspace.classList.contains("expanded");
+  if (opening) {
+    const pointed = activeScreen === "checks" ? document.querySelector(".tracker-check-selected") : null;
+    readingOrigin = keyboardOrigin || pointed || helpOrigin;
+  }
   setReading(opening);
-  const selected = activeScreen === "checks" ? document.querySelector(".tracker-check-selected") : null;
-  const target = selected?.getClientRects().length ? selected : helpOrigin;
-  const origin = target?.isConnected && target.getClientRects().length
-    ? target : document.querySelector(`[data-screen=${activeScreen}]`);
+  let origin = readingOrigin;
+  if (origin?.dataset.check && !origin.isConnected)
+    origin = document.querySelector(`[data-check="${CSS.escape(origin.dataset.check)}"]`);
+  if (!origin?.getClientRects().length) origin = document.querySelector(`[data-screen=${activeScreen}]`);
   if (opening) {
     if (origin.closest(".main-panel")) origin.scrollIntoView({ block: "nearest" });
     description.focus({ preventScroll: !matchMedia("(max-width: 700px)").matches });
-  } else origin.focus();
+  } else {
+    readingOrigin = null;
+    origin.focus();
+  }
 }
-readMore.addEventListener("click", toggleReading);
+readMore.addEventListener("click", () => toggleReading());
 // Read the displayed choice, not the generator key or the last accepted draft.
 function settingValue(row) {
   if (row.matches(".shuffle-card")) return row.querySelector(".choice-status").textContent;
@@ -166,7 +176,7 @@ function show(name, focusTab = false) {
   workspace.classList.toggle("reading", reading);
   $("generation-bar").hidden = name !== "settings";
   readMore.hidden = !reading;
-  helpOrigin = describedRow = null;
+  readingOrigin = helpOrigin = describedRow = null;
   setReading(false);
   filesNotice();
   if (name === "tracker" || name === "seeds") $("reopen-notice").hidden = true;
@@ -291,7 +301,7 @@ document.addEventListener("keydown", (event) => {
   if (!readMore.hidden) {
     if (event.key === "F1" || (event.key === "Escape" && workspace.classList.contains("expanded"))) {
       event.preventDefault();
-      if (!event.repeat) toggleReading();
+      if (!event.repeat) toggleReading(target === document.body ? null : target);
       return;
     }
     if (target === description && !["q", "e"].includes(event.key.toLowerCase())) return;

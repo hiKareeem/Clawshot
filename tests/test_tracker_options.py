@@ -95,7 +95,10 @@ class Element {
   set textContent(value) { this.replaceChildren(); this.ownText = String(value); }
   setAttribute(name, value) { this.attributes[name] = String(value); }
   addEventListener(type, listener) { (this.listeners[type] ||= []).push(listener); }
-  dispatch(type) { for (const listener of this.listeners[type] || []) listener({preventDefault() {}}); }
+  dispatch(type) {
+    const event = {preventDefault() {}, movementX: type === 'pointermove' ? 1 : 0};
+    for (const listener of this.listeners[type] || []) listener(event);
+  }
   focus() {}
   select() {}
   get options() { return this.childNodes.filter((child) => child.tagName === 'OPTION'); }
@@ -117,7 +120,7 @@ if (obs) body.dataset.tracker = 'obs';
 const documentElement = new Element('html');
 // The app page's Checks tab and side panel (absent on the OBS page); the Checks screen is the shown one.
 const checksRoot = new Element('div');
-const panelIds = ['checks', 'description-title', 'description-text', 'description-note', 'check-details'];
+const panelIds = ['checks', 'description-title', 'description-text', 'description-note', 'check-details', 'read-more'];
 const panel = Object.fromEntries(panelIds.map((id) => [id, new Element(id === 'check-details' ? 'div' : 'p')]));
 const tracking = new Element('section'), broadcast = new Element('section');
 const byPageId = {'tracker-root': root, ...(obs ? {} : {'checks-root': checksRoot, tracking, broadcast, ...panel})};

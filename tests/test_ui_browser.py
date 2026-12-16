@@ -445,6 +445,8 @@ def test_moved_dump_offers_game_files_but_keeps_saved_seeds_available(browser_pa
 
 
 def test_reading_strip_keeps_help_and_correction_at_the_keyboard_target(browser_page, tmp_path):
+    from copy import deepcopy
+
     from clawshot.app.preferences import Preferences
     from clawshot.ui.server import Application
 
@@ -452,14 +454,16 @@ def test_reading_strip_keeps_help_and_correction_at_the_keyboard_target(browser_
     page.set_viewport_size({"width": 1280, "height": 720})
     expect = playwright.expect
     with running_server(Application(preferences=Preferences(tmp_path / "paths.json"))) as server:
+        long_help = "Read this example to the end. " * 120 + "Last line of the example."
 
-        def schema(route):
-            data = server.app.call("GET", "schema", {})
-            fee = next(row for row in data["schema"] if row["key"] == "scrub_price")
-            fee["note"] = "Applies to every offer."
-            route.fulfill(json=data)
-
-        page.route("**/api/schema", schema)
+        data = deepcopy(server.app.call("GET", "schema", {}))
+        shuffle = next(row for row in data["schema"] if row["key"] == "shuffle")
+        boss = next(choice for choice in shuffle["options"] if choice["value"] == "BossHeart")
+        boss["help"] = long_help
+        fee = next(row for row in data["schema"] if row["key"] == "scrub_price")
+        fee["note"] = "Applies to every offer."
+        reason = data["inactive"]["scrub_price"]
+        page.route("**/api/schema", lambda route: route.fulfill(json=data))
         page.goto(server.origin + server.prefix + "#settings")
         page.locator("#release-consent-no").click()
         expect(page.locator("#release-consent-dialog")).to_be_hidden()
@@ -470,12 +474,12 @@ def test_reading_strip_keeps_help_and_correction_at_the_keyboard_target(browser_
         keyboard.press("ArrowDown")
         expect(page.locator("#seed")).to_be_focused()
         expect(page.locator("#start-job")).to_be_in_viewport(ratio=1)
-        card = page.locator('[data-control="option-shuffle-4"]')
+        card = page.locator('.shuffle-card:has(input[value="BossHeart"])')
         card.focus()
         keyboard.press("F1")
         panel = page.locator("#description")
         expect(panel).to_be_focused()
-        expect(panel).to_contain_text("King Dodongo")
+        expect(panel.locator("#description-text")).to_have_text(long_help)
         assert panel.evaluate("el => el.scrollHeight > el.clientHeight")
         heading = panel.locator("#description-title")
         expect(heading).to_have_text("Boss heart containers · Shuffled")
@@ -485,19 +489,26 @@ def test_reading_strip_keeps_help_and_correction_at_the_keyboard_target(browser_
             "return p.scrollTop + p.clientHeight >= p.scrollHeight - 1; }"
         )
         expect(heading).to_be_in_viewport(ratio=1)
+        shot(page, "synthetic-long-help.png")
         keyboard.press("Escape")
         keyboard.press("Enter")
         keyboard.press("F1")
         expect(heading).to_have_text("Boss heart containers · Vanilla")
         keyboard.press("Escape")
         expect(card).to_be_focused()
+        tab = page.locator("[data-screen=settings]")
+        tab.focus()
+        keyboard.press("F1")
+        expect(panel).to_be_focused()
+        keyboard.press("Escape")
+        expect(tab).to_be_focused()
         fee = page.locator('[data-setting="scrub_price"]')
         fee.focus()
-        expect(fee).to_contain_text("Choose Fixed fee")
+        expect(fee).to_contain_text(reason)
         expect(fee).to_contain_text("Applies to every offer.")
         page.locator("#read-more").click()
         expect(panel).to_contain_text("Applies to every offer.")
-        expect(panel).to_contain_text("Choose Fixed fee")
+        expect(panel).to_contain_text(reason)
         keyboard.press("Escape")
         expect(fee).to_be_focused()
         page.locator('[data-fold="Starting inventory"] > summary').press("Enter")
@@ -573,3 +584,76 @@ def test_checks_keep_two_area_columns_and_return_focus_from_details(browser_page
                 assert columns == 2
             page.keyboard.press("Escape")
             playwright.expect(row).to_be_focused()
+
+
+@pytest.mark.parametrize("hover_shop", [False, True], ids=["parked", "hover-shop"])
+def test_check_details_keep_the_keyboard_mark_target(browser_page, hover_shop):
+    from test_tracker_logic_ui import snapshot
+
+    page = browser_page
+    page.set_viewport_size({"width": 1280, "height": 720})
+    snap = snapshot()
+    page.route("**/api/tracker", lambda route: route.fulfill(json=snap))
+    page.route("**/api/tracker-mark", lambda route: route.fulfill(json=snap))
+    with running_server() as server:
+        page.goto(server.origin + server.prefix + "#checks")
+        page.locator("#release-consent-no").click()
+        page.locator("#release-consent-dialog").wait_for(state="hidden")
+        adult = page.locator("[data-check='Adult Chest']")
+        adult.wait_for()
+        page.mouse.move(492, 287)  # The second area moves under this point when the side panel opens.
+        adult.focus()
+        page.keyboard.press("F1")
+        playwright.expect(page.locator("#description")).to_be_focused()
+        if hover_shop:
+            page.locator("[data-check='Shop Item']").hover()
+        page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done())))")
+        playwright.expect(page.locator("#description-title")).to_have_text("Adult Chest")
+        playwright.expect(page.locator("#check-details")).to_contain_text("Field")
+        shot(page, "reading-hover.png" if hover_shop else "reading-parked.png")
+        page.keyboard.press("Escape")
+        playwright.expect(adult).to_be_focused()
+        playwright.expect(page.locator("#description-title")).to_have_text("Adult Chest")
+        with page.expect_request("**/api/tracker-mark") as mark:
+            page.keyboard.press("Enter")
+        assert mark.value.post_data_json == {"check": "Adult Chest", "marked": True}
+
+
+def test_checks_restore_the_filter_and_clear_details_of_hidden_rows(browser_page):
+    from test_tracker_logic_ui import snapshot
+
+    page = browser_page
+    snap = snapshot()
+    snap["state"]["areas"][0]["checks"][0]["where"] = "Beside the tree."
+    page.route("**/api/tracker", lambda route: route.fulfill(json=snap))
+    with running_server() as server:
+        page.goto(server.origin + server.prefix + "#checks")
+        page.locator("#release-consent-no").click()
+        page.locator("#release-consent-dialog").wait_for(state="hidden")
+        child = page.locator("[data-check='Child Chest']")
+        age = page.locator("#tracker-age")
+        title = page.locator("#description-title")
+        text = page.locator("#description-text")
+        details = page.locator("#check-details")
+        child.focus()
+        age.focus()
+        page.keyboard.press("F1")
+        playwright.expect(details).to_be_visible()
+        page.keyboard.press("Escape")
+        playwright.expect(age).to_be_focused()
+        for action in ("fold", "filter"):
+            child.focus()
+            playwright.expect(title).to_have_text("Child Chest")
+            playwright.expect(text).to_have_text("Beside the tree.")
+            if action == "fold":
+                page.get_by_role("button", name="Collapse all").click()
+            else:
+                age.select_option("adult")
+                page.locator("#tracker-show").select_option("logic")
+            playwright.expect(child).to_be_hidden()
+            playwright.expect(title).to_have_text("Checks")
+            playwright.expect(text).not_to_contain_text("Beside the tree.")
+            playwright.expect(details).to_be_empty()
+            shot(page, f"hidden-{action}.png")
+            if action == "fold":
+                page.get_by_role("button", name="Expand all").click()

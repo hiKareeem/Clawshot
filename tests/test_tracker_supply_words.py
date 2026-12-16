@@ -56,7 +56,7 @@ def supply_snapshot(contents=("Empty",), *, item="Blue Fire", letter=True):
 @pytest.mark.parametrize("contents", [("Empty",), ("Fairy",), ("Letter", "Empty")])
 def test_blue_fire_names_the_bottle_and_local_source_without_unneeded_letter_route(tmp_path, contents):
     snap, name = supply_snapshot(contents)
-    rendered = tab(tmp_path, snap, preferences={"age": "adult"}, actions=[{"check": name, "event": "pointerover"}])
+    rendered = tab(tmp_path, snap, preferences={"age": "adult"}, actions=[{"check": name, "event": "pointermove"}])
     words = rendered["details"]["rows"]["Needs supplies"]
     assert "Need Blue Fire carried in a bottle. Bottle available: yes (empty it first if needed)." in words
     assert "Supply: collect in the Ice Cavern's map room, as adult." in words
@@ -70,7 +70,7 @@ def test_blue_fire_names_the_bottle_and_local_source_without_unneeded_letter_rou
 
 def test_letter_only_bottle_explains_how_to_free_it_without_claiming_usable_stock(tmp_path):
     snap, name = supply_snapshot(("Letter",))
-    rendered = tab(tmp_path, snap, actions=[{"check": name, "event": "pointerover"}])
+    rendered = tab(tmp_path, snap, actions=[{"check": name, "event": "pointermove"}])
     words = rendered["details"]["rows"]["Needs supplies"]
     assert "Need Blue Fire carried in a bottle. Bottle available: no." in words
     assert "Deliver Ruto's Letter to King Zora to free its bottle (Zora's Domain, as child)." in words
@@ -84,7 +84,7 @@ def test_no_bottle_keeps_an_unreachable_check_out_of_logic(tmp_path):
     entry = snap["state"]["areas"][0]["checks"][0]
     entry["in_logic"] = dict.fromkeys(("child", "adult", "either"), False)
     entry.pop("assumed_sources")
-    rendered = tab(tmp_path, snap, actions=[{"check": name, "event": "pointerover"}])
+    rendered = tab(tmp_path, snap, actions=[{"check": name, "event": "pointermove"}])
     assert "Needs supplies" not in rendered["details"]["rows"]
     assert classes(rendered)[name]["markers"] == ["tracker-state tracker-state-out-of-logic"]
 
@@ -93,13 +93,13 @@ def test_unread_bottle_slots_are_unknown_not_a_claim_that_a_bottle_is_owned(tmp_
     snap, name = supply_snapshot()
     cell = next(cell for cell in snap["state"]["items"] if cell["id"] == "bottles")
     cell.update(held=None, contents=None, count=None, tier=None)
-    rendered = tab(tmp_path, snap, actions=[{"check": name, "event": "pointerover"}])
+    rendered = tab(tmp_path, snap, actions=[{"check": name, "event": "pointermove"}])
     assert "Bottle available: unknown in this save" in rendered["details"]["body"]
 
 
 def test_bugs_name_the_container_and_player_facing_source(tmp_path):
     snap, name = supply_snapshot(item="Bugs", letter=False)
-    rendered = tab(tmp_path, snap, actions=[{"check": name, "event": "pointerover"}])
+    rendered = tab(tmp_path, snap, actions=[{"check": name, "event": "pointermove"}])
     words = rendered["details"]["rows"]["Needs supplies"]
     assert "Need Bugs carried in a bottle. Bottle available: yes" in words
     assert "Supply: collect in Zora's River, as child." in words
@@ -130,7 +130,7 @@ def test_each_source_renders_without_raw_region_or_rule_names(tmp_path):
             for event in resources
         ]
     }
-    rendered = tab(tmp_path, snap, actions=[{"check": name, "event": "pointerover"}])
+    rendered = tab(tmp_path, snap, actions=[{"check": name, "event": "pointermove"}])
     words = rendered["details"]["rows"]["Needs supplies"]
     for event, place in zip(resources, places, strict=True):
         if event.name not in ("Deliver Letter", "Sell Big Poe"):
@@ -151,7 +151,7 @@ def test_bought_blue_fire_uses_the_same_bottle_wording_and_keeps_price_and_budge
     snap["state"]["areas"][0]["checks"][0]["assumed_sources"] = {
         "either": [{"item": "Buy Blue Fire", "sources": [source]}]
     }
-    rendered = tab(tmp_path, snap, actions=[{"check": name, "event": "pointerover"}])
+    rendered = tab(tmp_path, snap, actions=[{"check": name, "event": "pointermove"}])
     words = rendered["details"]["rows"]["Needs supplies"]
     assert "Need Blue Fire carried in a bottle. Bottle available: yes" in words
     assert "buy at the Zora Shop · 300 rupees (wallet capacity), as adult" in words
@@ -162,5 +162,5 @@ def test_an_unread_owned_bottle_content_is_not_claimed_to_be_refillable(tmp_path
     snap, name = supply_snapshot()
     cell = next(cell for cell in snap["state"]["items"] if cell["id"] == "bottles")
     cell["contents"][0]["content"] = None
-    rendered = tab(tmp_path, snap, actions=[{"check": name, "event": "pointerover"}])
+    rendered = tab(tmp_path, snap, actions=[{"check": name, "event": "pointermove"}])
     assert "Bottle available: unknown in this save" in rendered["details"]["body"]
