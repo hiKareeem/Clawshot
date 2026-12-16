@@ -48,6 +48,11 @@ def test_trade_choice_admits_child_only_and_refuses_missing_gifts_until_correcte
             expect(choice).to_have_value(mode)
             if mode == "child":
                 choice.scroll_into_view_if_needed()
+                page.locator('[data-setting="shuffle_trade_items"]').hover()
+                description = page.locator("#description-text")
+                expect(description).to_contain_text("Only the child trade chain is available")
+                expect(description).to_contain_text("The adult trade chain is not available yet")
+                assert len(description.inner_text()) < 400
                 shot(page, "trade-items-child.png")
         with page.expect_response("**/api/settings") as response:
             gift.click()

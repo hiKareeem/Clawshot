@@ -45,7 +45,7 @@ label = "Trade items anywhere (experimental)"
 kind = "choice"
 choices = ["off", "child"]
 group = "Items"
-help = "Shuffle child Cucco and Zelda's Letter. Choose each held item from the quick-select strip, without Egg hatching. Adult and both-family shuffles are unavailable until Claim Check receipt is repaired and played."
+help = "Only the child trade chain is available. Shuffle the Cucco and Zelda's Letter, then choose each held item in the RB quick-select strip. There is no Egg or hatching wait. The adult trade chain is not available yet. Off by default; needs shuffled chests and gifts."
 enabled_when = [
     { key = "shuffle", contains = "Chest", reason = "Shuffle chests to move trade items." },
     { key = "shuffle", contains = "Gift", reason = "Shuffle gifts to move trade items." },

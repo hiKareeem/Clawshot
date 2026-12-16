@@ -519,15 +519,17 @@ native checks. Gift shuffle still changes Biggoron's final reward, which require
 the native Claim Check.
 
 **Trade items anywhere (experimental)** (`shuffle_trade_items`, CLI
-`--shuffle-trade-items`) offers `off` and `child`; the default is `off`, and child
-needs shuffled chests and gifts. Child shuffles Cucco and Zelda's Letter directly,
-without an Egg or duplicate hatch reward. Malon gives only her assigned reward.
+`--shuffle-trade-items`) offers `off` and `child`; the default is `off`.
+**Only the child trade chain is available. The adult trade chain is not available
+yet.** Child needs shuffled chests and gifts, and shuffles Cucco and Zelda's
+Letter directly, without an Egg or hatching wait. Malon gives only her assigned reward.
 Choose held trade items in the **RB quick-select strip** (By Type or Recently
 Selected); the Items grid does not expand or borrow native equipment cells.
 Recipients retain their actual-item, age and access requirements. English get
-messages and captions are adjusted in USen/EUen only. Adult and both are refused
-until the separate Claim Check receipt fault is repaired and played.
-See [Cucco acceptance and the held/lift boundary](../plans/rounds/r31-trade-cucco.md).
+messages and captions are adjusted in USen/EUen only. Adult and both-family
+requests are refused. The child chest-Cucco/Talon and guard-bribe rows passed on
+Longshot 4.1.0 on 16 December 2026; see the
+[played scope and limits](../plans/rounds/r31-trade-cucco.md).
 
 The Gerudo Membership Card stays at the captain under every preset and setting, never in the
 shuffled pool. Rescue four carpenters normally, or one with [Fast Fortress](#gerudo-fortress-carpenters),

@@ -13,6 +13,17 @@ maintainer authorized the prepared child-only lift. Public choices are now
 Adult and both-family requests remain refused at the shared settings boundary
 until the separate Claim Check receipt fault is repaired and played.
 
+Kareem, 16 December, answering whether the child-only choice should be selectable
+in 0.3.14, off by default, verbatim:
+
+> Yeah, enabled if Child Trade shuffle is enabled, or we can just bundle it with Adult Trade shuffle once that's figured out.
+
+**Maintainer interpretation, labelled separately from the quote:** proceed with
+the selectable child-only option, off by default; direct Cucco receipt applies
+whenever child trade is selected. Kareem also offered holding it until the adult
+chain is ready. The maintainer chose the former and told him so; if he corrects
+that interpretation, the admission lift stays unmerged. Adult/both remain refused.
+
 Private child packets use a test-only settings subclass that overrides only the
 admission hook. The selected family remains set throughout every other constructor
 check, including the Chest+Gift dependency. Pool preparation, source transactions,
@@ -188,3 +199,10 @@ refused regardless of these child passes.
   change is part of admission; no new native whole-output comparison or dump run
   was performed on this lift. The held 356-file and 56-case proofs remain the
   earlier native evidence.
+
+Player-word follow-up: the app help is **262 characters**, below the 400-character
+cap, and explicitly says that only the child chain is available and the adult
+chain is not available yet. The headless help-panel assertion and scoped
+settings/admission checks passed **88 cases** at `-n 2`; Ruff passed for the
+changed UI test. The viewed child screenshot shows the actual help panel.
+Whole-suite collect-only still reports **10,588 tests**, exit zero.
