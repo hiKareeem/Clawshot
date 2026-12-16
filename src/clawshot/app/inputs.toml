@@ -3,7 +3,7 @@ label = "Your game"
 help = "Only your game files are required. Choose an extracted romfs folder, a full .nup or an .nx. Hookshot or Longshot is optional and is used only by Play."
 note = "Checking game files never starts the game. Emulator players can skip Hookshot and Longshot."
 [settings]
-label = "Settings"
+label = "Seed settings"
 help = "Choose where rewards can move and which world options to use. Recommended gives you the standard test setup; Defaults restores the original generator options."
 note = "Options that are not ready stay visible and explain why you cannot use them."
 [generate]
@@ -64,3 +64,16 @@ note = "A seed with missing information or changed files is shown with a reason 
 label = "Copy to my emulator"
 help = "Choose your emulator's mod folder for this game once. Copy this seed there as real folders; an existing copy is never replaced."
 note = "Back up your emulator saves first: an emulator uses your normal saves. Enable only this seed in the emulator."
+
+[tracking]
+label = "Tracker & saves"
+help = "Leave Save folder empty for this seed’s own Play saves. For an emulator, choose the folder containing its save slots."
+note = "Tracking reads saves without changing them. Choose a slot on Tracker."
+[broadcast]
+label = "OBS Browser Source"
+help = "Keep Clawshot open while streaming. OBS shows saved progress, never check locations or warnings."
+note = "The link is private. Reset it only if you want to stop the previous link working."
+[startup]
+label = "Startup"
+help = "These choices apply on this computer only. They aren’t included in settings you share."
+note = "Reopening a seed does not launch the game or turn on spoilers."

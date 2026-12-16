@@ -23,11 +23,12 @@
         <kbd>Q</kbd
         ><button data-screen="game" class="selected" aria-current="page">
           Game</button
-        ><button data-screen="settings">Settings</button
+        ><button data-screen="settings">Seed settings</button
         ><button data-screen="generate">Generate</button
         ><button data-screen="seeds">My seeds</button
         ><button data-screen="tracker">Tracker</button
-        ><button data-screen="checks">Checks</button><kbd>E</kbd>
+        ><button data-screen="checks">Checks</button
+        ><button data-screen="app">App settings</button><kbd>E</kbd>
       </nav>
       <span class="local-badge">Local · no game files shared</span>
     </header>
@@ -143,7 +144,7 @@
         </section>
         <section id="settings" class="screen" hidden>
           <div class="heading">
-            <h1>Settings</h1>
+            <h1>Seed settings</h1>
             <p>Choose what to shuffle, or replay a settings string.</p>
           </div>
           <h2 class="section-title">Share settings</h2>
@@ -169,26 +170,6 @@
           <p class="help" id="settings-state" aria-live="polite">
             The same generator version and seed are needed for replay.
           </p>
-          <h2 class="section-title">Clawshot updates</h2>
-          <div class="menu-row">
-            <label for="release-update-toggle">Check for new versions at startup</label>
-            <div class="value-cell">
-              <input id="release-update-toggle" type="checkbox" aria-describedby="release-update-status release-update-privacy" />
-              <span id="release-update-status" role="status"></span>
-            </div>
-          </div>
-          <p class="help" id="release-update-privacy">
-            One request to GitHub at most once a day. No player, game or seed data is sent.
-            Nothing is downloaded or installed. This app preference does not change seeds.
-          </p>
-          <div class="menu-row">
-            <label for="tracker-reopen">Reopen my last seed when Clawshot starts</label>
-            <div class="value-cell">
-              <input id="tracker-reopen" type="checkbox" disabled aria-describedby="tracker-reopen-help" />
-              <span id="tracker-reopen-help">Tracker, Checks and OBS will follow the same seed, save folder and slot. Settings still starts on Recommended.</span>
-            </div>
-          </div>
-          <p class="help" id="tracker-preference-warning" role="status" hidden></p>
           <section id="preset-area" class="preset-area" aria-labelledby="preset-heading">
             <h2 id="preset-heading" class="section-title" tabindex="-1" data-word="heading"></h2>
             <p class="help" data-word="help"></p>
@@ -293,11 +274,62 @@
           data-help-title="Tracker"
           data-help="Read this seed’s saved inventory, dungeon keys and collection progress. No unvisited reward is shown unless you explicitly enable location spoilers."
           data-help-note="Save in the game to update. Longshot and emulator players can choose another save folder. OBS uses the same tracker without controls.">
+          <div class="tracker-jumps">
+            <button data-pref="tracking">Tracker &amp; saves</button>
+            <button data-pref="broadcast">OBS</button>
+          </div>
           <div id="tracker-root"></div>
         </section>
         <!-- No data-help: the side panel keeps the selected check's details. -->
         <section id="checks" class="screen" hidden>
           <div id="checks-root"></div>
+        </section>
+        <div id="no-seed">
+          <h2 class="section-title">No seed selected</h2>
+          <p>Choose a seed in My seeds, then use Tracker &amp; saves to start tracking it.</p>
+          <div class="result-actions">
+            <button data-next="seeds" class="primary">My seeds</button>
+            <button data-pref="tracking">Tracker &amp; saves</button>
+            <button data-next="generate">Make a seed</button>
+          </div>
+        </div>
+        <section id="app" class="screen" hidden>
+          <div class="heading"><h1>App settings</h1></div>
+          <div class="preferences" role="group" aria-label="App settings">
+            <button data-pref="tracking" aria-pressed="true">Tracker &amp; saves</button>
+            <button data-pref="broadcast" aria-pressed="false">OBS</button>
+            <button data-pref="startup" aria-pressed="false">Startup</button>
+          </div>
+          <section id="tracking" data-options>
+            <h2 class="section-title">Tracker &amp; saves</h2>
+            <p class="help">Choose a seed output folder and, for emulator saves, your save folder.</p>
+          </section>
+          <section id="broadcast" data-options hidden>
+            <h2 class="section-title">OBS Browser Source</h2>
+            <p class="help">After changing appearance, copy the updated URL into OBS.</p>
+          </section>
+          <section id="startup" data-options hidden>
+            <h2 class="section-title">Startup</h2>
+            <div class="menu-row">
+              <label for="release-update-toggle">Check for new versions at startup</label>
+              <div class="value-cell">
+                <input id="release-update-toggle" type="checkbox" aria-describedby="release-update-status release-update-privacy" />
+                <span id="release-update-status" role="status"></span>
+              </div>
+            </div>
+            <p class="help" id="release-update-privacy">
+              One request to GitHub at most once a day. No player, game or seed data is sent.
+              Nothing is downloaded or installed. This app preference does not change seeds.
+            </p>
+            <div class="menu-row">
+              <label for="tracker-reopen">Reopen my last seed when Clawshot starts</label>
+              <div class="value-cell">
+                <input id="tracker-reopen" type="checkbox" disabled aria-describedby="tracker-reopen-help" />
+                <span id="tracker-reopen-help">Tracker, Checks and OBS will follow the same seed, save folder and slot. Seed settings still starts on Recommended.</span>
+              </div>
+            </div>
+            <p class="help" id="tracker-preference-warning" role="status" hidden></p>
+          </section>
         </section>
       </main>
       <aside class="side-panel">
@@ -392,7 +424,7 @@
         No player, game or seed data is sent. Nothing is downloaded or installed.
       </p>
       <p>GitHub sees standard connection information, such as your IP address.</p>
-      <p>You can change your answer in Settings → Clawshot updates.</p>
+      <p>You can change your answer in App settings → Startup.</p>
       <div class="result-actions">
         <button id="release-consent-no" autofocus>No</button>
         <button id="release-consent-yes">Yes</button>

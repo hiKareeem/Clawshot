@@ -92,7 +92,7 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
   **Versions → Previous launcher files → Clean up** removes old builds and caches, including that dump.
   See [Longshot's migration guide](https://longshot.magicbean.dev/saves/#moving-from-launcher-1x).
 
-- **Settings:** Defaults restores generator defaults. Recommended selects Chest, Shop, Gift,
+- **Seed settings:** Defaults restores generator defaults. Recommended selects Chest, Shop, Gift,
   Scrub and BossHeart, with the remaining generator defaults. Every control and choice comes
   from the app schema. Cards explain their coverage and actual gameplay evidence. Unavailable
   choices remain visible with a reason. **Excluded locations**, **Starting inventory** and **Advanced**
@@ -103,7 +103,7 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
   dimmed, retaining their values for later reactivation. Changes update the versioned share string;
   paste under **Share settings** at the top and press **Apply** to do the reverse. If the string is
   refused, the reason appears beside it and the text stays there for correction. Copy copies it, or selects it with keyboard-copy instructions if
-  permission is denied. **Clawshot updates** on Settings is an app preference, not a seed setting:
+  permission is denied. **Check for new versions at startup** under **App settings → Startup** is an app preference:
   settings strings never include it ([update check](#update-check)).
   **Copy for Discord** (here and under Seed created) copies the same string inside single backticks.
   Discord reads text between two `_` as italics and drops them, which breaks a pasted string; inside
@@ -137,7 +137,7 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
 - **Tracker:** saved inventory, tiers and keys held/found per dungeon, with automatic save refresh
   and a compact, control-free OBS view. Default mode hides unvisited location rewards.
   By default, choose a seed again after a restart. To pick up where you left off, turn on
-  **Reopen my last seed when Clawshot starts** at the top of **Settings**. Tracker, Checks and
+  **Reopen my last seed when Clawshot starts** under **App settings → Startup**. Tracker, Checks and
   OBS follow the last seed you tracked with the same save folder and slot choice. This does not
   start the game or load the seed's settings: Settings still starts on **Recommended**.
   Checks remembers the age, which checks to show, whether to hide finished areas and which areas
@@ -233,7 +233,7 @@ The app's first start asks **May Clawshot check for new versions when it starts?
 > GitHub sees standard connection information, such as your IP address.
 
 Until you answer, nothing is checked. Either answer is remembered and takes effect at once; change it any
-time under **Settings → Clawshot updates → Check for new versions at startup**. This is an app
+time under **App settings → Startup → Check for new versions at startup**. This is an app
 preference, saved in your user configuration (`paths.json`, beside your remembered folders), not a seed
 setting: it is not in settings strings and changes no seed.
 

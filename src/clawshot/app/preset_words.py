@@ -34,7 +34,7 @@ WORDS = {
         "or choose “Use these settings in this version” to reuse just the settings."
     ),
     "seed_warning": "The same seed number will make a different seed than the old version did.",
-    "shared_guidance": "To reuse only these settings, open Settings and choose “Use these settings in this version”.",
+    "shared_guidance": "For settings only, open Seed settings and choose “Use these settings in this version”.",
     "carried": "Settings carried over from Clawshot {version}.",
     "report_heading": "Settings carried over",
     "lost_heading": "Not carried over",

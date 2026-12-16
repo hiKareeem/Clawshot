@@ -119,7 +119,8 @@ const documentElement = new Element('html');
 const checksRoot = new Element('div');
 const panelIds = ['checks', 'description-title', 'description-text', 'description-note', 'check-details'];
 const panel = Object.fromEntries(panelIds.map((id) => [id, new Element(id === 'check-details' ? 'div' : 'p')]));
-const byPageId = {'tracker-root': root, ...(obs ? {} : {'checks-root': checksRoot, ...panel})};
+const tracking = new Element('section'), broadcast = new Element('section');
+const byPageId = {'tracker-root': root, ...(obs ? {} : {'checks-root': checksRoot, tracking, broadcast, ...panel})};
 const document = {
   body, documentElement,
   getElementById: (id) => byPageId[id] ?? null,
@@ -162,7 +163,7 @@ const context = {
   const settle = async () => {
     for (let turn = 0; turn < 20; turn++) await new Promise((resolve) => setImmediate(resolve));
   };
-  const all = () => [...root.descendants(), ...checksRoot.descendants()];
+  const all = () => [root, checksRoot, tracking, broadcast].flatMap(el => el.descendants());
   const byId = (id) => all().find((el) => el.id === id);
   for (const action of actions) {
     const target = action.id

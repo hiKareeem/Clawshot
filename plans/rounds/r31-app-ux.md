@@ -87,3 +87,7 @@ string again. Older versions name the version and the separate action for reusin
 
 **My seeds** has its own tab. Play and the launch target come before sharing and spoilers. Viewing a seed
 leaves the next draft alone. Compare `slice-3/index.html` (one minute).
+
+**Tracker** opens on saved progress. Keep Slot beside it. The folder and spoiler choices, OBS setup and
+startup preferences are in **App settings**. Empty Checks no longer offers mark removal. Compare
+`slice-5/index.html` (one minute).

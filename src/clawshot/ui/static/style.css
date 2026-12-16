@@ -84,10 +84,10 @@ nav {
   gap: 2px;
 }
 nav button {
-  min-width: 105px;
+  min-width: 0;
   height: 51px;
-  font: 600 21px var(--serif);
-  padding: 0 15px;
+  font: 600 clamp(16px, 1.55vw, 21px) var(--serif);
+  padding: 0 clamp(8px, 1vw, 18px);
   border: 0;
   background: transparent;
   color: var(--ink);
@@ -842,9 +842,8 @@ dialog p {
     padding-left: 12px;
   }
   nav button {
-    min-width: 75px;
-    padding: 0 12px;
-    font-size: 19px;
+    padding: 0 7px;
+    font-size: 15px;
   }
   nav kbd {
     margin: 0 7px;
@@ -861,6 +860,21 @@ dialog p {
   .side-panel {
     padding: 150px 18px 18px;
   }
+}
+#no-seed {
+  display: none;
+}
+.main-panel:has(.screen:not([hidden]) > [data-empty="true"]) #no-seed {
+  display: block;
+}
+.preferences {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.preferences [aria-pressed="true"] {
+  background: var(--selected);
+  box-shadow: inset 3px 0 var(--amber);
 }
 @media (max-width: 700px) {
   body {
@@ -883,6 +897,7 @@ dialog p {
     height: auto;
     justify-content: center;
   }
+  nav button { height: 34px; }
   .workspace {
     grid-template-columns: 1fr;
   }

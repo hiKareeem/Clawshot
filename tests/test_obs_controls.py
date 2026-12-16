@@ -150,11 +150,13 @@ const body = new Element('body');
 const root = new Element('main');
 if (obs) body.dataset.tracker = 'obs';
 body.append(root);
+const tracking = new Element('section'), broadcast = new Element('section');
+if (!obs) body.append(tracking, broadcast);
 const documentElement = new Element('html');
 const document = {
   body, documentElement,
   get activeElement() { return focused; },
-  getElementById: (id) => (id === 'tracker-root' ? root : null),
+  getElementById: (id) => ({'tracker-root': root, tracking, broadcast})[id] ?? null,
   createElement: (tag) => new Element(tag),
   createTextNode: (text) => new Element('#text', text),
 };

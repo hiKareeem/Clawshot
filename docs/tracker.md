@@ -20,7 +20,7 @@ check has not been checked in a newly generated seed with **Gold Skulltula token
 ## Start tracking
 
 1. Generate a seed, or **View seed** on the **My seeds** tab.
-2. Open **Tracker** and press **Use selected seed**. Alternatively Browse to, or paste, the
+2. Open **App settings → Tracker & saves** and press **Use selected seed**. Alternatively Browse to, or paste, the
    seed's output folder and press **Track seed**. Both `output/seed/spoiler.json` and a raw
    generator folder containing `spoiler.json` are accepted.
 3. Leave **Save folder** empty for this seed's own Play saves (`output/profile/saves` on Longshot 4,
@@ -30,7 +30,7 @@ check has not been checked in a newly generated seed with **Gold Skulltula token
    and names the folder it is watching; items, keys and checks fill in about a second after the first
    save.
 4. The newest `slot_NN/progress.sav` by modification time is selected automatically. Use
-   **Slot** to pin another slot; choose **Newest saved slot** to follow the newest again.
+   **Slot** on Tracker to pin another slot; choose **Newest saved slot** to follow the newest again.
 5. Save in the game. The page polls once a second and updates without reloading. This is
    saved progress, not live process memory: unsaved pickups will not appear yet.
 
@@ -382,7 +382,7 @@ but other changes can still leave an entrance broken even if the seed generates.
 
 ## OBS Browser Source
 
-1. Configure the Tracker tab and keep Clawshot running.
+1. Set up the tracker, open **App settings → OBS** and keep Clawshot running.
 2. Choose **OBS item labels**, **OBS columns** (Auto or 1–8), **OBS dungeon names**,
    **Transparent OBS background** and, under **OBS shows**, the sections to show, then **Copy URL**.
    These OBS-only controls do not change the in-app tracker layout.
@@ -399,9 +399,9 @@ beside Clawshot's folder preferences, outside the app, so restarting, updating o
 seed does not replace it. Do not publish the link or paste it into a public chat.
 
 By default, after a restart OBS says **Choose a seed in the app** until you choose one in Tracker.
-Turn on **Settings → Reopen my last seed when Clawshot starts** to have Tracker, Checks and OBS
+Turn on **App settings → Startup → Reopen my last seed when Clawshot starts** to have Tracker, Checks and OBS
 follow the last seed you tracked, with the same save folder and slot choice. **Newest saved slot**
-still follows the newest save. Spoilers stay off and Settings starts on **Recommended**.
+still follows the newest save. Spoilers stay off and Seed settings starts on **Recommended**.
 If Clawshot can't reopen the seed, Tracker tells you once and OBS waits for you to choose a seed.
 Clawshot keeps these choices in `tracker.json` beside your folder preferences. Turning the option
 off forgets the seed and save selection for next time, not your Checks choices.

@@ -180,7 +180,10 @@ function supplySourcePlace(name) {
   const VANILLA_KEY = "clawshot.tracker.vanilla";
   const collapsed = new Set();
   const reopen = document.getElementById("tracker-reopen");
-  let idleMessage = "Use selected seed, or choose a seed output and Track seed.";
+  const tracking = document.getElementById("tracking");
+  const broadcast = document.getElementById("broadcast");
+  const feedback = node("p", "tracker-status");
+  let idleMessage = "";
   let restoredSlot = null, saving = Promise.resolve();
   function preferenceWarning(message) {
     for (const id of ["tracker-preference-warning", "checks-preference-warning"]) {
@@ -254,7 +257,7 @@ function supplySourcePlace(name) {
         try {
           const data = await request("tracker-browse", {kind});
           if (data.path) input.value = data.path;
-        } catch (error) { status.textContent = error.message; }
+        } catch (error) { feedback.textContent = error.message; }
       });
       row.append(caption, input, browse);
       controls.append(row);
@@ -280,7 +283,8 @@ function supplySourcePlace(name) {
     slotSelect.addEventListener("change", configure);
     const slotLabel = node("label", "", "Slot ");
     slotLabel.append(slotSelect);
-    actions.append(apply, useSelected, slotLabel);
+    actions.append(apply, useSelected);
+    heading.append(slotLabel);
     controls.append(actions);
     const flags = node("div", "tracker-options");
     reveal = checkbox(flags, "Show locations and entrances (spoilers)", false);
@@ -293,7 +297,8 @@ function supplySourcePlace(name) {
     });
     iconToggle = checkbox(flags, "Local item icons", true);
     iconToggle.addEventListener("change", () => { icons = iconToggle.checked; lastRevision = ""; updateObs(); refresh(); });
-    controls.append(flags);
+    feedback.setAttribute("role", "status");
+    controls.append(feedback, flags);
     const obsFlags = node("div", "tracker-options tracker-obs-options");
     transparent = checkbox(obsFlags, "Transparent OBS background", false);
     transparent.addEventListener("change", updateObs);
@@ -319,7 +324,9 @@ function supplySourcePlace(name) {
         updateObs();
       });
     }
-    controls.append(obsFlags, sectionRow);
+    const copyStatus = node("p", "tracker-status");
+    copyStatus.setAttribute("role", "status");
+    broadcast.append(obsFlags, sectionRow);
     const obs = node("div", "tracker-obs-link");
     const obsLabel = node("label");
     obsUrl = node("input");
@@ -330,14 +337,14 @@ function supplySourcePlace(name) {
     copy.type = "button";
     copy.id = "tracker-obs-copy";
     copy.addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(obsUrl.value); status.textContent = "OBS URL copied"; }
-      catch { obsUrl.focus(); obsUrl.select(); status.textContent = "Press Ctrl+C or Command+C to copy"; }
+      try { await navigator.clipboard.writeText(obsUrl.value); copyStatus.textContent = "OBS URL copied"; }
+      catch { obsUrl.focus(); obsUrl.select(); copyStatus.textContent = "Press Ctrl+C or Command+C to copy"; }
     });
     obs.append(obsLabel, obsUrl, copy);
-    controls.append(obs);
-    obsLink = obsControls(controls, [obsFlags, sectionRow, obs], obsLabel, copy);
+    broadcast.append(obs, copyStatus);
+    obsLink = obsControls(broadcast, [obsFlags, sectionRow, obs], obsLabel, copy, copyStatus);
     controls.addEventListener("submit", (event) => { event.preventDefault(); configure(); });
-    root.append(controls);
+    tracking.append(controls);
     obsLink.load();
   }
   root.append(status, warnings, content);
@@ -355,7 +362,7 @@ function supplySourcePlace(name) {
   entranceList.hidden = true;
   let legend = null, lastAreas = [];
   if (checksRoot) {
-    checksHeading.append(node("h1", "", "Checks"), node("p", "", "Choose a seed on the Tracker tab."));
+    checksHeading.append(node("h1", "", "Checks"), node("p"));
     const bar = node("div", "tracker-options tracker-logic-controls");
     ageSelect = select(bar, "In logic for", "tracker-age",
       [["either", "Either age"], ["save", "Follow save"], ["child", "Child"], ["adult", "Adult"]], "either");
@@ -428,7 +435,7 @@ function supplySourcePlace(name) {
   }
   // The app's controls for the OBS link service (GET obs, POST obs-*); every new word is the service's own.
   // ``appearance`` (the OBS option rows and the URL row) shows only while this app runs that service.
-  function obsControls(controls, appearance, label, copy) {
+  function obsControls(controls, appearance, label, copy, copyStatus) {
     let service = null, saved = "", layoutWanted = null, busy = false, queue = Promise.resolve();
     const control = (tag, id, cls = "") => {
       const el = node(tag, cls);
@@ -584,7 +591,7 @@ function supplySourcePlace(name) {
       if (chosen !== null) act("obs-reset", {confirmed: true, port: chosen}, reset);
     });
     return {
-      load: () => send("obs").then((snapshot) => display(snapshot, true), (error) => { status.textContent = error.message; }),
+      load: () => send("obs").then((snapshot) => display(snapshot, true), (error) => { copyStatus.textContent = error.message; }),
       changed,
       get url() { return service?.serving ? service.url : ""; },
     };
@@ -604,7 +611,10 @@ function supplySourcePlace(name) {
       preferenceWarning(data.preferences_warning);
       lastRevision = "";
       render(data);
-    } catch (error) { status.textContent = error.message; }
+      feedback.textContent = status.textContent;
+    } catch (error) {
+      feedback.textContent = status.textContent = error.message;
+    }
     finally { pending = false; }
   }
   const show = (value) => value === null || value === undefined ? "?" : String(value);
@@ -1216,6 +1226,10 @@ function supplySourcePlace(name) {
     lastData = data;
     const idle = data.status === "idle" || data.status === "unconfigured";
     const state = data.state;
+    if (!standalone) {
+      root.dataset.empty = String(idle);
+      if (checksRoot) checksRoot.dataset.empty = String(idle);
+    }
     renderEntrances(state);
     const noSave = data.status === "waiting" || data.status === "no_save_folder";
     const labels = {ok: "Following saved progress", ready: "Following saved progress", waiting: "No save loaded yet", stale: "Waiting for a complete save", no_save_folder: "Choose a save folder", error: "Unable to read this seed"};
@@ -1224,8 +1238,7 @@ function supplySourcePlace(name) {
       // Do not announce the same restart notice on every poll.
       if (status.textContent !== message) status.textContent = message;
     } else {
-      // After choosing a seed, show progress beside the inventory again.
-      if (status.parentElement !== root) warnings.before(status);
+      if (!standalone) idleMessage = "";
       status.textContent = (labels[data.status] || data.status) +
         (data.selected_slot ? " · " + data.selected_slot : "") + (data.save_folder && !standalone ? " · " + data.save_folder : "");
     }
@@ -1262,7 +1275,7 @@ function supplySourcePlace(name) {
       rows = new Map();
       if (checksRoot) {
         updateMarkSummary(null, null);
-        checksStatus.textContent = idle ? "Choose a seed on the Tracker tab." : (labels[data.status] || data.status);
+        checksStatus.textContent = idle ? "" : (labels[data.status] || data.status);
         showDetails();
       }
       return;
@@ -1356,7 +1369,7 @@ function supplySourcePlace(name) {
   async function start() {
     if (!standalone) {
       const data = await request("schema");
-      for (const button of root.querySelectorAll("[data-tracker-browse]")) {
+      for (const button of tracking.querySelectorAll("[data-tracker-browse]")) {
         button.disabled = !data.dialogs_available;
         if (button.disabled) button.title = "Disabled in --no-open; paste a path instead";
       }
@@ -1381,7 +1394,7 @@ function supplySourcePlace(name) {
         }
         if (prefs.reopen_warning) {
           idleMessage = prefs.reopen_warning;
-          root.querySelector(".tracker-actions").after(status);
+          feedback.textContent = idleMessage;
         }
       }
     }

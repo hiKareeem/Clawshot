@@ -368,3 +368,21 @@ def test_closed_groups_report_imported_choices_and_reveal_invalid_edits(browser_
         inventory.click()
         playwright.expect(hearts).to_be_hidden()
         playwright.expect(inventory).to_contain_text("1 extra heart")
+
+
+def test_empty_tracker_and_checks_link_to_setup_without_offering_mark_actions(browser_page):
+    page = browser_page
+    with running_server() as server:
+        page.goto(server.origin + server.prefix + "#tracker")
+        page.locator("#release-consent-no").click()
+        playwright.expect(page.locator("#no-seed")).to_be_visible()
+        page.locator(".tracker-jumps [data-pref=tracking]").click()
+        playwright.expect(page.locator("#tracker-seed")).to_be_visible()
+        playwright.expect(page.locator("#tracker-obs-url")).to_be_hidden()
+        page.locator(".preferences [data-pref=startup]").click()
+        playwright.expect(page.locator("#tracker-reopen")).to_be_enabled()
+        page.locator("[data-screen=checks]").click()
+        playwright.expect(page.locator("#no-seed")).to_be_visible()
+        playwright.expect(page.get_by_text("Clear my marks", exact=True)).to_be_hidden()
+        page.locator("#no-seed [data-next=seeds]").click()
+        playwright.expect(page.locator("#refresh-seeds")).to_be_visible()

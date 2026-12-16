@@ -3,7 +3,7 @@
 const $ = (id) => document.getElementById(id);
 const base = location.pathname;
 const token = base.split("/")[2];
-const screens = ["game", "settings", "generate", "seeds", "tracker", "checks"];
+const screens = ["game", "settings", "generate", "seeds", "tracker", "checks", "app"];
 let metadata = [],
   values = {},
   inputs = {},
@@ -113,7 +113,8 @@ function show(name, focusTab = false) {
   });
   $("result").hidden = name !== resultScreen;
   document.querySelector(".description-panel").scrollTop = 0;
-  bindHelp($(name), inputs[name]);
+  const option = document.querySelector("[data-options]:not([hidden])");
+  bindHelp($(name), inputs[name === "app" ? option.id : name]);
   describe($(name));
   history.replaceState(null, "", "#" + name);
   document.querySelector(".main-panel").scrollTop = 0;
@@ -169,7 +170,7 @@ function updateHints() {
     add(["Enter"], focused.dataset.keyAction || "Open");
 }
 function navigable() {
-  const areas = [$(activeScreen)];
+  const areas = [$(activeScreen), $("no-seed")];
   if (activeScreen === resultScreen) areas.push($("result"));
   return areas
     .flatMap((area) => [
@@ -1594,7 +1595,18 @@ document
   .forEach((el) => el.addEventListener("click", () => show(el.dataset.screen)));
 document
   .querySelectorAll("[data-next]")
-  .forEach((el) => el.addEventListener("click", () => show(el.dataset.next)));
+  .forEach((el) => el.addEventListener("click", () => show(el.dataset.next, true)));
+document.querySelectorAll("[data-pref]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const name = button.dataset.pref;
+    for (const section of document.querySelectorAll("[data-options]"))
+      section.hidden = section.id !== name;
+    for (const choice of document.querySelectorAll(".preferences button"))
+      choice.setAttribute("aria-pressed", String(choice.dataset.pref === name));
+    show("app");
+    document.querySelector(`.preferences [data-pref="${name}"]`).focus();
+  });
+});
 $("check-dump").addEventListener("click", () => detect("dump"));
 $("check-game").addEventListener("click", () => detect("game"));
 $("browse-dump").addEventListener("click", () => openDialog("dump-dialog"));

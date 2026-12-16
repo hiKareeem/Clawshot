@@ -1,6 +1,16 @@
 /* Flat local UI; only runtime-decoded icons may contain game art. */
 #tracker-root { min-width: 0; font-family: var(--sans); }
 .tracker-controls { margin-bottom: 18px; }
+.tracker-jumps { float: right; display: flex; gap: 6px; }
+#tracker .heading { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; margin-bottom: 6px; }
+#tracker .heading p { order: 1; flex-basis: 100%; }
+#tracker-slot { max-width: 20ch; }
+#tracker-root[data-empty="true"] .heading p,
+#tracker-root[data-empty="true"] .heading label,
+#checks-root[data-empty="true"] > :not(.heading, #checks-preference-warning),
+#checks-root[data-empty="true"] .heading p { display: none; }
+#tracker .tracker-status { clear: both; margin: 6px 0; }
+#tracking .tracker-status { color: var(--amber); }
 .tracker-path { display: grid; grid-template-columns: 95px minmax(0, 1fr) auto; gap: 8px; align-items: center; margin: 8px 0; }
 .tracker-path input, .tracker-obs-link input { width: 100%; min-width: 0; }
 .tracker-actions, .tracker-options { display: flex; gap: 10px 16px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
