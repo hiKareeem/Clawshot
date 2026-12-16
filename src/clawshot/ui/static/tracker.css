@@ -167,3 +167,32 @@ body.tracker-transparent, body.tracker-transparent .tracker-cell { background: t
 .check-details dt { color: var(--amber); }
 .check-details dd { margin: 0; }
 .tracker-detail-list dd { white-space: pre-line; overflow-wrap: anywhere; }
+
+/* Only the app has #tracker. The OBS browser source keeps its own cell grid. */
+#tracker .tracker-warnings:not(:empty) {
+  margin-block: 10px;
+  padding: 4px 14px;
+  color: var(--error);
+  background: var(--description);
+  border-left: 3px solid currentColor;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#tracker .tracker-warnings p { max-width: 110ch; }
+#tracker .tracker-cell { overflow-wrap: anywhere; }
+#tracker .tracker-group .section-title { margin: 12px 0 8px; }
+@media (min-width: 1100px) {
+  #tracker .tracker-content:has(.tracker-dungeons) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    align-items: start;
+    column-gap: clamp(22px, 2vw, 42px);
+  }
+  #tracker .tracker-group:has(.tracker-dungeons) { grid-row: 1 / span 3; }
+  #tracker .tracker-cells { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+  #tracker .tracker-counts { margin: 0; }
+}
+@media (min-width: 1100px) and (max-height: 800px) {
+  #tracker .tracker-dungeons :is(th, td) { padding: 3px 6px; }
+}

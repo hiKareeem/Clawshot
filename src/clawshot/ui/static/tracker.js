@@ -1204,14 +1204,14 @@ function supplySourcePlace(name) {
     const card = node("section", "tracker-no-save");
     card.append(node("h2", "section-title", "No save loaded yet"));
     const folder = data.save_folder;
-    card.append(node("p", "", data.status === "no_save_folder" ? "Choose the folder your game saves in, then Track seed." :
+    card.append(node("p", "", data.status === "no_save_folder" ? "In Tracker & saves, choose the folder your game saves in, then press Track seed." :
       "Start this seed and save in the game once: items, keys and checks fill in from that save, about a second after it is written."));
     if (folder) {
       const where = node("p", "tracker-no-save-folder", "Watching ");
       where.append(node("code", "", folder));
       card.append(where);
     }
-    card.append(node("p", "", "Longshot and Hookshot Play saves inside the seed's folder; emulator players choose their emulator's save folder above. Saves are only read, never changed."));
+    card.append(node("p", "", "Play keeps Longshot and Hookshot saves inside this seed’s folder. For an emulator, choose its save folder in Tracker & saves. Clawshot reads your saves without changing them."));
     content.append(card);
   }
   function renderEntrances(state) {

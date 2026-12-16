@@ -136,7 +136,7 @@ function describe(el) {
 }
 function show(name, focusTab = false) {
   activeScreen = name;
-  const reading = name === "settings";
+  const reading = name === "settings" || name === "tracker";
   workspace.classList.toggle("reading", reading);
   $("generation-bar").hidden = name !== "settings";
   readMore.hidden = !reading;

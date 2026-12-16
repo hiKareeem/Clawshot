@@ -500,3 +500,29 @@ def test_reading_strip_keeps_help_and_correction_at_the_keyboard_target(browser_
         keyboard.press("ControlOrMeta+a")
         keyboard.type("2")
         expect(page.locator("#alert")).to_be_hidden()
+
+
+def test_tracker_fits_keys_and_inventory_beside_each_other_and_wraps_warnings(browser_page):
+    from test_tracker_logic_ui import snapshot
+
+    page = browser_page
+    snap = snapshot()
+    snap["state"]["dungeons"] = [{"name": "Gerudo Training Ground", "small_keys": {"held": 2, "total": 9}}]
+    warning = "The save folder moved. Choose its new location. " + "folder/" * 70
+    snap["state"]["warnings"] = [warning]
+    page.route("**/api/tracker", lambda route: route.fulfill(json=snap))
+    with running_server() as server:
+        page.goto(server.origin + server.prefix + "#tracker")
+        page.locator("#release-consent-no").click()
+        playwright.expect(page.locator("#release-consent-dialog")).to_be_hidden()
+        notice = page.locator("#tracker-root .tracker-warnings")
+        playwright.expect(notice).to_have_text(warning)
+        for width in (1280, 1100, 1099):
+            page.set_viewport_size({"width": width, "height": 720})
+            table = page.locator(".tracker-dungeons").bounding_box()
+            item = page.locator(".tracker-cell").first.bounding_box()
+            assert notice.evaluate("el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight")
+            if width >= 1100:
+                assert table["x"] + table["width"] <= item["x"]
+            else:
+                assert table["y"] + table["height"] <= item["y"]

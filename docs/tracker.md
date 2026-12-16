@@ -5,6 +5,9 @@ is the number available to spend now; **Found / total** is the acquired count, i
 keys, out of that seed's dungeon total. Keys found outside their dungeon still appear under the
 correct dungeon. Boss key, map and compass are separate saved flags.
 
+At 1100 pixels wide or more, keys and inventory sit side by side. In a narrower window, inventory
+follows keys. Warnings appear above both. Use **Read more** or **F1** for the key counts and save help.
+
 The **Gerudo Fortress** row includes the four jail keys, including keys found in remote chests
 with the separate experimental jail-key option. The four guard-floor checks and the Well/Shadow
 floor-key checks read their native saved collection Bools, not actor-Hash records. Defeating a

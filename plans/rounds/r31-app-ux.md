@@ -141,3 +141,8 @@ and the created seed on the same tab. Read more or F1 opens help; Esc returns to
 `slice-7a/index.html` (two minutes), including `focus.png`, `long.png`, `reason.png`, `refusal.png`,
 `running.png` and `succeeded.png`. The simultaneous caution and reason use an invented caution. Headless
 only; no player check of the build, real generation or game run.
+
+**7b. Tracker** shows keys beside inventory from 1100 pixels wide. Below that, keys come first in a
+single column. Warnings can wrap across the top. Compare `slice-7b/index.html` (one minute), especially
+`progress.png`, `warning.png` and `waiting.png`. The extra `stacked.png` example shows 1099 pixels.
+The sample warning is invented. No player, OBS client or in-game check of this layout.
