@@ -615,7 +615,7 @@ Automated checks reached the Prelude and Minuet destinations, not every warp esc
 Saria's Song at Mido, Scarecrow summons, gossip-stone fairies and choosing a newly acquired Fairy from
 an empty instrument slot remain unplayed. A controlled day/night change was not separately checked
 ([song evidence](../plans/rounds/r26-adult-fairy-ocarina.md#policy-nine-response-switches)).
-Logic expects the Ocarina of Time for the closed Door. Opening it with only the Fairy Ocarina is untested.
+A player opened the closed Door on Longshot 4.1.0 with only the Fairy Ocarina, all three stones and the Song of Time after Zelda's escape and the moat lesson. Shuffling dungeon rewards changes the Door: it checks for the Ocarina of Time itself.
 The separate [scene handoff](#scene-handoffs-experimental) handles zero stock of both instruments.
 Existing seed folders and saves are not repaired.
 
@@ -940,7 +940,7 @@ Placement obeys reachability: in a normal closed-Door seed the three Stones must
 come from Gohma, King Dodongo and Barinade, in a seeded order, before adult rewards.
 
 With reward shuffle on, the **closed Door checks the three owned Spiritual Stones**,
-not child dungeon completions. Logic also expects the Ocarina of Time, the learned Song of Time
+not child dungeon completions. The Door also checks for the Ocarina of Time, the learned Song of Time
 and Impa's send-off. Open and song-only keep their existing clock/send-off
 gates. An early opening cannot strand the later native escape or moat rewards.
 Boss deaths, blue warps, sage scenes, world restoration, carpenters/card and reverse
@@ -1125,7 +1125,7 @@ deviation and evidence: [Master Sword play record](../plans/rounds/r19-sword.md)
 
 | Option | Requirement / effect |
 |---|---|
-| `--door-of-time closed` | Default: meet Zelda and Impa, then play the Song of Time. Logic expects the Ocarina of Time; the Fairy Ocarina alone is untested. With vanilla rewards, complete the stone quests. With reward shuffle, you need all three **owned** Spiritual Stones instead; finding stones never completes their dungeons. |
+| `--door-of-time closed` | Default: finish Impa's send-off and the three stone quests, visit the moat after Zelda's escape, then play the Song of Time at the altar on either ocarina. With rewards shuffled, finish the send-off, own all three Spiritual Stones and the Ocarina of Time, then play the learned Song of Time. You need not finish those dungeons or visit the moat; owning stones does not complete the dungeons. |
 | `--door-of-time song_only` | Field-arrival clock state and Impa's real field send-off, then either child ocarina and the learned Song of Time. No stones needed to open the Door. |
 | `--door-of-time open` | The Door waits for Field-arrival clock state and Impa's real field send-off, then opens without songs or stones; the first-pull pedestal has no extra item gate. |
 | `--logic free_time_travel=true` | Default off: adult return before Forest completion. The app's **Free time travel** switch is the same override. Required by [Master Sword shuffle](#master-sword-shuffle). |
@@ -1191,7 +1191,7 @@ Early travel can leave adult Link with only Fairy. A player confirmed Sun's Song
 then Epona's Song, Song of Storms and Zelda's Lullaby at the sites described above. Automated checks
 reached the Prelude and Minuet destinations; other responses and escape situations remain inferred.
 The logic already counts either ocarina, without a separate song-response option. Free travel does
-not teach songs, grant an instrument or change which ocarina logic expects for the closed Door.
+not teach songs, grant an instrument or change what the closed Door checks.
 
 The app shows this override as the **Free time travel** switch under World, not as a
 separate generator setting. On writes the same settings string as `--logic free_time_travel=true`;

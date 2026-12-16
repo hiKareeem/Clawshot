@@ -522,7 +522,8 @@ win the diving game **before** handing over the Letter
 ([story order and limits](../plans/rounds/r30-king-zora.md)).
 
 With dungeon rewards shuffled, the closed Door uses the three owned Stones rather than child boss
-completion. Logic still expects Time, its song and the send-off. A player opened it before Dodongo and
+completion. This version of the Door also checks ownership of the Ocarina of Time, the learned Song
+of Time and Impa's send-off. A player opened it before Dodongo and
 Jabu were done, with no escape/moat scene. With only Emerald and Ruby owned, the Door stayed closed
 and no opening scene played; the saved state confirmed the two Stones and closed Door. The first-pull
 shuffled reward and a medallion-count bridge below/at its count also passed. These are bounded checks, not a
@@ -616,7 +617,10 @@ age, including puzzles, scene triggers, warps and safe escapes. No extra player 
 Song of Time blocks, Saria's Song at Mido, Scarecrow summons and gossip-stone fairies remain inferred,
 not played with an adult holding only Fairy. The sampled horse, Storms and Great Fairy responses do not
 prove every site. An early-Door seed can rely on an adult-Fairy warp escape not individually checked.
-Child and lesson rules are unchanged. Logic expects the Ocarina of Time at the closed Door; Fairy alone is untested.
+With dungeon rewards in their usual places, logic accepts either ocarina at the closed Door.
+[A player opened it](../plans/playtest/answers.md#L18) in one child visit on Longshot 4.1.0 with only
+the Fairy Ocarina, three stones and the Song of Time, after the escape and moat lesson.
+This did not test opening it earlier or without all three stones.
 [Played scope and remaining responses](../plans/rounds/r26-adult-fairy-ocarina.md#policy-nine-response-switches).
 Older seeds can still select Fairy after Time. Logic counts the Ocarina of Time if owned, even when not selected.
 

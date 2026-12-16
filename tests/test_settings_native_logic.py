@@ -106,6 +106,15 @@ def test_effective_door_recipe_rebuilds_the_current_worlds_return_kit(mode):
     assert replay.settings["age_return_fill_families"] == families
 
 
+@pytest.mark.parametrize("owned,stale,expected", [(False, 2, 1), (True, 1, 2)])
+def test_closed_door_rebuilds_instrument_minimum_from_reward_mode(owned, stale, expected):
+    old = Settings(dungeon_rewards=owned, logic={"age_return_fill_inventory": {"Ocarina": stale}})
+    selected = validate(text=old.to_string(), spec=SPEC)
+    effective, world = prepare(SPEC, selected)
+    assert effective.logic["age_return_fill_inventory"]["Ocarina"] == expected
+    assert world.settings["age_return_fill_inventory"]["Ocarina"] == expected
+
+
 def test_new_imported_oot_key_is_not_implicitly_supported():
     spec = load_spec()
     spec["settings"]["future_oot_access_mode"] = False

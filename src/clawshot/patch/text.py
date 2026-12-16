@@ -527,14 +527,21 @@ def static_hint_changes(romfs: str | Path, seed: "Seed", table: ItemActors) -> F
         placed = [(name, item) for name, item in seed.placements.items() if item in rewards]
         names = item_names(romfs, (item for _, item in placed), table)
         pages = [f"{names[item]}: {region(name).removeprefix('the ')}" for name, item in placed]
-        if seed.settings.door_of_time == "closed":
-            stones = "all 3 Spiritual Stones," if seed.settings.dungeon_rewards else "the 3 stone quests completed,"
+        if seed.settings.door_of_time == "closed" and seed.settings.dungeon_rewards:
             door = [
                 "To open the Door of Time, you need",
-                stones,
+                "all 3 Spiritual Stones,",
                 "the Ocarina of Time, Song of Time,",
                 "and Impa's send-off finished.",
                 "Then play the Song of Time here.",
+            ]
+        elif seed.settings.door_of_time == "closed":
+            door = [
+                "To open the Door of Time, finish",
+                "Impa's send-off and the three",
+                "stone quests, visit the moat after",
+                "Zelda's escape, then play the",
+                "Song of Time here on either ocarina.",
             ]
         else:
             door = ["To open the Door of Time, finish", "Impa's send-off and reach"]

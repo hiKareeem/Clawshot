@@ -73,6 +73,35 @@ def test_adult_fairy_only_save_can_play_to_mido_without_counting_time_as_owned(w
         assert mido(counts, ADULT, 3) is learned
 
 
+@pytest.mark.parametrize("owned", [False, True])
+def test_fairy_only_child_at_the_closed_door_uses_the_seeds_reward_rule(owned):
+    settings, world = logic_world(Settings(forest="open", dungeon_rewards=owned))
+    logic = tracker_logic.SeedLogic(tracker_logic.LogicWorld(True, None, settings, world))
+    flags = {
+        "Sequence_IsChildhood": True,
+        "HavePlayedEvent.Dm_HrlField_0020": True,
+        "HyruleField_ArriveEntrance": True,
+        "IsGet.Item_Melody_TimeSong": True,
+        "IsGet.Item_Ocarina_Fairy": True,
+        **{f"IsGet.Item_Stone_{stone}": True for stone in ("Forest", "Fire", "Water")},
+    }
+    pouch = stock("Item_Ocarina_Fairy") | stock("Item_Ocarina_Time", 0)
+    for stone in ("Forest", "Fire", "Water"):
+        pouch.update(stock(f"Item_Stone_{stone}"))
+    for opened in (False, True):
+        flags["Market_Child_TimeTempleDoor_Opened"] = opened
+        held = inv(world, flags, pouch)
+        assert {"Kokiri Emerald", "Goron Ruby", "Zora Sapphire"} <= held.counts.keys()
+        search = logic.search(held)
+        assert search.can_reach("Temple of Time", CHILD)
+        assert search.inventory(CHILD)["Ocarina"] == 1
+        assert search.can_reach("Beyond Door of Time", CHILD) is not owned
+        assert search.can_reach("Temple of Time", ADULT) is not owned
+    if owned:
+        flags["IsGet.Item_Ocarina_Time"] = True
+        assert logic.search(inv(world, flags, pouch | stock("Item_Ocarina_Time"))).can_reach("Temple of Time", ADULT)
+
+
 def test_tier_cells_grant_chain_copies(world):
     counts = inv(world, ints=stock("Item_Hookshot") | stock("Item_Longshot") | stock("Item_Wallet_Small")).counts
     assert counts["Progressive Hookshot"] == 2

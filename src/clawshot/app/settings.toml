@@ -115,7 +115,7 @@ label = "Song placement"
 kind = "choice"
 choices = ["song", "anywhere"]
 group = "Items"
-help = "Choose where songs can appear. Moving them requires Gifts and songs; by default they stay at song checks. Logic accepts either ocarina for lessons and adult songs, though some uses are untested. Logic expects the Ocarina of Time for the closed Door; the Fairy Ocarina there is untried."
+help = "Choose where songs can appear. Moving them requires Gifts and songs; by default they stay at song checks. Logic accepts either ocarina for lessons and adult songs, though some uses are untested. Only a closed Door with shuffled dungeon rewards needs the Ocarina of Time."
 [forest]
 label = "Kokiri Forest"
 kind = "choice"
@@ -368,7 +368,7 @@ closed = "Show Mido your sword and shield. The bridge opens after Gohma."
 closed_deku = "Open the bridge immediately. You still need to show Mido your sword and shield, even after an early visit to Zelda."
 open = "Open the bridge and pass Mido without a sword or shield."
 [door_of_time.choice_help]
-closed = "Finish the stone quests and play the Song of Time. With dungeon reward shuffle, owning all three stones replaces finishing the quests. Logic expects the Ocarina of Time; opening the Door with only the Fairy Ocarina is untested."
+closed = "Finish Impa's send-off and the three stone quests, then visit the moat after Zelda's escape. Play the Song of Time at the altar on either ocarina. With dungeon rewards shuffled, you need Impa's send-off, all three stones and the Ocarina of Time instead of the quest and moat visits; play the same song."
 song_only = "After Impa's send-off, play the Song of Time on either ocarina without needing stones. Not every early return to the moat has been tried with this choice."
 open = "Open the Door after Impa's send-off without stones, an ocarina or songs. You can still trigger Zelda's escape and collect both moat rewards later. This won't fix a frozen clock in an old save."
 [gerudo_fortress.choice_help]

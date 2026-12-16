@@ -18,8 +18,10 @@ are identified as such rather than made mandatory.
 
 **Correction to the earlier S1 wording:** “The closed Door requires the Ocarina of Time” described a
 [logic assumption](../../src/clawshot/data/world/remake/child_temple_of_time.toml#L19-L25) as a game result.
-Whether the Fairy Ocarina alone works there with three stones and the Song of Time remains
-[an open play question (TT01)](../playtest/questions.md#L23).
+[TT01](../playtest/answers.md#L18) supersedes the earlier Song placement and Closed choice text below.
+A player opened the ordinary closed Door on 16 December 2026 (Longshot 4.1.0) with only the Fairy
+Ocarina, three stones and the Song of Time after the escape and moat lesson. The edited save did
+not test getting a different reward at the moat and then pulling the sword.
 
 | Setting or choice · characters | Before | After | Guide |
 |---|---|---|---|
@@ -114,6 +116,31 @@ Whether the Fairy Ocarina alone works there with three stones and the Song of Ti
 | Great Fairy prices → Vanilla prices<br>64 → 59 | **1.** Retain all six native fees and the existing wallet requirements. | Keep the usual fees and wallet limits at all six fountains. | **1:** [658](../../docs/settings.md#L658), [677–680](../../docs/settings.md#L677-L680) |
 | Great Fairy prices → Fixed fee<br>105 → 94 | **1.** Charge the chosen fee at all six fountains, including unshuffled gifts.<br>**2.** Zero retains the offering choice. | Pay one fee at all six fountains, even for unshuffled rewards. Zero keeps the offering prompt. | **1–2:** [659](../../docs/settings.md#L659), [677–680](../../docs/settings.md#L677-L680) |
 | Fixed Great Fairy fee<br>123 → 107 | **1.** One fee for every Great Fairy when Fixed fee is selected, even without Gift shuffle.<br>**2.** Zero keeps the native offering choice. | Set the price at all six fountains. Requires Fixed fee; default: 10 rupees. Zero keeps the offering prompt. | **1–2:** [659](../../docs/settings.md#L659), [677–680](../../docs/settings.md#L677-L680) |
+
+## Either ocarina at the ordinary closed Door
+
+Kareem's decision, 16 December 2026: count either ocarina for this opening. Keep all three stones,
+the learned Song of Time and Impa's send-off. The child can then follow the escape and moat route
+to the altar. The ordinary altar checks story progress and the tune, not ownership of the Ocarina
+of Time. With **shuffled dungeon rewards**, Clawshot's replacement Door explicitly checks ownership
+of that instrument and all three stones. That rule stays. The tracker uses the same distinction
+without granting any missing item. Nothing changes how adult Link plays songs or returns to child.
+
+- **Closed, dungeon rewards not shuffled** (including Defaults, Recommended and custom bridges):
+  the first-pull inventory used to place adult items now assumes one ocarina tier, not two. The
+  effective settings string and settings in `spoiler.json` change even if every placement matches.
+  The player choices are unchanged. Depending on the seed, the Ocarina of Time can now be beyond
+  the Door. Placements, spheres, routes, hints, play notes and the mod files they drive can differ.
+  With a non-vanilla bridge the custom altar message also changes in every language archive, even
+  with identical placements; associated resource sizes may change. No new altar text with a vanilla bridge.
+- **Shuffled dungeon rewards, Song only or Open:** no seed output change intended. The closed
+  shuffled-rewards minimum remains two. No new Door event or save edits in any mode; existing seed
+  folders are not rewritten.
+
+The [Song placement and Closed help](../../src/clawshot/app/settings.toml) and
+[guide](../../docs/settings.md#door-of-time-and-returning-to-child) now distinguish the two Doors.
+Still to play: collect a shuffled moat gift other than the Ocarina of Time, open with Fairy alone
+and pull the sword.
 
 ## Earlier wording review
 

@@ -165,8 +165,8 @@ can be marked.
   Minuet destinations. Song of Time blocks, Mido, Scarecrow summons, gossip-stone fairies and other
   warp escapes still count without individual play checks
   ([song evidence](../plans/rounds/r26-adult-fairy-ocarina.md#policy-nine-response-switches)). This is
-  automatic, not an extra tracker switch. Fairy stock is not ownership of the Ocarina of Time:
-  the tracker still distinguishes the two for the closed Door of Time.
+  automatic, not an extra tracker switch. The tracker accepts either instrument at the ordinary closed
+  Door. With dungeon rewards shuffled, it counts only the Ocarina of Time for that Door.
 - **Used-up items.** A trade item, Ruto's Letter or a shield counts once the save shows you got it,
   even after you traded it on, delivered it, or lost the shield. Bombchus count once found, even when
   used, but only with a held Bomb Bag. Bought Bombchus without the bag are not explosives.
