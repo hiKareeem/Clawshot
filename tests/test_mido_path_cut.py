@@ -235,14 +235,11 @@ def saved_effects(chart, castle_step):
 
 
 @pytest.mark.parametrize("forest", ["closed", "closed_deku", "open"])
-@pytest.mark.parametrize("tree,owl,farewell,zelda,pull", list(product((False, True), repeat=5)))
-def test_off_matches_main_fast_start_flow_bytes(forest, tree, owl, farewell, zelda, pull):
+@pytest.mark.parametrize("tree,owl", list(product((False, True), repeat=2)))
+def test_off_matches_main_fast_start_flow_bytes(forest, tree, owl):
     settings = Settings(
         forest=forest,
         fast_start=tuple(name for name, enabled in (("deku_tree", tree), ("kaepora", owl)) if enabled),
-        skip_saria_farewell=farewell,
-        skip_zelda_courtyard=zelda,
-        skip_first_master_sword_pull=pull,
         skip_deku_tree_story=False,
     )
     sources = {

@@ -768,8 +768,9 @@ skippable. Saria's farewell still played on the way to Hyrule Field. Taking the 
 with shuffled rewards repeated neither the story nor the rewards. The added path-conversation
 cut has not yet been tried in game. It keeps Mido's later placement and talk, the bridge
 farewell and the Field owl, without changing Mido's schedules. With this option off, the
-path conversation is unchanged. Once, after Link had already visited Zelda while the forest
-was still closed, Mido spoke from off screen. The cause is unknown.
+path conversation is unchanged. Before this path cut existed, Kareem played with the option
+on: once, after Link had already visited Zelda while the forest was still closed, Mido spoke
+from off screen. The cause is unknown.
 [Earlier story shortening](../plans/rounds/r30-story-skips.md);
 [path-cut scope and play rows](../plans/rounds/r30-mido-path-cut.md).
 
