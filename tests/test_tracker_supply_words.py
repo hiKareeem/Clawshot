@@ -3,7 +3,7 @@
 from functools import cache
 
 import pytest
-from test_tracker_logic_ui import AGE_KEY, check, classes, snapshot, tab
+from test_tracker_logic_ui import check, classes, snapshot, tab
 from test_tracker_options import NODE, parse_sections
 
 from clawshot import save
@@ -56,7 +56,7 @@ def supply_snapshot(contents=("Empty",), *, item="Blue Fire", letter=True):
 @pytest.mark.parametrize("contents", [("Empty",), ("Fairy",), ("Letter", "Empty")])
 def test_blue_fire_names_the_bottle_and_local_source_without_unneeded_letter_route(tmp_path, contents):
     snap, name = supply_snapshot(contents)
-    rendered = tab(tmp_path, snap, storage={AGE_KEY: "adult"}, actions=[{"check": name, "event": "pointerover"}])
+    rendered = tab(tmp_path, snap, preferences={"age": "adult"}, actions=[{"check": name, "event": "pointerover"}])
     words = rendered["details"]["rows"]["Needs supplies"]
     assert "Need Blue Fire carried in a bottle. Bottle available: yes (empty it first if needed)." in words
     assert "Supply: collect in the Ice Cavern's map room, as adult." in words
