@@ -724,6 +724,7 @@ kbd {
   margin: 13px 0 0;
 }
 .alert {
+  scroll-margin-block: 12px;
   border-left: 3px solid var(--error);
   color: var(--error);
   background: var(--description);

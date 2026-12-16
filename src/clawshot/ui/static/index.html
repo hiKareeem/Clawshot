@@ -145,6 +145,29 @@
             <h1>Settings</h1>
             <p>Choose what to shuffle, or replay a settings string.</p>
           </div>
+          <h2 class="section-title">Share settings</h2>
+          <div class="menu-row path-row" data-interface="settings-string">
+            <label for="settings-string">Settings string</label>
+            <div class="value-cell">
+              <textarea
+                id="settings-string"
+                aria-errormessage="alert"
+                rows="1"
+                wrap="off"
+                spellcheck="false"
+                autocomplete="off"
+              >CS1</textarea><button id="apply-string">Apply</button
+              ><button id="copy-string">Copy</button
+              ><button id="copy-discord">Copy for Discord</button>
+            </div>
+          </div>
+          <div id="carry-row" class="carry-row" hidden>
+            <p id="carry-warning" data-word="seed_warning"></p>
+            <button id="carry-string" aria-describedby="carry-warning" data-word="carry"></button>
+          </div>
+          <p class="help" id="settings-state" aria-live="polite">
+            The same generator version and seed are needed for replay.
+          </p>
           <h2 class="section-title">Clawshot updates</h2>
           <div class="menu-row">
             <label for="release-update-toggle">Check for new versions at startup</label>
@@ -192,28 +215,6 @@
             </section>
           </section>
           <div id="settings-groups"></div>
-          <h2 class="section-title">Share settings</h2>
-          <div class="menu-row path-row" data-interface="settings-string">
-            <label for="settings-string">Settings string</label>
-            <div class="value-cell">
-              <textarea
-                id="settings-string"
-                rows="1"
-                wrap="off"
-                spellcheck="false"
-                autocomplete="off"
-              >CS1</textarea><button id="apply-string">Apply</button
-              ><button id="copy-string">Copy</button
-              ><button id="copy-discord">Copy for Discord</button>
-            </div>
-          </div>
-          <div id="carry-row" class="carry-row" hidden>
-            <p id="carry-warning" data-word="seed_warning"></p>
-            <button id="carry-string" aria-describedby="carry-warning" data-word="carry"></button>
-          </div>
-          <p class="help" id="settings-state" aria-live="polite">
-            The same generator version and seed are needed for replay.
-          </p>
           <div class="screen-actions">
             <button data-next="game">← Game</button
             ><button class="primary" data-next="generate">Generate →</button>

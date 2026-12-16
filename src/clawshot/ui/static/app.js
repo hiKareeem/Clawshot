@@ -53,9 +53,14 @@ function element(tag, className = "", text) {
   if (text !== undefined) el.textContent = text;
   return el;
 }
-function error(message) {
-  $("alert").textContent = message;
-  $("alert").hidden = !message;
+function error(message, field = null) {
+  const alert = $("alert"),
+    anchor = field || $("job-connection-warning");
+  if (anchor.nextElementSibling !== alert) anchor.after(alert);
+  alert.textContent = message;
+  alert.hidden = !message;
+  if (field === $("carry-row")) $("settings-string").setAttribute("aria-invalid", "true");
+  else $("settings-string").removeAttribute("aria-invalid");
 }
 async function api(route, body, signal) {
   const response = await fetch(base + "api/" + route, {
@@ -706,7 +711,7 @@ async function applyString() {
     error("");
   } catch (e) {
     if (current === revision) {
-      error(e.message);
+      error(e.message, $("carry-row"));
       revealSettingsError();
     }
   } finally {
@@ -895,11 +900,11 @@ async function loadCarry(route, body, origin) {
     $("settings-state").textContent = valid
       ? "Settings validated · string is up to date"
       : "Not applied — fix the setting before generating";
-    error(data.error);
+    error(data.error, data.error ? $("preset-status") : null);
   } catch (e) {
     if (current === revision) {
       valid = before;
-      error(e.message);
+      error(e.message, route === "carry-settings" ? $("carry-row") : null);
     }
     refreshMissing(e.message);
   } finally {
@@ -1662,6 +1667,7 @@ $("settings-string").addEventListener("input", () => {
   valid = false;
   renderReady();
   renderCarry();
+  if ($("settings-string").hasAttribute("aria-invalid")) error("");
   $("settings-state").textContent = "String edited — Apply to update controls";
 });
 $("save-preset").addEventListener("click", openSave);

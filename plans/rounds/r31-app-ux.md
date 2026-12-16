@@ -1,7 +1,7 @@
 # Round 31: put the seed before setup
 
-**Proposal only.** Kareem asked to stop opening on one-time setup, separate app preferences from seed choices,
-and let one selection in My seeds drive Tracker and OBS. No app behavior has changed. The current behavior is
+**Approved in stages.** Kareem asked to stop opening on one-time setup, separate app preferences from seed choices,
+and let one selection in My seeds drive Tracker and OBS. The player instructions are
 in [Using the app](../../docs/ui.md) and [Tracker](../../docs/tracker.md).
 
 ## What a player would see
@@ -71,6 +71,10 @@ The comparisons are `mock/compare-1200x2000.html`, `mock/compare-1280x720.html` 
 They use headless Chromium, temporary profiles and invented examples. Progress, save contents and game detection
 were supplied to the screens, not obtained by generating or playing a seed.
 
-**Not built or played.** No product edits, test suite, seed build or game run. After approval, start with paste
-recovery and folded sections. Move the library and setup before changing which run is followed. Check two
-different saves, a failed switch and a switch while Tracker is hidden before relying on the stream behavior.
+## App changes
+
+**Built, not played.** The comparisons below use invented examples in headless Chromium at 1200 × 2000,
+1280 × 720 and 1920 × 1080. Not checked by a player. No game, native file dialogs or clipboard actions.
+
+1. **Share settings** comes first. Apply and older-version refusals keep the text and reason together;
+   a preset conflict appears with its report. Compare `slice-1/index.html` (one minute).

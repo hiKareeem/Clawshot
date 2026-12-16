@@ -55,7 +55,7 @@ def test_settings_import_reveals_errors_without_scrolling_on_success(browser_pag
         # Reapply the same choices so no change in form height can mask a scroll jump.
         apply.scroll_into_view_if_needed()
         before = panel.evaluate("el => el.scrollTop")
-        assert before > 0
+        assert before == 0
         with page.expect_response("**/api/import-settings") as success:
             apply.click()
         assert success.value.status == 200
@@ -76,6 +76,8 @@ def test_settings_import_reveals_errors_without_scrolling_on_success(browser_pag
             playwright.expect(alert).to_have_text(refused.value.json()["error"])
             playwright.expect(alert).to_be_in_viewport(ratio=1)
             playwright.expect(field).to_have_value(value)
+            playwright.expect(field).to_be_in_viewport(ratio=1)
+            playwright.expect(field).to_have_attribute("aria-invalid", "true")
             shot(page, f"{route}-error.png")
 
 

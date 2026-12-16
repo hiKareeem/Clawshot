@@ -99,7 +99,8 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
   default, is the command line's `--logic free_time_travel=true` with the same settings string
   ([settings](settings.md#door-of-time-and-returning-to-child)). Ineffective dependent settings are
   dimmed, retaining their values for later reactivation. Changes update the versioned share string;
-  paste and Apply does the reverse. Copy copies it, or selects it with keyboard-copy instructions if
+  paste under **Share settings** at the top and press **Apply** to do the reverse. If the string is
+  refused, the reason appears beside it and the text stays there for correction. Copy copies it, or selects it with keyboard-copy instructions if
   permission is denied. **Clawshot updates** on Settings is an app preference, not a seed setting:
   settings strings never include it ([update check](#update-check)).
   **Copy for Discord** (here and under Seed ready) copies the same string inside single backticks.
