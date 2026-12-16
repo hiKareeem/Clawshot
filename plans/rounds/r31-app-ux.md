@@ -98,3 +98,7 @@ Number errors now ask for a whole number. Compare `slice-4/index.html` (two minu
 
 The supplied Checks browser test initially could not collect after its remembered age moved. With the
 updated fixture, the browser and supply-word checks cover the same filter again.
+
+**If the game files moved**, Generate explains the failed check and leads straight to Game files. My seeds
+explains that only making another seed needs the dump. Play can still use a detected runtime. Tab after
+App settings reaches the light; Enter opens Game files. Compare `slice-4b/index.html` (one minute).

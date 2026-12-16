@@ -416,3 +416,28 @@ def test_start_destination_and_game_light(browser_page, saved, reopen, destinati
         playwright.expect(light).to_have_text("Check game files")
         page.locator("#go-settings").click()
         playwright.expect(page.locator("#settings-string")).to_be_visible()
+
+
+def test_moved_dump_offers_game_files_but_keeps_saved_seeds_available(browser_page, tmp_path):
+    page = browser_page
+    with running_server() as server:
+        from clawshot.app.preferences import Preferences
+
+        server.app.preferences = Preferences(tmp_path / "paths.json")
+        server.app.preferences.remember("dump", str(tmp_path / "moved.nup"))
+        page.goto(server.origin + server.prefix)
+        page.get_by_role("button", name="No", exact=True).click()
+        playwright.expect(page.locator("#release-consent-dialog")).to_be_hidden()
+        page.locator("[data-screen=app]").focus()
+        page.keyboard.press("Tab")
+        playwright.expect(page.locator("#game-light")).to_be_focused()
+        page.keyboard.press("Enter")
+        playwright.expect(page.locator("#dump-status")).to_contain_text("Not found")
+        page.locator("[data-screen=generate]").click()
+        playwright.expect(page.locator("#files-reason")).to_contain_text("moved.nup")
+        page.locator("#start-job").click()
+        playwright.expect(page.locator("#dump")).to_be_focused()
+        page.locator("[data-screen=seeds]").click()
+        playwright.expect(page.locator("#files-reason")).to_contain_text("Only making a new seed")
+        page.locator("#files-notice button").click()
+        playwright.expect(page.locator("#check-dump")).to_be_visible()

@@ -101,6 +101,7 @@ function describe(el) {
 }
 function show(name, focusTab = false) {
   activeScreen = name;
+  filesNotice();
   if (name === "tracker" || name === "seeds") $("reopen-notice").hidden = true;
   document
     .querySelectorAll(".screen")
@@ -1210,6 +1211,21 @@ async function browse(kind) {
       .forEach((el) => (el.disabled = !dialogsAvailable));
   }
 }
+function filesNotice() {
+  const making = activeScreen === "generate" && !busy && resultScreen !== "generate";
+  const library = activeScreen === "seeds" || (activeScreen === "generate" && resultScreen === "generate");
+  const dumpFailed = $("dump-status").classList.contains("bad");
+  let message = "";
+  if (making && dumpFailed) message = $("dump-status").textContent;
+  if (library) {
+    if (dumpFailed) message = "Your game files didn't pass the check. Only making a new seed needs them. ";
+    if (playAvailable && !gameCanPlay)
+      message += "To play, choose your Hookshot or Longshot folder and press Detect.";
+    else if (dumpFailed && playAvailable) message += "You can still play your seeds.";
+  }
+  $("files-reason").textContent = message;
+  $("files-notice").hidden = !message;
+}
 function gameStatus(state) {
   const ready = state === "verified";
   const light = $("game-light");
@@ -1358,6 +1374,7 @@ async function refreshLaunchTarget() {
   updateLibraryActions();
 }
 function renderPlay() {
+  filesNotice();
   const selected = Boolean($("game-folder").value.trim());
   const target = playState.running ? playState.launch_target : launchTarget;
   $("launch-target").textContent = target
