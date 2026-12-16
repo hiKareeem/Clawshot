@@ -4,7 +4,7 @@
 **Goal:** Clawshot 0.3.14: what round 30 left built but unplayed, two app requests, a review of the whole app's
 layout, and the two private pickup experiments carried on. No release date is set.
 
-The round records for rounds 29 and 30 are being written; this file lists what carries over from them.
+[Round 30](r30-overview.md) and [round 29](r29-overview.md) are closed; this file lists what carries over from them.
 
 ## Lineup
 
