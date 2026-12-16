@@ -1,0 +1,66 @@
+# Round 31: put the seed before setup
+
+**Proposal only.** Kareem asked to stop opening on one-time setup, separate app preferences from seed choices,
+and let one selection in My seeds drive Tracker and OBS. No app behavior has changed. The current behavior is
+in [Using the app](../../docs/ui.md) and [Tracker](../../docs/tracker.md).
+
+## What a player would see
+
+Keep five tabs, in this order:
+
+1. **Seed settings.** Start here once the game files are set up. Start with Recommended, a random number and
+   a new output folder. Put Share settings first, with Apply, the copy actions and any error beside the string.
+   Keep the separate action for an older version. Enter a shared seed still sets both the number and the choices.
+   Below presets, keep the shuffle cards, rows and help. Close Excluded locations, Starting inventory and
+   Advanced by default. Show what changed on each closed heading and open the right one on an error.
+2. **My seeds.** Select a finished seed once to follow it in Tracker, Checks and OBS. Stay on the list and show
+   which run is being followed. Moving focus, opening a folder or reading a note must not switch runs. If the
+   files no longer match, explain why and leave the previous run alone. Never launch a game just by selecting.
+3. **Tracker.** Show the save slot, any warning and the keys table first. Keep direct links to Tracker & saves
+   and OBS. Say whether a player needs to select a seed, save for the first time or wait for a complete save.
+4. **Checks.** Keep the area columns, filters, supplies, marks, skips and side details. With no seed, offer
+   My seeds, another folder or a new seed instead of an empty set of filters. Remembered choices stay here.
+5. **App settings.** Game files holds the dump, separate update and optional Play setup. Tracker & saves holds
+   the manual folders, icons and spoiler choice. OBS holds appearance, the private link and connection controls.
+   Startup holds update checks and the off-by-default choice to reopen the last tracked seed.
+
+On first start, keep the update question, then show Game files. Check the dump and offer **Go to seed settings**,
+not a shortcut past the choices. A small labelled light in the tab band opens Game files. Green means the game
+files passed the check, not that Play is available. Only Play needs Hookshot or Longshot. Never block an existing
+seed just because its original dump moved.
+
+**Put Generate beside the settings, not at the bottom.** Keep the number, Random, folder, Browse and Generate
+above the focused help. Keep keyboard access short. Show stages and Cancel while working, then the finished seed
+and its Play target before Make another seed. Don't change tabs when a background run finishes. Keep Q/E outside
+editors, and don't let a parked pointer change the help while the player moves with the keyboard.
+
+A newly selected seed starts with its own saves, newest slot and spoilers off. Keep manual folder tracking and a
+way back to the selected seed. Do not put the seed name, warnings or location details on stream. The private OBS
+link stays the same when switching runs.
+
+## Decisions for Kareem before building
+
+- **Does finishing a new seed change what is on stream?** Recommendation: **no**. Show the result, but wait for
+  Select and track this seed or Play. This decides what happens at completion, not the one-click My seeds rule.
+- **Where does an opted-in player land after successfully reopening a seed?** Recommendation: **Tracker**.
+  Otherwise start on Seed settings after setup. If the run cannot reopen, say why and offer My seeds; never
+  pick a substitute. Reopening never starts the game.
+
+## What the pictures show
+
+At 1280 × 720 the keys table began 894 pixels from the top, below the entire first screen. In the static example
+it began at 184 pixels. The current app already brings a failed import alert into view, but leaves the string
+several screens away. The example shows the field and the error together. These are layout measurements, not
+player timings or proof of a working switch between runs.
+
+The separate review packet contains the full index in `shots/index.html`. Examples inspected include
+`shots/1280x720/first-consent.png`, `shots/1280x720/game-empty.png`, `shots/1280x720/chooser-native.png`,
+`shots/1280x720/string-error.png`, `shots/1280x720/string-return.png`, `shots/1280x720/job-succeeded.png`,
+`shots/1200x2000/library.png`, `shots/1280x720/tracker.png` and `shots/1920x1080/checks.png`.
+The comparisons are `mock/compare-1200x2000.html`, `mock/compare-1280x720.html` and `mock/compare-1920x1080.html`.
+They use headless Chromium, temporary profiles and invented examples. Progress, save contents and game detection
+were supplied to the screens, not obtained by generating or playing a seed.
+
+**Not built or played.** No product edits, test suite, seed build or game run. After approval, start with paste
+recovery and folded sections. Move the library and setup before changing which run is followed. Check two
+different saves, a failed switch and a switch while Tracker is hidden before relying on the stream behavior.
