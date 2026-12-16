@@ -91,3 +91,10 @@ leaves the next draft alone. Compare `slice-3/index.html` (one minute).
 **Tracker** opens on saved progress. Keep Slot beside it. The folder and spoiler choices, OBS setup and
 startup preferences are in **App settings**. Empty Checks no longer offers mark removal. Compare
 `slice-5/index.html` (one minute).
+
+**Game files** lives in App settings. The labelled light reports the dump check, not whether Play is set up.
+A first start leads to setup, a configured start to Seed settings and a successful requested reopen to Tracker.
+Number errors now ask for a whole number. Compare `slice-4/index.html` (two minutes).
+
+The supplied Checks browser test initially could not collect after its remembered age moved. With the
+updated fixture, the browser and supply-word checks cover the same filter again.

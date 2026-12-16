@@ -73,6 +73,32 @@ body {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+.game-badge {
+  display: grid;
+  justify-items: end;
+  white-space: nowrap;
+}
+#game-light {
+  color: var(--ink);
+  font-weight: 650;
+  font-size: 13px;
+  background: transparent;
+  padding: 3px 0;
+  border: 0;
+}
+#game-light::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+  background: var(--amber);
+}
+#game-light[data-state="verified"]::before { background: var(--success); }
+#game-light[data-state="checking"]::before { background: var(--muted); }
+#game-light:hover { text-decoration: underline; }
 .local-badge {
   text-align: right;
   font-size: 11px;
@@ -838,8 +864,9 @@ dialog p {
     display: none;
   }
   .top-band {
-    grid-template-columns: 1fr auto;
-    padding-left: 12px;
+    grid-template-columns: 1fr auto 1fr;
+    padding: 0 10px;
+    gap: 4px;
   }
   nav button {
     padding: 0 7px;
@@ -876,7 +903,12 @@ dialog p {
   background: var(--selected);
   box-shadow: inset 3px 0 var(--amber);
 }
+@media (min-width: 701px) and (max-width: 860px) {
+  nav kbd { display: none; }
+  nav button { font-size: 14px; padding: 0 4px; }
+}
 @media (max-width: 700px) {
+  .game-badge { justify-items: center; }
   body {
     overflow: auto;
   }

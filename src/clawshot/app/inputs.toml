@@ -1,5 +1,5 @@
 [game]
-label = "Your game"
+label = "Game files"
 help = "Only your game files are required. Choose an extracted romfs folder, a full .nup or an .nx. Hookshot or Longshot is optional and is used only by Play."
 note = "Checking game files never starts the game. Emulator players can skip Hookshot and Longshot."
 [settings]

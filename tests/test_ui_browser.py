@@ -206,7 +206,7 @@ def test_single_missed_status_never_warns_and_next_success_resets_the_streak(bro
             assert page.locator("#job-connection-warning").is_hidden()
 
 
-@pytest.mark.parametrize("screen", ["game", "tracker"])
+@pytest.mark.parametrize("screen", ["app", "tracker"])
 @pytest.mark.parametrize("width", [620, 1280])
 def test_project_links_are_visible_open_separately_and_never_enter_obs(browser_page, screen, width):
     page = browser_page
@@ -360,7 +360,7 @@ def test_closed_groups_report_imported_choices_and_reveal_invalid_edits(browser_
         inventory.click()
         hearts.fill("18")
         inventory.click()
-        playwright.expect(page.locator("#alert")).to_contain_text("17")
+        playwright.expect(page.locator("#alert")).to_contain_text("a whole number from 0 to 17")
         playwright.expect(hearts).to_be_in_viewport()
         playwright.expect(page.locator("#start-job")).to_be_disabled()
         hearts.fill("1")
@@ -386,3 +386,33 @@ def test_empty_tracker_and_checks_link_to_setup_without_offering_mark_actions(br
         playwright.expect(page.get_by_text("Clear my marks", exact=True)).to_be_hidden()
         page.locator("#no-seed [data-next=seeds]").click()
         playwright.expect(page.locator("#refresh-seeds")).to_be_visible()
+
+
+@pytest.mark.parametrize(
+    "saved, reopen, destination", [(False, False, "app"), (True, False, "settings"), (True, True, "tracker")]
+)
+def test_start_destination_and_game_light(browser_page, saved, reopen, destination):
+    page = browser_page
+    with running_server() as server:
+
+        def schema(route):
+            data = server.app.call("GET", "schema", {})
+            if saved:
+                data["paths"]["dump"] = "Practice.nup"
+            if reopen:
+                data["tracker_preferences"].update(reopen=True, selection={"seed": "Practice", "slot": None})
+            route.fulfill(json=data)
+
+        page.route("**/api/schema", schema)
+        dump = {"path": "Practice.nup", "version": "1.1.1", "build": "example", "kind": "nup"}
+        page.route("**/api/detect", lambda route: route.fulfill(json={"dump": dump}))
+        page.goto(server.origin + server.prefix)
+        page.locator("#release-consent-no").click()
+        playwright.expect(page.locator(f"[data-screen={destination}]")).to_have_attribute("aria-current", "page")
+        light = page.locator("#game-light")
+        playwright.expect(light).to_have_text("Game verified" if saved else "Set up game")
+        light.click()
+        page.locator("#dump").fill("Moved.nup")
+        playwright.expect(light).to_have_text("Check game files")
+        page.locator("#go-settings").click()
+        playwright.expect(page.locator("#settings-string")).to_be_visible()

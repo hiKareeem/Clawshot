@@ -160,7 +160,7 @@ def validate_value(info: dict, value) -> None:
     if kind == "boolean" and type(value) is not bool:
         raise ValueError(f"{info['label']} must be a boolean")
     if kind == "integer" and (type(value) is not int or not info["min"] <= value <= info["max"]):
-        raise ValueError(f"{info['label']} must be an integer from {info['min']} to {info['max']}")
+        raise ValueError(f"{info['label']} must be a whole number from {info['min']} to {info['max']}")
     if kind == "choice" and value not in info["choices"]:
         raise ValueError(f"{info['label']} must be one of {info['choices']}")
     if kind == "multi" and info.get("display") == "locations":

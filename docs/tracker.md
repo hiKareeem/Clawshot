@@ -399,7 +399,7 @@ beside Clawshot's folder preferences, outside the app, so restarting, updating o
 seed does not replace it. Do not publish the link or paste it into a public chat.
 
 By default, after a restart OBS says **Choose a seed in the app** until you choose one in Tracker.
-Turn on **App settings → Startup → Reopen my last seed when Clawshot starts** to have Tracker, Checks and OBS
+Turn on **App settings → Startup → Reopen my last seed when Clawshot starts** to start on Tracker and have Tracker, Checks and OBS
 follow the last seed you tracked, with the same save folder and slot choice. **Newest saved slot**
 still follows the newest save. Spoilers stay off and Seed settings starts on **Recommended**.
 If Clawshot can't reopen the seed, Tracker tells you once and OBS waits for you to choose a seed.

@@ -3,7 +3,7 @@
 const $ = (id) => document.getElementById(id);
 const base = location.pathname;
 const token = base.split("/")[2];
-const screens = ["game", "settings", "generate", "seeds", "tracker", "checks", "app"];
+const screens = ["settings", "generate", "seeds", "tracker", "checks", "app"];
 let metadata = [],
   values = {},
   inputs = {},
@@ -19,7 +19,7 @@ let pollMisses = 0;
 let shareString = "";
 let busy = false,
   resultScreen = null,
-  activeScreen = "game";
+  activeScreen = "app";
 let outputRoot = "",
   outputCustom = false,
   dialogsAvailable = false;
@@ -100,8 +100,8 @@ function describe(el) {
   $("description-note").hidden = !note;
 }
 function show(name, focusTab = false) {
-  if (!screens.includes(name)) name = "game";
   activeScreen = name;
+  if (name === "tracker" || name === "seeds") $("reopen-notice").hidden = true;
   document
     .querySelectorAll(".screen")
     .forEach((el) => (el.hidden = el.id !== name));
@@ -1210,6 +1210,24 @@ async function browse(kind) {
       .forEach((el) => (el.disabled = !dialogsAvailable));
   }
 }
+function gameStatus(state) {
+  const ready = state === "verified";
+  const light = $("game-light");
+  light.dataset.state = state;
+  light.textContent = ready ? "Game verified" : state === "checking" ? "Checking game files" :
+    $("dump").value.trim() ? "Check game files" : "Set up game";
+  $("go-settings").textContent = ready ? "Go to seed settings" : "Explore seed settings";
+  $("go-settings").classList.toggle("primary", ready);
+  if (!busy && resultScreen !== "generate") {
+    $("start-job").textContent = ready ? "Generate seed" : light.textContent;
+    $("start-job").dataset.keyAction = ready ? "Generate" : "Set up";
+  }
+}
+function invalidateDump() {
+  $("dump-status").className = "value-cell detection";
+  $("dump-status").textContent = "Not checked · press Check";
+  gameStatus("unchecked");
+}
 function renderUpdate() {
   $("update-row").hidden = !$("update-separate").checked;
 }
@@ -1245,9 +1263,12 @@ async function detect(kind, fillDump = true) {
   activeCheck = { check, controller };
   if (!$("check-dialog").open) openDialog("check-dialog");
   button.disabled = true;
+  if (kind === "dump") gameStatus("checking");
   status.textContent = "Checking…";
   status.className = "value-cell detection";
   try {
+    if (kind === "dump" && $("update-separate").checked && !separateUpdate().trim())
+      throw new Error("Choose your separate update, or untick Update if it is already included.");
     const body = { [kind]: checkedPath, check };
     if (kind === "dump" && separateUpdate()) body.update = separateUpdate();
     const data = await api("detect", body, controller.signal),
@@ -1300,7 +1321,9 @@ async function detect(kind, fillDump = true) {
       closeDialog("check-dialog");
     }
     button.disabled = false;
-    describe(document.querySelector(`[data-interface=${kind === "game" ? "runtime" : kind}]`));
+    if (kind === "dump") gameStatus(status.classList.contains("good") ? "verified" : "unchecked");
+    if (activeScreen === "app" && !$("game").hidden)
+      describe(document.querySelector(`[data-interface=${kind === "game" ? "runtime" : kind}]`));
     renderPlay();
     updateLibraryActions();
   }
@@ -1336,9 +1359,10 @@ async function refreshLaunchTarget() {
 }
 function renderPlay() {
   const selected = Boolean($("game-folder").value.trim());
-  $("launch-target").textContent =
-    (playState.running ? playState.launch_target : launchTarget) ||
-    "Launches: unknown — Detect on Game.";
+  const target = playState.running ? playState.launch_target : launchTarget;
+  $("launch-target").textContent = target
+    ? target.replace("Detect on Game", "Detect in Game files")
+    : "Launches: unknown — Detect in Game files.";
   $("play-seed").disabled =
     !playAvailable || !gameCanPlay || busy || playState.running;
   $("save-isolation").hidden = !selected;
@@ -1347,11 +1371,11 @@ function renderPlay() {
   $("play-status").textContent = playState.running
     ? "A seed is running. Quit that game before starting another."
     : !selected
-      ? "Play needs a Hookshot or Longshot folder. Choose and Detect it on Game."
+      ? "Play needs a Hookshot or Longshot folder. Choose and Detect it in App settings → Game files."
       : !playAvailable
         ? playUnavailableReason
         : !gameCanPlay
-          ? "Choose Detect beside your Hookshot or Longshot folder on Game to enable Play."
+          ? "Choose Detect beside your Hookshot or Longshot folder in Game files to enable Play."
           : playState.output === resultOutput && playState.error
             ? playState.error
             : "Ready to play in " +
@@ -1375,8 +1399,10 @@ function renderJob(state) {
   playState = state.play || { running: false };
   resultOutput = state.result?.output || "";
   $("result-title").textContent = loaded ? "Seed files verified" : "Seed created";
-  $("start-job").textContent = created ? "Make another seed" : "Generate seed";
-  $("start-job").dataset.keyAction = created ? "Edit" : "Generate";
+  if (created) {
+    $("start-job").textContent = "Make another seed";
+    $("start-job").dataset.keyAction = "Edit";
+  } else gameStatus($("game-light").dataset.state || "unchecked");
   const stages = state.stages.length ? state.stages : initialStages;
   $("stages").replaceChildren();
   const names = {
@@ -1484,6 +1510,11 @@ async function startJob() {
     } catch (e) {
       error(e.message);
     }
+    return;
+  }
+  if ($("game-light").dataset.state !== "verified") {
+    $("game-light").click();
+    $("dump").focus();
     return;
   }
   if (!valid || syncing) {
@@ -1615,8 +1646,10 @@ $("browse-update").addEventListener("click", () => openDialog("update-dialog"));
 $("close-update").addEventListener("click", () =>
   closeDialog("update-dialog"),
 );
+for (const id of ["dump", "update"]) $(id).addEventListener("input", invalidateDump);
 $("update-separate").addEventListener("change", () => {
   renderUpdate();
+  invalidateDump();
   if ($("dump").value && (!$("update-separate").checked || $("update").value))
     detect("dump");
 });
@@ -1919,7 +1952,14 @@ window.addEventListener("beforeunload", (event) => {
     $("version").textContent = "v" + data.version;
     renderSettings();
     valid = true;
-    show(location.hash.slice(1));
+    const prefs = data.tracker_preferences;
+    const start = prefs.reopen && prefs.selection ? "tracker" : data.paths.dump ? "settings" : "app";
+    const route = location.hash.slice(1);
+    show(screens.includes(route) ? route : start);
+    if (prefs.reopen_warning && activeScreen !== "tracker") {
+      $("reopen-notice").hidden = false;
+      $("reopen-reason").textContent = prefs.reopen_warning;
+    }
     await refreshJob();
     await refreshSeeds();
     const hadDump = Boolean($("dump").value);

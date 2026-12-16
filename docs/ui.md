@@ -43,13 +43,15 @@ including their HTTP endpoints. Normal sessions enable them; Play also requires 
 ## Using it
 
 On a fresh page, Recommended and a random seed are already selected, with a new output under
-Documents. Choose and check your dump, then go straight to Generate; no settings changes or
-Hookshot/Longshot installation are required. Checked input paths are remembered in your user configuration.
+Documents. First time: after the update question, choose **App settings → Game files**, check the dump and
+open **Seed settings**. Next time Clawshot opens there, or on **Tracker** if you asked to reopen a seed and
+it opened. Click the status light to return to Game files. **Game verified** means the dump passed, not that
+Play is set up. Choose **Generate** when ready; no settings changes or Hookshot/Longshot installation are required. Checked input paths are remembered in your user configuration.
 Saved folders live in `%APPDATA%/Clawshot/paths.json` on Windows, `~/Library/Application Support/Clawshot/paths.json`
 on macOS, and `$XDG_CONFIG_HOME/clawshot/paths.json` (or `~/.config/clawshot/paths.json`) on Linux.
 The game folder is saved as `game`; a folder an older Clawshot saved as `hookshot` is read as the game folder.
 
-- **Game:** your own romfs folder, `.nup` or `.nx` is the only required input. A Hookshot or Longshot folder
+- **App settings → Game files:** your own romfs folder, `.nup` or `.nx` is the only required input. A Hookshot or Longshot folder
   is optional and needed only for Play; emulator players can skip it. Choose one of:
   - for **Longshot 4 (Launcher 2)**, the launcher's program folder or its data folder: by default
     `%LOCALAPPDATA%\Longshot\data` on Windows, `Longshot/data` beside the portable launcher, or
@@ -432,7 +434,7 @@ The tracker polls independently, so it can keep working while main-page status r
 Clawshot provides and downloads no game files. Dump your own Nintendo Switch 2 copy of *Ocarina
 of Time*, including **Version 1.1.1 (update v131072)**, build **e0f3ccfa**; the base game alone is not enough.
 Choose its updated `romfs`, full `.nup` or `.nx`, or dump folder with `base/romfs` and `updates/131072/romfs`.
-**Check** on Game compares four game files' contents with the supported build's fingerprints, not
+**Check** in Game files compares four game files' contents with the supported build's fingerprints, not
 the folder name. It never starts or changes the game. A different update or incomplete dump is
 refused: check your own dump and update, rather than renaming files or bypassing the check.
 If Check says **Not found: …**, that path no longer exists (including a stale remembered dump).
@@ -450,20 +452,20 @@ were played on Longshot **3.0.0** and **3.2.0**, including story-scene rewards o
 ([played results](../plans/rounds/r22-scenes.md#v2-played-acceptance-and-withdrawn-equipment-intervention)).
 Not every item or route has been played.
 
-- **Hookshot:** on Game, choose the Hookshot Builder game folder containing `bin/hookshot.exe` on Windows
+- **Hookshot:** in Game files, choose the Hookshot Builder game folder containing `bin/hookshot.exe` on Windows
   or `bin/hookshot` on Linux, then press **Detect**. Update or repair Hookshot if refused. A Linux
   source-build folder without `bin/hookshot` is not enough. Hookshot's GitHub repository has been offline
   since 2026-11-13.
 - **Longshot 4:** get the Longshot Launcher from <https://longshot.magicbean.dev/download>.
   Clawshot plays the Longshot 4 version your current launcher profile uses, or the launcher's default version when the profile names none. If that version is not built, Clawshot says so and does not switch to another one.
-  On Game, choose the launcher folder or its data folder and press **Detect**. If building or preparation is needed:
+  In Game files, choose the launcher folder or its data folder and press **Detect**. If building or preparation is needed:
   In the Longshot Launcher, make a profile with no mods, choose this Longshot version for it, press Play once, close the game, keep that profile selected, then check again.
   A seed never uses your launcher profile's extra mods, including the speedrun timer.
   The seed's save and settings files are kept. Its Longshot version, language, upscaler and game copy follow your current launcher profile each time you press Play.
   Recorded app Play checks used 4.0.0. On 4.1.0 with game version 1.1.1, Kareem played the Dampé,
   Medigoron and owl-skip quest checks, not those app Play workflows.
 - **Longshot 3.x:** choose the game folder containing `bin/longshot.exe` on Windows or `bin/longshot`
-  on Linux, or the 3.x launcher folder (see **Game** above), then press **Detect**.
+  on Linux, or the 3.x launcher folder (see **Game files** above), then press **Detect**.
 
 Neither is needed for generating a seed or copying it to an emulator.
 

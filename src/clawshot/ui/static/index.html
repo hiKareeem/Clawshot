@@ -21,8 +21,6 @@
       </div>
       <nav aria-label="Screens">
         <kbd>Q</kbd
-        ><button data-screen="game" class="selected" aria-current="page">
-          Game</button
         ><button data-screen="settings">Seed settings</button
         ><button data-screen="generate">Generate</button
         ><button data-screen="seeds">My seeds</button
@@ -30,7 +28,10 @@
         ><button data-screen="checks">Checks</button
         ><button data-screen="app">App settings</button><kbd>E</kbd>
       </nav>
-      <span class="local-badge">Local · no game files shared</span>
+      <div class="game-badge">
+        <button id="game-light" data-pref="game" aria-controls="game">Set up game</button>
+        <span class="local-badge">Local · no game files shared</span>
+      </div>
     </header>
     <div class="workspace">
       <main class="main-panel">
@@ -39,108 +40,15 @@
           terminal open; if it closed, restart Clawshot and use the new page.
         </div>
         <div id="alert" class="alert" role="alert" hidden></div>
+        <div id="reopen-notice" class="alert" role="status" hidden>
+          <span id="reopen-reason"></span> <button data-next="seeds">My seeds</button>
+        </div>
         <p id="preferences-warning" class="help" role="status" hidden></p>
         <section id="release-banner" class="release-banner" role="status" hidden>
           <strong>Clawshot <span id="release-version"></span> is available.</strong>
           <a id="release-link" target="_blank" rel="noopener noreferrer">View release</a>
           <button id="release-dismiss">Dismiss this version</button>
           <p>Finish a seed on the Clawshot version that made it.</p>
-        </section>
-        <section id="game" class="screen">
-          <div class="heading">
-            <h1>Your game</h1>
-            <p>
-              Your game dump is all you need to make a seed. Hookshot or Longshot
-              is only for Play.
-            </p>
-          </div>
-          <h2 class="section-title">Game files</h2>
-          <div class="menu-row path-row" data-interface="dump">
-            <label for="dump">Game dump</label>
-            <div class="value-cell">
-              <input
-                id="dump"
-                data-path
-                placeholder="Romfs folder, .nup or .nx file"
-                autocomplete="off"
-                spellcheck="false"
-              /><button id="browse-dump">Browse…</button
-              ><button id="check-dump">Check</button>
-            </div>
-          </div>
-          <div class="menu-row" data-interface="update">
-            <span class="row-label">Update</span>
-            <div class="value-cell">
-              <label class="check-label" for="update-separate"
-                ><input id="update-separate" type="checkbox" /> Update is a
-                separate folder, .nup or .nx</label
-              >
-            </div>
-          </div>
-          <div
-            id="update-row"
-            class="menu-row path-row"
-            data-interface="update"
-            hidden
-          >
-            <label for="update">Update files</label>
-            <div class="value-cell">
-              <input
-                id="update"
-                data-path
-                placeholder="Update romfs folder, .nup or .nx file"
-                autocomplete="off"
-                spellcheck="false"
-              /><button id="browse-update">Browse…</button>
-            </div>
-          </div>
-          <div class="menu-row path-row" data-interface="runtime">
-            <label for="game-folder">Hookshot or Longshot (optional)</label>
-            <div class="value-cell">
-              <input
-                id="game-folder"
-                data-path
-                placeholder="Game, Longshot Launcher or its data folder"
-                autocomplete="off"
-                spellcheck="false"
-              /><button data-browse="game">Browse…</button
-              ><button id="check-game">Detect</button>
-            </div>
-          </div>
-          <p class="help">
-            Get Longshot: longshot.magicbean.dev/download
-            (build it from your own game dump). For Longshot 4, choose the Longshot
-            Launcher folder or its data folder. If Detect says it is not built, build
-            it in the launcher, then Detect again.
-          </p>
-          <h2 class="section-title">Detected versions</h2>
-          <div class="menu-row" data-interface="runtime">
-            <span class="row-label">Runtime</span>
-            <div
-              id="game-status"
-              class="value-cell detection"
-              aria-live="polite"
-            >
-              No runtime selected
-            </div>
-          </div>
-          <div class="menu-row" data-interface="dump">
-            <span class="row-label">Game version</span>
-            <div
-              id="dump-status"
-              class="value-cell detection"
-              aria-live="polite"
-            >
-              Waiting for a game dump
-            </div>
-          </div>
-          <div class="screen-actions">
-            <span class="muted"
-              >Only needed for the Play button. Emulator players can skip
-              it.</span
-            >
-            <button class="primary" data-next="generate">Generate →</button>
-          </div>
         </section>
         <section id="settings" class="screen" hidden>
           <div class="heading">
@@ -198,13 +106,12 @@
           </section>
           <div id="settings-groups"></div>
           <div class="screen-actions">
-            <button data-next="game">← Game</button
-            ><button class="primary" data-next="generate">Generate →</button>
+            <button class="primary" data-next="generate">Generate →</button>
           </div>
         </section>
         <section id="generate" class="screen" hidden>
           <div class="heading">
-            <h1 class="generate-title">Generate a seed</h1>
+            <h1 id="generate-title">Generate a seed</h1>
             <p>
               Each seed is checked to make sure you can finish before it is
               written.
@@ -296,11 +203,99 @@
         <section id="app" class="screen" hidden>
           <div class="heading"><h1>App settings</h1></div>
           <div class="preferences" role="group" aria-label="App settings">
-            <button data-pref="tracking" aria-pressed="true">Tracker &amp; saves</button>
+            <button data-pref="game" aria-pressed="true">Game files</button>
+            <button data-pref="tracking" aria-pressed="false">Tracker &amp; saves</button>
             <button data-pref="broadcast" aria-pressed="false">OBS</button>
             <button data-pref="startup" aria-pressed="false">Startup</button>
           </div>
-          <section id="tracking" data-options>
+          <section id="game" data-options>
+            <h2 class="section-title">Game files</h2>
+            <p class="help">Choose your own game with the 1.1.1 update, then press Check. Clawshot only reads these files.</p>
+            <div class="menu-row path-row" data-interface="dump">
+              <label for="dump">Game dump</label>
+              <div class="value-cell">
+                <input
+                  id="dump"
+                  data-path
+                  placeholder="Romfs folder, .nup or .nx file"
+                  autocomplete="off"
+                  spellcheck="false"
+                /><button id="browse-dump">Browse…</button
+                ><button id="check-dump">Check</button>
+              </div>
+            </div>
+            <div class="menu-row" data-interface="update">
+              <span class="row-label">Update</span>
+              <div class="value-cell">
+                <label class="check-label" for="update-separate"
+                  ><input id="update-separate" type="checkbox" /> Update is a
+                  separate folder, .nup or .nx</label
+                >
+              </div>
+            </div>
+            <div
+              id="update-row"
+              class="menu-row path-row"
+              data-interface="update"
+              hidden
+            >
+              <label for="update">Update files</label>
+              <div class="value-cell">
+                <input
+                  id="update"
+                  data-path
+                  placeholder="Update romfs folder, .nup or .nx file"
+                  autocomplete="off"
+                  spellcheck="false"
+                /><button id="browse-update">Browse…</button>
+              </div>
+            </div>
+            <div class="menu-row" data-interface="dump">
+              <span class="row-label">Game version</span>
+              <div
+                id="dump-status"
+                class="value-cell detection"
+                aria-live="polite"
+              >
+                Waiting for a game dump
+              </div>
+            </div>
+            <div class="result-actions">
+              <button id="go-settings" data-next="settings">Explore seed settings</button>
+            </div>
+            <h2 class="section-title">Play with Hookshot or Longshot · optional</h2>
+            <p class="help">Skip this for an emulator. You can make a seed without it.</p>
+            <div class="menu-row path-row" data-interface="runtime">
+              <label for="game-folder">Hookshot or Longshot (optional)</label>
+              <div class="value-cell">
+                <input
+                  id="game-folder"
+                  data-path
+                  placeholder="Game, Longshot Launcher or its data folder"
+                  autocomplete="off"
+                  spellcheck="false"
+                /><button data-browse="game">Browse…</button
+                ><button id="check-game">Detect</button>
+              </div>
+            </div>
+            <p class="help">
+              Get Longshot: longshot.magicbean.dev/download
+              (build it from your own game dump). For Longshot 4, choose the Longshot
+              Launcher folder or its data folder. If Detect says it is not built, build
+              it in the launcher, then Detect again.
+            </p>
+            <div class="menu-row" data-interface="runtime">
+              <span class="row-label">Runtime</span>
+              <div
+                id="game-status"
+                class="value-cell detection"
+                aria-live="polite"
+              >
+                No runtime selected
+              </div>
+            </div>
+          </section>
+          <section id="tracking" data-options hidden>
             <h2 class="section-title">Tracker &amp; saves</h2>
             <p class="help">Choose a seed output folder and, for emulator saves, your save folder.</p>
           </section>
@@ -339,7 +334,7 @@
             <p id="result-summary"></p>
             <code id="result-path"></code>
             <p id="launch-target" class="help" aria-live="polite">
-              Launches: unknown — Detect on Game.
+              Launches: unknown — Detect in Game files.
             </p>
             <div class="result-actions">
               <button id="play-seed" class="primary" data-interface="play" disabled>Play</button>
@@ -398,7 +393,7 @@
               all shuffled rewards. Open it only if you want spoilers.
             </p>
           </div>
-          <h2 id="description-title">Your game</h2>
+          <h2 id="description-title">Game files</h2>
           <p id="description-text">
             Choose your game dump first. Hookshot or Longshot is optional, only for Play.
           </p>

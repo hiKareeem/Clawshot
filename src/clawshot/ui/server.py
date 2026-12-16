@@ -252,7 +252,7 @@ class Application:
                 raise ValueError("Unknown path chooser")
             seed = body.get("seed", 0)
             if type(seed) is not int or not -(2**53 - 1) <= seed <= 2**53 - 1:
-                raise ValueError("Seed must be an exact integer")
+                raise ValueError("Enter a whole seed number or choose Random.")
             path = self.chooser(kind, browser_window(body.get("window")))
             if path is not None:
                 selected = absolute_path(
