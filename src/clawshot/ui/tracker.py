@@ -5,7 +5,7 @@ import json
 import threading
 from pathlib import Path
 
-from clawshot.app.library import MANIFEST, inspect_seed
+from clawshot.app.library import inspect_seed
 from clawshot.app.paths import absolute_path
 from clawshot.app.tracker_preferences import TrackerPreferences
 from clawshot.generate.names import rupee_labels
@@ -55,21 +55,8 @@ class TrackerController:
             self._reopen(app, self.preferences.last)
 
     def _reopen(self, app, last):
-        # Check a UI output before polling its saves (polling can retire manual marks). Raw folders
-        # and packs have no UI manifest; like Track seed, they must pass the tracker reader.
         try:
-            root = absolute_path(last["seed"], "Seed output", allow_links=True)
-            entry = inspect_seed(root) if (root / MANIFEST).is_file() else None
-            if entry is not None and not entry["playable"]:
-                raise ValueError(entry["reason"])
-            data = self.configure(app, last, reopening=True)
-            if self.selection != last:
-                raise ValueError("The tracked seed is missing or has changed.")
-            seed = data["state"]["seed"]
-            if seed["layout"] == "ui" and (
-                entry is None or any(entry[key] != seed[key] for key in ("seed", "settings_string", "output_sha256"))
-            ):
-                raise ValueError("The seed doesn't match its information file.")
+            self.configure(app, last, reopening=True)
         except (OSError, ValueError, RecursionError):
             self.session = TrackerSession()
             self.allowed_icons.clear()
@@ -106,25 +93,47 @@ class TrackerController:
         slot = body.get("slot")
         if slot is not None and (not isinstance(slot, str) or not slot):
             raise ValueError("Choose a listed save slot, or newest slot.")
+        selection = None
+
+        def check_seed(loaded):
+            # Use the same parsed bytes for validation and tracking. A poll can retire hand marks.
+            nonlocal selection
+            if loaded is None:
+                if reopening:
+                    raise ValueError("The tracked seed could not be loaded.")
+                return  # Manual Track seed reports the reader's error in the usual way.
+            metadata = loaded.metadata
+            identity = [loaded.layout, loaded.spoiler_sha256, metadata["output_sha256"]]
+            selection = {
+                "seed": str(loaded.root if loaded.layout == "ui" else seed),
+                "save_folder": str(folder) if folder else None,
+                "slot": slot,  # None follows newest; never pin the slot the poll happened to find.
+                "identity": hashlib.sha256(json.dumps(identity).encode()).hexdigest(),
+            }
+            if not reopening:
+                return
+            if selection != body:
+                raise ValueError("The tracked seed has changed.")
+            if loaded.layout == "ui":
+                entry = inspect_seed(loaded.root)
+                if not entry["playable"] or any(
+                    entry[key] != metadata[key] for key in ("seed", "settings_string", "output_sha256")
+                ):
+                    raise ValueError("The seed doesn't match its information file.")
+
         with self.lock:
+            data = self.session.configure(
+                seed, save_folder=folder, slot=slot, show_locations=show_locations, check_seed=check_seed
+            )
             saved = app.preferences.snapshot()
             source, update = saved.get("dump", ""), saved.get("update", "")
             if (source, update) != (self.source, self.update):
                 self.source, self.update, self.icons, self.icon_warning = source, update, None, ""
-            data = self.session.configure(seed, save_folder=folder, slot=slot, show_locations=show_locations)
             self.reopen_warning = ""
             if data["state"] is not None:
-                metadata = data["state"]["seed"]
-                # Detect a replacement at the same path without storing a seed recipe or any spoilers.
-                identity = [metadata[k] for k in ("layout", "seed", "generator", "settings_string", "output_sha256")]
-                self.selection = {
-                    "seed": metadata["root"] if metadata["layout"] == "ui" else str(seed),
-                    "save_folder": str(folder) if folder else None,
-                    "slot": slot,  # None follows newest; never pin the slot the poll happened to find.
-                    "identity": hashlib.sha256(json.dumps(identity).encode()).hexdigest(),
-                }
+                self.selection = selection
                 if not reopening:
-                    self.preferences.remember(self.selection)
+                    self.preferences.remember(selection)
             return self.snapshot() | {"preferences_warning": self.preferences.warning}
 
     def snapshot(self, *, obs=False):

@@ -15,6 +15,7 @@ the generator's own definitions (the world data, ``patch/gift_rules.toml``, ``pa
 ``data/locations.toml``); nothing is inferred from play.
 """
 
+import hashlib
 import json
 import re
 from collections.abc import Callable, Mapping
@@ -168,6 +169,7 @@ class Seed:
     warnings: tuple[str, ...] = ()
     entrances: Any = None
     """Untrusted entrance spoiler metadata; never part of the spoiler-free identity."""
+    spoiler_sha256: str | None = None  # The exact bytes parsed, absent on in-memory test seeds.
 
     @property
     def settings_string(self) -> str | None:
@@ -402,11 +404,12 @@ def _classify(
     return "other", NO_RECORD, (), (), "no audited save record for this kind of check", False
 
 
-def _read_json(path: Path, what: str) -> Any:
+def _read_json(path: Path, what: str) -> tuple[Any, bytes]:
     try:
         if path.stat().st_size > MAX_SPOILER_BYTES:
             raise SeedError(f"{what} is too large to be a Clawshot file: {path}")
-        return json.loads(path.read_text(encoding="utf-8"))
+        raw = path.read_bytes()
+        return json.loads(raw.decode("utf-8")), raw
     except json.JSONDecodeError as error:
         raise SeedError(f"{what} is not valid JSON ({error.msg}, line {error.lineno}): {path}") from None
     except UnicodeDecodeError:
@@ -447,7 +450,7 @@ def _manifest(root: Path, layout: str, warnings: list[str]) -> dict[str, Any]:
     if name is None:
         return {}
     try:
-        record = _read_json(root / name, "The seed's information file")
+        record, _ = _read_json(root / name, "The seed's information file")
     except (SeedError, OSError) as error:
         warnings.append(f"{name} could not be read: {error}")
         return {}
@@ -499,13 +502,18 @@ def save_folder(root: Path, layout: str) -> tuple[Path | None, list[dict[str, An
     return (user if layout in ("ui", "pack") or user.is_dir() else None), []
 
 
-def load_seed(path: str | Path, *, index: Callable[[], Mapping[str, Place]] | None = None) -> Seed:
+def load_seed(
+    path: str | Path, *, index: Callable[[], Mapping[str, Place]] | None = None, resolve_saves: bool = True
+) -> Seed:
     """Read a seed's spoiler and manifest (never its romfs) into a :class:`Seed`.
 
+    With ``resolve_saves=False``, leave ``user_path`` unset without scanning for slots.
     Raises :class:`SeedError` when the path holds no usable spoiler."""
     root, seed_dir, spoiler_path, layout = _locate(Path(path).expanduser())
     warnings: list[str] = []
-    spoiler = _read_json(spoiler_path, "The spoiler")
+    spoiler, raw = _read_json(spoiler_path, "The spoiler")
+    spoiler_sha256 = hashlib.sha256(raw).hexdigest()
+    del raw
     if not isinstance(spoiler, dict):
         raise SeedError(f"The spoiler is not a JSON object: {spoiler_path}")
     placements = spoiler.get("placements")
@@ -622,11 +630,12 @@ def load_seed(path: str | Path, *, index: Callable[[], Mapping[str, Place]] | No
         else [],
         "checks": len(checks),
     }
-    user_path, _ = save_folder(root, layout)
+    user_path = save_folder(root, layout)[0] if resolve_saves else None
     return Seed(
         root=root,
         seed_dir=seed_dir,
         spoiler_path=spoiler_path,
+        spoiler_sha256=spoiler_sha256,
         user_path=user_path,
         layout=layout,
         metadata=metadata,

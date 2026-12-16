@@ -18,7 +18,9 @@
   folder file. It stores the four choices and, only when enabled, tracking paths, slot choice and a check
   for a changed seed, not the settings string, rewards or spoiler consent. An unreadable file is left alone;
   the app explains that changes last only for this session.
-- Reopening uses the tracker reader and, for app outputs, the existing file check. If it fails, the app
+- Reopening checks the exact spoiler file, even for raw folders and packs with the same seed number and
+  settings. App outputs also need to pass the existing file check. This happens before Tracker looks for
+  slots or reconciles hand marks with a save. A rejected folder cannot retire a mark. If the check fails, the app
   forgets the unusable selection and says once in Tracker: “Clawshot couldn't open your last seed, so choose
   a seed to track.” OBS waits at **Choose a seed in the app**. The round lead clarified that labelled OBS
   still shows the seed number when tracking, as before. No new warning, path, hash or settings appear there.
@@ -76,6 +78,34 @@ sentence, put progress back beside the inventory and updated OBS. Reviewed `posi
 CLAWSHOT_WORKERS=1 uv run --with pytest-xdist pytest -n 2 -q tests/test_ui_remember.py \
   tests/test_tracker_logic_ui.py::test_obs_never_shows_warnings tests/test_tracker_options.py tests/test_obs_controls.py
 ```
+
+### Review: replaced seeds and hand marks
+
+Review found that a changed placement could pass the header check, and that checking after a save poll
+could erase a mark belonging to a replacement. The remembered check now includes the SHA-256 of the very
+bytes the tracker parsed. It doesn't change which marks belong to a seed. A failed reopen clears only
+`last` in `tracker.json`, not the preference or Checks choices. Picking the seed by hand still lets a
+save-confirmed check supersede a hand mark.
+
+**165 focused tests passed** after this fix, with the same isolation as above. Ruff format check and
+lint passed on the five affected Python files.
+
+```sh
+CLAWSHOT_WORKERS=1 uv run --with pytest-xdist pytest -n 2 -q tests/test_ui_remember.py \
+  tests/test_tracker_http.py tests/test_tracker_marks.py tests/test_tracker_saves.py \
+  tests/test_tracker_state.py tests/test_tracker_audit.py tests/test_tracker_logic.py \
+  tests/test_tracker_name_wording.py::test_old_seed_updates_only_key_fallbacks_in_memory_and_preserves_marks_and_save_ids \
+  tests/test_obs_controls.py tests/test_obs_projection.py
+```
+
+The clipboard-free **driver-v3** passed all ten starts. Reviewed `driver-v3/settings.png`,
+`driver-v3/checks.png`, `driver-v3/reopen.png` and `driver-v3/missing.png` for the original cases.
+`driver-v3/notes.png` shows both the marked and skipped checks after a normal restart. Swapping only
+two placements in a raw folder and then a pack left Tracker, Checks and OBS idle in both cases.
+`driver-v3/replacement.png` shows the warning after putting the marked seed back in place of another
+one with a save that would retire its mark. The notes file and save stayed byte-identical. The synthetic
+test also selected that seed by hand afterwards: the save retired the mark and the skip remained.
+No game, build, dump tier or full suite was run for these review changes.
 
 ## Kareem's check — one row, about two minutes
 
