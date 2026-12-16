@@ -563,10 +563,10 @@ The Ocarina of Time plays songs. Din's Fire, Adult's Wallet and the eight gift i
 Other gift actors remain subject to the sourced chest allowlist and destination holds, not blanket
 permission for every gift to go in a chest. Authoritative restrictions: `data/settings.toml`.
 
-When someone hands Link an ocarina and the game shows it, Clawshot supplies the required display
-model for both instruments. The original model isn't used. On Longshot 3.2.0 (2026-11-25), Kareem
-received both ocarinas at the child Market Shooting Gallery with that model. Without it, the
-Ocarina of Time crashed the game there. On Longshot 3.1.1 (2026-11-24), BBender got both ocarinas
+Clawshot changes how both instruments are displayed when Link receives them, keeping their
+original models. On Longshot 3.2.0 (2026-11-25), Kareem received both ocarinas at the child
+Market Shooting Gallery. Without the display change, the Ocarina of Time crashed the game there.
+On Longshot 3.1.1 (2026-11-24), BBender got both ocarinas
 from the Kokiri shopkeeper and the Lost Woods scrub, in both orders. Not every handover was tried.
 Only gifts with a verified way to give Link the instrument are eligible. Chests and direct
 story gifts remain available under the same settings.
@@ -601,8 +601,8 @@ Age restrictions govern **use**, not ownership. There is no blanket matching-age
 Native shops still refuse child tunic purchases; unsupported shelf displays and the
 boss-heart/floor palette remain restricted. Trade-cell items stay vanilla.
 
-In new seeds, buying a shield from a scrub adds it to your inventory and finishes the sale after
-one frame, even if Link can't equip a shield. This covers adult Link owning only the Deku Shield
+In new seeds, a scrub adds the shield to your inventory, waits one frame and then resumes the
+usual steps to finish the sale, even if Link can't equip a shield. This covers adult Link owning only the Deku Shield
 (issue #33), an adult buying a Deku Shield and a child buying a Mirror Shield. The change doesn't
 force Link to equip a shield or let him use one at the wrong age. Owning, selecting and equipping
 a shield are separate. You can equip it yourself at the right age. Kareem passed the adult Mirror Shield
@@ -797,13 +797,17 @@ Shuffled lessons give the placed reward, not an additional vanilla song; native 
 scene-history and once-only effects remain. The moat's item and Time-song reward are distinct
 and both survive its replacement.
 
-On **Longshot 3.0.0, 2026-11-20**, Kareem got the Boomerang without a lesson at Minuet and
-from Impa. Impa kept her usual Hyrule Field dialogue. With `skip_saria_farewell` on, Saria gave
+On the morning of **2026-11-20**, on **Longshot 3.0.0 stable**, adult Link played the Minuet
+lesson with just the Fairy Ocarina and got the Boomerang in the earlier main build. The first
+version of the change skipped that lesson even with the Fairy Ocarina. Both Minuet and Impa
+gave the Boomerang without a lesson. Impa kept her usual Hyrule Field dialogue.
+With `skip_saria_farewell` on, Saria gave
 the correct item text and Link went straight to Hyrule Field without the farewell movie. Saria's
 brief appearance is cosmetic ([what Kareem saw](../plans/rounds/r19-scenes.md#played-results-and-stock-only-correction--2026-11-20)).
 
-Later that day, with only the Fairy Ocarina, adult Link played the usual Minuet lesson and got
-the Boomerang. With neither ocarina, he got the Boomerang immediately. Both times the text was
+Kareem tried the corrected version from 14:10 to 14:16 that day, also on Longshot 3.0.0 stable.
+With only the Fairy Ocarina, adult Link played the usual Minuet lesson and got the Boomerang.
+With neither ocarina, he got the Boomerang immediately. Both times the text was
 correct and the save recorded the reward and the completed visit. Link didn't also learn Minuet,
 and neither instrument changed. Kareem didn't report reloading or returning. With the Fairy
 Ocarina, the lesson and saved reward indicated that the change worked. Two expected lines were

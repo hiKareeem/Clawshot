@@ -573,9 +573,10 @@ woken adult Talon stays until Epona is freed from Ingo. Sources: `remake/child_m
 
 **Song lessons and no-instrument safety.** Logic conservatively requires an Ocarina for all twelve
 `Dm_MelodyGet_*` checks: either instrument at either age. On 2026-11-18, before the fix,
-Kareem got stuck at Minuet without an ocarina but could finish the lesson with one. On
-2026-11-20, adult Link completed the [Minuet lesson](../plans/rounds/r19-scenes.md) with only
-the Fairy Ocarina and received the Boomerang. Earlier, adult Link played Sun's Song with the Fairy Ocarina selected
+Kareem got stuck at Minuet without an ocarina but could finish the lesson with one. On the
+morning of 2026-11-20, on Longshot 3.0.0 stable with the earlier main build, adult Link
+completed the [Minuet lesson](../plans/rounds/r19-scenes.md) with only the Fairy Ocarina and
+received the Boomerang. Earlier, adult Link played Sun's Song with the Fairy Ocarina selected
 while also owning the Ocarina of Time ([issue #34](../plans/rounds/r18-equipment.md#check13-acceptance-and-combined-integration)).
 Lessons accept either instrument at either age. The rules for playing songs outside lessons are
 separate. Age, story, source and weapon prerequisites still apply.
@@ -585,19 +586,21 @@ and Iron Boots chest rewards are given before their lessons, so those reward rul
 The physical guard now replaces the lesson with a normal get only when **both instruments have zero
 pouch stock**, independently of age, selection or historical ownership. That fixes the former
 no-ocarina lesson-freeze known issue without relaxing the model's conservative instrument requirement.
-On Longshot 3.0.0 (2026-11-20), Kareem got the Boomerang without a lesson at Minuet and
-from Impa. Impa kept her usual Hyrule Field dialogue. With `skip_saria_farewell` on, Saria gave
-the correct item text and Link went straight to Hyrule Field without the movie. Saria briefly
-appeared on screen. Later that day, with only the Fairy Ocarina, adult Link had the Minuet lesson
-before getting the Boomerang. With neither ocarina, he got the Boomerang immediately. Kareem
+In the first version of the change that morning, Minuet skipped the lesson even with the Fairy
+Ocarina. Both Minuet and Impa gave the Boomerang without a lesson. Impa kept her usual Hyrule
+Field dialogue. With `skip_saria_farewell` on, Saria gave the correct item text and Link went
+straight to Hyrule Field without the movie. Saria briefly appeared on screen.
+With the corrected version on Longshot 3.0.0 stable (2026-11-20, 14:10–14:16), adult Link
+played the Minuet lesson with just the Fairy Ocarina and then got the Boomerang. With neither
+ocarina, he got the Boomerang immediately. Kareem
 didn't report reloading or returning. The [play record](../plans/rounds/r19-scenes.md#minuet-v2-played-pass-and-accepted-logger-gap)
 explains what was inferred from the lesson and saved reward rather than confirmed by the log.
 
 The fixed `Ocarina` alias MAX-combines Fairy tier1 and Time tier2; it is not a count of two progressive
 copies. Issue #34 showed that picking up the Fairy Ocarina later can change the selected instrument
 while logic still counts the Ocarina of Time. In new seeds, if Link already owns the Ocarina of
-Time, it stays selected when he gets the Fairy Ocarina. Inventory and the records of where and
-when he got the item are unchanged. Kareem passed the child and adult checks on
+Time, it stays selected when he gets the Fairy Ocarina. This doesn't change the inventory or
+the saved record of whether he got the item. Kareem passed the child and adult checks on
 Longshot rc.7 on 2026-11-19: adult Sun's Song worked and Time remained selected after Continue.
 **Adult Fairy Ocarina, Longshot 3.2.0, 2026-12-01/02.** On the unmodified game with a private edited adult
 save, Kareem took out a preselected Fairy Ocarina without owning Time. Sun's Song was recognized in
