@@ -1194,6 +1194,25 @@ dialog p {
 }
 .reading .description-panel:focus-visible { outline-offset: -3px; }
 .reading .description-panel h2 { color: var(--amber); font-size: 19px; }
+.reading.expanded:has(#settings:not([hidden])) .description-panel { padding-top: 0; }
+.reading.expanded:has(#settings:not([hidden])) #description-title {
+  position: sticky;
+  top: 0;
+  background: var(--description);
+  padding: 12px 0 9px;
+  border-bottom: 1px solid var(--border);
+}
+.help-value {
+  color: var(--fg);
+  display: inline-block;
+  max-width: min(60ch, 100%);
+  margin-left: 0.24em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  font-weight: normal;
+}
 .reading .description-panel > p { margin: 0; max-width: 98ch; line-height: 1.45; }
 .reading .description-panel .description-note { margin-top: 8px; color: var(--fg); }
 .reading:not(.expanded) .description-panel {

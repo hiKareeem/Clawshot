@@ -477,6 +477,18 @@ def test_reading_strip_keeps_help_and_correction_at_the_keyboard_target(browser_
         expect(panel).to_be_focused()
         expect(panel).to_contain_text("King Dodongo")
         assert panel.evaluate("el => el.scrollHeight > el.clientHeight")
+        heading = panel.locator("#description-title")
+        expect(heading).to_have_text("Boss heart containers · Shuffled")
+        keyboard.press("End")
+        page.wait_for_function(
+            "() => { const p = document.getElementById('description'); "
+            "return p.scrollTop + p.clientHeight >= p.scrollHeight - 1; }"
+        )
+        expect(heading).to_be_in_viewport(ratio=1)
+        keyboard.press("Escape")
+        keyboard.press("Enter")
+        keyboard.press("F1")
+        expect(heading).to_have_text("Boss heart containers · Vanilla")
         keyboard.press("Escape")
         expect(card).to_be_focused()
         fee = page.locator('[data-setting="scrub_price"]')
@@ -493,6 +505,7 @@ def test_reading_strip_keeps_help_and_correction_at_the_keyboard_target(browser_
         hearts.fill("18")
         keyboard.press("F1")
         expect(page.locator("#alert")).to_contain_text("a whole number from 0 to 17")
+        expect(heading).to_have_text("Extra starting hearts · 18")
         expect(page.locator("#read-more")).to_have_attribute("aria-expanded", "true")
         expect(page.locator("#alert")).to_be_in_viewport(ratio=1)
         expect(hearts).to_be_in_viewport(ratio=1)

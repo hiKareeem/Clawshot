@@ -153,3 +153,8 @@ Point or move to a check for directions. **Check details** or **F1** opens detai
 make jumping quicker but hide the other areas’ checks and change how folding works. Compare both
 at `slice-7c/index.html` (two minutes). The picker is a static alternative only. No player or in-game
 check of either layout.
+
+**7d. Full help** keeps the setting name and the value on the row in view when scrolling, including
+a draft that needs fixing. Long free-form values are shortened in the heading, not in the editor.
+Compare `slice-7d/index.html`, especially `long.png` and `changed.png` (one minute). Headless only;
+no player or game check of the pinned heading.

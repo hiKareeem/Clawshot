@@ -286,7 +286,8 @@ text/caret input; Esc leaves an editor, and closes a dialog. The first-launch up
 requires Yes or No; Esc does not answer it. The hint bar lists only actions that work for the current
 control. Disabled cards/rows remain focusable so their reasons can be read.
 On Seed settings, focus a control to read its help below the menu. **Read more** or **F1** opens the
-full text, including help for the choices. Scroll with Up/Down. **Esc** returns to the control.
+full text, including help for the choices. The setting and its current value stay at the top while
+you scroll with Up/Down. **Esc** returns to the control.
 Unavailable settings explain why on their row. If a value is refused, the correction stays beside it.
 
 The menu uses flat tan/brown colors, a label/value layout and system typography, based only on

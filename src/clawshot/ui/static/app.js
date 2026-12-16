@@ -89,12 +89,13 @@ function bindHelp(el, info) {
 }
 const workspace = document.querySelector(".workspace");
 const description = $("description"), readMore = $("read-more");
-let helpOrigin = null;
+let helpOrigin = null, describedRow = null;
 function setReading(open) {
   workspace.classList.toggle("expanded", open);
   readMore.setAttribute("aria-expanded", String(open));
   readMore.querySelector("span").textContent = activeScreen === "checks"
     ? (open ? "Close details" : "Check details") : (open ? "Close help" : "Read more");
+  if (activeScreen === "settings" && describedRow) helpTitle(describedRow);
   description.tabIndex = open ? 0 : -1;
   description.scrollTop = 0;
 }
@@ -111,9 +112,30 @@ function toggleReading() {
   } else origin.focus();
 }
 readMore.addEventListener("click", toggleReading);
+// Read the displayed choice, not the generator key or the last accepted draft.
+function settingValue(row) {
+  if (row.matches(".shuffle-card")) return row.querySelector(".choice-status").textContent;
+  if (row.matches(".check-label")) {
+    const checked = row.querySelector("input").checked;
+    if (row.matches(".location-option")) return checked ? "Excluded" : "Included";
+    return checked ? "Selected" : "Not selected";
+  }
+  const label = row.querySelector(".fold-count, .location-count, .switch-control .chosen, option:checked");
+  if (label) return label.textContent;
+  if (row.querySelector(".options")) return `${row.querySelectorAll("input:checked").length} selected`;
+  const input = row.querySelector("input, textarea");
+  return input?.value.trim() || "Empty";
+}
+function helpTitle(row) {
+  const title = $("description-title");
+  title.textContent = row.dataset.helpTitle;
+  if (workspace.classList.contains("expanded") && row.closest("#settings-groups"))
+    title.append(element("span", "help-value", ` · ${settingValue(row)}`));
+}
 function describe(el) {
   if (!el?.dataset.help) return;
-  $("description-title").textContent = el.dataset.helpTitle;
+  describedRow = el;
+  helpTitle(el);
   $("description-text").textContent = el.dataset.help;
   const select = el.matches(".field") && el.querySelector("select");
   const choices = $("choice-help");
@@ -144,7 +166,7 @@ function show(name, focusTab = false) {
   workspace.classList.toggle("reading", reading);
   $("generation-bar").hidden = name !== "settings";
   readMore.hidden = !reading;
-  helpOrigin = null;
+  helpOrigin = describedRow = null;
   setReading(false);
   filesNotice();
   if (name === "tracker" || name === "seeds") $("reopen-notice").hidden = true;
@@ -326,6 +348,12 @@ document.addEventListener("keydown", (event) => {
 });
 // Scrolling a focused row into view can fire pointerover under a parked mouse.
 let pointedHelp = null;
+function updateHelpValue(event) {
+  if (workspace.classList.contains("expanded") && describedRow?.contains(event.target))
+    helpTitle(describedRow);
+}
+$("settings-groups").addEventListener("input", updateHelpValue);
+$("settings-groups").addEventListener("change", updateHelpValue);
 document.addEventListener("focusin", (event) => {
   pointedHelp = null;
   const row = event.target.closest("[data-help]");
