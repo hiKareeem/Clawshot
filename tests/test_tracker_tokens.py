@@ -209,7 +209,7 @@ def test_census_and_spoiler_rows_without_a_world_location(tmp_path, monkeypatch)
     assert (by_name["Test GS Nowhere"].kind, by_name["Test GS Nowhere"].method) == ("token", "none")
     lone = by_name["HF GS Lone Tree"]
     assert (lone.kind, lone.hashes, lone.area) == ("token", (FIELD,), "Other")
-    assert any("not in this version's world data" in warning for warning in seed.warnings)
+    assert any("Look under 'Other'" in warning and "Please report it" in warning for warning in seed.warnings)
 
     found = checks(build_state(seed, token_save(pair(HOUSE_WINDOW))))
     assert (found["LLR GS House Window"]["collected"], found["HF GS Lone Tree"]["collected"]) == (True, False)

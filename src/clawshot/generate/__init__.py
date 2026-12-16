@@ -439,7 +439,7 @@ def play_note(seed: Seed, log: Mapping[str, Any] | None = None) -> str:
             "## Age-locked items",
             "",
             "New games initialize an empty Deku Nut slot (0/20). Child Bow first followed by working Boomerang use"
-            " without a reload passed Kareem's 2026-11-12 check.",
+            " without a reload passed the 2026-11-12 check.",
             "Existing saves are unchanged. In saves started with older builds, Save and Continue before using"
             " other items after an age-unusable pickup; changing areas does not clear that older item-bar jam.",
             "",
@@ -487,7 +487,7 @@ def play_note(seed: Seed, log: Mapping[str, Any] | None = None) -> str:
             "## Progressive items",
             "",
             "Hookshot, strength, scale, wallet, bomb bag, quiver, slingshot bag and magic upgrades are always"
-            " progressive (Kareem, 2026-11-13); no setting turns them back into fixed items.",
+            " progressive (confirmed 2026-11-13); no setting turns them back into fixed items.",
             "Only chests hold progressive copies. Every other check kind (gifts, shops, scrubs, floor pickups,"
             " Skulltulas) cannot choose a tier, so it never carries one.",
             "Where a native check still gives a fixed upgrade (Darunia's Bracelet, a Great Fairy's magic, a Skulltula"

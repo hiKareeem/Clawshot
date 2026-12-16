@@ -12,8 +12,8 @@ guard or finding a jail key elsewhere does not by itself complete its floor-rewa
 These new source adapters and their played tracker updates still await in-game acceptance.
 
 New seeds call the waterfall-wall Skulltula **Zora River: Waterfall Ivy Skulltula**; seeds made
-before 0.3.10 keep their generated names. Kareem accepted this proposed name and the Blue Fire
-bottle wording on 9 December 2026. He reviewed one Checks-tab screenshot, not a game; the renamed
+before 0.3.10 keep their generated names. The project lead accepted this proposed name and the Blue Fire
+bottle wording on 9 December 2026. The review covered one Checks-tab screenshot, not a game; the renamed
 check has not been checked in a newly generated seed with **Gold Skulltula tokens** on
 ([app review](../plans/rounds/r29-names-wording.md#kareems-app-review--9-december-2026)).
 
@@ -144,7 +144,7 @@ field, it counts as not held. Other fixed progression pickups still need saved o
 the age selector, and it never asks you to fetch an item you already hold (see **Goron's Bracelet**). There is
 no setting for supplies.
 
-Kareem checked the 0.3.7 download on 2026-12-06 with prepared saves and the unmodified game on Longshot
+A player tested the 0.3.7 download on 2026-12-06 with prepared saves and the unmodified game on Longshot
 3.2.0. One bought bean showed **Supplies on hand**; after planting it at Zora's River, saving and reloading
 with no beans held, that ledge pickup needed no supplies while the Lost Woods bridge chest still needed
 them. Other bean plots remain built, not played; this is not a play of every supply combination
@@ -160,7 +160,7 @@ can be marked.
   hearts, Gold Skulltula tokens, bottles, magic and dungeon items, plus the seed's starting items.
   The spoiler's placements are never used, so in-logic gives nothing away.
   An adult holding only the Fairy Ocarina (possible only in a seed) counts as able to use a learned song,
-  as the seed logic does. On Longshot 3.2.0, Kareem got Sun's Song recognition, Epona's Song's effect,
+  as the seed logic does. On Longshot 3.2.0, a player got Sun's Song recognition, Epona's Song's effect,
   Storms opening a hole and Lullaby calling a Great Fairy. Automated checks reached the Prelude and
   Minuet destinations. Song of Time blocks, Mido, Scarecrow summons, gossip-stone fairies and other
   warp escapes still count without individual play checks
@@ -279,7 +279,7 @@ marking by hand: the trade hand-ins, shops, and the gifts whose records do not t
 Poes and the 100 Gold Skulltula reward). Until each of these records has been confirmed in a played
 game, a gift it reads as not given yet keeps the square and can be marked done, and your mark on it stays
 (and keeps its reward hidden) until the record reads given. Such a mark gets the **Unconfirmed** badge.
-Ten records are confirmed so far: each read as given after Kareem got that gift on Longshot 3.0.0
+Ten records are confirmed so far: each read as given after the player got that gift on Longshot 3.0.0
 (2026-11-23). They are the Zora's River frogs' prizes for Zelda's Lullaby, Saria's Song and Sun's Song, the
 Hyrule Field moat item and the Song of Time, Malon's song, Talon's Cuccos, Sheik at the Temple of Time, the
 Kakariko Shooting Gallery prize and the man on the Kakariko roof. These show no square.
@@ -342,11 +342,11 @@ and their copied marks without restarting Clawshot.
 
 Finished slots are `slot_00` through `slot_99` under `profile/saves/save/<uid>/` on Longshot 4 or
 `user/save/<uid>/` on Longshot 3.x. Neither `save-work` nor `modstore` is a save slot; the tracker skips
-both. On Longshot 4.0.0, Kareem saved and continued a new seed and the tracker followed his tested chests
+both. On Longshot 4.0.0, a player saved and continued a new seed and the tracker followed the tested chests
 (2026-12-06, a Clawshot test build, not the published 0.3.8 download). Moving Longshot 3 saves,
 settings, manual marks and skips to the profile was tested by automated runs, not played by hand.
 Linux Play and its profile-tracking workflow remain unplayed. On Longshot 4.1.0 with game version 1.1.1,
-Kareem checked Dampé's shuffled dig prize, Medigoron's full-wallet purchase and the Castle quest text after
+tests covered Dampé's shuffled dig prize, Medigoron's full-wallet purchase and the Castle quest text after
 skipping the owl introduction, not the tracker.
 
 For an emulator, choose this game's save folder (containing `slot_NN`), or its enclosing
