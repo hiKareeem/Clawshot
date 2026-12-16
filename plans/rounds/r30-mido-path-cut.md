@@ -138,10 +138,9 @@ distinct compositions. After the review edits:
 
 The private commands prepare the native whole-output OFF comparison and
 three native cases, followed by an explicitly selected two-row packet
-gated by the same-revision proof. The first attempt stopped during source
-materialization on a stale fixture, before construction/comparison; it is
-not a product or native-delta result. A corrected fixture read preflight
-and fresh proof still precede the packet.
+gated by the same-revision proof. The completed native proof and prepared
+packet are recorded below; the earlier offline checks are not substituted
+for either result.
 
 ## Selected private hand rows — 9 minutes; first owl left unplayed
 
@@ -184,6 +183,47 @@ actual app help was captured headlessly and inspected with the explicit
 unplayed first-Field-owl sentence visible. No seed build, dump test,
 staging, boot or play was performed for this text change.
 
+## Native proof and prepared hand rows
+
+The maintainer completed the native proof on
+`81d1ea46e055382a5f74fb784eebeeecf2fbb2cb` against base
+`adb26c370feb9aaef3c0a08689aad11948e09168`. With identical private seed and
+settings, **all 154 whole-output files were byte-identical with the option
+OFF**. The three native composition cases passed: closed forest,
+closed-until-Deku forest and open forest. The proof's own completed verdict
+is PASS; no game was started by that proof.
+
+The same frozen source then built and staged the explicit two-row packet.
+Its own completed verdict is PASS: **two rows staged; owl row not built;
+no game**. The maintainer refreshed the profiles' settings and separately
+booted each staged row on Longshot 4.1.0:
+
+| Row | Mod RomFS files | Loaded map | Crashes | Coverage |
+|---|---:|---|---:|---|
+| Kept Mido, closed forest | 142 | Kokiri Forest, child | 0 | BOOT ONLY; hand row unplayed |
+| Early Zelda, open composition | 171 | Kokiri Forest, child | 0 | BOOT ONLY; hand row unplayed |
+
+Both pinned staged baselines stand at the Great Deku Tree end of the path
+back to the village, just after the return landing and before the
+Mido/Saria/Navi conversation trigger. Both are children, after Gohma, with
+the path conversation and Mido's completion flag still unset. This is not
+a claim about Mido's visibility in either row; that still needs play.
+
+The private read-back accepts a staged row folder as its only argument.
+It verifies the row's pinned decoder and baseline hashes, copies the saves
+before decoding, and records every autosave before the manual save with
+hashes, write times and saved-state differences. The working-save mirror
+is separate supporting data, not committed-save proof. An untouched staged
+manual save or a good later manual save cannot establish an earlier
+autosave's result. It reports path history, Mido's completion and blocker,
+quest progression and prior rewards; visibility, audio, camera, control
+and transient presentation remain hand observations.
+
+These native/staging/boot results do not mark either hand row played.
+The first-Field-owl row remains unbuilt and unplayed by the recorded
+coverage decision. This evidence update changes the round record only;
+the core cut is unchanged.
+
 ## Sources
 
 - [Earlier story trace and played returns](r30-story-skips.md).
@@ -191,6 +231,8 @@ staging, boot or play was performed for this text change.
   rather than replaced.
 - [Final composition](../../src/clawshot/patch/__init__.py) and
   [story transform](../../src/clawshot/patch/deku_tree_story.py).
-- The maintainer-approved private plan, native caller/fade readouts and
-  copied-baseline qualification receipts. No saves or live seed files were
-  opened for this implementation. No Longshot source was opened or copied.
+- The maintainer-approved private plan, native caller/fade readouts,
+  completed native comparison and packet receipts. The pinned private
+  staged baselines were read only to confirm the handoff positions; no
+  live seed or player profile was opened. No Longshot source was opened
+  or copied.
