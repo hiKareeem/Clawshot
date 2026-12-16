@@ -586,8 +586,8 @@ def test_checks_keep_two_area_columns_and_return_focus_from_details(browser_page
             playwright.expect(row).to_be_focused()
 
 
-@pytest.mark.parametrize("hover_shop", [False, True], ids=["parked", "hover-shop"])
-def test_check_details_keep_the_keyboard_mark_target(browser_page, hover_shop):
+@pytest.fixture
+def adult_check_details(browser_page):
     from test_tracker_logic_ui import snapshot
 
     page = browser_page
@@ -605,18 +605,49 @@ def test_check_details_keep_the_keyboard_mark_target(browser_page, hover_shop):
         adult.focus()
         page.keyboard.press("F1")
         playwright.expect(page.locator("#description")).to_be_focused()
-        if hover_shop:
-            page.locator("[data-check='Shop Item']").hover()
-        page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done())))")
-        playwright.expect(page.locator("#description-title")).to_have_text("Adult Chest")
-        playwright.expect(page.locator("#check-details")).to_contain_text("Field")
-        shot(page, "reading-hover.png" if hover_shop else "reading-parked.png")
-        page.keyboard.press("Escape")
-        playwright.expect(adult).to_be_focused()
-        playwright.expect(page.locator("#description-title")).to_have_text("Adult Chest")
-        with page.expect_request("**/api/tracker-mark") as mark:
-            page.keyboard.press("Enter")
-        assert mark.value.post_data_json == {"check": "Adult Chest", "marked": True}
+        yield page
+
+
+@pytest.mark.parametrize("hover_shop", [False, True], ids=["parked", "hover-shop"])
+def test_check_details_keep_the_keyboard_mark_target(adult_check_details, hover_shop):
+    page = adult_check_details
+    if hover_shop:
+        page.locator("[data-check='Shop Item']").hover()
+    page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done())))")
+    playwright.expect(page.locator("#description-title")).to_have_text("Adult Chest")
+    playwright.expect(page.locator("#check-details")).to_contain_text("Field")
+    shot(page, "reading-hover.png" if hover_shop else "reading-parked.png")
+    page.keyboard.press("Escape")
+    playwright.expect(page.locator("[data-check='Adult Chest']")).to_be_focused()
+    playwright.expect(page.locator("#description-title")).to_have_text("Adult Chest")
+    with page.expect_request("**/api/tracker-mark") as mark:
+        page.keyboard.press("Enter")
+    assert mark.value.post_data_json == {"check": "Adult Chest", "marked": True}
+
+
+def test_open_details_follow_deliberate_keyboard_focus_and_mark(adult_check_details):
+    page = adult_check_details
+    title = page.locator("#description-title")
+    details = page.locator("#check-details")
+    shop = page.locator("[data-check='Shop Item']")
+    playwright.expect(title).to_have_text("Adult Chest")
+    page.keyboard.press("Shift+Tab")
+    playwright.expect(page.locator("[data-check='Far Chest']")).to_be_focused()
+    playwright.expect(title).to_have_text("Far Chest")
+    playwright.expect(details).to_contain_text("Lake")
+    page.keyboard.press("ArrowUp")
+    page.keyboard.press("ArrowUp")
+    playwright.expect(shop).to_be_focused()
+    playwright.expect(title).to_have_text("Shop Item")
+    playwright.expect(details).to_be_visible()
+    playwright.expect(details).to_contain_text("Click to undo your mark")
+    shot(page, "reading-keyboard.png")
+    with page.expect_request("**/api/tracker-mark") as mark:
+        page.keyboard.press("Enter")
+    assert mark.value.post_data_json == {"check": "Shop Item", "marked": False}
+    page.locator("#description").focus()
+    page.keyboard.press("Escape")
+    playwright.expect(shop).to_be_focused()
 
 
 def test_checks_restore_the_filter_and_clear_details_of_hidden_rows(browser_page):

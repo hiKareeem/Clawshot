@@ -168,8 +168,10 @@ no player or game check of the pinned heading.
 ### Review corrections and hand check
 
 While reading a check, moving the mouse over another row or opening the side panel under a parked
-pointer must not change which check **Esc** returns to or **Enter** marks. **F1** from a filter or
-tab returns there. Folding or filtering away a check clears its directions and details. The long-help
+pointer must not change which check **Esc** returns to or **Enter** marks. Moving focus to another
+check with the keyboard changes both the open details and the **Esc** destination to that check.
+See `review/reading-keyboard.png` for the headless example. **F1** from a filter or tab returns there.
+Folding or filtering away a check clears its directions and details. The long-help
 example in the browser test uses invented text, independent of the length of the shipped instructions.
 Headless pictures: `review/reading-parked.png`, `review/reading-hover.png`, `review/hidden-fold.png`,
 `review/hidden-filter.png` and `review/synthetic-long-help.png`.

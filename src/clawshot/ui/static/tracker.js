@@ -1066,7 +1066,7 @@ function supplySourcePlace(name) {
     panel.details.append(list);
   }
   function choose(id) {
-    if (selected === id || panel.toggle.ariaExpanded === "true") return;
+    if (selected === id) return;
     selected = id;
     for (const row of checksList.querySelectorAll("[data-check]")) row.classList.toggle("tracker-check-selected", row.dataset.check === id);
     showDetails();
@@ -1122,9 +1122,9 @@ function supplySourcePlace(name) {
     if (!state.action) line.setAttribute("aria-disabled", "true");
     else line.dataset.keyAction = state.action === "mark" ? "Mark done" : state.action === "skip" ? "Skip" : "Undo";
     line.addEventListener("click", () => { choose(check.id); if (state.action) act(check, state.action); });
-    // Reflow fires pointerover even when the pointer is parked. Only real motion selects.
+    // Reflow fires pointerover under a parked mouse. While reading, only deliberate focus or a click selects.
     line.addEventListener("pointermove", (event) => {
-      if (event.movementX || event.movementY) choose(check.id);
+      if (panel.toggle.ariaExpanded !== "true" && (event.movementX || event.movementY)) choose(check.id);
     });
     line.addEventListener("focus", () => choose(check.id));
     rows.set(check.id, {check, state, area});

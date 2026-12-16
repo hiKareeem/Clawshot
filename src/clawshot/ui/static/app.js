@@ -368,6 +368,10 @@ document.addEventListener("focusin", (event) => {
   pointedHelp = null;
   const row = event.target.closest("[data-help]");
   if (!readMore.hidden && (row || event.target.closest("#checks"))) helpOrigin = event.target;
+  if (event.target.dataset.check && workspace.classList.contains("expanded")) {
+    readingOrigin = event.target;
+    description.scrollTop = 0;
+  }
   describe(row);
   updateHints();
 });
