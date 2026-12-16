@@ -454,8 +454,9 @@ older automated visits into hand play or qualify Zora's Fountain, Desert Colossu
 
 ### Known issues
 
-- **Mido on the path after Gohma.** **Shorten the Great Deku Tree's story after Gohma (experimental)**
-  leaves the path conversation unchanged. Kareem tried it on Longshot 4.1.0. Once, on a save
+- **Mido on the path after Gohma.** With **Shorten the Great Deku Tree's story after Gohma (experimental)**
+  off, the path conversation is unchanged. The new optional path cut has not yet been tried in game
+  and does not change Mido's schedules. Kareem tried the uncut conversation on Longshot 4.1.0. Once, on a save
   where Link had already visited Zelda but the forest was still closed, Mido spoke from off screen.
   The cause is unknown.
 

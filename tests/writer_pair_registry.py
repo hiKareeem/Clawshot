@@ -130,6 +130,7 @@ FILES = {
     "Event/EventFlow/MiniGame_BombchuBowling.bfevfl.zs": ("gifts", "story_gates"),
     "Event/EventFlow/MiniGame_DampeRace.bfevfl.zs": ("dampe_safety", "dampe_first_race"),
     "Event/EventFlow/Minigame_FindOutCucco.bfevfl.zs": ("gifts", "talon"),
+    "Event/EventFlow/Npc_Kokiri_Mido_Child.bfevfl.zs": ("gamedata", "deku_tree_story"),
     "Event/EventFlow/Npc_Goron_Biggoron_Adult.bfevfl.zs": ("gifts", "event_models", "trade"),
     "Event/EventFlow/Npc_Hylia_009_Adult.bfevfl.zs": ("gifts", "start_items", "scene_handoff"),
     "Event/EventFlow/Npc_Hylia_048_BottleShop.bfevfl.zs": ("gifts", "big_poes"),
