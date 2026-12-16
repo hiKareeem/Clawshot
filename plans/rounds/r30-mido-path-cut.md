@@ -136,12 +136,14 @@ distinct compositions. After the review edits:
 - The corrected help was inspected in a headless app capture. It says the
   sighting happened with the option ON, before the path cut existed.
 
-The private operator commands are prepared for the native whole-output OFF
-comparison and three native cases, then a three-row packet gated by that
-same-revision proof. Neither command has run. The third row still requires
-the natural owl-unseen source; preparation refuses a partial packet.
+The private commands prepare the native whole-output OFF comparison and
+three native cases, followed by an explicitly selected two-row packet
+gated by the same-revision proof. The first attempt stopped during source
+materialization on a stale fixture, before construction/comparison; it is
+not a product or native-delta result. A corrected fixture read preflight
+and fresh proof still precede the packet.
 
-## Private hand rows — 14 minutes total
+## Selected private hand rows — 9 minutes; first owl left unplayed
 
 All rows use private copied profiles and saves, Longshot's
 `skip_cinematics=false`, this option ON, the bridge-farewell skip OFF and
@@ -157,15 +159,30 @@ early-Zelda save under an open composition, not a fresh open-forest start.
 |---|---|---:|---|
 | Kept Mido | Child before the path conversation; first castle stage, first bridge farewell pending; closed | 5 | Brief covered handoff, no Mido/Saria/Navi path boxes; Mido's later position/talk works; first bridge farewell/reward and Field arrival work; save/Continue and re-entry do not repeat it. The owl is already seen, so this is not first-owl proof. |
 | Early Zelda | Child before the path conversation after visiting Zelda; prior rewards retained; actual open composition | 4 | Report Mido's position before the trigger. Cut completes without a missing-actor wait, stray Saria or camera/sound/control fault. Later Mido talk works, rewards are unchanged, and Continue/re-entry causes no repeated conversation or reward. This is not a fresh open-forest playthrough. |
-| First owl | Natural post-Gohma pre-path child save with bridge farewell and Field owl unseen, castle first stage; prefer closed_deku | 5 | Cut, first farewell, Field arrival and first owl work, with no rollback, duplicate reward or lost control. **Still needs a natural owl-unseen save or maintainer capture.** |
+| First owl — unbuilt and unplayed | Natural post-Gohma pre-path child save with bridge farewell and Field owl unseen, castle first stage; prefer closed_deku | 5 planned, not selected | Original continuity row retained as a record, not claimed coverage. The first Hyrule Field owl meeting after the cut was not played. |
 
-The two existing pre-path copies qualify the first two rows but both
-already have the owl histories and Field-arrival record. A castle Step01
-value alone does not qualify the third row. If no natural source can be
-provided, first-owl runtime continuity remains unproved; no flag rewind is
-an acceptable substitute. Drop older reward-regression repeats before
-expanding the 14-minute budget. There is no schedule-repair OFF hand row,
-because that change was explicitly declined.
+Kareem, 15 December 2026: **“We can leave Mido row 3.”** The maintainer's
+read-only scan of **12,752** library and watcher progress saves found no
+natural post-Gohma save with the Field unvisited satisfying the original
+predicate. The two usable pre-path sources already have the owl histories
+and Field-arrival record; a castle Step01 value alone is insufficient.
+
+Row 3 remains written, **unbuilt and unplayed**. Its predicate is not
+weakened and no flags are edited to manufacture a source. The option help
+and settings documentation explicitly retain the unplayed first-Field-owl
+limit. Private preparation requires explicit `WithoutOwlRow`, records its
+omission and stages only the 5- and 4-minute rows. The core cut and Mido
+schedules are unchanged from the previously reviewed implementation.
+
+There is no schedule-repair OFF hand row because that change was declined.
+This coverage decision changes text only; no additional play or native
+proof is implied. After this text change, **94 focused cases passed** at
+`-n 1` (app schema plus private operator/reader/help-surface cases), with
+dump variables unset, one worker and windowless BelowNormal processes.
+Scoped Ruff format/check passed for the four private Python files. The
+actual app help was captured headlessly and inspected with the explicit
+unplayed first-Field-owl sentence visible. No seed build, dump test,
+staging, boot or play was performed for this text change.
 
 ## Sources
 

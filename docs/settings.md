@@ -767,8 +767,9 @@ You may see brief cuts between Link and the Tree before the reward. The final sc
 skippable. Saria's farewell still played on the way to Hyrule Field. Taking the warp again
 with shuffled rewards repeated neither the story nor the rewards. The added path-conversation
 cut has not yet been tried in game. It keeps Mido's later placement and talk, the bridge
-farewell and the Field owl, without changing Mido's schedules. With this option off, the
-path conversation is unchanged. Before this path cut existed, Kareem played with the option
+farewell and the Field owl, without changing Mido's schedules.
+The first Hyrule Field owl meeting after this cut has not been played.
+With this option off, the path conversation is unchanged. Before this path cut existed, Kareem played with the option
 on: once, after Link had already visited Zelda while the forest was still closed, Mido spoke
 from off screen. The cause is unknown.
 [Earlier story shortening](../plans/rounds/r30-story-skips.md);
