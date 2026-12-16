@@ -40,6 +40,11 @@ function Invoke-WithFileRetry([scriptblock]$Operation) {
     & $Operation
 }
 
+function Assert-UvStarts([string]$Exe) {
+    & $Exe --version | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'uv --version failed' }
+}
+
 function Install-PinnedUv {
     # The machine's own architecture, also when this PowerShell runs emulated (x86 or x64 on ARM64).
     $arch = $env:PROCESSOR_ARCHITEW6432
@@ -104,16 +109,24 @@ function Install-PinnedUv {
 
         # Later starts trust the cached executable, so probe before publishing it.
         $failure = 'the downloaded uv did not start on this computer'
-        & $unpacked --version | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw 'uv --version failed' }
+        Assert-UvStarts $unpacked
 
         $failure = "Windows did not let it write to `"$UvDir`""
         New-Item -ItemType Directory -Force -Path $UvDir | Out-Null
-        Invoke-WithFileRetry {
-            # A second start may have won the race. File.Move never overwrites its copy.
-            if (-not [IO.File]::Exists($UvExe)) {
+        $installedHere = Invoke-WithFileRetry {
+            # File.Move never overwrites. Check for a concurrent install *after* a
+            # failed move, even on the last attempt, instead of racing an Exists check.
+            try {
                 [IO.File]::Move($unpacked, $UvExe)
+                return $true
+            } catch [IO.IOException], [UnauthorizedAccessException] {
+                if (-not [IO.File]::Exists($UvExe)) { throw }
+                return $false
             }
+        }
+        if (-not $installedHere) {
+            $failure = 'the cached uv did not start on this computer'
+            Assert-UvStarts $UvExe
         }
         $failure = $null
     } catch {
@@ -129,7 +142,7 @@ function Install-PinnedUv {
     }
     if ($failure) {
         Exit-WithMessage @(
-            "Clawshot could not download uv: $failure.",
+            "Clawshot could not install uv: $failure.",
             "Download $url yourself, put the uv.exe from it in `"$UvDir`", then double-click Clawshot.bat again."
         )
     }

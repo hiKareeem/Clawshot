@@ -19,7 +19,9 @@ def uv_archive(tmp_path_factory):
     source = folder / "Uv.cs"
     source.write_text(
         'class Uv { static int Main() { System.Console.WriteLine("synthetic uv"); '
-        'return System.Environment.GetEnvironmentVariable("TEST_UV_CASE") == "bad-probe" ? 1 : 0; } }'
+        'string mode = System.Environment.GetEnvironmentVariable("TEST_UV_CASE"); '
+        'bool cached = System.AppDomain.CurrentDomain.BaseDirectory.Contains("uv-0.13.7"); '
+        'return mode == "bad-probe" || (cached && mode == "last-bad") ? 1 : 0; } }'
     )
     compiler = Path(os.environ["SYSTEMROOT"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
     executable = folder / "uv.exe"
@@ -42,6 +44,10 @@ def run_installer(tmp_path, uv_archive, *, modules="normal", valid=True, case=""
     # Supply a local archive and its digest. For lock cases keep a real Windows read handle
     # without delete sharing, releasing it at the first retry instead of racing a timer.
     prefix = (ROOT / "scripts/start-windows.ps1").read_text(encoding="ascii").split("$onPath =", 1)[0]
+    if case in ("last-good", "last-bad"):
+        # Put a competing file in place just before the real final Move, after any precheck.
+        move = "[IO.File]::Move($unpacked, $UvExe)"
+        prefix = prefix.replace(move, "if ($script:attempts -eq 4) { Publish-OtherUv }; " + move)
     command = (
         prefix
         + r"""
@@ -51,20 +57,28 @@ function Invoke-WebRequest {
     [IO.File]::Copy($env:TEST_UV_ARCHIVE, $OutFile)
     if ($env:TEST_UV_CASE -eq 'cleanup') { $script:lock = [IO.File]::OpenRead($OutFile) }
 }
-if ($env:TEST_UV_CASE -in 'move', 'busy', 'race') {
+function Publish-OtherUv {
+    [IO.File]::Copy($unpacked, $UvExe)
+    [IO.File]::SetLastWriteTimeUtc($UvExe, [datetime]'2001-01-01T00:00:00Z')
+    Write-Host 'Competing install'
+}
+$script:attempts = 0
+if ($env:TEST_UV_CASE -in 'move', 'busy', 'race', 'last-good', 'last-bad') {
     function New-Item {
         param($ItemType, [switch]$Force, $Path)
         Microsoft.PowerShell.Management\New-Item @PSBoundParameters
         if ($Path -eq $UvDir) { $script:lock = [IO.File]::OpenRead($unpacked) }
     }
 }
-if ($env:TEST_UV_CASE -in 'move', 'busy', 'race', 'cleanup') {
+if ($env:TEST_UV_CASE -in 'move', 'busy', 'race', 'cleanup', 'last-good', 'last-bad') {
     function Start-Sleep {
         param($Milliseconds)
         Write-Host "File busy: $Milliseconds"
+        $script:attempts++
+        if ($env:TEST_UV_CASE -like 'last-*' -and $script:attempts -lt 4) { return }
         if ($env:TEST_UV_CASE -ne 'busy' -and $script:lock.CanRead) {
             $script:lock.Dispose()
-            if ($env:TEST_UV_CASE -eq 'race') { [IO.File]::WriteAllText($UvExe, 'other install') }
+            if ($env:TEST_UV_CASE -eq 'race') { Publish-OtherUv }
         }
     }
 }
@@ -120,8 +134,22 @@ def test_installer_recovers_after_file_is_released(tmp_path, uv_archive, case):
     result, installed = run_installer(tmp_path, uv_archive, case=case)
     assert result.returncode == 0, (result.stdout, result.stderr)
     assert "File busy:" in result.stdout, result.stdout
-    assert installed.read_bytes() == (b"other install" if case == "race" else uv_archive[1])
+    assert installed.read_bytes() == uv_archive[1]
+    if case == "race":
+        assert installed.stat().st_mtime == 978307200  # Other installation's timestamp, 2001-01-01 UTC.
     assert list(installed.parents[1].glob("download-*")) == [other]
+
+
+@pytest.mark.parametrize("case", ["last-good", "last-bad"])
+def test_final_move_uses_only_a_working_concurrent_install(tmp_path, uv_archive, case):
+    result, installed = run_installer(tmp_path, uv_archive, case=case)
+    diagnostic = (result.returncode, result.stdout, result.stderr)
+    assert "Competing install" in result.stdout, diagnostic
+    assert result.returncode == (0 if case == "last-good" else 1), diagnostic
+    if case == "last-bad":
+        assert "the cached uv did not start" in result.stdout, diagnostic
+    assert installed.stat().st_mtime == 978307200
+    assert not list(installed.parents[1].glob("download-*"))
 
 
 @pytest.mark.parametrize(
@@ -131,7 +159,8 @@ def test_installer_recovers_after_file_is_released(tmp_path, uv_archive, case):
 def test_installer_reports_failure_without_publishing_uv(tmp_path, uv_archive, case, message):
     result, installed = run_installer(tmp_path, uv_archive, case=case)
     assert result.returncode == 1, (result.stdout, result.stderr)
-    assert message in result.stdout and "yourself" in result.stdout, result.stdout
+    assert f"Clawshot could not install uv: {message}" in result.stdout, result.stdout
+    assert "Download " in result.stdout and "yourself" in result.stdout, result.stdout
     assert not installed.exists()
     if case == "busy":
         assert 0 < result.stdout.count("File busy:") <= 8, result.stdout
