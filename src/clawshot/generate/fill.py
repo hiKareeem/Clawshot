@@ -152,7 +152,9 @@ def require_trade_mode(mode: str) -> None:
     if mode not in ("off", "child", "adult", "both"):
         raise ValueError("shuffle_trade_items must be off, child, adult or both")
     if mode in ("adult", "both"):
-        raise ValueError("Adult trade shuffle is unavailable until Claim Check receipt is repaired and played.")
+        raise ValueError(
+            "Adult trade shuffle is unavailable. Choose Off or Child. Getting the Claim Check may not start the wait."
+        )
 
 
 def validate_trade_pool(settings: "Settings", vanilla: Mapping[str, str]) -> None:

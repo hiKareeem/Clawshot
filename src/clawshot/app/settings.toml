@@ -205,7 +205,7 @@ help = "Off by default. Skip the story scenes and dialogue before the dungeon re
 label = "Skip Zelda and Impa sequence (experimental)"
 kind = "boolean"
 group = "World"
-help = "Off by default. Complete the normal courtyard arrival with its two assigned checks and Impa's Field send-off; does not skip Egg/Talon/guards or grant starting items. During development, Kareem got Zelda's Letter with either Zelda's Lullaby or a shuffled song on Longshot 4.0.0 (Skip cinematics on) and 4.1.0 (off). On 4.0.0 the rewards did not repeat after Save/Continue. On 4.1.0 the shuffled song worked in Hyrule Field and both rewards survived a reload."
+help = "Off by default. Shorten Zelda and Impa's courtyard sequence, keeping both rewards and the trip to Hyrule Field. Talon and the guards still need to be passed normally. No starting items are given. This skip is not used with Child trade items on. Played on Longshot 4.0.0 and 4.1.0; rewards and song worked after reload."
 [skip_first_master_sword_pull]
 label = "Short first Master Sword pull (experimental)"
 kind = "boolean"

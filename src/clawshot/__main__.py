@@ -243,9 +243,9 @@ def main(argv: list[str] | None = None) -> int:
         action=argparse.BooleanOptionalAction,
         default=None,
         help=(
-            "experimental, default off: shorten the real Zelda/Impa courtyard sequence, retaining both assigned "
-            "checks and the Field send-off; Egg/Talon/guards remain. Played on Longshot 4.0.0 with Skip cinematics "
-            "on; that runtime setting off remains unplayed."
+            "experimental, default off: shorten Zelda and Impa's courtyard sequence, keeping both rewards and "
+            "the Hyrule Field send-off. Talon and guards remain. This skip is not used with Child trade items on. "
+            "Played on Longshot 4.0.0 and 4.1.0."
         ),
     )
     parser.add_argument(

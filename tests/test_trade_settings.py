@@ -34,7 +34,7 @@ def test_off_keeps_existing_recipe_and_world_untouched(spec):
     assert Settings.from_string("CS1").shuffle_trade_items == "off"
 
 
-REFUSAL = "Adult trade shuffle is unavailable until Claim Check receipt is repaired and played"
+REFUSAL = "Adult trade shuffle is unavailable. Choose Off or Child. Getting the Claim Check may not start the wait"
 
 
 @pytest.mark.parametrize("mode", ("off", "child"))

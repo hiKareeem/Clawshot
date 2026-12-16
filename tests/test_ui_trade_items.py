@@ -54,6 +54,13 @@ def test_trade_choice_admits_child_only_and_refuses_missing_gifts_until_correcte
                 expect(description).to_contain_text("The adult trade chain is not available yet")
                 assert len(description.inner_text()) < 400
                 shot(page, "trade-items-child.png")
+        courtyard = page.locator('[data-setting="skip_zelda_courtyard"]')
+        courtyard.scroll_into_view_if_needed()
+        courtyard.hover()
+        description = page.locator("#description-text")
+        expect(description).to_contain_text("This skip is not used with Child trade items on")
+        assert len(description.inner_text()) < 400
+        shot(page, "child-trade-courtyard-skip-help.png")
         with page.expect_response("**/api/settings") as response:
             gift.click()
         assert response.value.status == 400, response.value.text()

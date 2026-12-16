@@ -194,8 +194,10 @@ refused regardless of these child passes.
 - Ruff format-check/check: **55 scoped Python files passed**.
 - Headless Chromium exercised actual off/child choices, dependency refusal and
   explicit recovery; viewed `trade-items-child.png` and `trade-items-off.png`.
-- Source-pack tests verify OFF README bytes against the reviewed held SHA256
-  and child-only appended guidance. No native writer, pool or off serializer
+- Source-pack tests verify OFF README bytes against the current template, and
+  child output against that same prefix plus child-only guidance, including a
+  synthetically rewritten template. No historical README hash is pinned.
+  No native writer, pool or off serializer
   change is part of admission; no new native whole-output comparison or dump run
   was performed on this lift. The held 356-file and 56-case proofs remain the
   earlier native evidence.
@@ -206,3 +208,21 @@ chain is not available yet. The headless help-panel assertion and scoped
 settings/admission checks passed **88 cases** at `-n 2`; Ruff passed for the
 changed UI test. The viewed child screenshot shows the actual help panel.
 Whole-suite collect-only still reports **10,588 tests**, exit zero.
+
+Lift review clarification: Child trade leaves the courtyard-shortening option
+unused; the app help, CLI help and guide say so plainly. The guide distinguishes
+native Egg/Letter sources when child trade is off from the directly shuffled
+Cucco/Letter when it is on. Adult/both remain refused with the guidance:
+"Choose Off or Child. Getting the Claim Check may not start the wait."
+The 262-character child-availability help is provisional wording shown to Kareem,
+not an additional verbatim wording approval.
+
+Review-fix verification: **232 passed**, nine focused caller/test files at
+`-n 2`, `CLAWSHOT_WORKERS=1`, BelowNormal/windowless, dump variables unset.
+This includes Off/Child ZIP reads against both the current and a rewritten
+template, every adult/both refusal route, courtyard policy and actual headless
+help-panel checks. Changed app/CLI help remains below 400 characters.
+Ruff format-check/check passed for seven Python files. The courtyard warning
+screenshot was viewed. Whole-suite collect-only: **10,590 tests**, exit zero;
+the same three unrelated iterator deprecation warnings remain. No native dump,
+seed build, whole-output run or game was started for these review fixes.

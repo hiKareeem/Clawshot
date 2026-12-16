@@ -38,7 +38,7 @@ from clawshot.world import load_spec
 
 ANJU = "Kak Anju as Adult"
 ANJU_LABEL = "Cucco Lady's Adult Gift"
-REFUSAL = "Adult trade shuffle is unavailable until Claim Check receipt is repaired and played"
+REFUSAL = "Adult trade shuffle is unavailable. Choose Off or Child. Getting the Claim Check may not start the wait"
 
 
 @pytest.mark.parametrize("mode", ("adult", "both"))
@@ -75,6 +75,7 @@ def test_cli_explains_direct_child_cucco_and_the_adult_hold(capsys):
     help_text = " ".join(capsys.readouterr().out.split())
     assert "shuffle child Cucco/Letter without hatching" in help_text
     assert "adult/both are unavailable" in help_text
+    assert "This skip is not used with Child trade items on." in help_text
 
 
 @pytest.fixture(scope="module")
