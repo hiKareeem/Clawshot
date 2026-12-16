@@ -116,6 +116,50 @@ class Application:
             return self.library.get(body["output"], verify=False)
         return self.selected if self.selected is not None else self.jobs.snapshot()["result"]
 
+    def _choose_seed(self, body, *, play):
+        if play and not self.allow_play:
+            raise ValueError("Play is disabled in --no-open. Open Clawshot normally to play.")
+        with self.tracker.lock:
+            if self.jobs.snapshot()["status"] in ("running", "cancelling"):
+                raise ValueError("Wait for the current seed to finish, or Cancel it before choosing another.")
+            if not play and body.get("output") is None:
+                self.selected = None
+                self.editing = True
+                return self.job_view()
+            # Play checks the digest in play_plan, immediately before launching.
+            if play:
+                entry = self.result_for(body)
+                if not entry:
+                    raise ValueError("Generate a seed or choose one from My seeds first.")
+            else:
+                entry = self.library.get(body["output"])
+            if play and body.get("expected", entry["output"]) != entry["output"]:
+                raise ValueError("The selected seed changed. Choose it again in My seeds.")
+            if not entry.get("playable", True):
+                raise ValueError(entry["reason"])
+            started = None
+
+            def before_switch(loaded):
+                nonlocal started
+                if loaded is None or loaded.layout != "ui":
+                    raise ValueError("Can't read this seed's locations. Choose a different seed or make it again.")
+                if any(entry[key] != loaded.metadata[key] for key in ("seed", "settings_string", "output_sha256")):
+                    raise ValueError("The seed doesn't match its information file. Choose it again in My seeds.")
+                if play:
+                    started = self.player.start(entry, body.get("game"))
+
+            # A refused launch or unreadable seed must leave the old selection, marks and OBS untouched.
+            source = {"seed": entry["output"]}
+            current = self.tracker.choices()["selection"]
+            if current and current["seed"] == source["seed"] and not (play and current["save_folder"]):
+                source = current
+            snapshot = self.tracker.configure(self, source, before_switch=before_switch)
+            if body.get("output") is not None:
+                self.selected = entry
+                self.editing = False
+            tracking = {"snapshot": snapshot, "selection": self.tracker.choices()["selection"]}
+            return (started if play else self.job_view()) | {"tracking": tracking}
+
     def call(self, method, route, body):
         if route == "obs" or route.startswith("obs-"):
             if self.obs is not None:
@@ -175,19 +219,8 @@ class Application:
                 "folders": [str(path) for path in self.library.folders()],
                 "warning": self.preferences.warning,
             }
-        if method == "POST" and route == "select-seed":
-            if self.jobs.snapshot()["status"] in ("running", "cancelling"):
-                raise ValueError("Wait for the current seed to finish, or Cancel it before choosing another.")
-            if body.get("output") is None:
-                self.selected = None
-                self.editing = True
-            else:
-                entry = self.library.get(body["output"])
-                if not entry["playable"]:
-                    raise ValueError(entry["reason"])
-                self.selected = entry
-                self.editing = False
-            return self.job_view()
+        if method == "POST" and route in ("select-seed", "play"):
+            return self._choose_seed(body, play=route == "play")
         if method == "POST" and route == "settings":
             return player_settings(
                 validate(body.get("values"), text=body.get("settings_string"), spec=self.spec, seed=body.get("seed"))
@@ -338,10 +371,6 @@ class Application:
                     if source.is_file() or source.name.lower() == "romfs":
                         protected += (source.parent,)
             return copy_to_emulator(self.result_for(body), saved["emulator_mods"], protected=protected)
-        if method == "POST" and route == "play":
-            if not self.allow_play:
-                raise ValueError("Play is disabled in --no-open. Open Clawshot normally to play.")
-            return self.player.start(self.result_for(body), body.get("game"))
         if method == "POST" and route in ("result", "open"):
             result = self.result_for(body)
             if result is None:

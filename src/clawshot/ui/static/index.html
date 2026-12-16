@@ -196,10 +196,10 @@
         </section>
         <div id="no-seed">
           <h2 class="section-title">No seed selected</h2>
-          <p>Choose a seed in My seeds, then use Tracker &amp; saves to start tracking it.</p>
+          <p>Select a seed you’ve made to follow it in Tracker, Checks and OBS. If it’s somewhere else, choose its output folder.</p>
           <div class="result-actions">
             <button data-next="seeds" class="primary">My seeds</button>
-            <button data-pref="tracking">Tracker &amp; saves</button>
+            <button data-pref="tracking">Choose another folder</button>
             <button data-next="generate">Make a seed</button>
           </div>
         </div>
@@ -340,6 +340,7 @@
               Launches: unknown — Detect in Game files.
             </p>
             <div class="result-actions">
+              <button id="track-result" data-interface="saved-seed" hidden>Select and track</button>
               <button id="play-seed" class="primary" data-interface="play" disabled>Play</button>
               <button id="open-folder">Open seed folder</button>
               <button id="copy-emulator" data-interface="emulator">

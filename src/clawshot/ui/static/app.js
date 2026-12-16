@@ -15,7 +15,7 @@ let settingsString = "CS1",
   revision = 0,
   timer,
   pollTimer;
-let pollMisses = 0;
+let pollMisses = 0, pollRevision = 0, choosing = false;
 let shareString = "";
 let busy = false,
   resultScreen = null,
@@ -778,7 +778,7 @@ function fill(template, parts) {
   return template.replace(/\{(\w+)\}/g, (_, key) => parts[key]);
 }
 function renderReady() {
-  $("start-job").disabled = !valid || busy || syncing;
+  $("start-job").disabled = !valid || busy || syncing || choosing;
   renderPresetActions();
 }
 function renderPresetActions() {
@@ -1067,12 +1067,12 @@ function preferenceWarning(message) {
 }
 function updateLibraryActions() {
   for (const { button, kind, entry } of libraryActions) {
-    if (kind === "view") {
+    if (kind === "select") {
       const selected = resultScreen === "seeds" && resultOutput === entry.output;
       button.closest(".seed-entry").classList.toggle("selected", selected);
       button.setAttribute("aria-current", String(selected));
     }
-    button.disabled =
+    button.disabled = choosing || (
       kind === "play"
         ? busy ||
           playState.running ||
@@ -1083,11 +1083,33 @@ function updateLibraryActions() {
           ? !openAvailable
           : kind === "note"
             ? !entry.note_available
-            : busy || !entry.playable;
+            : busy || !entry.playable);
   }
 }
-async function selectSavedSeed(output) {
-  renderJob(await api("select-seed", { output }));
+async function chooseSeed(output, play = false) {
+  const origin = document.activeElement;
+  choosing = true;
+  renderReady();
+  renderPlay();
+  updateLibraryActions();
+  try {
+    const reply = play
+      ? await api("play", { game: $("game-folder").value, output, expected: output || resultOutput })
+      : await api("select-seed", { output });
+    window.dispatchEvent(new CustomEvent("clawshot-follow", { detail: reply.tracking }));
+    if (play) await refreshJob();
+    else {
+      ++pollRevision;
+      renderJob(reply);
+      if (playState.running) refreshJob();
+    }
+  } finally {
+    choosing = false;
+    renderReady();
+    renderPlay();
+    updateLibraryActions();
+    if (document.activeElement === document.body && origin?.getClientRects().length) origin.focus();
+  }
 }
 async function refreshSeeds() {
   try {
@@ -1114,7 +1136,7 @@ async function refreshSeeds() {
           entry.playable
             ? "Clawshot " +
                 entry.clawshot_version +
-                " · checked when you Play or View"
+                " · checked when you select or play"
             : entry.reason,
         ),
       );
@@ -1138,11 +1160,8 @@ async function refreshSeeds() {
         libraryActions.push({ button, kind, entry });
         actions.append(button);
       };
-      add("View seed", "view", () => selectSavedSeed(entry.output));
-      add("Play", "play", async () => {
-        await selectSavedSeed(entry.output);
-        $("play-seed").click();
-      });
+      add("Select and track", "select", () => chooseSeed(entry.output));
+      add("Play", "play", () => chooseSeed(entry.output, true));
       add("Open folder", "open", () =>
         api("open", { target: "folder", output: entry.output }),
       );
@@ -1151,14 +1170,14 @@ async function refreshSeeds() {
       );
       card.append(actions);
       bindHelp(card, {
-        ...inputs.seeds,
+        ...inputs["saved-seed"],
         label: title,
-        note: entry.reason || "Hash: " + entry.short_hash,
+        note: inputs["saved-seed"].note + " Hash: " + entry.short_hash,
       });
       $("seed-list").append(card);
     }
     $("seed-library-status").textContent = data.seeds.length
-      ? "View or Play checks the seed files. Your current settings are unchanged."
+      ? "Select and track or Play switches Tracker, Checks and OBS. Your seed settings stay the same."
       : "No saved seeds found. Generate one, or choose Find seeds.";
     updateLibraryActions();
   } catch (e) {
@@ -1380,8 +1399,9 @@ function renderPlay() {
   $("launch-target").textContent = target
     ? target.replace("Detect on Game", "Detect in Game files")
     : "Launches: unknown — Detect in Game files.";
+  $("track-result").disabled = choosing;
   $("play-seed").disabled =
-    !playAvailable || !gameCanPlay || busy || playState.running;
+    choosing || !playAvailable || !gameCanPlay || busy || playState.running;
   $("save-isolation").hidden = !selected;
   $("emulator-steps").hidden = playAvailable && gameCanPlay;
   $("copy-emulator").disabled = !copyAvailable || busy;
@@ -1415,6 +1435,7 @@ function renderJob(state) {
   resultScreen = loaded ? "seeds" : created ? "generate" : null;
   playState = state.play || { running: false };
   resultOutput = state.result?.output || "";
+  $("track-result").hidden = !created;
   $("result-title").textContent = loaded ? "Seed files verified" : "Seed created";
   if (created) {
     $("start-job").textContent = "Make another seed";
@@ -1498,15 +1519,18 @@ function renderJob(state) {
   updateHints();
 }
 async function refreshJob() {
+  const request = ++pollRevision;
   clearTimeout(pollTimer);
   try {
     const state = await api("job");
+    if (request !== pollRevision) return;
     pollMisses = 0;
     $("job-connection-warning").hidden = true;
     renderJob(state);
     if (busy || playState.running)
       pollTimer = setTimeout(refreshJob, busy ? 500 : 1000);
   } catch {
+    if (request !== pollRevision) return;
     pollMisses = Math.min(pollMisses + 1, 5);
     $("job-connection-warning").hidden = pollMisses < 3;
     pollTimer = setTimeout(refreshJob, Math.min(1000 * 2 ** (pollMisses - 1), 15000));
@@ -1825,15 +1849,21 @@ $("carry-string").addEventListener("click", () =>
 $("start-job").addEventListener("click", startJob);
 $("refresh-seeds").addEventListener("click", refreshSeeds);
 $("play-seed").dataset.keyAction = "Play";
-$("play-seed").addEventListener("click", async () => {
-  $("play-seed").disabled = true;
+$("track-result").addEventListener("click", async () => {
   error("");
   try {
-    playState = await api("play", { game: $("game-folder").value });
-    await refreshJob();
+    await chooseSeed(resultOutput);
+    if (activeScreen === "generate") show("tracker", true);
   } catch (e) {
-    error(e.message);
-    renderPlay();
+    error(e.message, $("result-summary"));
+  }
+});
+$("play-seed").addEventListener("click", async () => {
+  error("");
+  try {
+    await chooseSeed(null, true);
+  } catch (e) {
+    error(e.message, $("result-summary"));
   }
 });
 $("game-folder").addEventListener("input", () => {

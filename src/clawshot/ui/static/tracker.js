@@ -263,27 +263,19 @@ function supplySourcePlace(name) {
       controls.append(row);
       return input;
     }
-    seedInput = pathRow("Seed output", "Use selected seed, or paste its output folder", "seed");
+    seedInput = pathRow("Seed output", "Paste the seed’s output folder or choose Browse", "seed");
     saveInput = pathRow("Save folder", "Empty = this seed’s own Play saves", "save");
     const actions = node("div", "tracker-actions");
     const apply = node("button", "primary", "Track seed");
     apply.type = "submit";
-    const useSelected = node("button", "", "Use selected seed");
-    useSelected.type = "button";
-    useSelected.addEventListener("click", async () => {
-      seedInput.value = "";
-      saveInput.value = "";
-      slotSelect.value = "";
-      reveal.checked = false;
-      await configure();
-    });
+    seedInput.required = true;
     slotSelect = node("select");
     slotSelect.id = "tracker-slot";
     slotSelect.append(new Option("Newest saved slot", ""));
-    slotSelect.addEventListener("change", configure);
+    slotSelect.addEventListener("change", () => configure(activeSource));
     const slotLabel = node("label", "", "Slot ");
     slotLabel.append(slotSelect);
-    actions.append(apply, useSelected);
+    actions.append(apply);
     heading.append(slotLabel);
     controls.append(actions);
     const flags = node("div", "tracker-options");
@@ -596,17 +588,40 @@ function supplySourcePlace(name) {
       get url() { return service?.serving ? service.url : ""; },
     };
   }
-  async function configure() {
+  let followRevision = 0, activeSource = null;
+  function useSource(source) {
+    activeSource = source;
+    seedInput.value = source.seed;
+    saveInput.value = source.save_folder || "";
+    restoredSlot = source.slot;
+  }
+  if (!standalone) window.addEventListener("clawshot-follow", ({detail}) => {
+    ++followRevision;
+    useSource(detail.selection);
+    slotSelect.value = "";
+    slotSelect.dataset.slots = "";
+    reveal.checked = false;
+    selected = null;
+    lastRevision = "";
+    preferenceWarning(detail.snapshot.preferences_warning);
+    render(detail.snapshot);
+    feedback.textContent = status.textContent;
+  });
+  async function configure(source = null) {
     if (pending) return;
     pending = true;
     try {
-      const data = await request("tracker-configure", {
+      const paths = source || {
         seed: seedInput.value.trim() || null,
         save_folder: saveInput.value.trim() || null,
+      };
+      const data = await request("tracker-configure", {
+        ...paths,
         slot: slotSelect.value || null,
         show_locations: reveal.checked,
         confirmed: reveal.checked,
       });
+      if (data.state) activeSource = paths;
       restoredSlot = null;
       preferenceWarning(data.preferences_warning);
       lastRevision = "";
@@ -1223,6 +1238,7 @@ function supplySourcePlace(name) {
 
   const idleHeading = heading.querySelector("p").textContent;  // the heading before any seed is shown
   function render(data) {
+    if (!standalone && data.revision < lastData?.revision) return;
     lastData = data;
     const idle = data.status === "idle" || data.status === "unconfigured";
     const state = data.state;
@@ -1349,7 +1365,9 @@ function supplySourcePlace(name) {
     if (pending || (!standalone && document.getElementById("tracker")?.hidden && (!panel?.screen || panel.screen.hidden))) return;
     pending = true;
     try {
+      const revision = followRevision;
       const data = await request(standalone ? "tracker-obs" : "tracker");
+      if (revision !== followRevision) return;
       failures = 0;
       if (standalone && rendererChanged(data)) {
         location.reload();
@@ -1387,12 +1405,8 @@ function supplySourcePlace(name) {
           hideFinished.checked = prefs.checks.hide_finished;
           for (const area of prefs.checks.collapsed) collapsed.add(area);
         }
-        if (prefs.selection) {
-          seedInput.value = prefs.selection.seed;
-          saveInput.value = prefs.selection.save_folder || "";
-          restoredSlot = prefs.selection.slot;
-        }
-        if (prefs.reopen_warning) {
+        if (prefs.selection && !followRevision) useSource(prefs.selection);
+        if (prefs.reopen_warning && !followRevision) {
           idleMessage = prefs.reopen_warning;
           feedback.textContent = idleMessage;
         }

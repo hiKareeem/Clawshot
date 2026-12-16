@@ -102,3 +102,7 @@ updated fixture, the browser and supply-word checks cover the same filter again.
 **If the game files moved**, Generate explains the failed check and leads straight to Game files. My seeds
 explains that only making another seed needs the dump. Play can still use a detected runtime. Tab after
 App settings reaches the light; Enter opens Game files. Compare `slice-4b/index.html` (one minute).
+
+**Select and track** and **Play** switch Tracker, Checks and OBS together. Making a seed alone leaves them
+alone. A refused Play leaves the previous seed in place. A focused row now describes both actions for that
+seed instead of explaining Find seeds. Compare `slice-6/index.html` (two minutes).

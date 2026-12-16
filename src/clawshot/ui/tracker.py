@@ -74,7 +74,7 @@ class TrackerController:
                 "selection": self.selection and {key: self.selection[key] for key in ("seed", "save_folder", "slot")},
             }
 
-    def configure(self, app, body, *, reopening=False):
+    def configure(self, app, body, *, reopening=False, before_switch=None):
         show_locations = body.get("show_locations", False)
         if type(show_locations) is not bool or (show_locations and body.get("confirmed") is not True):
             raise ValueError("Confirm that showing spoilers reveals unvisited rewards and entrance connections.")
@@ -98,6 +98,8 @@ class TrackerController:
         def check_seed(loaded):
             # Use the same parsed bytes for validation and tracking. A poll can retire hand marks.
             nonlocal selection
+            if before_switch is not None:
+                before_switch(loaded)
             if loaded is None:
                 if reopening:
                     raise ValueError("The tracked seed could not be loaded.")

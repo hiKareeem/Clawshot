@@ -19,8 +19,9 @@ check has not been checked in a newly generated seed with **Gold Skulltula token
 
 ## Start tracking
 
-1. Generate a seed, or **View seed** on the **My seeds** tab.
-2. Open **App settings → Tracker & saves** and press **Use selected seed**. Alternatively Browse to, or paste, the
+1. Choose **Select and track** after making a seed or on **My seeds**. **Play** switches Tracker,
+   Checks and OBS too. Making a new seed alone never interrupts tracking. Switching starts with spoilers off.
+2. For an output elsewhere, open **App settings → Tracker & saves**. Browse to, or paste, the
    seed's output folder and press **Track seed**. Both `output/seed/spoiler.json` and a raw
    generator folder containing `spoiler.json` are accepted.
 3. Leave **Save folder** empty for this seed's own Play saves (`output/profile/saves` on Longshot 4,

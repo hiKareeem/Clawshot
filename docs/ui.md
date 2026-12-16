@@ -131,10 +131,11 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
   in-game reward too, since loading files alone does not prove gameplay.
 - **My seeds:** your seeds remain available after restarting Clawshot. The default output
   folder and folders opened with Find seeds are remembered in your user configuration folder.
-  On the **My seeds** tab, each entry offers **View seed**, Play, Open folder and **Play note (spoilers)**, with a short hash. Only folders with
+  On the **My seeds** tab, each entry offers **Select and track**, Play, Open folder and **Play note (spoilers)**, with a short hash. Only folders with
   seed information or an older seed/romfs or romfs layout appear; unrelated folders are ignored.
   Older seeds get a calm regeneration message. Newest information files appear first.
-  Listing reads only the small information file; View and Play check the seed's actual digest.
+  Listing reads only the small information file; Select and track and Play check the seed’s files.
+  Both actions switch Tracker, Checks and OBS. Making a new seed leaves all three alone.
   Changed files are refused then, without repairing them. Your seeds do not need the old dump path.
 - **Tracker:** saved inventory, tiers and keys held/found per dungeon, with automatic save refresh
   and a compact, control-free OBS view. Default mode hides unvisited location rewards.
@@ -393,7 +394,7 @@ string then fails to apply; the string itself is unchanged, with no Discord-only
 ## Play note and spoilers
 
 **Play note (spoilers)** is a full spoiler: its wrong-age table, opening route and All shuffled
-rewards table list items by place. Generate and View seed never open or preview it automatically.
+rewards table list items by place. Generate and Select and track never open or preview it automatically.
 Choose the labeled action in the result or My seeds to open its equally labeled viewer.
 There is no spoiler-free note yet; that requires a later generator change. Raw spoiler JSON
 stays behind explicit confirmation. Note contents are rendered as text nodes, never executed
@@ -471,7 +472,7 @@ Neither is needed for generating a seed or copying it to an emulator.
 
 ### Why is Play missing or greyed out?
 
-Generate a seed, or choose **View seed** in My seeds. Play needs a chosen Hookshot or Longshot folder,
+Generate a seed, or choose **Select and track** in My seeds. Play needs a chosen Hookshot or Longshot folder,
 Windows or Linux, a successful **Detect**, and finished, unchanged seed files.
 It is disabled while generating or while a seed launched by this UI runs. Quit the running game and
 wait for any Longshot start or build to finish before pressing Play. Sessions with desktop actions
