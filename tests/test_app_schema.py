@@ -1,5 +1,6 @@
 """Settings metadata is a checked contract, not a second set of generator defaults."""
 
+import tomllib
 from dataclasses import make_dataclass
 from importlib import import_module
 
@@ -46,6 +47,14 @@ def test_missing_setting_or_choice_help_refuses_schema(tmp_path, monkeypatch, se
     use_metadata(tmp_path, monkeypatch, section, key)
     with pytest.raises(ValueError):
         schema()
+
+
+def test_setting_and_choice_help_fit_the_app():
+    metadata = tomllib.loads(schema_module.METADATA_PATH.read_text(encoding="utf-8"))
+    for setting, row in metadata.items():
+        assert len(row["help"]) <= 400, (setting, len(row["help"]))
+        for choice, text in row.get("choice_help", {}).items():
+            assert len(text) <= 400, (setting, choice, len(text))
 
 
 def test_effective_gift_string_can_be_loaded_back_into_player_controls():
