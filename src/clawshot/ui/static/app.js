@@ -757,7 +757,9 @@ async function applyString() {
     error("");
   } catch (e) {
     if (current === revision) {
-      error(e.message, $("carry-row"));
+      const version = olderVersion($("settings-string").value);
+      const wrongVersion = version && e.message.startsWith("This string needs Clawshot-");
+      error(wrongVersion ? fill(words.older_guidance, { version }) : e.message, $("carry-row"));
       revealSettingsError();
     }
   } finally {

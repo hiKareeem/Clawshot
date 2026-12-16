@@ -37,6 +37,17 @@ def test_pasted_wrappers_work_for_apply_replay_and_carry(wrapper):
         app.close()
 
 
+@pytest.mark.parametrize("payload", ["CS1.!", "CS1.eA", "broken"])
+def test_unreadable_paste_explains_recovery_without_decoder_details(payload):
+    app = Application(spec=synthetic_spec())
+    try:
+        for route in ("import-settings", "shared-seed"):
+            with pytest.raises(ValueError, match="Paste the whole settings string again"):
+                app.call("POST", route, {"settings_string": share_settings(payload), "seed": 42})
+    finally:
+        app.close()
+
+
 def test_wrappers_do_not_repair_invalid_recipes():
     app = Application(spec=synthetic_spec())
     try:

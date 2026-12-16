@@ -1,6 +1,9 @@
 """UI-neutral presentation metadata around the generator's single settings contract."""
 
+import binascii
+import json
 import tomllib
+import zlib
 from dataclasses import asdict, fields, replace
 from functools import cache
 from pathlib import Path
@@ -186,7 +189,16 @@ def validate(
     if text is not None:
         if not isinstance(text, str) or len(text) > 32768:
             raise ValueError("settings string must be text of at most 32768 characters")
-        settings = Settings.from_string(text.strip())
+        try:
+            settings = Settings.from_string(text.strip())
+        except ValueError as error:
+            # Keep rule refusals (for example an unavailable shuffle), not codec diagnostics.
+            cause = error.__cause__
+            if cause is None or isinstance(
+                cause, (binascii.Error, zlib.error, UnicodeError, json.JSONDecodeError, TypeError)
+            ):
+                raise ValueError("Paste the whole settings string again.") from error
+            raise ValueError(str(cause)) from error
         values = asdict(settings)
     elif not isinstance(values, dict):
         raise ValueError("settings must be an object")

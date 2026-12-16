@@ -81,3 +81,6 @@ were supplied to the screens, not obtained by generating or playing a seed.
 
 2. **Excluded locations, Starting inventory and Advanced** show counts when closed. A refused edit opens
    its group. Long choices get a full row. Compare `slice-2/index.html` (one minute).
+
+**Paste wording** (requested after the first comparison): unreadable text asks the player to paste the whole
+string again. Older versions name the version and the separate action for reusing only the settings.

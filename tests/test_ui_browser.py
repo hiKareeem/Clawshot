@@ -78,7 +78,14 @@ def test_settings_import_reveals_errors_without_scrolling_on_success(browser_pag
             playwright.expect(field).to_have_value(value)
             playwright.expect(field).to_be_in_viewport(ratio=1)
             playwright.expect(field).to_have_attribute("aria-invalid", "true")
+            playwright.expect(alert).not_to_contain_text("base64")
             shot(page, f"{route}-error.png")
+
+        field.fill("`Clawshot-0.3.8:CS1`")
+        apply.click()
+        playwright.expect(alert).to_contain_text("Clawshot 0.3.8")
+        playwright.expect(alert).to_contain_text("Use these settings in this version")
+        playwright.expect(page.locator("#carry-string")).to_be_visible()
 
 
 def test_preset_conflict_keeps_alert_in_view_after_report_focus(browser_page, tmp_path):
