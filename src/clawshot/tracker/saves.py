@@ -17,6 +17,7 @@ import os
 import re
 import stat
 import threading
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -208,20 +209,27 @@ class TrackerSession:
         save_folder: str | Path | None = None,
         slot: str | int | None = None,
         show_locations: bool = False,
+        *,
+        check_seed: Callable[[Seed | None], None] | None = None,
     ) -> dict[str, Any]:
+        """A check may reject the seed (None on read failure) before any session change or save poll."""
         with self._lock:
+            try:
+                seed = load_seed(seed_path, resolve_saves=False)
+            except (SeedError, OSError) as error:
+                seed, message = None, str(error)
+            else:
+                message = None
+            if check_seed is not None:
+                check_seed(seed)
             self._configured = True
             self._seed_path = str(seed_path)
             self._slot = slot
             self._show = bool(show_locations)
             self._state = self._read = self._bad = self._state_slot = self._logic = None
-            self._seed_id = self._parsed = self._marks_folder = None
-            try:
-                self._seed = load_seed(seed_path)
-                self._seed_id = tracker_marks.seed_identity(self._seed)
-                self._error = None
-            except (SeedError, OSError) as error:
-                self._seed, self._error = None, str(error)
+            self._parsed = self._marks_folder = None
+            self._seed, self._error = seed, message
+            self._seed_id = tracker_marks.seed_identity(seed) if seed is not None else None
             given = save_folder if save_folder not in (None, "") else None
             self._given = Path(given).expanduser() if given else None
             self._folder = None
