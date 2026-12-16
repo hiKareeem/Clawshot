@@ -41,7 +41,7 @@ All checks. The browser treated the new port as a different site.
 Focused synthetic checks, dump variables unset, no player game found, one generator worker, BelowNormal and
 windowless. Ruff format check and lint passed on all ten changed Python files. The first focused run showed
 a blank extra warning ahead of the save warnings. The restart sentence now uses the idle status instead.
-The final run passed **251 tests**, including moved, changed, unreadable and replaced outputs, a missing
+The pre-layout run passed **251 tests**, including moved, changed, unreadable and replaced outputs, a missing
 save folder, turning reopening back off, an automatic versus pinned slot, wrapper variants, damaged payloads,
 unknown options and a backtick inside a string. No OBS expectation changed.
 
@@ -64,6 +64,18 @@ The full OBS URL stayed the same; `obs.json` and `paths.json` stayed byte-identi
 fenced string and a shared fenced string worked in the app. Reviewed the private driver screenshots
 `settings.png`, `checks.png`, `reopen.png` and `missing.png` (link masked). No full suite, dump tier, seed
 build, output comparison against main, packaged app, game or OBS Studio run. No claim of in-game acceptance.
+
+After the round lead's screenshot review, the reopen sentence sits directly below **Track seed**.
+The six-start headless check passed again with placement and recovery checks added to a private copy:
+`position/missing.png` shows the sentence between the buttons and the spoiler checkbox, with 13 pixels
+of space on each side. OBS still said **Choose a seed in the app**. Choosing another seed cleared the
+sentence, put progress back beside the inventory and updated OBS. Reviewed `position/settings.png`,
+`position/checks.png` and `position/reopen.png` too. **38 tests passed** after this move:
+
+```sh
+CLAWSHOT_WORKERS=1 uv run --with pytest-xdist pytest -n 2 -q tests/test_ui_remember.py \
+  tests/test_tracker_logic_ui.py::test_obs_never_shows_warnings tests/test_tracker_options.py tests/test_obs_controls.py
+```
 
 ## Kareem's check — one row, about two minutes
 

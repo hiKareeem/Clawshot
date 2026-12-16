@@ -1224,6 +1224,8 @@ function supplySourcePlace(name) {
       // Do not announce the same restart notice on every poll.
       if (status.textContent !== message) status.textContent = message;
     } else {
+      // After choosing a seed, show progress beside the inventory again.
+      if (status.parentElement !== root) warnings.before(status);
       status.textContent = (labels[data.status] || data.status) +
         (data.selected_slot ? " · " + data.selected_slot : "") + (data.save_folder && !standalone ? " · " + data.save_folder : "");
     }
@@ -1377,7 +1379,10 @@ function supplySourcePlace(name) {
           saveInput.value = prefs.selection.save_folder || "";
           restoredSlot = prefs.selection.slot;
         }
-        if (prefs.reopen_warning) idleMessage = prefs.reopen_warning;
+        if (prefs.reopen_warning) {
+          idleMessage = prefs.reopen_warning;
+          root.querySelector(".tracker-actions").after(status);
+        }
       }
     }
     await refresh();
