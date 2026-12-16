@@ -106,3 +106,20 @@ App settings reaches the light; Enter opens Game files. Compare `slice-4b/index.
 **Select and track** and **Play** switch Tracker, Checks and OBS together. Making a seed alone leaves them
 alone. A refused Play leaves the previous seed in place. A focused row now describes both actions for that
 seed instead of explaining Find seeds. Compare `slice-6/index.html` (two minutes).
+
+### Changes outside the page
+
+- `app/play.py` points launcher errors to **Game files**, now inside App settings; launch rules are unchanged.
+- `app/schema.py` gives paste recovery and whole-number wording only. No setting value, default, order or share-string byte changes.
+- `app/preset_words.py` names the version that made an older string and explains **Use these settings in this version**.
+- `app/jobs.py` explains the seed number limit without referring to JavaScript.
+- `ui/release.py` directs new players to **App settings → Game files** in the unpacking instructions.
+- `ui/server.py` gives whole-number guidance and joins explicit selection or successful Play to tracking, not generation.
+- `ui/tracker.py` lets that action reject unreadable or mismatched seed files before a save is read or tracking changes.
+
+The first **Tracker** example used invented check names absent from the world list. It now uses four supported
+names for invented rewards. The warning still applies to unrecognized locations; it was not hidden or restyled.
+
+The compatibility test exported **Defaults** and **Recommended** on main (`fd03e78b`) and used the app
+to read and write each on `dd496c8b`: all 19 and 95 bytes respectively matched. The ordered setting
+schema, preset order and default settings matched as well. This checks settings, not a seed build.
