@@ -121,7 +121,12 @@ def main(argv: list[str] | None = None) -> int:
             "later pedestal bag changes are unplayed"
         ),
     )
-    parser.add_argument("--shuffle-trade-items", action="append", help=argparse.SUPPRESS)
+    parser.add_argument(
+        "--shuffle-trade-items",
+        choices=("off", "child", "adult", "both"),
+        action="append",
+        help="experimental, default off: shuffle child Cucco/Letter without hatching; adult/both are unavailable",
+    )
     parser.add_argument("--bridge", choices=("vanilla", "stones", "medallions", "rewards", "tokens"))
     parser.add_argument(
         "--bridge-count",

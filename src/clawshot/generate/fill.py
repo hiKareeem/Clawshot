@@ -149,8 +149,10 @@ TRADE_EGG_MODES = {"Weird Egg": ("child", "both"), "Pocket Egg": ("adult", "both
 
 
 def require_trade_mode(mode: str) -> None:
-    if mode != "off":
-        raise ValueError("Trade items anywhere is not available in this version.")
+    if mode not in ("off", "child", "adult", "both"):
+        raise ValueError("shuffle_trade_items must be off, child, adult or both")
+    if mode in ("adult", "both"):
+        raise ValueError("Adult trade shuffle is unavailable until Claim Check receipt is repaired and played.")
 
 
 def validate_trade_pool(settings: "Settings", vanilla: Mapping[str, str]) -> None:

@@ -159,7 +159,7 @@ completion. The adult row drops first if travel/opening cannot fit.
 | Row | Cap | Required proof |
 |---|---:|---|
 | Child chest Cucco -> Talon | 4m | Closed chest really grants Cucco, no Egg, castle still Step02_01 after the get. Skip Malon; show Cucco to Talon, see native wake/Step04, preserve Letter and menu Save. |
-| Child bribe | 4m | Earned Cucco history, no Egg history: no-caught refuses. Climb entrance ivy, drop onto the inner road and run directly into spotting Soldier011 at[13,114,-64.5]; let capture return Link to the entrance. Budget45s, stop at60s rather than edit a flag. Decline does not charge; accepting costs10 and opens the paid road gate, retained after reload. |
+| Child bribe | 4m | Earned Cucco history, no Egg history: no-caught refuses. Climb entrance ivy, drop onto the inner road and run directly into spotting Soldier011 at[13,114,-64.5]; let capture return Link to the entrance. Budget45s, stop at60s rather than edit a flag. Decline does not charge; accepting costs10 and opens the road gate in-session. Save/Continue and report the gate only: it is native unsaved state, so closed is not failure; stop there. Saved proof is caught0->1, earned Cucco and no Egg. |
 | Adult chest Pocket Cucco -> Talon | 5m | Natural adult Market checkpoint, both Talon flags false and neither Pocket item ever owned. Real walk, Storms opener, both Redead kills, closed chest get, Kakariko house wake, menu Save. Details below. |
 
 ### Adult opener and baseline qualification

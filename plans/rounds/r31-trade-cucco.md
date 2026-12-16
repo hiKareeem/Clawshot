@@ -25,6 +25,37 @@ If the test-only path cannot remain admission-only, the alternative is to keep t
 whole feature branch off main until played; widening the private exception needs a
 new maintainer decision.
 
+### Prepared admission branch only
+
+On `r31/trade-cucco-admit`, the single prepared lift admits child, default off,
+and shows only off/child in the app. Adult/both still fail the shared admission
+guard. Its parity tests use the actual public child constructor, without a test
+bypass. No pool, native writer or game-text transformation changes belong to this
+lift. This is not permission to merge it: the held branch remains all-modes off
+until the child hand rows pass and the maintainer admits the separate commit.
+
+The held head `f762fb36` restores main's ZIP `READ ME FIRST` native-slot advice;
+only the prepared lift carries the Cucco option paragraph. Review of the held
+runtime found no blockers. The template correction passed all **15 pack caller
+cases** at `-n 2`.
+
+Prepared lift verification: **858 passed**, 40 focused synthetic/caller files,
+`-n 2`, `CLAWSHOT_WORKERS=1`, BelowNormal/windowless, dump variables unset.
+Ruff format-check and check passed **53 scoped Python files**. Viewed headless
+screenshots `trade-items-child.png` and `trade-items-off.png` show the two-choice
+control and its disabled off state. The browser case also proves that removing
+Gift while child is selected is loudly refused, then recovers by explicitly
+turning child off; no automatic downgrade is introduced.
+
+Maintainer-approved row correction: the castle bribe's native
+`Npc_Hylia_Soldier_009_Child_OpenTheGate` Bool has no save index
+(`SaveFileIndex=-1`, default false). A missing save value is **not** a saved false.
+The bribe passes on decline, ten-rupee payment and gate opening in one session.
+After Continue, report the gate only; a closed gate is not failure, and the row
+stops there. Readback proves the saved caught transition, earned Cucco and absent
+Egg, not persistence of an unsaved native gate. This changes the checklist, not
+the feature's scene or predicates.
+
 ## Integration invariants
 
 - Preserve every shipped story, courtyard, Master Sword, King Zora, pedestal and

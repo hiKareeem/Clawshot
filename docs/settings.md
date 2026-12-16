@@ -514,8 +514,20 @@ With `Gift`, the 40-token reward contributes **Bombchus (20)** to the pool and g
 assigned item, using the usual forty-token requirement and collected state. Without `Gift`,
 it stays the usual twenty-Bombchu bundle. Kareem passed the changed reward on Longshot rc.7
 on 2026-11-19; this does not certify every House reward or every possible replacement.
-The Weird Egg, Zelda's Letter and the adult trading items stay at their native checks.
-Gift shuffle still changes Biggoron's final reward, which requires the native Claim Check.
+By default, the Weird Egg, Zelda's Letter and the adult trading items stay at their
+native checks. Gift shuffle still changes Biggoron's final reward, which requires
+the native Claim Check.
+
+**Trade items anywhere (experimental)** (`shuffle_trade_items`, CLI
+`--shuffle-trade-items`) offers `off` and `child`; the default is `off`, and child
+needs shuffled chests and gifts. Child shuffles Cucco and Zelda's Letter directly,
+without an Egg or duplicate hatch reward. Malon gives only her assigned reward.
+Choose held trade items in the **RB quick-select strip** (By Type or Recently
+Selected); the Items grid does not expand or borrow native equipment cells.
+Recipients retain their actual-item, age and access requirements. English get
+messages and captions are adjusted in USen/EUen only. Adult and both are refused
+until the separate Claim Check receipt fault is repaired and played.
+See [Cucco acceptance and the held/lift boundary](../plans/rounds/r31-trade-cucco.md).
 
 The Gerudo Membership Card stays at the captain under every preset and setting, never in the
 shuffled pool. Rescue four carpenters normally, or one with [Fast Fortress](#gerudo-fortress-carpenters),

@@ -41,22 +41,21 @@ group = "Items"
 help = "Off by default; needs shuffled chests and Free time travel on for now. The pedestal's first pull gives a shuffled item instead of the Master Sword. Unless you start with it, find the Master Sword in a shuffled chest. You can find it as a child but use it only as an adult. The pedestal still moves Link between ages. Played on Longshot 3.0.0: pulls without the sword, finding and using it in a chest, and pulls with it. Rauru's reward message also names the pedestal item separately. On Longshot 4.1.0 with the short first pull enabled and Skip cinematics off, Kareem saw both rewards named. Returning to child and back gave no repeat."
 enabled_when = [{ key = "shuffle", contains = "Chest", reason = "Shuffle chests to move the Master Sword." }]
 [shuffle_trade_items]
-label = "Trade items anywhere"
+label = "Trade items anywhere (experimental)"
 kind = "choice"
-choices = ["off", "child", "adult", "both"]
+choices = ["off", "child"]
 group = "Items"
-hidden = true
-help = "Trade items anywhere is not available in this version."
+help = "Shuffle child Cucco and Zelda's Letter. Choose each held item from the quick-select strip, without Egg hatching. Adult and both-family shuffles are unavailable until Claim Check receipt is repaired and played."
+enabled_when = [
+    { key = "shuffle", contains = "Chest", reason = "Shuffle chests to move trade items." },
+    { key = "shuffle", contains = "Gift", reason = "Shuffle gifts to move trade items." },
+]
 [shuffle_trade_items.labels]
 off = "Off (native trade rewards)"
 child = "Child trade items"
-adult = "Adult trade items"
-both = "Child and adult trade items"
 [shuffle_trade_items.choice_help]
 off = "Keep child and adult trade rewards at their native sources; Biggoron's final reward follows Gift shuffle."
-child = "Not available in this version."
-adult = "Not available in this version."
-both = "Not available in this version."
+child = "Shuffle Cucco and Zelda's Letter. Talon and the guard still need their items."
 [excluded_locations]
 label = "Excluded locations"
 kind = "multi"

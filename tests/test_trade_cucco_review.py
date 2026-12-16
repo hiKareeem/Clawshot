@@ -38,12 +38,12 @@ from clawshot.world import load_spec
 
 ANJU = "Kak Anju as Adult"
 ANJU_LABEL = "Cucco Lady's Adult Gift"
-REFUSAL = "Trade items anywhere is not available in this version"
+REFUSAL = "Adult trade shuffle is unavailable until Claim Check receipt is repaired and played"
 
 
-@pytest.mark.parametrize("mode", ("child", "adult", "both"))
+@pytest.mark.parametrize("mode", ("adult", "both"))
 @pytest.mark.parametrize("route", ("api", "cs1", "app", "cli", "cli-then-off", "cs1-then-off", "carry"))
-def test_unplayed_trade_families_cannot_be_admitted_or_silently_discarded(mode, route, capsys):
+def test_held_adult_families_cannot_be_admitted_or_silently_discarded(mode, route, capsys):
     values = {"shuffle": ["Chest", "Gift"], "shuffle_trade_items": mode}
     raw = encoded(values).partition(":")[2]
     calls = {
@@ -68,12 +68,13 @@ def test_unplayed_trade_families_cannot_be_admitted_or_silently_discarded(mode, 
     assert not output.out and REFUSAL in output.err
 
 
-def test_cli_keeps_unplayed_trade_unadvertised(capsys):
+def test_cli_explains_direct_child_cucco_and_the_adult_hold(capsys):
     with pytest.raises(SystemExit) as help_exit:
         main(["--help"])
     assert help_exit.value.code == 0
     help_text = " ".join(capsys.readouterr().out.split())
-    assert "--shuffle-trade-items" not in help_text
+    assert "shuffle child Cucco/Letter without hatching" in help_text
+    assert "adult/both are unavailable" in help_text
 
 
 @pytest.fixture(scope="module")
@@ -298,7 +299,7 @@ def test_unknown_tracker_trade_mode_is_a_clear_seed_error_not_a_generator_failur
         load_seed(tmp_path, index=dict)
 
 
-@pytest.mark.parametrize("mode", ("child", "adult", "both"))
+@pytest.mark.parametrize("mode", ("adult", "both"))
 def test_held_trade_cannot_be_loaded_saved_or_queued_through_app_presets_and_sharing(tmp_path, mode):
     app = application(tmp_path / "paths.json")
     values = {"shuffle": ["Chest", "Gift"], "shuffle_trade_items": mode}

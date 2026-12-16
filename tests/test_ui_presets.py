@@ -123,7 +123,9 @@ def test_private_trade_preset_and_settings_cannot_be_applied_saved_or_generated(
         ):
             status, _, result = request(server, route, body)
             assert status == 400, (route, result)
-            assert "Trade items anywhere is not available in this version" in result["error"], (route, result)
+            assert (
+                "Adult trade shuffle is unavailable until Claim Check receipt is repaired and played" in result["error"]
+            ), (route, result)
         assert request(server, "job")[2]["status"] == "idle"
     assert app.preferences.presets.path.read_bytes() == before
 

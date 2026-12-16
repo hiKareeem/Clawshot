@@ -34,33 +34,25 @@ def test_off_keeps_existing_recipe_and_world_untouched(spec):
     assert Settings.from_string("CS1").shuffle_trade_items == "off"
 
 
-REFUSAL = "Trade items anywhere is not available in this version"
+REFUSAL = "Adult trade shuffle is unavailable until Claim Check receipt is repaired and played"
 
 
-def test_cli_and_app_off_replay_without_advertising_trade(spec, capsys):
-    with pytest.raises(SystemExit) as help_exit:
-        main(["--help"])
-    assert help_exit.value.code == 0
-    help_text = " ".join(capsys.readouterr().out.split())
-    assert "--skip-zelda-courtyard" in help_text
-    assert "Egg/Talon/guards remain." in help_text
-    assert "--shuffle-trade-items" not in help_text
-    assert "Trade anywhere" not in help_text
-    assert "Trade items anywhere" not in help_text
-    assert main(["--shuffle", "Chest", "Gift", "--shuffle-trade-items", "off", "--print-settings"]) == 0
+@pytest.mark.parametrize("mode", ("off", "child"))
+def test_cli_and_app_replay_the_same_mode_and_effective_world(spec, capsys, mode):
+    assert main(["--shuffle", "Chest", "Gift", "--shuffle-trade-items", mode, "--print-settings"]) == 0
     text = capsys.readouterr().out.strip()
-    assert text == Settings(shuffle=("Chest", "Gift")).to_string()
+    settings = Settings.from_string(text)
+    assert settings.shuffle_trade_items == mode
     restored = validate(text=text, spec=spec)
+    assert restored.to_string() == text
     effective, world = prepare(spec, restored)
     assert world.settings["adult_trade_shuffle"] is False
     replay = validate(text=effective.to_string(), spec=spec)
-    assert replay.shuffle_trade_items == "off"
-    payload = settings_payload(replay)
-    assert "shuffle_trade_items" not in payload["values"]
-    assert "shuffle_trade_items" not in settings_payload(Settings())["inactive"]
+    assert replay.shuffle_trade_items == mode
+    assert settings_payload(replay)["values"]["shuffle_trade_items"] == mode
 
 
-@pytest.mark.parametrize("mode", ("child", "adult", "both"))
+@pytest.mark.parametrize("mode", ("adult", "both"))
 def test_trade_refused_by_api_cs1_app_and_cli_even_if_followed_by_off(capsys, mode):
     values = {"shuffle": ["Chest", "Gift"], "shuffle_trade_items": mode}
     text = encoded(values).partition(":")[2]
@@ -83,8 +75,8 @@ def test_trade_refused_by_api_cs1_app_and_cli_even_if_followed_by_off(capsys, mo
 
 
 @pytest.mark.parametrize("mode", (True, False, None, "yes", "children"))
-def test_only_off_is_accepted(mode):
-    with pytest.raises(ValueError, match=REFUSAL):
+def test_only_the_approved_four_choice_values_are_accepted(mode):
+    with pytest.raises(ValueError, match="off, child, adult or both"):
         Settings(shuffle=("Chest", "Gift"), shuffle_trade_items=mode)
 
 
