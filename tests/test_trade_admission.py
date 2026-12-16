@@ -62,7 +62,9 @@ def test_private_child_and_public_path_write_identical_native_grants_and_text(ro
     assert paths == {path for changes in public_steps for path in changes}
     dictionaries = zsdic.Dictionaries.from_romfs(romfs)
     for path in sorted(paths):
-        native = dictionaries.decompress(path, (romfs / path).read_bytes())
+        native = (romfs / path).read_bytes()
+        if path.endswith(".zs"):
+            native = dictionaries.decompress(path, native)
         private_bytes = public_bytes = native
         for changes in private_steps:
             if path in changes:

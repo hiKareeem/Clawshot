@@ -1,9 +1,10 @@
 """Synthetic grants and conversations catch early/reset waits and repeated final rewards."""
 
 import pytest
+from test_trade_claim_dump import assert_receipt_contract
 
 from clawshot.formats import evfl
-from clawshot.patch import trade_claim, trade_handins, trade_no_spoil
+from clawshot.patch import bags, trade_claim, trade_handins, trade_no_spoil
 
 CHECKS, _ = trade_handins.load()
 FINAL = CHECKS["DMT Biggoron"]
@@ -43,14 +44,28 @@ def receipt(count=1):
     return evfl.read(trade_claim.receipt_transform(document.name, commits)(data))
 
 
-def run(document, *, entry="Give", reward=trade_claim.CLAIM, stock=None, fields=None, now=0, succeeds=(True,)):
+def run(
+    document,
+    *,
+    entry="Give",
+    reward=trade_claim.CLAIM,
+    stock=None,
+    fields=None,
+    now=0,
+    succeeds=(True,),
+    trace=None,
+    start=None,
+    stop=evfl.NONE,
+):
     chart = document.flowchart
     stock, fields = dict(stock or {}), dict(fields or {})
     outcomes = iter(succeeds)
     effects = []
-    index = chart.entry_point(entry).main_event
+    index = chart.entry_point(entry).main_event if start is None else start
     for _ in range(1000):
-        if index == evfl.NONE:
+        if index == evfl.NONE or index == stop:
+            if trace is not None and stop != evfl.NONE and index == stop:
+                trace.append(("continue",))
             return stock, fields, effects
         event = chart.events[index]
         if isinstance(event, evfl.SubFlowEvent):
@@ -70,6 +85,8 @@ def run(document, *, entry="Give", reward=trade_claim.CLAIM, stock=None, fields=
             command = actor.queries[event.query]
             if command == "EventQueryIsExistInPouch":
                 answer = stock.get(params["Actor"], 0) >= params["Num"]
+                if trace is not None and params["Actor"] == trade_claim.CLAIM:
+                    trace.append(("claim_guard", stock.get(trade_claim.CLAIM, 0)))
             elif command == "EventQueryIsGameDataBool":
                 answer = fields.get(params["GameDataName"], False)
             elif command == "EventQueryIsGameDataBoolExp":
@@ -80,6 +97,8 @@ def run(document, *, entry="Give", reward=trade_claim.CLAIM, stock=None, fields=
                     answer = fields.get(name, False)
             elif command == "EventQueryCheckElapsedTime":
                 answer = now - fields.get(params["GameDataName"], 0) >= params["ElapsedHour"]
+            elif command == "EventQueryIsGameDataString64":
+                answer = fields[params["GameDataName"]] == params["Value"]
             elif command == "EventQueryCanAddToPorch":
                 answer = True
             else:
@@ -91,6 +110,11 @@ def run(document, *, entry="Give", reward=trade_claim.CLAIM, stock=None, fields=
             name = reward if isinstance(params["Actor"], evfl.Argument) else params["Actor"]
             if next(outcomes):
                 stock[name] = min(1, max(0, stock.get(name, 0) + params["Num"]))
+                if trace is not None:
+                    trace.append(("grant", name))
+        elif command == "EventTriggerSetGameDataString64":
+            value = params["Value"]
+            fields[params["GameDataName"]] = reward if isinstance(value, evfl.Argument) else value
         elif command == "EventTriggerSetDayTimeStruct":
             assert params == {"GameDataName": trade_claim.TIMESTAMP}
             fields[trade_claim.TIMESTAMP] = now
@@ -102,6 +126,8 @@ def run(document, *, entry="Give", reward=trade_claim.CLAIM, stock=None, fields=
             effects.append((params["ChallengeName"], params["StepName"]))
         else:
             effects.append(command)
+            if trace is not None and command == "Continue":
+                trace.append(("continue",))
         index = event.next
     raise AssertionError("Claim flow lost its continuation or cycles")
 
@@ -131,6 +157,87 @@ def test_duplicate_or_later_reacquisition_cannot_restart_first_wait(stock):
     _, actual, effects = run(receipt(), stock=stock, fields=fields, now=200)
     assert actual == fields
     assert effects == ["Continue"]
+
+
+def bag_receipt(flow=bags.FLOW, commit="Event0"):
+    document, _ = receipt_graph()
+    chart = document.flowchart
+    document.name = chart.name = flow
+    chart.events[0].name = commit
+    chart.actors.append(evfl.Actor("GameDataActor", params={"EventMemberCreateMethod": 0}))
+    native = evfl.read(evfl.write(document))
+    compiler = bags.transform if flow == bags.FLOW else bags.handover_transform
+    before = evfl.read(compiler(evfl.write(document)))
+    after = evfl.read(trade_claim.receipt_transform(flow, (commit,))(evfl.write(before)))
+    return before, after, native.flowchart
+
+
+@pytest.mark.parametrize(
+    "flow,commit",
+    [
+        (bags.FLOW, "Event0"),
+        (bags.HANDOVER_FLOW, "Event124"),
+        (bags.HANDOVER_FLOW, "Event442"),
+        (bags.HANDOVER_FLOW, "Event430"),
+    ],
+)
+@pytest.mark.parametrize(
+    "reward,held,companion",
+    [(content[0], {}, tiers[0]) for content, tiers in bags.FAMILIES.values()]
+    + [(content[0], {tiers[-1]: 1}, None) for content, tiers in bags.FAMILIES.values()]
+    + [
+        (trade_claim.CLAIM, {}, None),
+        (trade_claim.CLAIM, {trade_claim.CLAIM: 1}, None),
+        ("Item_Boomerang", {trade_claim.CLAIM: 1}, None),
+    ],
+)
+def test_first_capture_after_bags_keeps_capacity_original_reward_and_continuation(
+    flow, commit, reward, held, companion
+):
+    before, after, native = bag_receipt(flow, commit)
+    assert_receipt_contract(before.flowchart, after.flowchart, native)
+    trace = []
+    stock, fields, effects = run(after, reward=reward, stock=held, now=77, succeeds=(True, True), trace=trace)
+    expected_stock = held | {reward: 1}
+    if companion is not None:
+        expected_stock[companion] = 1
+    assert stock == expected_stock
+    expected_fields = {bags.MESSAGE_TARGET: reward}
+    expected_effects = ["Continue"]
+    if reward == trade_claim.CLAIM and not held:
+        expected_fields |= {trade_claim.TIMESTAMP: 77, trade_claim.STARTED: True}
+        expected_effects = ["stamp", trade_claim.STARTED, "Continue"]
+    assert fields == expected_fields
+    assert effects == expected_effects
+    expected_trace = [] if companion is None else [("grant", companion)]
+    expected_trace += [("claim_guard", held.get(trade_claim.CLAIM, 0)), ("grant", reward)]
+    if not held.get(trade_claim.CLAIM):
+        expected_trace.append(("claim_guard", int(reward == trade_claim.CLAIM)))
+    expected_trace.append(("continue",))
+    assert trace == expected_trace
+
+
+def test_receipt_contract_rejects_a_bag_continuation_that_loses_the_original_reward():
+    before, after, native = bag_receipt()
+    lost = next(
+        (index, node)
+        for index, node in enumerate(before.flowchart.events)
+        if isinstance(node, evfl.ActionEvent) and node.name.startswith(bags.PREFIX)
+    )
+    after.flowchart.events[lost[0]].next = before.flowchart.events[lost[1].next].next
+    with pytest.raises(AssertionError):
+        assert_receipt_contract(before.flowchart, after.flowchart, native)
+
+
+@pytest.mark.parametrize("field", ("actor", "action", "next"))
+def test_receipt_contract_rejects_changes_to_a_native_event_by_identity(field):
+    before, after, native = bag_receipt()
+    grant = next(node for node in after.flowchart.events if node.name == "Event0")
+    if field == "action":
+        after.flowchart.actors[grant.actor].actions.append("SyntheticWrongAction")
+    setattr(grant, field, evfl.NONE if field == "next" else 1)
+    with pytest.raises(AssertionError):
+        assert_receipt_contract(before.flowchart, after.flowchart, native)
 
 
 def conversation():
