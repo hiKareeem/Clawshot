@@ -157,6 +157,14 @@
             One request to GitHub at most once a day. No player, game or seed data is sent.
             Nothing is downloaded or installed. This app preference does not change seeds.
           </p>
+          <div class="menu-row">
+            <label for="tracker-reopen">Reopen my last seed when Clawshot starts</label>
+            <div class="value-cell">
+              <input id="tracker-reopen" type="checkbox" disabled aria-describedby="tracker-reopen-help" />
+              <span id="tracker-reopen-help">Tracker, Checks and OBS will follow the same seed, save folder and slot. Settings still starts on Recommended.</span>
+            </div>
+          </div>
+          <p class="help" id="tracker-preference-warning" role="status" hidden></p>
           <section id="preset-area" class="preset-area" aria-labelledby="preset-heading">
             <h2 id="preset-heading" class="section-title" tabindex="-1" data-word="heading"></h2>
             <p class="help" data-word="help"></p>
@@ -188,12 +196,13 @@
           <div class="menu-row path-row" data-interface="settings-string">
             <label for="settings-string">Settings string</label>
             <div class="value-cell">
-              <input
+              <textarea
                 id="settings-string"
-                value="CS1"
+                rows="1"
+                wrap="off"
                 spellcheck="false"
                 autocomplete="off"
-              /><button id="apply-string">Apply</button
+              >CS1</textarea><button id="apply-string">Apply</button
               ><button id="copy-string">Copy</button
               ><button id="copy-discord">Copy for Discord</button>
             </div>
@@ -432,7 +441,7 @@
       <label for="shared-number">Seed number</label
       ><input id="shared-number" type="number" step="1" />
       <label for="shared-settings">Settings string</label
-      ><input id="shared-settings" spellcheck="false" />
+      ><textarea id="shared-settings" rows="1" wrap="off" spellcheck="false"></textarea>
       <button id="apply-shared" class="primary">Use shared seed</button>
       <p id="shared-error" role="alert"></p>
     </dialog>

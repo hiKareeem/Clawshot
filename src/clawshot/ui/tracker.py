@@ -1,9 +1,13 @@
 """Small HTTP-facing tracker controller; saves and icon parsing live in the headless package."""
 
+import hashlib
+import json
 import threading
 from pathlib import Path
 
+from clawshot.app.library import MANIFEST, inspect_seed
 from clawshot.app.paths import absolute_path
+from clawshot.app.tracker_preferences import TrackerPreferences
 from clawshot.generate.names import rupee_labels
 from clawshot.tracker.icons import IconCache, icon_id
 from clawshot.tracker.saves import TrackerSession
@@ -36,7 +40,7 @@ def _label_rupees(state):
 
 
 class TrackerController:
-    def __init__(self):
+    def __init__(self, app=None):
         self.session = TrackerSession()
         self.lock = threading.RLock()
         self.source = ""
@@ -44,8 +48,46 @@ class TrackerController:
         self.icons = None
         self.icon_warning = ""
         self.allowed_icons = set()
+        self.preferences = TrackerPreferences(app.preferences.path if app else None)
+        self.selection = None
+        self.reopen_warning = ""
+        if self.preferences.last:
+            self._reopen(app, self.preferences.last)
 
-    def configure(self, app, body):
+    def _reopen(self, app, last):
+        # Check a UI output before polling its saves (polling can retire manual marks). Raw folders
+        # and packs have no UI manifest; like Track seed, they must pass the tracker reader.
+        try:
+            root = absolute_path(last["seed"], "Seed output", allow_links=True)
+            entry = inspect_seed(root) if (root / MANIFEST).is_file() else None
+            if entry is not None and not entry["playable"]:
+                raise ValueError(entry["reason"])
+            data = self.configure(app, last, reopening=True)
+            if self.selection != last:
+                raise ValueError("The tracked seed is missing or has changed.")
+            seed = data["state"]["seed"]
+            if seed["layout"] == "ui" and (
+                entry is None or any(entry[key] != seed[key] for key in ("seed", "settings_string", "output_sha256"))
+            ):
+                raise ValueError("The seed doesn't match its information file.")
+        except (OSError, ValueError, RecursionError):
+            self.session = TrackerSession()
+            self.allowed_icons.clear()
+            self.selection = None
+            self.preferences.remember(None)
+            self.reopen_warning = "Clawshot couldn't open your last seed, so choose a seed to track."
+
+    def choices(self):
+        with self.lock:
+            return {
+                "checks": self.preferences.checks,
+                "reopen": self.preferences.reopen,
+                "warning": self.preferences.warning,
+                "reopen_warning": self.reopen_warning,
+                "selection": self.selection and {key: self.selection[key] for key in ("seed", "save_folder", "slot")},
+            }
+
+    def configure(self, app, body, *, reopening=False):
         show_locations = body.get("show_locations", False)
         if type(show_locations) is not bool or (show_locations and body.get("confirmed") is not True):
             raise ValueError("Confirm that showing spoilers reveals unvisited rewards and entrance connections.")
@@ -69,8 +111,21 @@ class TrackerController:
             source, update = saved.get("dump", ""), saved.get("update", "")
             if (source, update) != (self.source, self.update):
                 self.source, self.update, self.icons, self.icon_warning = source, update, None, ""
-            self.session.configure(seed, save_folder=folder, slot=slot, show_locations=show_locations)
-            return self.snapshot()
+            data = self.session.configure(seed, save_folder=folder, slot=slot, show_locations=show_locations)
+            self.reopen_warning = ""
+            if data["state"] is not None:
+                metadata = data["state"]["seed"]
+                # Detect a replacement at the same path without storing a seed recipe or any spoilers.
+                identity = [metadata[k] for k in ("layout", "seed", "generator", "settings_string", "output_sha256")]
+                self.selection = {
+                    "seed": metadata["root"] if metadata["layout"] == "ui" else str(seed),
+                    "save_folder": str(folder) if folder else None,
+                    "slot": slot,  # None follows newest; never pin the slot the poll happened to find.
+                    "identity": hashlib.sha256(json.dumps(identity).encode()).hexdigest(),
+                }
+                if not reopening:
+                    self.preferences.remember(self.selection)
+            return self.snapshot() | {"preferences_warning": self.preferences.warning}
 
     def snapshot(self, *, obs=False):
         with self.lock:
@@ -157,6 +212,10 @@ class TrackerController:
 
 
 def call(app, method, route, body):
+    if method == "POST" and route == "tracker-preferences":
+        with app.tracker.lock:
+            app.tracker.preferences.change(body, app.tracker.selection)
+            return {"warning": app.tracker.preferences.warning}
     if method == "POST" and route == "tracker-configure":
         return app.tracker.configure(app, body)
     if method == "POST" and route == "tracker-mark":

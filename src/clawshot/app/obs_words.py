@@ -10,7 +10,7 @@ WORDS = {
         "Private read-only link. Anyone with it on this computer can view your saved inventory. It cannot control "
         "Clawshot."
     ),
-    "restart_help": "After a restart, choose a seed in Tracker. You do not need to replace the OBS URL.",
+    "restart_help": "If Clawshot doesn't reopen your seed, choose it in Tracker and keep the same OBS URL.",
     "port_label": "OBS port",
     "port_help": "Changing the port changes your OBS URL. Paste the new URL into OBS.",
     "apply_port": "Apply port",

@@ -133,7 +133,7 @@ function supplySourcePlace(name) {
     document.body.classList.toggle("tracker-no-labels", compact);
     document.body.dataset.dungeonNames = dungeonNames;
   }
-  let lastRevision = "", pending = false, initialized = false;
+  let lastRevision = "", pending = false;
   const node = (tag, cls = "", text) => {
     const el = document.createElement(tag);
     el.className = cls;
@@ -145,6 +145,7 @@ function supplySourcePlace(name) {
   async function request(route, body) {
     const response = await fetch(prefix + "api/" + route, {
       method: body === undefined ? "GET" : "POST", credentials: "omit", cache: "no-store",
+      keepalive: route === "tracker-preferences",
       // The OBS page holds only its read-only OBS token; the app sends its own per-run token.
       headers: {[standalone ? "X-Clawshot-OBS-Token" : "X-Clawshot-Token"]: token, ...(body === undefined ? {} : {"Content-Type": "application/json"})},
       ...(body === undefined ? {} : {body: JSON.stringify(body)}),
@@ -163,7 +164,7 @@ function supplySourcePlace(name) {
   let seedInput, saveInput, slotSelect, reveal, obsUrl, iconToggle, transparent, labelToggle, columnSelect, namesSelect;
   let ageSelect, showSelect, hideFinished, vanillaToggle, clearMarks, lastData = null;
   const sectionToggles = {};
-  // Remembered in this browser only when not the default; storage may be absent (a private window).
+  // Vanilla pick-ups remains browser-local; the four Checks choices belong to the app profile.
   function stored(key, allowed, fallback) {
     try {
       const value = window.localStorage.getItem(key);
@@ -176,29 +177,39 @@ function supplySourcePlace(name) {
       else window.localStorage.setItem(key, value);
     } catch { /* storage unavailable: the choice lasts until the page closes */ }
   }
-  const AGE_KEY = "clawshot.tracker.age", AGES = ["either", "save", "child", "adult"];
-  // Vanilla pick-ups (spec D19): shown by default (Q4).
   const VANILLA_KEY = "clawshot.tracker.vanilla";
-  // Which rows the Checks tab lists: all, only open ones, or only open ones in logic.
-  const SHOW_KEY = "clawshot.tracker.show", SHOWS = ["all", "open", "logic"];
-  const FINISHED_KEY = "clawshot.tracker.hide-finished";
-  const COLLAPSED_KEY = "clawshot.tracker.collapsed";
-  function storedCollapsed() {
-    try {
-      const value = JSON.parse(window.localStorage.getItem(COLLAPSED_KEY) || "[]");
-      return new Set(Array.isArray(value) ? value.filter((name) => typeof name === "string") : []);
-    } catch { return new Set(); }
+  const collapsed = new Set();
+  const reopen = document.getElementById("tracker-reopen");
+  let idleMessage = "Use selected seed, or choose a seed output and Track seed.";
+  let restoredSlot = null, saving = Promise.resolve();
+  function preferenceWarning(message) {
+    for (const id of ["tracker-preference-warning", "checks-preference-warning"]) {
+      const warning = document.getElementById(id);
+      if (!warning) continue;
+      warning.hidden = !message;
+      warning.textContent = message || "";
+    }
   }
-  const collapsed = storedCollapsed();
+  function savePreferences(body) {
+    // Serialize rapid changes so a slower response can't put an earlier choice back.
+    saving = saving.then(() => request("tracker-preferences", body))
+      .then((data) => preferenceWarning(data.warning))
+      .catch((error) => preferenceWarning(error.message));
+  }
+  function saveChecks() {
+    savePreferences({checks: {
+      age: ageSelect.value, show: showSelect.value, hide_finished: hideFinished.checked,
+      collapsed: [...collapsed].sort(),
+    }});
+    redraw();
+  }
   // Review is temporary. It opens matching areas without overwriting the player's folds or Show choice.
   let reviewing = false;
   const reviewFolds = new Set();
   const folds = () => reviewing ? reviewFolds : collapsed;
-  function storeCollapsed() {
-    try {
-      if (collapsed.size) window.localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsed].sort()));
-      else window.localStorage.removeItem(COLLAPSED_KEY);
-    } catch { /* storage unavailable */ }
+  function foldsChanged() {
+    if (reviewing) redraw();
+    else saveChecks();
   }
   function redraw() {
     lastRevision = "";
@@ -347,14 +358,14 @@ function supplySourcePlace(name) {
     checksHeading.append(node("h1", "", "Checks"), node("p", "", "Choose a seed on the Tracker tab."));
     const bar = node("div", "tracker-options tracker-logic-controls");
     ageSelect = select(bar, "In logic for", "tracker-age",
-      [["either", "Either age"], ["save", "Follow save"], ["child", "Child"], ["adult", "Adult"]], stored(AGE_KEY, AGES, "either"));
-    ageSelect.addEventListener("change", () => { store(AGE_KEY, ageSelect.value, "either"); redraw(); });
+      [["either", "Either age"], ["save", "Follow save"], ["child", "Child"], ["adult", "Adult"]], "either");
+    ageSelect.addEventListener("change", saveChecks);
     showSelect = select(bar, "Show", "tracker-show",
-      [["all", "All checks"], ["open", "Open checks"], ["logic", "Open and in logic"]], stored(SHOW_KEY, SHOWS, "all"));
-    showSelect.addEventListener("change", () => { store(SHOW_KEY, showSelect.value, "all"); redraw(); });
-    hideFinished = checkbox(bar, "Hide finished areas", stored(FINISHED_KEY, ["1"], "") === "1", "tracker-hide-finished");
+      [["all", "All checks"], ["open", "Open checks"], ["logic", "Open and in logic"]], "all");
+    showSelect.addEventListener("change", saveChecks);
+    hideFinished = checkbox(bar, "Hide finished areas", false, "tracker-hide-finished");
     hideFinished.parentElement.title = "Areas whose every check is collected, marked done or skipped";
-    hideFinished.addEventListener("change", () => { store(FINISHED_KEY, hideFinished.checked ? "1" : "", ""); redraw(); });
+    hideFinished.addEventListener("change", saveChecks);
     vanillaToggle = checkbox(bar, "Vanilla pick-ups", stored(VANILLA_KEY, ["shown", "hidden"], "shown") === "shown", "tracker-vanilla");
     vanillaToggle.parentElement.title = "Checks this seed does not shuffle that still hold an item the logic needs, such as Ruto's Letter";
     vanillaToggle.addEventListener("change", () => { store(VANILLA_KEY, vanillaToggle.checked ? "shown" : "hidden", "shown"); redraw(); });
@@ -365,8 +376,7 @@ function supplySourcePlace(name) {
       button.id = fold ? "tracker-collapse-all" : "tracker-expand-all";
       button.addEventListener("click", () => {
         for (const area of lastAreas) fold ? folds().add(area) : folds().delete(area);
-        if (!reviewing) storeCollapsed();
-        redraw();
+        foldsChanged();
       });
       tools.append(button);
     }
@@ -392,7 +402,11 @@ function supplySourcePlace(name) {
     });
     markCount.setAttribute("role", "status");
     markNotice.append(markCount, skipCount, reviewMarks);
-    checksRoot.append(checksHeading, bar, tools, legend, checksStatus, markNotice, checksNotes, entranceList, checksList);
+    const warning = node("p", "help");
+    warning.id = "checks-preference-warning";
+    warning.hidden = true;
+    warning.setAttribute("role", "status");
+    checksRoot.append(checksHeading, bar, warning, tools, legend, checksStatus, markNotice, checksNotes, entranceList, checksList);
   }
   // The OBS appearance, in the fragment's field order. The OBS link service remembers it for the next start.
   function obsLayout() {
@@ -586,7 +600,8 @@ function supplySourcePlace(name) {
         show_locations: reveal.checked,
         confirmed: reveal.checked,
       });
-      initialized = true;
+      restoredSlot = null;
+      preferenceWarning(data.preferences_warning);
       lastRevision = "";
       render(data);
     } catch (error) { status.textContent = error.message; }
@@ -1142,8 +1157,7 @@ function supplySourcePlace(name) {
       head.title = (folded ? "Expand " : "Collapse ") + area.name;
       head.addEventListener("click", () => {
         folded ? folds().delete(area.name) : folds().add(area.name);
-        if (!reviewing) storeCollapsed();
-        redraw();
+        foldsChanged();
       });
       const body = node("div", "tracker-area-checks");
       body.hidden = folded;
@@ -1201,14 +1215,18 @@ function supplySourcePlace(name) {
   function render(data) {
     lastData = data;
     const idle = data.status === "idle" || data.status === "unconfigured";
-    initialized = initialized || !idle;
     const state = data.state;
     renderEntrances(state);
     const noSave = data.status === "waiting" || data.status === "no_save_folder";
     const labels = {ok: "Following saved progress", ready: "Following saved progress", waiting: "No save loaded yet", stale: "Waiting for a complete save", no_save_folder: "Choose a save folder", error: "Unable to read this seed"};
-    status.textContent = idle ? (standalone ? "Choose a seed in the app" : "Choose a seed to begin. Reads saves only; never changes them.") :
-      (labels[data.status] || data.status) +
-      (data.selected_slot ? " · " + data.selected_slot : "") + (data.save_folder && !standalone ? " · " + data.save_folder : "");
+    if (idle) {
+      const message = standalone ? "Choose a seed in the app" : idleMessage;
+      // Do not announce the same restart notice on every poll.
+      if (status.textContent !== message) status.textContent = message;
+    } else {
+      status.textContent = (labels[data.status] || data.status) +
+        (data.selected_slot ? " · " + data.selected_slot : "") + (data.save_folder && !standalone ? " · " + data.save_folder : "");
+    }
     if (compact) {
       status.hidden = data.status === "ok" || data.status === "ready";
       status.textContent = idle ? "Choose a seed in the app" : noSave ? "No save yet" : labels[data.status] || "Tracker unavailable";
@@ -1221,11 +1239,14 @@ function supplySourcePlace(name) {
       for (const warning of [...new Set([...(data.warnings || []), ...(state?.warnings || [])])])
         if (!waitingReasons.has(warning)) warnings.append(node("p", "", warning));
     if (!standalone) {
-      const selectedSlot = slotSelect.value;
+      const selectedSlot = restoredSlot ?? slotSelect.value;
+      restoredSlot = null;
       const signature = JSON.stringify(data.slots || []);
       if (slotSelect.dataset.slots !== signature) {
         slotSelect.replaceChildren(new Option("Newest saved slot", ""));
         for (const slot of data.slots || []) slotSelect.append(new Option(slot.label || slot.id || slot.name, slot.id || slot.name));
+        if (selectedSlot && !Array.from(slotSelect.options).some((option) => option.value === selectedSlot))
+          slotSelect.append(new Option(selectedSlot, selectedSlot));
         slotSelect.value = selectedSlot;
         slotSelect.dataset.slots = signature;
       }
@@ -1320,10 +1341,6 @@ function supplySourcePlace(name) {
         return;
       }
       render(data);
-      if (!standalone && !initialized && ["idle", "unconfigured"].includes(data.status)) {
-        // Seed choice is explicit. Loading a tab never opens or reveals the selected seed's spoiler.
-        status.textContent = "Use selected seed, or choose a seed output and Track seed.";
-      }
     } catch (error) {
       // OBS rides out a missed poll (the next one comes a second later) and never shows a raw error message.
       failures += 1;
@@ -1334,13 +1351,38 @@ function supplySourcePlace(name) {
     }
     finally { pending = false; }
   }
-  if (!standalone) request("schema").then((data) => {
-    for (const button of root.querySelectorAll("[data-tracker-browse]")) {
-      button.disabled = !data.dialogs_available;
-      if (button.disabled) button.title = "Disabled in --no-open; paste a path instead";
+  async function start() {
+    if (!standalone) {
+      const data = await request("schema");
+      for (const button of root.querySelectorAll("[data-tracker-browse]")) {
+        button.disabled = !data.dialogs_available;
+        if (button.disabled) button.title = "Disabled in --no-open; paste a path instead";
+      }
+      const prefs = data.tracker_preferences;
+      if (prefs) {
+        preferenceWarning(prefs.warning);
+        if (reopen) {
+          reopen.checked = prefs.reopen;
+          reopen.disabled = false;
+          reopen.addEventListener("change", () => savePreferences({reopen: reopen.checked}));
+        }
+        if (checksRoot) {
+          ageSelect.value = prefs.checks.age;
+          showSelect.value = prefs.checks.show;
+          hideFinished.checked = prefs.checks.hide_finished;
+          for (const area of prefs.checks.collapsed) collapsed.add(area);
+        }
+        if (prefs.selection) {
+          seedInput.value = prefs.selection.seed;
+          saveInput.value = prefs.selection.save_folder || "";
+          restoredSlot = prefs.selection.slot;
+        }
+        if (prefs.reopen_warning) idleMessage = prefs.reopen_warning;
+      }
     }
-  }).catch((error) => { status.textContent = error.message; });
-  refresh();
+    await refresh();
+  }
+  start().catch((error) => { status.textContent = error.message; });
   const timer = setInterval(refresh, 1000);
   window.addEventListener("pagehide", () => clearInterval(timer), {once: true});
 })();

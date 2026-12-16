@@ -80,7 +80,7 @@ class Application:
         self.library = SeedLibrary(self.preferences)
         self.selected = None
         self.editing = False
-        self.tracker = tracker.TrackerController()
+        self.tracker = tracker.TrackerController(self)
         self.obs = None  # Only a normal UI session explicitly starts its independent read-only service.
         self.checks_lock = threading.Lock()
         self.cancelled_checks = set()
@@ -146,6 +146,7 @@ class Application:
                 "output_root": str(default_output_root()),
                 "paths": self.preferences.snapshot(),
                 "preferences_warning": self.preferences.warning,
+                "tracker_preferences": self.tracker.choices(),
                 "updates": self.updates.snapshot(),
                 "dialogs_available": self.chooser is not None,
                 "copy_available": self.chooser is not None,

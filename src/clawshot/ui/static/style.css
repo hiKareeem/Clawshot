@@ -286,7 +286,7 @@ button:disabled {
   content: "›";
   right: 7px;
 }
-.value-cell textarea {
+.value-cell textarea:not(#settings-string) {
   min-height: 90px;
   resize: vertical;
   font:
@@ -745,7 +745,8 @@ kbd {
 .release-banner p {
   margin: 6px 0 0;
 }
-#release-update-toggle {
+#release-update-toggle,
+#tracker-reopen {
   flex: 0 0 14px;
   width: 14px;
   height: 14px;
@@ -753,7 +754,8 @@ kbd {
   margin: 10px;
   accent-color: var(--amber);
 }
-#release-update-status {
+#release-update-status,
+#tracker-reopen-help {
   padding: 7px 10px 7px 0;
   font-size: 13px;
 }
@@ -928,8 +930,14 @@ dialog p {
   flex: 1;
   min-width: 0;
 }
+#settings-string,
+#shared-settings {
+  resize: none;
+  overflow-x: hidden;
+}
 .share-line input,
-#shared-dialog input {
+#shared-dialog input,
+#shared-settings {
   color: var(--fg);
   background: var(--panel);
   border: 1px solid var(--border);
@@ -940,7 +948,8 @@ dialog p {
   display: block;
   margin-top: 14px;
 }
-#shared-dialog input {
+#shared-dialog input,
+#shared-settings {
   display: block;
   width: 100%;
   margin: 6px 0 14px;
