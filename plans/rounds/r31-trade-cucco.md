@@ -72,6 +72,28 @@ Verification of the held integration:
 - A fresh fail-closed process query and the run monitor saw no Longshot/Hookshot
   game or launcher process during either focused run.
 
-Native byte parity, integrated OFF two-tree identity and new packet preparation
-are **not run** here; those await the maintainer's serial heavy steps. No new
-Cucco boot or played acceptance is claimed.
+Maintainer OFF comparison on the held head passed: **356 files identical** across
+Defaults and Recommended, against main `fd03e78b`. The first native run reported
+**53 passed, 3 failed**; packet preparation did not run. One parity witness
+incorrectly tried to decompress an uncompressed PouchTable. The other two
+compared bags-generated grant continuations as though they were vanilla actions.
+The source trace explains the difference: the first Claim capture interposes its
+stock guard on those edges; main's preceding Egg capture already interposed them.
+This explanation awaits the independent review and native rerun, not a game claim.
+The corrected oracle identifies untouched native events **by name**, keeps each
+whole native event unchanged, and permits only named bags-generated grants to
+enter the exact Claim guard, cloned original grant and original continuation.
+Focused repair verification: **79 passed**, `-n 2`, with dump variables unset;
+Ruff format-check/check passed for the three changed test files. This includes
+44 compiled-flow execution cases across both shared flows/all three hand-over
+sites, a lost-reward bag-edge negative case and native actor/action/next mutation
+negatives. The native cases additionally walk actual compiled bag/capture windows
+to the original continuation; those native walks have not run here.
+No production writer or other `src` file is changed by this repair.
+The corrected native parity and packet preparation remain maintainer-owned.
+No new Cucco boot or played acceptance is claimed.
+
+Maintainer-approved bribe-row correction: the native paid-gate Bool is unsaved
+(`SaveFileIndex=-1`), so a missing save value is not false. Decline, payment and
+opening must work in-session. After Continue report only; closed is not failure
+and the row stops there. Saved proof is caught0->1, earned Cucco and no Egg.
