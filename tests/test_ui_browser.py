@@ -322,6 +322,7 @@ def test_closed_shelf_explains_only_the_selected_ages_unmet_release(browser_page
         page.locator("[data-screen='checks']").click()
         page.locator("#tracker-age").select_option("child")
         page.locator("[data-check='KF Shop Item 1']").hover()
+        page.keyboard.press("F1")
         details = page.locator("#check-details")
         playwright.expect(details).to_contain_text("Opens after Mido lets you past.")
         assert "Showed Mido Sword" not in details.inner_text()
@@ -526,3 +527,36 @@ def test_tracker_fits_keys_and_inventory_beside_each_other_and_wraps_warnings(br
                 assert table["x"] + table["width"] <= item["x"]
             else:
                 assert table["y"] + table["height"] <= item["y"]
+
+
+def test_checks_keep_two_area_columns_and_return_focus_from_details(browser_page):
+    from test_tracker_logic_ui import snapshot
+
+    page = browser_page
+    snap = snapshot()
+    for name in ("Hill", "Orchard", "Gate", "River"):
+        snap["state"]["areas"].append({"name": name, "checks": [{"id": name, "label": name, "collected": False}]})
+    page.route("**/api/tracker", lambda route: route.fulfill(json=snap))
+    with running_server() as server:
+        page.goto(server.origin + server.prefix + "#checks")
+        page.locator("#release-consent-no").click()
+        page.locator("#release-consent-dialog").wait_for(state="hidden")
+        row = page.locator("[data-check='Child Chest']").first
+        details = page.locator("#check-details")
+        for width in (1280, 1200, 1920):
+            page.set_viewport_size({"width": width, "height": 720})
+            row.focus()
+            playwright.expect(details).to_be_hidden()
+            for opened in (False, True):
+                if opened:
+                    page.keyboard.press("F1")
+                    playwright.expect(details).to_be_visible()
+                    playwright.expect(details).to_contain_text("Field")
+                    areas = page.locator("#checks .tracker-areas").bounding_box()
+                    assert details.bounding_box()["x"] >= areas["x"] + areas["width"]
+                columns = page.locator(".tracker-area-head").evaluate_all(
+                    "rows => new Set(rows.map(row => Math.round(row.getBoundingClientRect().left))).size"
+                )
+                assert columns == 2
+            page.keyboard.press("Escape")
+            playwright.expect(row).to_be_focused()

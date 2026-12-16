@@ -93,18 +93,21 @@ let helpOrigin = null;
 function setReading(open) {
   workspace.classList.toggle("expanded", open);
   readMore.setAttribute("aria-expanded", String(open));
-  readMore.querySelector("span").textContent = open ? "Close help" : "Read more";
+  readMore.querySelector("span").textContent = activeScreen === "checks"
+    ? (open ? "Close details" : "Check details") : (open ? "Close help" : "Read more");
   description.tabIndex = open ? 0 : -1;
   description.scrollTop = 0;
 }
 function toggleReading() {
   const opening = !workspace.classList.contains("expanded");
   setReading(opening);
-  const origin = helpOrigin?.isConnected && helpOrigin.getClientRects().length
-    ? helpOrigin : document.querySelector(`[data-screen=${activeScreen}]`);
+  const selected = activeScreen === "checks" ? document.querySelector(".tracker-check-selected") : null;
+  const target = selected?.getClientRects().length ? selected : helpOrigin;
+  const origin = target?.isConnected && target.getClientRects().length
+    ? target : document.querySelector(`[data-screen=${activeScreen}]`);
   if (opening) {
     if (origin.closest(".main-panel")) origin.scrollIntoView({ block: "nearest" });
-    description.focus({ preventScroll: true });
+    description.focus({ preventScroll: !matchMedia("(max-width: 700px)").matches });
   } else origin.focus();
 }
 readMore.addEventListener("click", toggleReading);
@@ -136,7 +139,8 @@ function describe(el) {
 }
 function show(name, focusTab = false) {
   activeScreen = name;
-  const reading = name === "settings" || name === "tracker";
+  const reading = ["settings", "tracker", "checks"].includes(name);
+  if (name === "checks") $("choice-help").hidden = true;
   workspace.classList.toggle("reading", reading);
   $("generation-bar").hidden = name !== "settings";
   readMore.hidden = !reading;
@@ -325,7 +329,7 @@ let pointedHelp = null;
 document.addEventListener("focusin", (event) => {
   pointedHelp = null;
   const row = event.target.closest("[data-help]");
-  if (row && !readMore.hidden) helpOrigin = event.target;
+  if (!readMore.hidden && (row || event.target.closest("#checks"))) helpOrigin = event.target;
   describe(row);
   updateHints();
 });

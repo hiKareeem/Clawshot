@@ -146,3 +146,10 @@ only; no player check of the build, real generation or game run.
 single column. Warnings can wrap across the top. Compare `slice-7b/index.html` (one minute), especially
 `progress.png`, `warning.png` and `waiting.png`. The extra `stacked.png` example shows 1099 pixels.
 The sample warning is invented. No player, OBS client or in-game check of this layout.
+
+**7c. Checks** keeps two columns of whole areas, including at 1920 pixels. A narrow list stacks.
+Point or move to a check for directions. **Check details** or **F1** opens details beside the list at
+1100 pixels or wider, below it otherwise. **Esc** returns to the check. A separate area picker would
+make jumping quicker but hide the other areas’ checks and change how folding works. Compare both
+at `slice-7c/index.html` (two minutes). The picker is a static alternative only. No player or in-game
+check of either layout.

@@ -67,10 +67,11 @@ The **Checks** tab lists each area's checks by name; their rewards stay hidden u
 on. Under an area's heading the list drops the area part of a name. All 100 Gold Skulltulas
 now have landmark names. For example, **Zora's River: Waterfall Ivy Skulltula** appears as
 **Waterfall Ivy Skulltula**. Checks can also supply missing names for older seeds without
-rewriting them or moving your marks. Areas flow in two or three columns, depending on the
-window's width. Click an area's name to fold it away; **Collapse all** and **Expand all** do
+rewriting them or moving your marks. Areas flow in two columns, or one if there is not
+room for both. Click an area's name to fold it away; **Collapse all** and **Expand all** do
 every area. Your browser remembers which areas you fold. Point at a check (or move to it with ↑ ↓)
-and the right-hand panel shows its full name, directions, how your save tracks it, whether it is
+to read its name and directions. **Check details** or **F1** opens the side panel (below the list
+in narrow windows). **Esc** returns to the check. The panel says how your save tracks it, whether it is
 in logic, what supplies its route needs and why (including any items the save could not read,
 which count as not held).
 When only one age can collect a check under the seed's rules, the panel says **Child only**

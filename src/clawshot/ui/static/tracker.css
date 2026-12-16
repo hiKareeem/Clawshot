@@ -125,13 +125,23 @@ body.tracker-transparent, body.tracker-transparent .tracker-cell { background: t
 .tracker-checks-status.tracker-no-save { padding: 8px 12px; color: var(--fg); font-size: 13px; }
 .tracker-no-save p { font-size: 14px; line-height: 1.5; }
 .tracker-no-save code { overflow-wrap: anywhere; }
-/* On the Checks tab the side panel is a fixed 390 px column (it never scrolls with the list) and the list gets the
-   rest: 380 px columns give 2 at 1280 wide and 3 at 1920. */
-@media (min-width: 701px) {
-  .workspace:has(#checks:not([hidden])) { grid-template-columns: minmax(0, 1fr) 390px; }
-  .workspace:has(#checks:not([hidden])) .side-panel { padding-top: 27px; }
+/* Area groups stay intact. Opening details reuses the strip on narrow windows. */
+#checks-root .tracker-areas { display: block; columns: 350px 2; column-gap: clamp(18px, 2vw, 36px); }
+.reading:not(.expanded) #check-details { display: none; }
+@media (min-width: 1100px) {
+  .workspace.expanded:has(#checks:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) auto clamp(340px, 28vw, 420px);
+  }
+  .expanded:has(#checks:not([hidden])) .main-panel { grid-column: 1 / 3; }
+  .expanded:has(#checks:not([hidden])) .description-panel {
+    grid-area: 2 / 3;
+    align-self: stretch;
+    max-height: none;
+    min-height: 0;
+    padding: 20px;
+    border-width: 0 0 0 1px;
+  }
 }
-#checks-root .tracker-areas { display: block; columns: 380px 3; column-gap: 18px; }
 #checks-root .tracker-area { break-inside: avoid; margin: 0 0 10px; padding: 0 0 0 6px; }
 .tracker-area-head, .tracker-check { display: flex; align-items: baseline; gap: 7px; width: 100%; min-height: 0; border: 0; background: none; text-align: left; color: var(--fg); }
 .tracker-area-head { flex-wrap: wrap; padding: 3px 4px; font-size: 14px; }

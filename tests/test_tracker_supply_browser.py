@@ -29,7 +29,9 @@ def test_supply_panel_uses_player_words(browser_page, contents, item, filename, 
         age = snap["state"]["logic"]["save_age"]
         page.locator("#tracker-age").select_option(age)
         page.locator(f"[data-check='{name}']").hover()
+        page.locator("#read-more").click()
         details = page.locator("#check-details")
+        playwright.expect(details).to_be_visible()
         playwright.expect(details).to_contain_text(f"Need {item} carried in a bottle. Bottle available: {bottle}")
         playwright.expect(details).to_contain_text(f"collect in {supply}, as {age}")
         words = details.inner_text()
