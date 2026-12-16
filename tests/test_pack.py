@@ -144,10 +144,12 @@ def test_make_without_hookshot_still_rejects_romfs_overlap(configured_pack, nest
     assert (root / "seed" / "note.md").read_bytes() == b"verified local seed"
 
 
-def test_pack_zip_keeps_its_files_at_the_root_with_the_seed_in_pack_json(tmp_path, monkeypatch):
+@pytest.mark.parametrize("trade_mode", ("off", "child"))
+def test_pack_zip_keeps_its_files_at_the_root_with_the_seed_in_pack_json(tmp_path, monkeypatch, trade_mode):
     import zipfile
 
     import clawshot.pack as pack
+    from clawshot.generate import Settings
 
     def fake_generate(_root, _romfs, _seed, _settings, out):
         out.mkdir()
@@ -157,10 +159,19 @@ def test_pack_zip_keeps_its_files_at_the_root_with_the_seed_in_pack_json(tmp_pat
     monkeypatch.setattr(pack, "generate", fake_generate)
     romfs = tmp_path / "romfs"
     romfs.mkdir()
-    manifest = build(romfs, 4242, "CS1", tmp_path / "seed-4242.zip")
+    settings = Settings(shuffle=("Chest", "Gift"), shuffle_trade_items=trade_mode).to_string()
+    manifest = build(romfs, 4242, settings, tmp_path / "seed-4242.zip")
     with zipfile.ZipFile(tmp_path / "seed-4242.zip") as archive:
         names = archive.namelist()
         metadata = json.loads(archive.read("pack.json"))
+        readme = archive.read("READ ME FIRST.txt")
+    if trade_mode == "off":
+        # The admission lift must preserve the reviewed held pack's OFF guidance bytes.
+        assert hashlib.sha256(readme).hexdigest() == "4e5b5506d17341a842ddd0f10a321a3c8ba68cf4961aace00ec3d08a56c42b40"
+    else:
+        assert b"SELECTED CHILD TRADE SHUFFLE" in readme
+        assert b"native trade-slot advice above does not apply" in readme
+        assert b"RB quick-select strip" in readme and b"No Egg hatch" in readme
     assert "READ ME FIRST.txt" in names and "Make seed.bat" in names
     assert metadata == manifest and metadata["seed"] == 4242
     assert not any(name.startswith("seed/") or ".DS_Store" in name for name in names)

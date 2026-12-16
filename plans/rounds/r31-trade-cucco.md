@@ -1,4 +1,4 @@
-# Round 31: held Cucco trade integration
+# Round 31: child Cucco trade admission
 
 ## Scope and admission
 
@@ -6,10 +6,12 @@ Kareem approved the Cucco redesign for the 0.3.14 lineup. This integrates the
 [round-30 Cucco cutover](r30-trade-cucco.md) with shipped 0.3.13 behavior; it does not
 admit an unplayed shuffle. See the [round overview](r31-overview.md).
 
-**Maintainer-provisional decision, not a Kareem admission decision:** keep the
-public all-modes hold until Kareem's child rows pass. `off` remains the only public
-value; API, CLI, app, carry-over and shared settings refuse child, adult and both.
-Adult/both additionally remain blocked by the separate Claim Check receipt fault.
+The prior maintainer-provisional all-modes hold required the child hand rows to
+pass. Kareem played both child rows successfully on 16 December 2026, and the
+maintainer authorized the prepared child-only lift. Public choices are now
+`off` (default) and `child`; child requires both Chest and Gift shuffle.
+Adult and both-family requests remain refused at the shared settings boundary
+until the separate Claim Check receipt fault is repaired and played.
 
 Private child packets use a test-only settings subclass that overrides only the
 admission hook. The selected family remains set throughout every other constructor
@@ -18,26 +20,26 @@ selector, English text and output writers are the production path, not a private
 implementation. The prior temporary-`off` helper is removed because it also skipped
 the delivery-family check.
 
-A separate `r31/trade-cucco-admit` branch prepares **one** child-only admission
-commit on top of the held integration: default off, adult and both still refused.
-That commit must be reviewed and must not be merged before the child rows pass.
-If the test-only path cannot remain admission-only, the alternative is to keep the
-whole feature branch off main until played; widening the private exception needs a
-new maintainer decision.
+The admission branch integrates the reviewed held head `84b625dd` with the
+prepared lift `c5ac4cd4` by a no-fast-forward merge, never a rebase.
+The held native receipt oracle fixes are retained. The private path remains an
+admission-only bypass for diagnostic packets; public child uses normal settings.
 
-### Prepared admission branch only
+### Public child-only admission
 
-On `r31/trade-cucco-admit`, the single prepared lift admits child, default off,
-and shows only off/child in the app. Adult/both still fail the shared admission
-guard. Its parity tests use the actual public child constructor, without a test
-bypass. No pool, native writer or game-text transformation changes belong to this
-lift. This is not permission to merge it: the held branch remains all-modes off
-until the child hand rows pass and the maintainer admits the separate commit.
+The app offers **Off (native trade rewards)** and **Child trade items**, under
+**Trade items anywhere (experimental)**. Child shuffles Cucco and Zelda's Letter,
+not Weird Egg; each held item is selected in the RB quick-select strip.
+API, CLI, carry-over and settings strings admit the same child mode and still
+refuse adult/both. This does not admit the adult capability or Claim diagnostic.
+Pool, native writers and game-text transforms are unchanged by the lift.
 
-The held head `f762fb36` restores main's ZIP `READ ME FIRST` native-slot advice;
-only the prepared lift carries the Cucco option paragraph. Review of the held
-runtime found no blockers. The template correction passed all **15 pack caller
-cases** at `-n 2`.
+The static source-pack README is restored byte-for-byte to the reviewed held
+template. Only a child-selected source pack appends a clearly marked child
+override; off packs retain the original guidance bytes. Seed generation's off
+path is unchanged, so the held **356-file** Defaults/Recommended OFF proof remains
+the native whole-output evidence, not a newly repeated proof on the admission
+head. Source archives themselves necessarily carry changed app/source code.
 
 Prepared lift verification: **858 passed**, 40 focused synthetic/caller files,
 `-n 2`, `CLAWSHOT_WORKERS=1`, BelowNormal/windowless, dump variables unset.
@@ -110,7 +112,9 @@ incorrectly tried to decompress an uncompressed PouchTable. The other two
 compared bags-generated grant continuations as though they were vanilla actions.
 The source trace explains the difference: the first Claim capture interposes its
 stock guard on those edges; main's preceding Egg capture already interposed them.
-This explanation awaits the independent review and native rerun, not a game claim.
+Independent review accepted this explanation and the corrected oracle; the
+maintainer's native rerun passed all **56 cases, 0 skipped**, including actual
+private/public-path byte parity and both compiled native receipt-window walks.
 The corrected oracle identifies untouched native events **by name**, keeps each
 whole native event unchanged, and permits only named bags-generated grants to
 enter the exact Claim guard, cloned original grant and original continuation.
@@ -118,13 +122,69 @@ Focused repair verification: **79 passed**, `-n 2`, with dump variables unset;
 Ruff format-check/check passed for the three changed test files. This includes
 44 compiled-flow execution cases across both shared flows/all three hand-over
 sites, a lost-reward bag-edge negative case and native actor/action/next mutation
-negatives. The native cases additionally walk actual compiled bag/capture windows
-to the original continuation; those native walks have not run here.
-No production writer or other `src` file is changed by this repair.
-The corrected native parity and packet preparation remain maintainer-owned.
-No new Cucco boot or played acceptance is claimed.
+negatives. The maintainer's pinned-main control passed the two receipt cases;
+the named first added companion is a **small Quiver**, not a Bomb Bag.
+The repair changed no production writer or other `src` file.
+Packet preparation and input verification passed; all four rows booted to their
+maps on Longshot 4.1.0 with Skip cinematics off and crash zero.
 
 Maintainer-approved bribe-row correction: the native paid-gate Bool is unsaved
 (`SaveFileIndex=-1`), so a missing save value is not false. Decline, payment and
 opening must work in-session. After Continue report only; closed is not failure
 and the row stops there. Saved proof is caught0->1, earned Cucco and no Egg.
+
+## Child hand results: 16 December 2026
+
+Both rows are **PLAYED PASS**, accepted by Kareem on Longshot 4.1.0, no crash.
+
+### Child chest Cucco and Talon
+
+Kareem, verbatim:
+
+> CUCCO-TALON: Excellent, all worked as expected, correct card, forgot to save after, but got to Talon and accepted teh cucco and left, gone after reload, still have letter.
+
+Copied-save readback supports the chest receipt and native consumption:
+an autosave in Kakariko holds Cucco stock 1/history true, the chest open,
+Talon asleep and castle Step02_01 (`1619408863`). Two later castle saves hold
+Cucco stock 0/history true, Talon awake and Step04 (`670458110`); Letter remains
+1, Weird Egg stock 0/history false, rupees 30. The requested manual save after the
+chest was skipped; the autosave supplies that receipt state. The played Talon
+log rotated out: this row has Kareem's report and copied saves, but **no played
+load-line proof**. The earlier boot check is separate evidence, not a substitute.
+
+### Child Cucco and castle bribe
+
+Kareem, verbatim:
+
+> CUCCO-BRIBE: I didn't realize he needed you to get caught first, works great, refuses at first, got caught, paid 10 rupees, gate opens, still have items. Open after reload.
+
+Copied castle saves show uncaught/30 rupees/Cucco 1, then caught/20 rupees/
+Cucco 1, Letter 1, Egg 0, Talon still asleep. The played log contains modified
+PouchTable, Common layout, GameData, GetPouchContent, castle flow and gate-soldier
+load lines. The initial uncaught refusal, capture, ten-rupee payment and opening
+are reported; explicitly declining the offered bribe was not separately reported.
+**Gate OPEN after Save and Continue is observed, not required**: reload remains
+report-only because the native paid-gate Bool has no save index.
+
+### Remaining private adult rows
+
+Adult Pocket Cucco/Talon and Claim Check receipt are **not played**. Neither
+child result changes their requested evidence: adult still needs a direct chest
+Pocket Cucco and native Talon wake; Claim remains a separate first-receipt
+marker/save diagnostic, not a wait or final-reward acceptance. Adult/both stay
+refused regardless of these child passes.
+
+## Integrated admission verification
+
+- **937 passed**, 42 focused synthetic/caller files, `-n 2`,
+  `CLAWSHOT_WORKERS=1`, BelowNormal/windowless, dump variables unset.
+- Whole-suite **collect-only: 10,588 tests**, exit zero. No full-suite execution;
+  three pre-existing iterator-parametrization deprecation warnings remain.
+- Ruff format-check/check: **55 scoped Python files passed**.
+- Headless Chromium exercised actual off/child choices, dependency refusal and
+  explicit recovery; viewed `trade-items-child.png` and `trade-items-off.png`.
+- Source-pack tests verify OFF README bytes against the reviewed held SHA256
+  and child-only appended guidance. No native writer, pool or off serializer
+  change is part of admission; no new native whole-output comparison or dump run
+  was performed on this lift. The held 356-file and 56-case proofs remain the
+  earlier native evidence.
