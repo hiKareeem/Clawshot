@@ -102,7 +102,7 @@ label = "Dungeon entrances (experimental)"
 kind = "choice"
 choices = ["off", "paired"]
 group = "World"
-help = "Let the Forest and Fire Temple entrances swap, with exits leading back the way you came. Requires the full world and an unmodified game dump; off by default. Blue warps don't move with entrances."
+help = "Let the Forest and Fire Temple entrances swap, with exits leading back the way you came. Requires the full world and an unmodified game dump; off by default. Blue warps stay put, but a full shuffled playthrough is untested."
 [dungeon_entrances.labels]
 off = "Off (native entrances)"
 paired = "Forest / Fire only"
@@ -115,7 +115,7 @@ label = "Song placement"
 kind = "choice"
 choices = ["song", "anywhere"]
 group = "Items"
-help = "Choose where songs can appear. Turn on Gifts and songs to move them; by default they stay at song checks. Either ocarina works for lessons and adult song use."
+help = "Choose where songs can appear. Moving them requires Gifts and songs; by default they stay at song checks. Logic accepts either ocarina for lessons and adult songs, but some uses are untested. The closed Door requires the Ocarina of Time."
 [forest]
 label = "Kokiri Forest"
 kind = "choice"
@@ -151,7 +151,7 @@ kind = "boolean"
 group = "World"
 logic_override = "free_time_travel"
 clears = { logic = ["free_time_travel"] }
-help = "Return to childhood after Sheik's first adult scene, before clearing the Forest Temple. Off by default. The seed may require early trips, but Prelude of Light still waits for Forest Temple completion."
+help = "Return to childhood after Sheik's first adult scene, before clearing the Forest Temple. Off by default; the seed may require early trips. Prelude still waits for Forest Temple completion. This won't repair an old seed or save."
 [bombs_without_bracelet]
 label = "Bag bombs without the Bracelet"
 kind = "boolean"
@@ -164,7 +164,7 @@ label = "Starting items (experimental)"
 kind = "multi"
 group = "Starting inventory"
 # Played evidence: plans/rounds/r20-start.md, broad start (2026-11-21, Longshot 3.0.0 stable).
-help = "Start a new game with selected items and their earlier upgrade tiers. Nothing is selected by default. Copies in the shuffle become junk, and starting songs don't complete their lessons or quests."
+help = "Start with selected items and their earlier upgrades; none are selected by default. Shuffled copies become junk, and starting songs don't complete their lessons or quests. Not every starting item has been tried in play."
 [starting_hearts]
 label = "Extra starting hearts"
 kind = "integer"
@@ -201,7 +201,7 @@ help = "Skip Saria's bridge farewell and get the reward in the usual item window
 label = "Shorten the Great Deku Tree's story after Gohma (experimental)"
 kind = "boolean"
 group = "World"
-help = "Skip the story before Gohma's dungeon reward, keeping the warp and farewell. Off by default; collect the separate boss heart before leaving. You may see quick cuts or hear Mido off screen; this skip is unconfirmed with Skip cinematics on."
+help = "Skip the story before Gohma's dungeon reward but keep the warp and farewell. Off by default; collect the separate boss heart before leaving. You may see quick cuts; this skip is unconfirmed with Skip cinematics on. The path scene is unchanged. Mido spoke off screen once; the cause is unknown."
 [skip_zelda_courtyard]
 label = "Skip Zelda and Impa sequence (experimental)"
 kind = "boolean"
@@ -349,7 +349,7 @@ useless = "Useless hints"
 [shuffle.choice_help]
 Chest = "Shuffle ordinary chests, even small ones that can hold big rewards. Trap chests and the Treasure Chest Game's ordinary boxes stay the same."
 Shop = "Shuffle stock in ordinary shops. Shop supplies stay on shelves, and mask loans don't change."
-Gift = "Shuffle gifts and song rewards from characters, including Great Fairies, frogs, minigames and both tunic gifts. Shuffle chests too for a chance to find items like the Light Arrows there. Some gifts stay fixed."
+Gift = "Shuffle gifts and songs from characters, including Great Fairies, frogs, minigames and both tunic gifts. Shuffle chests too for a chance to find items like the Light Arrows there. Some gifts stay fixed, and not every gift or replacement has been tried in play."
 Scrub = "Shuffle one-time Deku Scrub purchases. A fixed fee also changes the summoned scrub's prices, not its stock. Not every reward is confirmed at both ages."
 BossHeart = "Shuffle the Heart Containers bosses leave behind. Press the pick-up button even for a rupee; the Boomerang and Hookshot can't fetch it. Ammo is lost if your bag is full."
 Freestanding = "Shuffle loose Pieces of Heart with the same rewards as boss hearts. Off in both presets. Use the pick-up button, not the Boomerang or Hookshot."
@@ -359,7 +359,7 @@ Rupee = "Shuffle loose green, blue, red and purple rupees, including underwater 
 [dungeon_items.choice_help]
 own_dungeon = "Keep keys, maps and compasses in their own dungeon."
 anywhere = "Let small keys move to any shuffled chest, except Shadow's floor key. The Well floor pickup still looks like a key even when it gives 20 rupees. Key counters show only the current dungeon."
-all_anywhere = "Let small keys, boss keys, maps and compasses move to any shuffled chest. Includes the Well floor key and Ganon's Castle boss key, but not Shadow's floor key. A key counter shows only the current dungeon."
+all_anywhere = "Let small keys, boss keys, maps and compasses move to any shuffled chest. Includes the Well floor key and Ganon's Castle boss key, but not Shadow's floor key. The Well pickup still looks like a key even when it gives 20 rupees. Counters show only the current dungeon; not every combination has been tried in play."
 [songs.choice_help]
 song = "Keep songs at song rewards."
 anywhere = "Let songs appear at other shuffled checks, including Gold Skulltulas, boss hearts and loose Pieces of Heart. Shops never sell songs. Not every song has been tried at every kind of check."
@@ -370,7 +370,7 @@ open = "Open the bridge and pass Mido without a sword or shield."
 [door_of_time.choice_help]
 closed = "Finish the stone quests and play the Song of Time on the Ocarina of Time. With dungeon reward shuffle, owning the three stones replaces finishing the quests."
 song_only = "After Impa's send-off, play the Song of Time on either ocarina without needing stones. Not every early return to the moat has been tried with this choice."
-open = "Open the Door after Impa's send-off without stones, an ocarina or songs. You can still trigger Zelda's escape and collect both moat rewards later."
+open = "Open the Door after Impa's send-off without stones, an ocarina or songs. You can still trigger Zelda's escape and collect both moat rewards later. This won't fix a frozen clock in an old save."
 [gerudo_fortress.choice_help]
 normal = "Defeat four guards and unlock all four cells. You get the Gerudo Membership Card after the last rescue."
 fast = "Rescue the carpenter behind the first door on the left after dropping from the prison window. Only one guard and key remain. Combining this with shuffled jail keys is unconfirmed in play."
@@ -378,7 +378,7 @@ fast = "Rescue the carpenter behind the first door on the left after dropping fr
 intro = "Skip the movie but keep Navi waking Link."
 saria = "Skip Saria's opening scene but keep the forest map. This gives no item and opens no paths."
 deku_tree = "Skip the Deku Tree's opening talk. If Mido still blocks the path, equip your sword and shield and speak to him."
-kaepora = "Skip Kaepora's introductions without changing routes or item requirements. You can still take owl flights. Off by default and experimental."
+kaepora = "Skip Kaepora's introductions without changing routes or item requirements. You can still take owl flights. Off by default and experimental; not every owl encounter has been tried in play."
 [shop_prices.choice_help]
 vanilla = "Keep the usual shelf prices."
 affordable = "Pay 10 rupees per shuffled shelf. Other prices stay the same."
@@ -389,10 +389,10 @@ fixed = "Pay the same fee for each one-time sale and each offer from the summone
 always = "Hear Gossip Stones without a mask."
 mask = "Wear the Mask of Truth as a child to hear Gossip Stones."
 [hint_distribution.choice_help]
-balanced = "Mix clues about useful items, areas and routes."
-strong = "Get more clues about useful items."
-very_strong = "Get more clues about required routes and useful areas, fewer random ones."
-useless = "Get clues that won't help you find useful items."
+balanced = "Mix clues about items, locations, required routes and barren areas with jokes."
+strong = "Favour clues about required routes and barren areas over jokes."
+very_strong = "Emphasise required routes even more than Strong, with fewer random clues and room for more dungeon hints."
+useless = "Hear only jokes, with no clues about where to find items."
 
 [fairy_prices]
 label = "Great Fairy prices"

@@ -218,9 +218,9 @@ On Longshot 4.1.0 with game version 1.1.1, the shuffled Boomerang rose without t
 **Dampé's race:** rupees you take stay gone, so you can rerun the race to collect the rest.
 
 **Zora's River current:** in play, rewards lying in the current stayed where they were
-instead of drifting. Counter the current, then press the pick-up button (A with Switch-style
-layout; on an Xbox-style controller that's the B position by default). These are controller
-defaults; use your configured pick-up action if you changed the bindings.
+instead of drifting. At a rupee spot, walk into the reward or fetch it with the Boomerang
+or Hookshot. You don't need to press the pick-up button, even if you see a Piece of Heart.
+The button is for rewards at the original heart spots, not rupee spots.
 
 The windmill floor check is in logic only through its adult approach from Dampé's grave, not
 child Boomerang retrieval. The cow-shed roof pickup remains a separate native check, not the
@@ -1251,7 +1251,7 @@ cause of a missing reward.
 
 The 0.3.10 repair separates the data used by different guards' rewards, without changing the
 item pool, access rules or when a pickup counts as collected. In one check on **Longshot 4.0.0**
-(9 December 2026), a player tried the same two pickups in the same order: released code ended
+(9 December 2026), a player tried the same two pickups in the same order: Clawshot 0.3.9 ended
 20 rupees short, while the repair paid the expected total; both ended with one key held.
 Which pickup lost the rupees, and whether this shares the original no-appearance fault's cause,
 are not established. [Played evidence and limits](../plans/rounds/r29-fortress-guards.md#played-paired-follow-up--9-december-2026).
@@ -1303,9 +1303,9 @@ source/target combination or a complete playthrough.
 
 ## Hints, models and age warnings
 
-The mask option requires child Link to wear the Mask of Truth. **Strong** favours useful items; **Very strong**
-favours required routes and useful areas over random clues. **Useless hints** deliberately avoid helping
-you find useful items.
+The mask option requires child Link to wear the Mask of Truth. **Strong** favours clues about required
+routes and barren areas over jokes. **Very strong** puts even more emphasis on required routes and
+less on random locations. With **Useless hints**, you get only jokes.
 
 Gossip Stones give English hints in all 16 language archives. `--hints always` is the default;
 `--hints mask` restores the Mask of Truth requirement. The balanced distribution includes required-route,
@@ -1323,8 +1323,8 @@ on Longshot 4.0.0 (2026-12-07); it fitted its box ([played check](../plans/round
 remain unplayed.
 
 The generator also accepts `--hint-distribution strong`, `very_strong` and `useless`.
-Strong favors required routes and barren areas; Very strong raises those weights and
-allows more dungeon-area hints. Useless gives only original joke lines. No distribution
+Very strong allows up to six required-route and six barren-area clues about dungeons,
+compared with two and one respectively for Balanced and Strong. No distribution
 changes placements, item eligibility or D29's no-junk location clues; an exhausted useful
 hint pool still falls back to jokes. All four are app choices. Very strong was played in one new game on
 Longshot 3.0.0 (2026-11-23): all ten Gossip Stone texts checked were correct.
