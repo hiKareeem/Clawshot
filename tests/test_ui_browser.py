@@ -324,3 +324,40 @@ def test_closed_shelf_explains_only_the_selected_ages_unmet_release(browser_page
         page.locator("[data-check='KF Shop Item 1']").hover()
         playwright.expect(details).not_to_contain_text("Shelf release")
         shot(page, "shelf-adult-route.png")
+
+
+def test_closed_groups_report_imported_choices_and_reveal_invalid_edits(browser_page, tmp_path):
+    from clawshot.app.preferences import Preferences
+    from clawshot.ui.server import Application
+
+    page = browser_page
+    with running_server(Application(preferences=Preferences(tmp_path / "paths.json"))) as server:
+        page.goto(server.origin + server.prefix + "#settings")
+        page.get_by_role("button", name="No", exact=True).click()
+        playwright.expect(page.locator("#release-consent-dialog")).to_be_hidden()
+        inventory = page.locator('[data-fold="Starting inventory"] > summary')
+        hearts = page.locator("#setting-starting_hearts")
+        playwright.expect(hearts).to_be_hidden()
+        inventory.press("Enter")
+        with page.expect_response("**/api/settings") as edit:
+            hearts.fill("2")
+        assert edit.value.ok, edit.value.json()
+        playwright.expect(inventory).to_contain_text("2 extra hearts")
+        recipe = page.locator("#settings-string").input_value()
+        page.locator("[data-preset=recommended]").click()
+        playwright.expect(inventory).to_contain_text("No extras")
+        page.locator("#settings-string").fill(recipe)
+        page.locator("#apply-string").click()
+        playwright.expect(inventory).to_contain_text("2 extra hearts")
+        playwright.expect(hearts).to_be_hidden()
+        inventory.click()
+        hearts.fill("18")
+        inventory.click()
+        playwright.expect(page.locator("#alert")).to_contain_text("17")
+        playwright.expect(hearts).to_be_in_viewport()
+        playwright.expect(page.locator("#start-job")).to_be_disabled()
+        hearts.fill("1")
+        playwright.expect(page.locator("#alert")).to_be_hidden()
+        inventory.click()
+        playwright.expect(hearts).to_be_hidden()
+        playwright.expect(inventory).to_contain_text("1 extra heart")

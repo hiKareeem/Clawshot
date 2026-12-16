@@ -78,3 +78,6 @@ were supplied to the screens, not obtained by generating or playing a seed.
 
 1. **Share settings** comes first. Apply and older-version refusals keep the text and reason together;
    a preset conflict appears with its report. Compare `slice-1/index.html` (one minute).
+
+2. **Excluded locations, Starting inventory and Advanced** show counts when closed. A refused edit opens
+   its group. Long choices get a full row. Compare `slice-2/index.html` (one minute).

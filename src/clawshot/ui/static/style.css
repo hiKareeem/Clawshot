@@ -378,6 +378,8 @@ button:disabled {
   gap: 0 14px;
 }
 .field.full,
+.field-grid > .alert,
+.field:has(select),
 .field[data-setting="door_of_time"] {
   grid-column: 1 / -1;
 }
@@ -392,6 +394,7 @@ button:disabled {
   font-size: 13px;
 }
 .field.full.menu-row,
+.field.menu-row:has(select),
 .field[data-setting="door_of_time"] {
   grid-template-columns: 33% minmax(0, 1fr);
 }
@@ -558,6 +561,22 @@ button:disabled {
 }
 .choice-reason {
   display: none;
+}
+.fold-count {
+  float: right;
+  color: var(--muted);
+  font: 13px var(--sans);
+}
+[data-fold] > summary {
+  border-top: 1px solid var(--border);
+  padding: 10px 0;
+}
+[data-fold] > .locations-field > label {
+  display: none;
+}
+.options .check-label:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 details {
   margin-top: 20px;

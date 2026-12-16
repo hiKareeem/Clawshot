@@ -161,6 +161,7 @@ function updateHints() {
     focused.matches(".shuffle-card, .switch-control, .location-check")
   )
     add(["Enter"], "Toggle");
+  else if (usable && focused.matches("input[type=checkbox]")) add(["Space"], "Toggle");
   else if (usable && focused.matches("summary"))
     add(["Enter"], focused.parentElement.open ? "Close" : "Open");
   else if (usable && focused.matches("button"))
@@ -261,13 +262,19 @@ document.addEventListener("keydown", (event) => {
     changeValue(target, 0);
   }
 });
+// Scrolling a focused row into view can fire pointerover under a parked mouse.
+let pointedHelp = null;
 document.addEventListener("focusin", (event) => {
+  pointedHelp = null;
   describe(event.target.closest("[data-help]"));
   updateHints();
 });
-document.addEventListener("pointerover", (event) =>
-  describe(event.target.closest("[data-help]")),
-);
+document.addEventListener("pointermove", (event) => {
+  if (!event.movementX && !event.movementY) return;
+  const target = event.target.closest("[data-help]");
+  if (target !== pointedHelp) describe(target);
+  pointedHelp = target;
+});
 
 function syncSwitch(input) {
   const toggle = input.closest(".switch-control");
@@ -575,29 +582,62 @@ function applyDependencies() {
   }
   updateHints();
 }
+function foldedSection(key, label) {
+  const section = element("details", "settings-section"),
+    summary = element("summary", "", label + " ");
+  section.dataset.fold = key;
+  summary.append(element("span", "fold-count"));
+  section.append(summary);
+  section.addEventListener("toggle", () => {
+    // A change event on blur can finish before the click that closes this group.
+    if (!section.open && section.contains($("alert"))) section.open = true;
+    updateHints();
+  });
+  return section;
+}
+function updateFoldCounts() {
+  for (const section of document.querySelectorAll("[data-fold]")) {
+    const key = section.dataset.fold;
+    let count;
+    if (key === "locations") count = `${values.excluded_locations.length} excluded`;
+    else if (key === "Starting inventory") {
+      const items = values.starting_items.length,
+        hearts = values.starting_hearts;
+      count = [
+        items && `${items} item${items === 1 ? "" : "s"}`,
+        hearts && `${hearts} extra heart${hearts === 1 ? "" : "s"}`,
+        values.starting_full_wallet && "Full wallet",
+      ].filter(Boolean).join(" · ") || "No extras";
+    } else {
+      const changes = metadata.filter((info) => info.group === key &&
+        JSON.stringify(values[info.key]) !== JSON.stringify(info.default)).length;
+      count = changes ? `${changes} changed` : "No overrides";
+    }
+    section.querySelector(".fold-count").textContent = count;
+  }
+}
 function renderSettings() {
+  error("");
   $("settings-groups").replaceChildren();
   const groups = [...new Set(metadata.map((info) => info.group))];
   groups.sort((a, b) => Number(a === "Advanced") - Number(b === "Advanced"));
   for (const group of groups) {
-    const section = element(
-      group === "Advanced" ? "details" : "div",
-      "settings-section",
-    );
-    section.append(
-      element(
-        group === "Advanced" ? "summary" : "h2",
-        group === "Advanced" ? "" : "section-title",
-        group,
-      ),
-    );
+    const folded = group === "Advanced" || group === "Starting inventory";
+    const section = folded ? foldedSection(group, group) : element("div", "settings-section");
+    if (!folded) section.append(element("h2", "section-title", group));
     const grid = element("div", "field-grid");
-    metadata
-      .filter((info) => info.group === group)
-      .forEach((info) => grid.append(control(info)));
     section.append(grid);
+    for (const info of metadata.filter((row) => row.group === group)) {
+      if (info.display === "locations") {
+        const locations = foldedSection("locations", info.label);
+        bindHelp(locations, info);
+        locations.append(control(info));
+        section.append(locations);
+      } else grid.append(control(info));
+    }
     $("settings-groups").append(section);
   }
+  updateFoldCounts();
   applyDependencies();
   showShareString();
   markPreset();
@@ -654,6 +694,7 @@ async function syncControls(changed) {
     if (current !== revision) return;
     values = data.values;
     inactive = data.inactive;
+    updateFoldCounts();
     applyDependencies();
     settingsString = data.settings_string;
     shareString = data.share_string;
@@ -674,7 +715,12 @@ async function syncControls(changed) {
     if (current === revision) {
       $("settings-state").textContent =
         "Not applied — fix the setting before generating";
-      error(e.message);
+      const info = metadata.find((row) => e.message.includes(row.label)) || changed;
+      const field = $("setting-" + info.key).closest(".field");
+      const fold = field.closest("[data-fold]");
+      if (fold) fold.open = true;
+      error(e.message, field);
+      revealSettingsError();
     }
   } finally {
     if (current === revision) {

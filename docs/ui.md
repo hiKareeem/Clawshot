@@ -95,7 +95,9 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
 - **Settings:** Defaults restores generator defaults. Recommended selects Chest, Shop, Gift,
   Scrub and BossHeart, with the remaining generator defaults. Every control and choice comes
   from the app schema. Cards explain their coverage and actual gameplay evidence. Unavailable
-  choices remain visible with a reason. **Free time travel** under World, off by
+  choices remain visible with a reason. **Excluded locations**, **Starting inventory** and **Advanced**
+  start closed. Their headings summarize your choices. Click a heading or press Enter to open it.
+  Closing a group never clears its values. A refused edit opens the group to show what needs fixing. **Free time travel** under World, off by
   default, is the command line's `--logic free_time_travel=true` with the same settings string
   ([settings](settings.md#door-of-time-and-returning-to-child)). Ineffective dependent settings are
   dimmed, retaining their values for later reactivation. Changes update the versioned share string;
