@@ -433,7 +433,7 @@ def test_moved_dump_offers_game_files_but_keeps_saved_seeds_available(browser_pa
         playwright.expect(page.locator("#game-light")).to_be_focused()
         page.keyboard.press("Enter")
         playwright.expect(page.locator("#dump-status")).to_contain_text("Not found")
-        page.locator("[data-screen=generate]").click()
+        page.locator("[data-screen=settings]").click()
         playwright.expect(page.locator("#files-reason")).to_contain_text("moved.nup")
         page.locator("#start-job").click()
         playwright.expect(page.locator("#dump")).to_be_focused()
@@ -441,3 +441,62 @@ def test_moved_dump_offers_game_files_but_keeps_saved_seeds_available(browser_pa
         playwright.expect(page.locator("#files-reason")).to_contain_text("Only making a new seed")
         page.locator("#files-notice button").click()
         playwright.expect(page.locator("#check-dump")).to_be_visible()
+
+
+def test_reading_strip_keeps_help_and_correction_at_the_keyboard_target(browser_page, tmp_path):
+    from clawshot.app.preferences import Preferences
+    from clawshot.ui.server import Application
+
+    page = browser_page
+    page.set_viewport_size({"width": 1280, "height": 720})
+    expect = playwright.expect
+    with running_server(Application(preferences=Preferences(tmp_path / "paths.json"))) as server:
+
+        def schema(route):
+            data = server.app.call("GET", "schema", {})
+            fee = next(row for row in data["schema"] if row["key"] == "scrub_price")
+            fee["note"] = "Applies to every offer."
+            route.fulfill(json=data)
+
+        page.route("**/api/schema", schema)
+        page.goto(server.origin + server.prefix + "#settings")
+        page.locator("#release-consent-no").click()
+        expect(page.locator("#release-consent-dialog")).to_be_hidden()
+        keyboard = page.keyboard
+        keyboard.press("e")
+        expect(page.locator("#seeds")).to_be_visible()
+        keyboard.press("q")
+        keyboard.press("ArrowDown")
+        expect(page.locator("#seed")).to_be_focused()
+        expect(page.locator("#start-job")).to_be_in_viewport(ratio=1)
+        card = page.locator('[data-control="option-shuffle-4"]')
+        card.focus()
+        keyboard.press("F1")
+        panel = page.locator("#description")
+        expect(panel).to_be_focused()
+        expect(panel).to_contain_text("King Dodongo")
+        assert panel.evaluate("el => el.scrollHeight > el.clientHeight")
+        keyboard.press("Escape")
+        expect(card).to_be_focused()
+        fee = page.locator('[data-setting="scrub_price"]')
+        fee.focus()
+        expect(fee).to_contain_text("Choose Fixed fee")
+        expect(fee).to_contain_text("Applies to every offer.")
+        page.locator("#read-more").click()
+        expect(panel).to_contain_text("Applies to every offer.")
+        expect(panel).to_contain_text("Choose Fixed fee")
+        keyboard.press("Escape")
+        expect(fee).to_be_focused()
+        page.locator('[data-fold="Starting inventory"] > summary').press("Enter")
+        hearts = page.locator("#setting-starting_hearts")
+        hearts.fill("18")
+        keyboard.press("F1")
+        expect(page.locator("#alert")).to_contain_text("a whole number from 0 to 17")
+        expect(page.locator("#read-more")).to_have_attribute("aria-expanded", "true")
+        expect(page.locator("#alert")).to_be_in_viewport(ratio=1)
+        expect(hearts).to_be_in_viewport(ratio=1)
+        keyboard.press("Escape")
+        expect(hearts).to_be_focused()
+        keyboard.press("ControlOrMeta+a")
+        keyboard.type("2")
+        expect(page.locator("#alert")).to_be_hidden()

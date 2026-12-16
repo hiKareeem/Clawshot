@@ -29,7 +29,7 @@ not a shortcut past the choices. A small labelled light in the tab band opens Ga
 files passed the check, not that Play is available. Only Play needs Hookshot or Longshot. Never block an existing
 seed just because its original dump moved.
 
-**Put Generate beside the settings, not at the bottom.** Keep the number, Random, folder, Browse and Generate
+**Put Generate across the top of Seed settings.** Keep the number, Random, folder, Browse and Generate
 above the focused help. Keep keyboard access short. Show stages and Cancel while working, then the new seed
 and its Play target before Make another seed. Don't change tabs when a background run finishes. Keep Q/E outside
 editors, and don't let a parked pointer change the help while the player moves with the keyboard.
@@ -41,7 +41,7 @@ link stays the same when switching runs.
 ## Kareem’s decisions, 15 December
 
 **Making a seed does not change what Tracker, Checks and OBS follow. Select and track and Play do.**
-**When reopening is on and succeeds, start on Tracker.** The remaining layout choice is how to show help.
+**When reopening is on and succeeds, start on Tracker.** Kareem chose the reading strip for help.
 
 Kareem found “finished” sounded like a completed playthrough. Proposed wording, **provisional until reviewed**:
 
@@ -124,9 +124,9 @@ The compatibility test exported **Defaults** and **Recommended** on main (`fd03e
 to read and write each on `dd496c8b`: all 19 and 95 bytes respectively matched. The ordered setting
 schema, preset order and default settings matched as well. This checks settings, not a seed build.
 
-### Help layout — decision needed before moving Generate
+### Help layout — reading strip chosen
 
-**Recommendation: A, a reading strip.** Put the seed number, output folder and Generate across the top.
+**Kareem chose A, a reading strip.** Put the seed number, output folder and Generate across the top.
 Keep a short explanation below the list. Read more or F1 opens the full explanation; Esc returns to the row.
 Tracker can put inventory beside keys at 1280 × 720. Check details still open at the side. The cost is one
 extra action to read long text and less list height while reading it.
@@ -134,4 +134,10 @@ extra action to read long text and less list height while reading it.
 **B, a narrower panel**, keeps Generate above the full explanation until the player hides the panel. More
 rows fit vertically but less fits across, and short explanations still leave empty space. Both keep cautions,
 unavailable reasons and refusals at the point of choice. Compare `help-layout/index.html` (three minutes).
-The layouts are examples only. No player review of either is recorded yet.
+The examples are static. Kareem chose the reading strip and two columns on Tracker and Checks.
+
+**7a. Seed settings** now keeps the number, output and Generate above the list, with stages, cancellation
+and the created seed on the same tab. Read more or F1 opens help; Esc returns to the row. Compare
+`slice-7a/index.html` (two minutes), including `focus.png`, `long.png`, `reason.png`, `refusal.png`,
+`running.png` and `succeeded.png`. The simultaneous caution and reason use an invented caution. Headless
+only; no player check of the build, real generation or game run.

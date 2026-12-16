@@ -22,7 +22,6 @@
       <nav aria-label="Screens">
         <kbd>Q</kbd
         ><button data-screen="settings">Seed settings</button
-        ><button data-screen="generate">Generate</button
         ><button data-screen="seeds">My seeds</button
         ><button data-screen="tracker">Tracker</button
         ><button data-screen="checks">Checks</button
@@ -34,6 +33,36 @@
       </div>
     </header>
     <div class="workspace">
+      <section id="generation-bar" aria-label="Generate a seed" hidden>
+        <div id="generation-inputs">
+          <div class="menu-row" data-interface="seed">
+            <label for="seed">Seed number</label>
+            <div class="value-cell">
+              <input id="seed" type="number" step="1" value="11" /><button
+                id="random-seed"
+              >
+                Random
+              </button>
+            </div>
+          </div>
+          <div class="menu-row path-row" data-interface="output">
+            <label for="output">Output folder</label>
+            <div class="value-cell">
+              <input
+                id="output"
+                data-path
+                placeholder="Choose where to keep the new seed"
+                spellcheck="false"
+              /><button data-browse="output">Browse…</button>
+            </div>
+          </div>
+        </div>
+        <div class="job-actions" data-interface="generate">
+          <span id="job-state" role="status"></span>
+          <button id="cancel-job" hidden>Cancel</button>
+          <button class="primary" id="start-job">Generate seed</button>
+        </div>
+      </section>
       <main class="main-panel">
         <div id="job-connection-warning" class="alert" role="alert" hidden>
           Can't refresh game and seed status. Retrying automatically. Keep Clawshot's
@@ -54,9 +83,26 @@
           <p>Finish a seed on the Clawshot version that made it.</p>
         </section>
         <section id="settings" class="screen" hidden>
+          <div id="job-error" class="alert" role="alert" hidden></div>
+          <div id="created"></div>
+          <section id="job-progress" hidden>
+            <h2 class="section-title">Generation</h2>
+            <div
+              class="progress-track"
+              role="progressbar"
+              aria-label="Generation stages"
+              aria-valuemin="0"
+              aria-valuemax="6"
+              aria-valuenow="0"
+            >
+              <div id="progress-fill"></div>
+            </div>
+            <p class="help">Each seed is checked to make sure you can finish before it is written.</p>
+            <div class="steps" id="stages" aria-live="polite"></div>
+          </section>
           <div class="heading">
             <h1>Seed settings</h1>
-            <p>Choose what to shuffle, or replay a settings string.</p>
+            <button id="enter-shared">Enter a shared seed</button>
           </div>
           <h2 class="section-title">Share settings</h2>
           <div class="menu-row path-row" data-interface="settings-string">
@@ -108,65 +154,6 @@
             </section>
           </section>
           <div id="settings-groups"></div>
-          <div class="screen-actions">
-            <button class="primary" data-next="generate">Generate →</button>
-          </div>
-        </section>
-        <section id="generate" class="screen" hidden>
-          <div class="heading">
-            <h1 id="generate-title">Generate a seed</h1>
-            <p>
-              Each seed is checked to make sure you can finish before it is
-              written.
-            </p>
-          </div>
-          <div id="generation-inputs">
-            <div class="result-actions">
-              <button id="enter-shared">Enter a shared seed</button>
-            </div>
-            <div class="menu-row" data-interface="seed">
-              <label for="seed">Seed number</label>
-              <div class="value-cell">
-                <input id="seed" type="number" step="1" value="11" /><button
-                  id="random-seed"
-                >
-                  Random
-                </button>
-              </div>
-            </div>
-            <div class="menu-row path-row" data-interface="output">
-              <label for="output">Output folder</label>
-              <div class="value-cell">
-                <input
-                  id="output"
-                  data-path
-                  placeholder="Choose where to keep the new seed"
-                  spellcheck="false"
-                /><button data-browse="output">Browse…</button>
-              </div>
-            </div>
-          </div>
-          <section id="job-progress">
-            <h2 class="section-title">Generation</h2>
-            <div
-              class="progress-track"
-              role="progressbar"
-              aria-label="Generation stages"
-              aria-valuemin="0"
-              aria-valuemax="6"
-              aria-valuenow="0"
-            >
-              <div id="progress-fill"></div>
-            </div>
-            <div class="steps" id="stages" aria-live="polite"></div>
-          </section>
-          <div class="screen-actions">
-            <span id="job-state">Your current game stays as it is.</span>
-            <div>
-              <button id="cancel-job" hidden>Cancel</button
-              ><button class="primary" id="start-job">Generate seed</button>
-            </div>
-          </div>
         </section>
         <section id="seeds" class="screen" hidden>
           <div class="heading">
@@ -174,7 +161,7 @@
             <div class="result-actions">
               <button id="refresh-seeds">Refresh</button>
               <button data-browse="seeds">Find seeds…</button>
-              <button data-next="generate">Make a seed</button>
+              <button data-next="settings">Make a seed</button>
             </div>
             <p id="seed-library-status" class="help" aria-live="polite"></p>
           </div>
@@ -200,7 +187,7 @@
           <div class="result-actions">
             <button data-next="seeds" class="primary">My seeds</button>
             <button data-pref="tracking">Choose another folder</button>
-            <button data-next="generate">Make a seed</button>
+            <button data-next="settings">Make a seed</button>
           </div>
         </div>
         <section id="app" class="screen" hidden>
@@ -331,7 +318,7 @@
         </section>
       </main>
       <aside class="side-panel">
-        <section class="description-panel" aria-live="polite">
+        <section id="description" class="description-panel" aria-live="polite" aria-labelledby="description-title">
           <div id="result" hidden>
             <h3 id="result-title">Seed created</h3>
             <p id="result-summary"></p>
@@ -404,8 +391,12 @@
           <p id="description-note" class="description-note">
             Choose your game files. Only pressing Play starts the chosen game.
           </p>
+          <dl id="choice-help" hidden></dl>
           <div id="check-details" class="check-details" hidden></div>
         </section>
+        <button id="read-more" aria-controls="description" aria-expanded="false" hidden>
+          <kbd>F1</kbd> <span>Read more</span>
+        </button>
         <div
           id="key-hints"
           class="key-hints"

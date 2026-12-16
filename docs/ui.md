@@ -46,7 +46,7 @@ On a fresh page, Recommended and a random seed are already selected, with a new 
 Documents. First time: after the update question, choose **App settings → Game files**, check the dump and
 open **Seed settings**. Next time Clawshot opens there, or on **Tracker** if you asked to reopen a seed and
 it opened. Click the status light to return to Game files. **Game verified** means the dump passed, not that
-Play is set up. Choose **Generate** when ready; no settings changes or Hookshot/Longshot installation are required. Checked input paths are remembered in your user configuration.
+Play is set up. Choose **Generate seed** at the top of Seed settings when ready; no settings changes or Hookshot/Longshot installation are required. Checked input paths are remembered in your user configuration.
 Saved folders live in `%APPDATA%/Clawshot/paths.json` on Windows, `~/Library/Application Support/Clawshot/paths.json`
 on macOS, and `$XDG_CONFIG_HOME/clawshot/paths.json` (or `~/.config/clawshot/paths.json`) on Linux.
 The game folder is saved as `game`; a folder an older Clawshot saved as `hookshot` is read as the game folder.
@@ -113,12 +113,13 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
   Paste the whole string into **Apply**, **Use these settings in this version** or **Enter a shared
   seed**. You can leave single backticks, a triple-backtick code block (with or without a language
   name) or matching single or double quotes around it. The same version rules still apply.
-- **Generate:** choose a seed, or Random, and a **new** output folder. The suggestion is
+- **Generate seed** at the top of **Seed settings**: choose a seed, or Random, and a **new** output folder. The suggestion is
   `Documents/Clawshot/seed-<number>` (including redirected Windows/XDG Documents). Only that
   suggested parent may be created automatically, and only when generation starts. Browse for
   output chooses an existing parent and adds the seed name. Custom parents must already exist.
   Existing seeds are never rewritten. Progress reflects real stage boundaries, not estimated
   percentages within the fill. Cancellation removes only this job's private staging/cache.
+  Watch the stages here or change tabs while it runs. The result appears on Seed settings without changing tabs.
 - **Result:** Play in a detected mod-capable Hookshot or Longshot, Open seed folder, explicitly open
   **Play note (spoilers)**, or confirm revealing the raw spoiler JSON. Neither opens automatically.
   The read-only **Launches** line beside Play names the selected Longshot launcher profile and version;
@@ -284,12 +285,14 @@ or card; Enter activates the focused action or toggles a card/switch. Text field
 text/caret input; Esc leaves an editor, and closes a dialog. The first-launch update question instead
 requires Yes or No; Esc does not answer it. The hint bar lists only actions that work for the current
 control. Disabled cards/rows remain focusable so their reasons can be read.
-Mouse hover and focus both update the description panel from schema help.
+On Seed settings, focus a control to read its help below the menu. **Read more** or **F1** opens the
+full text, including help for the choices. Scroll with Up/Down. **Esc** returns to the control.
+Unavailable settings explain why on their row. If a value is refused, the correction stays beside it.
 
 The menu uses flat tan/brown colors, a label/value layout and system typography, based only on
 owner-supplied reference pictures. No game art, menu source, button icons, ornaments or font files
 are included. The desktop panel scrolls independently; small windows stack the description panel.
-The Generate action fits without scrolling at 1280×860.
+The Generate action stays in view at 1280×720.
 
 ## Where to change things
 
@@ -382,7 +385,7 @@ installed Python package containing its static assets. Architecture and the loca
 
 ## Sharing
 
-Copy the result's number, settings and short hash. Enter a shared seed on Generate applies its
+Copy the result's number, settings and short hash. Enter a shared seed on Seed settings applies its
 number and settings together; another Clawshot version is refused before generating anything.
 Player strings begin `Clawshot-<version>:`; the existing CS1 codec remains the internal app/CLI format.
 The short hash comes from the finished files, not the number alone. Same version, number, settings
@@ -482,7 +485,7 @@ emulator steps instead.
 
 ### What is the hash, and what if mine differs?
 
-**Hash** under Seed created on Generate, also beside entries in My seeds, is a short fingerprint
+**Hash** under Seed created on Seed settings, also beside entries in My seeds, is a short fingerprint
 of the finished files, not the seed number. Share the number, whole settings string and hash.
 If yours differs, check the Clawshot version, number, whole settings string and supported game
 files match the shared recipe. Report both hashes and the recipe if it still differs; never edit

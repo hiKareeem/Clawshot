@@ -34,7 +34,7 @@ that output. Clawshot is not affiliated with or endorsed by Nintendo.
    ([update check](docs/ui.md#update-check)).
 3. In **App settings → Game files**, Browse to your own supported **romfs folder, .nup or .nx** and Check it.
    Hookshot or Longshot is optional: one of them is only needed for the Play button.
-4. Review **Seed settings**, then go to **Generate**. Recommended settings, a random seed and a new Documents folder are ready;
+4. Review **Seed settings**. The Generate controls stay at the top. Recommended settings, a random seed and a new Documents folder are ready;
    leave them alone for a first seed, then choose **Generate seed**. Wait for **Seed created**.
    **Play note (spoilers)** is optional: it reveals item locations and all shuffled rewards; it does not open automatically.
 5. **Hookshot or Longshot:** in **Game files**, select your runtime and press **Detect**. For **Longshot 4** (Launcher 2),

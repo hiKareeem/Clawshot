@@ -3,7 +3,7 @@
 const $ = (id) => document.getElementById(id);
 const base = location.pathname;
 const token = base.split("/")[2];
-const screens = ["settings", "generate", "seeds", "tracker", "checks", "app"];
+const screens = ["settings", "seeds", "tracker", "checks", "app"];
 let metadata = [],
   values = {},
   inputs = {},
@@ -87,10 +87,44 @@ function bindHelp(el, info) {
   el.dataset.help = info.help;
   el.dataset.helpNote = info.note || "";
 }
+const workspace = document.querySelector(".workspace");
+const description = $("description"), readMore = $("read-more");
+let helpOrigin = null;
+function setReading(open) {
+  workspace.classList.toggle("expanded", open);
+  readMore.setAttribute("aria-expanded", String(open));
+  readMore.querySelector("span").textContent = open ? "Close help" : "Read more";
+  description.tabIndex = open ? 0 : -1;
+  description.scrollTop = 0;
+}
+function toggleReading() {
+  const opening = !workspace.classList.contains("expanded");
+  setReading(opening);
+  const origin = helpOrigin?.isConnected && helpOrigin.getClientRects().length
+    ? helpOrigin : document.querySelector(`[data-screen=${activeScreen}]`);
+  if (opening) {
+    if (origin.closest(".main-panel")) origin.scrollIntoView({ block: "nearest" });
+    description.focus({ preventScroll: true });
+  } else origin.focus();
+}
+readMore.addEventListener("click", toggleReading);
 function describe(el) {
   if (!el?.dataset.help) return;
   $("description-title").textContent = el.dataset.helpTitle;
   $("description-text").textContent = el.dataset.help;
+  const select = el.matches(".field") && el.querySelector("select");
+  const choices = $("choice-help");
+  choices.hidden = !select;
+  if (select) {
+    const info = metadata.find((row) => row.key === el.dataset.setting);
+    const selected = info.options[select.selectedIndex];
+    $("description-text").textContent = `${selected.label}: ${selected.help} ${info.help}`;
+    choices.replaceChildren();
+    for (const option of info.options) {
+      choices.append(element("dt", "", option.label), element("dd", "", option.help));
+      if (option.reason) choices.append(element("dd", "description-note", option.reason));
+    }
+  }
   let note = el.dataset.helpNote;
   if (el.dataset.interface === "dump")
     note = $("dump-status").textContent + ". " + note;
@@ -98,9 +132,16 @@ function describe(el) {
     note = $("game-status").textContent + ". " + note;
   $("description-note").textContent = note;
   $("description-note").hidden = !note;
+  if (!readMore.hidden) description.scrollTop = 0;
 }
 function show(name, focusTab = false) {
   activeScreen = name;
+  const reading = name === "settings";
+  workspace.classList.toggle("reading", reading);
+  $("generation-bar").hidden = name !== "settings";
+  readMore.hidden = !reading;
+  helpOrigin = null;
+  setReading(false);
   filesNotice();
   if (name === "tracker" || name === "seeds") $("reopen-notice").hidden = true;
   document
@@ -147,6 +188,11 @@ function updateHints() {
     focused?.getClientRects().length &&
     !focused.disabled &&
     focused.getAttribute("aria-disabled") !== "true";
+  if (focused === description && workspace.classList.contains("expanded")) {
+    add(["↑", "↓"], "Scroll");
+    add(["Esc"], "Back to row");
+    return;
+  }
   if (focused?.matches("textarea")) add(["Tab"], "Next field");
   else add(["↑", "↓"], "Move");
   if (editing) {
@@ -172,7 +218,8 @@ function updateHints() {
 }
 function navigable() {
   const areas = [$(activeScreen), $("no-seed")];
-  if (activeScreen === resultScreen) areas.push($("result"));
+  if (activeScreen === "settings") areas.unshift($("generation-bar"));
+  if (activeScreen === "seeds" && activeScreen === resultScreen) areas.push($("result"));
   return areas
     .flatMap((area) => [
       ...area.querySelectorAll(
@@ -215,6 +262,14 @@ document.addEventListener("keydown", (event) => {
   )
     return;
   const target = event.target;
+  if (!readMore.hidden) {
+    if (event.key === "F1" || (event.key === "Escape" && workspace.classList.contains("expanded"))) {
+      event.preventDefault();
+      if (!event.repeat) toggleReading();
+      return;
+    }
+    if (target === description && !["q", "e"].includes(event.key.toLowerCase())) return;
+  }
   const editing = target.matches("input:not([type=checkbox]), textarea");
   if (event.key === "Escape" && editing) {
     event.preventDefault();
@@ -269,12 +324,16 @@ document.addEventListener("keydown", (event) => {
 let pointedHelp = null;
 document.addEventListener("focusin", (event) => {
   pointedHelp = null;
-  describe(event.target.closest("[data-help]"));
+  const row = event.target.closest("[data-help]");
+  if (row && !readMore.hidden) helpOrigin = event.target;
+  describe(row);
   updateHints();
 });
 document.addEventListener("pointermove", (event) => {
   if (!event.movementX && !event.movementY) return;
   const target = event.target.closest("[data-help]");
+  if (!readMore.hidden && (workspace.classList.contains("expanded") ||
+      (helpOrigin && helpOrigin === document.activeElement))) return;
   if (target !== pointedHelp) describe(target);
   pointedHelp = target;
 });
@@ -463,11 +522,16 @@ function control(info) {
         };
         check.addEventListener("change", update);
         update();
-      } else wrap.append(check, document.createTextNode(choice.label));
+      } else {
+        wrap.append(check, document.createTextNode(choice.label));
+        if (choice.disabled) wrap.tabIndex = 0;
+      }
+      const advice = [choice.note, choice.reason].filter(Boolean).join(" ");
+      if (advice) wrap.append(element("span", "field-notice", advice));
       bindHelp(wrap, {
         label: choice.label,
         help: choice.help,
-        note: choice.reason || "",
+        note: advice,
       });
       input.append(wrap);
     });
@@ -482,10 +546,11 @@ function control(info) {
       input.append(option);
     }
     input.value = values[info.key];
-    field.dataset.helpNote = info.options
+    field.dataset.helpNote = [info.note, ...info.options
       .filter((option) => option.reason)
-      .map((option) => option.label + ": " + option.reason)
-      .join(" ");
+      .map((option) => option.label + ": " + option.reason)]
+      .filter(Boolean).join(" ");
+    input.addEventListener("change", () => describe(field));
   } else if (info.kind === "boolean") {
     input = document.createElement("input");
     input.type = "checkbox";
@@ -576,6 +641,19 @@ function applyDependencies() {
     field.dataset.helpNote = [reason, field.dataset.baseNote]
       .filter(Boolean)
       .join(" ");
+    let notice = field.querySelector(":scope > .field-notice");
+    if (field.dataset.helpNote) {
+      if (!notice) {
+        notice = element("p", "field-notice");
+        notice.id = "advice-" + info.key;
+        field.append(notice);
+        field.setAttribute("aria-describedby", notice.id);
+      }
+      notice.textContent = field.dataset.helpNote;
+    } else if (notice) {
+      notice.remove();
+      field.removeAttribute("aria-describedby");
+    }
     field.querySelectorAll("input,select,textarea,button").forEach((el) => {
       el.disabled = Boolean(reason) || el.dataset.unavailable === "true";
     });
@@ -778,7 +856,7 @@ function fill(template, parts) {
   return template.replace(/\{(\w+)\}/g, (_, key) => parts[key]);
 }
 function renderReady() {
-  $("start-job").disabled = !valid || busy || syncing || choosing;
+  $("start-job").disabled = busy || choosing || (resultScreen !== "settings" && (!valid || syncing));
   renderPresetActions();
 }
 function renderPresetActions() {
@@ -1231,8 +1309,8 @@ async function browse(kind) {
   }
 }
 function filesNotice() {
-  const making = activeScreen === "generate" && !busy && resultScreen !== "generate";
-  const library = activeScreen === "seeds" || (activeScreen === "generate" && resultScreen === "generate");
+  const making = activeScreen === "settings" && !busy && resultScreen !== "settings";
+  const library = activeScreen === "seeds" || (activeScreen === "settings" && resultScreen === "settings");
   const dumpFailed = $("dump-status").classList.contains("bad");
   let message = "";
   if (making && dumpFailed) message = $("dump-status").textContent;
@@ -1253,7 +1331,7 @@ function gameStatus(state) {
     $("dump").value.trim() ? "Check game files" : "Set up game";
   $("go-settings").textContent = ready ? "Go to seed settings" : "Explore seed settings";
   $("go-settings").classList.toggle("primary", ready);
-  if (!busy && resultScreen !== "generate") {
+  if (!busy && resultScreen !== "settings") {
     $("start-job").textContent = ready ? "Generate seed" : light.textContent;
     $("start-job").dataset.keyAction = ready ? "Generate" : "Set up";
   }
@@ -1432,7 +1510,9 @@ function renderJob(state) {
   busy = ["running", "cancelling"].includes(state.status);
   const loaded = state.status === "loaded",
     created = state.status === "succeeded";
-  resultScreen = loaded ? "seeds" : created ? "generate" : null;
+  resultScreen = loaded ? "seeds" : created ? "settings" : null;
+  const resultHome = created ? $("created") : description;
+  if ($("result").parentElement !== resultHome) resultHome.prepend($("result"));
   playState = state.play || { running: false };
   resultOutput = state.result?.output || "";
   $("track-result").hidden = !created;
@@ -1442,7 +1522,11 @@ function renderJob(state) {
     $("start-job").dataset.keyAction = "Edit";
   } else gameStatus($("game-light").dataset.state || "unchecked");
   const stages = state.stages.length ? state.stages : initialStages;
-  $("stages").replaceChildren();
+  $("job-progress").hidden = !busy && !["failed", "cancelled"].includes(state.status);
+  $("job-error").hidden = !state.error;
+  $("job-error").textContent = state.error?.message || "";
+  $("start-job").hidden = busy;
+  $("enter-shared").disabled = busy;
   const names = {
     pending: "Waiting",
     active: "Working",
@@ -1450,22 +1534,22 @@ function renderJob(state) {
     failed: "Failed",
     cancelled: "Cancelled",
   };
-  for (const stage of stages) {
-    const row = element("div", "progress-step " + stage.status);
-    bindHelp(row, inputs["stage-" + stage.key]);
-    const value = element("div", "stage-value"),
-      time = element(
-        "time",
-        "",
-        stage.status === "pending"
-          ? "—"
-          : Math.floor(stage.seconds / 60) +
-              ":" +
-              String(Math.floor(stage.seconds % 60)).padStart(2, "0"),
-      );
-    value.append(element("span", "", names[stage.status]), time);
-    row.append(element("span", "stage-label", stage.label), value);
-    $("stages").append(row);
+  for (const [index, stage] of stages.entries()) {
+    let row = $("stages").children[index];
+    if (!row) {
+      row = element("div");
+      row.tabIndex = 0;
+      row.dataset.nav = "";
+      bindHelp(row, inputs["stage-" + stage.key]);
+      const value = element("div", "stage-value");
+      value.append(element("span"), element("time"));
+      row.append(element("span", "stage-label", stage.label), value);
+      $("stages").append(row);
+    }
+    row.className = "progress-step " + stage.status;
+    row.lastElementChild.firstElementChild.textContent = names[stage.status];
+    row.lastElementChild.lastElementChild.textContent = stage.status === "pending" ? "—" :
+      Math.floor(stage.seconds / 60) + ":" + String(Math.floor(stage.seconds % 60)).padStart(2, "0");
   }
   const done = stages.filter((stage) => stage.status === "done").length;
   $("progress-fill").style.width = (100 * done) / stages.length + "%";
@@ -1480,6 +1564,7 @@ function renderJob(state) {
         (el.disabled =
           busy || (el.matches("[data-browse]") && !dialogsAvailable)),
     );
+  $("job-state").hidden = !busy && state.status !== "cancelled";
   $("job-state").textContent = busy
     ? "Working locally · " + Math.floor(state.seconds) + "s"
     : state.status === "cancelled"
@@ -1488,11 +1573,13 @@ function renderJob(state) {
         ? "Complete. Previous seeds are unchanged."
         : "Your current game stays as it is.";
   $("result").hidden = activeScreen !== resultScreen;
+  if (created && resultOutput !== previousOutput && activeScreen === "settings")
+    document.querySelector(".main-panel").scrollTop = 0;
   if (resultOutput !== previousOutput) {
     $("share-status").textContent = "";
     if (!$("result").hidden) document.querySelector(".description-panel").scrollTop = 0;
   }
-  if (state.error) error(state.error.message);
+
   if (state.result) {
     const count = (number, noun) =>
       number + " " + noun + (number === 1 ? "" : "s");
@@ -1545,7 +1632,7 @@ async function normalizePath(input) {
   if (input.value === original) input.value = data.path;
 }
 async function startJob() {
-  if (resultScreen === "generate") {
+  if (resultScreen === "settings") {
     try {
       renderJob(await api("select-seed", { output: null }));
     } catch (e) {
@@ -1564,10 +1651,14 @@ async function startJob() {
   }
   const seed = Number($("seed").value);
   if (!$("seed").value || !Number.isSafeInteger(seed)) {
-    error("Enter a whole seed number between −9007199254740991 and 9007199254740991, or choose Random.");
+    $("job-error").hidden = false;
+    $("job-error").textContent = "Enter a whole seed number between −9007199254740991 and 9007199254740991, or choose Random.";
+    $("seed").focus();
+    $("job-error").scrollIntoView({ block: "nearest" });
     return;
   }
   $("start-job").disabled = true;
+  document.querySelector(".main-panel").scrollTop = 0;
   error("");
   try {
     for (const input of document.querySelectorAll("[data-path]"))
@@ -1584,8 +1675,9 @@ async function startJob() {
     );
     refreshJob();
   } catch (e) {
-    error(e.message);
-    $("start-job").disabled = !valid;
+    $("job-error").textContent = e.message;
+    $("job-error").hidden = false;
+    renderReady();
   }
 }
 function openDialog(id) {
@@ -1853,7 +1945,7 @@ $("track-result").addEventListener("click", async () => {
   error("");
   try {
     await chooseSeed(resultOutput);
-    if (activeScreen === "generate") show("tracker", true);
+    if (activeScreen === "settings") show("tracker", true);
   } catch (e) {
     error(e.message, $("result-summary"));
   }
