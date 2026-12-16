@@ -114,7 +114,7 @@ Code is included for inspection. Share the source-only zip, never its locally ge
 
 ### Playing in Lichii instead of Hookshot or Longshot
 
-In-game tests confirmed seed8 loads and plays on **Lichii (Eden/yuzu family)**. Install uv, extract the pack and
+A player confirmed seed8 loads and plays on **Lichii (Eden/yuzu family)**. Install uv, extract the pack and
 run **Make seed** as above, providing your `.nup` or `.nx` filename or RomFS and **leaving the game folder empty**.
 No Hookshot or Longshot installation is needed. Wait for Verified seed, then follow these steps; do not run Play.
 

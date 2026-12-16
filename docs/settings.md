@@ -198,7 +198,7 @@ not played by hand; none ran on Longshot 4**. They do not prove every reward/age
 or natural access route; Crater used a deliberately adjusted private arrival fixture.
 [Detailed coverage](../plans/rounds/r28-great-fairies.md).
 
-Later tests passed for shuffled Heart Container visits at the summit, Hyrule Castle, Crater and
+A player later collected shuffled Heart Containers at the summit, Hyrule Castle, Crater and
 Ganondorf's Castle on Longshot 4.0.0 (2026-12-07). The summit did not repeat its reward on a second
 visit. Ganondorf's Castle showed a false Double Defense outline on the older hearts until pause.
 A later visit there with a fixed fee of 10 gave a Heart Container without that outline or a late
@@ -210,14 +210,14 @@ gives its prize once, with the correct appearance; normal fees still apply. Ther
 At tour start he directs you to the Royal Tomb: face out and dig just past the middle grave
 in the first row of seven. Without Gift shuffle this is the vanilla Piece of Heart; if the
 shuffled check is excluded it gives its assigned non-progression reward. Other soils and
-later digs have ordinary results. Tests covered the directions, an unshuffled Piece of Heart and an
+later digs have ordinary results. A player checked the directions, an unshuffled Piece of Heart and an
 ordinary result after Save and Continue on Longshot 4.0.0 (2026-12-08). Earlier Boomerang/Hammer appearances passed;
 song appearances and the remaining payment/interruption cases are unplayed ([coverage](../plans/rounds/r29-digging.md#played-results-on-the-shipped-flow)).
 On Longshot 4.1.0 with game version 1.1.1, the shuffled Boomerang rose without the Piece of Heart glow.
 
 **Dampé's race:** rupees you take stay gone, so you can rerun the race to collect the rest.
 
-**Zora's River current:** in testing, rewards lying in the current stayed where they were
+**Zora's River current:** in play, rewards lying in the current stayed where they were
 instead of drifting. Counter the current, then press the pick-up button (A with Switch-style
 layout; on an Xbox-style controller that's the B position by default). These are controller
 defaults; use your configured pick-up action if you changed the bindings.
@@ -231,7 +231,7 @@ With Gift and Token selected, played bottles, Double Defense, the Echo Gem and g
 Skulltulas. With Gift selected, eight gift items may also be found in shuffled chests: Light Arrows, Nayru's Love,
 Farore's Wind, the Echo Gem, Double Defense, Biggoron's Sword, an empty Bottle and Rupees (200); they never go
 to one-time scrub sales. Fixed Deku Stick and Nut capacity upgrades may be found in chests as well as at one-time
-scrub sales and, with Token on, at Skulltulas. On Longshot 3.2.0 (2026-11-25) tests covered each of these chest
+scrub sales and, with Token on, at Skulltulas. On Longshot 3.2.0 (2026-11-25), a player checked each of these chest
 rewards (right model and text, and the item works) and the Stick upgrade from a Skulltula; the Nut upgrade's
 Skulltula pickup passed earlier on rc.3 ([evidence](../plans/rounds/r22-lifts.md)).
 Din's Fire can appear in a chest, but not at a one-time scrub sale, a grotto scrub or the
@@ -300,9 +300,9 @@ song, source or collection order.
 
 At Queen Gohma's heart, both ocarinas worked. Prelude of Light was picked up there and used to warp,
 including after Continue. Zelda's Lullaby was picked up there and did not return; using it was not
-separately demonstrated. At freestanding spots, players used Prelude and Bolero and picked up Lullaby.
-At Skulltulas, players used Prelude and Lullaby. Several songs also came from chests. Other combinations
-are supported by analogy, not individual play checks.
+separately demonstrated. At freestanding spots, Prelude and Bolero were used in play and Lullaby
+was picked up. Prelude and Lullaby from Skulltulas were both used in play. Several songs also came
+from chests. Other combinations are supported by analogy, not individual play checks.
 
 The Fairy Ocarina can be at **Token, BossHeart, Freestanding and Rupee**; supported chest/NPC
 delivery is unchanged. In daylight, the Market GS gave a spinning Fairy, full item-get animation, playable
@@ -336,7 +336,7 @@ Deku Nuts (5), Deku Stick (1), Deku Nut Capacity and Deku Stick Capacity**. Ammo
 full get the first time and the small one afterwards, like the game's own Bombchu drop; the capacity upgrades show the full get.
 A bundle found with its container full is still picked up, the spot is used up and nothing is added. Arrows and sticks are never
 placed at a floor spot that can be reached before their container (a stick picked up without a stick bag would be lost); bombs and
-Bombchus need a Bomb Bag (D25); nuts need nothing. Tests covered these rewards on Longshot 4.1.0 (2026-12-09): Bombs (5), Bombchus (5),
+Bombchus need a Bomb Bag (D25); nuts need nothing. A player collected these rewards on Longshot 4.1.0 (2026-12-09): Bombs (5), Bombchus (5),
 Deku Nuts (5) and Deku Stick (1) at rupee spots; Arrows (10), Bombchus (5) and the red rupee at a floor Heart Piece; Bombs (5) and
 both capacity upgrades at boss hearts. Another player collected Bombchus (5) by walking into a shuffled rupee spot
 on Longshot 3.2.0 during development. Arrows (5) and the remaining pairs do not have individual play checks.
@@ -399,7 +399,7 @@ That start therefore inherits the existing Saria fast-start state (opening histo
 talked-to flag and Kokiri map visit). Later song lessons and Saria's bridge farewell remain separate.
 Trade items, bottles, masks, Lens, raw ammo, keys, tokens, dungeon rewards and arbitrary names are refused;
 they need additional source/slot/active-equipment contracts, not guessed save values.
-The broad inventory, Continue and Time-ocarina lessons passed in testing. On Longshot 3.0.0 (2026-11-21),
+The broad inventory, Continue and Time-ocarina lessons passed in play. On Longshot 3.0.0 (2026-11-21),
 a New Game with Kokiri Sword, Deku Shield, Boomerang, Slingshot, Bomb Bag, Goron Bracelet, Hookshot, Ocarina of
 Time, Zelda's Lullaby, Song of Storms, Adult Wallet, Deku Tree map/compass, 6 hearts and 500 rupees had those
 items, songs, hearts and rupees present and working; Impa's Lullaby and the Windmill's Storms lessons still
@@ -526,7 +526,7 @@ Medigoron needs **no wallet upgrade**: the starting wallet holds his 200-rupee p
 room-access requirement remains. Approach the carpet seller from the Gerudo Fortress side.
 Clawshot counts Hover Boots or the Longshot for the sand crossing.
 
-Tests covered the shuffled purchases, saved returns and normal repeat sales on Longshot 3.2.0
+A player confirmed the shuffled purchases, saved returns and normal repeat sales on Longshot 3.2.0
 (2026-11-27), including Blue Potion refills without extra bottles and Medigoron's replacement
 Knife after a normal break. All merchant rows passed ([play record](../plans/rounds/r22-merchants.md)).
 On Longshot 4.1.0 with game version 1.1.1, Medigoron took 200 rupees from a full wallet before the shuffled rupee
@@ -732,7 +732,7 @@ and requests to enable it are refused.
 
 The Kaepora skip also marks the skipped first-field panorama complete, ending its native
 music-suppression window. The previous preset could leave Hyrule Field silent during the day.
-This changes **new games only**, not existing saves. Tests confirmed the repaired field
+This changes **new games only**, not existing saves. A player confirmed the repaired field
 music and the story/escape checks on Longshot on 2026-11-13
 ([section 46](../plans/03-game-data.md#46-round-14-child-story-and-field-music)).
 The skip now also preserves `IsVisitLocation.HyruleField`, normally supplied by the panorama's
@@ -757,7 +757,7 @@ Every new seed refuses Dampé's race without an owned Hookshot or Longshot: he e
 before race setup, then fades out and returns Link to the surface. With either tool, the first race and its
 chest remain available until that chest is opened; an unopened retry and old second-race saves are supported.
 The first race has no one-minute prize condition. After collection, the native second race/timed prize resumes.
-Tests covered refusal, retry, both prizes and old-save recovery on Longshot 3.2.0 (2026-11-24); the first chest
+A player confirmed refusal, retry, both prizes and old-save recovery on Longshot 3.2.0 (2026-11-24); the first chest
 now accepts progression under the usual item restrictions. This replaces 0.2.7's non-progression workaround.
 New generation does not rewrite old seed outputs, which may retain the item-based second-race-only bug.
 
@@ -1094,7 +1094,7 @@ Sword. The breakable Giant's Knife is preserved as equipment, but logic does not
 unmodelled durability to reach another check.
 The chest shows a separate item-get presentation of the Master Sword, rather than its equipped
 weapon actor. Finding it as a child does not make it usable before adulthood. On Longshot 4.1.0,
-The player saw the sword just above child Link's raised hands and the correct message. This did not
+the player saw the sword just above child Link's raised hands and the correct message. This did not
 establish saved ownership, child or adult use, or reloading. The pedestal and equipped sword
 look the same as before.
 
@@ -1229,7 +1229,7 @@ Normally four jail keys take part; Rescue one has one. A key can move to a shuff
 A replacement on the floor is a red rupee that still looks like a key and keeps the key's get-event/window,
 not silent rupee collection. Each guard's drop, staged event pickup and resting pickup remain one check.
 That completion writes the source's native once-only Bool; an earlier silent replacement repeated
-after re-entry and was repaired. Tests confirmed one guard/rescue and the repaired 20-rupee drop,
+after re-entry and was repaired. A player confirmed one guard fight and rescue and the repaired 20-rupee drop,
 including leaving/returning and Continue, on Longshot rc.7 on 2026-11-19. Chest keys credit only
 Fortress inventory, not guard defeat, source collection, carpenter rescues or Spirit progress.
 Talk to the Valley carpenter boss and answer Yes before the jailed carpenters; this enabled the
@@ -1351,7 +1351,7 @@ English in every language; spoken audio and all event timing remain native.
 Each reward and region stays on one complete altar line. Door requirements form one
 cumulative sentence across pages, followed by the Rainbow Bridge condition; these
 condition lines are at most36 characters. Page breaks never split a reward/region.
-Tests confirmed the Fairy refusals, House advice (including after the cure),
+A player confirmed the Fairy refusals, House advice (including after the cure),
 legible Ganondorf subtitle, and bridge-scrub price/grant. On Longshot 3.0.0 (2026-11-21)
 the other three scrub offers (Lost Woods grotto front, Hyrule Field password, Death Mountain
 Crater ledge) also named their real items, and the revised altar passed: one reward per line,

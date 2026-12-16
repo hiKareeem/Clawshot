@@ -5,11 +5,11 @@ import re
 import tomllib
 from pathlib import Path
 
+from test_rupee_labels import SPOT, rupee_case
 from test_tracker_name_wording import named_seed
 
 from clawshot.app import schema
-from clawshot.generate import Settings, hints, play_note
-from clawshot.generate.names import load as location_names
+from clawshot.generate import Settings, hints, names, play_note, spoiler
 from clawshot.generate.prepare import prepare
 from clawshot.patch import gamedata, gifts
 from clawshot.tracker.seeds import location_index
@@ -18,6 +18,22 @@ from clawshot.world import load_spec
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "src" / "clawshot"
 TESTER = re.compile(r"\b(?:Kareem|BBender)\b", re.IGNORECASE)
+
+
+def _named_aliases():
+    tables = names.rupee_labels(), names.item_names()
+    return {label for table in tables for label in table.values() if TESTER.search(label)}
+
+
+def test_hint_scan_catches_tester_names_in_rendered_location_and_item_aliases(monkeypatch):
+    spot = "Kareem's Rupee"
+    item = "BBender's Boomerang"
+    monkeypatch.setitem(names.rupee_labels(), SPOT, spot)
+    monkeypatch.setattr(names, "item_names", lambda: {"Boomerang": item})
+
+    [hint] = spoiler(rupee_case("random"))["hints"]
+    assert spot in hint["text"] and item in hint["text"]
+    assert _named_aliases() == {spot, item}
 
 
 def test_player_words_do_not_name_testers():
@@ -30,7 +46,8 @@ def test_player_words_do_not_name_testers():
         check(path, tomllib.loads(path.read_text(encoding="utf-8")))
     check("play note", play_note(named_seed()))
     check("hint wording", hints.load())
-    for key, entry in location_names().items():
+    assert not _named_aliases()
+    for key, entry in names.load().items():
         check(key, (entry.name, entry.where))
     for setting in gamedata.load().values():
         check(setting.name, setting.skips)

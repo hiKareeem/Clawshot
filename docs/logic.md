@@ -573,7 +573,7 @@ woken adult Talon stays until Epona is freed from Ingo. Sources: `remake/child_m
 
 **Song lessons and no-instrument safety.** Logic conservatively requires an Ocarina for all twelve
 `Dm_MelodyGet_*` checks: either instrument at either age. On 2026-11-18, before the fix,
-A player got stuck at Minuet without an ocarina but could finish the lesson with one. On the
+a player got stuck at Minuet without an ocarina but could finish the lesson with one. On the
 morning of 2026-11-20, on Longshot 3.0.0 stable with the earlier main build, adult Link
 completed the [Minuet lesson](../plans/rounds/r19-scenes.md) with only the Fairy Ocarina and
 received the Boomerang. Earlier, adult Link played Sun's Song with the Fairy Ocarina selected

@@ -193,7 +193,7 @@ general detector of personal names and does not censor names supplied by players
 | Line | Before | After |
 |---|---|---|
 | 55 | <code>… game version 1.1.1, Kareem</code> | <code>… game version 1.1.1, a player</code> |
-| 64 | <code>… your own dump. Kareem verified app Play on …</code> | <code>… your own dump. Tests confirmed app Play on …</code> |
+| 64 | <code>… your own dump. Kareem verified app Play on …</code> | <code>… your own dump. A player confirmed app Play on …</code> |
 | 66 | <code>… progress survived reload. His later in-game checks ran …</code> | <code>… progress survived reload. Later in-game checks ran …</code> |
 | 70 | <code>On **Longshot 4.0.0**, Kareem made a new …</code> | <code>On **Longshot 4.0.0**, a player made a new …</code> |
 | 71 | <code>… the tracker followed his tested chests (2026-12-06, …</code> | <code>… the tracker followed the tested chests (2026-12-06, …</code> |
@@ -291,7 +291,7 @@ general detector of personal names and does not censor names supplied by players
 | 567 | <code>he tried the white …</code> | <code>the player tried the white …</code> |
 | 568 | <code>… the reward, so Kareem</code> | <code>… the reward, so the player</code> |
 | 571 | <code>… also requires `Epona`: Kareem found in game that</code> | <code>… also requires `Epona`: in play,</code> |
-| 576 | <code>Kareem got stuck at …</code> | <code>A player got stuck at …</code> |
+| 576 | <code>Kareem got stuck at …</code> | <code>a player got stuck at …</code> |
 | 595 | <code>… the Boomerang immediately. Kareem</code> | <code>… the Boomerang immediately. The player</code> |
 | 603 | <code>… got the item. Kareem passed the child and adult checks on</code> | <code>… got the item. The child and adult checks passed on</code> |
 | 606 | <code>save, Kareem took out a …</code> | <code>save, a player took out a …</code> |
@@ -307,21 +307,21 @@ general detector of personal names and does not censor names supplied by players
 | 45 | <code>… trick withdrawn (0.3.1).** Kareem's in-game check on</code> | <code>… trick withdrawn (0.3.1).** An in-game check on</code> |
 | 173 | <code>… adult's short Hookshot (Kareem, Longshot 3.2.0); its …</code> | <code>… adult's short Hookshot (tested on Longshot 3.2.0); its …</code> |
 | 180 | <code>… Lake letter pair). Kareem's five source/body-family sessions and BBender's later item plays are not a played pass of every source/reward pair. “Native rupee colours …</code> | <code>… Lake letter pair). Five sessions across spot types and a second player's later item tests did not cover every spot and reward together. “Native rupee colours …</code> |
-| 190 | <code>Kareem later accepted shuffled Heart Container …</code> | <code>Later tests passed for shuffled Heart Container …</code> |
-| 202 | <code>… have ordinary results. Kareem checked the directions, an …</code> | <code>… have ordinary results. Tests covered the directions, an …</code> |
-| 209 | <code>… River current:** in Kareem's session, rewards lying in …</code> | <code>… River current:** in testing, rewards lying in …</code> |
-| 223 | <code>… Longshot 3.2.0 (2026-11-25) Kareem checked each of these …</code> | <code>… Longshot 3.2.0 (2026-11-25) tests covered each of these …</code> |
+| 190 | <code>Kareem later accepted shuffled Heart Container …</code> | <code>A player later collected shuffled Heart Containers …</code> |
+| 202 | <code>… have ordinary results. Kareem checked the directions, an …</code> | <code>… have ordinary results. A player checked the directions, an …</code> |
+| 209 | <code>… River current:** in Kareem's session, rewards lying in …</code> | <code>… River current:** in play, rewards lying in …</code> |
+| 223 | <code>… Longshot 3.2.0 (2026-11-25) Kareem checked each of these …</code> | <code>… Longshot 3.2.0 (2026-11-25), a player checked each of these …</code> |
 | 282 | <code>BBender's H1/H2/TG2/TB3/TB4/SP1 records span …</code> | <code>The H1/H2/TG2/TB3/TB4/SP1 records span …</code> |
 | 285 | <code>… Time is owned/selected; Kareem confirmed both instruments …</code> | <code>… Time is owned/selected; a player confirmed both instruments …</code> |
 | 291 | <code>delivery is unchanged. Kareem's daylight Market GS gave …</code> | <code>delivery is unchanged. In daylight, the Market GS gave …</code> |
 | 296 | <code>recur: BBender's 2026-12-02 run at …</code> | <code>recur: a 2026-12-02 run at …</code> |
 | 310 | <code>… Defaults and Recommended. BBender tested the additional …</code> | <code>… Defaults and Recommended. A player tested the additional …</code> |
-| 319 | <code>… nuts need nothing. BBender played these on Longshot 4.1.0 …</code> | <code>… nuts need nothing. Tests covered these rewards on Longshot 4.1.0 …</code> |
+| 319 | <code>… nuts need nothing. BBender played these on Longshot 4.1.0 …</code> | <code>… nuts need nothing. A player collected these rewards on Longshot 4.1.0 …</code> |
 | 321 | <code>… at boss hearts. Kareem also collected Bombchus (5) …</code> | <code>… at boss hearts. Another player collected Bombchus (5) …</code> |
 | 324 | <code>… leaving the valley. BBender's 2026-12-08 runs on …</code> | <code>… leaving the valley. The 2026-12-08 runs on …</code> |
 | 331 | <code>BBender tested the Lost …</code> | <code>A player tested the Lost …</code> |
 | 337 | <code>… Great Fairy). In BBender's Saria farewell check …</code> | <code>… Great Fairy). In the Saria farewell check …</code> |
-| 378 | <code>… Time-ocarina lessons passed Kareem's check. On Longshot 3.0.0 …</code> | <code>… Time-ocarina lessons passed in testing. On Longshot 3.0.0 …</code> |
+| 378 | <code>… Time-ocarina lessons passed Kareem's check. On Longshot 3.0.0 …</code> | <code>… Time-ocarina lessons passed in play. On Longshot 3.0.0 …</code> |
 | 390 | <code>off (Kareem, 2026-11-13):</code> | <code>off (2026-11-13):</code> |
 | 429 | <code>across time travel (Kareem, 2026-11-12). Progressive Quiver and …</code> | <code>across time travel (2026-11-12). Progressive Quiver and …</code> |
 | 435 | <code>On Longshot 4.1.0, Kareem confirmed the first …</code> | <code>On Longshot 4.1.0, a player confirmed the first …</code> |
@@ -329,7 +329,7 @@ general detector of personal names and does not censor names supplied by players
 | 459 | <code>4.1.0, Kareem saw the right …</code> | <code>4.1.0, the player saw the right …</code> |
 | 468 | <code>requirement is unchanged. Kareem played it on Longshot 3.2.0 …</code> | <code>requirement is unchanged. It was played on Longshot 3.2.0 …</code> |
 | 482 | <code>… with Blue Fire. Kareem played both on</code> | <code>… with Blue Fire. Both were played on</code> |
-| 505 | <code>Kareem played the shuffled purchases, …</code> | <code>Tests covered the shuffled purchases, …</code> |
+| 505 | <code>Kareem played the shuffled purchases, …</code> | <code>A player confirmed the shuffled purchases, …</code> |
 | 515 | <code>… usual twenty-Bombchu bundle. Kareem passed the changed reward on Longshot rc.7</code> | <code>… usual twenty-Bombchu bundle. The changed reward passed in play on Longshot rc.7</code> |
 | 541 | <code>… Quit → Continue (Kareem, 2026-11-12).</code> | <code>… Quit → Continue (2026-11-12).</code> |
 | 556 | <code>… big chests were played with BBender on Longshot v3.1.1</code> | <code>… big chests were tested in play on Longshot v3.1.1</code> |
@@ -350,11 +350,11 @@ general detector of personal names and does not censor names supplied by players
 | 679 | <code>he tried again with …</code> | <code>the player tried again with …</code> |
 | 696 | <code>Kareem passed the repair on Longshot rc.7 …</code> | <code>The repair passed in play on Longshot rc.7 …</code> |
 | 702 | <code>**passed Kareem's new-game check on …</code> | <code>**passed the new-game check on …</code> |
-| 710 | <code>… not existing saves. Kareem verified the repaired field</code> | <code>… not existing saves. Tests confirmed the repaired field</code> |
+| 710 | <code>… not existing saves. Kareem verified the repaired field</code> | <code>… not existing saves. A player confirmed the repaired field</code> |
 | 721 | <code>… 3.0.0 stable (2026-11-19/20), Kareem played the castle arrival: …</code> | <code>… 3.0.0 stable (2026-11-19/20), a player tried the castle arrival: …</code> |
 | 724 | <code>… Kaepora's introductions** on, Kareem confirmed on Longshot …</code> | <code>… Kaepora's introductions** on, a player confirmed on Longshot …</code> |
 | 727 | <code>On Longshot 4.1.0, Kareem entered the Lost …</code> | <code>On Longshot 4.1.0, a player entered the Lost …</code> |
-| 734 | <code>Kareem played refusal, retry, both …</code> | <code>Tests covered refusal, retry, both …</code> |
+| 734 | <code>Kareem played refusal, retry, both …</code> | <code>A player confirmed refusal, retry, both …</code> |
 | 741 | <code>… not set it. Kareem verified</code> | <code>… not set it. A player checked</code> |
 | 751 | <code>… and was replaced**. Kareem verified the native-clear</code> | <code>… and was replaced**. A player confirmed the native-clear</code> |
 | 766 | <code>off, Kareem received the Emerald …</code> | <code>off, a player received the Emerald …</code> |
@@ -380,7 +380,7 @@ general detector of personal names and does not censor names supplied by players
 | 1027 | <code>**Save → Continue: Kareem confirmed everything stayed as …</code> | <code>**Save → Continue: everything stayed as …</code> |
 | 1033 | <code>… seed. Found by Kareem.</code> | <code>… seed. Found by the project lead.</code> |
 | 1051 | <code>4.1.0, Kareem saw both rewards …</code> | <code>4.1.0, the player saw both rewards …</code> |
-| 1063 | <code>Kareem saw the sword …</code> | <code>The player saw the sword …</code> |
+| 1063 | <code>Kareem saw the sword …</code> | <code>the player saw the sword …</code> |
 | 1079 | <code>Kareem completed the first …</code> | <code>A player completed the first …</code> |
 | 1082 | <code>Kareem tried two pulls …</code> | <code>The player tried two pulls …</code> |
 | 1083 | <code>he also received it …</code> | <code>the player also received it …</code> |
@@ -390,14 +390,14 @@ general detector of personal names and does not censor names supplied by players
 | 1154 | <code>… with only Fairy. Kareem played Sun's Song recognition …</code> | <code>… with only Fairy. A player confirmed Sun's Song recognition …</code> |
 | 1173 | <code>their own dungeon (Kareem, 2026-11-23). Other pickup types …</code> | <code>their own dungeon (2026-11-23). Other pickup types …</code> |
 | 1184 | <code>… rc.7 on 2026-11-19, Kareem left the Well …</code> | <code>… rc.7 on 2026-11-19, a player left the Well …</code> |
-| 1196 | <code>… and was repaired. Kareem passed one guard/rescue and …</code> | <code>… and was repaired. Tests confirmed one guard/rescue and …</code> |
+| 1196 | <code>… and was repaired. Kareem passed one guard/rescue and …</code> | <code>… and was repaired. A player confirmed one guard fight and rescue and …</code> |
 | 1200 | <code>… On Longshot 3.0.0 (Kareem, 2026-11-21) the option also …</code> | <code>… On Longshot 3.0.0 (2026-11-21) the option also …</code> |
 | 1215 | <code>(9 December 2026), Kareem tried the same …</code> | <code>(9 December 2026), a player tried the same …</code> |
 | 1225 | <code>… Map/compass display passed Kareem's</code> | <code>… Map/compass display passed the</code> |
 | 1276 | <code>Kareem checked the useful-area …</code> | <code>A player checked the useful-area …</code> |
 | 1285 | <code>Longshot 3.0.0 (Kareem, 2026-11-23): all ten Gossip Stone texts he checked were correct.</code> | <code>Longshot 3.0.0 (2026-11-23): all ten Gossip Stone texts checked were correct.</code> |
 | 1298 | <code>… On Longshot 4.1.0, Kareem spoke to the …</code> | <code>… On Longshot 4.1.0, a player spoke to the …</code> |
-| 1309 | <code>Kareem passed the Fairy refusals, …</code> | <code>Tests confirmed the Fairy refusals, …</code> |
+| 1309 | <code>Kareem passed the Fairy refusals, …</code> | <code>A player confirmed the Fairy refusals, …</code> |
 | 1326 | <code>Kareem read Malon's invitation …</code> | <code>A player read Malon's invitation …</code> |
 | 1334 | <code>… Deku Nuts (0/20); Kareem verified a child</code> | <code>… Deku Nuts (0/20); a player confirmed a child</code> |
 | 1339 | <code>… Boomerang jamming is Kareem's expectation, not played,</code> | <code>… Boomerang jamming is expected but untested,</code> |
@@ -450,7 +450,7 @@ general detector of personal names and does not censor names supplied by players
 | 3 | <code>Drafts for Kareem to review and post himself; editing this file …</code> | <code>Drafts for the project lead to review and post personally; editing this file …</code> |
 | 93 | <code>passed Kareem's Windows app Play …</code> | <code>passed the Windows app Play …</code> |
 | 98 | <code>… prompts correctly in Kareem's app check.</code> | <code>… prompts correctly in the app check.</code> |
-| 117 | <code>Kareem confirmed …</code> | <code>In-game tests confirmed …</code> |
+| 117 | <code>Kareem confirmed …</code> | <code>A player confirmed …</code> |
 | 172 | <code>… the sand crossing. Kareem passed the purchases</code> | <code>… the sand crossing. Checks passed for the purchases</code> |
 | 188 | <code>… the base item. Kareem passed Hookshot/Scale</code> | <code>… the base item. Checks passed for Hookshot/Scale</code> |
 | 193 | <code>reload passed Kareem's 2026-11-12 check. Saves …</code> | <code>reload passed the 2026-11-12 check. Saves …</code> |

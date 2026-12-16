@@ -61,7 +61,7 @@ that output. Clawshot is not affiliated with or endorsed by Nintendo.
 **Longshot** is the continuation of Hookshot, where its top maintainers moved (Longshot README, introduction);
 Hookshot's GitHub repository has been offline since 2026-11-13. Get Longshot's launcher from
 **<https://longshot.magicbean.dev/download>** (project: <https://git.magicbean.dev/MagicBeanDev/Longshot>); it builds
-the game on your PC from your own dump. Tests confirmed app Play on **Longshot v3.0.0-rc.2**
+the game on your PC from your own dump. A player confirmed app Play on **Longshot v3.0.0-rc.2**
 on 2026-11-13: the seed loaded with isolated saves, game options carried over, shuffled rewards matched,
 Xbox prompts displayed correctly, and progress survived reload. Later in-game checks ran on **Longshot 3.0.0**.
 On **Longshot 3.2.0**, focused story-scene checks passed on 2026-11-25: the moat and Saria gave one Heart Piece
