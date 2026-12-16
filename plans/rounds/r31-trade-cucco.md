@@ -18,11 +18,16 @@ in 0.3.14, off by default, verbatim:
 
 > Yeah, enabled if Child Trade shuffle is enabled, or we can just bundle it with Adult Trade shuffle once that's figured out.
 
-**Maintainer interpretation, labelled separately from the quote:** proceed with
-the selectable child-only option, off by default; direct Cucco receipt applies
-whenever child trade is selected. Kareem also offered holding it until the adult
-chain is ready. The maintainer chose the former and told him so; if he corrects
-that interpretation, the admission lift stays unmerged. Adult/both remain refused.
+The maintainer initially chose the selectable child-only interpretation, rather
+than holding it for the adult chain. Kareem then confirmed the release decision
+on 16 December, verbatim:
+
+> Ship the cucco please.
+
+**Confirmed decision:** ship the child-only trade option in 0.3.14, off by
+default. Waiting to bundle it with the adult chain is no longer the plan.
+Direct Cucco receipt applies whenever child trade is selected; adult/both
+remain refused until their separate blocker is repaired and played.
 
 Private child packets use a test-only settings subclass that overrides only the
 admission hook. The selected family remains set throughout every other constructor
