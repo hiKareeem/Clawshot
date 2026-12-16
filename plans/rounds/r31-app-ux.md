@@ -41,7 +41,8 @@ link stays the same when switching runs.
 ## Kareem’s decisions, 15 December
 
 **Making a seed does not change what Tracker, Checks and OBS follow. Select and track and Play do.**
-**When reopening is on and succeeds, start on Tracker.** Kareem chose the reading strip for help.
+**When reopening is on and succeeds, start on Tracker.** Kareem chose the reading strip for help
+and dungeon keys beside inventory on Tracker.
 
 Kareem found “finished” sounded like a completed playthrough. Proposed wording, **provisional until reviewed**:
 
@@ -74,7 +75,8 @@ were supplied to the screens, not obtained by generating or playing a seed.
 ## App changes
 
 **Built, not played.** The comparisons below use invented examples in headless Chromium at 1200 × 2000,
-1280 × 720 and 1920 × 1080. Not checked by a player. No game, native file dialogs or clipboard actions.
+1280 × 720 and 1920 × 1080. Kareem reviewed the layouts, not a live run of the app. No game, native
+file dialogs or clipboard actions.
 
 1. **Share settings** comes first. Apply and older-version refusals keep the text and reason together;
    a preset conflict appears with its report. Compare `slice-1/index.html` (one minute).
@@ -147,12 +149,16 @@ single column. Warnings can wrap across the top. Compare `slice-7b/index.html` (
 `progress.png`, `warning.png` and `waiting.png`. The extra `stacked.png` example shows 1099 pixels.
 The sample warning is invented. No player, OBS client or in-game check of this layout.
 
-**7c. Checks** keeps two columns of whole areas, including at 1920 pixels. A narrow list stacks.
-Point or move to a check for directions. **Check details** or **F1** opens details beside the list at
-1100 pixels or wider, below it otherwise. **Esc** returns to the check. A separate area picker would
-make jumping quicker but hide the other areas’ checks and change how folding works. Compare both
-at `slice-7c/index.html` (two minutes). The picker is a static alternative only. No player or in-game
-check of either layout.
+**7c. Checks — decision, 16 December.** Kareem chose two columns of whole areas: “Two columns I think looks better.”
+Players can compare checks across areas and fold any area without losing the filters or counts.
+The two columns stay at 1920 pixels and stack when space is tight. Point or move to a check for directions.
+**Check details** or **F1** opens details beside the list at 1100 pixels or wider, below it otherwise.
+**Esc** returns to the check. Compare the three window sizes at `slice-7c/index.html`.
+
+**Rejected alternative: area picker.** Choosing an area on the left would show only that area’s checks
+on the right. This was a static mock with invented data, not a second mode in the app.
+
+![Rejected Checks mock: area names and counts on the left, only the selected area’s checks on the right](r31-app-ux-rejected-picker.png)
 
 **7d. Full help** keeps the setting name and the value on the row in view when scrolling, including
 a draft that needs fixing. Long free-form values are shortened in the heading, not in the editor.
