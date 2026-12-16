@@ -25,8 +25,8 @@ check has not been checked in a newly generated seed with **Gold Skulltula token
    generator folder containing `spoiler.json` are accepted.
 3. Leave **Save folder** empty for this seed's own Play saves (`output/profile/saves` on Longshot 4,
    `output/user` on Longshot 3.x or Hookshot). Tracking creates
-   or changes nothing in your game, seed or save folders; the only file it writes holds your manual
-   marks (see **Checks**). Before a new game is saved, the Tracker tab says **No save loaded yet**
+   or changes nothing in your game, seed or save folders. Clawshot keeps your preferences and manual
+   marks separately. Before a new game is saved, the Tracker tab says **No save loaded yet**
    and names the folder it is watching; items, keys and checks fill in about a second after the first
    save.
 4. The newest `slot_NN/progress.sav` by modification time is selected automatically. Use
@@ -149,9 +149,12 @@ with no beans held, that ledge pickup needed no supplies while the Lost Woods br
 them. Other bean plots remain built, not played; this is not a play of every supply combination
 ([played results](../plans/rounds/r27-tracker-seed.md#played-results)).
 
+Clawshot remembers **In logic for**, **Show**, **Hide finished areas** and which areas you folded.
+The same choices apply to every seed, even after you close and reopen the app.
+
 **Show** chooses the rows: **All checks** (the default), **Open checks** (collected, marked and skipped checks
 leave the list) or **Open and in logic**. Areas with nothing left to show fold away, and **Hide finished
-areas** also hides an area whose every check is done. Both choices are remembered in this browser.
+areas** also hides an area whose every check is done.
 Before any save is read, the tab lists the seed's checks with a **No save loaded yet** line and nothing
 can be marked.
 
@@ -227,8 +230,8 @@ can be marked.
 **In logic for**, beside the list, chooses the age: **Either age** (the default: a check counts when either age can reach
 it, as the seed's logic does), **Follow save**, **Child** or **Adult**. Follow save reads the save's
 `Sequence_IsChildhood` flag, which normal play keeps right but Longshot's debug age switch does not
-change. When the save does not say, Follow save shows either age and says so. Your choice is remembered
-in this browser. Styling, area counts, the details panel and the **Show** filter all follow it.
+change. When the save does not say, Follow save shows either age and says so.
+Styling, area counts, the details panel and the **Show** filter all follow it.
 
 In-logic needs a seed made by this same Clawshot version, whose settings rebuild into the seed's logic
 and whose every location is in this version's world. Otherwise the age control and filter are greyed
@@ -393,8 +396,15 @@ but other changes can still leave an entrance broken even if the seed generates.
 
 The OBS link is private and read-only. Its port, token and appearance choices live in `obs.json`
 beside Clawshot's folder preferences, outside the app, so restarting, updating or choosing another
-seed does not replace it. After restarting Clawshot, choose the seed and save in Tracker; OBS
-follows that same selection. Do not publish the link or paste it into a public chat.
+seed does not replace it. Do not publish the link or paste it into a public chat.
+
+By default, after a restart OBS says **Choose a seed in the app** until you choose one in Tracker.
+Turn on **Settings → Reopen my last seed when Clawshot starts** to have Tracker, Checks and OBS
+follow the last seed you tracked, with the same save folder and slot choice. **Newest saved slot**
+still follows the newest save. Spoilers stay off and Settings starts on **Recommended**.
+If Clawshot can't reopen the seed, Tracker tells you once and OBS waits for you to choose a seed.
+Clawshot keeps these choices in `tracker.json` beside your folder preferences. Turning the option
+off forgets the seed and save selection for next time, not your Checks choices.
 
 Clawshot binds only `127.0.0.1`. The OBS link can read the saved inventory view and its local icons,
 not change settings, choose files, generate, open folders or play. The main app keeps its separate

@@ -105,6 +105,9 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
   **Copy for Discord** (here and under Seed ready) copies the same string inside single backticks.
   Discord reads text between two `_` as italics and drops them, which breaks a pasted string; inside
   backticks it stays exact. If you copy the plain string, wrap it in single backticks yourself.
+  Paste the whole string into **Apply**, **Use these settings in this version** or **Enter a shared
+  seed**. You can leave single backticks, a triple-backtick code block (with or without a language
+  name) or matching single or double quotes around it. The same version rules still apply.
 - **Generate:** choose a seed, or Random, and a **new** output folder. The suggestion is
   `Documents/Clawshot/seed-<number>` (including redirected Windows/XDG Documents). Only that
   suggested parent may be created automatically, and only when generation starts. Browse for
@@ -130,6 +133,12 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
   Changed files are refused then, without repairing them. Finished seeds do not need the old dump path.
 - **Tracker:** saved inventory, tiers and keys held/found per dungeon, with automatic save refresh
   and a compact, control-free OBS view. Default mode hides unvisited location rewards.
+  By default, choose a seed again after a restart. To pick up where you left off, turn on
+  **Reopen my last seed when Clawshot starts** at the top of **Settings**. Tracker, Checks and
+  OBS follow the last seed you tracked with the same save folder and slot choice. This does not
+  start the game or load the seed's settings: Settings still starts on **Recommended**.
+  Checks remembers the age, which checks to show, whether to hide finished areas and which areas
+  you folded, even with reopening off. These app preferences aren't part of a settings string.
   [Tracker guide](tracker.md): Play saves, Longshot/emulator save folders, local icons and OBS.
 
 The new output layout is `output/seed/romfs` with the note and spoiler beside romfs. Play shares

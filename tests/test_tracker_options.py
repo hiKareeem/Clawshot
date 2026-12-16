@@ -126,12 +126,18 @@ const document = {
   createElement: (tag) => new Element(tag),
   createTextNode: (text) => new Element('#text', text),
 };
-const requested = [], posts = [];
+const requested = [], posts = [], saved = [];
+const checks = {age: 'either', show: 'all', hide_finished: false, collapsed: [], ...input.preferences};
 async function fetch(url, init = {}) {
   const route = url.slice(url.lastIndexOf('/api/') + 5);
   requested.push(route);
+  if (route === 'tracker-preferences') {
+    saved.push(JSON.parse(init.body).checks);
+    return {ok: true, json: async () => ({warning: ''})};
+  }
   if (init.method === 'POST') posts.push({route, body: JSON.parse(init.body)});
-  const data = route === 'schema' ? {dialogs_available: false} : init.method === 'POST' && after ? after : snapshot;
+  const data = route === 'schema' ? {dialogs_available: false, tracker_preferences: {checks}}
+    : init.method === 'POST' && after ? after : snapshot;
   return {ok: true, json: async () => data};
 }
 // localStorage: a plain store, or (storage null) one whose every access throws, as in a private window.
@@ -219,7 +225,7 @@ const context = {
         return [term.textContent, siblings[siblings.indexOf(term) + 1]?.textContent ?? ''];
       })),
     },
-    posts,
+    posts, saved,
     storage: stored,
     ready: documentElement.dataset.trackerReady === 'true',
     requested,

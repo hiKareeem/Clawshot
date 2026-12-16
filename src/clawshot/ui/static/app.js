@@ -765,7 +765,8 @@ function releaseParts(version) {
   );
 }
 function olderVersion(text) {
-  const match = /^Clawshot-([^:\s]+):/.exec(text.trim()),
+  // Only decide whether to offer carry-over here. The server checks the complete wrapper and recipe.
+  const match = /^(?:```(?:\s*[a-zA-Z][\w+-]*\s+)?|[`'"])?\s*Clawshot-([^:\s]+):/.exec(text.trim()),
     source = match && releaseParts(match[1]),
     current = releaseParts(appVersion);
   if (!source || !current) return "";

@@ -16,6 +16,51 @@ from clawshot.generate import Settings
 from clawshot.ui.server import Application
 
 
+@pytest.mark.parametrize(
+    "wrapper",
+    ["`{}`", "'{}'", '"{}"', "```{}```", "```\n{}\n```", "```text\r\n{}\r\n```", "```json {} ```"],
+)
+def test_pasted_wrappers_work_for_apply_replay_and_carry(wrapper):
+    app = Application(spec=synthetic_spec())
+    try:
+        recipe = Settings(fast_start=("kaepora",)).to_string()
+        shared = share_settings(recipe)
+        body = {"settings_string": " \n" + wrapper.format(shared) + " \t", "seed": 42}
+        for route in ("import-settings", "shared-seed", "carry-settings"):
+            assert app.call("POST", route, body)["share_string"] == shared
+        body["settings_string"] = wrapper.format(share_settings(recipe, "0.0.1"))
+        assert app.call("POST", "carry-settings", body)["source_version"] == "0.0.1"
+        for route in ("import-settings", "shared-seed"):
+            with pytest.raises(ValueError, match="needs Clawshot-0.0.1"):
+                app.call("POST", route, body)
+    finally:
+        app.close()
+
+
+def test_wrappers_do_not_repair_invalid_recipes():
+    app = Application(spec=synthetic_spec())
+    try:
+        raw = zlib.compress(b'{"unknown_option":true}')
+        invalid = base64.urlsafe_b64encode(raw).decode().rstrip("=")
+        broken = base64.urlsafe_b64encode(raw[:-1] + bytes([raw[-1] ^ 1])).decode().rstrip("=")
+        good = share_settings("CS1")
+        for value in (
+            good[:-1] + "`1",
+            "`" + good,
+            "'" + good + '"',
+            "``" + good + "``",
+            "```text\n" + good + "\nmore```",
+            "`CS1`",
+            "`" + share_settings("CS1." + invalid) + "`",
+            "`" + share_settings("CS1." + broken) + "`",
+        ):
+            for route in ("import-settings", "shared-seed", "carry-settings"):
+                with pytest.raises(ValueError):
+                    app.call("POST", route, {"settings_string": value, "seed": 42})
+    finally:
+        app.close()
+
+
 def test_shared_seed_replays_identical_output_and_other_versions_cannot_start_work(app_source, tmp_path):
     app = Application(Jobs(synthetic_run), spec=synthetic_spec())
     with running_server(app) as server:
