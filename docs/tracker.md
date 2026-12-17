@@ -361,8 +361,8 @@ Linux Play and its profile-tracking workflow remain unplayed.
 During development on Longshot 4.1.0, a player reported that pressing **Play** on a different seed
 switched Tracker, Checks and the OBS preview to it. The player reported that both app checks
 worked as expected. With reopening on, Clawshot restarted on Tracker with the chosen seed, save
-folder and slot. **Open checks** and **Hide finished areas** were saved; the player didn't report
-those two separately. This was an app visit on 17 December with saves prepared for this check,
+folder and slot. The player confirmed that **Open checks** and **Hide finished areas** were both
+still ticked after the restart. This was an app visit on 17 December with saves prepared for this check,
 not a playthrough or a live stream. The earlier checks of Dampé’s shuffled dig prize,
 Medigoron’s full-wallet purchase and the castle quest text after skipping the owl introduction
 on 4.1.0 with game version 1.1.1 did not check tracking.
