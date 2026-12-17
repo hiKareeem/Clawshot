@@ -62,7 +62,7 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
     In the Longshot Launcher, make a profile with no mods, choose this Longshot version for it, press Play once, close the game, keep that profile selected, then check again.
     A seed never uses your launcher profile's extra mods, including the speedrun timer.
     Each Play follows that choice even for a seed already started on another 4.x version; keep your current launcher profile on 4.0.0 to stay there.
-    Recorded app Play checks used 4.0.0. On 4.1.0 with game version 1.1.1, Kareem played the Dampé, Medigoron
+    Recorded app Play checks used 4.0.0. On 4.1.0 with game version 1.1.1, tests covered the Dampé, Medigoron
     and owl-skip quest checks, not those app Play workflows.
   - a Hookshot or Longshot 3.x game folder holding `bin` (`bin/hookshot.exe` or `bin/longshot.exe` on
     Windows, `bin/hookshot` or `bin/longshot` on Linux). Selecting a 3.x game folder directly still uses 3.x;
@@ -197,16 +197,16 @@ A legacy Linux source build without `bin` is refused, as is a build for the othe
 Neither Hookshot nor Longshot has a macOS build (Longshot README,
 *What you need*: Windows 10/11 or Linux), so Play stays off there. Linux Play is **built, not accepted by
 the maintainers in game**; Linux Make verification does not certify the Linux UI.
-Windows app Play on **Longshot v3.0.0-rc.2** passed Kareem's 2026-11-13 app check:
+Windows app Play on **Longshot v3.0.0-rc.2** passed the 2026-11-13 app check:
 isolated saves, game options including Ocarina controls, shuffled rewards, Xbox prompts and reload.
 Later gameplay checks passed on **Longshot 3.0.0** and **3.2.0**, including story-scene rewards on
 2026-11-25 ([played results](../plans/rounds/r22-scenes.md#v2-played-acceptance-and-withdrawn-equipment-intervention)).
 Not every item or route has been played.
-On **Longshot 4.0.0**, Kareem made a new seed, started it through **Play**, saved and continued it, and
-the tracker followed his tested chests (2026-12-06, a Clawshot test build, not the published 0.3.8 download). Moving an existing Longshot 3 seed,
+On **Longshot 4.0.0**, a player made a new seed, started it through **Play**, saved and continued it, and
+the tracker followed the tested chests (2026-12-06, a Clawshot test build, not the published 0.3.8 download). Moving an existing Longshot 3 seed,
 including its manual marks and skips, was tested by automated runs, not played by hand. Linux Play remains
 unplayed; this does not certify every item, slot or manual-loading workflow. On Longshot 4.1.0 with game
-version 1.1.1, Kareem played the Dampé, Medigoron and owl-skip quest checks, not these app Play workflows.
+version 1.1.1, tests covered the Dampé, Medigoron and owl-skip quest checks, not these app Play workflows.
 
 ## Update check
 
@@ -346,12 +346,12 @@ The adapter prefers [pywebview FileDialog enums](https://pywebview.flowrl.com/ap
 legacy-constant fallback. Headless screenshots use `--no-open` and a fresh browser profile; no
 OS dialog/window may be triggered. Keep screenshots outside the repository.
 
-Kareem confirmed a real pywebview window was responsive and Browse opened a normal folder picker
+In testing, a real pywebview window was responsive and Browse opened a normal folder picker
 on 2026-11-10. This does not confirm its NUP file picker or browser/Tk picker.
 
 Update-check tests replace the GitHub request with invented replies; they never contact GitHub. A live
 check against GitHub has not been verified by the maintainers.
-Kareem approved screenshots of the update prompt and notice, but the first-launch question in a real
+The project lead approved screenshots of the update prompt and notice, but the first-launch question in a real
 app window is still unverified. Screenshot approval does not establish a live check or opened release link
 ([update-check evidence](../plans/rounds/r26-update-check.md)).
 
@@ -432,8 +432,8 @@ gets the input-type advice.
 
 Use a built Longshot 4 version or a Hookshot or Longshot 3.x build with mod loading. For legacy builds,
 Clawshot looks for the `HOS_MODS` marker in the game program. On Hookshot, **2.0.14** has been played and
-seeds also start on **2.1.0**. Longshot **v3.0.0-rc.2** passed Kareem's Windows app Play check on
-2026-11-13, including isolated saves/options, a shuffled chest and reload persistence. His later checks
+seeds also start on **2.1.0**. Longshot **v3.0.0-rc.2** passed the Windows app Play check on
+2026-11-13, including isolated saves/options, a shuffled chest and reload persistence. Later checks
 were played on Longshot **3.0.0** and **3.2.0**, including story-scene rewards on 2026-11-25
 ([played results](../plans/rounds/r22-scenes.md#v2-played-acceptance-and-withdrawn-equipment-intervention)).
 Not every item or route has been played.
@@ -448,7 +448,7 @@ Not every item or route has been played.
   In the Longshot Launcher, make a profile with no mods, choose this Longshot version for it, press Play once, close the game, keep that profile selected, then check again.
   A seed never uses your launcher profile's extra mods, including the speedrun timer.
   The seed's save and settings files are kept. Its Longshot version, language, upscaler and game copy follow your current launcher profile each time you press Play.
-  Recorded app Play checks used 4.0.0. On 4.1.0 with game version 1.1.1, Kareem played the Dampé,
+  Recorded app Play checks used 4.0.0. On 4.1.0 with game version 1.1.1, tests covered the Dampé,
   Medigoron and owl-skip quest checks, not those app Play workflows.
 - **Longshot 3.x:** choose the game folder containing `bin/longshot.exe` on Windows or `bin/longshot`
   on Linux, or the 3.x launcher folder (see **Game** above), then press **Detect**.
@@ -550,9 +550,9 @@ give the version, OS and whole UI error text (terminal error if it never opens).
   prize display; it may still show the original prize. Older seeds keep their original text.
 - **Saves started with older builds:** Save and Continue after an age-unusable pickup before using other
   items; changing areas does not clear the old item-bar jam. New games initialize an empty nut slot (0/20);
-  child Bow first followed by Boomerang use without a reload passed Kareem's 2026-11-12 check.
+  child Bow first followed by Boomerang use without a reload passed the 2026-11-12 check.
 - On **Hookshot 2.1.0**, ordinary text shows Switch button icons while a seed is loaded.
-  **Longshot v3.0.0-rc.2 showed Xbox prompts correctly** in Kareem's 2026-11-13
+  **Longshot v3.0.0-rc.2 showed Xbox prompts correctly** in the 2026-11-13
   app check. Longshot merges button-prompt sizes into the mod's size table (Longshot README, *Mods*).
   The ocarina note interface is drawn separately.
 - Earlier seeds can also lose boss keys, maps and compasses moved to small chests inside their

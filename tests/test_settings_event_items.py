@@ -39,7 +39,8 @@ def test_the_app_shows_it_with_its_label_and_help():
     entry = tomllib.loads((ROOT / "src/clawshot/app/settings.toml").read_text(encoding="utf-8"))["event_item_models"]
     assert entry["label"] == "Show shuffled items in events"
     assert entry["kind"] == "boolean"
-    assert "Saria" in entry["help"] and "played" in entry["help"].lower()
+    assert "without changing what you get" in entry["help"]
+    assert "Sun's Song" in entry["help"] and "Saria" in entry["help"]
 
 
 def test_the_settings_doc_names_it():

@@ -20,7 +20,7 @@ No in-game result is claimed by this track.
 
 - **HF01 — asked 2026-11-08, answer pending:** After Zelda throws the Ocarina into the moat, try collecting it with no Silver/Golden Scale. Does the pickup succeed?
 - **FA01 — asked 2026-11-08, answer pending:** Before obtaining Din Fire, play Lullaby at the Hyrule Castle fountain. Does only Navi respond?
-- **TT01 — asked 2026-11-08, answer pending:** With only Fairy Ocarina, three stones and Song of Time, play at the altar. Record door opening and whether Zelda escape already played. Compare a control without that scene only if a verified test variant exists.
+- **TT01 — asked 2026-11-08, [confirmed 2026-12-16](answers.md#L18):** The Fairy Ocarina opened the closed Door with all three stones and the Song of Time after Zelda's escape and the moat lesson. No pre-escape control was played.
 - **TT02 — asked 2026-11-08, answer pending:** Immediately after the first sword pull, try putting it back. Retry after Forest Temple and its return-to-temple scene, before further temples. When does child return become available?
 - **DMT03 — asked 2026-11-08, answer pending:** At the summit, speak to the owl before Din Fire. Then obtain Din Fire from a different chest on a fresh variant and speak again. Is flight offered each time?
 - **ZD02 — asked 2026-11-08, answer pending:** After the first Silver Scale, win the second diving round. Record item/rupees and whether a third win differs.
@@ -1385,7 +1385,6 @@ Current totals: 197 ledger IDs = 186 routed checks, 9 already-asked pending chec
 
 - **HF01**: `remake/child_hyrule_field.toml` — remake.toml locations HF Ocarina of Time Item; translated Song from Ocarina of Time. Failure adds a scale gate to both linked gifts; success keeps scaleless route. Source: `r4-logic-child:350-366`.
 - **FA01**: `remake.toml` — locations HC Great Fairy Reward. Confirms the Din Fire possession gate, not a first-fairy visit condition. Source: `r4-logic-child:1424-1427; 03-game-data section 12`.
-- **TT01**: `remake/child_temple_of_time.toml` — exits Temple of Time -> Beyond Door of Time. Opening drops Ocarina tier 2; scene dependence requires a story-event gate. No verified tier-removal mod is supplied here. Source: `r4-logic-child:563-574; r4-logic-adult:206-211`.
 - **TT02**: `remake/child_temple_of_time.toml` — fact: age-travel return gate; Track A search chronology. Sets temporal gate/unlock event, not a gate on first adult access. Source: `r4-logic-child:563-574; r4-logic-adult:206-211`.
 - **DMT03**: `remake/child_death_mountain_trail.toml` — exits Death Mountain Summit -> DMT Owl Flight; fact IsGet.Item_DinFire. Confirms possession vs fountain-visit gate; compare variants on separate save copies. Source: `r4-logic-child:761-775`.
 - **ZD02**: `remake/child_zoras_domain.toml` — fact: repeat diving reward. A new one-time prize needs gift/census entry; repeat money alone is not a new check. Source: `r4-logic-child:994-1000`.

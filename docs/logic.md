@@ -46,13 +46,13 @@ Cow work remains research only; no cow shuffle option or production check shippe
 ([cow research](../plans/rounds/r19-cows.md)).
 
 **Ranged pickup audit:** the windmill platform pickup requires the existing adult
-Dampé approach; child Boomerang retrieval failed in BBender's report and the native Heart Piece
+Dampé approach; child Boomerang retrieval failed in a reported test and the native Heart Piece
 actor has no liftable component. The Graveyard Heart Piece's disabled Boomerang trick is also
 removed. The cow-shed pickup does exist, with its own actor and map anchor in all three village
 variants; its owl/Hookshot roof route is unchanged. The nonexistent Ice Cavern loose blue rupee
 is excluded. Native tokens have a different, liftable pickup contract: this is not a blanket
 Boomerang ban. [Per-rule evidence and unplayed alternatives](../plans/rounds/r20-audit.md).
-Dodongo's torch-room route accepts plain adult arrows through its permanently lit candle: Kareem
+Dodongo's torch-room route accepts plain adult arrows through its permanently lit candle: a player
 played that method on Longshot 3.2.0 (0.2.6), without Fire Arrows. Child Sticks and Din's remain valid
 **for those candles**. Its three candles open the room-8 door to the room-9 floor switch, which opens
 the staircase door; they do not directly open the latter. The adult lobby archway bypass and unverified
@@ -61,7 +61,7 @@ upper-Lizalfos/timed-eye approaches remain. Din's is not admitted as staircase B
 startup: its ignition-to-manager timing is unproved. Normal explosives and carried flowers
 remain; no Hammer startup or disabled movement trick is newly admitted.
 
-**Gerudo Training Ground lobby eye:** Kareem's short Hookshot activated the entrance eye and
+**Gerudo Training Ground lobby eye:** the short Hookshot activated the entrance eye and
 spawned its Blue Rupee chest (GTG-LOBBY-EYE-HS, Longshot3.2.0, reported2026-12-01). Only
 `Gerudo Training Ground Lobby Left Chest` (native Hash2436665354602612279) gains the Hookshot alternative.
 In supported seeds adult Link can use the Bow or Hookshot for this chest; logic still requires the Lens and magic.
@@ -75,12 +75,12 @@ the ordinary bomb bridge, the fifth-key Boss Key chest nor the boss-key door is 
 The unsupported heart rules gain no new physical pickup link.
 
 **Sacred Forest Meadow's upper hole:** `can_blast_or_smash` matches Zora's Domain's cover
-predicate, as Kareem accepted on 2026-11-30 for the same native bomb-cover class.
-Adult ordinary bombs were played on 2026-11-09; Hammer and child bombs are accepted
-by analogy, not site play. The helper retains its existing Bombchu branch without a separate
-site receipt. The chest and Gossip Stone use this cover gate but retain their **adult + Song
-of Time** clearing gates; child entry alone does not admit those checks. Storms still opens
-only the separate Wolfos hole. The ordinary bag/lift and adult-only Hammer capability are unchanged.
+predicate, as approved on 2026-11-30 for the same native bomb-cover class.
+On 2026-11-09, adult Link opened it with ordinary bombs. Logic also accepts the Hammer and
+child Link's bombs by analogy, plus Bombchus. Those three methods weren't tried there.
+The chest and Gossip Stone still require **adult Link and the Song of Time** to clear the way;
+child entry alone isn't enough. The Song of Storms opens only the separate Wolfos hole.
+The usual Bomb Bag and lifting requirements still apply, and only adults can use the Hammer.
 
 **Forest Temple's blue warp:** first-clear and repeat escapes land in **Kokiri Forest**,
 not Sacred Forest Meadow. Native `Dm_SY_BancChange_EscapeDungeon` Event209 and
@@ -94,20 +94,20 @@ are unchanged. Native-file provenance and the unplayed position-precedence limit
 **DMT cavern-roof Heart Piece:** adult Link must ride the bean sprout. The rule retains
 `here(can_plant_bean and (plant_beans or has_explosives or Progressive_Strength_Upgrade))`,
 including access to the planting spot; neither damage/backflips nor Hover Boots substitutes for it.
-This is Kareem's approved tightening (2026-11-27, Bender audit R10), not a new movement-trick
-admission or an extra play requirement. The child cannot collect it even with bean-plot access.
+This requirement was confirmed in play on 2026-11-27. Child Link can plant the bean but can't
+collect the Heart Piece. Logic doesn't assume a movement trick.
 
 **Deku Sticks and Nuts: pots are not a source.** A child has sticks in logic from held or bought
 Deku Sticks (`Buy Deku Stick (1)`/`(5)`, or a shuffled `Deku Stick (1)`) or from a child Kokiri Sword
 kill of a Deku Baba (`Deku Stick Drop` in KF Outside Deku Tree, the Deku Tree Lobby and the Forest Temple's
 two courtyards). Adult Baba kills never supply sticks: the native drop-unlock table gates dropped sticks
 on childhood, with green-rupee replacements. The Boomerang's stick yield is unproven and is not counted.
-Kareem, Longshot 3.2.0, Clawshot 0.2.6 (2026-11-24), saw sideways sword kills give sticks and Bow/bomb kills
+On Longshot 3.2.0 with Clawshot 0.2.6 (2026-11-24), a player saw sideways sword kills give sticks and Bow/bomb kills
 give nuts, including as an adult with no sword. Adult nut sources accept those real kill methods even
 with Master Sword shuffle; an unowned sword never counts. Nuts have a forest-story unlock, not the stick's
 childhood gate. They also come from shops or shuffled `Deku Nuts (5)`/`(10)`.
 OoT Randomizer's "Stick Pot" (Goron City, Zora's
-Domain, Bottom of the Well) and "Nut Pot" events are closed (`remake/pot_drops.toml`): Kareem found Goron
+Domain, Bottom of the Well) and "Nut Pot" events are closed (`remake/pot_drops.toml`): in testing, Goron
 City's pot gives one stick, refilled only by leaving and re-entering; the remake's other stick pots are the
 same kind, Bottom of the Well has none, and no pot holds a fixed nut (a pot without a set drop gives one only
 by chance). Loose sticks outside pots (Deku Tree grass, a Lake Hylia floor stick) are not in logic: unplayed.
@@ -117,7 +117,7 @@ The tracker's in-logic view rebuilds the same world, so it follows.
 **Child Gold Skulltulas need a kill.** The Lon Lon Ranch and Zora's Fountain tree tokens and
 Kakariko's four night tokens retain `can_child_attack` (`remake/child_gs_kills.toml`,
 `remake/child_kakariko.toml`; [audit](../plans/rounds/r21-sticks.md)).
-**Market Guard House is the local-pot exception:** Kareem broke its crate, killed the popped-out
+**Market Guard House is the local-pot exception:** a player broke its crate, killed the popped-out
 Skulltula with a pot thrown from the same room, and walked into the token (2026-12-06, Clawshot
 0.3.8 / Longshot 4.0.0). It requires only `is_child and can_break_crate`, not a carried weapon.
 The native child room contains 44 liftable pots; this does not loosen either tree rule.
@@ -132,15 +132,15 @@ ReDead without a weapon.
 **Megaton Hammer as explosives and as an adult weapon (0.2.6):** every cracked wall, cracked floor
 and boulder actor inherits `WallCrack`, whose damage table gives the Hammer the same rate as bombs
 (100; arrows, the Hookshot, fire and most other attacks 0); bomb-grotto covers share that table.
-Kareem broke walls of that actor, boulders and bomb grottos with the Hammer on 0.2.5. Rules whose
+A player broke walls of that actor, boulders and bomb grottos with the Hammer on 0.2.5. Rules whose
 explosives open one of those actors read `can_blast_or_smash` (explosives or the adult's Hammer);
 `remake/hammer.toml` holds the translated ones, and each entry names its actor. Ordinary enemy
 fights read the world helper `adult_weapon`
 (a durable blade or the Hammer), which matters only with Master Sword shuffle on. The ground Beamos
 (`Enemy_Beamos`, Spirit Temple's Beamos hall and Gerudo Training Ground's Beamos room) also takes the
-Hammer: Kareem destroyed one with a single Hammer hit (Longshot 3.0.0, 2026-11-23). The adult's
-Mirror Shield also kills it by **redirecting its beam back onto it**, not merely blocking (Kareem,
-Longshot 3.2.0, 0.2.6); only Beamos-kill predicates gain that alternative, not cracked walls. Kareem accepted
+Hammer: a single Hammer hit destroyed one (Longshot 3.0.0, 2026-11-23). The adult's
+Mirror Shield also kills it by **redirecting its beam back onto it**, not merely blocking (tested on
+Longshot 3.2.0, 0.2.6); only Beamos-kill predicates gain that alternative, not cracked walls. The project lead approved
 extending that kill to Spirit Anubis Room → Beyond Anubis, GTG Beamos Chest and GTG Lobby → Lava Room Front
 (2026-11-25); their other fight and heat requirements stay, and no high Beamos or unidentified target gains it
 ([Mirror Shield evidence](../plans/rounds/r22-logic.md)).
@@ -164,18 +164,17 @@ staircase chain. No global strength/rock policy changes. [Per-rule audit](../pla
 Din's Fire opened the shortcut from both sides. Logic accepts Din's Fire with magic, the Hammer
 as an adult, usable bag bombs or a found Bombchu pack with a Bomb Bag. An adult can carry a
 Bomb Flower with the Bracelet, but a child can't pick up the flowers on this wall.
-On Longshot 4.1.0, Kareem opened the shortcut from Goron City as a child with a lit Deku Stick.
+On Longshot 4.1.0, a player opened the shortcut from Goron City as a child with a lit Deku Stick.
 For the stick route, logic requires reaching the fire in Darunia's room as a child by playing
 Zelda's Lullaby. Din's Fire still doesn't count as a way to stop the rolling Goron.
 [Earlier checks](../plans/rounds/r24-goron.md#031-shortcut-results) · [Child route](../plans/rounds/r30-gc-woods-logic.md)
 
-**Adult Rolling Goron (0.3.1):** Bow alone no longer stops him in logic. Kareem's repeated arrows
+**Adult Rolling Goron (0.3.1):** Bow alone no longer stops him in logic. Repeated arrows
 and Hammer swings with no strength did not stop him (Longshot 3.2.0, 2026-11-28); Hammer was never
-in this event's rule. In the private candidate checks reported 2026-11-29, one Bombchu stopped him
-(Bomb Bag, no strength), but Din's Fire was too slow even to hit him. Bombchus stay; the Din's
-alternative and its sole-purpose imported trick are withdrawn. This is a timing observation,
-not a claim of fire immunity. The native CLI/app already refuse
-`logic_link_goron_dins=true`; there is no player-facing switch. Legacy explicit `false` remains valid.
+in this event's rule. During development on 2026-11-29, one Bombchu stopped him with a Bomb Bag
+and no strength upgrade. Din's Fire was too slow to hit him. That doesn't mean he's immune to fire.
+Logic still counts Bombchus but no longer counts Din's Fire. The command line and app refuse
+`logic_link_goron_dins=true`; there's no switch for it. Older settings with `false` still work.
 The tunic gift still requires adult Link after the persistent stop event; the same stop rule gates
 adult shop and Darunia's chamber access, without changing their child routes.
 [Evidence and audit](../plans/rounds/r24-goron.md).
@@ -184,9 +183,9 @@ potion sale adult-only after their persistent events, and Saria's bridge farewel
 Trade holds, story prerequisites and physical-world state events are unchanged; unresolved native
 giver ages are listed in the audit rather than inferred from an actor's name alone.
 
-**Bombchus need the Bomb Bag (0.2.9).** Kareem (Longshot 3.2.0, a 0.2.6 seed, 2026-11-24): Bombchus
+**Bombchus need the Bomb Bag (0.2.9).** In testing (Longshot 3.2.0, a 0.2.6 seed, 2026-11-24): Bombchus
 bought before the Bomb Bag showed a count of 0 and could not be used, also with the Goron's Bracelet,
-and no strength refusal played; the bought amount appeared once he had the bag. Every Bombchus helper
+and no strength refusal played; the bought amount appeared once Link had the bag. Every Bombchus helper
 requires `Bomb_Bag` whatever `free_bombchu_drops` says (`has_bombchus` and `found_bombchus` in
 `remake/bombchus.toml`, `can_refill_bombchus` in `shops.toml`), so `has_explosives` and
 `has_both_explosives` count Bombchus only with the bag; none needs lift strength. The setting, on in
@@ -206,9 +205,9 @@ shelves still wait for King Dodongo. At Bombchu Bowling, child Link needs a Bomb
 to play. The alley lends ten Bombchus; you don't need your own or the Bracelet. Unlike the ten
 on loan, the Bombchus you win can open routes outside the alley. Logic can now count on them
 before you get the Bracelet or beat King Dodongo.
-On Longshot 4.1.0, Kareem bought bombs at the Kokiri Shop and Market Bazaar. At the Goron Shop
-he saw 30/30 and 40/40 and was refused more at 30/30.
-Without a bag, both the Bazaar bomb sale and Bowling were refused. With one he could play.
+On Longshot 4.1.0, a player bought bombs at the Kokiri Shop and Market Bazaar. At the Goron Shop
+the player saw 30/30 and 40/40 and was refused more at 30/30.
+Without a bag, both the Bazaar bomb sale and Bowling were refused. With a bag, Bowling worked.
 [Shop and Bowling checks](../plans/rounds/r30-story-gates.md#played-results)
 
 **Merchants under Gift shuffle.** With Gift shuffle, `GC Medigoron`, `Kak Granny Buy Blue Potion` and
@@ -220,9 +219,9 @@ only after a genuine Knife breaks (with an intact Knife, "come back if it breaks
 Without Gift shuffle all three keep their native sales. Medigoron's rule is `is_adult and can_blast_or_smash`
 (his room access stays) and Granny's keeps her empty bottle and Odd Mushroom trade prerequisites; neither
 requires `Progressive_Wallet`, because both prices fit the default 200-Rupee wallet. On Longshot 3.2.0,
-unmodded with no wallet upgrade (2026-11-26), Kareem bought the Giant's Knife (rupees 200→0,
+unmodded with no wallet upgrade (2026-11-26), a player bought the Giant's Knife (rupees 200→0,
 `Weapon_Sword_Giant` 0→1) and Granny's Blue Potion (100→0, an empty bottle filled); on test seeds
-(2026-11-27) he bought shuffled items from all three (200→0, 100→0, 90→0), then their native repeat sales.
+(2026-11-27) the same player bought shuffled items from all three (200→0, 100→0, 90→0), then their native repeat sales.
 Owning the Biggoron Sword does not block Medigoron's check: the patch neutralises his sword-ownership reads
 until it is bought (static trace, not played). The carpet seller adds only its inherited `can_jumpslash` to
 the shared Wasteland gate, unchanged from 0.2.9: the Gerudo Fortress side, then usable Hover Boots or
@@ -236,7 +235,7 @@ alias exists); only an explicit `keep_vanilla` pin keeps her native refill.
 `patch.bombs`, which lowers only `Item_Bomb`'s required lift grade. `remake/bombs.toml` then requires the
 Bomb Bag but no strength for `Bombs`; `can_use(Bombs)`, explosives and both Octorok bomb shortcuts inherit it.
 Bomb Flowers, child Dodongo's Cavern entrance and other local lift routes retain strength; Bombchus remain
-independent and still need their bag. Kareem played it on Longshot 3.2.0 (2026-11-25): with the Bomb Bag and
+independent and still need their bag. It was played on Longshot 3.2.0 (2026-11-25): with the Bomb Bag and
 no Bracelet, bag bombs worked, also after a reload, while Goron City's Bomb Flowers still could not be lifted.
 [Native trigger chain and play record](../plans/rounds/r22-games.md).
 
@@ -244,7 +243,7 @@ no Bracelet, bag bombs worked, also after a reload, while Goron City's Bomb Flow
 **Water Temple source gate (0.2.2): confirmed by a played save-edit control.** Entry requires
 access to the real Ice Cavern end chest as well as Hookshot and Iron Boots, independent of where
 Boots or Serenade are shuffled. This precaution dates from 2026-11-17.
-Kareem tested rc.7 unmodded, Debug-made adult with Hookshot and Iron Boots at adult Lake Hylia.
+A player tested unmodded rc.7 as a Debug-made adult with Hookshot and Iron Boots at adult Lake Hylia.
 With the quest at `Ready` and `SageOfWater_GetWaterSerenade=false`, the Hookshot did not latch.
 On the same save, setting the Ice end-chest wrapper's writes, `SageOfWater_GetWaterSerenade=true`
 and `Step_SageOfWater=Step05`, made the switch work and the door open. This confirms that the
@@ -256,13 +255,13 @@ Adult Link's route between Zora's Domain and Zora's Fountain no longer requires 
 
 **Zora's River entrance wall:** both directions between `ZR Front` and `Zora River` require
 `can_blast_or_smash` or the native `Zora River Domain Arrival` event. Entering from the Lost Woods
-does not bypass the downstream wall. Kareem met it going downstream on Longshot 3.2.0 (0.2.6);
+does not bypass the downstream wall. A player met it going downstream on Longshot 3.2.0 (0.2.6);
 this mirrors the already verified upstream predicate, a tightening only.
 [Evidence](../plans/rounds/r22-logic.md).
 
 **Zora's Domain hidden hole (0.3.1):** `Zoras Domain -> ZD Storms Grotto` requires
 `can_blast_or_smash`, not Song of Storms, at either age. The internal region name is historical.
-Kareem reported bomb/Hammer entry on Longshot3.2.0; native cover
+A player reported bomb/Hammer entry on Longshot3.2.0; native cover
 `Land_Zora_HidingHoleCover_A_01` Hash13590128656727522529 inherits the bomb-breakable
 WallCrack class, with Bomb/Hammer rates100 and no ocarina sensor. Edit the existing
 `remake/child_zoras_domain.toml` exit only; the tracker rebuilds that same shared world.
@@ -281,7 +280,7 @@ The Boomerang opens the entrance switch but does no damage to them; the Slingsho
 ## Freestanding rupee routes (experimental)
 
 All109 identities have remake file/Hash bindings, not imported N64 rupee ordinals. Native-route
-observations were reported by Kareem on Longshot3.2.0; the conservative rules and their limits are in
+observations were reported by a player on Longshot3.2.0; the conservative rules and their limits are in
 the [route evidence](../plans/rounds/r24-rupees.md#final-native-route-observations-and-implementation-authorization--2026-11-30).
 
 - Field's nine waterfall-pool rupees need only child access, without a Scale.
@@ -305,7 +304,7 @@ the [route evidence](../plans/rounds/r24-rupees.md#final-native-route-observatio
 
 Reward choice does not change these routes. Every source admits the full floor/Time/song palette
 (songs only with `--songs anywhere`; the palette also holds the Boomerang, the Megaton Hammer and both ocarinas) on every surface class, including shallow
-and deep water, the river current, Dampé's race and the Lake letter pair. Kareem's five sessions
+and deep water, the river current, Dampé's race and the Lake letter pair. Five sessions
 supported the earlier rupee palette. The later world-pickup checks added the Fairy Ocarina, Boomerang
 and Megaton Hammer. Neither set of checks covers every source/reward pair.
 
@@ -340,7 +339,7 @@ the progressive names read by imported rules. Starting items and event grants al
 search; the remake has no free starting Fire Temple key. Sources: `plans/04-world-format.md`, Fixed
 or progressive items, Items/helpers/settings and Reachability; `src/clawshot/world/load.py`.
 
-**Progressive copies (Kareem, 2026-11-13; `plans/03-game-data.md` section 47).** Generated seeds
+**Progressive copies (2026-11-13; `plans/03-game-data.md` section 47).** Generated seeds
 always place the eight native chains of `src/clawshot/progressive.py` (`CHAINS`) as counted
 copies, with no setting: Progressive Hookshot, Strength, Scale, Wallet, Bomb Bag, Quiver,
 Slingshot and Magic. Only chests may hold a copy (other kinds cannot select a tier). Wherever a
@@ -362,13 +361,13 @@ A spell, the Lens or magic arrows open the native meter; at run time that makes 
 double meter, never an extra copy. A port must model these as counted chain items, not as their
 first tier's fixed item.
 
-**Destination-scoped grant evidence:** Din's Fire's played chest receipt releases only `Chest`
-(R25 PT2). It does not certify a scrub sale or Master Sword pedestal grant. The spell's ordinary
-NPC gift and its independently played Token destination retain their existing admission; the
-receipt restriction changes placement, not the spell's native magic-meter behavior.
+**Where Din's Fire can appear:** The spell was found in a chest during play. This doesn't
+allow it at a scrub sale or the Master Sword pedestal. It can still come from its usual gift
+or a Gold Skulltula, where it was checked separately. These limits affect placement, not how
+the spell opens the magic meter.
 
 Fixed strength levels **MAX-combine**, never add: Bracelet plus Silver is strength 2, not 3.
-**Played evidence (Kareem, 2026-11-12, 21:15):** switching ages with Silver/Golden Gauntlets
+**Played evidence (2026-11-12, 21:15):** switching ages with Silver/Golden Gauntlets
 does not replace child Link's Goron Bracelet; the child keeps it. The Bracelet is separate
 child equipment, not an adult downgrade predecessor. `downgrade_tier_exemptions` therefore
 excludes it from both the placement screen and finished-seed order replay.
@@ -413,7 +412,7 @@ both logic and native patches; do not copy the search assumption without that pa
 Sources: `plans/04-world-format.md`, Ages; `src/clawshot/world/search.py`;
 `src/clawshot/data/world/remake/sheik.toml`; `plans/playtest/answers.md`, R9-FREE-TRAVEL and
 R10-FIRST-PULL-FIXED. Open-mode early return and preserved escape/moat rewards passed on rc.7.
-Kareem reports the Hyrule Field day/night clock working as expected in his seeds (2026-11-21); the
+The Hyrule Field day/night clock reportedly worked as expected in later seeds (2026-11-21); the
 first-arrival lighting repair has not been checked separately in game. The earlier broader clock-pass claim was
 retracted in the [evidence review](../plans/rounds/r18-docs.md#review-corrections-after-3e31f160cb).
 See [settings](settings.md).
@@ -428,21 +427,21 @@ age-specific inventory and arrival time. Targets are physical safe anchors: chil
 Forest, adult Temple of Time, never the abstract `Root`. Generated and external placements are refused
 when the data's `softlock_verified_regions` certificate fails. Its evidenced scope covers the played
 Slingshot Room and Dampé traps, warp-only Colossus and the Crater centre/Fire-front component in
-**every seed** (Kareem, 2026-12-01), not the whole world.
+**every seed** (decision, 2026-12-01), not the whole world.
 Unscoped `audit(world, placements)` reports unresolved graph returns for triage; an absent ordinary
-edge is not physical-trap proof. Held warp songs count as returns indoors too (Kareem, played 2026-11-17),
+edge is not physical-trap proof. Held warp songs count as returns indoors too (played 2026-11-17),
 through the same age/instrument rules as normal travel. Farore's Wind ownership proves no saved escape point.
 
 **One-way arrivals.** Dampé's whole grave descent requires usable Hookshot before entry;
 neither race reward can supply it. There is no reverse race return, and the windmill climb uses Hookshot,
-not the N64 Song of Time. Ordinary windmill access from Kakariko is unchanged. Kareem's no-Hookshot
+not the N64 Song of Time. Ordinary windmill access from Kakariko is unchanged. The no-Hookshot
 check on Longshot rc.7 (2026-11-19) refused the race and faded back in front of Dampé, with normal
 movement and the existing warp back up usable. It did not return Link to the surface; newer seeds do (below).
 
 **Dampé's first race (0.2.9, played).** The first prize has no one-minute condition: finish the course
 and open its chest. Descent/admission still requires a usable Hookshot (either tier). The race stays available
 until `IsTreasureBoxOpen.16041366920820397198` is true, including old second-race saves and an unopened retry.
-After collection the native second race and its timed prize resume. Kareem played these paths on Longshot
+After collection the native second race and its timed prize resume. These paths were played on Longshot
 3.2.0 (2026-11-24), so the first chest now admits progression under the ordinary item-family restrictions.
 Without either tool, Dampé explains the requirement before race setup, then returns Link to the surface.
 [Native trigger chain and played evidence](../plans/rounds/r22-dampe.md).
@@ -455,14 +454,14 @@ neither. The Fairy keeps its
 independent Hammer entrance/return, with no free summit-side connection. This is not the Trail's
 bombable-rock rule.
 
-Kareem reached Goron City from the Bolero island with Hover Boots on Longshot 3.2.0 (2026-12-01).
-His first summit check had the rocks already broken. On 2026-12-02, on the unmodified game with restored
-rocks, he passed the standing left rock with Hover Boots **both ways**, broke it with a jumping Hammer
+A player reached Goron City from the Bolero island with Hover Boots on Longshot 3.2.0 (2026-12-01).
+The first summit check had the rocks already broken. On 2026-12-02, on the unmodified game with restored
+rocks, the player passed the standing left rock with Hover Boots **both ways**, broke it with a jumping Hammer
 hit followed by a nonfatal void-out to the takeoff side, and reported that the Fairy rock needs the Hammer.
-On 2026-12-03 he confirmed crossing after the break ("I jumped across and could access the other side
-fine"), then met the route in his own seed with the Hammer and no Goron Tunic: the void-out "wasn't a
+On 2026-12-03 the player confirmed crossing after the break ("I jumped across and could access the other side
+fine"), then met the route in the player's own seed with the Hammer and no Goron Tunic: the void-out "wasn't a
 problem", but breaking the rock and reaching the lower grotto before the heat ran out was.
-The Goron Tunic requirement is a conservative logic decision prompted by that heat report, not Kareem
+The Goron Tunic requirement is a conservative logic decision prompted by that heat report, not a
 ruling that the Tunic is physically mandatory. A Tunic-worn descent in a seed remains unplayed.
 The Hammer descent uses the model's damage-survival check. Released seeds use normal damage, so it
 imposes no extra item requirement. The standalone model's one-hit-KO branch is not a supported seed option.
@@ -484,7 +483,7 @@ The generator and tracker compile the same native rules for all new seeds, inclu
 
 New seeds also validate the incoming native era-change Kokiri Sword equipment candidate against pouch
 ownership before equipping it. An absent sword clears only that candidate; no item is granted and logic
-does not gain a sword from time travel. Kareem passed the child-return repair on Longshot rc.7
+does not gain a sword from time travel. The child-return repair passed on Longshot rc.7
 on 2026-11-19; this is not a claim that every equipment/age combination has been played.
 
 Experimental, default-off Master Sword shuffle requires Chest shuffle and free time travel.
@@ -516,14 +515,15 @@ Child Link can pass King Zora both ways after delivering Ruto's Letter. Fish is 
 not for the Fountain or the walk back. Coming from Lake Hylia can leave the River owl and the
 River-side Domain introduction for later. In new seeds, neither first visit nor a late diving win
 resets the quest from the Letter-reading step onward. The first prize and win record are unchanged.
-On Longshot 4.1.0, Kareem reproduced the blockage before the fix. With the fix he could pass
+On Longshot 4.1.0, a player reproduced the blockage before the fix. With the fix the player could pass
 after a late diving win, and the late child visit from the River also worked. Existing blocked
 saves are not repaired. On older seeds, take the River route and
 win the diving game **before** handing over the Letter
 ([story order and limits](../plans/rounds/r30-king-zora.md)).
 
 With dungeon rewards shuffled, the closed Door uses the three owned Stones rather than child boss
-completion, retaining the instrument/song/send-off prerequisites. Kareem opened it before Dodongo and
+completion. This version of the Door also checks ownership of the Ocarina of Time, the learned Song
+of Time and Impa's send-off. A player opened it before Dodongo and
 Jabu were done, with no escape/moat scene. With only Emerald and Ruby owned, the Door stayed closed
 and no opening scene played; the saved state confirmed the two Stones and closed Door. The first-pull
 shuffled reward and a medallion-count bridge below/at its count also passed. These are bounded checks, not a
@@ -557,52 +557,55 @@ requires Dodongo's completion and available night. Sources: `remake/child_hyrule
 `remake/child_market.toml`, `remake/child_temple_of_time.toml`;
 [native trace](../plans/03-game-data.md#46-round-14-child-story-and-field-music) and
 [clock audit](../plans/rounds/r16-time.md#rc7-played-results-and-clock-follow-up-2026-11-17).
-Kareem verified Saria before Darunia and the Step03 escape/reload controls on Longshot on
+Tests confirmed Saria before Darunia and the Step03 escape/reload controls on Longshot on
 2026-11-13; Bombchu Shop's entrance correction remains native-data evidence.
 
 **Richard and Cojiro.** In new seeds, Richard can be found at night once the world clock has started.
 Neither Zelda's Letter nor opening the Kakariko mountain gate is required. Richard's quest enables the owner's
 normal search schedule and the roaming dog without opening the mountain gate. For the first reward,
-any white dog following you will do. With the clock set to night on Longshot 4.1.0, Kareem
+any white dog following you will do. With the clock set to night on Longshot 4.1.0, a player
 found the owner at her search spot and got the reward once. In a separate development build
-he tried the white dog on the Market entrance road. The owner accepted it, the dog stopped
-following and the shuffled reward arrived. She refused a brown dog. She leaves after the reward, so Kareem
+the player tried the white dog on the Market entrance road. The owner accepted it, the dog stopped
+following and the shuffled reward arrived. She refused a brown dog. She leaves after the reward, so the player
 could not bring her a second white dog. Later rewards still require Richard.
 [Quest access](../plans/rounds/r30-story-gates.md) · [White dogs](../plans/rounds/r30-richard-white-dog.md)
-`Cojiro Access` also requires `Epona`: Kareem found in game that
+`Cojiro Access` also requires `Epona`: in play,
 woken adult Talon stays until Epona is freed from Ingo. Sources: `remake/child_market.toml`, `remake/gifts.toml`.
 
 **Song lessons and no-instrument safety.** Logic conservatively requires an Ocarina for all twelve
-`Dm_MelodyGet_*` checks: either instrument at either age. Kareem reproduced the old no-ocarina Minuet
-softlock and passed its Ocarina control on
-2026-11-18. On 2026-11-20 his [Minuet control](../plans/rounds/r19-scenes.md) (adult, Fairy Ocarina
-only, main build) played the native lesson and granted its Boomerang; the earlier issue #34 control had
-already played adult Sun's Song with Fairy selected and Time also owned
-([check13](../plans/rounds/r18-equipment.md#check13-acceptance-and-combined-integration)). Lessons therefore
-accept either instrument at either age. That dated lesson receipt stands on its own, apart from the ordinary
-song rules below. Age, story, source and weapon prerequisites stay.
+`Dm_MelodyGet_*` checks: either instrument at either age. On 2026-11-18, before the fix,
+a player got stuck at Minuet without an ocarina but could finish the lesson with one. On the
+morning of 2026-11-20, on Longshot 3.0.0 stable with the earlier main build, adult Link
+completed the [Minuet lesson](../plans/rounds/r19-scenes.md) with only the Fairy Ocarina and
+received the Boomerang. Earlier, adult Link played Sun's Song with the Fairy Ocarina selected
+while also owning the Ocarina of Time ([issue #34](../plans/rounds/r18-equipment.md#check13-acceptance-and-combined-integration)).
+Lessons accept either instrument at either age. The rules for playing songs outside lessons are
+separate. Age, story, source and weapon prerequisites still apply.
 Shuffled gifts retain the native lesson when either instrument has pouch stock.
 The post-lesson Impa send-off and Ice Cavern Water-quest event share the requirement; the moat Ocarina
 and Iron Boots chest rewards are given before their lessons, so those reward rules are not gated.
 The physical guard now replaces the lesson with a normal get only when **both instruments have zero
 pouch stock**, independently of age, selection or historical ownership. That fixes the former
 no-ocarina lesson-freeze known issue without relaxing the model's conservative instrument requirement.
-On Longshot 3.0.0 stable, 2026-11-20, the morning Minuet/Impa checks skipped lessons and gave
-Boomerang; Impa retained normal Hyrule Field dialogue. The separate `skip_saria_farewell` option gave
-correct item text and continued straight to Hyrule Field without the farewell movie; Saria's brief
-pop-in is cosmetic. The Minuet stock check passed at 14:16 with adult Fairy retaining the native lesson,
-then Boomerang, and zero stock of both instruments going straight to a normal get.
-Continue/re-entry was not reported; the play record distinguishes the accepted native-arm inference
-from its missing load lines ([scene checks](../plans/rounds/r19-scenes.md)).
+In the first version of the change that morning, Minuet skipped the lesson even with the Fairy
+Ocarina. Both Minuet and Impa gave the Boomerang without a lesson. Impa kept her usual Hyrule
+Field dialogue. With `skip_saria_farewell` on, Saria gave the correct item text and Link went
+straight to Hyrule Field without the movie. Saria briefly appeared on screen.
+With the corrected version on Longshot 3.0.0 stable (2026-11-20, 14:10–14:16), adult Link
+played the Minuet lesson with just the Fairy Ocarina and then got the Boomerang. With neither
+ocarina, he got the Boomerang immediately. The player
+didn't report reloading or returning. The [play record](../plans/rounds/r19-scenes.md#minuet-v2-played-pass-and-accepted-logger-gap)
+explains what was inferred from the lesson and saved reward rather than confirmed by the log.
 
 The fixed `Ocarina` alias MAX-combines Fairy tier1 and Time tier2; it is not a count of two progressive
-copies. Issue #34 showed that a later Fairy receipt can overwrite the native selected instrument while
-logic retains tier2. New outputs preserve Time selection after the genuine Fairy grant when Time is
-owned; stock, `IsGet` and source flags remain native. Kareem passed the child and adult checks on
+copies. Issue #34 showed that picking up the Fairy Ocarina later can change the selected instrument
+while logic still counts the Ocarina of Time. In new seeds, if Link already owns the Ocarina of
+Time, it stays selected when he gets the Fairy Ocarina. This doesn't change the inventory or
+the saved record of whether he got the item. The child and adult checks passed on
 Longshot rc.7 on 2026-11-19: adult Sun's Song worked and Time remained selected after Continue.
 **Adult Fairy Ocarina, Longshot 3.2.0, 2026-12-01/02.** On the unmodified game with a private edited adult
-save, Kareem took out a preselected Fairy Ocarina without owning Time. Sun's Song was recognized in
-Hyrule Field. He then played Epona's Song in Hyrule Field, Song of Storms at an unopened hole and
+save, a player took out a preselected Fairy Ocarina without owning Time. Sun's Song was recognized in
+Hyrule Field. The player then played Epona's Song in Hyrule Field, Song of Storms at an unopened hole and
 Zelda's Lullaby at a Great Fairy, each with its expected effect. Choosing a newly acquired Fairy from
 an empty instrument slot, the first adult return and a controlled day/night change were not played.
 Automated checks reached the Temple with Prelude and the Meadow with Minuet, the latter from indoors;
@@ -614,9 +617,12 @@ age, including puzzles, scene triggers, warps and safe escapes. No extra player 
 Song of Time blocks, Saria's Song at Mido, Scarecrow summons and gossip-stone fairies remain inferred,
 not played with an adult holding only Fairy. The sampled horse, Storms and Great Fairy responses do not
 prove every site. An early-Door seed can rely on an adult-Fairy warp escape not individually checked.
-Children and lesson rules are unchanged; the closed Door still requires Time itself.
+With dungeon rewards in their usual places, logic accepts either ocarina at the closed Door.
+[A player opened it](../plans/playtest/answers.md#L18) in one child visit on Longshot 4.1.0 with only
+the Fairy Ocarina, three stones and the Song of Time, after the escape and moat lesson.
+This did not test opening it earlier or without all three stones.
 [Played scope and remaining responses](../plans/rounds/r26-adult-fairy-ocarina.md#policy-nine-response-switches).
-Older outputs can still select Fairy after Time; this does not remove owned Time from the closed Door's item check.
+Older seeds can still select Fairy after Time. Logic counts the Ocarina of Time if owned, even when not selected.
 
 The independent adult-return proof retains compulsory child story events using the same
 count-cap test as items; optional history is excluded. Both early-door construction bounds include
@@ -709,7 +715,7 @@ The JSON is local generated output: **do not upload or distribute it**. The prod
 
 Age-usability source: `src/clawshot/generate/itembar.py`, `plans/03-game-data.md`, Item-bar assignment.
 Older-save child Bow failure/recovery: `plans/playtest/answers.md`, R8-SEED8-BOWLOCK/R9-LICHII.
-New-game prevention passed Kareem's Bow-first/Boomerang check on 2026-11-12
+New-game prevention passed the Bow-first/Boomerang check on 2026-11-12
 (`plans/rounds/r13-item-grants.md`); existing saves are unchanged.
 Do not reconstruct the complete search using only the progression-filtered `spheres`: include fixed
 rewards and the actual world/settings instead (`plans/04-world-format.md`, Reachability).
@@ -823,7 +829,7 @@ mechanism, and the spoiler is an offline description, not a live state feed.
 The native rupee catalog and world admission are separate. A `Rupee` world location must bind to
 one saved native source, with its exact file/Hash copies; eight position variants also require
 their audited float32 checksum. Neither coordinates nor imported N64 rupee ordinals are identities.
-All 109 native sources have catalog labels and source-Hash metadata. Kareem selected
+All 109 native sources have catalog labels and source-Hash metadata. The project lead chose
 [all 109 together](../plans/rounds/r24-rupees.md#selected-admission--all-109), not a partial
 data-backed subset. Per-spot route and delivery qualification still blocks admission.
 Selecting the option without admitted sources refuses output, never silently shuffles zero checks.

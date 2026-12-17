@@ -85,6 +85,22 @@ def test_unshuffled_previews_and_already_covered_altar_stay_native(tmp_path, wor
         assert after[file] == before[file]
 
 
+@pytest.mark.parametrize("owned", [False, True])
+def test_count_bridge_altar_names_the_instrument_for_its_closed_door(tmp_path, world, owned):
+    (tmp_path / "Mals").mkdir()
+    path = text.archive_path("Synthetic")
+    (tmp_path / path).touch()
+    seed = Seed(world, 1, Settings(bridge="stones", bridge_count=3, dungeon_rewards=owned), {}, [], [])
+    files = sarc.read(text.static_hint_changes(tmp_path, seed, items.load())[path](archive()))
+    message = shown(files, text.ALTAR_MESSAGES, text.ALTAR_LABEL)
+    assert ("either ocarina" in message) is not owned
+    assert ("the Ocarina of Time" in message) is owned
+    assert ("visit the moat" in message) is not owned
+    assert "Song of Time" in message and "Rainbow Bridge: own 3 Spiritual Stones." in message
+    if not owned:
+        assert not text.static_hint_changes(tmp_path, replace(seed, settings=Settings()), items.load())
+
+
 def test_diary_selection_is_stable_and_names_an_area_not_a_tier_or_check(tmp_path, world):
     # The later Graveyard copy sorts first; the stored logic spheres decide the clue.
     placements = {"KF Kokiri Sword Chest": "Progressive Hookshot", "Graveyard Dampe Race Hookshot Chest": "Hookshot"}

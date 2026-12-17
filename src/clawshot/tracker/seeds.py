@@ -531,11 +531,6 @@ def load_seed(path: str | Path, *, index: Callable[[], Mapping[str, Place]] | No
     generator = spoiler.get("generator") if isinstance(spoiler.get("generator"), str) else None
     reading = installed_version()
     same_version = generator == f"clawshot {reading}"
-    if generator and not same_version:
-        warnings.append(
-            f"This seed was made by {generator}; the tracker reads it with clawshot {reading}'s definitions. "
-            "Checks or flags that changed between versions may show wrongly."
-        )
 
     settings = spoiler.get("settings") if isinstance(spoiler.get("settings"), dict) else {}
     trade_mode = settings.get("shuffle_trade_items", "off")
@@ -602,15 +597,31 @@ def load_seed(path: str | Path, *, index: Callable[[], Mapping[str, Place]] | No
                 provisional=any(not entry.accepted for entry in track),
             )
         )
-    if untracked:
-        warnings.append(
-            f"Gifts read from the game's own flags need a seed made by clawshot {reading}; "
-            "this seed's gifts are read as before."
-        )
-    if unplaced:
-        warnings.append(
-            f"{unplaced} of the seed's checks are not in this version's world data; they show under {OTHER_AREA!r}."
-        )
+    if unplaced or untracked or (generator and not same_version):
+        if same_version:
+            note = f"This seed and tracker are both from Clawshot {reading}."
+        elif generator:
+            made = generator.replace("clawshot ", "Clawshot ", 1)
+            note = f"This seed was made with {made}. You're using Clawshot {reading}."
+        else:
+            note = f"This seed doesn't say which version made it. You're using Clawshot {reading}."
+        if unplaced:
+            count = "1 check" if unplaced == 1 else f"{unplaced} checks"
+            note += f" The tracker doesn't recognize {count}. Look under {OTHER_AREA!r}."
+        if untracked:
+            # Keep the gift warning identifiable by tracker.audit.
+            note += (
+                " For some gifts, we need a seed made by this version to tell from your save if you got them."
+                " Mark those gifts by hand if they still look open."
+            )
+        if same_version:
+            note += " This is a tracker problem. Please report it."
+        elif generator:
+            if not unplaced and not untracked:
+                note += " Checks that changed between versions may show the wrong status."
+            note += " Track this seed with the version that made it"
+            note += " to see those checks in their areas." if unplaced else "."
+        warnings.append(note)
     counts = _count(placements, places)
     digest = manifest.get("output_sha256")
     metadata = {

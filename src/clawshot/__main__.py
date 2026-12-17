@@ -151,7 +151,10 @@ def main(argv: list[str] | None = None) -> int:
         "--door-of-time",
         choices=("closed", "song_only", "open"),
         help=(
-            "closed: stones, Time ocarina/song (default); "
+            "closed (default): after Impa's send-off, finish the stone quests and moat scene, "
+            "then play the Song of Time on either ocarina; with shuffled dungeon rewards, "
+            "own all three stones and the Ocarina of Time instead of completing the quests "
+            "and moat scene, then play the song; "
             "song_only: after Zelda/Impa send-off, either ocarina and Time song; "
             "open: after Zelda/Impa send-off, no songs or stones"
         ),

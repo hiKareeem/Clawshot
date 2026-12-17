@@ -52,7 +52,7 @@ that output. Clawshot is not affiliated with or endorsed by Nintendo.
    and Longshot 3.x keep using `user`. [What Play copies and keeps](docs/seed-pack.md#longshot-4-play).
    Each Play follows that launcher-profile choice, including a seed you already started; it does not
    keep the first Longshot 4 version for that seed. To stay on 4.0.0, keep that version selected in
-   your current launcher profile. Recorded app Play checks used 4.0.0. On 4.1.0 with game version 1.1.1, Kareem
+   your current launcher profile. Recorded app Play checks used 4.0.0. On 4.1.0 with game version 1.1.1, a player
    checked Dampé's shuffled dig prize, Medigoron's full-wallet purchase and the Hyrule Castle quest text after
    skipping the owl introduction.
    **Emulator instead:** back up your normal saves, then **Copy to my emulator**, choose this game's
@@ -61,14 +61,14 @@ that output. Clawshot is not affiliated with or endorsed by Nintendo.
 **Longshot** is the continuation of Hookshot, where its top maintainers moved (Longshot README, introduction);
 Hookshot's GitHub repository has been offline since 2026-11-13. Get Longshot's launcher from
 **<https://longshot.magicbean.dev/download>** (project: <https://git.magicbean.dev/MagicBeanDev/Longshot>); it builds
-the game on your PC from your own dump. Kareem verified app Play on **Longshot v3.0.0-rc.2**
+the game on your PC from your own dump. A player confirmed app Play on **Longshot v3.0.0-rc.2**
 on 2026-11-13: the seed loaded with isolated saves, game options carried over, shuffled rewards matched,
-Xbox prompts displayed correctly, and progress survived reload. His later in-game checks ran on **Longshot 3.0.0**.
+Xbox prompts displayed correctly, and progress survived reload. Later in-game checks ran on **Longshot 3.0.0**.
 On **Longshot 3.2.0**, focused story-scene checks passed on 2026-11-25: the moat and Saria gave one Heart Piece
 and healed, and Talon's shuffled first prize worked without the milk prop or bottle wording. Not every runtime/item
 combination is played.
-On **Longshot 4.0.0**, Kareem made a new seed, started it through **Play**, saved and continued it,
-and the tracker followed his tested chests (2026-12-06, a Clawshot test build, not the published 0.3.8 download). Moving an existing
+On **Longshot 4.0.0**, a player made a new seed, started it through **Play**, saved and continued it,
+and the tracker followed the tested chests (2026-12-06, a Clawshot test build, not the published 0.3.8 download). Moving an existing
 Longshot 3 seed to 4 was tested by automated runs, not played by hand. On Linux the maintainers
 tested detection with sample folders for both layouts described above. They didn't start the game there.
 
@@ -81,9 +81,9 @@ Keyboard/mouse only: **gamepad and Steam Deck controller input are not done**.
 The [Tracker tab](docs/tracker.md) reads saved inventory and per-dungeon keys, with a compact OBS view.
 It also highlights the open checks that are in logic for what your save holds, for seeds made by the same
 Clawshot version, and lets you mark checks the save cannot show (shop items, a few gifts) as done; the OBS view
-shows neither. It reads many gifts from the game's own records: ten of them read as collected after Kareem got
-them in game. Kareem checked Darunia's gift and Zora's River bean readings on Longshot 3.2.0, and tested
-chests on 4.0.0. Other in-logic routes and manual marks remain unplayed ([tracker scope](docs/tracker.md)).
+shows neither. It reads many gifts from the game's own records: ten of them read as collected after the player got
+them in game. Tests covered Darunia's gift and Zora's River bean readings on Longshot 3.2.0 and
+chest tracking on 4.0.0. Other in-logic routes and manual marks remain unplayed ([tracker scope](docs/tracker.md)).
 
 <table>
   <tr>
@@ -143,12 +143,12 @@ that proves the model, not that every route has been verified in the game.
 With Gift and Token shuffle (Token is off in both presets), played bottle, Double Defense, Echo Gem and gold-rupee
 rewards may also reach Skulltulas. With Gift shuffle, eight gift items may also be found in chests: Light Arrows,
 Nayru's Love, Farore's Wind, the Echo Gem, Double Defense, Biggoron's Sword, an empty Bottle and Rupees (200).
-Kareem checked each one's model, text and use from a chest on Longshot 3.2.0 (2026-11-25); they still never go
+Tests covered each one's model, text and use from a chest on Longshot 3.2.0 (2026-11-25); they still never go
 to Scrubs. Fixed Deku Stick (20) and Nut (30) capacity upgrades may go to Scrubs, chests and, with Token shuffle,
 Skulltulas: both were played from chests, and both from Skulltulas (the Nut upgrade earlier, on Longshot rc.3).
 
-**Confirmed with Gift shuffle:** Kareem confirmed the first two Bowling rewards and the normal first
-prize at both galleries. He also saw the repeat rupee at the child gallery and the third Bowling win.
+**Confirmed with Gift shuffle:** in-game checks covered the first two Bowling rewards and the normal first
+prize at both galleries. The player also saw the repeat rupee at the child gallery and the third Bowling win.
 Later wins retain the usual rupee payouts; the adult gallery repeat was not part of that check
 ([minigame play records](plans/playtest/answers.md)). Expert galleries stay unshuffled: each perfect
 expert win, including the first, pays the usual wallet rupees: Market 30, Kakariko 70.
@@ -156,7 +156,7 @@ expert win, including the first, pays the usual wallet rupees: Market 30, Kakari
 **In every seed, the Lost Woods ocarina memory game's first won round gives its prize once**, whether
 shuffled or the vanilla Heart Piece; later sessions retain native payouts. The separate **Bag bombs without the
 Bracelet** option is off by default; it keeps the Bomb Bag requirement and leaves Bomb Flowers
-unchanged. Kareem played both on Longshot 3.2.0 (2026-11-25), including after a reload
+unchanged. Both were played on Longshot 3.2.0 (2026-11-25), including after a reload
 ([recent checks](#recent-in-game-checks), [play record](plans/rounds/r22-games.md)).
 
 **With Gift shuffle:** the child Market Potion Shop bottle tutorial and Dampé's graveyard
@@ -173,7 +173,7 @@ with the correct appearance; normal fees still apply.** He gives directions when
 go to the Royal Tomb, face out, and dig just past the middle grave in the first row of seven.
 Without Gift shuffle the prize is the vanilla Piece of Heart; an excluded shuffled check gives
 its assigned non-progression reward. Other soils and later digs retain ordinary results.
-Kareem checked the directions, an unshuffled Piece of Heart and an ordinary result after Save and Continue
+Tests covered the directions, an unshuffled Piece of Heart and an ordinary result after Save and Continue
 on Longshot 4.0.0 (2026-12-08). Earlier Boomerang and Megaton Hammer appearances passed on 4.0.0;
 song appearances and the remaining interruption/payment cases are not played ([digging coverage](plans/rounds/r29-digging.md#played-results-on-the-shipped-flow)).
 On Longshot 4.1.0 with game version 1.1.1, the shuffled Boomerang rose without the Piece of Heart glow.
@@ -184,7 +184,7 @@ bottle with Blue Potion for 100 rupees; the carpet seller sells Bombchus; Medigo
 replacement Knife only after it breaks. Granny's Blue Potion is replaced by **Rupees (5)** in
 the shuffled pool. Medigoron needs no wallet upgrade. Reach the carpet seller from the Fortress
 side with Hover Boots or Longshot, or the existing opt-in Wasteland crossing trick.
-Kareem passed the purchases, saved returns and repeat sales on Longshot 3.2.0 (2026-11-27);
+In-game checks confirmed the purchases, saved returns and repeat sales on Longshot 3.2.0 (2026-11-27);
 the intact-Knife “come back if it breaks” line is not another purchase offer.
 On Longshot 4.1.0 with game version 1.1.1, Medigoron took 200 rupees from a full wallet, then the shuffled
 rupee reward paid out and the sale did not repeat. The carpet seller's equivalent full-stock purchase was not played.
@@ -197,7 +197,7 @@ The 10- and 40-token reward swaps have been observed; the separate 100-token opt
 The Door of Time's earlier song-only and open modes passed a first door/sword-pull check.
 Both wait for Field-arrival clock state and Zelda/Impa's real send-off. The open-mode gate and
 later escape/moat order repair and immediate child-return clock clear passed on Longshot rc.7.
-Kareem reports the Hyrule Field day/night clock working as expected in his seeds since then (2026-11-21); the
+The Hyrule Field day/night clock reportedly worked as expected in later seeds (2026-11-21); the
 first-arrival lighting repair has not been checked separately in game. For new seeds; no save-repair or older-seed compatibility guarantee.
 
 Cows remain **research only; nothing shipped** ([cow research](plans/rounds/r19-cows.md)).
@@ -230,12 +230,12 @@ playthrough has been played.
 All eight upgrade chains—Hookshot, strength, scale, wallet, bomb bag, quiver,
 slingshot bag and magic—are always progressive. Copies are chest-only; the get-item
 name/text and grant follow the selected tier, while the rising model stays the base.
-On Longshot rc.2 (2026-11-13), Kareem passed Mido's Hookshot→Longshot and Silver→Golden Scale chests, then a
+On Longshot rc.2 (2026-11-13), tests passed for Mido's Hookshot→Longshot and Silver→Golden Scale chests, then a
 separate-chest retest of every remaining top tier ([progressive-chest record](plans/rounds/r14-progressive.md));
 not every collection order or pickup combination has been played.
 
 **Progressive Bomb Bags:** In new seeds, the first chest upgrade with no bag gives capacity for
-20 bombs, not 30. On Longshot 4.1.0, Kareem saw the small bag, the correct message and 20 on the
+20 bombs, not 30. On Longshot 4.1.0, the player saw the small bag, the correct message and 20 on the
 item screen. This does not repair earlier seeds or saves.
 
 Experimental [paired dungeon mouths](docs/settings.md#dungeon-entrances-experimental) are off by default:
@@ -252,11 +252,11 @@ plus the linked play records, and [playtest answers](https://github.com/hiKareee
 
 **Longshot 4.0.0 (2026-12-08 and 09):**
 
-- **Great Fairy prices and appearance:** Kareem's visit to Ganondorf's Castle with a fixed fee of
+- **Great Fairy prices and appearance:** a test visit to Ganondorf's Castle with a fixed fee of
   10 asked for 10 and took 10; a Heart Container arrived without a late card or the false Double
   Defense outline, and control returned. Other fees, fountains and rewards remain unplayed
   ([8 December visit](plans/rounds/r29-fairy-fees.md#human-fixed-10-row--played)).
-- **Fortress jail keys (experimental):** Kareem tried the same two pickups in the same order on
+- **Fortress jail keys (experimental):** a player tried the same two pickups in the same order on
   released and repaired versions. The released version ended 20 rupees short; the repaired one
   paid the expected total, with one key held in both. Which pickup lost the 20 rupees is unknown.
   The original report of a reward that never appeared was not reproduced on either version
@@ -264,10 +264,10 @@ plus the linked play records, and [playtest answers](https://github.com/hiKareee
 
 **Longshot 4.0.0 (2026-12-06), a Clawshot test build, not the published 0.3.8 download:**
 
-- **Play and the tracker:** Kareem made a new seed, started it in a window, saved and continued through Play.
-  The tracker followed his tested chests. Moving a Longshot 3 seed and Linux Play remain unplayed by hand.
-- **After a graphics driver update:** Play asked him to open the Longshot Launcher. After its preparation
-  finished and he started the game there once, Play worked again. Clawshot started no build.
+- **Play and the tracker:** a player made a new seed, started it in a window, saved and continued through Play.
+  The tracker followed the tested chests. Moving a Longshot 3 seed and Linux Play remain unplayed by hand.
+- **After a graphics driver update:** Play asked the player to open the Longshot Launcher. After its preparation
+  finished and the player started the game there once, Play worked again. Clawshot started no build.
 
 **Longshot 4.0.0 (2026-12-07 and 08):**
 
@@ -293,7 +293,7 @@ In-game checks are credited to the people who reported them.
 
 **Longshot rc.7 (2026-11-19):**
 
-- **New seeds fix the free child sword on returning from adult.** Kareem passed the return check on Longshot rc.7.
+- **New seeds fix the free child sword on returning from adult.** The return check passed on Longshot rc.7.
 - **Mirror Shield scrub purchase (#33):** the adult purchase finishes instead of leaving Link in the get-item pose.
 - **40-token reward (#11):** the shuffled reward check passed; not every House threshold was played.
 - **Dungeon map/compass display:** the display check passed, not every source/target combination.
@@ -307,7 +307,7 @@ In-game checks are credited to the people who reported them.
   passed, including adult Sun's Song and Continue. Adult Sun's Song also worked with Fairy in the control,
   with Time also owned. The separate lesson-handoff checks are recorded below.
 - **Mido still checks sword and shield after an early Zelda visit.** The repaired passage and Deku Tree mouth
-  stayed open after reloading in Kareem's check.
+  stayed open after reloading in testing.
 - **Dampé will not start a race without Hookshot or Longshot.** The no-Hookshot check faded back in front of
   Dampé, with normal movement and the existing warp back up usable; it did not return Link to the surface.
   Newer seeds do return him to the surface (Longshot 3.2.0, below).
@@ -341,7 +341,7 @@ In-game checks are credited to the people who reported them.
   The Ocarina of Time stays the one you play, also after Save and Continue.
   Saria's farewell, Zelda's escape and the moat looked as before.
 - **Megaton Hammer:** one Hammer hit destroys a ground Beamos. Logic now also counts the adult's Hammer for cracked
-  walls, boulders and bomb grottos, which Kareem broke with it in game, and as an adult weapon. King Dodongo, the
+  walls, boulders and bomb grottos, all broken with it in play, and as an adult weapon. King Dodongo, the
   Shadow Temple's skull pots and webs, eye switches, Bomb Flowers and the bosses keep their usual requirements
   ([logic reference](docs/logic.md)).
 - **Ganon's trials:** count 1 end to end and count 2's first trial (see At a glance).
@@ -364,13 +364,13 @@ In-game checks are credited to the people who reported them.
   their tunics; Goron City's doors still opened.
 - **Gift items and capacities in chests:** the eight gift items listed under Status, and the Deku Stick and Nut
   capacity upgrades, showed the right model and text and worked from chests. The Stick upgrade also worked from a
-  Skulltula: Kareem left its first drop, reset the area and picked up the next one once.
+  Skulltula: the player left its first drop, reset the area and picked up the next one once.
 - **Ocarinas handed over by an NPC:** both ocarinas, won at the child Market Shooting Gallery, showed their model
   and text and were owned and selected afterwards. New seeds always build the model these hand-overs need.
 - **Mirror Shield:** reflecting a Beamos's beam back at it destroys it; logic counts this
   ([logic reference](docs/logic.md)).
-- **Potion shop:** in Kareem's tests with no potion-shop change, the Kakariko Potion Shop sold a shuffled Deku
-  Shield and both tunics. His earlier report of a shield that would not sell there was not reproduced, and no
+- **Potion shop:** in tests with no potion-shop change, the Kakariko Potion Shop sold a shuffled Deku
+  Shield and both tunics. The earlier report of a shield that would not sell there was not reproduced, and no
   potion-shop fix is included (see Known issues).
 - **Jabu-Jabu's Compass chest:** opened both with Ruto carried into the room and with her left outside.
 - **Lake Hylia tree vines:** the wall that blocks the hook at the upper vines now stays only until you own the
@@ -401,11 +401,11 @@ In-game checks are credited to the people who reported them.
   ([Poe scope](docs/settings.md#big-poe-count-experimental)).
 - **Extra hints:** Malon's invitation and one repeat, Dampé's diary, the Open Door altar and the frogs'
   first-prize offer were read without reported clipping. This does not qualify every branch or language
-  ([reading receipt](plans/rounds/r25-hints.md)).
+  ([what the player read](plans/rounds/r25-hints.md)).
 
 **Longshot 3.2.0 (2026-12-01 to 03):**
 
-- **Adult Fairy Ocarina:** on the unmodified game with a private edited save, Kareem took out the
+- **Adult Fairy Ocarina:** on the unmodified game with a private edited save, a player took out the
   preselected Fairy without owning Time. Sun's Song was recognized; Epona's Song, Song of Storms at an
   unopened hole and Zelda's Lullaby at a Great Fairy gave their expected effects. Automated checks reached
   the Prelude and Minuet destinations; these were not human play checks. Other song responses and
@@ -413,11 +413,11 @@ In-game checks are credited to the people who reported them.
   ([song evidence](plans/rounds/r26-adult-fairy-ocarina.md#policy-nine-response-switches)).
 - **Crater paths:** Hover Boots reached Goron City from the Bolero island. With restored rocks, Hover
   passed the left grey boulder both ways; a jumping Hammer hit broke it with a void-out to the takeoff side.
-  Kareem later confirmed crossing after the break. New-seed logic counts adult usable Hover Boots both ways;
+  A later test confirmed crossing after the break. New-seed logic counts adult usable Hover Boots both ways;
   the summit-side Hammer descent also requires the Goron Tunic.
   The separate Great Fairy rock still needs the Hammer ([logic and limits](docs/logic.md)).
-- **World pickups:** on Longshot 3.2.0, BBender tested these pickups during development. Kareem separately
-  checked Hammer use and reload at one rupee spot and Boomerang use at one boss heart; he did not verify
+- **World pickups:** on Longshot 3.2.0, these pickups were tested during development. A second player
+  checked Hammer use and reload at one rupee spot and Boomerang use at one boss heart; that test did not cover
   the Boomerang reload or blue warp. Full fanfare was seen at the listed Fairy/song source pairs, not every
   combination. Saria's tested farewell had no standard full get; Impa's tested unshuffled lesson looked
   unchanged. Existing farewell-skip and instrument-stock rules still apply
@@ -425,7 +425,7 @@ In-game checks are credited to the people who reported them.
 
 **Longshot 3.2.0 stable (2026-12-06), published 0.3.7 download:**
 
-Kareem checked the tracker with prepared saves and the unmodified game, and checked the link in OBS itself:
+A player checked the tracker with prepared saves and the unmodified game, and checked the link in OBS itself:
 
 - **Darunia's gift:** after the gift and a save, **Darunia's Dance** read **Collected (your save)**;
   Dodongo's Cavern's west alcove chest moved to in logic, without **Tracker adjustment**
@@ -455,10 +455,10 @@ older automated visits into hand play or qualify Zora's Fountain, Desert Colossu
 ### Known issues
 
 - **Mido on the path after Gohma.** With **Shorten the Great Deku Tree's story after Gohma (experimental)**
-  off, the path conversation is unchanged. The new optional path cut has not yet been tried in game
-  and does not change Mido's schedules. Kareem played on Longshot 4.1.0 with the option on,
-  before this path cut existed. Once, after Link had visited Zelda while the forest was still closed,
-  Mido spoke from off screen.
+  on, a short fade replaces the path conversation with Mido, Saria and Navi; this was played on
+  Longshot 4.1.0. With it off, the conversation is unchanged. Before the path cut existed, on a save
+  where Link had already visited Zelda but the forest was still closed, Mido once spoke from off screen
+  with the option on.
   The cause is unknown.
 
 - **Fortress jail keys (experimental): leave it off for new seeds unless you accept the risk.**
@@ -477,7 +477,7 @@ older automated visits into hand play or qualify Zora's Fountain, Desert Colossu
   Launcher 2.0/Longshot 4.0.0 installation and again after Launcher 2.1.0 and an unbuilt 4.1.0
   were installed; it selected the profile's 4.0.0. The reporting player's folders were unavailable.
   Those detection checks do not establish app Play on Launcher 2.1 or Longshot 4.1.0. Recorded app Play checks
-  used 4.0.0. Kareem played the Dampé, Medigoron and owl-skip quest checks on 4.1.0 with game version 1.1.1.
+  used 4.0.0. Play covered the Dampé, Medigoron and owl-skip quest checks on 4.1.0 with game version 1.1.1.
   Other real folder layouts and differing profile/default choices remain unplayed.
   The seed's save and settings files are kept. Its Longshot version, language, upscaler and game copy follow your current launcher profile each time you press Play.
 - **Great Fairy prices and Courage appearance:** only a fixed fee of 10 and a Heart Container
@@ -491,7 +491,7 @@ older automated visits into hand play or qualify Zora's Fountain, Desert Colossu
   mid-dig and later-night tours remain unplayed. The final unshuffled test covered Save/Continue
   after the award, not every interruption or decline/retry branch.
 - **Crater safety limits:** the summit-side Hammer descent is counted only with the Goron Tunic.
-  The Tunic condition is a conservative logic decision after Kareem's no-Tunic heat report.
+  The Tunic condition is a conservative logic decision after the no-Tunic heat report.
   The descent wearing the Tunic in a seed and the bean exits remain unplayed.
   Adult Hover Boots pass the left rock both ways, but the Great Fairy still needs the Hammer.
   Bolero's separate arrival guard is unchanged ([logic and limits](docs/logic.md)).
@@ -504,7 +504,7 @@ older automated visits into hand play or qualify Zora's Fountain, Desert Colossu
 - **A shuffled shield on a potion-shop shelf may not sell;** buy it at another shop.
 - **Saves started with older builds:** after an age-unusable item pickup, Save and Continue before using
   other items; changing areas does not clear the old item-bar jam. Newly generated seeds initialize an empty
-  nut slot (0/20). Kareem verified child Bow first, then Boomerang use without a reload on 2026-11-12.
+  nut slot (0/20). A test confirmed child Bow first, then Boomerang use without a reload on 2026-11-12.
   Existing saves are not modified. `play-note.md` lists age-locked rewards but reveals item locations.
 - **Trading items share one displayed slot.** An adult trade item can hide the child's Cucco; Save and Continue
   does not fix that. Wake Talon and show Zelda's Letter before taking Anju's adult Pocket Egg. Newly generated
@@ -522,7 +522,7 @@ older automated visits into hand play or qualify Zora's Fountain, Desert Colossu
   Hookshot mod. Packs built before 2026-11-10 used Hookshot's older overlay loading
   (`HOS_FS_OVERLAY`), which now crashes at start-up; rebuild the pack from current source.
 - **Hookshot 2.1.0 text icons:** while a seed is loaded, ordinary text shows Switch buttons instead of
-  your controller's. **Longshot v3.0.0-rc.2 kept Xbox button prompts** during Kareem's app check
+  your controller's. **Longshot v3.0.0-rc.2 kept Xbox button prompts** during the app check
   on 2026-11-13. Longshot merges button-prompt sizes into the mod's size table (Longshot README, *Mods*).
   The ocarina note interface is drawn separately.
 - A Market guard-house crash on Hookshot 2.0.11 matched upstream Hookshot issue #1112 (Hookshot's GitHub
@@ -557,8 +557,8 @@ profile and explicitly enable the seed as a local mod through the launcher's **M
 On [Longshot 3.x](docs/seed-pack.md#longshot-manual-mods-route), manual loading uses your normal saves:
 back them up first.
 
-Hookshot, Longshot 3.x app Play and Lichii have recorded loading/play results. On Longshot 4.0.0, Kareem
-started, saved and continued a new seed through app Play. On Longshot 4.1.0 with game version 1.1.1, Kareem
+Hookshot, Longshot 3.x app Play and Lichii have recorded loading/play results. On Longshot 4.0.0, a player
+started, saved and continued a new seed through app Play. On Longshot 4.1.0 with game version 1.1.1, the player
 checked Dampé's shuffled dig prize, Medigoron's full-wallet purchase and the Castle quest text after skipping
 the owl introduction. Other emulator/console layouts remain unverified
 in game. Use current mod-loading instructions, not an older overlay launcher. Keep packs separate and preserve saves.
@@ -604,10 +604,10 @@ For logic ports and trackers: [logic reference](https://github.com/hiKareeem/Cla
 
 ## Development and contributions
 
-Kareem directs AI coding agents that implement Clawshot. Automated tests check formats, logic and
-output; Kareem performs the in-game checks. A behavior change is not called working in game until
-he has observed it; built and untested work is labelled above. Contributions from people are welcome.
-Kareem and his co-owner decide scope and merge changes.
+The project lead directs AI coding agents that implement Clawshot. Automated tests check formats, logic and
+output; the lead performs the in-game checks. A behavior change is not called working in game until
+the lead has observed it; built and untested work is labelled above. Contributions from people are welcome.
+The two project owners decide scope and merge changes.
 
 Read [CONTRIBUTING.md](https://github.com/hiKareeem/Clawshot/blob/main/CONTRIBUTING.md)
 for licensing, source restrictions, checks and evidence to

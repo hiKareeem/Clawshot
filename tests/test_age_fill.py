@@ -130,9 +130,16 @@ def test_closed_door_kit_keeps_both_compulsory_child_prerequisites():
     assert inventory["Met Child Zelda"] == 1
     assert inventory.get("Progressive Strength Upgrade", 0) == 0
 
+    # Withhold Time completely. Fairy must suffice for both the pull and the independent return proof.
+    without_time = {name: item for name, item in result.placements.items() if item != "Ocarina of Time"}
     complete = Search.child_only(world)
-    complete.collect_spheres(result.placements)
+    complete._count_caps = {"Ocarina": 1}
+    complete.collect_spheres(without_time)
     assert complete.holds(world.age_pull_event)
+    assert complete.counts["Fairy Ocarina"] == 1 and inventory["Ocarina"] == 1
+    proof = Search(world)
+    proof.collect_spheres(without_time)
+    assert proof.holds(world.age_pull_event) and proof.return_safe(without_time)
     for omitted in ("Goron Bracelet", "Met Child Zelda"):
         # Use the same count-cap oracle as mandatory_pull_inventory: the omitted
         # prerequisite cannot be reacquired elsewhere during the child prefix.

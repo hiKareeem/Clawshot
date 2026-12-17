@@ -81,10 +81,8 @@ def test_time_block_rollback_does_not_change_door_traversal(mode):
     altar = next(e.rule for e in world.regions["Temple of Time"].exits if e.target == "Beyond Door of Time")
     fairy = {"Ocarina": 1, "Song of Time": 1, "Met Child Zelda": 1, "Field Owl Arrival": 1}
     assert not world.locations["Ice Cavern Room 8 Chest (TBox_Rupee_Red)"].rule(fairy, ADULT, ALL_TIMES)
-    if mode == "song_only":
-        assert altar(fairy, ADULT, ALL_TIMES)
-        assert altar(fairy, CHILD, ALL_TIMES)
-    else:
-        stones = {"Kokiri Emerald": 1, "Goron Ruby": 1, "Zora Sapphire": 1}
-        assert not altar(fairy | stones, ADULT, ALL_TIMES)
-        assert altar(fairy | stones | {"Ocarina": 2}, ADULT, ALL_TIMES)
+    if mode == "closed":
+        fairy.update({"Kokiri Emerald": 1, "Goron Ruby": 1, "Zora Sapphire": 1})
+    for age in (CHILD, ADULT):
+        assert altar(fairy, age, ALL_TIMES)
+        assert altar(fairy | {"Ocarina": 2}, age, ALL_TIMES)
