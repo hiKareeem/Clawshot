@@ -456,20 +456,27 @@ def test_preset_focus_does_not_steal_the_first_heart_click(browser_page, tmp_pat
     with running_server(app) as server:
         page.goto(server.origin + server.prefix + "#settings")
         page.locator("#release-consent-no").click()
-        page.locator(".saved-preset-load").click()
+        row = page.locator(".saved-preset")
+        with page.expect_response("**/api/load-preset") as loaded:
+            row.locator(".saved-preset-load").click()
+        assert loaded.value.ok
         hearts = page.locator("#setting-starting_hearts")
         playwright.expect(hearts).to_have_value("3")
         inventory = page.locator('[data-fold="Starting inventory"] > summary')
-        inventory.click()
-        overwrite = page.get_by_role("button", name=re.compile("^Overwrite preset"))
+        # The fold is also near the scroll limit. Isolate the mouse transition under test.
+        inventory.press("Enter")
+        increase = page.get_by_role("button", name="Increase Extra starting hearts")
+        playwright.expect(increase).to_be_visible()
+        overwrite = row.get_by_role("button", name=re.compile("^Overwrite preset"))
         overwrite.click()
-        page.locator("#preset-confirm-yes").click()
+        with page.expect_response("**/api/save-preset") as saved:
+            page.locator("#preset-confirm-yes").click()
+        assert saved.value.ok
         playwright.expect(overwrite).to_be_focused()
 
         # Scroll without changing focus. A locator click could scroll again or retry a moving target.
         panel = page.locator(".main-panel")
         panel.evaluate("el => el.scrollTop = el.scrollHeight")
-        increase = page.get_by_role("button", name="Increase Extra starting hearts")
         playwright.expect(increase).to_be_in_viewport(ratio=1)
         box = increase.bounding_box()
         page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
