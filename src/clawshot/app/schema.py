@@ -199,6 +199,10 @@ def validate(
         except ValueError as error:
             # Keep rule refusals (for example an unavailable shuffle), not codec diagnostics.
             cause = error.__cause__
+            if isinstance(cause, TypeError) and "unexpected keyword argument" in str(cause):
+                # An intact string naming a setting this version does not have: say which, not "paste again".
+                unknown = str(cause).rsplit("argument", 1)[-1].strip(" '\"")
+                raise ValueError(f"unknown settings: {[unknown]}") from error
             if cause is None or isinstance(
                 cause, (binascii.Error, zlib.error, UnicodeError, json.JSONDecodeError, TypeError)
             ):

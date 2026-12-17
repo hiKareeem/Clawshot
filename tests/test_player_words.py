@@ -29,7 +29,7 @@ def test_hint_scan_catches_tester_names_in_rendered_location_and_item_aliases(mo
     spot = "Kareem's Rupee"
     item = "BBender's Boomerang"
     monkeypatch.setitem(names.rupee_labels(), SPOT, spot)
-    monkeypatch.setattr(names, "item_names", lambda: {"Boomerang": item})
+    monkeypatch.setattr(names, "item_names", lambda *args, **kwargs: {"Boomerang": item})
 
     [hint] = spoiler(rupee_case("random"))["hints"]
     assert spot in hint["text"] and item in hint["text"]
