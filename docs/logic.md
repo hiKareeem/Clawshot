@@ -619,9 +619,11 @@ Song of Time blocks, Saria's Song at Mido, Scarecrow summons and gossip-stone fa
 not played with an adult holding only Fairy. The sampled horse, Storms and Great Fairy responses do not
 prove every site. An early-Door seed can rely on an adult-Fairy warp escape not individually checked.
 With dungeon rewards in their usual places, logic accepts either ocarina at the closed Door.
-[A player opened it](../plans/playtest/answers.md#L18) in one child visit on Longshot 4.1.0 with only
+[A player opened it](../plans/playtest/answers.md#L18) as a child on Longshot 4.1.0 with only
 the Fairy Ocarina, three stones and the Song of Time, after the escape and moat lesson.
-This did not test opening it earlier or without all three stones.
+In a second game, a player went from Zelda’s escape through a green rupee at the moat and the
+usual lesson to opening the Door and pulling the Master Sword, still with only the Fairy Ocarina.
+Neither visit tested opening it earlier or without all three stones.
 [Played scope and remaining responses](../plans/rounds/r26-adult-fairy-ocarina.md#policy-nine-response-switches).
 Older seeds can still select Fairy after Time. Logic counts the Ocarina of Time if owned, even when not selected.
 

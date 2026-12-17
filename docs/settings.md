@@ -73,7 +73,7 @@ data. Otherwise in-logic is off with the reason shown and item tracking continue
 
 ## Saved presets and updates
 
-On **Settings**, choose **Save these settings…**, give the preset a name, then **Save preset**.
+On **Seed settings**, choose **Save these settings…**, give the preset a name, then **Save preset**.
 Your saved presets appear beside **Defaults** and **Recommended**. Choose a name to load it;
 **Overwrite** replaces that preset with your current validated choices, and **Delete** removes
 only the preset. Both ask first. Names are case-insensitive, up to 80 characters; the two built-in
@@ -100,7 +100,7 @@ plain labels and readable values, without JSON notation.
 
 Settings strings still include their generator version. **Apply** and **Enter a shared seed**
 keep exact-version checks; they do not silently translate an old seed recipe.
-To reuse choices from an older string, paste it in **Settings** and choose
+To reuse choices from an older string, paste it under **Seed settings → Share settings** and choose
 **Use these settings in this version**. The same report explains anything that could not carry.
 **The same seed number will make a different seed than the old version did.**
 This action does not change your seed number, start generation or rewrite any existing seed.
@@ -551,8 +551,10 @@ Choose held trade items in the **RB quick-select strip** (By Type or Recently
 Selected); the Items grid does not expand or borrow native equipment cells.
 Recipients retain their actual-item, age and access requirements. English get
 messages and captions are adjusted in USen/EUen only. Adult and both-family
-requests are refused. The child chest-Cucco/Talon and guard-bribe rows passed on
-Longshot 4.1.0 on 16 December 2026; see the
+requests are refused. On 16 December 2026 on Longshot 4.1.0, a player found the Cucco
+in a chest, woke Talon and kept Zelda’s Letter. In another visit the guard first refused,
+then opened the gate for 10 rupees after Link was caught. The player kept both items.
+The gate was still open after continuing that time, but don’t count on it staying open. See the
 [played scope and limits](../plans/rounds/r31-trade-cucco.md).
 
 The Gerudo Membership Card stays at the captain under every preset and setting, never in the
@@ -629,7 +631,11 @@ Automated checks reached the Prelude and Minuet destinations, not every warp esc
 Saria's Song at Mido, Scarecrow summons, gossip-stone fairies and choosing a newly acquired Fairy from
 an empty instrument slot remain unplayed. A controlled day/night change was not separately checked
 ([song evidence](../plans/rounds/r26-adult-fairy-ocarina.md#policy-nine-response-switches)).
-A player opened the closed Door on Longshot 4.1.0 with only the Fairy Ocarina, all three stones and the Song of Time after Zelda's escape and the moat lesson. Shuffling dungeon rewards changes the Door: it checks for the Ocarina of Time itself.
+A player opened the closed Door on Longshot 4.1.0 with only the Fairy Ocarina, all three stones
+and the Song of Time after Zelda's escape and the moat lesson. On a separate visit, a player got
+a green rupee at the moat, learned the Song of Time, opened the Door and pulled the Master Sword
+without ever getting the Ocarina of Time. Shuffling dungeon rewards changes the Door: it checks
+for the Ocarina of Time itself.
 The separate [scene handoff](#scene-handoffs-experimental) handles zero stock of both instruments.
 Existing seed folders and saves are not repaired.
 
@@ -637,7 +643,8 @@ Existing seed folders and saves are not repaired.
 
 Age restrictions govern **use**, not ownership. There is no blanket matching-age placement rule.
 Native shops still refuse child tunic purchases; unsupported shelf displays and the
-boss-heart/floor palette remain restricted. Trade-cell items stay vanilla.
+boss-heart/floor palette remain restricted. Trade items stay in their usual places unless you
+turn on **Child trade items**, which shuffles the Cucco and Zelda’s Letter.
 
 In new seeds, a scrub adds the shield to your inventory, waits one frame and then resumes the
 usual steps to finish the sale, even if Link can't equip a shield. This covers adult Link owning only the Deku Shield
@@ -905,9 +912,10 @@ Nothing and another player's item show Zelda's Letter, as Link's get pose does. 
 and place, so a big item can clip or sit oddly: that is intended. Link's hold at the moat is the exception: he holds
 the item by the centre of its model. It spins only where the scene spins its item (the Light Arrows scene), never
 idles, and it cannot be picked up: the grant is unchanged. The moat's water
-object stays the pickup and only changes its look. Scenes whose item never moves (Darunia's Bracelet, Zelda's Letter,
-the Claim Check) and played instruments (Saria's own ocarina, Sheik's harp, Link's ocarina in song lessons) keep
-their models. Whatever the setting, Saria's bridge farewell shows a single ocarina; the unmodified game draws a second
+object stays the pickup and only changes its look. The scenes for Darunia’s Bracelet and the Claim Check,
+the scene for Zelda’s Letter with child trade off, and played instruments (Saria's own ocarina,
+Sheik's harp, Link's ocarina in song lessons) keep their models. Whatever the setting, Saria's bridge
+farewell shows a single ocarina; the unmodified game draws a second
 one there before Gohma.
 
 Whatever the setting, these texts name the given item when a check is shuffled and gives another item: the get window

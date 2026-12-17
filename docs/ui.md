@@ -10,7 +10,8 @@ Keep its terminal open while playing with the menu. Nothing requires administrat
 The starter first uses uv already on your PATH or in the app's `.tools` folder. If missing, it
 announces a one-time download of pinned uv 0.13.7 from its official GitHub release, checks the
 embedded SHA-256 before extracting/executing, and keeps it inside `.tools`. It changes no PATH,
-profile or system install. No internet or a blocked download gives the manual release link.
+profile or system install. If Windows briefly blocks the move into place, Clawshot tries again
+without downloading a second copy. No internet or a blocked download gives the manual release link.
 Dependencies come from `uv.lock` with `--frozen --no-dev`; Windows also selects the optional UI extra.
 The first start may also fetch Python and these dependencies; it never fetches a game. These starter
 downloads are separate from the app's opt-in [update check](#update-check), which installs nothing.
@@ -64,8 +65,10 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
     In the Longshot Launcher, make a profile with no mods, choose this Longshot version for it, press Play once, close the game, keep that profile selected, then check again.
     A seed never uses your launcher profile's extra mods, including the speedrun timer.
     Each Play follows that choice even for a seed already started on another 4.x version; keep your current launcher profile on 4.0.0 to stay there.
-    Recorded app Play checks used 4.0.0. On 4.1.0 with game version 1.1.1, tests covered the Dampé, Medigoron
-    and owl-skip quest checks, not those app Play workflows.
+    A player used **Play** to start, save and continue on Longshot 4.0.0. On 4.1.0 a player launched
+    a sample seed and saw Tracker, Checks and the OBS preview switch to it. Separate gameplay checks
+    on 4.1.0 with game version 1.1.1 covered Dampé, Medigoron and the castle quest after skipping
+    the owl introduction.
   - a Hookshot or Longshot 3.x game folder holding `bin` (`bin/hookshot.exe` or `bin/longshot.exe` on
     Windows, `bin/hookshot` or `bin/longshot` on Linux). Selecting a 3.x game folder directly still uses 3.x;
   - a Longshot 3.x launcher folder: the portable program folder or its `LongshotLauncher-data`, the installed
@@ -143,7 +146,7 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
   By default, choose a seed again after a restart. To pick up where you left off, turn on
   **Reopen my last seed when Clawshot starts** under **App settings → Startup**. Tracker, Checks and
   OBS follow the last seed you tracked with the same save folder and slot choice. This does not
-  start the game or load the seed's settings: Settings still starts on **Recommended**.
+  start the game or load the seed's settings: **Seed settings** still starts on **Recommended**.
   Checks remembers the age, which checks to show, whether to hide finished areas and which areas
   you folded, even with reopening off. These app preferences aren't part of a settings string.
   [Tracker guide](tracker.md): Play saves, Longshot/emulator save folders, local icons and OBS.
@@ -221,8 +224,15 @@ Not every item or route has been played.
 On **Longshot 4.0.0**, a player made a new seed, started it through **Play**, saved and continued it, and
 the tracker followed the tested chests (2026-12-06, a Clawshot test build, not the published 0.3.8 download). Moving an existing Longshot 3 seed,
 including its manual marks and skips, was tested by automated runs, not played by hand. Linux Play remains
-unplayed; this does not certify every item, slot or manual-loading workflow. On Longshot 4.1.0 with game
-version 1.1.1, tests covered the Dampé, Medigoron and owl-skip quest checks, not these app Play workflows.
+unplayed; this does not certify every item, slot or manual-loading workflow.
+On 17 December, in a development build on Longshot 4.1.0, a player used **Play** on a different
+sample seed. The game opened and Tracker, Checks and the OBS preview switched to that seed.
+With reopening on, Clawshot restarted on Tracker with the chosen seed, save folder and slot.
+Asked whether **Open checks** and **Hide finished areas** also came back, the player reported
+“everything worked as expected” for the app as a whole. Those two choices were saved, but their
+appearance after the restart wasn't independently confirmed. This was an app check with sample
+saves, not a playthrough or a live stream. Separate gameplay checks on 4.1.0 with game version
+1.1.1 covered Dampé, Medigoron and the castle quest after skipping the owl introduction.
 
 ## Update check
 
@@ -292,7 +302,8 @@ Unavailable settings explain why on their row. If a value is refused, the correc
 
 The menu uses flat tan/brown colors, a label/value layout and system typography, based only on
 owner-supplied reference pictures. No game art, menu source, button icons, ornaments or font files
-are included. The desktop panel scrolls independently; small windows stack the description panel.
+are included. On a desktop, the list scrolls between the controls and the help below. Narrow
+windows stack the controls and help.
 The Generate action stays in view at 1280×720.
 
 ## Where to change things
@@ -467,8 +478,10 @@ Not every item or route has been played.
   In the Longshot Launcher, make a profile with no mods, choose this Longshot version for it, press Play once, close the game, keep that profile selected, then check again.
   A seed never uses your launcher profile's extra mods, including the speedrun timer.
   The seed's save and settings files are kept. Its Longshot version, language, upscaler and game copy follow your current launcher profile each time you press Play.
-  Recorded app Play checks used 4.0.0. On 4.1.0 with game version 1.1.1, tests covered the Dampé,
-  Medigoron and owl-skip quest checks, not those app Play workflows.
+  A player used **Play** to start, save and continue on Longshot 4.0.0. On 4.1.0 a player launched
+  a sample seed and saw Tracker, Checks and the OBS preview switch to it. Separate gameplay checks
+  on 4.1.0 with game version 1.1.1 covered Dampé, Medigoron and the castle quest after skipping
+  the owl introduction.
 - **Longshot 3.x:** choose the game folder containing `bin/longshot.exe` on Windows or `bin/longshot`
   on Linux, or the 3.x launcher folder (see **Game files** above), then press **Detect**.
 
@@ -476,8 +489,9 @@ Neither is needed for generating a seed or copying it to an emulator.
 
 ### Why is Play missing or greyed out?
 
-Generate a seed, or choose **Select and track** in My seeds. Play needs a chosen Hookshot or Longshot folder,
-Windows or Linux, a successful **Detect**, and finished, unchanged seed files.
+Use **Play** after making a seed or directly on **My seeds**. You don’t need to choose **Select and track**
+first. Play needs a chosen Hookshot or Longshot folder, Windows or Linux, a successful **Detect**,
+and finished, unchanged seed files.
 It is disabled while generating or while a seed launched by this UI runs. Quit the running game and
 wait for any Longshot start or build to finish before pressing Play. Sessions with desktop actions
 turned off also disable Play. Read the message beneath the buttons. Generate old or changed seeds into a
