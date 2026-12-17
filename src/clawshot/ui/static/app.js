@@ -3,7 +3,7 @@
 const $ = (id) => document.getElementById(id);
 const base = location.pathname;
 const token = base.split("/")[2];
-const screens = ["game", "settings", "generate", "tracker", "checks"];
+const screens = ["settings", "seeds", "tracker", "checks", "app"];
 let metadata = [],
   values = {},
   inputs = {},
@@ -15,11 +15,11 @@ let settingsString = "CS1",
   revision = 0,
   timer,
   pollTimer;
-let pollMisses = 0;
+let pollMisses = 0, pollRevision = 0, choosing = false;
 let shareString = "";
 let busy = false,
-  resultShown = false,
-  activeScreen = "game";
+  resultScreen = null,
+  activeScreen = "app";
 let outputRoot = "",
   outputCustom = false,
   dialogsAvailable = false;
@@ -53,9 +53,14 @@ function element(tag, className = "", text) {
   if (text !== undefined) el.textContent = text;
   return el;
 }
-function error(message) {
-  $("alert").textContent = message;
-  $("alert").hidden = !message;
+function error(message, field = null) {
+  const alert = $("alert"),
+    anchor = field || $("job-connection-warning");
+  if (anchor.nextElementSibling !== alert) anchor.after(alert);
+  alert.textContent = message;
+  alert.hidden = !message;
+  if (field === $("carry-row")) $("settings-string").setAttribute("aria-invalid", "true");
+  else $("settings-string").removeAttribute("aria-invalid");
 }
 async function api(route, body, signal) {
   const response = await fetch(base + "api/" + route, {
@@ -82,10 +87,79 @@ function bindHelp(el, info) {
   el.dataset.help = info.help;
   el.dataset.helpNote = info.note || "";
 }
+const workspace = document.querySelector(".workspace");
+const description = $("description"), readMore = $("read-more");
+let helpOrigin = null, describedRow = null;
+function setReading(open) {
+  workspace.classList.toggle("expanded", open);
+  readMore.setAttribute("aria-expanded", String(open));
+  readMore.querySelector("span").textContent = activeScreen === "checks"
+    ? (open ? "Close details" : "Check details") : (open ? "Close help" : "Read more");
+  if (activeScreen === "settings" && describedRow) helpTitle(describedRow);
+  description.tabIndex = open ? 0 : -1;
+  description.scrollTop = 0;
+}
+// Capture the opener before the side panel moves the columns. A later save can replace
+// its button, so restore a check by its original id, never by the latest hover.
+let readingOrigin = null;
+function toggleReading(keyboardOrigin) {
+  const opening = !workspace.classList.contains("expanded");
+  if (opening) {
+    const pointed = activeScreen === "checks" ? document.querySelector(".tracker-check-selected") : null;
+    readingOrigin = keyboardOrigin || pointed || helpOrigin;
+  }
+  setReading(opening);
+  let origin = readingOrigin;
+  if (origin?.dataset.check && !origin.isConnected)
+    origin = document.querySelector(`[data-check="${CSS.escape(origin.dataset.check)}"]`);
+  if (!origin?.getClientRects().length) origin = document.querySelector(`[data-screen=${activeScreen}]`);
+  if (opening) {
+    if (origin.closest(".main-panel")) origin.scrollIntoView({ block: "nearest" });
+    description.focus({ preventScroll: !matchMedia("(max-width: 700px)").matches });
+  } else {
+    readingOrigin = null;
+    origin.focus();
+  }
+}
+readMore.addEventListener("click", () => toggleReading());
+// Read the displayed choice, not the generator key or the last accepted draft.
+function settingValue(row) {
+  if (row.matches(".shuffle-card")) return row.querySelector(".choice-status").textContent;
+  if (row.matches(".check-label")) {
+    const checked = row.querySelector("input").checked;
+    if (row.matches(".location-option")) return checked ? "Excluded" : "Included";
+    return checked ? "Selected" : "Not selected";
+  }
+  const label = row.querySelector(".fold-count, .location-count, .switch-control .chosen, option:checked");
+  if (label) return label.textContent;
+  if (row.querySelector(".options")) return `${row.querySelectorAll("input:checked").length} selected`;
+  const input = row.querySelector("input, textarea");
+  return input?.value.trim() || "Empty";
+}
+function helpTitle(row) {
+  const title = $("description-title");
+  title.textContent = row.dataset.helpTitle;
+  if (workspace.classList.contains("expanded") && row.closest("#settings-groups"))
+    title.append(element("span", "help-value", ` · ${settingValue(row)}`));
+}
 function describe(el) {
   if (!el?.dataset.help) return;
-  $("description-title").textContent = el.dataset.helpTitle;
+  describedRow = el;
+  helpTitle(el);
   $("description-text").textContent = el.dataset.help;
+  const select = el.matches(".field") && el.querySelector("select");
+  const choices = $("choice-help");
+  choices.hidden = !select;
+  if (select) {
+    const info = metadata.find((row) => row.key === el.dataset.setting);
+    const selected = info.options[select.selectedIndex];
+    $("description-text").textContent = `${selected.label}: ${selected.help} ${info.help}`;
+    choices.replaceChildren();
+    for (const option of info.options) {
+      choices.append(element("dt", "", option.label), element("dd", "", option.help));
+      if (option.reason) choices.append(element("dd", "description-note", option.reason));
+    }
+  }
   let note = el.dataset.helpNote;
   if (el.dataset.interface === "dump")
     note = $("dump-status").textContent + ". " + note;
@@ -93,10 +167,19 @@ function describe(el) {
     note = $("game-status").textContent + ". " + note;
   $("description-note").textContent = note;
   $("description-note").hidden = !note;
+  if (!readMore.hidden) description.scrollTop = 0;
 }
 function show(name, focusTab = false) {
-  if (!screens.includes(name)) name = "game";
   activeScreen = name;
+  const reading = ["settings", "tracker", "checks"].includes(name);
+  if (name === "checks") $("choice-help").hidden = true;
+  workspace.classList.toggle("reading", reading);
+  $("generation-bar").hidden = name !== "settings";
+  readMore.hidden = !reading;
+  readingOrigin = helpOrigin = describedRow = null;
+  setReading(false);
+  filesNotice();
+  if (name === "tracker" || name === "seeds") $("reopen-notice").hidden = true;
   document
     .querySelectorAll(".screen")
     .forEach((el) => (el.hidden = el.id !== name));
@@ -106,14 +189,16 @@ function show(name, focusTab = false) {
     if (selected) el.setAttribute("aria-current", "page");
     else el.removeAttribute("aria-current");
   });
-  $("result").hidden = name !== "generate" || !resultShown;
-  bindHelp($(name), inputs[name]);
+  $("result").hidden = name !== resultScreen;
+  document.querySelector(".description-panel").scrollTop = 0;
+  const option = document.querySelector("[data-options]:not([hidden])");
+  bindHelp($(name), inputs[name === "app" ? option.id : name]);
   describe($(name));
   history.replaceState(null, "", "#" + name);
   document.querySelector(".main-panel").scrollTop = 0;
   if (focusTab) document.querySelector(`[data-screen=${name}]`).focus();
   updateHints();
-  if (name === "generate" && resultShown) refreshLaunchTarget();
+  if (name === resultScreen) refreshLaunchTarget();
 }
 function updateHints() {
   const hints = $("key-hints");
@@ -139,6 +224,11 @@ function updateHints() {
     focused?.getClientRects().length &&
     !focused.disabled &&
     focused.getAttribute("aria-disabled") !== "true";
+  if (focused === description && workspace.classList.contains("expanded")) {
+    add(["↑", "↓"], "Scroll");
+    add(["Esc"], "Back to row");
+    return;
+  }
   if (focused?.matches("textarea")) add(["Tab"], "Next field");
   else add(["↑", "↓"], "Move");
   if (editing) {
@@ -156,14 +246,16 @@ function updateHints() {
     focused.matches(".shuffle-card, .switch-control, .location-check")
   )
     add(["Enter"], "Toggle");
+  else if (usable && focused.matches("input[type=checkbox]")) add(["Space"], "Toggle");
   else if (usable && focused.matches("summary"))
     add(["Enter"], focused.parentElement.open ? "Close" : "Open");
   else if (usable && focused.matches("button"))
     add(["Enter"], focused.dataset.keyAction || "Open");
 }
 function navigable() {
-  const areas = [$(activeScreen)];
-  if (activeScreen === "generate" && resultShown) areas.push($("result"));
+  const areas = [$(activeScreen), $("no-seed")];
+  if (activeScreen === "settings") areas.unshift($("generation-bar"));
+  if (activeScreen === "seeds" && activeScreen === resultScreen) areas.push($("result"));
   return areas
     .flatMap((area) => [
       ...area.querySelectorAll(
@@ -206,6 +298,14 @@ document.addEventListener("keydown", (event) => {
   )
     return;
   const target = event.target;
+  if (!readMore.hidden) {
+    if (event.key === "F1" || (event.key === "Escape" && workspace.classList.contains("expanded"))) {
+      event.preventDefault();
+      if (!event.repeat) toggleReading(target === document.body ? null : target);
+      return;
+    }
+    if (target === description && !["q", "e"].includes(event.key.toLowerCase())) return;
+  }
   const editing = target.matches("input:not([type=checkbox]), textarea");
   if (event.key === "Escape" && editing) {
     event.preventDefault();
@@ -256,13 +356,33 @@ document.addEventListener("keydown", (event) => {
     changeValue(target, 0);
   }
 });
+// Scrolling a focused row into view can fire pointerover under a parked mouse.
+let pointedHelp = null;
+function updateHelpValue(event) {
+  if (workspace.classList.contains("expanded") && describedRow?.contains(event.target))
+    helpTitle(describedRow);
+}
+$("settings-groups").addEventListener("input", updateHelpValue);
+$("settings-groups").addEventListener("change", updateHelpValue);
 document.addEventListener("focusin", (event) => {
-  describe(event.target.closest("[data-help]"));
+  pointedHelp = null;
+  const row = event.target.closest("[data-help]");
+  if (!readMore.hidden && (row || event.target.closest("#checks"))) helpOrigin = event.target;
+  if (event.target.dataset.check && workspace.classList.contains("expanded")) {
+    readingOrigin = event.target;
+    description.scrollTop = 0;
+  }
+  describe(row);
   updateHints();
 });
-document.addEventListener("pointerover", (event) =>
-  describe(event.target.closest("[data-help]")),
-);
+document.addEventListener("pointermove", (event) => {
+  if (!event.movementX && !event.movementY) return;
+  const target = event.target.closest("[data-help]");
+  if (!readMore.hidden && (workspace.classList.contains("expanded") ||
+      (helpOrigin && helpOrigin === document.activeElement))) return;
+  if (target !== pointedHelp) describe(target);
+  pointedHelp = target;
+});
 
 function syncSwitch(input) {
   const toggle = input.closest(".switch-control");
@@ -448,11 +568,16 @@ function control(info) {
         };
         check.addEventListener("change", update);
         update();
-      } else wrap.append(check, document.createTextNode(choice.label));
+      } else {
+        wrap.append(check, document.createTextNode(choice.label));
+        if (choice.disabled) wrap.tabIndex = 0;
+      }
+      const advice = [choice.note, choice.reason].filter(Boolean).join(" ");
+      if (advice) wrap.append(element("span", "field-notice", advice));
       bindHelp(wrap, {
         label: choice.label,
         help: choice.help,
-        note: choice.reason || "",
+        note: advice,
       });
       input.append(wrap);
     });
@@ -467,10 +592,11 @@ function control(info) {
       input.append(option);
     }
     input.value = values[info.key];
-    field.dataset.helpNote = info.options
+    field.dataset.helpNote = [info.note, ...info.options
       .filter((option) => option.reason)
-      .map((option) => option.label + ": " + option.reason)
-      .join(" ");
+      .map((option) => option.label + ": " + option.reason)]
+      .filter(Boolean).join(" ");
+    input.addEventListener("change", () => describe(field));
   } else if (info.kind === "boolean") {
     input = document.createElement("input");
     input.type = "checkbox";
@@ -561,6 +687,19 @@ function applyDependencies() {
     field.dataset.helpNote = [reason, field.dataset.baseNote]
       .filter(Boolean)
       .join(" ");
+    let notice = field.querySelector(":scope > .field-notice");
+    if (field.dataset.helpNote) {
+      if (!notice) {
+        notice = element("p", "field-notice");
+        notice.id = "advice-" + info.key;
+        field.append(notice);
+        field.setAttribute("aria-describedby", notice.id);
+      }
+      notice.textContent = field.dataset.helpNote;
+    } else if (notice) {
+      notice.remove();
+      field.removeAttribute("aria-describedby");
+    }
     field.querySelectorAll("input,select,textarea,button").forEach((el) => {
       el.disabled = Boolean(reason) || el.dataset.unavailable === "true";
     });
@@ -570,29 +709,62 @@ function applyDependencies() {
   }
   updateHints();
 }
+function foldedSection(key, label) {
+  const section = element("details", "settings-section"),
+    summary = element("summary", "", label + " ");
+  section.dataset.fold = key;
+  summary.append(element("span", "fold-count"));
+  section.append(summary);
+  section.addEventListener("toggle", () => {
+    // A change event on blur can finish before the click that closes this group.
+    if (!section.open && section.contains($("alert"))) section.open = true;
+    updateHints();
+  });
+  return section;
+}
+function updateFoldCounts() {
+  for (const section of document.querySelectorAll("[data-fold]")) {
+    const key = section.dataset.fold;
+    let count;
+    if (key === "locations") count = `${values.excluded_locations.length} excluded`;
+    else if (key === "Starting inventory") {
+      const items = values.starting_items.length,
+        hearts = values.starting_hearts;
+      count = [
+        items && `${items} item${items === 1 ? "" : "s"}`,
+        hearts && `${hearts} extra heart${hearts === 1 ? "" : "s"}`,
+        values.starting_full_wallet && "Full wallet",
+      ].filter(Boolean).join(" · ") || "No extras";
+    } else {
+      const changes = metadata.filter((info) => info.group === key &&
+        JSON.stringify(values[info.key]) !== JSON.stringify(info.default)).length;
+      count = changes ? `${changes} changed` : "No overrides";
+    }
+    section.querySelector(".fold-count").textContent = count;
+  }
+}
 function renderSettings() {
+  error("");
   $("settings-groups").replaceChildren();
   const groups = [...new Set(metadata.map((info) => info.group))];
   groups.sort((a, b) => Number(a === "Advanced") - Number(b === "Advanced"));
   for (const group of groups) {
-    const section = element(
-      group === "Advanced" ? "details" : "div",
-      "settings-section",
-    );
-    section.append(
-      element(
-        group === "Advanced" ? "summary" : "h2",
-        group === "Advanced" ? "" : "section-title",
-        group,
-      ),
-    );
+    const folded = group === "Advanced" || group === "Starting inventory";
+    const section = folded ? foldedSection(group, group) : element("div", "settings-section");
+    if (!folded) section.append(element("h2", "section-title", group));
     const grid = element("div", "field-grid");
-    metadata
-      .filter((info) => info.group === group)
-      .forEach((info) => grid.append(control(info)));
     section.append(grid);
+    for (const info of metadata.filter((row) => row.group === group)) {
+      if (info.display === "locations") {
+        const locations = foldedSection("locations", info.label);
+        bindHelp(locations, info);
+        locations.append(control(info));
+        section.append(locations);
+      } else grid.append(control(info));
+    }
     $("settings-groups").append(section);
   }
+  updateFoldCounts();
   applyDependencies();
   showShareString();
   markPreset();
@@ -649,6 +821,7 @@ async function syncControls(changed) {
     if (current !== revision) return;
     values = data.values;
     inactive = data.inactive;
+    updateFoldCounts();
     applyDependencies();
     settingsString = data.settings_string;
     shareString = data.share_string;
@@ -669,7 +842,12 @@ async function syncControls(changed) {
     if (current === revision) {
       $("settings-state").textContent =
         "Not applied — fix the setting before generating";
-      error(e.message);
+      const info = metadata.find((row) => e.message.includes(row.label)) || changed;
+      const field = $("setting-" + info.key).closest(".field");
+      const fold = field.closest("[data-fold]");
+      if (fold) fold.open = true;
+      error(e.message, field);
+      revealSettingsError();
     }
   } finally {
     if (current === revision) {
@@ -706,7 +884,9 @@ async function applyString() {
     error("");
   } catch (e) {
     if (current === revision) {
-      error(e.message);
+      const version = olderVersion($("settings-string").value);
+      const wrongVersion = version && e.message.startsWith("This string needs Clawshot-");
+      error(wrongVersion ? fill(words.older_guidance, { version }) : e.message, $("carry-row"));
       revealSettingsError();
     }
   } finally {
@@ -722,7 +902,7 @@ function fill(template, parts) {
   return template.replace(/\{(\w+)\}/g, (_, key) => parts[key]);
 }
 function renderReady() {
-  $("start-job").disabled = !valid || busy || syncing;
+  $("start-job").disabled = busy || choosing || (resultScreen !== "settings" && (!valid || syncing));
   renderPresetActions();
 }
 function renderPresetActions() {
@@ -765,7 +945,8 @@ function releaseParts(version) {
   );
 }
 function olderVersion(text) {
-  const match = /^Clawshot-([^:\s]+):/.exec(text.trim()),
+  // Only decide whether to offer carry-over here. The server checks the complete wrapper and recipe.
+  const match = /^(?:```(?:\s*[a-zA-Z][\w+-]*\s+)?|[`'"])?\s*Clawshot-([^:\s]+):/.exec(text.trim()),
     source = match && releaseParts(match[1]),
     current = releaseParts(appVersion);
   if (!source || !current) return "";
@@ -894,11 +1075,11 @@ async function loadCarry(route, body, origin) {
     $("settings-state").textContent = valid
       ? "Settings validated · string is up to date"
       : "Not applied — fix the setting before generating";
-    error(data.error);
+    error(data.error, data.error ? $("preset-status") : null);
   } catch (e) {
     if (current === revision) {
       valid = before;
-      error(e.message);
+      error(e.message, route === "carry-settings" ? $("carry-row") : null);
     }
     refreshMissing(e.message);
   } finally {
@@ -1010,7 +1191,12 @@ function preferenceWarning(message) {
 }
 function updateLibraryActions() {
   for (const { button, kind, entry } of libraryActions) {
-    button.disabled =
+    if (kind === "select") {
+      const selected = resultScreen === "seeds" && resultOutput === entry.output;
+      button.closest(".seed-entry").classList.toggle("selected", selected);
+      button.setAttribute("aria-current", String(selected));
+    }
+    button.disabled = choosing || (
       kind === "play"
         ? busy ||
           playState.running ||
@@ -1021,16 +1207,39 @@ function updateLibraryActions() {
           ? !openAvailable
           : kind === "note"
             ? !entry.note_available
-            : busy || !entry.playable;
+            : busy || !entry.playable);
   }
 }
-async function selectSavedSeed(output) {
-  renderJob(await api("select-seed", { output }));
+async function chooseSeed(output, play = false) {
+  const origin = document.activeElement;
+  choosing = true;
+  renderReady();
+  renderPlay();
+  updateLibraryActions();
+  try {
+    const reply = play
+      ? await api("play", { game: $("game-folder").value, output, expected: output || resultOutput })
+      : await api("select-seed", { output });
+    window.dispatchEvent(new CustomEvent("clawshot-follow", { detail: reply.tracking }));
+    if (play) await refreshJob();
+    else {
+      ++pollRevision;
+      renderJob(reply);
+      if (playState.running) refreshJob();
+    }
+  } finally {
+    choosing = false;
+    renderReady();
+    renderPlay();
+    updateLibraryActions();
+    if (document.activeElement === document.body && origin?.getClientRects().length) origin.focus();
+  }
 }
 async function refreshSeeds() {
   try {
     const data = await api("seeds");
     preferenceWarning(data.warning);
+    if ($("seed-list").contains($("alert"))) error("");
     $("seed-list").replaceChildren();
     libraryActions = [];
     for (const entry of data.seeds) {
@@ -1051,7 +1260,7 @@ async function refreshSeeds() {
           entry.playable
             ? "Clawshot " +
                 entry.clawshot_version +
-                " · checked when you Play or View"
+                " · checked when you select or play"
             : entry.reason,
         ),
       );
@@ -1068,17 +1277,15 @@ async function refreshSeeds() {
           try {
             await action();
           } catch (e) {
-            error(e.message);
+            error(e.message, actions);
+            $("alert").scrollIntoView({ block: "nearest" });
           }
         });
         libraryActions.push({ button, kind, entry });
         actions.append(button);
       };
-      add("View seed", "view", () => selectSavedSeed(entry.output));
-      add("Play", "play", async () => {
-        await selectSavedSeed(entry.output);
-        $("play-seed").click();
-      });
+      add("Select and track", "select", () => chooseSeed(entry.output));
+      add("Play", "play", () => chooseSeed(entry.output, true));
       add("Open folder", "open", () =>
         api("open", { target: "folder", output: entry.output }),
       );
@@ -1087,14 +1294,14 @@ async function refreshSeeds() {
       );
       card.append(actions);
       bindHelp(card, {
-        ...inputs.seeds,
+        ...inputs["saved-seed"],
         label: title,
-        note: entry.reason || "Hash: " + entry.short_hash,
+        note: inputs["saved-seed"].note + " Hash: " + entry.short_hash,
       });
       $("seed-list").append(card);
     }
     $("seed-library-status").textContent = data.seeds.length
-      ? "Saved seeds are checked before Play. Find seeds opens another folder."
+      ? "Select and track or Play switches Tracker, Checks and OBS. Your seed settings stay the same."
       : "No saved seeds found. Generate one, or choose Find seeds.";
     updateLibraryActions();
   } catch (e) {
@@ -1147,6 +1354,39 @@ async function browse(kind) {
       .forEach((el) => (el.disabled = !dialogsAvailable));
   }
 }
+function filesNotice() {
+  const making = activeScreen === "settings" && !busy && resultScreen !== "settings";
+  const library = activeScreen === "seeds" || (activeScreen === "settings" && resultScreen === "settings");
+  const dumpFailed = $("dump-status").classList.contains("bad");
+  let message = "";
+  if (making && dumpFailed) message = $("dump-status").textContent;
+  if (library) {
+    if (dumpFailed) message = "Your game files didn't pass the check. Only making a new seed needs them. ";
+    if (playAvailable && !gameCanPlay)
+      message += "To play, choose your Hookshot or Longshot folder and press Detect.";
+    else if (dumpFailed && playAvailable) message += "You can still play your seeds.";
+  }
+  $("files-reason").textContent = message;
+  $("files-notice").hidden = !message;
+}
+function gameStatus(state) {
+  const ready = state === "verified";
+  const light = $("game-light");
+  light.dataset.state = state;
+  light.textContent = ready ? "Game verified" : state === "checking" ? "Checking game files" :
+    $("dump").value.trim() ? "Check game files" : "Set up game";
+  $("go-settings").textContent = ready ? "Go to seed settings" : "Explore seed settings";
+  $("go-settings").classList.toggle("primary", ready);
+  if (!busy && resultScreen !== "settings") {
+    $("start-job").textContent = ready ? "Generate seed" : light.textContent;
+    $("start-job").dataset.keyAction = ready ? "Generate" : "Set up";
+  }
+}
+function invalidateDump() {
+  $("dump-status").className = "value-cell detection";
+  $("dump-status").textContent = "Not checked · press Check";
+  gameStatus("unchecked");
+}
 function renderUpdate() {
   $("update-row").hidden = !$("update-separate").checked;
 }
@@ -1182,9 +1422,12 @@ async function detect(kind, fillDump = true) {
   activeCheck = { check, controller };
   if (!$("check-dialog").open) openDialog("check-dialog");
   button.disabled = true;
+  if (kind === "dump") gameStatus("checking");
   status.textContent = "Checking…";
   status.className = "value-cell detection";
   try {
+    if (kind === "dump" && $("update-separate").checked && !separateUpdate().trim())
+      throw new Error("Choose your separate update, or untick Update if it is already included.");
     const body = { [kind]: checkedPath, check };
     if (kind === "dump" && separateUpdate()) body.update = separateUpdate();
     const data = await api("detect", body, controller.signal),
@@ -1237,7 +1480,9 @@ async function detect(kind, fillDump = true) {
       closeDialog("check-dialog");
     }
     button.disabled = false;
-    describe(document.querySelector(`[data-interface=${kind === "game" ? "runtime" : kind}]`));
+    if (kind === "dump") gameStatus(status.classList.contains("good") ? "verified" : "unchecked");
+    if (activeScreen === "app" && !$("game").hidden)
+      describe(document.querySelector(`[data-interface=${kind === "game" ? "runtime" : kind}]`));
     renderPlay();
     updateLibraryActions();
   }
@@ -1272,23 +1517,26 @@ async function refreshLaunchTarget() {
   updateLibraryActions();
 }
 function renderPlay() {
+  filesNotice();
   const selected = Boolean($("game-folder").value.trim());
-  $("launch-target").textContent =
-    (playState.running ? playState.launch_target : launchTarget) ||
-    "Launches: unknown — Detect on Game.";
+  const target = playState.running ? playState.launch_target : launchTarget;
+  $("launch-target").textContent = target
+    ? target.replace("Detect on Game", "Detect in Game files")
+    : "Launches: unknown — Detect in Game files.";
+  $("track-result").disabled = choosing;
   $("play-seed").disabled =
-    !playAvailable || !gameCanPlay || busy || playState.running;
+    choosing || !playAvailable || !gameCanPlay || busy || playState.running;
   $("save-isolation").hidden = !selected;
   $("emulator-steps").hidden = playAvailable && gameCanPlay;
   $("copy-emulator").disabled = !copyAvailable || busy;
   $("play-status").textContent = playState.running
     ? "A seed is running. Quit that game before starting another."
     : !selected
-      ? "Play needs a Hookshot or Longshot folder. Choose and Detect it on Game."
+      ? "Play needs a Hookshot or Longshot folder. Choose and Detect it in App settings → Game files."
       : !playAvailable
         ? playUnavailableReason
         : !gameCanPlay
-          ? "Choose Detect beside your Hookshot or Longshot folder on Game to enable Play."
+          ? "Choose Detect beside your Hookshot or Longshot folder in Game files to enable Play."
           : playState.output === resultOutput && playState.error
             ? playState.error
             : "Ready to play in " +
@@ -1306,24 +1554,25 @@ function renderJob(state) {
   const previousOutput = resultOutput;
   const wasRunning = playState.running;
   busy = ["running", "cancelling"].includes(state.status);
-  resultShown = ["succeeded", "loaded"].includes(state.status);
+  const loaded = state.status === "loaded",
+    created = state.status === "succeeded";
+  resultScreen = loaded ? "seeds" : created ? "settings" : null;
+  const resultHome = created ? $("created") : description;
+  if ($("result").parentElement !== resultHome) resultHome.prepend($("result"));
   playState = state.play || { running: false };
   resultOutput = state.result?.output || "";
-  const loaded = state.status === "loaded";
-  $("generation-inputs").hidden = loaded;
-  $("job-progress").hidden = loaded;
-  $("generate-title").textContent = loaded
-    ? "Saved seed " + state.result.seed
-    : "Generate a seed";
-  $("generate-subtitle").textContent = loaded
-    ? "Ready to play. Your current settings are unchanged."
-    : "Each seed is checked to make sure you can finish before it is written.";
-  $("start-job").textContent = resultShown
-    ? "Make another seed"
-    : "Generate seed";
-  $("start-job").dataset.keyAction = resultShown ? "Edit" : "Generate";
+  $("track-result").hidden = !created;
+  $("result-title").textContent = loaded ? "Seed files verified" : "Seed created";
+  if (created) {
+    $("start-job").textContent = "Make another seed";
+    $("start-job").dataset.keyAction = "Edit";
+  } else gameStatus($("game-light").dataset.state || "unchecked");
   const stages = state.stages.length ? state.stages : initialStages;
-  $("stages").replaceChildren();
+  $("job-progress").hidden = !busy && !["failed", "cancelled"].includes(state.status);
+  $("job-error").hidden = !state.error;
+  $("job-error").textContent = state.error?.message || "";
+  $("start-job").hidden = busy;
+  $("enter-shared").disabled = busy;
   const names = {
     pending: "Waiting",
     active: "Working",
@@ -1331,22 +1580,22 @@ function renderJob(state) {
     failed: "Failed",
     cancelled: "Cancelled",
   };
-  for (const stage of stages) {
-    const row = element("div", "progress-step " + stage.status);
-    bindHelp(row, inputs["stage-" + stage.key]);
-    const value = element("div", "stage-value"),
-      time = element(
-        "time",
-        "",
-        stage.status === "pending"
-          ? "—"
-          : Math.floor(stage.seconds / 60) +
-              ":" +
-              String(Math.floor(stage.seconds % 60)).padStart(2, "0"),
-      );
-    value.append(element("span", "", names[stage.status]), time);
-    row.append(element("span", "stage-label", stage.label), value);
-    $("stages").append(row);
+  for (const [index, stage] of stages.entries()) {
+    let row = $("stages").children[index];
+    if (!row) {
+      row = element("div");
+      row.tabIndex = 0;
+      row.dataset.nav = "";
+      bindHelp(row, inputs["stage-" + stage.key]);
+      const value = element("div", "stage-value");
+      value.append(element("span"), element("time"));
+      row.append(element("span", "stage-label", stage.label), value);
+      $("stages").append(row);
+    }
+    row.className = "progress-step " + stage.status;
+    row.lastElementChild.firstElementChild.textContent = names[stage.status];
+    row.lastElementChild.lastElementChild.textContent = stage.status === "pending" ? "—" :
+      Math.floor(stage.seconds / 60) + ":" + String(Math.floor(stage.seconds % 60)).padStart(2, "0");
   }
   const done = stages.filter((stage) => stage.status === "done").length;
   $("progress-fill").style.width = (100 * done) / stages.length + "%";
@@ -1361,17 +1610,22 @@ function renderJob(state) {
         (el.disabled =
           busy || (el.matches("[data-browse]") && !dialogsAvailable)),
     );
+  $("job-state").hidden = !busy && state.status !== "cancelled";
   $("job-state").textContent = busy
     ? "Working locally · " + Math.floor(state.seconds) + "s"
     : state.status === "cancelled"
       ? "Cancelled. Existing seeds were left alone."
       : state.status === "succeeded"
         ? "Complete. Previous seeds are unchanged."
-        : loaded
-          ? "Loaded from My seeds."
-          : "Your current game stays as it is.";
-  $("result").hidden = activeScreen !== "generate" || !resultShown;
-  if (state.error) error(state.error.type + ": " + state.error.message);
+        : "Your current game stays as it is.";
+  $("result").hidden = activeScreen !== resultScreen;
+  if (created && resultOutput !== previousOutput && activeScreen === "settings")
+    document.querySelector(".main-panel").scrollTop = 0;
+  if (resultOutput !== previousOutput) {
+    $("share-status").textContent = "";
+    if (!$("result").hidden) document.querySelector(".description-panel").scrollTop = 0;
+  }
+
   if (state.result) {
     const count = (number, noun) =>
       number + " " + noun + (number === 1 ? "" : "s");
@@ -1388,7 +1642,7 @@ function renderJob(state) {
     $("result-path").textContent = state.result.output;
   }
   renderPlay();
-  if (resultShown && (resultOutput !== previousOutput || (wasRunning && !playState.running)))
+  if (resultScreen && (resultOutput !== previousOutput || (wasRunning && !playState.running)))
     refreshLaunchTarget();
   updateLibraryActions();
   if (state.status === "succeeded" && resultOutput !== lastLibraryOutput) {
@@ -1398,15 +1652,18 @@ function renderJob(state) {
   updateHints();
 }
 async function refreshJob() {
+  const request = ++pollRevision;
   clearTimeout(pollTimer);
   try {
     const state = await api("job");
+    if (request !== pollRevision) return;
     pollMisses = 0;
     $("job-connection-warning").hidden = true;
     renderJob(state);
     if (busy || playState.running)
       pollTimer = setTimeout(refreshJob, busy ? 500 : 1000);
   } catch {
+    if (request !== pollRevision) return;
     pollMisses = Math.min(pollMisses + 1, 5);
     $("job-connection-warning").hidden = pollMisses < 3;
     pollTimer = setTimeout(refreshJob, Math.min(1000 * 2 ** (pollMisses - 1), 15000));
@@ -1421,12 +1678,17 @@ async function normalizePath(input) {
   if (input.value === original) input.value = data.path;
 }
 async function startJob() {
-  if (resultShown) {
+  if (resultScreen === "settings") {
     try {
       renderJob(await api("select-seed", { output: null }));
     } catch (e) {
       error(e.message);
     }
+    return;
+  }
+  if ($("game-light").dataset.state !== "verified") {
+    $("game-light").click();
+    $("dump").focus();
     return;
   }
   if (!valid || syncing) {
@@ -1435,10 +1697,14 @@ async function startJob() {
   }
   const seed = Number($("seed").value);
   if (!$("seed").value || !Number.isSafeInteger(seed)) {
-    error("Seed needs a whole number in the exact integer range");
+    $("job-error").hidden = false;
+    $("job-error").textContent = "Enter a whole seed number between −9007199254740991 and 9007199254740991, or choose Random.";
+    $("seed").focus();
+    $("job-error").scrollIntoView({ block: "nearest" });
     return;
   }
   $("start-job").disabled = true;
+  document.querySelector(".main-panel").scrollTop = 0;
   error("");
   try {
     for (const input of document.querySelectorAll("[data-path]"))
@@ -1455,8 +1721,9 @@ async function startJob() {
     );
     refreshJob();
   } catch (e) {
-    error(e.message);
-    $("start-job").disabled = !valid;
+    $("job-error").textContent = e.message;
+    $("job-error").hidden = false;
+    renderReady();
   }
 }
 function openDialog(id) {
@@ -1538,7 +1805,18 @@ document
   .forEach((el) => el.addEventListener("click", () => show(el.dataset.screen)));
 document
   .querySelectorAll("[data-next]")
-  .forEach((el) => el.addEventListener("click", () => show(el.dataset.next)));
+  .forEach((el) => el.addEventListener("click", () => show(el.dataset.next, true)));
+document.querySelectorAll("[data-pref]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const name = button.dataset.pref;
+    for (const section of document.querySelectorAll("[data-options]"))
+      section.hidden = section.id !== name;
+    for (const choice of document.querySelectorAll(".preferences button"))
+      choice.setAttribute("aria-pressed", String(choice.dataset.pref === name));
+    show("app");
+    document.querySelector(`.preferences [data-pref="${name}"]`).focus();
+  });
+});
 $("check-dump").addEventListener("click", () => detect("dump"));
 $("check-game").addEventListener("click", () => detect("game"));
 $("browse-dump").addEventListener("click", () => openDialog("dump-dialog"));
@@ -1547,8 +1825,10 @@ $("browse-update").addEventListener("click", () => openDialog("update-dialog"));
 $("close-update").addEventListener("click", () =>
   closeDialog("update-dialog"),
 );
+for (const id of ["dump", "update"]) $(id).addEventListener("input", invalidateDump);
 $("update-separate").addEventListener("change", () => {
   renderUpdate();
+  invalidateDump();
   if ($("dump").value && (!$("update-separate").checked || $("update").value))
     detect("dump");
 });
@@ -1661,6 +1941,7 @@ $("settings-string").addEventListener("input", () => {
   valid = false;
   renderReady();
   renderCarry();
+  if ($("settings-string").hasAttribute("aria-invalid")) error("");
   $("settings-state").textContent = "String edited — Apply to update controls";
 });
 $("save-preset").addEventListener("click", openSave);
@@ -1706,15 +1987,21 @@ $("carry-string").addEventListener("click", () =>
 $("start-job").addEventListener("click", startJob);
 $("refresh-seeds").addEventListener("click", refreshSeeds);
 $("play-seed").dataset.keyAction = "Play";
-$("play-seed").addEventListener("click", async () => {
-  $("play-seed").disabled = true;
+$("track-result").addEventListener("click", async () => {
   error("");
   try {
-    playState = await api("play", { game: $("game-folder").value });
-    await refreshJob();
+    await chooseSeed(resultOutput);
+    if (activeScreen === "settings") show("tracker", true);
   } catch (e) {
-    error(e.message);
-    renderPlay();
+    error(e.message, $("result-summary"));
+  }
+});
+$("play-seed").addEventListener("click", async () => {
+  error("");
+  try {
+    await chooseSeed(null, true);
+  } catch (e) {
+    error(e.message, $("result-summary"));
   }
 });
 $("game-folder").addEventListener("input", () => {
@@ -1783,7 +2070,7 @@ document
   .querySelectorAll("dialog")
   .forEach((dialog) => dialog.addEventListener("close", updateHints));
 window.addEventListener("focus", () => {
-  if (document.documentElement.dataset.ready === "true" && resultShown && !busy)
+  if (document.documentElement.dataset.ready === "true" && resultScreen && !busy)
     refreshLaunchTarget();
 });
 window.addEventListener("beforeunload", (event) => {
@@ -1850,7 +2137,14 @@ window.addEventListener("beforeunload", (event) => {
     $("version").textContent = "v" + data.version;
     renderSettings();
     valid = true;
-    show(location.hash.slice(1));
+    const prefs = data.tracker_preferences;
+    const start = prefs.reopen && prefs.selection ? "tracker" : data.paths.dump ? "settings" : "app";
+    const route = location.hash.slice(1);
+    show(screens.includes(route) ? route : start);
+    if (prefs.reopen_warning && activeScreen !== "tracker") {
+      $("reopen-notice").hidden = false;
+      $("reopen-reason").textContent = prefs.reopen_warning;
+    }
     await refreshJob();
     await refreshSeeds();
     const hadDump = Boolean($("dump").value);

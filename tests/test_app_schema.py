@@ -228,7 +228,7 @@ def test_big_poe_and_fortress_controls_offer_only_supported_values_with_native_d
 
 @pytest.mark.parametrize("value", [0, 10, -1, True, "5", 5.0, None])
 def test_app_refuses_big_poe_counts_outside_one_to_nine(value):
-    with pytest.raises(ValueError, match="must be an integer from 1 to 9"):
+    with pytest.raises(ValueError, match="must be a whole number from 1 to 9"):
         validate({"big_poe_count": value})
 
 

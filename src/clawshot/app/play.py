@@ -10,11 +10,13 @@ from clawshot.pack.runtime import RUNNING_GAME, launch_plan, play_refusal, profi
 def play_plan(result: dict | None, game: str) -> dict:
     seed = verified_seed(result)
     if not isinstance(game, str) or not game.strip():
-        raise ValueError("Choose and check your Hookshot or Longshot folder on Game, then press Play.")
+        raise ValueError("Choose and check your Hookshot or Longshot folder in Game files, then press Play.")
     try:
         installation = absolute_path(game, "Game folder", allow_links=True)
     except (OSError, ValueError) as error:
-        raise ValueError("Choose and check your Hookshot or Longshot folder on Game, then press Play again.") from error
+        raise ValueError(
+            "Choose and check your Hookshot or Longshot folder in Game files, then press Play again."
+        ) from error
     return launch_plan(seed.parent, installation)
 
 
@@ -36,7 +38,7 @@ class Player:
                 self.process, options = start_game(plan)
             except OSError as error:
                 raise ValueError(
-                    f"{plan['game']} could not start. Check its folder on Game and try Play again: {error}"
+                    f"{plan['game']} could not start. Check its folder in Game files and try Play again: {error}"
                 ) from error
             self.start_form = plan.get("start_form", "legacy")
             self.paths = {key: plan[key] for key in ("game", "user", "log", "launch_target")} | {

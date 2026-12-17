@@ -11,8 +11,10 @@ from test_pack_nx import write_nx
 from test_tracker_icons import icon_file, noise, png_pixels, romfs_with, tree
 from test_ui import request, running_server
 
+from clawshot.app.library import write_manifest
 from clawshot.app.preferences import Preferences
 from clawshot.generate import Settings
+from clawshot.pack import tree_digest
 from clawshot.save import BOOL, BOOL64, INT, MAGIC, key
 from clawshot.tracker import icons
 from clawshot.tracker.seeds import Place
@@ -429,3 +431,57 @@ def test_skip_kind_on_the_mark_route_and_obs_strips_it(marks_seed):
         assert "skipped" not in json.dumps(obs["state"]["areas"]) and "skippable" not in json.dumps(obs)
         back = request(server, "tracker-mark", {"check": "Test Chest", "marked": False, "kind": "skip"})[2]
         assert "skipped" not in check_entry(back, "Test Chest")
+
+
+@pytest.mark.parametrize("action", ["select-seed", "play"])
+def test_follow_only_on_success_and_leave_previous_seed_on_refusal(tmp_path, tracker_seed, monkeypatch, action):
+    root, slot = tracker_seed
+    (root / "seed/romfs").mkdir()
+    record = {
+        "seed": 73,
+        "settings_string": Settings().to_string(),
+        "output_sha256": tree_digest(root / "seed"),
+        "shuffled": 2,
+        "resources": 0,
+        "spheres": 1,
+    }
+    write_manifest(root, record)
+    original = tmp_path / "other"
+    original.mkdir()
+    (original / "spoiler.json").write_text(json.dumps({"seed": 82, "placements": {}}))
+    app = Application(preferences=Preferences(tmp_path / "paths.json"), allow_play=True)
+    app.preferences.remember_root(str(root))
+    launched = []
+
+    def start(entry, game):
+        if not game:
+            raise ValueError("Choose a launcher")
+        launched.append(entry["output"])
+        return {"started": True}
+
+    monkeypatch.setattr(app.player, "start", start)
+    with running_server(app) as server:
+        source = {"seed": str(original), "save_folder": str(slot.parent), "slot": "slot_02"}
+        request(server, "tracker-configure", source)
+        assert obs_request(server)[2]["state"]["seed"] == {"seed": 82}
+        url = app.obs.snapshot()["url"]
+        target = {"output": str(root), "game": "Practice"}
+        write_manifest(root, record | {"seed": 74})
+        assert request(server, action, target)[0] == 400
+        assert not launched
+        write_manifest(root, record)
+        if action == "play":
+            assert request(server, action, target | {"game": ""})[0] == 400
+        assert app.tracker.choices()["selection"] == source
+        assert obs_request(server)[2]["state"]["seed"] == {"seed": 82}
+        assert request(server, "job")[2]["status"] == "idle"
+        status, _, reply = request(server, action, target)
+        assert status == 200, reply
+        assert launched == ([str(root)] if action == "play" else [])
+        assert reply["tracking"]["selection"] == {"seed": str(root), "save_folder": None, "slot": None}
+        assert request(server, "tracker")[2]["state"]["areas"][0]["checks"]
+        assert request(server, "job")[2]["result"]["seed"] == 73
+        assert obs_request(server)[2]["state"]["seed"] == {"seed": 73}
+        assert app.obs.snapshot()["url"] == url
+        request(server, "select-seed", {"output": None})
+        assert obs_request(server)[2]["state"]["seed"] == {"seed": 73}

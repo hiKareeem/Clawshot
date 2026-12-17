@@ -1,6 +1,16 @@
 /* Flat local UI; only runtime-decoded icons may contain game art. */
 #tracker-root { min-width: 0; font-family: var(--sans); }
 .tracker-controls { margin-bottom: 18px; }
+.tracker-jumps { float: right; display: flex; gap: 6px; }
+#tracker .heading { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; margin-bottom: 6px; }
+#tracker .heading p { order: 1; flex-basis: 100%; }
+#tracker-slot { max-width: 20ch; }
+#tracker-root[data-empty="true"] .heading p,
+#tracker-root[data-empty="true"] .heading label,
+#checks-root[data-empty="true"] > :not(.heading, #checks-preference-warning),
+#checks-root[data-empty="true"] .heading p { display: none; }
+#tracker .tracker-status { clear: both; margin: 6px 0; }
+#tracking .tracker-status { color: var(--amber); }
 .tracker-path { display: grid; grid-template-columns: 95px minmax(0, 1fr) auto; gap: 8px; align-items: center; margin: 8px 0; }
 .tracker-path input, .tracker-obs-link input { width: 100%; min-width: 0; }
 .tracker-actions, .tracker-options { display: flex; gap: 10px 16px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
@@ -115,13 +125,23 @@ body.tracker-transparent, body.tracker-transparent .tracker-cell { background: t
 .tracker-checks-status.tracker-no-save { padding: 8px 12px; color: var(--fg); font-size: 13px; }
 .tracker-no-save p { font-size: 14px; line-height: 1.5; }
 .tracker-no-save code { overflow-wrap: anywhere; }
-/* On the Checks tab the side panel is a fixed 390 px column (it never scrolls with the list) and the list gets the
-   rest: 380 px columns give 2 at 1280 wide and 3 at 1920. */
-@media (min-width: 701px) {
-  .workspace:has(#checks:not([hidden])) { grid-template-columns: minmax(0, 1fr) 390px; }
-  .workspace:has(#checks:not([hidden])) .side-panel { padding-top: 27px; }
+/* Area groups stay intact. Opening details reuses the strip on narrow windows. */
+#checks-root .tracker-areas { display: block; columns: 350px 2; column-gap: clamp(18px, 2vw, 36px); }
+.reading:not(.expanded) #check-details { display: none; }
+@media (min-width: 1100px) {
+  .workspace.expanded:has(#checks:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) auto clamp(340px, 28vw, 420px);
+  }
+  .expanded:has(#checks:not([hidden])) .main-panel { grid-column: 1 / 3; }
+  .expanded:has(#checks:not([hidden])) .description-panel {
+    grid-area: 2 / 3;
+    align-self: stretch;
+    max-height: none;
+    min-height: 0;
+    padding: 20px;
+    border-width: 0 0 0 1px;
+  }
 }
-#checks-root .tracker-areas { display: block; columns: 380px 3; column-gap: 18px; }
 #checks-root .tracker-area { break-inside: avoid; margin: 0 0 10px; padding: 0 0 0 6px; }
 .tracker-area-head, .tracker-check { display: flex; align-items: baseline; gap: 7px; width: 100%; min-height: 0; border: 0; background: none; text-align: left; color: var(--fg); }
 .tracker-area-head { flex-wrap: wrap; padding: 3px 4px; font-size: 14px; }
@@ -157,3 +177,32 @@ body.tracker-transparent, body.tracker-transparent .tracker-cell { background: t
 .check-details dt { color: var(--amber); }
 .check-details dd { margin: 0; }
 .tracker-detail-list dd { white-space: pre-line; overflow-wrap: anywhere; }
+
+/* Only the app has #tracker. The OBS browser source keeps its own cell grid. */
+#tracker .tracker-warnings:not(:empty) {
+  margin-block: 10px;
+  padding: 4px 14px;
+  color: var(--error);
+  background: var(--description);
+  border-left: 3px solid currentColor;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#tracker .tracker-warnings p { max-width: 110ch; }
+#tracker .tracker-cell { overflow-wrap: anywhere; }
+#tracker .tracker-group .section-title { margin: 12px 0 8px; }
+@media (min-width: 1100px) {
+  #tracker .tracker-content:has(.tracker-dungeons) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    align-items: start;
+    column-gap: clamp(22px, 2vw, 42px);
+  }
+  #tracker .tracker-group:has(.tracker-dungeons) { grid-row: 1 / span 3; }
+  #tracker .tracker-cells { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+  #tracker .tracker-counts { margin: 0; }
+}
+@media (min-width: 1100px) and (max-height: 800px) {
+  #tracker .tracker-dungeons :is(th, td) { padding: 3px 6px; }
+}

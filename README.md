@@ -32,12 +32,12 @@ that output. Clawshot is not affiliated with or endorsed by Nintendo.
    and nothing is checked until you answer. Yes means at most one request a day to GitHub for the latest release;
    no player, game or seed data is sent, and nothing is downloaded or installed
    ([update check](docs/ui.md#update-check)).
-3. On **Game**, Browse to your own supported **romfs folder, .nup or .nx** and Check it.
+3. In **App settings → Game files**, Browse to your own supported **romfs folder, .nup or .nx** and Check it.
    Hookshot or Longshot is optional: one of them is only needed for the Play button.
-4. Go to **Generate**. Recommended settings, a random seed and a new Documents folder are ready;
-   leave them alone for a first seed, then choose **Generate seed**. Wait for **Seed ready**.
+4. Review **Seed settings**. The Generate controls stay at the top. Recommended settings, a random seed and a new Documents folder are ready;
+   leave them alone for a first seed, then choose **Generate seed**. Wait for **Seed created**.
    **Play note (spoilers)** is optional: it reveals item locations and all shuffled rewards; it does not open automatically.
-5. **Hookshot or Longshot:** on Game, select your runtime and press **Detect**. For **Longshot 4** (Launcher 2),
+5. **Hookshot or Longshot:** in **Game files**, select your runtime and press **Detect**. For **Longshot 4** (Launcher 2),
    choose the launcher folder or its data folder. Play uses the Longshot 4 version your current launcher profile
    uses (the one the launcher's own Play starts), or the launcher's default version when the profile names none,
    even if the launcher also keeps 3.x builds; choosing a 3.x game folder containing `bin` directly still uses 3.x.
@@ -72,7 +72,7 @@ and the tracker followed the tested chests (2026-12-06, a Clawshot test build, n
 Longshot 3 seed to 4 was tested by automated runs, not played by hand. On Linux the maintainers
 tested detection with sample folders for both layouts described above. They didn't start the game there.
 
-Keep the terminal open. **My seeds** finds your earlier seeds after a restart. Copy the number,
+Keep the terminal open. The **My seeds** tab finds your earlier seeds after a restart. Copy the number,
 settings and short hash to share a seed recipe, never the generated game files. **On Discord, use
 Copy for Discord** or put the settings string inside single backticks (`` `Clawshot-…` ``): Discord
 otherwise reads text between two `_` as italics and drops them, and the string stops working.
@@ -112,7 +112,7 @@ chest tracking on 4.0.0. Other in-logic routes and manual marks remain unplayed 
   adjusted to one remaining trial; count 2 for its first trial. Counts 3–5 are built, not played
   ([trials play record](plans/rounds/r20-trials.md), [count 1 and 2 checks](plans/rounds/r21-checks.md)).
 - **Not shuffled yet:** cows, pots and crates.
-- **Excluded locations:** pick checks by area/search in Settings, or use `--exclude-locations` with exact
+- **Excluded locations:** pick checks by area/search in Seed settings, or use `--exclude-locations` with exact
   world check names. They never hold progression; impossible lists are refused. [Reference](docs/settings.md#excluded-locations).
 
 Choose the kinds you want. The UI starts with Recommended; the generator's Defaults shuffle chests

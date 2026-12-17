@@ -28,7 +28,7 @@ def test_game_page_shows_profile_version_or_checked_and_alternative_folders(brow
         page.goto(server.origin + server.prefix)
         page.wait_for_function("() => document.documentElement.dataset.ready === 'true'")
         page.get_by_role("button", name="No", exact=True).click()
-        page.locator("[data-screen='game']").click()
+        page.locator("#game-light").click()
         page.locator("#game-folder").fill(str(home.launcher))
         page.locator("#check-game").click()
         status = page.locator("#game-status")
