@@ -810,8 +810,8 @@ You may see brief cuts between Link and the Tree before the reward. The final sc
 skippable. Saria's farewell still played on the way to Hyrule Field. Taking the warp again
 with shuffled rewards repeated neither the story nor the rewards. The two dungeon rewards were
 checked in separate games. The path-conversation cut was played on Longshot 4.1.0 with Skip
-cinematics off, once on a closed-forest save and once on a save that had already visited Zelda in
-an open forest: a short fade replaced the conversation, Mido's later talk worked, and nothing
+cinematics off, once on a closed-forest save and once with the forest set to open on a save where
+Link had already visited Zelda: a short fade replaced the conversation, Mido's later talk worked, and nothing
 repeated after Save and Continue. On the closed-forest save the bridge farewell then played. The
 second was not a fresh open-forest playthrough. The cut does not change
 Mido's schedules. The first Hyrule Field owl meeting after this cut has not been played.

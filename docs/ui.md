@@ -96,7 +96,7 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
 
 - **Seed settings:** Defaults restores generator defaults. Recommended selects Chest, Shop, Gift,
   Scrub and BossHeart, with the remaining generator defaults. Every control and choice comes
-  from the app schema. Cards explain their coverage and actual gameplay evidence. Unavailable
+  from the app schema. Cards explain what each choice shuffles. See the settings guide for what has been tried in play. Unavailable
   choices remain visible with a reason. **Excluded locations**, **Starting inventory** and **Advanced**
   start closed. Their headings summarize your choices. Click a heading or press Enter to open it.
   Closing a group never clears its values. A refused edit opens the group to show what needs fixing. **Free time travel** under World, off by

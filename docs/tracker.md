@@ -510,7 +510,7 @@ All fonts are installed system fonts.
 `uv run python -m clawshot.ui --no-open` prints a token URL without opening any window or dialog.
 Paste paths to track saves; Browse/Open/Play remain disabled. The standalone OBS view is also
 available in this mode. The tracker never starts a game, writes a save, or changes seed contents;
-it writes only its manual-marks file in the preferences folder.
+it writes only its manual-marks file and its tracker preferences file in the preferences folder.
 
 The automated evidence uses synthetic saves, read-only copies of real saves and headless browser
 captures. Those checks do not prove in-game pickup/update behavior; the maintainers' in-game

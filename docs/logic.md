@@ -547,7 +547,8 @@ A swordless adult can use the Bow with an active Lens to aim at the invisible en
 The persistent `Met Child Zelda` event models the **whole courtyard/Impa lesson and accepted
 send-off through DoorOfTime Step02**, not first courtyard contact. Both moat rewards, Saria's
 song source and **every** Door mode require it; shuffled items do not advance native quests.
-Its route is Malon's fixed Egg / Chicken, Talon, the courtyard, Impa and an Ocarina.
+Its route is Malon's fixed Egg / Chicken (the shuffled Cucco with Child trade items on), Talon, the
+courtyard, Impa and an Ocarina.
 `Field Owl Arrival` models the saved arrival effect, not literal owl history: native owl play or the real send-off's
 missing-arrival restoration supplies it. `Time Flows` and both early Door rules require both events.
 The temporary first-adult clock hold is clearable at the native adult Market exit or a genuine

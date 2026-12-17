@@ -56,7 +56,7 @@ def test_trade_choice_admits_child_only_and_refuses_missing_gifts_until_correcte
                 shot(page, "trade-items-child.png")
         courtyard = page.locator('[data-setting="skip_zelda_courtyard"]')
         courtyard.scroll_into_view_if_needed()
-        courtyard.hover()
+        courtyard.locator(".switch-control").focus()
         description = page.locator("#description-text")
         expect(description).to_contain_text("This skip is not used with Child trade items on")
         assert len(description.inner_text()) < 400

@@ -506,9 +506,11 @@ older automated visits into hand play or qualify Zora's Fountain, Desert Colossu
   other items; changing areas does not clear the old item-bar jam. Newly generated seeds initialize an empty
   nut slot (0/20). A test confirmed child Bow first, then Boomerang use without a reload on 2026-11-12.
   Existing saves are not modified. `play-note.md` lists age-locked rewards but reveals item locations.
-- **Trading items share one displayed slot.** An adult trade item can hide the child's Cucco; Save and Continue
-  does not fix that. Wake Talon and show Zelda's Letter before taking Anju's adult Pocket Egg. Newly generated
-  seeds keep trading items vanilla; older Gift seeds may contain shuffled adult trade items.
+- **The game's own trading items share one displayed slot.** An adult trade item can hide the child's Cucco;
+  Save and Continue does not fix that. Wake Talon and show Zelda's Letter before taking Anju's adult Pocket
+  Egg. Newly generated seeds keep the adult trade chain vanilla. With **Child trade items** on, the Cucco and
+  Zelda's Letter are shuffled and you choose each in the RB quick-select strip. Older Gift seeds may contain
+  shuffled adult trade items.
 - **Older Gift seeds could move the Gerudo Pass without clearing the guards.** Existing seeds and saves
   are not repaired. New seeds keep it at the captain after four rescues, or one with
   [Fast Fortress](docs/settings.md#gerudo-fortress-carpenters).
