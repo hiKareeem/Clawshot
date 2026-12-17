@@ -331,6 +331,7 @@ def test_published_release_catalog_recovers_every_supported_omitted_default():
         "0.3.10",
         "0.3.11",
         "0.3.12",
+        "0.3.13",
     )
     catalog = carryover.release_snapshots()
     assert set(catalog["versions"]) == set(releases)
@@ -373,6 +374,11 @@ def test_published_release_catalog_recovers_every_supported_omitted_default():
         "tag": "v0.3.12",
         "commit": "3ec3399719f449c9cc909363462aef02b92db51e",
         "snapshot": "8b4e8cb2824a09b2",
+    }
+    assert catalog["versions"]["0.3.13"] == {
+        "tag": "v0.3.13",
+        "commit": "cb4ab846426924ccf366d4ba75ab7207b671dd1d",
+        "snapshot": "b6c4ace830f9fdcc",
     }
     for source in releases:
         loaded = carry_string(f"Clawshot-{source}:CS1", spec=synthetic_spec())
@@ -532,6 +538,22 @@ def test_0312_omitted_choices_use_published_defaults_on_a_newer_build(monkeypatc
     assert loaded["values"]["fairy_prices"] == "vanilla"
     assert loaded["values"]["fairy_price"] == 10
     assert loaded["share_string"].startswith("Clawshot-0.3.13:")
+    assert loaded["report"]["notice"] == ""
+    assert loaded["report"]["missing"] == []
+
+
+def test_0313_omitted_choices_use_published_defaults_on_a_newer_build(monkeypatch):
+    monkeypatch.setattr(carryover, "version", lambda _: "0.3.14")
+    monkeypatch.setattr("clawshot.app.sharing.version", lambda _: "0.3.14")
+    future_defaults = Settings(shop_slots=1, starting_full_wallet=True, fairy_prices="fixed", fairy_price=50)
+    monkeypatch.setattr(carryover, "Settings", lambda: future_defaults)
+    loaded = carry_string("Clawshot-0.3.13:CS1", spec=synthetic_spec())
+    assert loaded["valid"], loaded
+    assert loaded["values"]["shop_slots"] == 8
+    assert loaded["values"]["starting_full_wallet"] is False
+    assert loaded["values"]["fairy_prices"] == "vanilla"
+    assert loaded["values"]["fairy_price"] == 10
+    assert loaded["share_string"].startswith("Clawshot-0.3.14:")
     assert loaded["report"]["notice"] == ""
     assert loaded["report"]["missing"] == []
 
