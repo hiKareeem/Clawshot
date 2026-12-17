@@ -13,8 +13,10 @@ from clawshot.app.carryover import Rename, carry_string, carry_values, check_ren
 from clawshot.app.preset_words import text
 from clawshot.app.sharing import import_settings, share_settings
 from clawshot.generate import Settings
+from clawshot.world import load_spec
 
 ADDED_SINCE_0311 = [
+    "Trade items anywhere (experimental): Off (native trade rewards) (default).",
     "Shorten the Great Deku Tree's story after Gohma (experimental): Off (default).",
     "Skip Zelda and Impa sequence (experimental): Off (default).",
     "Short first Master Sword pull (experimental): Off (default).",
@@ -129,16 +131,19 @@ def test_private_trade_requests_are_not_filtered_out_of_older_strings(monkeypatc
     monkeypatch.setattr(carryover, "version", lambda _: "0.3.13")
     monkeypatch.setattr("clawshot.app.sharing.version", lambda _: "0.3.13")
     # Released versions omitted the field. An explicit mode can come from a private build or hand-edited string.
-    for mode in ("child", "adult", "both"):
+    for mode in ("adult", "both"):
         value = encoded({"shuffle": ["Chest", "Gift"], "shuffle_trade_items": mode}, source)
-        with pytest.raises(ValueError, match="Trade items anywhere is not available in this version"):
+        with pytest.raises(ValueError, match="Adult trade shuffle is unavailable"):
             carry_string(value, spec=synthetic_spec())
+    child = carry_string(
+        encoded({"shuffle": ["Chest", "Gift"], "shuffle_trade_items": "child"}, source), spec=load_spec()
+    )
+    assert child["valid"] and child["values"]["shuffle_trade_items"] == "child", child
     original = carry_string(f"Clawshot-{source}:CS1", spec=synthetic_spec())
     explicit = carry_string(encoded({"shuffle_trade_items": "off"}, source), spec=synthetic_spec())
     for result in (original, explicit):
         assert result["valid"] and result["settings_string"] == "CS1"
-        assert "shuffle_trade_items" not in result["values"]
-        assert "Trade items anywhere" not in str(result["report"])
+        assert result["values"]["shuffle_trade_items"] == "off"
 
 
 def test_retired_on_value_is_reported_but_old_off_value_is_harmless():
@@ -288,8 +293,13 @@ def test_text_and_decompression_limits_are_enforced(value):
 
 
 def test_same_version_compatibility_route_cannot_bypass_strict_validation():
-    with pytest.raises(ValueError, match="unknown settings|unexpected keyword"):
-        carry_string(encoded({"retired_key": True}, source=carryover.version("clawshot")), spec=synthetic_spec())
+    with pytest.raises(ValueError, match=r"^unknown settings: \['retired_argument_mode'\]$"):
+        carry_string(
+            encoded({"retired_argument_mode": True}, source=carryover.version("clawshot")), spec=synthetic_spec()
+        )
+    odd = {"retired_argument_mode": True, "not a setting": 1, "x" * 41: 2}
+    with pytest.raises(ValueError, match=r"^unknown settings: \['retired_argument_mode'\] and 2 more$"):
+        carry_string(encoded(odd, source=carryover.version("clawshot")), spec=synthetic_spec())
     with pytest.raises(ValueError, match="This string needs Clawshot-99"):
         carry_string("Clawshot-99:CS1", spec=synthetic_spec())
     with pytest.raises(ValueError, match="This string needs"):

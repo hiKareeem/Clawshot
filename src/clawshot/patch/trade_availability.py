@@ -1,4 +1,4 @@
-"""Independent trade conversation routes; actor creation/hatch adapters are separate.
+"""Independent trade conversation routes; actor creation adapters are separate.
 
 Compose these with trade_handins' saved once-state. No option is exposed by this module.
 """

@@ -181,7 +181,7 @@ def test_song_patch_refuses_changed_native_gate():
                 "Zora Sapphire": 1,
                 "Met Child Zelda": 1,
             },
-            False,
+            True,
         ),
     ],
 )
@@ -196,6 +196,34 @@ def test_world_door_modes_match_inventory_and_story_requirements(mode, items, ex
         assert "Sarias Song" not in world.settings["age_return_fill_inventory"]
         assert world.settings["age_return_fill_inventory"].get("Ocarina", 0) < 2
     assert Settings.from_string(settings.to_string()) == settings
+
+
+@pytest.mark.parametrize("count_bridge", [False, True])
+def test_ordinary_closed_door_needs_every_prerequisite_even_with_the_instrument_trick(count_bridge):
+    settings = Settings(bridge="stones", bridge_count=3) if count_bridge else Settings()
+    spec = load_spec()
+    spec["helpers"]["can_oi"] = "True"  # Even a satisfied song-only bypass cannot replace a real instrument.
+    _, world = prepare(spec, settings)
+    altar = next(e.rule for e in world.regions["Temple of Time"].exits if e.target == "Beyond Door of Time")
+    stones = (
+        ("Defeat Queen Gohma", "Defeat King Dodongo", "Defeat Barinade")
+        if count_bridge
+        else ("Kokiri Emerald", "Goron Ruby", "Zora Sapphire")
+    )
+    ready = dict.fromkeys((*stones, "Met Child Zelda", "Ocarina", "Song of Time"), 1)
+    for age in (CHILD, ADULT):
+        assert altar(ready, age, 3)
+        for missing in ready:
+            assert not altar({**ready, missing: 0}, age, 3), (age, missing)
+
+
+def test_cli_distinguishes_ordinary_and_shuffled_reward_doors(capsys):
+    with pytest.raises(SystemExit) as status:
+        main(["--help"])
+    assert status.value.code == 0
+    help_text = " ".join(capsys.readouterr().out.split())
+    assert "play the Song of Time on either ocarina" in help_text
+    assert "with shuffled dungeon rewards, own all three stones and the Ocarina of Time" in help_text
 
 
 @pytest.mark.parametrize("mode", ["open", "song_only"])
@@ -238,8 +266,7 @@ def test_cli_explicit_door_mode_overrides_an_effective_settings_string(capsys):
         assert back_world.settings[name] == back.logic[name] == fresh_world.settings[name] == fresh.logic[name]
         assert back.logic[name] != resolved.logic[name], name
     closed_kit = back_world.settings["age_return_fill_inventory"]
-    # Closed requires the Time instrument separately from being able to play the Time song.
-    assert (closed_kit["Ocarina"], closed_kit["Song of Time"], closed_kit["Met Child Zelda"]) == (2, 1, 1)
+    assert (closed_kit["Ocarina"], closed_kit["Song of Time"], closed_kit["Met Child Zelda"]) == (1, 1, 1)
     with pytest.raises(FillError, match="must agree"):
         prepare(load_spec(), Settings(door_of_time="closed", logic={"door_of_time": "open"}))
 

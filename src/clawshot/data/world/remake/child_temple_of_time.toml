@@ -11,16 +11,15 @@
 # D35: closed by default. Kareem, 2026-11-16 (round16), then Claude's explicit
 # both-early-modes confirmation: both wait for the native clock unlock, the real Impa
 # field send-off plus the Hyrule Field arrival ('Field Owl Arrival'). Song-only retains
-# its song/either-ocarina requirement; open needs no songs/stones. Closed keeps its
-# native item gate. Adult return is separate.
-# R26, cs25j altar review: the adult traverses the Door the child opened. Keep the
-# song-only melody, notes and instrument/trick check independent of Time block responses.
+# its song/either-ocarina requirement; open needs no songs/stones.
+# The adult traverses the Door the child opened. Keep both melody checks independent
+# of Time block responses. Only song-only allows the instrument trick.
 
 [exits."Temple of Time"."Beyond Door of Time"]
 rule = """
     ('Met Child Zelda' and 'Field Owl Arrival' and
      (door_of_time == 'open' or (door_of_time == 'song_only' and (Ocarina or can_oi) and knows_melody(Song_of_Time))))
-    or (door_of_time == 'closed' and has_all_stones and (Ocarina, 2) and 'Met Child Zelda' and can_play(Song_of_Time))
+    or (door_of_time == 'closed' and has_all_stones and Ocarina and 'Met Child Zelda' and knows_melody(Song_of_Time))
 """
 was = "can_open_door_of_time"
-source = "Kareem, 2026-11-16, round16 (r16-time.md), plus Claude's explicit both-early-modes confirmation: open and song_only stay shut until the unsaved Clawshot.Door.ClockReady = HyruleField_ArriveEntrance ('Field Owl Arrival') AND HavePlayedEvent.Dm_HrlField_0020 (Impa's send-off, 'Met Child Zelda'), the exact native clock predicate (work/r16-time/clock-full-predicate-findings.md). Open needs no songs/stones; song_only needs learned Time song and either child ocarina, no stones. Closed keeps sections41/46's courtyard/Impa, stones, Time ocarina/song requirements; its branch is closed-only because every early-mode opening reads ClockReady. Native escape and moat checks remain available after an early pull via guarded late-step predicates and forward-only quest writes. Forest return and Prelude remain separate."
+source = "Kareem, 2026-11-16 (r16-time.md): open and song_only wait for Clawshot.Door.ClockReady = HyruleField_ArriveEntrance ('Field Owl Arrival') AND HavePlayedEvent.Dm_HrlField_0020 (Impa's send-off, 'Met Child Zelda'). Open needs no songs/stones; song_only needs the learned Time song and either ocarina, no stones. Native escape and moat checks remain available after an early pull. TT01 (plans/playtest/answers.md), Kareem, 2026-12-16, game 1.1.1, Longshot 4.1.0: Fairy alone opened the ordinary closed Door after the escape and moat lesson with three stones and the Song of Time. Keep the stone and send-off gates. Shuffled dungeon rewards replace this exit with a separate ownership check."

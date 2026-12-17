@@ -5,34 +5,35 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from clawshot.census.hints import flow_path
-from clawshot.generate.trade import families, policy
+from clawshot.generate.trade import effective_families, families, policy
 from clawshot.patch import items as item_actors
 from clawshot.patch import (
     trade_availability,
     trade_child,
     trade_claim,
     trade_handins,
-    trade_hatch,
     trade_no_spoil,
     trade_presence,
+    trade_receipts,
     trade_selector,
+    trade_text,
 )
 from clawshot.patch.gamedata import BuiltFile
 from clawshot.patch.write import FileChanges, NewFile
 
 
 def actor_table(mode: str) -> item_actors.ItemActors:
-    """Add the three formerly held producer actors only to an enabled adult seed."""
+    """Add canonical producer actors only for the selected trade families."""
     table = item_actors.load()
-    if "adult" not in families(mode):
+    selected = families(mode)
+    if not selected:
         return table
-    data = policy()["adult"]
-    extra = data["actors"]
-    return replace(
-        table,
-        actors={**table.actors, **extra},
-        sources={**table.sources, **{name: data["source"] for name in extra}},
-    )
+    extra, sources = {}, {}
+    for family in selected:
+        data = policy()[family]
+        extra.update(data["actors"])
+        sources.update((name, data["source"]) for name in data["actors"])
+    return replace(table, actors={**table.actors, **extra}, sources={**table.sources, **sources})
 
 
 def flags(mode: str) -> dict[str, str]:
@@ -55,37 +56,37 @@ class Build:
 
 
 def build(romfs: str | Path, rewards: Mapping[str, str], *, mode: str = "off") -> Build:
-    selected = families(mode)
+    selected = effective_families(mode, rewards)
     if not selected:
         return Build((), (), (), {})
-    selector = trade_selector.build(romfs, enabled=True, mode=mode)
+    effective_mode = "both" if len(selected) == 2 else selected[0]
+    selector = trade_selector.build(romfs, enabled=True, mode=effective_mode)
     changes = [selector.changes]
     receipts = []
     files = list(selector.files)
     new_files = {}
+    changes.extend(
+        trade_text.changes(family=family) for family in selected if policy()[family]["cucco_source"] in rewards
+    )
     if "child" in selected:
         child = trade_child.build(
-            romfs, {check.name: rewards.get(check.name, check.vanilla) for check in trade_child.CHECKS}
+            romfs, {check.name: rewards[check.name] for check in trade_child.CHECKS if check.name in rewards}
         )
         changes.extend(child.changes)
         new_files.update(child.new_files)
-        receipts.append(trade_hatch.build_receipts(romfs, child=True))
     if "adult" in selected:
         checks, _ = trade_handins.load()
         changes.append(trade_no_spoil.build(romfs, enabled=True))
         changes.append(
-            trade_handins.build_transactions(
-                romfs, {name: rewards.get(name, check.vanilla) for name, check in checks.items()}
-            )
+            trade_handins.build_transactions(romfs, {name: rewards[name] for name in checks if name in rewards})
         )
         availability = trade_availability.build_routes(romfs)
         del availability[trade_availability.ANJU_SCHEDULE]
         changes.append(availability)
         files.append(trade_availability.build_schedule(romfs))
         claim = trade_claim.build(romfs, enabled=True)
-        receipt_paths = {flow_path(romfs, flow) for flow in trade_hatch.COMMITS}
+        receipt_paths = {flow_path(romfs, flow) for flow in trade_receipts.COMMITS}
         changes.append({path: transform for path, transform in claim.items() if path not in receipt_paths})
-        receipts.insert(0, trade_hatch.build_receipts(romfs))
         receipts.append({path: transform for path, transform in claim.items() if path in receipt_paths})
         presence, presence_files = trade_presence.build_presence(romfs, enabled=True)
         changes.append(presence)

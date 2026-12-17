@@ -331,5 +331,5 @@ def test_http_qol_settings_round_trip_and_refuse_unsupported_counts(count, mode)
         assert status == 200 and replay["values"] == payload["values"]
         for refused in (0, 10, True, 1.5):
             status, _, error = request(server, "settings", {"values": {**values, "big_poe_count": refused}})
-            assert status == 400 and "integer from 1 to 9" in error["error"], error
+            assert status == 400 and "whole number from 1 to 9" in error["error"], error
         assert request(server, "job")[2]["status"] == "idle"

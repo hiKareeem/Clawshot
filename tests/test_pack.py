@@ -144,10 +144,15 @@ def test_make_without_hookshot_still_rejects_romfs_overlap(configured_pack, nest
     assert (root / "seed" / "note.md").read_bytes() == b"verified local seed"
 
 
-def test_pack_zip_keeps_its_files_at_the_root_with_the_seed_in_pack_json(tmp_path, monkeypatch):
+@pytest.mark.parametrize("rewritten_template", (False, True), ids=("current-template", "rewritten-template"))
+@pytest.mark.parametrize("trade_mode", ("off", "child"))
+def test_pack_zip_keeps_its_files_at_the_root_with_the_seed_in_pack_json(
+    tmp_path, monkeypatch, trade_mode, rewritten_template
+):
     import zipfile
 
     import clawshot.pack as pack
+    from clawshot.generate import Settings
 
     def fake_generate(_root, _romfs, _seed, _settings, out):
         out.mkdir()
@@ -155,12 +160,32 @@ def test_pack_zip_keeps_its_files_at_the_root_with_the_seed_in_pack_json(tmp_pat
 
     monkeypatch.setattr(pack, "check_version", lambda _: None)
     monkeypatch.setattr(pack, "generate", fake_generate)
+    if rewritten_template:
+        assets = tmp_path / "templates"
+        assets.mkdir()
+        for name in ("Make seed.bat", "Play seed.bat", "setup.ps1", "READ ME FIRST.txt"):
+            (assets / name).write_bytes(b"synthetic rewritten player-word template\n")
+        monkeypatch.setattr(pack, "ASSETS", assets)
+    template = (pack.ASSETS / "READ ME FIRST.txt").read_bytes()
     romfs = tmp_path / "romfs"
     romfs.mkdir()
-    manifest = build(romfs, 4242, "CS1", tmp_path / "seed-4242.zip")
+    settings = Settings(shuffle=("Chest", "Gift"), shuffle_trade_items=trade_mode).to_string()
+    manifest = build(romfs, 4242, settings, tmp_path / "seed-4242.zip")
     with zipfile.ZipFile(tmp_path / "seed-4242.zip") as archive:
         names = archive.namelist()
         metadata = json.loads(archive.read("pack.json"))
+        readme = archive.read("READ ME FIRST.txt")
+    if trade_mode == "off":
+        assert readme == template
+    else:
+        guidance = (
+            b"\nSELECTED CHILD TRADE SHUFFLE\n"
+            b"The native trade-slot advice above does not apply to this seed's child trade items.\n"
+            b"Cucco and Zelda's Letter are shuffled directly; select each in the RB quick-select strip.\n"
+            b"No Egg hatch is needed and the Items grid does not expand. Adult trade shuffle is unavailable.\n"
+            b"See this seed's play-note.md for the selected sources and requirements.\n"
+        )
+        assert readme == template + guidance
     assert "READ ME FIRST.txt" in names and "Make seed.bat" in names
     assert metadata == manifest and metadata["seed"] == 4242
     assert not any(name.startswith("seed/") or ".DS_Store" in name for name in names)

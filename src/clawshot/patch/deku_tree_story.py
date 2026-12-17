@@ -1,14 +1,18 @@
-"""Shorten only the first post-Gohma return. See plans/rounds/r30-story-skips.md.
+"""Shorten the post-Gohma return and path talk. See plans/rounds/r30-mido-path-cut.md.
 
 The blue warp fades to white. The reward's own setup positions Link and Navi and fades back from white.
 Keep that entire flow, including any prior reward/prop edits, except for its seven speech actions. The
 following death timeline controls foliage and traversal; the caller still handles landing and both quests.
+
+The path cut runs only when its native request fires. Keep the caller's placement and cleanup,
+covering the handoff with its native black fade rather than changing Mido's schedule or presets.
 """
 
 from collections.abc import Callable
 from functools import partial
 
 from clawshot.formats import evfl
+from clawshot.patch import mido
 from clawshot.patch.owl_skips import DEKU_RETURN, reachable
 from clawshot.patch.plan import PatchError
 from clawshot.patch.write import FileChanges
@@ -21,6 +25,8 @@ _STORY = (
 )
 _KEPT = (("Event2", _REWARD, "Event3"), ("Event3", "Dm_Kokiri_0140", "Event83"))
 _TREE = "Land_Kokiri_DekuTree_A_01"
+_PATH_ENTRY = "KokiriForest_Get_StoneOfForest_Completed_Event"
+_PATH_SCENE = "Dm_Kokiri_0145"
 _LINES = {
     "Event39": _TREE,
     "Event45": _TREE,
@@ -93,6 +99,97 @@ def _reward(chart: evfl.Flowchart) -> None:
         raise PatchError(f"{chart.name}: missing talks {sorted(remaining)}")
 
 
+def _path(chart: evfl.Flowchart) -> None:
+    indices = {event.name: i for i, event in enumerate(chart.events)}
+    required = (
+        "Event105",
+        "Event111",
+        "Event29",
+        "Event69",
+        "Event114",
+        "Event85",
+        "Event109",
+        "Event108",
+        "Event226",
+        "Event115",
+    )
+    if missing := sorted(set(required) - indices.keys()):
+        raise PatchError(f"{chart.name}: missing path events {missing}")
+    write = _operation(chart, "GameDataActor", "EventTriggerSetGameDataBool")
+    wait = _operation(chart, "EventSystemActor", "EventWait")
+    fade = _operation(chart, "UISystemActor", "EventEventFadeIn")
+    contracts = (
+        ("Event105", _operation(chart, "Player_Event", "EventTriggerPlayerEventStartWithRolling"), None, "Event111"),
+        (
+            "Event111",
+            _operation(chart, "EventSystemActor", "EventTransition"),
+            {"EventName": _PATH_SCENE, "IsWaitEnd": True, "SpecialEventActionType": 1, "FadeInTypeEventEnd": 2},
+            "Event29",
+        ),
+        ("Event29", write, {"GameDataName": mido.BLOCKER, "Index": -1, "Value": False}, "Event69"),
+        (
+            "Event69",
+            write,
+            {"GameDataName": "Get_StoneOfForest_Complete_Mido_TalkEnd", "Index": -1, "Value": True},
+            "Event114",
+        ),
+        ("Event115", fade, {"IsWaitEnd": True, "IsNoPlayAnime": False, "Color": 0, "Length": 1}, "Event180"),
+    )
+    for name, operation, params, following in contracts:
+        event = chart.events[indices[name]]
+        if (
+            not isinstance(event, evfl.ActionEvent)
+            or (event.actor, event.action) != operation
+            or event.params != params
+            or event.next != indices.get(following)
+        ):
+            raise PatchError(f"{chart.name}: changed path action {name}: {event!r}")
+    if not isinstance(chart.events[indices["Event114"]], evfl.ForkEvent):
+        raise PatchError(f"{chart.name}: changed path relocation fork")
+    talk = _operation(chart, "Npc_Navi", "EventTalk")
+    for name, message, following in (
+        ("Event85", "0027", "Event109"),
+        ("Event108", "0028", "Event226"),
+    ):
+        event = chart.events[indices[name]]
+        if (
+            not isinstance(event, evfl.ActionEvent)
+            or (event.actor, event.action) != talk
+            or (event.params or {}).get("ChoiceNumber") != 0
+            or event.params.get("MessageId") != f"EventFlowMsg/{_PATH_SCENE}:{_PATH_SCENE}_{message}"
+            or event.next != indices[following]
+        ):
+            raise PatchError(f"{chart.name}: changed path talk {name}: {event!r}")
+    changed = {indices[name] for name in ("Event105", "Event111", "Event85", "Event108")}
+    callers = {entry.name: changed & reachable(chart, entry.main_event) for entry in chart.entry_points}
+    if {name: hits for name, hits in callers.items() if hits} != {_PATH_ENTRY: changed}:
+        raise PatchError(f"{chart.name}: unexpected path callers {callers}")
+    entry = chart.entry_point(_PATH_ENTRY)
+    if entry.main_event != indices["Event105"]:
+        raise PatchError(f"{chart.name}: changed path entry {entry!r}")
+    ui = chart.actors[fade[0]]
+    if "EventEventFadeOut" not in ui.actions:
+        ui.actions.append("EventEventFadeOut")
+    first = len(chart.events)
+    chart.events.append(
+        evfl.ActionEvent(
+            "ClawshotDekuPathFadeOut",
+            fade[0],
+            ui.actions.index("EventEventFadeOut"),
+            indices["Event111"],
+            dict(chart.events[indices["Event115"]].params),
+        )
+    )
+    chart.events[indices["Event105"]].next = first
+    transition = chart.events[indices["Event111"]]
+    transition.actor, transition.action = write
+    transition.params = {"GameDataName": f"HavePlayedEvent.{_PATH_SCENE}", "Index": -1, "Value": True}
+    for name in ("Event85", "Event108"):
+        event = chart.events[indices[name]]
+        event.actor, event.action = wait
+        event.params = {"IsWaitEnd": True, "Frames": 1}
+
+
 def _edit(name: str, change: Callable[[evfl.Flowchart], None], data: bytes) -> bytes:
     document = evfl.read(data)
     if document.flowchart is None or document.flowchart.name != name:
@@ -104,8 +201,11 @@ def _edit(name: str, change: Callable[[evfl.Flowchart], None], data: bytes) -> b
     return result
 
 
-def changes() -> FileChanges:
+def changes(*, enabled: bool) -> FileChanges:
+    if not enabled:
+        return {}
     return {
         DEKU_RETURN: partial(_edit, "Dm_SY_BancChange_EscapeDungeon", _return),
         f"Event/EventFlow/{_REWARD}.bfevfl.zs": partial(_edit, _REWARD, _reward),
+        mido.FLOW: partial(_edit, "Npc_Kokiri_Mido_Child", _path),
     }

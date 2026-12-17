@@ -15,7 +15,7 @@ import random
 import tomllib
 import zlib
 from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field, fields, replace
 from functools import cache
 from typing import Any
 
@@ -145,9 +145,24 @@ class FillError(RuntimeError):
         self.frontier = frontier
 
 
-def require_trade_off(mode: str) -> None:
-    if mode != "off":
-        raise ValueError("Trade items anywhere is not available in this version.")
+TRADE_EGG_MODES = {"Weird Egg": ("child", "both"), "Pocket Egg": ("adult", "both")}
+
+
+def require_trade_mode(mode: str) -> None:
+    if mode not in ("off", "child", "adult", "both"):
+        raise ValueError("shuffle_trade_items must be off, child, adult or both")
+    if mode in ("adult", "both"):
+        raise ValueError(
+            "Adult trade shuffle is unavailable. Choose Off or Child. Getting the Claim Check may not start the wait."
+        )
+
+
+def validate_trade_pool(settings: "Settings", vanilla: Mapping[str, str]) -> None:
+    if settings.shuffle_trade_items == "off":
+        return
+    for name, item in vanilla.items():
+        if settings.shuffle_trade_items in TRADE_EGG_MODES.get(item, ()):
+            raise FillError(f"Enabled trade families cannot contain Eggs in pool overrides: {name!r}: {item!r}")
 
 
 @dataclass(frozen=True)
@@ -225,6 +240,9 @@ class Settings:
     starting_hearts: int = DEFAULTS["starting_hearts"]
     starting_full_wallet: bool = DEFAULTS["starting_full_wallet"]
 
+    def _validate_trade_admission(self) -> None:
+        require_trade_mode(self.shuffle_trade_items)
+
     def __post_init__(self) -> None:
         for name in (
             "shuffle",
@@ -277,7 +295,11 @@ class Settings:
             raise ValueError("shuffle_hideout_keys must be a boolean")
         if self.shuffle_hideout_keys and "Chest" not in self.shuffle:
             raise ValueError("shuffle_hideout_keys moves the jail keys into shuffled chests: shuffle Chest")
-        require_trade_off(self.shuffle_trade_items)
+        self._validate_trade_admission()
+        if self.shuffle_trade_items != "off" and (
+            "Chest" not in self.shuffle or not {"Gift", "NPC"} & set(self.shuffle)
+        ):
+            raise ValueError("Trade items anywhere needs shuffled Chest and Gift")
         if type(self.shuffle_100_token_reward) is not bool:
             raise ValueError("shuffle_100_token_reward must be a boolean")
         # ``clawshot.patch.gifts.seed_setup`` expands Gift to NPC; an effective (spoiler) string names NPC.
@@ -458,6 +480,13 @@ class Settings:
             data = json.loads(zlib.decompress(compressed))
             if not isinstance(data, dict):
                 raise ValueError("settings payload must be a table")
+            known = {entry.name for entry in fields(cls) if entry.init}
+            unknown = sorted(name for name in data if name not in known)
+            if unknown:
+                # Name only what looks like a setting: a key is text from the string, not from this program.
+                shown = [name for name in unknown if name.isidentifier() and len(name) <= 40][:5]
+                more = len(unknown) - len(shown)
+                raise ValueError(f"unknown settings: {shown}" + (f" and {more} more" if more else ""))
             return cls(**data)
         except (binascii.Error, zlib.error, UnicodeError, ValueError, TypeError) as error:
             raise ValueError(f"invalid settings string: {error}") from error
@@ -498,6 +527,8 @@ def _in_dungeon_area(world: World, location: str, dungeon: str) -> bool:
 def allowed(world: World, settings: Settings, location: str, item: str) -> bool:
     """Whether ``item`` may go to ``location`` at all, reachable or not. A world from :func:`with_screens` (every
     :func:`fill`, every external assignment) also carries the seed's tier and ammo-container screens."""
+    if settings.shuffle_trade_items in TRADE_EGG_MODES.get(item, ()):
+        return False
     if item in world.locations[location].excluded_items:
         return False
     if location in world.settings.get("tier_forbidden", {}).get(item, ()):
@@ -1262,6 +1293,7 @@ def fill(
     ``vanilla`` replaces the world's vanilla item (OoT Randomizer's) of the locations it names with the remake's
     own, so the pool is what the remake hands out."""
     vanilla = vanilla or {}
+    validate_trade_pool(settings, vanilla)
 
     def vanilla_item(name: str) -> str | None:
         return vanilla.get(name, world.locations[name].vanilla)

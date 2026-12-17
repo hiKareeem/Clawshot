@@ -95,7 +95,10 @@ class Element {
   set textContent(value) { this.replaceChildren(); this.ownText = String(value); }
   setAttribute(name, value) { this.attributes[name] = String(value); }
   addEventListener(type, listener) { (this.listeners[type] ||= []).push(listener); }
-  dispatch(type) { for (const listener of this.listeners[type] || []) listener({preventDefault() {}}); }
+  dispatch(type) {
+    const event = {preventDefault() {}, movementX: type === 'pointermove' ? 1 : 0};
+    for (const listener of this.listeners[type] || []) listener(event);
+  }
   focus() {}
   select() {}
   get options() { return this.childNodes.filter((child) => child.tagName === 'OPTION'); }
@@ -117,21 +120,28 @@ if (obs) body.dataset.tracker = 'obs';
 const documentElement = new Element('html');
 // The app page's Checks tab and side panel (absent on the OBS page); the Checks screen is the shown one.
 const checksRoot = new Element('div');
-const panelIds = ['checks', 'description-title', 'description-text', 'description-note', 'check-details'];
+const panelIds = ['checks', 'description-title', 'description-text', 'description-note', 'check-details', 'read-more'];
 const panel = Object.fromEntries(panelIds.map((id) => [id, new Element(id === 'check-details' ? 'div' : 'p')]));
-const byPageId = {'tracker-root': root, ...(obs ? {} : {'checks-root': checksRoot, ...panel})};
+const tracking = new Element('section'), broadcast = new Element('section');
+const byPageId = {'tracker-root': root, ...(obs ? {} : {'checks-root': checksRoot, tracking, broadcast, ...panel})};
 const document = {
   body, documentElement,
   getElementById: (id) => byPageId[id] ?? null,
   createElement: (tag) => new Element(tag),
   createTextNode: (text) => new Element('#text', text),
 };
-const requested = [], posts = [];
+const requested = [], posts = [], saved = [];
+const checks = {age: 'either', show: 'all', hide_finished: false, collapsed: [], ...input.preferences};
 async function fetch(url, init = {}) {
   const route = url.slice(url.lastIndexOf('/api/') + 5);
   requested.push(route);
+  if (route === 'tracker-preferences') {
+    saved.push(JSON.parse(init.body).checks);
+    return {ok: true, json: async () => ({warning: ''})};
+  }
   if (init.method === 'POST') posts.push({route, body: JSON.parse(init.body)});
-  const data = route === 'schema' ? {dialogs_available: false} : init.method === 'POST' && after ? after : snapshot;
+  const data = route === 'schema' ? {dialogs_available: false, tracker_preferences: {checks}}
+    : init.method === 'POST' && after ? after : snapshot;
   return {ok: true, json: async () => data};
 }
 // localStorage: a plain store, or (storage null) one whose every access throws, as in a private window.
@@ -156,7 +166,7 @@ const context = {
   const settle = async () => {
     for (let turn = 0; turn < 20; turn++) await new Promise((resolve) => setImmediate(resolve));
   };
-  const all = () => [...root.descendants(), ...checksRoot.descendants()];
+  const all = () => [root, checksRoot, tracking, broadcast].flatMap(el => el.descendants());
   const byId = (id) => all().find((el) => el.id === id);
   for (const action of actions) {
     const target = action.id
@@ -219,7 +229,7 @@ const context = {
         return [term.textContent, siblings[siblings.indexOf(term) + 1]?.textContent ?? ''];
       })),
     },
-    posts,
+    posts, saved,
     storage: stored,
     ready: documentElement.dataset.trackerReady === 'true',
     requested,

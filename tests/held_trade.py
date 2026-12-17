@@ -1,14 +1,11 @@
-"""Private inputs for trade writer/logic tests, never a player settings decoder."""
+"""Private dormant trade inputs, never a player settings decoder."""
 
 from clawshot.generate import Settings
 
 
 class HeldTradeSettings(Settings):
-    """Keep validation of every other field, including through dataclasses.replace."""
+    """Bypass only public admission; preserve the selected mode during validation."""
 
-    def __post_init__(self):
-        mode = self.shuffle_trade_items
-        assert mode in ("child", "adult", "both")
-        object.__setattr__(self, "shuffle_trade_items", "off")
-        super().__post_init__()
-        object.__setattr__(self, "shuffle_trade_items", mode)
+    def _validate_trade_admission(self) -> None:
+        if self.shuffle_trade_items not in ("off", "child", "adult", "both"):
+            raise ValueError("shuffle_trade_items must be off, child, adult or both")

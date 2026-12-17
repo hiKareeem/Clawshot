@@ -7,69 +7,68 @@ display = "cards"
 status_labels = { on = "Shuffled", off = "Vanilla" }
 choices = ["Chest", "Shop", "Gift", "Scrub", "BossHeart", "Freestanding", "Token", "Rupee"]
 group = "Items"
-help = "Choose where you want to find shuffled rewards. Point at a card to see what it includes and what has been tried in game."
+help = "Pick which rewards to mix. The Defaults preset shuffles chests only; Recommended shuffles five kinds."
 [dungeon_items]
 label = "Dungeon items"
 kind = "choice"
 choices = ["own_dungeon", "anywhere", "all_anywhere"]
 group = "Items"
-help = "Small keys anywhere moves small keys into shuffled chests, including the Well floor key; boss keys, maps and compasses stay home. All dungeon items anywhere is experimental and moves those too. Well recovery and once-only collection, and map/compass display, passed in game. Shadow's floor key stays in its usual place until it has been tested in game. Fortress jail keys have a separate experimental switch."
+help = "Choose whether dungeon items can leave their dungeon. Both Anywhere modes require shuffled chests. Default: Own dungeon; Fortress jail keys have a separate switch."
 [shuffle_hideout_keys]
 label = "Fortress jail keys (experimental)"
 kind = "boolean"
 group = "Items"
 # Played evidence: plans/rounds/r20-cows.md, four-rescue check (2026-11-21, Longshot 3.0.0 stable).
-help = "Off by default; needs shuffled chests. Normally four jail keys take part; Rescue one has one. A key can move to a shuffled chest or stay at its guard. A replacement on the floor is a red rupee that still looks like a key. The four-fight logic applies only in normal Fortress. Answer Yes to the Valley carpenter boss before the jail encounters; four chest keys, all four rescues, the Card and Training Ground entry with its 30-rupee fee passed on Longshot 3.0.0, not a full playthrough. Known issue: a beaten guard's reward can fail to appear and still count as collected, which could lose a jail key that stayed with its guard. 0.3.10 repairs one cause found in the game's files; in a paired Longshot 4.0.0 check it paid in full where 0.3.9 ended 20 rupees short. The original missing-reward fault was not reproduced on either version, so it is not known to be gone. Leave this off for new seeds unless you accept that risk. Seeds made before 0.3.10 are not repaired."
+help = "Let jail keys move to shuffled chests. Requires Chests; off by default. Leave this off unless you accept the risk of losing a key: a guard's reward can go missing but still count as collected."
 enabled_when = [{ key = "shuffle", contains = "Chest", reason = "Shuffle chests to move Fortress jail keys." }]
 [shuffle_100_token_reward]
 label = "100-token reward"
 kind = "boolean"
 group = "Items"
 # Played evidence: plans/rounds/r19-tokens.md (2026-11-20, Longshot 3.0.0 stable).
-help = "Off by default: the first 100-token Skulltula House reward holds only junk. Needs shuffled gifts. On lets it hold progression, so a seed may require collecting all 100 Gold Skulltula tokens. Played on Longshot 3.0.0: Hammer at 100 tokens, then the repeating gold rupee."
+help = "Let the 100-token reward hold an item you need to finish. Requires Gifts and songs; off by default. You may need all 100 tokens."
 enabled_when = [{ key = "shuffle", contains = "Gift", reason = "Shuffle gifts to let the 100-token reward hold progression." }]
 [dungeon_rewards]
 label = "Dungeon reward shuffle (experimental)"
 kind = "boolean"
 group = "Items"
-help = "Off by default. Shuffle the three stones and six medallions among their nine usual rewards, including Rauru. First-pull reward delivery passed. With this on, the closed Door opened with three owned stones before Dodongo/Jabu completion. With only Emerald and Ruby owned, it stayed closed with no opening scene; the saved state confirmed the refusal. Ocarina of Time, Song of Time and Impa's send-off are still needed. Boss completion still controls blue warps, sage scenes, restoration, Prelude and the Light Arrow story."
+help = "Mix the three stones and six medallions among their nine usual sources, including Rauru. Off by default. The closed Door checks which stones you own, but story events and blue warps still depend on beating bosses."
 [shuffle_master_sword]
 label = "Master Sword shuffle (experimental)"
 kind = "boolean"
 group = "Items"
 # Played evidence: plans/rounds/r19-sword.md, final v4 acceptance (2026-11-20, Longshot 3.0.0 stable).
-help = "Off by default; needs shuffled chests and Free time travel on for now. The pedestal's first pull gives a shuffled item instead of the Master Sword. Unless you start with it, find the Master Sword in a shuffled chest. You can find it as a child but use it only as an adult. The pedestal still moves Link between ages. Played on Longshot 3.0.0: pulls without the sword, finding and using it in a chest, and pulls with it. Rauru's reward message also names the pedestal item separately. On Longshot 4.1.0 with the short first pull enabled and Skip cinematics off, Kareem saw both rewards named. Returning to child and back gave no repeat."
+help = "Get another item at the pedestal and find the adult-only sword in a chest unless you start with it. Requires Chests and Free time travel; off by default. The pedestal notice is unconfirmed with Skip cinematics on."
 enabled_when = [{ key = "shuffle", contains = "Chest", reason = "Shuffle chests to move the Master Sword." }]
 [shuffle_trade_items]
-label = "Trade items anywhere"
+label = "Trade items anywhere (experimental)"
 kind = "choice"
-choices = ["off", "child", "adult", "both"]
+choices = ["off", "child"]
 group = "Items"
-hidden = true
-help = "Trade items anywhere is not available in this version."
+help = "Only the child trade chain is available. Shuffle the Cucco and Zelda's Letter, then choose each held item in the RB quick-select strip. There is no Egg or hatching wait. The adult trade chain is not available yet. Off by default; needs shuffled chests and gifts."
+enabled_when = [
+    { key = "shuffle", contains = "Chest", reason = "Shuffle chests to move trade items." },
+    { key = "shuffle", contains = "Gift", reason = "Shuffle gifts to move trade items." },
+]
 [shuffle_trade_items.labels]
 off = "Off (native trade rewards)"
 child = "Child trade items"
-adult = "Adult trade items"
-both = "Child and adult trade items"
 [shuffle_trade_items.choice_help]
 off = "Keep child and adult trade rewards at their native sources; Biggoron's final reward follows Gift shuffle."
-child = "Not available in this version."
-adult = "Not available in this version."
-both = "Not available in this version."
+child = "Shuffle Cucco and Zelda's Letter. Talon and the guard still need their items."
 [excluded_locations]
 label = "Excluded locations"
 kind = "multi"
 display = "locations"
 group = "Items"
-help = "Empty by default. Excluded checks never hold progression, anything a seed may need to finish. Permanently held progression checks are not offered. A check whose kind you leave unshuffled keeps its usual item: excluding it changes nothing, and one that usually holds progression cannot be excluded, so shuffle its kind or remove it. Choices that leave too little room for progression and held items are refused before generation. Search by check name, world name or area."
+help = "Keep items you need to finish out of selected checks. Nothing is excluded by default. If a check normally gives a required item, shuffle its kind before excluding it."
 [bridge]
 label = "Ganon's Castle bridge (experimental)"
 kind = "choice"
 choices = ["vanilla", "stones", "medallions", "rewards", "tokens"]
 group = "World"
 # Played evidence: plans/rounds/r20-trials.md, 16-token bridge (2026-11-21, Longshot 3.0.0 stable).
-help = "Vanilla follows the usual Light Arrow story. Count modes open only the bridge with owned rewards or native Gold Skulltula token stock. Medallion count passed below/at its threshold in game. Token mode passed on Longshot 3.0.0 with 16 tokens: closed at 15, opened at 16 with a chest token, and stayed open after Save/Continue. This does not skip the remaining trials."
+help = "Open the bridge after the Light Arrow story or when you have enough stones, medallions or tokens. Default: Vanilla story. The trials are separate."
 [bridge.labels]
 vanilla = "Vanilla story"
 stones = "Stones"
@@ -77,18 +76,18 @@ medallions = "Medallions"
 rewards = "Stones and medallions"
 tokens = "Gold Skulltula tokens"
 [bridge.choice_help]
-vanilla = "Keep the native bridge scene after the Temple's Light Arrow story."
-stones = "Require the selected count of unique owned Spiritual Stones, from zero to three."
-medallions = "Require the selected count of unique owned medallions, including Light, from zero to six."
-rewards = "Require the selected count of unique owned stones and medallions, from zero to nine."
-tokens = "Require 0–100 Gold Skulltula tokens in the native counter, including tokens found in shuffled chests; spends no tokens. A 16-token bridge passed on Longshot 3.0.0: closed at 15, opened at 16 with a chest token, and stayed open after Save/Continue."
+vanilla = "Open the bridge after the Temple of Time's Light Arrow story."
+stones = "Count distinct Spiritual Stones you own (0–3)."
+medallions = "Count distinct medallions you own, including Light (0–6)."
+rewards = "Count distinct stones and medallions together (0–9)."
+tokens = "Count Gold Skulltula tokens you own, including those from chests (0–100). Opening the bridge doesn't spend them."
 [bridge_count]
 label = "Bridge count"
 kind = "integer"
 min = 0
 max = 100
 group = "World"
-help = "Vanilla uses zero. Stones allows 0–3; Medallions 0–6; Stones and medallions 0–9; Gold Skulltula tokens 0–100. Token mode counts items, including chest tokens, not defeated Skulltulas. This does not skip trials."
+help = "Set the number needed: 0–3 stones, 0–6 medallions, 0–9 combined or 0–100 tokens. Vanilla story requires 0, the default. Count tokens collected, not Skulltulas defeated."
 [trials_count]
 label = "Ganon's trials remaining (experimental)"
 kind = "integer"
@@ -96,46 +95,46 @@ min = 0
 max = 6
 group = "World"
 # Played evidence: plans/rounds/r20-trials.md (zero, 2026-11-21) and plans/rounds/r21-checks.md (one and two, 2026-11-23), Longshot 3.0.0 stable.
-help = "Six keeps vanilla. Zero clears all trials; one to five selects that many remaining trials from a dedicated seeded stream. The spoiler, play note and first barrier-view text name them. New games only. Played on Longshot 3.0.0: zero (on an adjusted save, not a fresh game) has no barrier and a working tower lift after Save/Continue; one passed end to end (a new game's beam and text, then the last trial, barrier scene, pots and lift from a castle save adjusted to one remaining trial); two passed for its first trial keeping the tower shut. Three to five are not played yet."
+help = "Choose how many trials remain in a new game. The seed picks which ones; the first view of the barrier tells you. Default: all six; zero skips them all, and counts 3–5 are untested in play."
 [dungeon_entrances]
 label = "Dungeon entrances (experimental)"
 kind = "choice"
 choices = ["off", "paired"]
 group = "World"
-help = "Experimental, off by default: only Forest and Fire front mouths can swap, with reciprocal returns. Adult front routes and Save/Continue passed on Longshot 3.2.0, not a full shuffled playthrough; other mouths, boss doors and warps stay native; complete worlds only, with no new age gates or free time travel. Forest's native blue warp stays in Kokiri Forest in paired and entrances-off logic; the game's warp is unchanged and the exact landing remains unplayed. Use a complete, unmodified supported game dump. Altered or missing front-route inputs are refused; other game resources are not certified."
+help = "Let the Forest and Fire Temple entrances swap, with exits leading back the way you came. Requires the full world and an unmodified game dump; off by default. Blue warps stay put, but a full shuffled playthrough is untested."
 [dungeon_entrances.labels]
 off = "Off (native entrances)"
 paired = "Forest / Fire only"
 [dungeon_entrances.choice_help]
-off = "Keep every native entrance and the released seed topology."
-paired = "Experimental, Forest/Fire only: front mouths may swap or stay native with reciprocal returns. Forest's native blue warp stays in Kokiri Forest in paired and entrances-off logic; the game's warp is unchanged. Use a complete, unmodified supported game dump. Altered or missing front-route inputs are refused; other game resources are not certified."
+off = "Keep all entrances and exits in their usual places."
+paired = "The Forest and Fire Temple entrances can swap or stay put. Exits lead back the way you came. The Forest blue warp still leads to Kokiri Forest, but its exact landing is unconfirmed."
 
 [songs]
 label = "Song placement"
 kind = "choice"
 choices = ["song", "anywhere"]
 group = "Items"
-help = "With Gift shuffle on, keep songs at song rewards or allow them at other eligible shuffled checks, including Gold Skulltulas and floor Heart Pieces. Without Gift shuffle, songs stay at their usual sources. Logic counts either ocarina at lessons and for adult song use; no extra setting is needed. With only Fairy, Kareem got Sun’s Song recognition, Epona’s Song’s effect, Storms opening a hole and Lullaby calling a Great Fairy on Longshot 3.2.0. Automated checks reached the Prelude and Minuet destinations. Time blocks, Mido, Scarecrow summons, gossip-stone fairies and other warp escapes still count without individual play checks. If Link reaches a guarded lesson without an instrument, the game skips the performance and gives the reward."
+help = "Choose where songs can appear. Moving them requires Gifts and songs; by default they stay at song checks. Logic accepts either ocarina for lessons and adult songs, though some uses are untested. Only a closed Door with shuffled dungeon rewards needs the Ocarina of Time."
 [forest]
 label = "Kokiri Forest"
 kind = "choice"
 choices = ["closed", "closed_deku", "open"]
 group = "World"
-help = "Leave Mido and the forest bridge closed, open just the bridge, or open both."
+help = "Open the bridge early or bypass Mido too. Both start closed by default."
 clears = { logic = ["open_forest", "skip_mido"] }
 [door_of_time]
 label = "Door of Time"
 kind = "choice"
 choices = ["closed", "song_only", "open"]
 group = "World"
-help = "Closed keeps the usual stones, Ocarina of Time and Song of Time route. Both early modes wait until you meet Zelda and finish Impa's field send-off: Song-only then needs the learned Song of Time and either ocarina; Open needs no songs or stones. The escape and both moat rewards remain available after pulling the sword early."
+help = "Choose how early you can become an adult. You must still visit Zelda and finish Impa's send-off. Default: Closed; returning early requires Free time travel."
 clears = { logic = ["door_of_time"] }
 [gerudo_fortress]
 label = "Gerudo Fortress carpenters"
 kind = "choice"
 choices = ["normal", "fast"]
 group = "World"
-help = "Normal keeps all four jail rescues. Fast is Experimental: rescue only the carpenter in the yard-level cell, the first door on the left after dropping from the prison window. The other three cells are empty and stay locked, with no carpenter, guard or key. Logic needs one jail key and that one rescue. Played by Kareem, Longshot 3.2.0, 2026-11-30: one rescue (guard fight, key drop, cell and talk) gave the Gerudo Membership Card at once. After Save -> Continue, the card result stayed as is and nothing repeated. The card is never a starting item. A save that already rescued a carpenter stays a normal four-rescue save."
+help = "Rescue all four carpenters or just one for the Gerudo Membership Card. Default: all four. Answer Yes to the Valley carpenter boss first; if you've already rescued anyone you still need all four."
 clears = { logic = ["gerudo_fortress"] }
 [big_poe_count]
 label = "Big Poe count (experimental)"
@@ -143,7 +142,7 @@ kind = "integer"
 min = 1
 max = 9
 group = "World"
-help = "Five by default, the usual count. Experimental: choose how many Big Poes, from 1 to 9, the adult Poe Collector buys before giving his bottle reward, or the item shuffled there. Every sale still empties the bottle and pays the usual rupees and points; there is no free reward. Played by Kareem, Longshot 3.2.0, 2026-11-30, at count 1: one sale gave the bottle reward; repeat talk gave no additional reward. After Save -> Continue, the reward result stayed as is and nothing repeated. Other counts have no new play claim. Zero and 10 are refused: 10 would collide with his separate 1000-point reward, which stays unchanged. Logic follows the selected count."
+help = "Set how many Big Poes adult Link must sell for the bottle or its shuffled reward (1–9). Default: 5. Only the one-sale change is confirmed in play."
 clears = { logic = ["big_poe_count"] }
 [free_time_travel]
 label = "Free time travel"
@@ -151,32 +150,32 @@ kind = "boolean"
 group = "World"
 logic_override = "free_time_travel"
 clears = { logic = ["free_time_travel"] }
-help = "Off by default. After Sheik's first adult scene, return to child before the Forest Temple and change age freely. Seeds may expect those early trips. Prelude still follows Forest completion. Early return, repeated age changes, first adult arrival, Prelude and the repaired child sword return have passed in game. This does not repair an old seed or save."
+help = "Return to childhood after Sheik's first adult scene, before clearing the Forest Temple. Off by default; the seed may require early trips. Prelude still waits for Forest Temple completion. This won't repair an old seed or save."
 [bombs_without_bracelet]
 label = "Bag bombs without the Bracelet"
 kind = "boolean"
 group = "World"
 logic_override = "bombs_without_bracelet"
 clears = { logic = ["bombs_without_bracelet"] }
-help = "Off by default. Use bombs from the Bomb Bag without strength upgrades; logic follows. The Bomb Bag is still required. Bomb Flowers still need strength, and Bombchus still need the Bomb Bag. Played on Longshot 3.2.0: with the Bomb Bag and no Bracelet, bag bombs worked, also after reloading, while Goron City's Bomb Flowers still could not be picked up. Not every route this opens has been played."
+help = "Use bombs from your Bomb Bag without a strength upgrade. Off by default. You still need strength for Bomb Flowers and a Bomb Bag for Bombchus."
 [starting_items]
 label = "Starting items (experimental)"
 kind = "multi"
 group = "Starting inventory"
 # Played evidence: plans/rounds/r20-start.md, broad start (2026-11-21, Longshot 3.0.0 stable).
-help = "Empty by default. Choose owned items for New Game only. Choose the highest upgrade tier you want; earlier tiers and weapon containers are included. Selected pool copies become junk. Songs do not complete their lessons or story quests. Unsupported trade items, bottles, masks, Lens, keys, tokens and rewards are refused. Played on Longshot 3.0.0 with one broad start (sword, shield, Slingshot, Boomerang, bombs, Bracelet, Hookshot, Ocarina of Time, two songs, wallet, Deku Tree map and compass): the items worked, song lessons still played, and the pause maps worked. Other choices are not each played."
+help = "Start with selected items and their earlier upgrades; none are selected by default. Shuffled copies become junk, and starting songs don't complete their lessons or quests. Not every starting item has been tried in play."
 [starting_hearts]
 label = "Extra starting hearts"
 kind = "integer"
 min = 0
 max = 17
 group = "Starting inventory"
-help = "Zero by default: three hearts. Add up to 17 full hearts on New Game only. Matching pooled Heart Containers become junk when present; native unshuffled sources stay."
+help = "Add up to 17 full hearts to a new game. Default: 0 extra, for three hearts. Each extra heart replaces a shuffled Heart Container with junk if one is available."
 [starting_full_wallet]
 label = "Start with a full wallet"
 kind = "boolean"
 group = "Starting inventory"
-help = "Off by default. New Game starts at the chosen wallet's capacity: 200, 500 or 1000 rupees. It never refills an existing save or pretends a wallet upgrade was acquired."
+help = "Start a new game with 200, 500 or 1,000 rupees, depending on wallet size. Off by default. This doesn't upgrade your wallet or refill an existing save."
 [fast_start]
 label = "Fast start"
 kind = "multi"
@@ -184,7 +183,7 @@ choices = ["intro", "saria", "deku_tree", "kaepora"]
 display = "cards"
 status_labels = { on = "Skipped", off = "Plays" }
 group = "World"
-help = "Choose which opening scenes to skip. Skipped shortens the opening; Plays leaves the usual scene. Forest access has its own setting."
+help = "Skip opening scenes. Only the movie is skipped by default. Forest access is separate."
 [skippable_story]
 label = "Skippable story dialogue"
 kind = "boolean"
@@ -196,34 +195,34 @@ label = "Skip Saria's bridge farewell (experimental)"
 kind = "boolean"
 group = "World"
 # Played evidence: plans/rounds/r19-scenes.md, morning candidates (2026-11-20, Longshot 3.0.0 stable).
-help = "Off by default. Skip the bridge farewell movie and gift animation, giving that location's actual item through the normal item-get window. Source completion and story flags remain. Separate from Saria's opening scene. Played on Longshot 3.0.0: correct item text, then straight to Hyrule Field without the farewell movie."
+help = "Skip Saria's bridge farewell and get the reward in the usual item window. Off by default. Her opening scene is a separate Fast start choice."
 [skip_deku_tree_story]
 label = "Shorten the Great Deku Tree's story after Gohma (experimental)"
 kind = "boolean"
 group = "World"
-help = "Off by default. Skip the story scenes and dialogue before the dungeon reward. The blue warp, reward animation, menu and the Great Deku Tree's farewell still play. Pick up the separate boss heart reward in Gohma's room. On Longshot 4.1.0 with Skip cinematics off, Kareem got the normal and shuffled dungeon rewards in separate games. Mido and Saria's scenes still played on the way out. Taking the warp again did not repeat the story or rewards. You may see brief camera cuts before the reward. This option leaves the path conversation unchanged. Once, on a save where Link had already visited Zelda but the forest was still closed, Mido spoke from off screen. The cause is unknown."
+help = "Skip the story before Gohma's dungeon reward and replace the path conversation with Mido, Saria and Navi with a short fade. The blue warp, reward and Great Deku Tree's farewell still play. Off by default; collect the separate boss heart before leaving. You may see quick cuts; this skip is unconfirmed with Skip cinematics on."
 [skip_zelda_courtyard]
 label = "Skip Zelda and Impa sequence (experimental)"
 kind = "boolean"
 group = "World"
-help = "Off by default. Complete the normal courtyard arrival with its two assigned checks and Impa's Field send-off; does not skip Egg/Talon/guards or grant starting items. During development, Kareem got Zelda's Letter with either Zelda's Lullaby or a shuffled song on Longshot 4.0.0 (Skip cinematics on) and 4.1.0 (off). On 4.0.0 the rewards did not repeat after Save/Continue. On 4.1.0 the shuffled song worked in Hyrule Field and both rewards survived a reload."
+help = "Off by default. After the usual Egg, Talon and guards, get both courtyard rewards and travel to Hyrule Field with Impa's send-off. Nothing is granted at New Game. This skip is not used with Child trade items on."
 [skip_first_master_sword_pull]
 label = "Short first Master Sword pull (experimental)"
 kind = "boolean"
 group = "World"
-help = "Off by default. Shorten the first pull, Chamber of Sages and first adult Sheik meeting. Keep the separate pedestal and Rauru rewards, adulthood and story progress. Does not grant Prelude, complete Forest or change later time travel. Separate from Fast start. During development, Kareem played the first pull and later Prelude lesson on Longshot 4.0.0 (Skip cinematics on) and 4.1.0 (off). On 4.1.0 with the sword shuffled, he saw the pedestal notice, returned to child and pulled again without the sword. Neither reward nor its message repeated. Link may face away during the messages."
+help = "Shorten the first pull, Chamber of Sages and Sheik meeting without changing the two rewards or later time travel. Off by default. Link may face away during messages; Prelude still comes after the Forest Temple."
 [event_item_models]
 label = "Show shuffled items in events"
 kind = "boolean"
 group = "World"
 # Contributor-played evidence: plans/event-items.md (2026-11-25–28, Longshot 3.2.0, BBender); R24 integration play-held.
-help = "On by default. Changes only scene models, not grants or text: gift and reward scenes show the item the seed gives there. Played instruments keep their native models. Songs show their ocarina and effect, except Sun's Song's effect does not follow the moving prop at Saria's farewell or Zelda's moat throw. Native poses can clip; Link holds the moat item by its model's centre, beside his still-visible equipped ocarina. Off keeps native scene models. In every seed Saria's farewell uses the single-ocarina fix, and get windows plus marked gift/prize words name the reward. Unmarked lines and languages stay unchanged; merchant offers keep their words, and Talon's first-prize lines stay neutral. BBender played it on Longshot 3.2.0, and Kareem replayed Saria's farewell, Zelda's moat throw and Gohma's heart there before it merged; remaining limits are in plans/event-items.md."
+help = "Show shuffled items in gift scenes without changing what you get or what the text says. On by default. Some items clip, and the Sun's Song effect may not follow the item at Saria's farewell or Zelda's throw."
 [shop_prices]
 label = "Shop prices"
 kind = "choice"
 choices = ["vanilla", "affordable"]
 group = "Prices"
-help = "Keep the usual shelf prices, or choose Affordable to charge 10 rupees on each shuffled shelf. The Kokiri shield discount is separate."
+help = "Pay 10 rupees per shuffled shelf instead of the usual price. Requires shuffled shelves; default: Vanilla prices."
 enabled_when = [{ key = "shuffle", contains = "Shop", reason = "Shuffle shop shelves to change their prices." }, { key = "shop_slots", greater_than = 0, reason = "Select at least one shuffled shelf per shop to change its price." }]
 [shop_slots]
 label = "Shuffled shelves per shop"
@@ -231,14 +230,14 @@ kind = "integer"
 min = 0
 max = 8
 group = "Prices"
-help = "Choose how many shelves in each ordinary shop can hold shuffled items. Other wares stay as usual."
+help = "Choose how many shelves to shuffle per shop. Requires Shop shelves. Default: all 8."
 enabled_when = [{ key = "shuffle", contains = "Shop", reason = "Shuffle shop shelves to choose how many shelves change." }]
 [scrub_prices]
 label = "Scrub prices"
 kind = "choice"
 choices = ["vanilla", "fixed"]
 group = "Prices"
-help = "With Scrub shuffle, set prices for one-time sales and the scrub you summon with a Scrub Business Seed. Other repeat vendors keep their prices."
+help = "Set fees for one-time sales and the summoned scrub. Requires One-time scrub sales; default: Vanilla prices. Other repeat fees stay the same."
 enabled_when = [{ key = "shuffle", contains = "Scrub", reason = "Shuffle one-time scrub sales to change their prices." }]
 [scrub_price]
 label = "Fixed scrub fee"
@@ -246,55 +245,55 @@ kind = "integer"
 min = 0
 max = 1000
 group = "Prices"
-help = "The price per offer at shuffled one-time sales and the summoned scrub's shop."
+help = "Set the price per offer. Requires Fixed fee. Default: 10 rupees."
 enabled_when = [{ key = "shuffle", contains = "Scrub", reason = "Shuffle one-time scrub sales to set a fee." }, { key = "scrub_prices", equals = "fixed", reason = "Choose Fixed fee for scrub prices to use this amount." }]
 [cheap_deku_shield]
 label = "Affordable Deku Shield"
 kind = "boolean"
 group = "Prices"
-help = "If Kokiri Shop stocks a Deku Shield, it costs 10 rupees, even with shop shuffle off. This option does not place a shield there."
+help = "Pay 10 rupees if the Kokiri Shop stocks a Deku Shield, even without shop shuffle. On by default."
 [hints]
 label = "Gossip Stones"
 kind = "choice"
 choices = ["always", "mask"]
 group = "Hints"
-help = "Let Gossip Stones speak without the Mask of Truth, or require you to wear it."
+help = "Choose whether Gossip Stones need the Mask of Truth. Default: no mask."
 [hint_distribution]
 label = "Hint distribution"
 kind = "choice"
 choices = ["balanced", "strong", "very_strong", "useless"]
 group = "Hints"
-help = "Choose how helpful the Gossip Stone clues are."
+help = "Set clue strength. Default: Balanced."
 [logic]
 label = "Logic overrides (JSON object)"
 kind = "json"
 group = "Advanced"
-help = "Advanced: change which routes the generator assumes you can use. Leave this alone for normal play. Free time travel has its own switch under World; untested tricks are not allowed."
+help = "Change which routes the seed can require. Use the World switches for Free time travel and bag bombs; keep the other defaults for normal play. Untested tricks aren't allowed."
 [areas]
 label = "Playtest areas (JSON array)"
 kind = "json"
 group = "Advanced"
-help = "Advanced: list game-file area codes for a short playtest and set a goal too. Leave empty to include the whole game."
+help = "Limit a playtest to the listed game area codes. Set a goal too. Use [] for the whole game."
 [goal]
 label = "Playtest goal"
 kind = "nullable-text"
 group = "Advanced"
-help = "Set the finish condition for a short playtest. Leave blank for a normal whole-game seed."
+help = "Set the finish condition for a playtest. Leave blank for a normal seed."
 [item_location_types]
 label = "Item destination restrictions (JSON object)"
 kind = "json"
 group = "Advanced"
-help = "Advanced: limit where particular items can appear. Usually filled in automatically; leave these values alone for normal play."
+help = "Limit where specific items can appear. Keep the automatic settings for normal play."
 [exclusive_location_types]
 label = "Exclusive check types (JSON array)"
 kind = "json"
 group = "Advanced"
-help = "Advanced: reserve the listed kinds of reward spots for specially assigned items. Leave automatic values alone for normal play."
+help = "Reserve kinds of checks for specific items. Keep the automatic settings for normal play."
 [location_type_items]
 label = "Pickup replacements (JSON object)"
 kind = "json"
 group = "Advanced"
-help = "Advanced: choose which items floor drops, boss hearts and Gold Skulltulas can become. The game can handle only certain replacements."
+help = "Limit replacement items for floor pickups, boss hearts and Gold Skulltulas. Keep the defaults for normal play."
 
 [shuffle.labels]
 Chest = "Chests"
@@ -347,65 +346,65 @@ useless = "Useless hints"
 # plans/03-game-data.md sections 19, 21, 23, 34, 36, 40.
 # Check totals come from generation, not duplicated metadata that goes stale with new checks.
 [shuffle.choice_help]
-Chest = "Chests across the remake. Finding a different item in a chest, including a large reward in a small chest, has been tried in game. Trap chests and the Treasure Chest Game's ordinary boxes stay as usual."
-Shop = "Shelves in ordinary shops, using items the shop can display properly. Refills, ammo, bottle contents, hearts and magic sold in shops only ever appear on shop shelves. Kokiri purchases and affordable prices have been tried in game. Mask loans stay as usual."
-Gift = "Gifts from characters and song rewards, including Great Fairies, frogs, minigames and the adult Rolling Goron's and King Zora's tunic gifts. Fairy rewards that can be collected only once, the supported frog rewards, the shuffled 40-token House reward and both tunic gifts have been tried in game. With chests shuffled, eight played gift items, such as Light Arrows and Biggoron's Sword, can also be found in chests, never at scrub sales. Not every gift or replacement item has been played; held checks stay unchanged."
-Scrub = "Shuffle one-time Deku Scrub purchases. Fixed fee also applies to the scrub you summon, without changing its stock. The adult Mirror Shield purchase that previously froze now finishes in game; not every reward or age combination has been played."
-BossHeart = "Heart Containers left by bosses can hold a Heart Container, a Piece of Heart, shields, a red rupee, the Boomerang, the Megaton Hammer or either ocarina, and a song when Gifts and songs is on and Song placement is Anywhere supported. King Dodongo's replacement shield was collected without adding a heart and did not return in Kareem's test. Both ocarinas were played at Queen Gohma's heart. Prelude of Light was picked up there, then played to warp and again after Continue; Zelda's Lullaby has pickup/no-respawn evidence, not a separately demonstrated use. They can also hold the Iron and Hover Boots, the Mirror Shield, the Kokiri and Biggoron Swords, both tunics, the Lenses of Truth, the Echo Gem, the three spells, the Gift of Halved Damage and the Ice and Light Arrows. Of these fifteen, only the Lenses of Truth, the Ice Arrows, Nayru's Love and the Zora Tunic were played at a boss heart, by BBender during development; the other eleven are built the same way and were not played there. Boss hearts can also hold Arrows (5) and (10), Bombs (5), Bombchus (5), Deku Nuts (5), a Deku Stick and the Deku Nut and Deku Stick Capacity upgrades. Ammo shows its usual small get and is still picked up, without adding anything, when its container is full; Bombchus show the full get only the first time. BBender played Bombs (5) and both capacity upgrades at boss hearts on Longshot 4.1.0; the other ammo is built the same way and was not played there. Other source/reward combinations are not all played. Whatever lies here, a red rupee included, is picked up with the pick-up button, like the heart it replaces, and the Boomerang and Hookshot cannot fetch it."
-Freestanding = "Pieces of Heart lying around the world can hold the same rewards as boss hearts, the Fairy Ocarina, the Boomerang and the Megaton Hammer included. The ranch tower's replacement shield was collected and equipped without adding a heart piece in Kareem's test. Of the fifteen newer rewards named at boss hearts, only the Kokiri Sword, Din's Fire, the Light Arrows and the Goron Tunic were played at a heart-piece spot, by BBender during development. They also hold the same ammo and capacity upgrades as boss hearts; of these BBender played Arrows (10), Bombchus (5) and the red rupee at a heart-piece spot on Longshot 4.1.0. Whatever lies here, a red rupee included, is picked up with the pick-up button, like the heart it replaces, and the Boomerang and Hookshot cannot fetch it."
-Token = "Gold Skulltulas can give other rewards, and tokens can be found in shuffled chests; needs Chest shuffle, off in both presets. All 100 native sources take part. Played families allow tokens, fixed majors/equipment, new bottles, all rupee colours, hearts/capacity, ordinary ammo/Bombchus, magic jars/spells/arrows, Lens, Echo Gem, Double Defense, Scrub Business Seed, both ocarinas and, with songs anywhere, the twelve songs. Each member still needs its own native structural check. Ammo needs an existing container; Bombs/Bombchus need a Bomb Bag (D25), never a free bag or weapon. Progressive copies/tiers, keys/maps/compasses, Buy*/shop stock, trade items and Gerudo Pass stay excluded at Skulltulas. Field/ranch trees work by day; tower needs night/retrieval; wetlands needs child kill then adult crate. Seed use without buying does not consume it."
+Chest = "Shuffle ordinary chests, even small ones that can hold big rewards. Trap chests and the Treasure Chest Game's ordinary boxes stay the same."
+Shop = "Shuffle stock in ordinary shops. Shop supplies stay on shelves, and mask loans don't change."
+Gift = "Shuffle gifts and songs from characters, including Great Fairies, frogs, minigames and both tunic gifts. Shuffle chests too for a chance to find items like the Light Arrows there. Some gifts stay fixed, and not every gift or replacement has been tried in play."
+Scrub = "Shuffle one-time Deku Scrub purchases. A fixed fee also changes the summoned scrub's prices, not its stock. Not every reward is confirmed at both ages."
+BossHeart = "Shuffle the Heart Containers bosses leave behind. Press the pick-up button even for a rupee; the Boomerang and Hookshot can't fetch it. Ammo is lost if your bag is full."
+Freestanding = "Shuffle loose Pieces of Heart with the same rewards as boss hearts. Off in both presets. Use the pick-up button, not the Boomerang or Hookshot."
+Token = "Give all 100 Gold Skulltulas shuffled rewards and let tokens appear in chests. Requires Chests; off in both presets. Only collected tokens count. Only House rewards up to 50 tokens can hold items you need unless you enable 100-token reward; the Rainbow Bridge can require more tokens separately."
 # Round 24: kind, label and off-in-every-preset per Claude's GO; evidence in plans/rounds/r24-rupees.md.
-Rupee = "Experimental, off in Defaults and Recommended. Ordinary green, blue, red and purple rupees lying in the world can hold other rewards; rupees from pots, crates, enemies and scrubs, and silver rupees, stay as usual. Each spot is saved on its own and stays collected, as child and as adult. Every spot, in water and in Zora's River's current too, can hold Heart Containers, Pieces of Heart, Deku and Hylian Shields, rupees, the Boomerang, the Megaton Hammer, both ocarinas and, when Gifts and songs is on and Song placement is Anywhere supported, songs. They can also hold the Iron and Hover Boots, the Mirror Shield, the Kokiri and Biggoron Swords, both tunics, the Lenses of Truth, the Echo Gem, the three spells, the Gift of Halved Damage and the Ice and Light Arrows, each played once at one rupee spot by BBender during development; not other major items. They also hold Arrows (5) and (10), Bombs (5), Bombchus (5), Deku Nuts (5), a Deku Stick and the Deku Nut and Deku Stick Capacity upgrades; BBender played Bombs (5), Bombchus (5), Deku Nuts (5) and a Deku Stick at rupee spots on Longshot 4.1.0, the rest is built the same way. Kareem tried each kind of spot, but not every spot or reward. In the river his rewards stayed put in the current. Whatever lies at a rupee spot, hearts and heart pieces included, is collected by walking into it, like a rupee, and shows the item's own get (the small one for ammo); the Boomerang and Hookshot can fetch it."
+Rupee = "Shuffle loose green, blue, red and purple rupees, including underwater ones, but not silver rupees or drops. Walk into rewards or use the Boomerang or Hookshot. Off in both presets; collecting a spot clears it for both ages."
 [dungeon_items.choice_help]
-own_dungeon = "Find a dungeon's keys, maps and compasses only inside that dungeon."
-anywhere = "Small keys can be in any shuffled chest, including the Well floor key. Its floor pickup gives its own key or 20 rupees and keeps a key-shaped model. Recovery and once-only leave/return/Continue passed in game. Shadow's floor key stays in its usual place until it has been tested in game. Needs Chest shuffle. Fortress jail keys have a separate switch. Messages name the key's dungeon; counters show only the dungeon you are in."
-all_anywhere = "Experimental: small keys (including the Well floor key), boss keys (Ganon's Castle's too), maps and compasses can be in any shuffled chest. Map/compass display and the Well replacement's recovery and once-only pickup passed in game; not every combination has been played. Shadow's floor key stays in its usual place until it has been tested in game. Fortress jail keys have a separate switch. Pickup messages name the target dungeon. Needs Chest shuffle."
+own_dungeon = "Keep keys, maps and compasses in their own dungeon."
+anywhere = "Let small keys move to any shuffled chest, except Shadow's floor key. The Well floor pickup still looks like a key even when it gives 20 rupees. Key counters show only the current dungeon."
+all_anywhere = "Let small keys, boss keys, maps and compasses move to any shuffled chest. Includes the Well floor key and Ganon's Castle boss key, but not Shadow's floor key. The Well pickup still looks like a key even when it gives 20 rupees. Counters show only the current dungeon; not every combination has been tried in play."
 [songs.choice_help]
-song = "Find songs only at the usual song rewards."
-anywhere = "With Gift shuffle on, songs can also appear at other eligible shuffled checks, including Gold Skulltulas and floor Heart Pieces. Without Gift shuffle, songs stay at their usual sources. Shops never sell songs. Several songs have individual chest receipts. Prelude of Light and Zelda's Lullaby were played from Skulltulas. At freestanding pickups, Prelude and Bolero have played-use evidence; Lullaby has pickup evidence. At Queen Gohma's heart, Prelude was learned and later warped, including after Continue; Lullaby has pickup/no-respawn evidence. Other song/destination pairs are accepted by analogy, not individually played."
+song = "Keep songs at song rewards."
+anywhere = "Let songs appear at other shuffled checks, including Gold Skulltulas, boss hearts and loose Pieces of Heart. Shops never sell songs. Not every song has been tried at every kind of check."
 [forest.choice_help]
-closed = "Mido needs your sword and shield, and the forest bridge opens after Gohma, like the usual route."
-closed_deku = "Open the forest bridge immediately. Mido still needs your sword and shield before you enter the Deku Tree, including after an early Zelda visit. The passage and tree mouth stayed open after reload in the repaired check."
-open = "Open the forest bridge immediately and let you past Mido without showing a sword and shield."
+closed = "Show Mido your sword and shield. The bridge opens after Gohma."
+closed_deku = "Open the bridge immediately. You still need to show Mido your sword and shield, even after an early visit to Zelda."
+open = "Open the bridge and pass Mido without a sword or shield."
 [door_of_time.choice_help]
-closed = "Use the Spiritual Stones, Ocarina of Time and Song of Time after Impa's send-off. With dungeon reward shuffle, the three owned Stones replace the usual boss-completion requirement. Opening with three Stones and refusal with only Emerald and Ruby both passed; the saved state confirmed the closed Door."
-song_only = "Meet Zelda and finish Impa's field send-off, then use the learned Song of Time and either ocarina, without stones. The escape and both moat rewards remain available after pulling early. That return/escape order was played in Open mode, not every Song-only combination."
-open = "The Door stays shut until you meet Zelda as a child and finish Impa's field send-off, then opens without stones, an ocarina or songs. The send-off gate, early return and preserved escape/moat rewards passed on Longshot rc.7. This prevents new clock freezes, not repairs an old save."
+closed = "Finish Impa's send-off and the three stone quests, then visit the moat after Zelda's escape. Play the Song of Time at the altar on either ocarina. With dungeon rewards shuffled, you need Impa's send-off, all three stones and the Ocarina of Time instead of the quest and moat visits; play the same song."
+song_only = "After Impa's send-off, play the Song of Time on either ocarina without needing stones. Not every early return to the moat has been tried with this choice."
+open = "Open the Door after Impa's send-off without stones, an ocarina or songs. You can still trigger Zelda's escape and collect both moat rewards later. This won't fix a frozen clock in an old save."
 [gerudo_fortress.choice_help]
-normal = "Rescue all four jailed carpenters, each guarded and behind a jail key; the Gerudo Membership Card follows the last rescue."
-fast = "Experimental. Rescue only the carpenter in the yard-level cell, the first door on the left after dropping from the prison window. The other three cells are empty and stay locked, with no carpenter, guard or key; their three jail-key checks and keys are not in the seed, so Fortress jail key shuffle moves one key. Played by Kareem, Longshot 3.2.0, 2026-11-30: one rescue (guard fight, key drop, cell and talk) gave the Gerudo Membership Card at once. After Save -> Continue, the card result stayed as is and nothing repeated. The card is never a starting item. A New Game changes on its first Fortress arrival; an older save changes only while no carpenter has been rescued."
+normal = "Defeat four guards and unlock all four cells. You get the Gerudo Membership Card after the last rescue."
+fast = "Rescue the carpenter behind the first door on the left after dropping from the prison window. Only one guard and key remain. Combining this with shuffled jail keys is unconfirmed in play."
 [fast_start.choice_help]
-intro = "Remove the opening movie entirely. New-game setup and Navi waking Link still run. Movie removal passed a new-game check."
-saria = "Skip Saria's opening scene while keeping the forest visited so its pause map remains available. This does not give an item or change forest access."
-deku_tree = "Skip the Deku Tree's opening talk. With Mido kept, you must still equip your sword and shield and talk to him to clear the path."
-kaepora = "Experimental. Skip the selected Kaepora introductions without changing routes or item requirements. The castle owl kept a short fly-away without speech. On Longshot 3.0.0 stable, the Field owls near Kakariko and the Lake approach had no speech and a short look/fly-away; summit and Lake travel owls kept a short offer and working flights. Not every owl scene has been played."
+intro = "Skip the movie but keep Navi waking Link."
+saria = "Skip Saria's opening scene but keep the forest map. This gives no item and opens no paths."
+deku_tree = "Skip the Deku Tree's opening talk. If Mido still blocks the path, equip your sword and shield and speak to him."
+kaepora = "Skip Kaepora's introductions without changing routes or item requirements. You can still take owl flights. Off by default and experimental; not every owl encounter has been tried in play."
 [shop_prices.choice_help]
-vanilla = "Keep the usual prices on the shop shelves you shuffle."
-affordable = "Pay 10 rupees for each shelf you shuffle. Other shelves keep their usual prices."
+vanilla = "Keep the usual shelf prices."
+affordable = "Pay 10 rupees per shuffled shelf. Other prices stay the same."
 [scrub_prices.choice_help]
-vanilla = "Keep the usual fees for one-time sales and the summoned scrub's shop."
-fixed = "Pay the same fee for each shuffled one-time sale and each offer from the summoned scrub."
+vanilla = "Keep the usual fees, including the summoned scrub's prices."
+fixed = "Pay the same fee for each one-time sale and each offer from the summoned scrub."
 [hints.choice_help]
-always = "Gossip Stones speak without the Mask of Truth."
-mask = "Wear the Mask of Truth as a child to hear a Gossip Stone."
+always = "Hear Gossip Stones without a mask."
+mask = "Wear the Mask of Truth as a child to hear Gossip Stones."
 [hint_distribution.choice_help]
-balanced = "A mix of clues about useful items, areas and routes."
-strong = "More helpful clues about useful items."
-very_strong = "More clues about required routes and useful areas, with fewer random clues."
-useless = "Clues deliberately chosen not to help you find useful items."
+balanced = "Mix clues about items, locations, required routes and barren areas with jokes."
+strong = "Favour clues about required routes and barren areas over jokes."
+very_strong = "Emphasise required routes even more than Strong, with fewer random clues and room for more dungeon hints."
+useless = "Hear only jokes, with no clues about where to find items."
 
 [fairy_prices]
 label = "Great Fairy prices"
 kind = "choice"
 choices = ["vanilla", "fixed"]
 group = "Prices"
-help = "Keep the usual fees or set one fee at all six fountains, even without Gift shuffle. Unlike scrub prices, this also changes unshuffled gifts."
+help = "Keep the usual prices or set one fee for all six fountains, even without Gifts and songs. Default: Vanilla prices."
 [fairy_prices.labels]
 vanilla = "Vanilla prices"
 fixed = "Fixed fee"
 [fairy_prices.choice_help]
-vanilla = "Retain all six native fees and the existing wallet requirements."
-fixed = "Charge the chosen fee at all six fountains, including unshuffled gifts. Zero retains the offering choice."
+vanilla = "Keep the usual fees and wallet limits at all six fountains."
+fixed = "Pay one fee at all six fountains, even for unshuffled rewards. Zero keeps the offering prompt."
 
 [fairy_price]
 label = "Fixed Great Fairy fee"
@@ -413,5 +412,5 @@ kind = "integer"
 min = 0
 max = 1000
 group = "Prices"
-help = "One fee for every Great Fairy when Fixed fee is selected, even without Gift shuffle. Zero keeps the native offering choice."
+help = "Set the price at all six fountains. Requires Fixed fee; default: 10 rupees. Zero keeps the offering prompt."
 enabled_when = [{ key = "fairy_prices", equals = "fixed", reason = "Choose Fixed fee for Great Fairy prices to use this amount." }]

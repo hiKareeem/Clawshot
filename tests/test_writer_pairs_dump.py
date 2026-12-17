@@ -203,6 +203,8 @@ def test_all_message_writers_preserve_each_others_native_archive_edits(romfs):
         ("M13", key_text.changes(romfs, ["ForestTemple"])[path]),
         ("trade", trade_text.changes()[path]),
         ("M15", digging.changes(romfs, {digging.CHECK: DIGGING_REGISTRY_REWARD}, table)[path]),
+        ("trade-child", trade_text.changes(family="child")[path]),
+        ("trade-adult", trade_text.changes(family="adult")[path]),
         (
             "M16",
             pedestal_window.changes(
@@ -756,7 +758,7 @@ def flow_writers(request, romfs, public_handoff, trade_writers):
     steps.append(("fairy_prices", fairy_prices.changes(Settings(fairy_prices="fixed", fairy_price=10))))
     steps.append(("lacs_guard", lacs_guard.changes(romfs)))
     steps.append(("richard_white_dog", richard_white_dog.changes()))
-    steps.append(("deku_tree_story", deku_tree_story.changes()))
+    steps.append(("deku_tree_story", deku_tree_story.changes(enabled=True)))
     selected = {change.key_event for change in plan.changes if change.item in progressive.CHAINS}
     registered = read(keys.SETTINGS)
     for _, step in steps:

@@ -3,7 +3,7 @@
 import pytest
 
 from clawshot.formats import byml, evfl, zsdic
-from clawshot.patch import bags, gifts, trade_claim, trade_handins, trade_hatch
+from clawshot.patch import bags, gifts, trade_claim, trade_handins, trade_receipts
 from clawshot.patch.gamedata import GAME_DATA_LIST
 from clawshot.patch.plan import Plan
 from clawshot.patch.write import write
@@ -32,7 +32,67 @@ def edges(node):
     )
 
 
-def assert_receipt_contract(before, after):
+def stock_edges(chart, index):
+    node = chart.events[index]
+    assert isinstance(node, evfl.SwitchEvent)
+    actor = chart.actors[node.actor]
+    assert (actor.name, actor.queries[node.query]) == ("PouchSystemActor", "EventQueryIsExistInPouch")
+    assert node.params == {"Actor": trade_claim.CLAIM, "Num": 1}
+    assert {key for key, _ in node.cases} == {0, 1}
+    return dict(node.cases)
+
+
+def assert_captured_continuation(before, after, root, target):
+    """A bag's continuation still grants the original item once through the Claim guard."""
+    assert root >= len(before.events)
+    pre = stock_edges(after, root)
+    assert pre[0] == target
+    original = before.events[target]
+    clone = after.events[pre[1]]
+    assert isinstance(clone, evfl.ActionEvent)
+    assert (clone.actor, clone.action, clone.params) == (original.actor, original.action, original.params)
+    post = stock_edges(after, clone.next)
+    assert post[1] == original.next
+    initialized = after.events[post[0]]
+    assert isinstance(initialized, evfl.SwitchEvent)
+    actor = after.actors[initialized.actor]
+    assert (actor.name, actor.queries[initialized.query]) == ("GameDataActor", "EventQueryIsGameDataBool")
+    assert initialized.params == {"GameDataName": trade_claim.STARTED, "Index": -1}
+    ready = dict(initialized.cases)
+    assert ready[0] == original.next
+    stamp = after.events[ready[1]]
+    assert isinstance(stamp, evfl.ActionEvent)
+    actor = after.actors[stamp.actor]
+    assert (actor.name, actor.actions[stamp.action]) == ("GameDataActor", "EventTriggerSetDayTimeStruct")
+    assert stamp.params == {"GameDataName": trade_claim.TIMESTAMP}
+    marked = after.events[stamp.next]
+    assert isinstance(marked, evfl.ActionEvent)
+    actor = after.actors[marked.actor]
+    assert (actor.name, actor.actions[marked.action]) == ("GameDataActor", "EventTriggerSetGameDataBool")
+    assert marked.params == {"GameDataName": trade_claim.STARTED, "Index": -1, "Value": True}
+    assert marked.next == original.next
+
+
+def assert_receipt_contract(before, after, native):
+    native_names = {node.name for node in native.events}
+    before_named = {node.name: node for node in before.events}
+    after_named = {node.name: node for node in after.events}
+    assert len(before_named) == len(before.events)
+    assert len(after_named) == len(after.events)
+    assert {name: after_named[name] for name in native_names} == {name: before_named[name] for name in native_names}
+    assert len(after.actors) >= len(before.actors)
+    assert len(after.events) > len(before.events)
+    small_bags = {tiers[0] for _, tiers in bags.FAMILIES.values()}
+    bag_grants = {
+        node.name
+        for node in before.events
+        if isinstance(node, evfl.ActionEvent)
+        and node.name not in native_names
+        and (node.params or {}).get("Actor") in small_bags
+        and node.name.startswith(f"{bags.PREFIX}{before.events[node.next].name}_")
+    }
+    assert bag_grants
+    redirected = set()
     for original, actual in zip(before.actors, after.actors, strict=False):
         assert (actual.name, actual.secondary_name, actual.argument_name, actual.entry_point, actual.params) == (
             original.name,
@@ -44,10 +104,23 @@ def assert_receipt_contract(before, after):
         assert actual.actions[: len(original.actions)] == original.actions
         assert actual.queries[: len(original.queries)] == original.queries
     for original, actual in zip(before.events, after.events, strict=False):
+        assert actual.name == original.name
         assert type(actual) is type(original)
         assert getattr(actual, "params", None) == getattr(original, "params", None)
         if isinstance(original, evfl.ActionEvent):
-            assert (actual.actor, actual.action, actual.next) == (original.actor, original.action, original.next)
+            assert (actual.actor, actual.action) == (original.actor, original.action)
+            if original.name in bag_grants:
+                actor = before.actors[original.actor]
+                assert (actor.name, actor.actions[original.action]) == (
+                    "PouchSystemActor",
+                    "EventTriggerAddOrRemovePouchContent",
+                )
+                assert original.name not in native_names
+                assert_captured_continuation(before, after, actual.next, original.next)
+                redirected.add(original.name)
+            else:
+                assert actual.next == original.next
+    assert redirected == bag_grants
     commits = [
         node.params
         for node in before.events
@@ -67,16 +140,49 @@ def assert_receipt_contract(before, after):
         assert after.entry_point(entry.name).variables == entry.variables
 
 
-@pytest.mark.parametrize("flow", tuple(trade_hatch.COMMITS))
-def test_claim_receipts_compose_after_native_bag_and_hatch_commits(sources, flow):
+@pytest.mark.parametrize("flow", tuple(trade_receipts.COMMITS))
+def test_claim_receipts_compose_after_native_bag_commits(sources, flow):
     changes, source = sources
     path = flow_path(changes, flow)
     compiler = bags.transform if flow == bags.FLOW else bags.handover_transform
+    native = evfl.read(source[path]).flowchart
     raw = compiler(source[path])
-    raw = trade_hatch.receipt_transform(flow, trade_hatch.COMMITS[flow])(raw)
     before = evfl.read(raw).flowchart
     after = evfl.read(changes[path](raw)).flowchart
-    assert_receipt_contract(before, after)
+    assert_receipt_contract(before, after, native)
+    # Walk actual compiled bag->capture windows, stopping at the original native
+    # continuation. This checks control flow, not the game's deferred stock timing.
+    from test_trade_claim import run
+
+    bag_contents = {tiers[0]: contents[0] for contents, tiers in bags.FAMILIES.values()}
+    document = evfl.EventFlowFile(after.name, flowchart=after)
+    for index, node in enumerate(before.events):
+        if not isinstance(node, evfl.ActionEvent) or not node.name.startswith(bags.PREFIX):
+            continue
+        bag = (node.params or {}).get("Actor")
+        if bag not in bag_contents:
+            continue
+        reward = bag_contents[bag]
+        continuation = before.events[node.next].next
+        for claim_owned in (0, 1):
+            trace = []
+            held = {trade_claim.CLAIM: 1} if claim_owned else {}
+            stock, fields, effects = run(
+                document,
+                reward=reward,
+                stock=held,
+                start=index,
+                stop=continuation,
+                succeeds=(True, True),
+                trace=trace,
+            )
+            assert stock == held | {bag: 1, reward: 1}
+            assert fields == {}
+            assert effects == []
+            expected = [("grant", bag), ("claim_guard", claim_owned), ("grant", reward)]
+            if not claim_owned:
+                expected.append(("claim_guard", 0))
+            assert trace == [*expected, ("continue",)]
 
 
 def test_final_wait_preserves_every_native_scene_action_and_elapsed_dialogue_query(sources):

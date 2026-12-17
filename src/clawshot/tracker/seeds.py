@@ -15,6 +15,7 @@ the generator's own definitions (the world data, ``patch/gift_rules.toml``, ``pa
 ``data/locations.toml``); nothing is inferred from play.
 """
 
+import hashlib
 import json
 import re
 from collections.abc import Callable, Mapping
@@ -168,6 +169,7 @@ class Seed:
     warnings: tuple[str, ...] = ()
     entrances: Any = None
     """Untrusted entrance spoiler metadata; never part of the spoiler-free identity."""
+    spoiler_sha256: str | None = None  # The exact bytes parsed, absent on in-memory test seeds.
 
     @property
     def settings_string(self) -> str | None:
@@ -402,11 +404,12 @@ def _classify(
     return "other", NO_RECORD, (), (), "no audited save record for this kind of check", False
 
 
-def _read_json(path: Path, what: str) -> Any:
+def _read_json(path: Path, what: str) -> tuple[Any, bytes]:
     try:
         if path.stat().st_size > MAX_SPOILER_BYTES:
             raise SeedError(f"{what} is too large to be a Clawshot file: {path}")
-        return json.loads(path.read_text(encoding="utf-8"))
+        raw = path.read_bytes()
+        return json.loads(raw.decode("utf-8")), raw
     except json.JSONDecodeError as error:
         raise SeedError(f"{what} is not valid JSON ({error.msg}, line {error.lineno}): {path}") from None
     except UnicodeDecodeError:
@@ -447,7 +450,7 @@ def _manifest(root: Path, layout: str, warnings: list[str]) -> dict[str, Any]:
     if name is None:
         return {}
     try:
-        record = _read_json(root / name, "The seed's information file")
+        record, _ = _read_json(root / name, "The seed's information file")
     except (SeedError, OSError) as error:
         warnings.append(f"{name} could not be read: {error}")
         return {}
@@ -499,13 +502,18 @@ def save_folder(root: Path, layout: str) -> tuple[Path | None, list[dict[str, An
     return (user if layout in ("ui", "pack") or user.is_dir() else None), []
 
 
-def load_seed(path: str | Path, *, index: Callable[[], Mapping[str, Place]] | None = None) -> Seed:
+def load_seed(
+    path: str | Path, *, index: Callable[[], Mapping[str, Place]] | None = None, resolve_saves: bool = True
+) -> Seed:
     """Read a seed's spoiler and manifest (never its romfs) into a :class:`Seed`.
 
+    With ``resolve_saves=False``, leave ``user_path`` unset without scanning for slots.
     Raises :class:`SeedError` when the path holds no usable spoiler."""
     root, seed_dir, spoiler_path, layout = _locate(Path(path).expanduser())
     warnings: list[str] = []
-    spoiler = _read_json(spoiler_path, "The spoiler")
+    spoiler, raw = _read_json(spoiler_path, "The spoiler")
+    spoiler_sha256 = hashlib.sha256(raw).hexdigest()
+    del raw
     if not isinstance(spoiler, dict):
         raise SeedError(f"The spoiler is not a JSON object: {spoiler_path}")
     placements = spoiler.get("placements")
@@ -531,23 +539,24 @@ def load_seed(path: str | Path, *, index: Callable[[], Mapping[str, Place]] | No
     generator = spoiler.get("generator") if isinstance(spoiler.get("generator"), str) else None
     reading = installed_version()
     same_version = generator == f"clawshot {reading}"
-    if generator and not same_version:
-        warnings.append(
-            f"This seed was made by {generator}; the tracker reads it with clawshot {reading}'s definitions. "
-            "Checks or flags that changed between versions may show wrongly."
-        )
 
     settings = spoiler.get("settings") if isinstance(spoiler.get("settings"), dict) else {}
+    trade_mode = settings.get("shuffle_trade_items", "off")
+    if trade_mode not in ("off", "child", "adult", "both"):
+        raise SeedError(f"The spoiler has an unknown trade item mode: {trade_mode!r}")
     trade_flags = {}
-    if same_version and settings.get("shuffle_trade_items") in ("child", "adult", "both"):
+    if same_version and trade_mode != "off":
         from clawshot.patch import trade
 
-        trade_flags = trade.flags(settings["shuffle_trade_items"])
+        trade_flags = trade.flags(trade_mode)
     places = (index or location_index)()
     chests = _chest_hashes(spoiler)
     tokens = _token_sources(spoiler)
     scrubs = _scrub_flags()
     catalog = location_catalog()
+    from clawshot.generate.trade import location_names
+
+    trade_labels = location_names(trade_mode, placements)
     checks = []
     added: list[tuple[str, ...]] = []
     unplaced = 0
@@ -572,6 +581,7 @@ def load_seed(path: str | Path, *, index: Callable[[], Mapping[str, Place]] | No
         if not same_version and kind == "gift" and _gift_track(name):
             untracked = True
         label = description.get("name") if isinstance(description.get("name"), str) else name
+        label = trade_labels.get(name, label)
         where = description.get("where") if isinstance(description.get("where"), str) else ""
         # Old spoilers used the world key and region for unnamed Skulltulas. Keep authored labels and save IDs.
         if kind == "token" and label == name and name in catalog:
@@ -595,15 +605,31 @@ def load_seed(path: str | Path, *, index: Callable[[], Mapping[str, Place]] | No
                 provisional=any(not entry.accepted for entry in track),
             )
         )
-    if untracked:
-        warnings.append(
-            f"Gifts read from the game's own flags need a seed made by clawshot {reading}; "
-            "this seed's gifts are read as before."
-        )
-    if unplaced:
-        warnings.append(
-            f"{unplaced} of the seed's checks are not in this version's world data; they show under {OTHER_AREA!r}."
-        )
+    if unplaced or untracked or (generator and not same_version):
+        if same_version:
+            note = f"This seed and tracker are both from Clawshot {reading}."
+        elif generator:
+            made = generator.replace("clawshot ", "Clawshot ", 1)
+            note = f"This seed was made with {made}. You're using Clawshot {reading}."
+        else:
+            note = f"This seed doesn't say which version made it. You're using Clawshot {reading}."
+        if unplaced:
+            count = "1 check" if unplaced == 1 else f"{unplaced} checks"
+            note += f" The tracker doesn't recognize {count}. Look under {OTHER_AREA!r}."
+        if untracked:
+            # Keep the gift warning identifiable by tracker.audit.
+            note += (
+                " For some gifts, we need a seed made by this version to tell from your save if you got them."
+                " Mark those gifts by hand if they still look open."
+            )
+        if same_version:
+            note += " This is a tracker problem. Please report it."
+        elif generator:
+            if not unplaced and not untracked:
+                note += " Checks that changed between versions may show the wrong status."
+            note += " Track this seed with the version that made it"
+            note += " to see those checks in their areas." if unplaced else "."
+        warnings.append(note)
     counts = _count(placements, places)
     digest = manifest.get("output_sha256")
     metadata = {
@@ -622,11 +648,12 @@ def load_seed(path: str | Path, *, index: Callable[[], Mapping[str, Place]] | No
         else [],
         "checks": len(checks),
     }
-    user_path, _ = save_folder(root, layout)
+    user_path = save_folder(root, layout)[0] if resolve_saves else None
     return Seed(
         root=root,
         seed_dir=seed_dir,
         spoiler_path=spoiler_path,
+        spoiler_sha256=spoiler_sha256,
         user_path=user_path,
         layout=layout,
         metadata=metadata,

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from clawshot.census.gifts import FLOW_VERSIONS, flow_files
 from clawshot.formats import byml, evfl, zsdic
-from clawshot.patch import gifts, trade_handins, trade_hatch, trade_receipts
+from clawshot.patch import gifts, trade_handins, trade_receipts
 from clawshot.patch.gamedata import GAME_DATA_LIST
 from clawshot.patch.plan import PatchError
 from clawshot.patch.write import FileChanges
@@ -85,7 +85,7 @@ def _initialize(chart: evfl.Flowchart, continuation: int) -> int:
 
 
 def receipt_transform(flow: str, commits: tuple[str, ...]) -> Callable[[bytes], bytes]:
-    """Compose after compiled grants/hatch captures; stock alone cannot start a wait."""
+    """Compose after compiled grants; stock alone cannot start a wait."""
 
     def transform(data: bytes) -> bytes:
         document = _read(data, flow)
@@ -200,5 +200,5 @@ def build(romfs: str | Path, *, enabled: bool = False) -> FileChanges:
         GAME_DATA_LIST: gifts.game_data_transform([STARTED]),
         paths[PRODUCER]: timestamp_cutover,
         paths[BIGGORON]: wait_transform,
-        **{paths[flow]: receipt_transform(flow, commits) for flow, commits in trade_hatch.COMMITS.items()},
+        **{paths[flow]: receipt_transform(flow, commits) for flow, commits in trade_receipts.COMMITS.items()},
     }

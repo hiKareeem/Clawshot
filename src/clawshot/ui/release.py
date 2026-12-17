@@ -28,7 +28,7 @@ READ_ME = (
     "Unzip the whole folder outside your game, Hookshot and Longshot folders.\n"
     "Windows: double-click Clawshot.bat. Linux: run clawshot.sh. "
     "macOS (untested): first right-click Clawshot.command and choose Open (unsigned download).\n"
-    "Choose your own supported romfs, .nup or .nx on Game; Hookshot or Longshot is optional, only needed for Play.\n"
+    "In App settings > Game files, choose your own romfs, .nup or .nx. Only Play needs Hookshot or Longshot.\n"
     "Generate with Recommended; Play uses separate seed saves, or Copy to my emulator after backing up saves.\n"
     "Keep the terminal open. No game is included or downloaded; never share generated mods. See docs/ui.md.\n"
 )

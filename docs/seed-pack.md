@@ -37,7 +37,7 @@ player-facing summary (steps, known issues, the Discord link); this file has the
    `bin\longshot.exe` with `LONGSHOT_NO_UPDATE_CHECK=1`; always with `HOS_FS_OVERLAY` cleared,
    `HOS_MODS=<pack>` (only `seed` is a mod) and `--user <pack>\user`.
    Hookshot needs a build that can load mods (tested on 2.0.13). Longshot v3.0.0-rc.2 passed
-   Kareem's Windows app Play check on 2026-11-13: isolated saves/options, shuffled reward and reload.
+   the Windows app Play check on 2026-11-13: isolated saves/options, shuffled reward and reload.
    Later gameplay checks passed on Longshot 3.0.0 and **3.2.0**, including story-scene rewards on
    2026-11-25 ([played results](../plans/rounds/r22-scenes.md#v2-played-acceptance-and-withdrawn-equipment-intervention)).
    Not every item or route has been played.
@@ -111,7 +111,7 @@ ordinary logs, caches and recordings can also be written outside the seed profil
   or the launcher's default when the profile names none. A seed started on 4.0.0 follows a later
   selection too; it is not pinned to its first version. Keep the profile on 4.0.0 to stay there.
   An unbuilt choice is refused, not replaced by another built version. Recorded app Play checks used 4.0.0.
-  On 4.1.0 with game version 1.1.1, Kareem played the Dampé, Medigoron and owl-skip quest checks.
+  On 4.1.0 with game version 1.1.1, tests covered the Dampé, Medigoron and owl-skip quest checks.
 - **The move is one-way unless you delete the seed profile.** Once the pack has a Longshot 4 seed profile,
   Play on Longshot 3.x or Hookshot refuses. To go back deliberately, back up and delete this pack's `profile`
   folder yourself. That removes its Longshot 4 saves; the earlier `user` saves remain unchanged.
@@ -120,8 +120,8 @@ ordinary logs, caches and recordings can also be written outside the seed profil
   it is shared across profiles, and the build keeps five logs. Keep the one for your run before another start
   ([Longshot folder guide](https://longshot.magicbean.dev/saves/#where-the-files-go)).
 
-On Longshot 4.0.0, Kareem made a new seed and used app **Play** to start, save and continue it; the tracker
-followed his tested chests (2026-12-06, a Clawshot test build, not the published 0.3.8 download). The separate pack setup and manual-loading
+On Longshot 4.0.0, a player made a new seed and used app **Play** to start, save and continue it; the tracker
+followed the tested chests (2026-12-06, a Clawshot test build, not the published 0.3.8 download). The separate pack setup and manual-loading
 workflows were not part of that hand check. Moving a Longshot 3 seed, including its manual marks and skips,
 was tested by automated runs, not played by hand. Linux Play remains unplayed. The three 4.1.0 gameplay checks
 were not tests of this pack's Play, migration or manual-loading workflows.
@@ -173,7 +173,7 @@ folder there, plus the in-game result.
 **Known cosmetic issue, by game:** on **Hookshot 2.1.0**, button icons in ordinary text show Switch
 buttons instead of your controller's while a seed is loaded. Controls are unchanged. Do not delete the
 seed's resource size table or change seed bytes to restore icons.
-**Longshot v3.0.0-rc.2 kept Xbox prompts correctly** in Kareem's 2026-11-13 app check.
+**Longshot v3.0.0-rc.2 kept Xbox prompts correctly** in the 2026-11-13 app check.
 It merges button-prompt sizes into the mod's table (Longshot README, *Mods*).
 
 ### Longshot 4 manual mods route
@@ -234,7 +234,7 @@ No working cache or seed is made before that check passes.
 
 ## Emulator / console loading
 
-**Confirmed by Kareem:** seed8 loads and plays on Lichii (Eden/yuzu family), 2026-11-09;
+**Confirmed in play:** seed8 loads and plays on Lichii (Eden/yuzu family), 2026-11-09;
 reviewer record `plans/playtest/answers.md`, R9-LICHII, main `d3e5c08`.
 Install uv and extract the pack as above, then run **Make seed**, give your `.nup` or `.nx` filename or
 RomFS folder and **leave the optional Hookshot or Longshot answer empty**. No Hookshot or Longshot

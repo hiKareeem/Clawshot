@@ -87,6 +87,7 @@ exit = "Beyond Door of Time"
 rule = "can_play(Song_of_Time) and has_stones(3) and (Ocarina, 2) and 'Met Child Zelda'"
 source = "Kareem via Claude, 2026-11-19: closed Door with shuffled rewards needs three owned Spiritual Stones, Time ocarina, learned Time song and existing real send-off; other completion readers stay native; r18-rewards.md"
 [door.closed_pull_inventory]
+"Ocarina" = 2
 "Kokiri Emerald" = 1
 "Goron Ruby" = 1
 "Zora Sapphire" = 1
