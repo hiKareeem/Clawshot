@@ -1,4 +1,4 @@
-"""Child trade sources, native hatch compatibility and a Castle-only Malon instance.
+"""Child Cucco/Letter sources and a Castle-only Malon instance.
 
 The native source flow/event and placement Hash remain stable. The other Malon
 instances retain their original pack, schedule and dialogue, including the Ranch song.
@@ -27,7 +27,6 @@ PLACEMENT = "Banc/HyruleCastle/HyruleCastle_Static.bcett.byml.zs"
 MALON_HASH = 3576280271882277111
 HIDDEN = "Clawshot.Trade.ChildMalonRetired"
 AFTER_HATCH = "Goto_HyruleCastle_IsAfter_Step03_02_Exp"
-HATCH_BEFORE = "Clawshot.Trade.ChildHatch.BeforeStep03"
 CHECKS = (
     trade_handins.Check(
         "HC Malon Egg",
@@ -232,13 +231,19 @@ def handin_transform(flow: str, entry: str, item: str, *, completed: str | None 
     return transform
 
 
-def hatch_transform(data: bytes) -> bytes:
-    """A native hatch request requires its real Egg before conversion or story writes."""
+def gate_transform(data: bytes) -> bytes:
+    """Change only the outer gate's acquired-item history; native capture and payment stay intact."""
     document = evfl.read(data)
-    chart = _chart(document, "Goto_HyruleCastle")
-    for name in ("Step03_01_Npc_Navi_StepStart", "EggHatch"):
-        entry = chart.entry_point(name)
-        entry.main_event = trade_handins._stock(chart, "Item_WeirdEgg", entry.main_event, evfl.NONE)
+    chart = _chart(document, "Npc_Hylia_Soldier_009_Child")
+    event = chart.events[_named(chart, "Event6")]
+    if (
+        not isinstance(event, evfl.SwitchEvent)
+        or chart.actors[event.actor].name != "GameDataActor"
+        or chart.actors[event.actor].queries[event.query] != "EventQueryIsGameDataBool"
+        or event.params != {"Index": -1, "GameDataName": "IsGet.Item_WeirdEgg"}
+    ):
+        raise PatchError(f"child trade: outer gate history predicate differs: {event}")
+    event.params["GameDataName"] = "IsGet.Item_AlarmCucco"
     return _encode(document)
 
 
@@ -252,15 +257,6 @@ def definitions_transform(data: bytes) -> bytes:
                 [byml.U64(11), byml.U64(key("Step_" + quest))],
                 [byml.U64(2), byml.U64(key(step))],
             ]
-    # Exclude equality explicitly: native "before/after" aliases are not a hatch-started signal.
-    expressions[HATCH_BEFORE] = [
-        [byml.U64(11), byml.U64(key("Step_Goto_HyruleCastle"))],
-        [byml.U64(2), byml.U64(key("Step03"))],
-        [byml.U64(1), byml.U64(key("Step_Goto_HyruleCastle"))],
-        [byml.U64(2), byml.U64(key("Step03"))],
-        [byml.U64(5), byml.U64(0)],
-        [byml.U64(3), byml.U64(0)],
-    ]
     taken = {int(row["Hash"]) for rows in tree.values() for row in rows}
     for name, values in expressions.items():
         if key(name) in taken:
@@ -495,46 +491,54 @@ class Build:
 
 
 def build(romfs: str | Path, rewards: Mapping[str, str]) -> Build:
+    if not rewards:
+        return Build((), {})
     root = Path(romfs)
-    dictionaries = zsdic.Dictionaries.from_romfs(root)
-    schedule_path = saria_farewell.schedule_path
-    pack_path = saria_farewell.pack_path
-    pack = sarc.read(dictionaries.decompress(pack_path(MALON), (root / pack_path(MALON)).read_bytes()))
-    pack = dict(pack)
-    actor = byml.load(pack.pop(actor_member(MALON)))
-    if actor.root["Components"].get("AIScheduleRef") != "?" + schedule_path(MALON):
-        raise PatchError("child trade: Malon native schedule binding differs")
-    actor.root["Components"]["AIScheduleRef"] = "?" + schedule_path(CASTLE_MALON)
-    pack[actor_member(CASTLE_MALON)] = byml.dump(actor)
-    native_schedule = (root / schedule_path(MALON)).read_bytes()
-    schedule = _schedule(native_schedule)
-    growth = max(0, (len(schedule) + 31) // 32 * 32 - (len(native_schedule) + 31) // 32 * 32)
-    native_flow = flow_path(root, MALON)
-    clone_flow = _flow(dictionaries.decompress(native_flow, (root / native_flow).read_bytes()))
-    source_path = flow_path(root, "Goto_HyruleCastle")
-    source_data = _source_flow(
-        dictionaries.decompress(source_path, (root / source_path).read_bytes()), rewards[CHECKS[0].name]
-    )
-    registry = byml.read(dictionaries.decompress(SETTINGS, (root / SETTINGS).read_bytes()))
-    roots = tuple(row["EntryPointName"] for row in registry if row.get("__RowId") in ENTRIES)
-    if len(roots) != len(ENTRIES):
-        raise PatchError(f"child Malon conversation roots differ: {roots}")
-    clone_flow, source_data = _helpers(clone_flow, source_data, roots)
-    files = {
-        pack_path(CASTLE_MALON): NewFile(
-            sarc.write(pack),
-            copied={member: pack_path(MALON) for member in pack if member != actor_member(CASTLE_MALON)},
-        ),
-        schedule_path(CASTLE_MALON): NewFile(schedule, sized_like=(schedule_path(MALON), growth)),
-        f"Event/EventFlow/{CASTLE_MALON}.bfevfl.zs": NewFile(clone_flow),
-        f"Event/EventFlow/{SOURCE_FLOW}.bfevfl.zs": NewFile(source_data),
+    source_changes = {
+        flow_path(root, check.flow): source_transform(check, rewards[check.name])
+        for check in CHECKS
+        if check.name in rewards
     }
-    source_changes = {flow_path(root, check.flow): source_transform(check, rewards[check.name]) for check in CHECKS}
     source_changes[GAME_DATA_LIST] = definitions_transform
-    source_changes[PLACEMENT] = placement_transform
-    for path in (*saria_farewell.TABLES, SETTINGS, ANALYZED):
-        entries = ENTRIES if path in (SETTINGS, ANALYZED) else (MALON,)
-        source_changes[path] = partial(_clone_rows, path=path, entries=entries)
+    files = {}
+    if CHECKS[0].name in rewards:
+        dictionaries = zsdic.Dictionaries.from_romfs(root)
+        schedule_path = saria_farewell.schedule_path
+        pack_path = saria_farewell.pack_path
+        pack = sarc.read(dictionaries.decompress(pack_path(MALON), (root / pack_path(MALON)).read_bytes()))
+        pack = dict(pack)
+        actor = byml.load(pack.pop(actor_member(MALON)))
+        if actor.root["Components"].get("AIScheduleRef") != "?" + schedule_path(MALON):
+            raise PatchError("child trade: Malon native schedule binding differs")
+        actor.root["Components"]["AIScheduleRef"] = "?" + schedule_path(CASTLE_MALON)
+        pack[actor_member(CASTLE_MALON)] = byml.dump(actor)
+        native_schedule = (root / schedule_path(MALON)).read_bytes()
+        schedule = _schedule(native_schedule)
+        growth = max(0, (len(schedule) + 31) // 32 * 32 - (len(native_schedule) + 31) // 32 * 32)
+        native_flow = flow_path(root, MALON)
+        clone_flow = _flow(dictionaries.decompress(native_flow, (root / native_flow).read_bytes()))
+        source_path = flow_path(root, "Goto_HyruleCastle")
+        source_data = _source_flow(
+            dictionaries.decompress(source_path, (root / source_path).read_bytes()), rewards[CHECKS[0].name]
+        )
+        registry = byml.read(dictionaries.decompress(SETTINGS, (root / SETTINGS).read_bytes()))
+        roots = tuple(row["EntryPointName"] for row in registry if row.get("__RowId") in ENTRIES)
+        if len(roots) != len(ENTRIES):
+            raise PatchError(f"child Malon conversation roots differ: {roots}")
+        clone_flow, source_data = _helpers(clone_flow, source_data, roots)
+        files = {
+            pack_path(CASTLE_MALON): NewFile(
+                sarc.write(pack),
+                copied={member: pack_path(MALON) for member in pack if member != actor_member(CASTLE_MALON)},
+            ),
+            schedule_path(CASTLE_MALON): NewFile(schedule, sized_like=(schedule_path(MALON), growth)),
+            f"Event/EventFlow/{CASTLE_MALON}.bfevfl.zs": NewFile(clone_flow),
+            f"Event/EventFlow/{SOURCE_FLOW}.bfevfl.zs": NewFile(source_data),
+        }
+        source_changes[PLACEMENT] = placement_transform
+        for path in (*saria_farewell.TABLES, SETTINGS, ANALYZED):
+            entries = ENTRIES if path in (SETTINGS, ANALYZED) else (MALON,)
+            source_changes[path] = partial(_clone_rows, path=path, entries=entries)
     progress = {flow_path(root, flow): progress_transform(flow, writes) for flow, writes in PROGRESS.items()}
     handins = {
         flow_path(root, "Goto_HyruleCastle"): handin_transform(
@@ -550,6 +554,10 @@ def build(romfs: str | Path, rewards: Mapping[str, str]) -> Build:
             completed="Npc_Hylia_Soldier_003_GateOpen",
         ),
     }
-    admission = {flow_path(root, "Goto_HyruleCastle"): letter_admission(rewards[CHECKS[1].name])}
-    hatch = {flow_path(root, "Goto_HyruleCastle"): hatch_transform}
-    return Build((source_changes, progress, handins, admission, hatch), files)
+    admission = (
+        {flow_path(root, "Goto_HyruleCastle"): letter_admission(rewards[CHECKS[1].name])}
+        if CHECKS[1].name in rewards
+        else {}
+    )
+    gate = {flow_path(root, "Npc_Hylia_Soldier_009_Child"): gate_transform}
+    return Build((source_changes, progress, handins, admission, gate), files)

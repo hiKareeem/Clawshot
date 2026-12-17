@@ -514,8 +514,22 @@ With `Gift`, the 40-token reward contributes **Bombchus (20)** to the pool and g
 assigned item, using the usual forty-token requirement and collected state. Without `Gift`,
 it stays the usual twenty-Bombchu bundle. Kareem passed the changed reward on Longshot rc.7
 on 2026-11-19; this does not certify every House reward or every possible replacement.
-The Weird Egg, Zelda's Letter and the adult trading items stay at their native checks.
-Gift shuffle still changes Biggoron's final reward, which requires the native Claim Check.
+By default, the Weird Egg, Zelda's Letter and the adult trading items stay at their
+native checks. Gift shuffle still changes Biggoron's final reward, which requires
+the native Claim Check.
+
+**Trade items anywhere (experimental)** (`shuffle_trade_items`, CLI
+`--shuffle-trade-items`) offers `off` and `child`; the default is `off`.
+**Only the child trade chain is available. The adult trade chain is not available
+yet.** Child needs shuffled chests and gifts, and shuffles Cucco and Zelda's
+Letter directly, without an Egg or hatching wait. Malon gives only her assigned reward.
+Choose held trade items in the **RB quick-select strip** (By Type or Recently
+Selected); the Items grid does not expand or borrow native equipment cells.
+Recipients retain their actual-item, age and access requirements. English get
+messages and captions are adjusted in USen/EUen only. Adult and both-family
+requests are refused. The child chest-Cucco/Talon and guard-bribe rows passed on
+Longshot 4.1.0 on 16 December 2026; see the
+[played scope and limits](../plans/rounds/r31-trade-cucco.md).
 
 The Gerudo Membership Card stays at the captain under every preset and setting, never in the
 shuffled pool. Rescue four carpenters normally, or one with [Fast Fortress](#gerudo-fortress-carpenters),
@@ -793,6 +807,8 @@ is granted at New Game. Story progression, time-flow prerequisites and Door of T
 retain their existing requirements. `--no-skip-zelda-courtyard` keeps the native sequence.
 This does not enable the withdrawn story-dialogue Skip button or the unsupported
 `skip_child_zelda` logic override.
+With **Child trade items** enabled, this skip is not applied; this option does not
+shorten Zelda and Impa's sequence.
 
 An always-on softlock guard replaces song lessons with a normal item get only when **both**
 Fairy Ocarina and Ocarina of Time have zero pouch stock. Either instrument keeps the entire
@@ -1121,11 +1137,14 @@ An adult who warps out before walking Market → Hyrule Field keeps the native f
 Rebuilding an old seed can change output; do not replace a played seed or assume save compatibility.
 
 **The three stones alone do not trigger Zelda's escape.** Visit the child castle courtyard and
-finish Impa's send-off too: Malon's fixed Weird Egg / Chicken wakes Talon to reach that route.
+finish Impa's send-off too. Talon still needs the Cucco to reach that route.
+With child trade off, Malon's Egg follows its native hatch; with child trade on,
+find the shuffled Cucco instead.
 Both moat rewards, Saria's song source and every Door mode require the completed
 courtyard/Impa sequence in logic, even if ocarinas or songs were shuffled elsewhere
-(`Met Child Zelda` models the completed send-off). Zelda's Letter stays at Zelda (D31); no child-Zelda
-skip or quest-precompletion patch is offered. The native-data trace is
+(`Met Child Zelda` models the completed send-off). Zelda's Letter stays at Zelda
+with child trade off (D31), but can move when **Child trade items** is enabled.
+No child-Zelda quest-precompletion patch is offered. The native-data trace is
 [section 46](../plans/03-game-data.md#46-round-14-child-story-and-field-music).
 Kareem passed the Longshot story checks on 2026-11-13, including Saria before Darunia and escape/reload.
 

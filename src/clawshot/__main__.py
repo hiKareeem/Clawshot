@@ -33,7 +33,7 @@ from pathlib import Path
 
 from clawshot.generate import FillError, Settings
 from clawshot.generate import hints as hint_choices
-from clawshot.generate.fill import DUNGEON_ITEM_CHOICES, require_trade_off
+from clawshot.generate.fill import DUNGEON_ITEM_CHOICES, require_trade_mode
 from clawshot.pack import PackError
 from clawshot.pack.source import local_romfs
 from clawshot.patch import PatchError, gamedata, gifts, make_seed, write_seed
@@ -121,7 +121,12 @@ def main(argv: list[str] | None = None) -> int:
             "later pedestal bag changes are unplayed"
         ),
     )
-    parser.add_argument("--shuffle-trade-items", action="append", help=argparse.SUPPRESS)
+    parser.add_argument(
+        "--shuffle-trade-items",
+        choices=("off", "child", "adult", "both"),
+        action="append",
+        help="experimental, default off: shuffle child Cucco/Letter without hatching; adult/both are unavailable",
+    )
     parser.add_argument("--bridge", choices=("vanilla", "stones", "medallions", "rewards", "tokens"))
     parser.add_argument(
         "--bridge-count",
@@ -238,9 +243,9 @@ def main(argv: list[str] | None = None) -> int:
         action=argparse.BooleanOptionalAction,
         default=None,
         help=(
-            "experimental, default off: shorten the real Zelda/Impa courtyard sequence, retaining both assigned "
-            "checks and the Field send-off; Egg/Talon/guards remain. Played on Longshot 4.0.0 with Skip cinematics "
-            "on; that runtime setting off remains unplayed."
+            "experimental, default off: shorten Zelda and Impa's courtyard sequence, keeping both rewards and "
+            "the Hyrule Field send-off. Talon and guards remain. This skip is not used with Child trade items on. "
+            "Played on Longshot 4.0.0 and 4.1.0."
         ),
     )
     parser.add_argument(
@@ -275,9 +280,11 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         for mode in args.shuffle_trade_items or ():
-            require_trade_off(mode)
+            require_trade_mode(mode)
         settings = Settings.from_string(args.settings) if args.settings is not None else Settings()
         overrides = {}
+        if args.shuffle_trade_items:
+            overrides["shuffle_trade_items"] = args.shuffle_trade_items[-1]
         for option, field in (
             ("shuffle", "shuffle"),
             ("exclude_locations", "excluded_locations"),

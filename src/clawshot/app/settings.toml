@@ -41,22 +41,21 @@ group = "Items"
 help = "Off by default; needs shuffled chests and Free time travel on for now. The pedestal's first pull gives a shuffled item instead of the Master Sword. Unless you start with it, find the Master Sword in a shuffled chest. You can find it as a child but use it only as an adult. The pedestal still moves Link between ages. Played on Longshot 3.0.0: pulls without the sword, finding and using it in a chest, and pulls with it. Rauru's reward message also names the pedestal item separately. On Longshot 4.1.0 with the short first pull enabled and Skip cinematics off, Kareem saw both rewards named. Returning to child and back gave no repeat."
 enabled_when = [{ key = "shuffle", contains = "Chest", reason = "Shuffle chests to move the Master Sword." }]
 [shuffle_trade_items]
-label = "Trade items anywhere"
+label = "Trade items anywhere (experimental)"
 kind = "choice"
-choices = ["off", "child", "adult", "both"]
+choices = ["off", "child"]
 group = "Items"
-hidden = true
-help = "Trade items anywhere is not available in this version."
+help = "Only the child trade chain is available. Shuffle the Cucco and Zelda's Letter, then choose each held item in the RB quick-select strip. There is no Egg or hatching wait. The adult trade chain is not available yet. Off by default; needs shuffled chests and gifts."
+enabled_when = [
+    { key = "shuffle", contains = "Chest", reason = "Shuffle chests to move trade items." },
+    { key = "shuffle", contains = "Gift", reason = "Shuffle gifts to move trade items." },
+]
 [shuffle_trade_items.labels]
 off = "Off (native trade rewards)"
 child = "Child trade items"
-adult = "Adult trade items"
-both = "Child and adult trade items"
 [shuffle_trade_items.choice_help]
 off = "Keep child and adult trade rewards at their native sources; Biggoron's final reward follows Gift shuffle."
-child = "Not available in this version."
-adult = "Not available in this version."
-both = "Not available in this version."
+child = "Shuffle Cucco and Zelda's Letter. Talon and the guard still need their items."
 [excluded_locations]
 label = "Excluded locations"
 kind = "multi"
@@ -206,7 +205,7 @@ help = "Off by default. Skip the story scenes and dialogue before the dungeon re
 label = "Skip Zelda and Impa sequence (experimental)"
 kind = "boolean"
 group = "World"
-help = "Off by default. Complete the normal courtyard arrival with its two assigned checks and Impa's Field send-off; does not skip Egg/Talon/guards or grant starting items. During development, Kareem got Zelda's Letter with either Zelda's Lullaby or a shuffled song on Longshot 4.0.0 (Skip cinematics on) and 4.1.0 (off). On 4.0.0 the rewards did not repeat after Save/Continue. On 4.1.0 the shuffled song worked in Hyrule Field and both rewards survived a reload."
+help = "Off by default. Shorten Zelda and Impa's courtyard sequence, keeping both rewards and the trip to Hyrule Field. Talon and the guards still need to be passed normally. No starting items are given. This skip is not used with Child trade items on. Played on Longshot 4.0.0 and 4.1.0."
 [skip_first_master_sword_pull]
 label = "Short first Master Sword pull (experimental)"
 kind = "boolean"

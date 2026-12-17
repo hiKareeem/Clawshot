@@ -5,6 +5,7 @@ import json
 import pytest
 
 from clawshot.formats import msbt, sarc
+from clawshot.generate.trade import families
 from clawshot.patch import text, trade_no_spoil, trade_text
 from clawshot.patch.plan import PatchError
 
@@ -150,3 +151,55 @@ def test_only_approved_english_archives_change_and_disabled_bytes_stay_native(tm
             assert [p for p in parts if not isinstance(p, str)] == [p for p in original() if not isinstance(p, str)]
         else:
             assert output == source
+
+
+@pytest.mark.parametrize("mode", ("off", "child", "adult", "both"))
+def test_cucco_text_changes_only_its_selected_family_and_english_archives(tmp_path, monkeypatch, mode):
+    labels = {"child": ("ChildGet", "ChildCaption"), "adult": ("AdultGet", "AdultCaption")}
+    parts = original()
+    native = msbt.Msbt({label: list(parts) for family in labels.values() for label in family}, buckets=3)
+    source = sarc.write({FILE: msbt.write(native), "opaque.bin": b"untouched"})
+    rows = []
+    for family, names in labels.items():
+        for label in names:
+            rows.append(
+                f'[[line]]\nfamily = "{family}"\nfile = {json.dumps(FILE)}\n'
+                f'label = "{label}"\nfingerprint = "{trade_text.fingerprint(parts)}"\n'
+                f'replace = [{{at = [5, 0, {len(parts[5]) - 1}], with = "{family} acquired wording"}}]\n'
+            )
+    marks = tmp_path / "family-marks.toml"
+    marks.write_text("\n".join(rows), encoding="utf-8")
+    monkeypatch.setattr(trade_text, "MARKS", marks)
+    steps = [trade_text.changes(family=family) for family in families(mode)]
+    for language in ("USen", "EUen", "JPja", "EUfr"):
+        path = text.archive_path(language)
+        actual = source
+        for step in steps:
+            if path in step:
+                actual = step[path](actual)
+        if mode == "off" or language not in ("USen", "EUen"):
+            assert actual == source
+            continue
+        files = sarc.read(actual)
+        assert files["opaque.bin"] == b"untouched"
+        messages = msbt.read(files[FILE]).messages
+        for family, names in labels.items():
+            for label in names:
+                if family not in families(mode):
+                    assert msbt.encode_text(messages[label]) == msbt.encode_text(parts)
+                else:
+                    expected = list(parts)
+                    expected[5] = f"{family} acquired wording\n"
+                    assert messages[label] == expected
+
+
+def test_a_changed_cucco_fingerprint_is_refused_before_text_is_replaced(tmp_path, monkeypatch):
+    marks = tmp_path / "family-marks.toml"
+    marks.write_text(
+        f'[[line]]\nfamily = "child"\nfile = {json.dumps(FILE)}\nlabel = {json.dumps(LABEL)}\n'
+        'fingerprint = "0000000000000000"\nreplace = [{at = [5, 0, 1], with = "x"}]\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(trade_text, "MARKS", marks)
+    with pytest.raises(PatchError, match="fingerprint"):
+        trade_text.changes(family="child")[text.archive_path("USen")](archive())

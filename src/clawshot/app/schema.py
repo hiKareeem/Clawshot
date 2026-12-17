@@ -8,7 +8,12 @@ from pathlib import Path
 from clawshot import starting
 from clawshot.generate import FillError, Settings, hints, prepare
 from clawshot.generate.exclusions import validate_exclusions
-from clawshot.generate.fill import DUNGEON_ITEM_CHOICES, return_guarantee_conflict, shuffled_locations
+from clawshot.generate.fill import (
+    DUNGEON_ITEM_CHOICES,
+    require_trade_mode,
+    return_guarantee_conflict,
+    shuffled_locations,
+)
 from clawshot.generate.names import load as load_names
 from clawshot.patch import gamedata, gifts
 from clawshot.settings import CATALOG, validate_logic_overrides
@@ -190,6 +195,7 @@ def validate(
         values = asdict(settings)
     elif not isinstance(values, dict):
         raise ValueError("settings must be an object")
+    require_trade_mode(values.get("shuffle_trade_items", "off"))
     defaults = asdict(Settings())
     known = {item["key"]: item for item in _rows()}
     if unknown := values.keys() - known.keys():

@@ -131,7 +131,8 @@ def build(romfs: Path, seed: int, settings: str, out: Path) -> dict:
     check_version(romfs)  # no uv, generation, temporary files or output before version preflight
     from clawshot.generate import Settings
 
-    settings = Settings.from_string(settings).to_string()
+    requested = Settings.from_string(settings)
+    settings = requested.to_string()
     out = out.resolve()
     if out.exists():
         raise PackError(f"refusing to replace existing pack: {out}")
@@ -141,6 +142,14 @@ def build(romfs: Path, seed: int, settings: str, out: Path) -> dict:
     files = source_files()
     for name in ("Make seed.bat", "Play seed.bat", "setup.ps1", "READ ME FIRST.txt"):
         files[name] = (ASSETS / name).read_bytes()
+    if requested.shuffle_trade_items == "child":
+        files["READ ME FIRST.txt"] += (
+            b"\nSELECTED CHILD TRADE SHUFFLE\n"
+            b"The native trade-slot advice above does not apply to this seed's child trade items.\n"
+            b"Cucco and Zelda's Letter are shuffled directly; select each in the RB quick-select strip.\n"
+            b"No Egg hatch is needed and the Items grid does not expand. Adult trade shuffle is unavailable.\n"
+            b"See this seed's play-note.md for the selected sources and requirements.\n"
+        )
     with tempfile.TemporaryDirectory(prefix="clawshot-pack-") as temporary:
         root = Path(temporary)
         for name, data in files.items():

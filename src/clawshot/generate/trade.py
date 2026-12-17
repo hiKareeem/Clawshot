@@ -1,7 +1,7 @@
 """Default-off trade family policy shared by the generator, native setup and tracker."""
 
 import tomllib
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import replace
 from functools import cache
 from pathlib import Path
@@ -38,6 +38,21 @@ def checks(mode: str) -> frozenset[str]:
     return frozenset(selected)
 
 
+def effective_families(mode: str, shuffled: Collection[str]) -> tuple[str, ...]:
+    """Only requested families with an actually shuffled source participate."""
+    return tuple(family for family in families(mode) if any(name in shuffled for name in checks(family)))
+
+
+def location_names(mode: str, shuffled: Collection[str]) -> dict[str, str]:
+    """Labels of effectively shuffled sources, without changing their stable world keys."""
+    return {
+        name: label
+        for family in families(mode)
+        for name, label in policy()[family].get("check_names", {}).items()
+        if name in shuffled
+    }
+
+
 def prepare_spec(spec: Mapping[str, Any], settings: Settings) -> Mapping[str, Any]:
     selected = families(settings.shuffle_trade_items)
     if not selected:
@@ -52,12 +67,13 @@ def prepare_spec(spec: Mapping[str, Any], settings: Settings) -> Mapping[str, An
         location_rules.update(data["locations"])
         event_rules.update(data.get("events", {}))
         exit_rules.update(data.get("exits", {}))
-        for name in data["sources"]:
+        for name, item in data["sources"].items():
             if name not in locations:
                 raise FillError(f"Trade items anywhere needs the native source {name!r}")
             info = dict(locations[name])
             info.pop("keep_vanilla", None)
             info["source"] = data["source"]
+            info["vanilla"] = item
             locations[name] = info
     regions = []
     for region in spec["regions"]:

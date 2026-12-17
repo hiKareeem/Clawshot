@@ -203,6 +203,8 @@ def test_all_message_writers_preserve_each_others_native_archive_edits(romfs):
         ("M13", key_text.changes(romfs, ["ForestTemple"])[path]),
         ("trade", trade_text.changes()[path]),
         ("M15", digging.changes(romfs, {digging.CHECK: DIGGING_REGISTRY_REWARD}, table)[path]),
+        ("trade-child", trade_text.changes(family="child")[path]),
+        ("trade-adult", trade_text.changes(family="adult")[path]),
         (
             "M16",
             pedestal_window.changes(

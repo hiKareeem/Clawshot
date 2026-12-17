@@ -1,4 +1,4 @@
-"""Execute serialized key/bag/hatch/ocarina composition, then the castle's real step-and-stock gate."""
+"""Execute serialized key/bag/ocarina chest grants and direct Cucco use without an Egg initializer."""
 
 from collections import Counter
 
@@ -6,10 +6,10 @@ import pytest
 from test_gifts import game_data_list
 from test_key_bindings import PRESENTATION, key_analysis, key_sources
 from test_mido_schedule import STEPS, expression, game_data
-from test_trade_child import execute, hatch_fixture, source_fixture
+from test_trade_child import execute, source_fixture
 
 from clawshot.formats import byml, evfl
-from clawshot.patch import bags, keys, ocarina, trade_child, trade_hatch
+from clawshot.patch import bags, keys, ocarina, trade_child
 from clawshot.patch.key_targets import DungeonGrant
 from clawshot.save import key
 
@@ -36,10 +36,6 @@ def compiled():
     }
     pouch = documents[keys.POUCH].flowchart
     bags.patch_flow(pouch)
-    documents[keys.POUCH] = evfl.read(
-        trade_hatch.receipt_transform(keys.POUCH, ("Event0",), child=True)(evfl.write(documents[keys.POUCH]))
-    )
-    pouch = documents[keys.POUCH].flowchart
     ocarina._add_helper(pouch)
     ocarina.patch_grants(pouch)
     documents = {name: evfl.read(evfl.write(document)) for name, document in documents.items()}
@@ -61,14 +57,16 @@ def compiled():
 
 
 class Run:
-    def __init__(self, compiled, stage="Step02_01", *, owned=False, succeeds=True):
+    def __init__(self, compiled, stage="Step02_01", *, owned=False, succeeds=True, deferred=False):
         self.charts, self.definitions = compiled
         self.stage = stage
-        self.stock = Counter({EGG: int(owned), LETTER: 1})
+        self.stock = Counter({CUCCO: int(owned), LETTER: 1})
         self.fields = {}
         self.strings = {}
         self.effects = []
         self.succeeds = succeeds
+        self.deferred = deferred
+        self.pending = []
 
     def expression(self, name):
         row = next(row for row in self.definitions["Data"]["BoolExp"] if row["Hash"] == key(name))
@@ -127,7 +125,10 @@ class Run:
                 continue
             action = actor.actions[event.action]
             if action == "EventTriggerAddOrRemovePouchContent":
-                if params["Num"] < 0 or self.succeeds:
+                if self.deferred and params["Num"] > 0:
+                    if self.succeeds:
+                        self.pending.append((params["Actor"], params["Num"]))
+                elif params["Num"] < 0 or self.succeeds:
                     self.stock[params["Actor"]] = max(0, min(1, self.stock[params["Actor"]] + params["Num"]))
                 if params.get("IsSetMessageTargetActorName"):
                     self.strings[bags.MESSAGE_TARGET] = params["Actor"]
@@ -146,55 +147,92 @@ class Run:
             index = event.next
         raise AssertionError("compiled receipt did not terminate")
 
-    def chest(self, flow, reward=EGG):
+    def chest(self, flow, reward=CUCCO):
         self.entry(flow, "Success", {"ContentName": reward, "IsMiniGame": False})
+        for actor, count in self.pending:
+            self.stock[actor] = min(1, self.stock[actor] + count)
+        self.pending.clear()
 
-    def castle_area(self):
-        # Area_73af's contact branch is additionally gated by exact native Step03, not day/night.
-        if self.stage != "Step03":
-            return False
-        self.charts = {**self.charts, "Goto_HyruleCastle": hatch_fixture().flowchart}
-        self.entry("Goto_HyruleCastle", "Step03_01_Npc_Navi_StepStart")
-        return self.stage == "Step03_02"
+    def talon(self):
+        chart = evfl.Flowchart(
+            "Goto_HyruleCastle",
+            [evfl.Actor("PouchSystemActor"), evfl.Actor("GameDataActor")],
+            [evfl.SubFlowEvent("NativeMovie", "Dm_HrlCastle_0020", "Wake")],
+            [evfl.EntryPoint("Goto_HyruleCastle_AfterWakeUpTalon", 0)],
+        )
+        document = evfl.EventFlowFile(chart.name, flowchart=chart)
+        guarded = trade_child.handin_transform(
+            chart.name, chart.entry_points[0].name, CUCCO, completed="Talon_AfterWakeUp"
+        )(evfl.write(document))
+        movie = evfl.Flowchart(
+            "Dm_HrlCastle_0020",
+            [
+                evfl.Actor("ChallengeSystemActor", actions=["EventExecuteProgressChallengeStep"]),
+                evfl.Actor("GameDataActor", actions=["EventTriggerSetGameDataBool"]),
+            ],
+            [
+                evfl.ActionEvent("Event121", 0, 0, 1, {"ChallengeName": "Goto_HyruleCastle", "StepName": "Step04"}),
+                evfl.ActionEvent("Event134", 1, 0, params={"GameDataName": "Talon_AfterWakeUp", "Value": True}),
+            ],
+            [evfl.EntryPoint("Wake", 0)],
+        )
+        document = evfl.EventFlowFile(movie.name, flowchart=movie)
+        guarded_movie = trade_child.progress_transform(movie.name, trade_child.PROGRESS[movie.name])(
+            evfl.write(document)
+        )
+        self.charts = {
+            **self.charts,
+            chart.name: evfl.read(guarded).flowchart,
+            movie.name: evfl.read(guarded_movie).flowchart,
+        }
+        self.entry(chart.name, chart.entry_points[0].name)
+        return self.fields.get("Talon_AfterWakeUp", False)
 
 
 @pytest.mark.parametrize("chest", (keys.SMALL, keys.BIG))
 @pytest.mark.parametrize("stage", STEPS)
-def test_compiled_chest_receipt_arms_only_early_stages_then_native_area_hatches(compiled, chest, stage):
-    run = Run(compiled, stage)
+@pytest.mark.parametrize("deferred", (False, True), ids=["visible-grant", "deferred-grant"])
+def test_compiled_cucco_chest_keeps_story_and_letter_and_needs_no_immediate_receipt_query(
+    compiled, chest, stage, deferred
+):
+    run = Run(compiled, stage, deferred=deferred)
     run.chest(chest)
-    early = STEPS.index(stage) < STEPS.index("Step03")
-    assert run.stock[EGG] == 1 and run.stock[LETTER] == 1
-    assert run.stage == ("Step03" if early else stage)
-    assert run.effects == (["Step03"] if early else [])
+    assert run.stock[CUCCO] == run.stock[LETTER] == 1 and run.stock[EGG] == 0
+    assert run.stage == stage and not run.effects
     assert not run.fields.get(trade_child.CHECKS[0].flag, False)
-    hatches = early or stage == "Step03"
-    assert run.castle_area() is hatches
-    assert run.stock[EGG] == int(not hatches)
-    assert run.stock[CUCCO] == int(hatches)
-    assert run.stock[LETTER] == 1
 
 
 @pytest.mark.parametrize("chest", (keys.SMALL, keys.BIG))
-@pytest.mark.parametrize(
-    "owned,succeeds,reward", [(True, True, EGG), (False, False, EGG), (False, True, "TBox_Rupee_Blue")]
-)
-def test_duplicate_failed_or_non_egg_receipt_cannot_arm_the_area(compiled, chest, owned, succeeds, reward):
-    run = Run(compiled, owned=owned, succeeds=succeeds)
+@pytest.mark.parametrize("deferred", (False, True))
+def test_chest_cucco_wakes_talon_directly_at_step02_01_without_claiming_malon(compiled, chest, deferred):
+    run = Run(compiled, deferred=deferred)
+    run.chest(chest)
+    assert run.stage == "Step02_01"
+    assert run.talon()
+    assert run.stage == "Step04" and run.effects == ["Step04"]
+    assert run.stock[EGG] == 0 and run.stock[LETTER] == 1
+    assert not run.fields.get(trade_child.CHECKS[0].flag, False)
+    run.talon()
+    assert run.effects == ["Step04"]
+
+
+@pytest.mark.parametrize("chest", (keys.SMALL, keys.BIG))
+@pytest.mark.parametrize("succeeds,reward", [(False, CUCCO), (True, "TBox_Rupee_Blue")])
+def test_failed_or_other_reward_does_not_supply_a_cucco_or_wake_talon(compiled, chest, succeeds, reward):
+    run = Run(compiled, succeeds=succeeds)
     run.chest(chest, reward)
     assert run.stage == "Step02_01" and not run.effects
-    assert run.castle_area() is False
-    assert run.stock[EGG] == int(owned)
-    assert run.stock[CUCCO] == 0 and run.stock[LETTER] == 1
+    assert not run.talon()
+    assert run.stock[CUCCO] == run.stock[EGG] == 0 and run.stock[LETTER] == 1
 
 
-def test_malon_source_without_egg_cannot_arm_area_but_later_remote_receipt_can(compiled):
+def test_malon_shuffled_reward_without_cucco_does_not_wake_talon_but_a_later_chest_can(compiled):
     run = Run(compiled)
     stock, flags, effects = execute(source_fixture(trade_child.CHECKS[0], "TBox_Rupee_Blue"), stock=run.stock)
     run.stock, run.fields = stock, flags
     assert not any(effect[0] == "step" for effect in effects)
     assert run.fields[trade_child.CHECKS[0].flag] is True
-    assert not run.castle_area() and run.stock[CUCCO] == 0
+    assert not run.talon() and run.stage == "Step02_01"
     run.chest(keys.SMALL)
-    assert run.stage == "Step03" and run.castle_area()
-    assert run.stock[EGG] == 0 and run.stock[CUCCO] == 1 and run.stock[LETTER] == 1
+    assert run.talon() and run.stage == "Step04"
+    assert run.stock[EGG] == 0 and run.stock[CUCCO] == run.stock[LETTER] == 1

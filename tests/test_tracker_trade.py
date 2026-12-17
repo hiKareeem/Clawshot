@@ -7,7 +7,9 @@ from test_tracker_state import checks, parse
 
 from clawshot.patch import trade
 from clawshot.tracker import build_state, load_seed
+from clawshot.tracker.logic import inventory
 from clawshot.tracker.seeds import NAMED_BOOL, NATIVE_SAVED_BOOLS, Place, installed_version
+from clawshot.world import build_world
 
 
 @pytest.mark.parametrize("mode", ("child", "adult", "both"))
@@ -56,3 +58,27 @@ def test_unselected_family_retains_its_legacy_tracker_method(tmp_path, mode):
     seed = load_seed(root, index=lambda: {name: Place("Synthetic", None, "NPC")})
     assert seed.checks[0].method != NAMED_BOOL
     assert not seed.added_flags
+
+
+def test_tracker_counts_both_direct_cuccos_and_letter_independently_without_egg_history(tmp_path):
+    root = tmp_path / "direct-cuccos"
+    root.mkdir()
+    (root / "spoiler.json").write_text(
+        json.dumps({"generator": f"clawshot {installed_version()}", "seed": 1, "placements": {}}), encoding="utf-8"
+    )
+    seed = load_seed(root, index=dict)
+    world = build_world(
+        {
+            "start": "Root",
+            "goal": "Chicken",
+            "items": dict.fromkeys(("Chicken", "Pocket Cucco", "Weird Egg", "Pocket Egg", "Zeldas Letter"), {}),
+            "regions": [{"name": "Root"}],
+        }
+    )
+    actors = ("Item_AlarmCucco", "Item_PocketCucco", "Item_ZeldaLetter")
+    fields = dict.fromkeys(("IsGet.Item_WeirdEgg", "IsGet.Item_PocketEgg", *(f"IsGet.{a}" for a in actors)), False)
+    stock = {f"PouchData.{a}.StockNum": 1 for a in actors}
+    stock.update({"PouchData.Item_WeirdEgg.StockNum": 0, "PouchData.Item_PocketEgg.StockNum": 0})
+    counts = inventory(seed, parse(fields, stock), world).counts
+    assert counts["Chicken"] == counts["Pocket Cucco"] == counts["Zeldas Letter"] == 1
+    assert counts.get("Weird Egg", 0) == counts.get("Pocket Egg", 0) == 0
