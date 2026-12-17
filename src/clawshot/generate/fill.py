@@ -15,7 +15,7 @@ import random
 import tomllib
 import zlib
 from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field, fields, replace
 from functools import cache
 from typing import Any
 
@@ -480,6 +480,13 @@ class Settings:
             data = json.loads(zlib.decompress(compressed))
             if not isinstance(data, dict):
                 raise ValueError("settings payload must be a table")
+            known = {entry.name for entry in fields(cls) if entry.init}
+            unknown = sorted(name for name in data if name not in known)
+            if unknown:
+                # Name only what looks like a setting: a key is text from the string, not from this program.
+                shown = [name for name in unknown if name.isidentifier() and len(name) <= 40][:5]
+                more = len(unknown) - len(shown)
+                raise ValueError(f"unknown settings: {shown}" + (f" and {more} more" if more else ""))
             return cls(**data)
         except (binascii.Error, zlib.error, UnicodeError, ValueError, TypeError) as error:
             raise ValueError(f"invalid settings string: {error}") from error

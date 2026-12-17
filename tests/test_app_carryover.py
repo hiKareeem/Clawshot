@@ -293,8 +293,13 @@ def test_text_and_decompression_limits_are_enforced(value):
 
 
 def test_same_version_compatibility_route_cannot_bypass_strict_validation():
-    with pytest.raises(ValueError, match="unknown settings|unexpected keyword"):
-        carry_string(encoded({"retired_key": True}, source=carryover.version("clawshot")), spec=synthetic_spec())
+    with pytest.raises(ValueError, match=r"^unknown settings: \['retired_argument_mode'\]$"):
+        carry_string(
+            encoded({"retired_argument_mode": True}, source=carryover.version("clawshot")), spec=synthetic_spec()
+        )
+    odd = {"retired_argument_mode": True, "not a setting": 1, "x" * 41: 2}
+    with pytest.raises(ValueError, match=r"^unknown settings: \['retired_argument_mode'\] and 2 more$"):
+        carry_string(encoded(odd, source=carryover.version("clawshot")), spec=synthetic_spec())
     with pytest.raises(ValueError, match="This string needs Clawshot-99"):
         carry_string("Clawshot-99:CS1", spec=synthetic_spec())
     with pytest.raises(ValueError, match="This string needs"):
