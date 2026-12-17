@@ -197,8 +197,9 @@ loads seeds as mods, not through the crashing overlay route; Hookshot 2.1.0 text
 Play also supports Longshot (https://longshot.magicbean.dev/download). Its v3.0.0-rc.2 app check passed
 on 2026-11-13, including game options, Xbox prompts, shuffled rewards and save/reload. Later checks were
 played on Longshot 3.0.0 and 3.2.0, with app Play/save/Continue and the newer checks on 4.0.0.
-On Longshot 4.1.0 a player launched a sample seed with Play and saw Tracker, Checks and the OBS
-preview switch to it. Separate gameplay checks on 4.1.0 with game version 1.1.1 covered Dampé's
+During development on Longshot 4.1.0, a player reported that pressing Play on a different seed
+switched Tracker, Checks and the OBS preview to it. Separate gameplay checks on 4.1.0 with
+game version 1.1.1 covered Dampé's
 shuffled dig prize, Medigoron's full-wallet purchase and the Castle quest text after skipping
 the owl introduction.
 Paste settings strings inside single backticks (or use Copy for Discord): Discord drops their `_` otherwise.

@@ -1157,7 +1157,7 @@ deviation and evidence: [Master Sword play record](../plans/rounds/r19-sword.md)
 
 | Option | Requirement / effect |
 |---|---|
-| `--door-of-time closed` | Default: finish Impa's send-off and the three stone quests, visit the moat after Zelda's escape, then play the Song of Time at the altar on either ocarina. With rewards shuffled, finish the send-off, own all three Spiritual Stones and the Ocarina of Time, then play the learned Song of Time. You need not finish those dungeons or visit the moat; owning stones does not complete the dungeons. |
+| `--door-of-time closed` | Default: finish Impa's send-off and the three stone quests, visit the moat after Zelda's escape, then play the Song of Time at the altar on either ocarina. With rewards shuffled, finish the send-off, own all three Spiritual Stones and the Ocarina of Time, then play the learned Song of Time. The Door itself doesn't check the moat visit. You still need to go there if that's where you get the Ocarina of Time or learn the song. The Door checks which stones you own, not which dungeons you finished. Owning stones does not complete the dungeons. |
 | `--door-of-time song_only` | Field-arrival clock state and Impa's real field send-off, then either child ocarina and the learned Song of Time. No stones needed to open the Door. |
 | `--door-of-time open` | The Door waits for Field-arrival clock state and Impa's real field send-off, then opens without songs or stones; the first-pull pedestal has no extra item gate. |
 | `--logic free_time_travel=true` | Default off: adult return before Forest completion. The app's **Free time travel** switch is the same override. Required by [Master Sword shuffle](#master-sword-shuffle). |

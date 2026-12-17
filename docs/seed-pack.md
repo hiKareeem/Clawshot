@@ -111,9 +111,10 @@ ordinary logs, caches and recordings can also be written outside the seed profil
   or the launcher's default when the profile names none. A seed started on 4.0.0 follows a later
   selection too; it is not pinned to its first version. Keep the profile on 4.0.0 to stay there.
   An unbuilt choice is refused, not replaced by another built version. A player used **Play** to
-  start, save and continue on Longshot 4.0.0. On 4.1.0 a player launched a sample seed and saw
-  Tracker, Checks and the OBS preview switch to it. Separate gameplay checks on 4.1.0 with game
-  version 1.1.1 covered Dampé, Medigoron and the castle quest after skipping the owl introduction.
+  start, save and continue on Longshot 4.0.0. During development on Longshot 4.1.0, a player
+  reported that pressing **Play** on a different seed switched Tracker, Checks and the OBS preview
+  to it. Separate gameplay checks on 4.1.0 with game version 1.1.1 covered Dampé, Medigoron and
+  the castle quest after skipping the owl introduction.
 - **The move is one-way unless you delete the seed profile.** Once the pack has a Longshot 4 seed profile,
   Play on Longshot 3.x or Hookshot refuses. To go back deliberately, back up and delete this pack's `profile`
   folder yourself. That removes its Longshot 4 saves; the earlier `user` saves remain unchanged.

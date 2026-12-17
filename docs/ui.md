@@ -65,10 +65,10 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
     In the Longshot Launcher, make a profile with no mods, choose this Longshot version for it, press Play once, close the game, keep that profile selected, then check again.
     A seed never uses your launcher profile's extra mods, including the speedrun timer.
     Each Play follows that choice even for a seed already started on another 4.x version; keep your current launcher profile on 4.0.0 to stay there.
-    A player used **Play** to start, save and continue on Longshot 4.0.0. On 4.1.0 a player launched
-    a sample seed and saw Tracker, Checks and the OBS preview switch to it. Separate gameplay checks
-    on 4.1.0 with game version 1.1.1 covered Dampé, Medigoron and the castle quest after skipping
-    the owl introduction.
+    A player used **Play** to start, save and continue on Longshot 4.0.0. During development on
+    Longshot 4.1.0, a player reported that pressing **Play** on a different seed switched Tracker,
+    Checks and the OBS preview to it. Separate gameplay checks on 4.1.0 with game version 1.1.1
+    covered Dampé, Medigoron and the castle quest after skipping the owl introduction.
   - a Hookshot or Longshot 3.x game folder holding `bin` (`bin/hookshot.exe` or `bin/longshot.exe` on
     Windows, `bin/hookshot` or `bin/longshot` on Linux). Selecting a 3.x game folder directly still uses 3.x;
   - a Longshot 3.x launcher folder: the portable program folder or its `LongshotLauncher-data`, the installed
@@ -225,14 +225,13 @@ On **Longshot 4.0.0**, a player made a new seed, started it through **Play**, sa
 the tracker followed the tested chests (2026-12-06, a Clawshot test build, not the published 0.3.8 download). Moving an existing Longshot 3 seed,
 including its manual marks and skips, was tested by automated runs, not played by hand. Linux Play remains
 unplayed; this does not certify every item, slot or manual-loading workflow.
-On 17 December, in a development build on Longshot 4.1.0, a player used **Play** on a different
-sample seed. The game opened and Tracker, Checks and the OBS preview switched to that seed.
-With reopening on, Clawshot restarted on Tracker with the chosen seed, save folder and slot.
-Asked whether **Open checks** and **Hide finished areas** also came back, the player reported
-“everything worked as expected” for the app as a whole. Those two choices were saved, but their
-appearance after the restart wasn't independently confirmed. This was an app check with sample
-saves, not a playthrough or a live stream. Separate gameplay checks on 4.1.0 with game version
-1.1.1 covered Dampé, Medigoron and the castle quest after skipping the owl introduction.
+During development on Longshot 4.1.0, a player reported that pressing **Play** on a different seed
+switched Tracker, Checks and the OBS preview to it. The player reported that both app checks
+worked as expected. With reopening on, Clawshot restarted on Tracker with the chosen seed, save
+folder and slot. **Open checks** and **Hide finished areas** were saved; the player didn't report
+those two separately. This was an app visit on 17 December with saves prepared for this check,
+not a playthrough or a live stream. Separate gameplay checks on 4.1.0 with game version 1.1.1
+covered Dampé, Medigoron and the castle quest after skipping the owl introduction.
 
 ## Update check
 
@@ -478,10 +477,10 @@ Not every item or route has been played.
   In the Longshot Launcher, make a profile with no mods, choose this Longshot version for it, press Play once, close the game, keep that profile selected, then check again.
   A seed never uses your launcher profile's extra mods, including the speedrun timer.
   The seed's save and settings files are kept. Its Longshot version, language, upscaler and game copy follow your current launcher profile each time you press Play.
-  A player used **Play** to start, save and continue on Longshot 4.0.0. On 4.1.0 a player launched
-  a sample seed and saw Tracker, Checks and the OBS preview switch to it. Separate gameplay checks
-  on 4.1.0 with game version 1.1.1 covered Dampé, Medigoron and the castle quest after skipping
-  the owl introduction.
+  A player used **Play** to start, save and continue on Longshot 4.0.0. During development on
+  Longshot 4.1.0, a player reported that pressing **Play** on a different seed switched Tracker,
+  Checks and the OBS preview to it. Separate gameplay checks on 4.1.0 with game version 1.1.1
+  covered Dampé, Medigoron and the castle quest after skipping the owl introduction.
 - **Longshot 3.x:** choose the game folder containing `bin/longshot.exe` on Windows or `bin/longshot`
   on Linux, or the 3.x launcher folder (see **Game files** above), then press **Detect**.
 

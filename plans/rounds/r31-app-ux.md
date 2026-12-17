@@ -74,9 +74,10 @@ were supplied to the screens, not obtained by generating or playing a seed.
 
 ## App changes
 
-**Built, not played.** The comparisons below use invented examples in headless Chromium at 1200 × 2000,
-1280 × 720 and 1920 × 1080. Kareem reviewed the layouts, not a live run of the app. No game, native
-file dialogs or clipboard actions.
+These were automated layout comparisons before the [17 December app check](#played-results).
+They used invented examples in headless Chromium at 1200 × 2000, 1280 × 720 and 1920 × 1080.
+The player reviewed the layouts, not a live run of the app. These comparisons did not cover
+a game, native file dialogs or clipboard actions.
 
 1. **Share settings** comes first. Apply and older-version refusals keep the text and reason together;
    a preset conflict appears with its report. Compare `slice-1/index.html` (one minute).
@@ -147,7 +148,8 @@ only; no player check of the build, real generation or game run.
 **7b. Tracker** shows keys beside inventory from 1100 pixels wide. Below that, keys come first in a
 single column. Warnings can wrap across the top. Compare `slice-7b/index.html` (one minute), especially
 `progress.png`, `warning.png` and `waiting.png`. The extra `stacked.png` example shows 1099 pixels.
-The sample warning is invented. No player, OBS client or in-game check of this layout.
+The warning was invented for the earlier comparisons. The [17 December app check](#played-results)
+did not cover each layout separately, a live OBS Studio session or in-game tracking.
 
 **7c. Checks — decision, 16 December.** Kareem chose two columns of whole areas: “Two columns I think looks better.”
 Players can compare checks across areas and fold any area without losing the filters or counts.

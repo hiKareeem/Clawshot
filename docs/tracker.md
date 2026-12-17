@@ -295,8 +295,8 @@ Ten records are confirmed so far: each read as given after the player got that g
 Hyrule Field moat item and the Song of Time, Malon's song, Talon's Cuccos, Sheik at the Temple of Time, the
 Kakariko Shooting Gallery prize and the man on the Kakariko roof. These show no square.
 Reading these records needs a seed made by the same Clawshot version. For older seeds the tracker
-still reads gifts as before. If a gift you collected still looks open, mark it by hand
-([design record](../plans/tracker-auto-checks.md)).
+still reads gifts as before. If the tracker can’t tell whether you got a gift, use the square
+beside it to mark it done ([design record](../plans/tracker-auto-checks.md)).
 
 **Dungeon rewards.** For the eight bosses and Rauru, Checks looks for the saved reward scene,
 not whether you hold the item, beat the boss or took its heart. This applies to shuffled and
@@ -358,13 +358,12 @@ both. On Longshot 4.0.0, a player saved and continued a new seed and the tracker
 (2026-12-06, a Clawshot test build, not the published 0.3.8 download). Moving Longshot 3 saves,
 settings, manual marks and skips to the profile was tested by automated runs, not played by hand.
 Linux Play and its profile-tracking workflow remain unplayed.
-On 17 December, in a development build on Longshot 4.1.0, a player used **Play** on a different
-sample seed. The game opened and Tracker, Checks and the OBS preview switched to that seed.
-With reopening on, Clawshot restarted on Tracker with the chosen seed, save folder and slot.
-Asked whether **Open checks** and **Hide finished areas** also came back, the player reported
-“everything worked as expected” for the app as a whole. Those two choices were saved, but their
-appearance after the restart wasn't independently confirmed. This was an app check with sample
-saves, not a playthrough or a live stream. The earlier checks of Dampé’s shuffled dig prize,
+During development on Longshot 4.1.0, a player reported that pressing **Play** on a different seed
+switched Tracker, Checks and the OBS preview to it. The player reported that both app checks
+worked as expected. With reopening on, Clawshot restarted on Tracker with the chosen seed, save
+folder and slot. **Open checks** and **Hide finished areas** were saved; the player didn't report
+those two separately. This was an app visit on 17 December with saves prepared for this check,
+not a playthrough or a live stream. The earlier checks of Dampé’s shuffled dig prize,
 Medigoron’s full-wallet purchase and the castle quest text after skipping the owl introduction
 on 4.1.0 with game version 1.1.1 did not check tracking.
 

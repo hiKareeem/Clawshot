@@ -156,8 +156,7 @@ The [child visits](#child-hand-results-16-december-2026) covered waking Talon wi
 and paying the castle guard after capture. The player kept Zelda's Letter. The guard opened the
 gate for 10 rupees. It was open on that Continue, not a promise for every reload.
 
-In a separate **private adult Talon visit**, the player reported “Cucco picked up, Talon woken up,
-normal pre-Epona scene.” Only autosaves support that visit. Adult trade is not available.
+Only child trade is available. Adult trade and the Claim Check are not part of this option.
 
 ## Child hand results: 16 December 2026
 
@@ -194,7 +193,7 @@ report-only because the native paid-gate Bool has no save index.
 
 ### Remaining private adult rows
 
-Status at the time of child admission, before the [private adult Talon visit](#played-results):
+Status at child admission:
 
 Adult Pocket Cucco/Talon and Claim Check receipt are **not played**. Neither
 child result changes their requested evidence: adult still needs a direct chest
