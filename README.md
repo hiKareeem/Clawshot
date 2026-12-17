@@ -52,9 +52,11 @@ that output. Clawshot is not affiliated with or endorsed by Nintendo.
    and Longshot 3.x keep using `user`. [What Play copies and keeps](docs/seed-pack.md#longshot-4-play).
    Each Play follows that launcher-profile choice, including a seed you already started; it does not
    keep the first Longshot 4 version for that seed. To stay on 4.0.0, keep that version selected in
-   your current launcher profile. Recorded app Play checks used 4.0.0. On 4.1.0 with game version 1.1.1, a player
-   checked Dampé's shuffled dig prize, Medigoron's full-wallet purchase and the Hyrule Castle quest text after
-   skipping the owl introduction.
+   your current launcher profile. A player saved and continued through **Play** on 4.0.0.
+   During development on Longshot 4.1.0, a player reported that pressing **Play** on a different
+   seed switched Tracker, Checks and the OBS preview to it.
+   Separately, on 4.1.0 with game version 1.1.1, a player checked Dampé's shuffled dig prize,
+   Medigoron's full-wallet purchase and the Hyrule Castle quest text after skipping the owl introduction.
    **Emulator instead:** back up your normal saves, then **Copy to my emulator**, choose this game's
    mod folder and enable only that seed. Existing copies are never replaced.
 
@@ -476,8 +478,11 @@ older automated visits into hand play or qualify Zora's Fountain, Desert Colossu
   profile on 4.0.0 to continue using it. Detection was checked read-only on the earlier
   Launcher 2.0/Longshot 4.0.0 installation and again after Launcher 2.1.0 and an unbuilt 4.1.0
   were installed; it selected the profile's 4.0.0. The reporting player's folders were unavailable.
-  Those detection checks do not establish app Play on Launcher 2.1 or Longshot 4.1.0. Recorded app Play checks
-  used 4.0.0. Play covered the Dampé, Medigoron and owl-skip quest checks on 4.1.0 with game version 1.1.1.
+  Those folder checks alone did not establish whether the game would start. A player used **Play**
+  to start, save and continue on Longshot 4.0.0. During development on Longshot 4.1.0, a player
+  reported that pressing **Play** on a different seed switched Tracker, Checks and the OBS preview
+  to it. Separate gameplay checks covered Dampé,
+  Medigoron and the owl-skip quest on 4.1.0 with game version 1.1.1.
   Other real folder layouts and differing profile/default choices remain unplayed.
   The seed's save and settings files are kept. Its Longshot version, language, upscaler and game copy follow your current launcher profile each time you press Play.
 - **Great Fairy prices and Courage appearance:** only a fixed fee of 10 and a Heart Container

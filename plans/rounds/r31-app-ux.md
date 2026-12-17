@@ -74,9 +74,10 @@ were supplied to the screens, not obtained by generating or playing a seed.
 
 ## App changes
 
-**Built, not played.** The comparisons below use invented examples in headless Chromium at 1200 × 2000,
-1280 × 720 and 1920 × 1080. Kareem reviewed the layouts, not a live run of the app. No game, native
-file dialogs or clipboard actions.
+These were automated layout comparisons before the [17 December app check](#played-results).
+They used invented examples in headless Chromium at 1200 × 2000, 1280 × 720 and 1920 × 1080.
+The player reviewed the layouts, not a live run of the app. These comparisons did not cover
+a game, native file dialogs or clipboard actions.
 
 1. **Share settings** comes first. Apply and older-version refusals keep the text and reason together;
    a preset conflict appears with its report. Compare `slice-1/index.html` (one minute).
@@ -147,7 +148,8 @@ only; no player check of the build, real generation or game run.
 **7b. Tracker** shows keys beside inventory from 1100 pixels wide. Below that, keys come first in a
 single column. Warnings can wrap across the top. Compare `slice-7b/index.html` (one minute), especially
 `progress.png`, `warning.png` and `waiting.png`. The extra `stacked.png` example shows 1099 pixels.
-The sample warning is invented. No player, OBS client or in-game check of this layout.
+The warning was invented for the earlier comparisons. The [17 December app check](#played-results)
+did not cover each layout separately, a live OBS Studio session or in-game tracking.
 
 **7c. Checks — decision, 16 December.** Kareem chose two columns of whole areas: “Two columns I think looks better.”
 Players can compare checks across areas and fold any area without losing the filters or counts.
@@ -176,6 +178,8 @@ example in the browser test uses invented text, independent of the length of the
 Headless pictures: `review/reading-parked.png`, `review/reading-hover.png`, `review/hidden-fold.png`,
 `review/hidden-filter.png` and `review/synthetic-long-help.png`.
 
+The following was the plan before the [app check on 17 December](#played-results).
+
 **Unproven: a real Play launch and switch.** This is more than a layout change. Play sends the launcher,
 seed folder and expected seed identity (`game`, `output`, `expected`). Before launching, the app checks
 the seed for tracking and verifies its manifest. A successful Play or Select and track switches Tracker,
@@ -190,3 +194,14 @@ are not a real launch or a live OBS client.
 2. Confirm the game opens. Return to the app: **Tracker** must show the second seed’s number and saved
    inventory, and **Checks** must show that same number and its progress. Neither should require another
    selection. Stop and report a refusal, the wrong run, or either tab still following the first seed.
+
+## Played results
+
+**Play switches the tracked seed · 17 December 2026 · Longshot 4.1.0 · `891446a9` (after `f3dee6a3`).**
+The player pressed Play on another sample seed without selecting it first. The game opened.
+The player reported that the switch to that seed in Tracker, Checks and the OBS preview
+worked as expected. The report covered this and the [restart check](r31-app-remember.md#played-results)
+together: “App: everything worked as expected, no issues, much more intuitive.”
+
+The player closed the game without loading a save. This was not a playthrough, a live stream
+or a separate confirmation of every screen size and keyboard action.

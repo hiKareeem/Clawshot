@@ -40,7 +40,7 @@ Permanent invite: **https://discord.gg/7R5ZXPcJqn**.
 ```
 Clawshot version (zip folder name, or Clawshot-<version>: at the start of the settings):
 Seed number and whole settings string (inside single backticks, or use Copy for Discord):
-Hash (Generate's Seed ready panel, or beside the seed in My seeds):
+Hash (under Seed created in Seed settings, or beside the seed in My seeds):
 Hookshot or Longshot version (Hookshot: first line of hookshot_log.txt; Longshot: the "longshot v..." line near the top of longshot_log.txt), or emulator name/version:
 Operating system:
 Where you were (area, child/adult Link) and what Link was doing:
@@ -197,8 +197,11 @@ loads seeds as mods, not through the crashing overlay route; Hookshot 2.1.0 text
 Play also supports Longshot (https://longshot.magicbean.dev/download). Its v3.0.0-rc.2 app check passed
 on 2026-11-13, including game options, Xbox prompts, shuffled rewards and save/reload. Later checks were
 played on Longshot 3.0.0 and 3.2.0, with app Play/save/Continue and the newer checks on 4.0.0.
-On Longshot 4.1.0 with game version 1.1.1, tests covered Dampé's shuffled dig prize, Medigoron's
-full-wallet purchase and the Castle quest text after skipping the owl introduction.
+During development on Longshot 4.1.0, a player reported that pressing Play on a different seed
+switched Tracker, Checks and the OBS preview to it. Separate gameplay checks on 4.1.0 with
+game version 1.1.1 covered Dampé's
+shuffled dig prize, Medigoron's full-wallet purchase and the Castle quest text after skipping
+the owl introduction.
 Paste settings strings inside single backticks (or use Copy for Discord): Discord drops their `_` otherwise.
 
 Full disclosure: the project lead directs AI coding agents building Clawshot. Automated checks test formats,

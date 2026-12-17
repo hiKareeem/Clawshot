@@ -69,7 +69,8 @@ now have landmark names. For example, **Zora's River: Waterfall Ivy Skulltula** 
 **Waterfall Ivy Skulltula**. Checks can also supply missing names for older seeds without
 rewriting them or moving your marks. Areas flow in two columns, or one if there is not
 room for both. Click an area's name to fold it away; **Collapse all** and **Expand all** do
-every area. Your browser remembers which areas you fold. Point at a check (or move to it with ↑ ↓)
+every area. Clawshot remembers which areas you fold, even with reopening off.
+Point at a check (or move to it with ↑ ↓)
 to read its name and directions. **Check details** or **F1** opens the side panel (below the list
 in narrow windows). **Esc** returns to the check. The panel says how your save tracks it, whether it is
 in logic, what supplies its route needs and why (including any items the save could not read,
@@ -247,7 +248,9 @@ something up and save before it counts.
 The shuffled **Temple of Time Pedestal** appears under **Temple of Time**, not **Other**. Its former
 missing-area warning was a tracker catalogue omission, not a seed/world mismatch. This grouping fix
 does not add a saved collection record: mark that check by hand. Genuine unknown checks still appear
-under **Other** with the version warning; in-logic is unavailable if the seed's logic cannot be rebuilt.
+under **Other**. If the seed and tracker versions differ, use the Clawshot version that made the seed.
+If the versions match and checks are missing from their areas, please report it. In-logic is
+unavailable if Clawshot cannot rebuild the seed’s logic.
 
 **Marking checks done.** Some checks the save cannot show (a square): shop items, a few gifts, some
 floor pickups. Click such a check once you have it, so it leaves the open list; click it again to undo.
@@ -291,8 +294,9 @@ Ten records are confirmed so far: each read as given after the player got that g
 (2026-11-23). They are the Zora's River frogs' prizes for Zelda's Lullaby, Saria's Song and Sun's Song, the
 Hyrule Field moat item and the Song of Time, Malon's song, Talon's Cuccos, Sheik at the Temple of Time, the
 Kakariko Shooting Gallery prize and the man on the Kakariko roof. These show no square.
-Reading these records needs a seed made by this same Clawshot version; for other seeds the tracker says
-so in one line and reads gifts as before ([design record](../plans/tracker-auto-checks.md)).
+Reading these records needs a seed made by the same Clawshot version. For older seeds the tracker
+still reads gifts as before. If the tracker can’t tell whether you got a gift, use the square
+beside it to mark it done ([design record](../plans/tracker-auto-checks.md)).
 
 **Dungeon rewards.** For the eight bosses and Rauru, Checks looks for the saved reward scene,
 not whether you hold the item, beat the boss or took its heart. This applies to shuffled and
@@ -353,9 +357,15 @@ Finished slots are `slot_00` through `slot_99` under `profile/saves/save/<uid>/`
 both. On Longshot 4.0.0, a player saved and continued a new seed and the tracker followed the tested chests
 (2026-12-06, a Clawshot test build, not the published 0.3.8 download). Moving Longshot 3 saves,
 settings, manual marks and skips to the profile was tested by automated runs, not played by hand.
-Linux Play and its profile-tracking workflow remain unplayed. On Longshot 4.1.0 with game version 1.1.1,
-tests covered Dampé's shuffled dig prize, Medigoron's full-wallet purchase and the Castle quest text after
-skipping the owl introduction, not the tracker.
+Linux Play and its profile-tracking workflow remain unplayed.
+During development on Longshot 4.1.0, a player reported that pressing **Play** on a different seed
+switched Tracker, Checks and the OBS preview to it. The player reported that both app checks
+worked as expected. With reopening on, Clawshot restarted on Tracker with the chosen seed, save
+folder and slot. The player confirmed that **Open checks** and **Hide finished areas** were both
+still ticked after the restart. This was an app visit on 17 December with saves prepared for this check,
+not a playthrough or a live stream. The earlier checks of Dampé’s shuffled dig prize,
+Medigoron’s full-wallet purchase and the castle quest text after skipping the owl introduction
+on 4.1.0 with game version 1.1.1 did not check tracking.
 
 For an emulator, choose this game's save folder (containing `slot_NN`), or its enclosing
 user/save folder. Nested user-ID/title-ID folders are searched. Multiple profiles can contain
@@ -404,7 +414,8 @@ The OBS link is private and read-only. Its port, token and appearance choices li
 beside Clawshot's folder preferences, outside the app, so restarting, updating or choosing another
 seed does not replace it. Do not publish the link or paste it into a public chat.
 
-By default, after a restart OBS says **Choose a seed in the app** until you choose one in Tracker.
+By default, after a restart OBS says **Choose a seed in the app** until you use **Select and track**,
+**Play** or **Track seed**.
 Turn on **App settings → Startup → Reopen my last seed when Clawshot starts** to start on Tracker and have Tracker, Checks and OBS
 follow the last seed you tracked, with the same save folder and slot choice. **Newest saved slot**
 still follows the newest save. Spoilers stay off and Seed settings starts on **Recommended**.

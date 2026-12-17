@@ -149,6 +149,15 @@ Maintainer-approved bribe-row correction: the native paid-gate Bool is unsaved
 opening must work in-session. After Continue report only; closed is not failure
 and the row stops there. Saved proof is caught0->1, earned Cucco and no Egg.
 
+## Played results
+
+**16 December 2026 · Longshot 4.1.0 · `84b625dd` (child option merged in `1c28f2f0`).**
+The [child visits](#child-hand-results-16-december-2026) covered waking Talon with a chest Cucco
+and paying the castle guard after capture. The player kept Zelda's Letter. The guard opened the
+gate for 10 rupees. It was open on that Continue, not a promise for every reload.
+
+Only child trade is available. Adult trade and the Claim Check are not part of this option.
+
 ## Child hand results: 16 December 2026
 
 Both rows are **PLAYED PASS**, accepted by Kareem on Longshot 4.1.0, no crash.
@@ -183,6 +192,8 @@ are reported; explicitly declining the offered bribe was not separately reported
 report-only because the native paid-gate Bool has no save index.
 
 ### Remaining private adult rows
+
+Status at child admission:
 
 Adult Pocket Cucco/Talon and Claim Check receipt are **not played**. Neither
 child result changes their requested evidence: adult still needs a direct chest
