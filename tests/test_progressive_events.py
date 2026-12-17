@@ -1,6 +1,7 @@
 """Tier choice precedes the native window/grant; native callers and keys stay fixed."""
 
 from itertools import combinations
+from pathlib import Path
 
 import pytest
 from test_key_bindings import KeyRun, key_analysis, key_sources
@@ -12,26 +13,18 @@ from clawshot.patch.plan import ChestChange, Plan
 from clawshot.progressive import CHAINS
 
 
-def selected_actor(document, entry, owned, mp_max=0):
-    """Execute serialized selector nodes up to its call into the unchanged native grant."""
-    chart = document.flowchart
-    index = chart.entry_point(entry).main_event
+def source_receipt_actors(documents, settings, event_name, family, owned, mp_max=0):
+    """Select at the registered chest; inspect the fixed actor in its reachable receipts."""
+    rows = {row["__RowId"]: row for row in settings}
+    row = rows[event_name]
+    flow = Path(row["FlowchartFileName"]).stem
+    chart = documents[flow].flowchart
+    index = chart.entry_point(row["EntryPointName"]).main_event
     seen = set()
-    while True:
-        assert index not in seen, (entry, index)
+    while isinstance(event := chart.events[index], evfl.SwitchEvent):
+        assert index not in seen, (flow, index)
         seen.add(index)
-        event = chart.events[index]
-        if isinstance(event, evfl.SubFlowEvent):
-            assert event.flowchart == ""
-            assert event.entry_point in {
-                "GetPouchContentByActorNameForTreasureBox",
-                "GetPouchContentByActorNameForShowPickUpWindow",
-                "DisplayGetByActorName",
-            }
-            return event.params["ActorName"]
-        assert isinstance(event, evfl.SwitchEvent), event
-        actor = chart.actors[event.actor]
-        operation = actor.queries[event.query]
+        operation = chart.actors[event.actor].queries[event.query]
         if operation == "EventQueryIsGameDataInt":
             assert event.params["GameDataName"] == "PlayerStatus.MPMax"
             value = event.params["Value"]
@@ -40,6 +33,33 @@ def selected_actor(document, entry, owned, mp_max=0):
             assert operation == "EventQueryIsGameDataBool"
             result = 0 if event.params["GameDataName"] in owned else 1
         index = dict(event.cases)[result]
+    assert isinstance(event, evfl.SubFlowEvent), event
+    pending = [(event.flowchart or flow, event.entry_point)]
+    visited, actors = set(), set()
+    prefix = f"Clawshot_Content_{family.replace(' ', '')}_"
+    while pending:
+        flow, entry = pending.pop()
+        if (flow, entry) in visited:
+            continue
+        visited.add((flow, entry))
+        chart = documents[flow].flowchart
+        for index in keys._reachable(chart, chart.entry_point(entry).main_event):
+            node = chart.events[index]
+            if isinstance(node, (evfl.SubFlowEvent, evfl.SubFlowSwitchEvent)):
+                called = node.flowchart or flow
+                if called == keys.POUCH and node.entry_point.startswith(prefix):
+                    actor = (node.params or {}).get("ActorName")
+                    assert isinstance(actor, str) and not isinstance(actor, evfl.Argument), node
+                    actors.add(actor)
+                elif called in documents:
+                    pending.append((called, node.entry_point))
+            elif isinstance(node, evfl.ActionEvent):
+                actor = chart.actors[node.actor]
+                if actor.name == "EventSystemActor" and actor.actions[node.action] == "EventTransition":
+                    child = rows.get((node.params or {}).get("EventName"))
+                    if child is not None and str(child.get("EntryPointName", "")).startswith(prefix):
+                        pending.append((Path(child["FlowchartFileName"]).stem, child["EntryPointName"]))
+    return actors
 
 
 def compile_synthetic(requests):
@@ -52,12 +72,19 @@ def compile_synthetic(requests):
     return bindings, written, documents, rows, analysis
 
 
+def compiled_small_chest(family):
+    request = keys.SMALL, family
+    bindings, written, originals, _, _ = compile_synthetic([request])
+    documents = {
+        name: evfl.read(written[keys.flow_path(name)]) if keys.flow_path(name) in written else original
+        for name, original in originals.items()
+    }
+    return bindings[request].event, documents, byml.read(written[keys.SETTINGS])
+
+
 @pytest.mark.parametrize("family", CHAINS)
 def test_every_ownership_subset_selects_next_tier_without_downgrade(family):
-    _, written, _, _, _ = compile_synthetic([(keys.SMALL, family)])
-    document = evfl.read(written[keys.flow_path(keys.POUCH)])
-    entries = [entry.name for entry in document.flowchart.entry_points if entry.name.startswith("Clawshot_")]
-    assert len(entries) == 1
+    event, documents, rows = compiled_small_chest(family)
     tiers = CHAINS[family]
     for size in range(len(tiers) + 1):
         for held in combinations(range(len(tiers)), size):
@@ -65,16 +92,16 @@ def test_every_ownership_subset_selects_next_tier_without_downgrade(family):
             if family in {"Progressive Strength", "Progressive Quiver", "Progressive Slingshot"} and 0 not in held:
                 expected = 0
             owned = {f"IsGet.{tiers[index].owned}" for index in held}
-            assert selected_actor(document, entries[0], owned) == tiers[expected].actor, (family, held)
+            actual = source_receipt_actors(documents, rows, event, family, owned)
+            assert actual == {tiers[expected].actor}, (family, held)
 
 
 @pytest.mark.parametrize("mp_max", [0, 24, 48])
 def test_existing_native_magic_capacity_advances_without_requiring_the_fairy_item_flag(mp_max):
-    _, written, _, _, _ = compile_synthetic([(keys.SMALL, "Progressive Magic")])
-    document = evfl.read(written[keys.flow_path(keys.POUCH)])
-    entry = next(entry.name for entry in document.flowchart.entry_points if entry.name.startswith("Clawshot_"))
+    family = "Progressive Magic"
+    event, documents, rows = compiled_small_chest(family)
     expected = "Item_FairyBless_MP" if mp_max == 0 else "Item_FairyBless_MPDouble"
-    assert selected_actor(document, entry, set(), mp_max) == expected
+    assert source_receipt_actors(documents, rows, event, family, set(), mp_max) == {expected}
 
 
 def test_compilation_preserves_native_callers_and_request_order():
@@ -191,22 +218,22 @@ def test_real_dump_production_chest_patch_selects_every_native_tier_before_windo
     for path, transform in transforms.items():
         native = dictionaries.decompress(path, (romfs / path).read_bytes())
         actual[path] = transform(native)
-    pouch = evfl.read(actual[keys.flow_path(keys.POUCH)])
+    documents = {
+        Path(path).name.removesuffix(".bfevfl.zs"): evfl.read(data)
+        for path, data in actual.items()
+        if path.startswith("Event/EventFlow/")
+    }
     settings = byml.read(actual[keys.SETTINGS])
     analyzed = byml.read(actual[keys.ANALYZED])
     assert {change.key_event for change in plan.changes} <= {row["__RowId"] for row in settings}
     assert {change.key_event for change in plan.changes} <= {row["__RowId"] for row in analyzed}
     for family, tiers in CHAINS.items():
-        prefix = f"Clawshot_Content_{family.replace(' ', '')}_"
-        entries = [entry.name for entry in pouch.flowchart.entry_points if entry.name.startswith(prefix)]
-        assert entries, family
+        event_name = next(change.key_event for change in plan.changes if change.item == family)
         owned = set()
         for tier in tiers:
-            for entry in entries:
-                assert selected_actor(pouch, entry, owned) == tier.actor, (family, tier, entry)
+            assert source_receipt_actors(documents, settings, event_name, family, owned) == {tier.actor}
             owned.add(f"IsGet.{tier.owned}")
-        for entry in entries:
-            assert selected_actor(pouch, entry, owned) == tiers[-1].actor
+        assert source_receipt_actors(documents, settings, event_name, family, owned) == {tiers[-1].actor}
 
 
 @pytest.mark.parametrize(

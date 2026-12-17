@@ -14,6 +14,17 @@ from clawshot.app.preset_words import text
 from clawshot.app.sharing import import_settings, share_settings
 from clawshot.generate import Settings
 
+ADDED_SINCE_0311 = [
+    "Shorten the Great Deku Tree's story after Gohma (experimental): Off (default).",
+    "Skip Zelda and Impa sequence (experimental): Off (default).",
+    "Short first Master Sword pull (experimental): Off (default).",
+]
+ADDED_SINCE_038 = [
+    *ADDED_SINCE_0311,
+    "Great Fairy prices: Vanilla prices (default).",
+    "Fixed Great Fairy fee: 10 (default).",
+]
+
 
 def synthetic_spec():
     """The same tiny world, declaring the logic switches exercised by these cases."""
@@ -111,6 +122,23 @@ def test_explicit_canonical_override_wins_over_a_projected_switch():
     result = carry({"free_time_travel": True, "logic": {"free_time_travel": False}})
     assert result["valid"] and result["values"]["free_time_travel"] is False
     assert result["values"]["logic"] == {"free_time_travel": False}
+
+
+@pytest.mark.parametrize("source", ["0.3.8", "0.3.10", "0.3.11", "0.3.12"])
+def test_private_trade_requests_are_not_filtered_out_of_older_strings(monkeypatch, source):
+    monkeypatch.setattr(carryover, "version", lambda _: "0.3.13")
+    monkeypatch.setattr("clawshot.app.sharing.version", lambda _: "0.3.13")
+    # Released versions omitted the field. An explicit mode can come from a private build or hand-edited string.
+    for mode in ("child", "adult", "both"):
+        value = encoded({"shuffle": ["Chest", "Gift"], "shuffle_trade_items": mode}, source)
+        with pytest.raises(ValueError, match="Trade items anywhere is not available in this version"):
+            carry_string(value, spec=synthetic_spec())
+    original = carry_string(f"Clawshot-{source}:CS1", spec=synthetic_spec())
+    explicit = carry_string(encoded({"shuffle_trade_items": "off"}, source), spec=synthetic_spec())
+    for result in (original, explicit):
+        assert result["valid"] and result["settings_string"] == "CS1"
+        assert "shuffle_trade_items" not in result["values"]
+        assert "Trade items anywhere" not in str(result["report"])
 
 
 def test_retired_on_value_is_reported_but_old_off_value_is_harmless():
@@ -302,6 +330,7 @@ def test_published_release_catalog_recovers_every_supported_omitted_default():
         "0.3.9",
         "0.3.10",
         "0.3.11",
+        "0.3.12",
     )
     catalog = carryover.release_snapshots()
     assert set(catalog["versions"]) == set(releases)
@@ -338,6 +367,11 @@ def test_published_release_catalog_recovers_every_supported_omitted_default():
     assert catalog["versions"]["0.3.11"] == {
         "tag": "v0.3.11",
         "commit": "4175ec0da4c4dca88186395c410c97e45a9fdb51",
+        "snapshot": "8b4e8cb2824a09b2",
+    }
+    assert catalog["versions"]["0.3.12"] == {
+        "tag": "v0.3.12",
+        "commit": "3ec3399719f449c9cc909363462aef02b92db51e",
         "snapshot": "8b4e8cb2824a09b2",
     }
     for source in releases:
@@ -386,13 +420,10 @@ def test_038_omitted_choices_use_published_defaults_on_a_newer_build(monkeypatch
     assert loaded["share_string"].startswith("Clawshot-0.3.9:")
     assert loaded["report"]["notice"] == ""
     assert loaded["report"]["missing"] == []
-    assert loaded["report"]["added"] == [
-        "Great Fairy prices: Vanilla prices (default).",
-        "Fixed Great Fairy fee: 10 (default).",
-    ]
+    assert loaded["report"]["added"] == ADDED_SINCE_038
 
 
-def test_published_038_default_recipe_adds_only_fairy_controls_and_survives_restart(monkeypatch, tmp_path):
+def test_published_038_default_recipe_reports_new_controls_and_survives_restart(monkeypatch, tmp_path):
     from clawshot.app.preferences import Preferences
 
     monkeypatch.setattr(carryover, "version", lambda _: "0.3.10")
@@ -410,10 +441,7 @@ def test_published_038_default_recipe_adds_only_fairy_controls_and_survives_rest
     assert loaded["report"] == {
         "lost": [],
         "renamed": [],
-        "added": [
-            "Great Fairy prices: Vanilla prices (default).",
-            "Fixed Great Fairy fee: 10 (default).",
-        ],
+        "added": ADDED_SINCE_038,
         "missing": [],
         "notice": "",
         "details": [],
@@ -461,7 +489,7 @@ def test_0310_omitted_choices_use_published_defaults_on_a_newer_build(monkeypatc
     assert loaded["share_string"].startswith("Clawshot-0.3.11:")
     assert loaded["report"]["notice"] == ""
     assert loaded["report"]["missing"] == []
-    assert loaded["report"]["added"] == []
+    assert loaded["report"]["added"] == ADDED_SINCE_0311
 
 
 def test_0311_omitted_choices_use_published_defaults_on_a_newer_build(monkeypatch):
@@ -478,7 +506,7 @@ def test_0311_omitted_choices_use_published_defaults_on_a_newer_build(monkeypatc
     assert loaded["share_string"].startswith("Clawshot-0.3.12:")
     assert loaded["report"]["notice"] == ""
     assert loaded["report"]["missing"] == []
-    assert loaded["report"]["added"] == []
+    assert loaded["report"]["added"] == ADDED_SINCE_0311
 
 
 def test_previous_patch_release_has_bundled_defaults():
@@ -492,6 +520,22 @@ def test_previous_patch_release_has_bundled_defaults():
     )
 
 
+def test_0312_omitted_choices_use_published_defaults_on_a_newer_build(monkeypatch):
+    monkeypatch.setattr(carryover, "version", lambda _: "0.3.13")
+    monkeypatch.setattr("clawshot.app.sharing.version", lambda _: "0.3.13")
+    future_defaults = Settings(shop_slots=1, starting_full_wallet=True, fairy_prices="fixed", fairy_price=50)
+    monkeypatch.setattr(carryover, "Settings", lambda: future_defaults)
+    loaded = carry_string("Clawshot-0.3.12:CS1", spec=synthetic_spec())
+    assert loaded["valid"], loaded
+    assert loaded["values"]["shop_slots"] == 8
+    assert loaded["values"]["starting_full_wallet"] is False
+    assert loaded["values"]["fairy_prices"] == "vanilla"
+    assert loaded["values"]["fairy_price"] == 10
+    assert loaded["share_string"].startswith("Clawshot-0.3.13:")
+    assert loaded["report"]["notice"] == ""
+    assert loaded["report"]["missing"] == []
+
+
 def test_real_earlier_release_string_and_omitted_defaults_use_the_tagged_oracle():
     from pathlib import Path
 
@@ -503,11 +547,7 @@ def test_real_earlier_release_string_and_omitted_defaults_use_the_tagged_oracle(
     assert loaded["values"]["shop_slots"] == 3
     assert loaded["values"]["cheap_deku_shield"] is False
     assert list(loaded["values"]["fast_start"]) == []
-    # v0.3.3 had no Great Fairy controls: its tagged snapshot reports exactly those two at their Defaults.
-    assert loaded["report"]["added"] == [
-        "Great Fairy prices: Vanilla prices (default).",
-        "Fixed Great Fairy fee: 10 (default).",
-    ]
+    assert loaded["report"]["added"] == ADDED_SINCE_038
     assert not any(value for key, value in loaded["report"].items() if key != "added")
     oldest = carry_string("Clawshot-0.1.1:CS1", spec=synthetic_spec())
     assert oldest["valid"], oldest
@@ -540,11 +580,7 @@ def test_supplied_release_settings_remain_strict_and_survive_preset_restart(tmp_
     report = payload["report"]
     for key in ("lost", "renamed", "missing"):
         assert report[key] == []
-    # The supplied 0.3.4 choices predate the Great Fairy controls: both are reported at their Defaults.
-    assert report["added"] == [
-        "Great Fairy prices: Vanilla prices (default).",
-        "Fixed Great Fairy fee: 10 (default).",
-    ]
+    assert report["added"] == ADDED_SINCE_038
     assert report["notice"] == ""
     assert report["details"] == ["Logic overrides: Free time travel: On."]
     path = tmp_path / "preferences/paths.json"

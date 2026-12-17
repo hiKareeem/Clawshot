@@ -38,6 +38,75 @@ def shot(page, name):
         page.screenshot(path=target / name, full_page=True)
 
 
+def test_settings_import_reveals_errors_without_scrolling_on_success(browser_page):
+    from clawshot.app.sharing import share_settings
+
+    page = browser_page
+    with running_server() as server:
+        page.goto(server.origin + server.prefix)
+        page.wait_for_function("() => document.documentElement.dataset.ready === 'true'")
+        page.get_by_role("button", name="No", exact=True).click()
+        page.locator('[data-screen="settings"]').click()
+        panel = page.locator(".main-panel")
+        field = page.locator("#settings-string")
+        apply = page.locator("#apply-string")
+        alert = page.locator("#alert")
+
+        # Reapply the same choices so no change in form height can mask a scroll jump.
+        apply.scroll_into_view_if_needed()
+        before = panel.evaluate("el => el.scrollTop")
+        assert before > 0
+        with page.expect_response("**/api/import-settings") as success:
+            apply.click()
+        assert success.value.status == 200
+        playwright.expect(page.locator("#settings-state")).to_have_text("Settings string applied to all controls")
+        assert panel.evaluate("el => el.scrollTop") == before
+        playwright.expect(apply).to_be_in_viewport(ratio=1)
+
+        for value, button, route in (
+            (share_settings("CS1.!"), apply, "import-settings"),
+            ("Clawshot-0.3.8:CS1.!", page.locator("#carry-string"), "carry-settings"),
+        ):
+            field.fill(value)
+            button.scroll_into_view_if_needed()
+            playwright.expect(alert).not_to_be_in_viewport()
+            with page.expect_response(f"**/api/{route}") as refused:
+                button.click()
+            assert refused.value.status == 400
+            playwright.expect(alert).to_have_text(refused.value.json()["error"])
+            playwright.expect(alert).to_be_in_viewport(ratio=1)
+            playwright.expect(field).to_have_value(value)
+            shot(page, f"{route}-error.png")
+
+
+def test_preset_conflict_keeps_alert_in_view_after_report_focus(browser_page, tmp_path):
+    from test_ui_presets import application
+
+    app = application(tmp_path / "paths.json")
+    app.preferences.presets.save(
+        "Conflict",
+        {
+            "generator_version": "0.3.3",
+            "values": {"shuffle": ["Shop"], "dungeon_items": "anywhere"},
+            "known_options": [],
+        },
+    )
+    page = browser_page
+    with running_server(app) as server:
+        page.goto(server.origin + server.prefix)
+        page.wait_for_function("() => document.documentElement.dataset.ready === 'true'")
+        page.get_by_role("button", name="No", exact=True).click()
+        page.locator('[data-screen="settings"]').click()
+        with page.expect_response("**/api/load-preset") as loaded:
+            page.locator(".saved-preset-load").click()
+        assert loaded.value.status == 200 and not loaded.value.json()["valid"]
+        playwright.expect(page.locator("#carry-report")).to_be_focused()
+        alert = page.locator("#alert")
+        playwright.expect(alert).to_have_text(loaded.value.json()["error"])
+        playwright.expect(alert).to_be_in_viewport(ratio=1)
+        shot(page, "load-preset-error.png")
+
+
 @pytest.mark.parametrize("status,playing", [("running", False), ("idle", True), ("idle", False)])
 def test_missed_status_retries_backs_off_and_recovers_without_reload(browser_page, status, playing):
     page = browser_page
@@ -169,6 +238,47 @@ def test_project_links_are_visible_open_separately_and_never_enter_obs(browser_p
         shot(page, f"links-{screen}-{width}.png")
         page.goto(server.origin + server.prefix + "tracker.html")
         assert page.locator("a[href^='https://']").count() == 0
+
+
+def test_rupee_checks_use_the_same_number_in_the_list_panel_and_accessible_name(browser_page, monkeypatch):
+    from copy import deepcopy
+
+    from test_tracker_logic_ui import area_with, check, listing
+
+    from clawshot.generate.names import load
+
+    page = browser_page
+    catalog = load()
+    areas = []
+    for code, area in (("ZR", "River"), ("ZD", "Domain"), ("ZF", "Fountain")):
+        rows = [
+            check(name, None) | {"kind": "freestanding", "where": entry.where}
+            for name, entry in catalog.items()
+            if name.startswith(code + " ") and " Rupee (" in name
+        ]
+        areas.append(area_with("Zora's " + area, *rows))
+    snap = listing(areas)
+    snap["status"] = "waiting"
+    with running_server() as server:
+        monkeypatch.setattr(server.app.tracker.session, "snapshot", lambda: deepcopy(snap))
+        page.goto(server.origin + server.prefix)
+        page.wait_for_function("() => document.documentElement.dataset.ready === 'true'")
+        page.get_by_role("button", name="No", exact=True).click()
+        page.locator("[data-screen='checks']").click()
+        for name, number in (
+            ("ZR Middle South Channel Green Rupee (1308828964686406569)", 2),
+            ("ZR Top Pool Green Rupee (15482102146451554097)", 1),
+            ("ZF Lakebed Ring Green Rupee (5767588505352617062)", 6),
+            ("ZD Grotto Blue Rupee (6454478348589065391)", 1),
+        ):
+            label = f"{name.rsplit(' (', 1)[0]} {number}"
+            button = page.locator(f"[data-check='{name}']")
+            button.hover()
+            playwright.expect(button).to_have_text(label[3:])
+            playwright.expect(button).to_have_accessible_name(re.compile("^" + re.escape(label + ":")))
+            playwright.expect(page.locator("#description-title")).to_have_text(label)
+            assert not re.search(r"\(\d+\)", button.get_attribute("title") or "")
+        shot(page, "rupee-checks.png")
 
 
 def test_closed_shelf_explains_only_the_selected_ages_unmet_release(browser_page):

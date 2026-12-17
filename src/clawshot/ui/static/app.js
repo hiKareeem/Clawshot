@@ -678,6 +678,11 @@ async function syncControls(changed) {
     }
   }
 }
+function revealSettingsError() {
+  const alert = $("alert");
+  if (activeScreen === "settings" && !alert.hidden)
+    alert.scrollIntoView({ block: "nearest" });
+}
 async function applyString() {
   clearTimeout(timer);
   const current = ++revision;
@@ -700,7 +705,10 @@ async function applyString() {
     $("settings-state").textContent = "Settings string applied to all controls";
     error("");
   } catch (e) {
-    if (current === revision) error(e.message);
+    if (current === revision) {
+      error(e.message);
+      revealSettingsError();
+    }
   } finally {
     if (current === revision) {
       syncing = false;
@@ -902,6 +910,8 @@ async function loadCarry(route, body, origin) {
   if (!$("carry-report").hidden) $("carry-report").focus();
   else if ([document.body, origin].includes(document.activeElement))
     focusAfter(origin.getClientRects().length ? origin : $("settings-string"));
+  // Restoring focus to the report or button can scroll the alert back out of view.
+  revealSettingsError();
 }
 function openSave() {
   $("preset-name").value = "";

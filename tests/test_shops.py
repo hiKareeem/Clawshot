@@ -91,3 +91,36 @@ def test_stale_shelf_and_sale_fail_instead_of_patching_another_item(slot):
     pack = sarc.write({slot.member: byml.write({"GoodsList": [{"Actor": shops.actor_path("Shop_Other")}]})})
     with pytest.raises(PatchError, match="no longer holds"):
         shops.patch_goods(pack, ((slot, shops.Sale("Shop_New", "Shop_New", 80)),))
+
+
+@pytest.mark.parametrize("retained", [{}, {"ReleaseGameData": "UnrelatedGate"}])
+def test_release_pruning_keeps_the_native_allocation_upper_bound(retained):
+    member = "Component/ShopParam/Test.bgyml"
+    old_release = {
+        "IsCheckSoldOutGameData": True,
+        "SoldOutGameData": "OldSupplyGate",
+    } | retained
+    before = {"GoodsList": [{"Actor": "Shop_Test", "Release": old_release}]}
+    after = copy.deepcopy(before)
+    if retained:
+        after["GoodsList"][0]["Release"] = retained
+    else:
+        del after["GoodsList"][0]["Release"]
+    assert shops.member_growth(sarc.write({member: byml.write(before)}), sarc.write({member: byml.write(after)})) == {}
+
+
+@pytest.mark.parametrize("change", ["new_release", "new_field", "changed_value", "removed_unrelated"])
+def test_release_additions_and_value_changes_still_require_a_checked_allocation(change):
+    member = "Component/ShopParam/Test.bgyml"
+    before = {"GoodsList": [{"Actor": "Shop_Test", "Release": {"ReleaseGameData": "OriginalGate"}}]}
+    after = copy.deepcopy(before)
+    if change == "new_release":
+        del before["GoodsList"][0]["Release"]
+    elif change == "new_field":
+        after["GoodsList"][0]["Release"]["ExtraGate"] = "NewGate"
+    elif change == "removed_unrelated":
+        del after["GoodsList"][0]["Release"]
+    else:
+        after["GoodsList"][0]["Release"]["ReleaseGameData"] = "DifferentGate"
+    with pytest.raises(PatchError, match="Release needs a new allocation formula"):
+        shops.member_growth(sarc.write({member: byml.write(before)}), sarc.write({member: byml.write(after)}))

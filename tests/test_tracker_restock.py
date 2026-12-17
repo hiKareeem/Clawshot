@@ -314,6 +314,23 @@ def test_finished_checks_carry_no_reachability(supply_world, held, display, fini
     assert verdict(still_open) == everywhere(display)
 
 
+@pytest.mark.parametrize("hidden", ["marked", "skipped"])
+@pytest.mark.parametrize("held", [{}, {SWORD: 1}, {STICK: 1}], ids=["blocked", "restock", "held"])
+def test_review_matches_removing_just_one_mark_or_skip_but_leaves_totals_alone(supply_world, hidden, held):
+    logic = tracker(supply_world)
+    ints = saved(held)
+    target = {"id": "Stick chest", "collected": False}
+    other = {"id": "Both chest", "collected": False}
+    baseline = annotate_entries(logic, [other.copy()], ints)["areas"][0]
+    tucked = target | {hidden: True}
+    area = annotate_entries(logic, [tucked, other.copy()], ints)["areas"][0]
+    annotate_entries(logic, [target, other.copy()], ints)
+    assert tucked["would_be_in_logic"] == target["in_logic"]
+    assert set(tucked) == {"id", "collected", hidden, "would_be_in_logic"}
+    assert area["in_logic"] == baseline["in_logic"] and area["restock"] == baseline["restock"]
+    assert area["checks"][1] == baseline["checks"][0]
+
+
 @pytest.mark.parametrize(("rupees", "display"), [(0, RESTOCK), (59, RESTOCK), (60, NOW), (200, NOW)])
 def test_saved_rupees_below_the_cheapest_sufficient_price_are_a_restock_shortfall(shop_world, shelves, rupees, display):
     row = annotate(tracker(shop_world, UNSHUFFLED), saved(SMALL, rupees=rupees), CHESTS)["Fire chest"]

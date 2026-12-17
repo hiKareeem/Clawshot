@@ -4,13 +4,14 @@ from dataclasses import replace
 from shutil import copytree
 
 import pytest
+import test_trade_text as trade_fixture
 from test_digging_text_composition import LANGUAGES, assert_composition, message_writers
 from test_digging_text_composition import text_fixture as text_fixture
 from test_fairy_prices import fee_chart
 
 from clawshot.formats import byml, evfl, msbt, rstb, sarc, zsdic
 from clawshot.generate import prepare
-from clawshot.patch import digging, fairy_prices, text
+from clawshot.patch import digging, fairy_prices, text, trade_text
 from clawshot.patch.gamedata import GAME_DATA_LIST
 from clawshot.patch.plan import Plan
 from clawshot.patch.write import write
@@ -86,7 +87,10 @@ def fee_text_fixture(text_fixture, tmp_path_factory):
 
 
 @pytest.mark.parametrize("price", [0, 10, 1000])
-def test_fee_defaults_and_every_message_writer_preserve_all_language_price_controls(fee_text_fixture, price):
+def test_fee_defaults_and_every_message_writer_preserve_all_language_price_controls(
+    fee_text_fixture, monkeypatch, price
+):
+    monkeypatch.setattr(trade_text, "load", lambda: (trade_fixture.line(),))
     root, files, _, marks, table, original_seed = fee_text_fixture
     seed = fixed_seed(original_seed, price)
     fees = fairy_prices.changes(seed.settings)

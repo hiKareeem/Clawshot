@@ -4,6 +4,7 @@ plans/event-items.md "Hand-read marks")."""
 from pathlib import Path
 
 import pytest
+from test_event_lines import BOWLING_PRIZE
 
 from clawshot.formats import msbt, sarc, zsdic
 from clawshot.patch import event_lines, text
@@ -51,9 +52,14 @@ def test_dump_with_every_check_moved_each_marked_line_names_the_given_item_and_n
     key = text.read_text_key(romfs, GIVEN, dicts)
     for language, data in _archives(romfs).items():
         before, after = sarc.read(data), sarc.read(transforms[text.archive_path(language)](data))
-        name = event_lines.raw_text(text.item_name(msbt.read(before[text.POUCH_TEXT]), key))
+        given = text.item_name(msbt.read(before[text.POUCH_TEXT]), key)
+        name = event_lines.raw_text(given)
         for (file, label), pairs in sorted(moved.items()):
             old, new = (msbt.read(x[file]).messages[label] for x in (before, after))
+            if any(line.template == "prize" and language in line.marks for line, _ in pairs):
+                prefix, suffix = BOWLING_PRIZE[language]
+                assert new == msbt.normalized([prefix, *given, suffix]), (language, file, label)
+                continue
             spans = sorted({s for line, _ in pairs if language in line.marks for s in line.marks[language].spans})
             raw, expected, at = event_lines.raw_text(old), [], 0
             for start, length in spans:

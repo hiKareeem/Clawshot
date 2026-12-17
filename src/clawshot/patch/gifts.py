@@ -48,8 +48,8 @@ from clawshot.formats import byml, evfl, zsdic
 from clawshot.formats.byml import I32, U32
 from clawshot.generate import Settings, prepare
 from clawshot.generate import tokens as token_policy
+from clawshot.generate.rewards import catalog as reward_catalog
 from clawshot.patch import bags, custom_items
-from clawshot.patch import items as item_actors
 from clawshot.patch.gamedata import GAME_DATA_LIST
 from clawshot.patch.items import ItemActors
 from clawshot.patch.key_targets import DUNGEON_TARGETS, DungeonGrant
@@ -289,8 +289,8 @@ def loads(text: str) -> dict[str, Rule]:
             raise GiftPatchError(f"{check}: class {MORE!r} needs a reason")
         if rule.track:
             # 1.2: the tracker already reads these; a second, native record would be a competing source.
-            if cls == MORE:
-                raise GiftPatchError(f"{check}: class {MORE!r} is never shuffled, so it has no track")
+            if cls == MORE and check not in reward_catalog()["slots"]:
+                raise GiftPatchError(f"{check}: class {MORE!r} only tracks catalogued dungeon rewards")
             if rule.flag is not None:
                 raise GiftPatchError(f"{check}: track beside a flag ({rule.flag}); the tracker reads the flag")
             if _adds_flag(check, rule):
@@ -1029,21 +1029,113 @@ def _market_bottle(fc: evfl.Flowchart, change: GiftChange) -> None:
     _completion_gate(fc, root.name, MARKET_BOTTLE_FLAG, fc.entry_point("Talk").main_event)
 
 
-def _bowling_order(fc: evfl.Flowchart) -> None:
-    """First win -> bag check, second -> heart check, later wins -> unchanged native filler."""
-    for event_name, flag, original, targets in (
-        ("Event73", "ClearFirstTime", ("Event72", "Event309"), ("Event72", "Event76")),
-        ("Event72", "ClearSecondTime", ("Event260", "Event76"), ("Event81", "Event143")),
-    ):
-        event = fc.events[_index(fc, fc.name, event_name)]
+def _bowling_order(fc: evfl.Flowchart, *, previews: bool) -> None:
+    """Keep the legacy payout normalization; align previews only for shuffled prizes."""
+
+    def index(number: int) -> int:
+        return _index(fc, fc.name, f"Event{number}")
+
+    def matches_params(actual: dict | None, expected: dict) -> bool:
+        return actual == expected and all(type(actual[key]) is type(value) for key, value in expected.items())
+
+    def switch(number: int, actor: str, query: str, params: dict, yes: int, no: int) -> evfl.SwitchEvent:
+        event = fc.events[index(number)]
         if (
             not isinstance(event, evfl.SwitchEvent)
-            or fc.actors[event.actor].queries[event.query] != READ_QUERY
-            or event.params != {"GameDataName": f"MiniGame_BombchuBowling_{flag}", "Index": -1}
-            or event.cases != [(case, _index(fc, fc.name, name)) for case, name in enumerate(original)]
+            or not 0 <= event.actor < len(fc.actors)
+            or fc.actors[event.actor].name != actor
+            or not 0 <= event.query < len(fc.actors[event.actor].queries)
+            or fc.actors[event.actor].queries[event.query] != query
+            or not matches_params(event.params, params)
+            or event.cases != [(0, index(yes)), (1, index(no))]
         ):
-            raise GiftPatchError(f"{fc.name}: stale bowling prize order: {event!r}")
-        event.cases = [(case, _index(fc, fc.name, name)) for case, name in enumerate(targets)]
+            raise GiftPatchError(f"{fc.name}: stale bowling prize order or preview: {event!r}")
+        return event
+
+    def flag(number: int, suffix: str, yes: int, no: int) -> evfl.SwitchEvent:
+        return switch(
+            number, GAME_DATA_ACTOR, READ_QUERY, {"GameDataName": f"{fc.name}_{suffix}", "Index": -1}, yes, no
+        )
+
+    payout_first = flag(73, "ClearFirstTime", 72, 309)
+    payout_second = flag(72, "ClearSecondTime", 260, 76)
+    if not previews:
+        payout_first.cases[1] = (1, index(76))
+        payout_second.cases = [(0, index(81)), (1, index(143))]
+        return
+
+    def action(number: int, actor: str, name: str, continuation: int) -> evfl.ActionEvent:
+        event = fc.events[index(number)]
+        if (
+            not isinstance(event, evfl.ActionEvent)
+            or not 0 <= event.actor < len(fc.actors)
+            or fc.actors[event.actor].name != actor
+            or not 0 <= event.action < len(fc.actors[event.actor].actions)
+            or fc.actors[event.actor].actions[event.action] != name
+            or event.next != index(continuation)
+        ):
+            raise GiftPatchError(f"{fc.name}: stale bowling prize preview: {event!r}")
+        return event
+
+    operator, starter = "Npc_Hylia_067_Shop_Child", "Npc_EventStarter"
+    message_prefix = f"EventFlowMsg/{operator}:Talk_"
+
+    def talk(number: int, actor: str, label: str, continuation: int) -> evfl.ActionEvent:
+        event = action(number, actor, "EventTalk", continuation)
+        message = (event.params or {}).get("MessageId")
+        if isinstance(message, evfl.Argument) or message != message_prefix + label:
+            raise GiftPatchError(f"{fc.name}: stale bowling prize preview: {event!r}")
+        return event
+
+    initial = flag(4, "ClearSecondTime", 241, 5)
+    flag(5, "ClearFirstTime", 250, 342)
+    flag(241, "ClearThirdTime", 30, 110)
+    switch(3, "PouchSystemActor", "EventQueryIsExistInPouch", {"Num": 1, "Actor": "Item_BombBag_Medium"}, 373, 371)
+    initial_first = talk(342, operator, "37", 341)
+    harder_round = talk(250, starter, "33", 3)
+    initial_second = talk(371, operator, "06", 341)
+    talk(373, operator, "22", 341)
+    talk(110, starter, "33", 376)
+    talk(376, operator, "05", 85)
+    talk(30, operator, "12", 41)
+
+    flag(209, "Prize", 210, 58)
+    counter = flag(210, "ClearSecondTime", 248, 211)
+    flag(211, "ClearFirstTime", 212, 213)
+    flag(248, "ClearThirdTime", 214, 244)
+    counter_first = talk(213, starter, "36", 242)
+    counter_second = talk(212, starter, "31", 331)
+    talk(244, starter, "30", 332)
+    talk(214, starter, "32", 333)
+
+    offer = action(314, GAME_DATA_ACTOR, SET_ACTION, 300)
+    if not matches_params(offer.params, {"GameDataName": f"{fc.name}_Prize", "Index": -1, "Value": True}):
+        raise GiftPatchError(f"{fc.name}: stale bowling prize preview: {offer!r}")
+    postwin = flag(300, "ClearSecondTime", 307, 305)
+    flag(305, "ClearFirstTime", 310, 311)
+    flag(307, "ClearThirdTime", 256, 308)
+    postwin_first = talk(311, operator, "73", 299)
+    postwin_second = talk(310, operator, "74", 299)
+    talk(308, operator, "72", 299)
+    talk(256, operator, "71", 299)
+
+    # Validate the native routes before either edit. Keep each phase's own talk continuations.
+    bag, heart, filler = index(76), index(143), index(81)
+    payout_first.cases[1] = (1, bag)
+    payout_second.cases = [(0, filler), (1, heart)]
+    initial.cases[0] = (0, index(30))
+    harder_round.next = index(371)
+    counter.cases[0] = (0, index(214))
+    postwin.cases[0] = (0, index(256))
+    for event, label in (
+        (initial_first, "06"),
+        (initial_second, "05"),
+        (counter_first, "31"),
+        (counter_second, "30"),
+        (postwin_first, "74"),
+        (postwin_second, "72"),
+    ):
+        event.params["MessageId"] = message_prefix + label
 
 
 def _skull_kid_first_win(fc: evfl.Flowchart) -> None:
@@ -1135,7 +1227,9 @@ def _dampe_reward(fc: evfl.Flowchart, step: Gift) -> None:
     )
 
 
-def patch_flowchart(fc: evfl.Flowchart, flow: str, changes: Sequence[GiftChange]) -> None:
+def patch_flowchart(
+    fc: evfl.Flowchart, flow: str, changes: Sequence[GiftChange], *, bowling_previews: bool = True
+) -> None:
     """Apply ``changes``' edits that fall in ``flow`` to its flowchart, in place."""
     if flow == bags.HANDOVER_FLOW:
         hearts = [s for c in changes for s in c.steps if _fairy_heart(s, c.item)]
@@ -1146,7 +1240,7 @@ def patch_flowchart(fc: evfl.Flowchart, flow: str, changes: Sequence[GiftChange]
         if courage:
             _fairy_defense_wrapper(fc, heart=any(_fairy_heart(s, c.item) for c in courage for s in c.steps))
     if flow == BOWLING_FLOW and any(c.check in BOWLING_CHECKS for c in changes):
-        _bowling_order(fc)
+        _bowling_order(fc, previews=bowling_previews)
     for change in changes:
         vanilla = {step.vanilla_item for step in change.steps}
         if change.rule.purchase:
@@ -1208,12 +1302,14 @@ def flows_changed(changes: Iterable[GiftChange]) -> list[str]:
     return sorted(out)
 
 
-def flow_transform(flow: str, changes: Sequence[GiftChange]) -> Callable[[bytes], bytes]:
+def flow_transform(
+    flow: str, changes: Sequence[GiftChange], *, bowling_previews: bool = True
+) -> Callable[[bytes], bytes]:
     def transform(data: bytes) -> bytes:
         tree = evfl.read(data)
         if tree.flowchart is None or tree.flowchart.name != flow:
             raise GiftPatchError(f"{flow}: the file holds no flowchart of that name")
-        patch_flowchart(tree.flowchart, flow, changes)
+        patch_flowchart(tree.flowchart, flow, changes, bowling_previews=bowling_previews)
         out = evfl.write(tree)
         if evfl.read(out) != tree:
             raise GiftPatchError(f"{flow}: the written flow does not read back as the changed tree")
@@ -1231,9 +1327,7 @@ def _table_end(data: Mapping, keep: Callable[[str, Mapping], bool]) -> int:
 
 
 def add_flags(tree: Mapping, names: Sequence[str]) -> None:
-    """Add a saved Bool per name to a parsed GameDataList, in place, and grow the save layout its MetaData gives:
-    progress.sav's entry table (``SaveDataOffsetPos[0]``, ``SaveDataSize[0]``) and the table of every saved entry
-    (``AllDataSaveOffset``, ``AllDataSaveSize``), each by one (key, value) pair per flag."""
+    """Add saved Bools, growing progress.sav's entry table and the table of every saved entry."""
     data, meta = tree["Data"], tree["MetaData"]
     file_end = _table_end(data, lambda t, e: int(e["SaveFileIndex"]) == SAVE_FILE)
     all_end = _table_end(data, lambda t, e: t not in UNSAVED_TYPES)
@@ -1250,7 +1344,12 @@ def add_flags(tree: Mapping, names: Sequence[str]) -> None:
             raise GiftPatchError(f"GameDataList already has an entry hashed like {name!r} ({key})")
         taken.add(key)
         new.append(
-            {"DefaultValue": False, "Hash": U32(key), "ResetTypeValue": I32(FLAG_RESET_TYPE), "SaveFileIndex": I32(0)}
+            {
+                "DefaultValue": False,
+                "Hash": U32(key),
+                "ResetTypeValue": I32(FLAG_RESET_TYPE),
+                "SaveFileIndex": I32(0),
+            }
         )
     data["Bool"].extend(new)
     grow = ENTRY_SIZE * len(new)
@@ -1286,14 +1385,16 @@ def _get_preload(data: bytes, *, sources: set[str]) -> bytes:
     return out
 
 
-def file_changes(changes: Sequence[GiftChange], files: Mapping[str, str]) -> dict[str, Callable[[bytes], bytes]]:
+def file_changes(
+    changes: Sequence[GiftChange], files: Mapping[str, str], *, bowling_previews: bool = True
+) -> dict[str, Callable[[bytes], bytes]]:
     """The transforms of the files ``changes`` touch (``files``: flow name -> romfs path of the flow the game
     loads), for ``clawshot.patch.write``."""
     out = {}
     for flow in flows_changed(changes):
         if flow not in files:
             raise GiftPatchError(f"{flow}: no flow file")
-        out[files[flow]] = flow_transform(flow, changes)
+        out[files[flow]] = flow_transform(flow, changes, bowling_previews=bowling_previews)
     names = [change.new_flag for change in changes if change.new_flag]
     if names:
         out[GAME_DATA_LIST] = game_data_transform(names)
@@ -1305,13 +1406,29 @@ def file_changes(changes: Sequence[GiftChange], files: Mapping[str, str]) -> dic
     return out
 
 
-# Native reward-preview labels (round 6 hints design note; section 35).
+# GatheringTokenGold:NextGoal tests the five claim flags in order. At 50–99 Dad can also
+# take ReturnTopic_LastChild or the recent-talk shortcut instead of NextGoal.
 SKULLTULA_HINTS = {
     f"Kak {count} Gold Skulltula Reward": (count, label)
-    for count, label in ((10, "Talk_28"), (20, "Talk_23"), (30, "Talk_24"), (40, "Talk_25"), (50, "Talk_26"))
+    for count, label in (
+        (10, "Talk_28"),
+        (20, "Talk_23"),
+        (30, "Talk_24"),
+        (40, "Talk_25"),
+        (50, "Talk_26"),
+        (100, "Talk_27"),
+    )
+}
+# The Kakariko 18ce module pairs the youngest son with the first cure, not the last.
+_CURSED_SONS = {
+    10: "Npc_SkullChild_005",
+    20: "Npc_SkullChild_004",
+    30: "Npc_SkullChild_003",
+    40: "Npc_SkullChild_002",
+    50: "Npc_SkullChild_001",
 }
 
-# Freed sons, not the still-cursed SkullChild actors. The first son also discusses
+# Freed sons, not the still-cursed SkullChild actors. The 10-token son also discusses
 # the later wallet reward; both must stop describing native wallet capacities.
 SKULLTULA_CHILDREN = {
     10: ("Npc_Hylia_029", ("Talk_12", "Talk_13", "Talk_14")),
@@ -1338,19 +1455,40 @@ SKULLTULA_APPEND = {
 }
 
 
-def skulltula_hint_changes(
-    romfs: str | Path, placements: Mapping[str, str], *, foreign: Mapping[str, custom_items.Foreign] | None = None
-) -> dict[str, Callable[[bytes], bytes]]:
-    """Name shuffled 10–50 rewards in Dad's previews and the freed sons' advice.
+def _skulltula_pages(target: str, item: str) -> list[str]:
+    """Keep each highlighted prize together, including a long multiworld player + item name."""
+    from clawshot.patch import get_text, text
 
-    English in every language follows D26. Both pending and claimed advice describes
-    the seed's item, never its vanilla effect. The separate first/repeat 100 reward
-    has no child and is outside these existing 10–50 preview lines.
+    intro = f"For {target}, the reward is"
+    name = get_text.wrap(item, 39)  # Leave room for the full stop.
+    prize = f"{text.FIELD_START}{name}{text.FIELD_END}."
+    if "\n" in name:
+        return [intro, prize]
+    line = f"{intro} {prize}"
+    return [line if text._columns(line) <= 40 else f"{intro}\n{prize}"]
+
+
+def skulltula_hint_changes(
+    romfs: str | Path,
+    placements: Mapping[str, str],
+    *,
+    foreign: Mapping[str, custom_items.Foreign] | None = None,
+    npc_shuffle: bool = True,
+) -> dict[str, Callable[[bytes], bytes]]:
+    """Name shuffled rewards in Dad's previews and the cursed and freed sons' dialogue.
+
+    English in every language follows D26. Only Dad previews the first 100 reward.
+    The native repeat payout and the conversation that grants it are separate.
+    Without NPC shuffle, retain the original 10–50 Dad and freed-son rewrites byte for byte.
     """
     from clawshot.formats import msbt, sarc
     from clawshot.patch import text
 
-    selected = {name: actor for name, actor in placements.items() if name in SKULLTULA_HINTS}
+    selected = {
+        name: actor
+        for name, actor in placements.items()
+        if name in SKULLTULA_HINTS and (npc_shuffle or name != token_policy.HOUSE_REWARD)
+    }
     if not selected:
         return {}
     # Preview names use the exact seed-local text builder as the final PouchContent writer.
@@ -1365,8 +1503,12 @@ def skulltula_hint_changes(
     path = text.archive_path(text.NAME_LANGUAGE)
     archive = sarc.read(dicts.decompress(path, (romfs / path).read_bytes()))
     pouch = msbt.read(archive[text.POUCH_TEXT])
-    lines: dict[str, dict[str, str]] = {"EventFlowMsg/Npc_SkullDad.msbt": {}}
+    dad: dict[str, list[str]] = {}
+    dad_file = "EventFlowMsg/Npc_SkullDad.msbt"
+    previews = {dad_file: dad} if npc_shuffle else {}
+    lines: dict[str, dict[str, str]] = {}
     reward_lines = {}
+    hundred: list[str] = []
 
     def child_lines(actor: str, labels: Sequence[str], line: str) -> None:
         file = f"EventFlowMsg/{actor}.msbt"
@@ -1386,11 +1528,25 @@ def skulltula_hint_changes(
         else:
             key = text.read_text_key(romfs, actor, dicts)
             item = msbt.plain(text.item_name(pouch, key))
+        if count == 100:
+            hundred = _skulltula_pages("all 100", item)
+            continue
         marked = f"{text.FIELD_START}{item}{text.FIELD_END}"
-        lines["EventFlowMsg/Npc_SkullDad.msbt"][label] = f"For {count} tokens, the reward is {marked}."
+        if npc_shuffle:
+            dad[label] = _skulltula_pages(f"{count} tokens", item)
+            previews[f"EventFlowMsg/{_CURSED_SONS[count]}.msbt"] = {"Talk_00": dad[label]}
+        else:
+            lines.setdefault(dad_file, {})[label] = f"For {count} tokens, the reward is {marked}."
         reward_lines[count] = f"{count}-token reward: {marked}."
         child, labels = SKULLTULA_CHILDREN[count]
         child_lines(child, labels, reward_lines[count])
+    if hundred:
+        for label, pages in dad.items():
+            # Two short sentences fit together; otherwise page between rewards in the same message.
+            both = pages + hundred
+            dad[label] = ["\n".join(both)] if len(both) == 2 and all("\n" not in p for p in both) else both
+        _, last = SKULLTULA_HINTS[token_policy.HOUSE_REWARD]
+        dad.update(dict.fromkeys((last, "Talk_201", "Talk_202"), hundred))
     if 30 in reward_lines:
         child_lines("Npc_Hylia_029", ("Talk_15", "Talk_16"), reward_lines[30])
     wallet = " ".join(reward_lines[count] for count in (10, 30) if count in reward_lines)
@@ -1400,9 +1556,15 @@ def skulltula_hint_changes(
     def transform(data: bytes) -> bytes:
         files = sarc.read(data)
         edits = {}
+        for file, pages_by_label in previews.items():
+            messages = msbt.read(files[file]).messages
+            edits[file] = {
+                label: text._paged_line(text._giver_style(messages[label]), pages, width=40, rows=2)
+                for label, pages in pages_by_label.items()
+            }
         for file, labels in lines.items():
             messages = msbt.read(files[file]).messages
-            width = text.HINT_WIDTH if file == "EventFlowMsg/Npc_SkullDad.msbt" else 40
+            width = text.HINT_WIDTH if file == dad_file else 40
             edits[file] = {
                 label: text.stone_line(messages[label], line, width=width, rows=2) for label, line in labels.items()
             }
@@ -1451,6 +1613,9 @@ def logic_spec(spec: Mapping[str, Any], settings: Settings) -> Mapping[str, Any]
     An explicit native identity pin uses keep_vanilla and retains Blue Potion outside the fill.
     The tracker uses the same conversion through clawshot.patch.logic_world.
     """
+    from clawshot.generate import trade as trade_policy
+
+    spec = trade_policy.prepare_spec(spec, settings)
     if SHUFFLE not in settings.shuffle and "NPC" not in settings.shuffle:
         return spec
     spec = shopkeeper_spec(spec)
@@ -1575,11 +1740,13 @@ def seed_step(
     dungeon_grants: Mapping[tuple[str, str], DungeonGrant] | None = None,
     foreign_actors: Mapping[str, str] | None = None,
     stock_actors: frozenset[str] = frozenset(),
+    bowling_previews: bool = True,
 ) -> Callable[[Mapping[str, str]], dict[str, Callable[[bytes], bytes]]]:
     """The seed's patch step for gifts: placements (location -> logic item) in, the flow and GameDataList
     transforms out, for moved gifts and once-gate normalization (``vanilla``: check -> its logic item).
     A gift holding Nothing or another player's item gives that custom actor (``foreign_actors``:
-    ``custom_items.foreign_actors`` of the seed's ``foreign``), as a chest does."""
+    ``custom_items.foreign_actors`` of the seed's ``foreign``), as a chest does.
+    ``bowling_previews=False`` retains the legacy payout-only normalization for unshuffled Bowling prizes."""
 
     gifts, definitions = list(gifts), list(definitions)
     steps = check_steps(gifts, definitions)
@@ -1606,7 +1773,7 @@ def seed_step(
                 replace(change, dungeon_grant=dungeon_grants.get((change.check, placements[change.check])))
                 for change in changes
             ]
-        return file_changes(changes, files)
+        return file_changes(changes, files, bowling_previews=bowling_previews)
 
     return step
 
@@ -1623,7 +1790,8 @@ def seed_setup(
     actor list in ``data/settings.toml``), and the patch step to pass to ``make_seed``. ``foreign`` is
     ``make_seed``'s (location -> another player's item): a gift holding one gives that location's actor."""
     spec = logic_spec(spec, settings)
-    if SHUFFLE in settings.shuffle or "NPC" in settings.shuffle:
+    bowling_previews = SHUFFLE in settings.shuffle or "NPC" in settings.shuffle
+    if bowling_previews:
         locations = dict(spec["locations"])
         for name in ("Market Bombchu Bowling Bombchus", "Market Bombchu Bowling Bomb"):
             if name not in locations:
@@ -1637,10 +1805,17 @@ def seed_setup(
         settings,
         shuffle=tuple(dict.fromkeys(t for s in settings.shuffle for t in (GIFT_TYPES if s == SHUFFLE else (s,)))),
     )
+    from clawshot.patch import trade as trade_patch
+
     census, definitions = scan_gifts(romfs), census_definitions.load()
-    rules, actors = load(), item_actors.load()
+    rules, actors = load(), trade_patch.actor_table(settings.shuffle_trade_items)
     _, world = prepare(spec, settings)
     shuffled = seed_checks(world, census, definitions, rules, actors)
+    from clawshot.generate import trade as trade_policy
+
+    trade_checks = trade_policy.checks(settings.shuffle_trade_items)
+    if trade_checks:
+        shuffled += [name for name in world.locations if name in trade_checks and name not in shuffled]
     vanilla = {name: world.locations[name].vanilla for name in shuffled}
     chest_actors = {loc.vanilla_item for loc in scan(romfs) if loc.kind == CHEST}
     held = held_items(
@@ -1652,6 +1827,9 @@ def seed_setup(
         token_shuffle=token_policy.SHUFFLE in settings.shuffle,
         floor_kinds=floor_kinds(),
     )
+    if trade_checks:
+        trade_items = set(trade_policy.sources(settings.shuffle_trade_items).values())
+        held = {item: kinds for item, kinds in held.items() if item not in trade_items}
     songs = (SONG_TYPE,) if settings.songs == "song" else ()
     settings = replace(
         settings,
@@ -1662,6 +1840,7 @@ def seed_setup(
         },
         exclusive_location_types=tuple(t for t in settings.exclusive_location_types if t != SONG_TYPE) + songs,
     )
+    settings = trade_policy.restrict_settings(world, settings)
     dicts = zsdic.Dictionaries.from_romfs(Path(romfs))
     versions = {str(k): str(v) for k, v in read_romfs_byml(Path(romfs), dicts, FLOW_VERSIONS)["Versions"].items()}
     files = flow_files(Path(romfs), versions)
@@ -1683,7 +1862,7 @@ def seed_setup(
 
     location_actors = custom_items.foreign_actors(foreign or {})
     gift_step = seed_step(
-        shuffled,
+        [name for name in shuffled if name not in trade_checks] if trade_checks else shuffled,
         census,
         definitions,
         rules,
@@ -1693,6 +1872,7 @@ def seed_setup(
         dungeon_grants=dungeon_grants,
         foreign_actors=location_actors,
         stock_actors=stock_actors,
+        bowling_previews=bowling_previews,
     )
 
     def step(placements: Mapping[str, str]) -> dict[str, Callable[[bytes], bytes]]:
@@ -1705,6 +1885,8 @@ def seed_setup(
                 if name in SKULLTULA_HINTS
             },
             foreign=foreign,
+            # seed_checks admits tiers individually, across *all* gift types, even for a Song-only CS1.
+            npc_shuffle="NPC" in settings.shuffle,
         )
         return {**gift_step(placements), **hints}
 

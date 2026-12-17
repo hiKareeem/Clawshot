@@ -522,7 +522,7 @@ def collected(check: Check, save: save_format.Save | None) -> tuple[bool | None,
     if check.method == SOURCE_PAIR:
         return _source_pair(check, save)
     if check.method == TRACK:
-        return _track(check, save)
+        return _track(check.track, save)
     return None, check.reason or "no audited save record"
 
 
@@ -544,12 +544,12 @@ def track_value(entry: Any, save: save_format.Save) -> bool | None:
     return save.flag(field)
 
 
-def _track(check: Check, save: save_format.Save) -> tuple[bool | None, str | None]:
+def _track(entries: tuple[Any, ...], save: save_format.Save) -> tuple[bool | None, str | None]:
     """Any entry true: collected; all present and false: not; else unknown, naming the absent fields (D11)."""
-    values = [track_value(entry, save) for entry in check.track]
+    values = [track_value(entry, save) for entry in entries]
     if any(values):
         return True, None
-    missing = [track_field(e) for e, v in zip(check.track, values, strict=True) if v is None]
+    missing = [track_field(e) for e, v in zip(entries, values, strict=True) if v is None]
     if not missing:
         return False, None
     return None, "the save has no " + ", ".join(missing) + " field (another seed or game version?)"

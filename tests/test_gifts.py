@@ -1,4 +1,5 @@
 import copy
+import hashlib
 
 import pytest
 
@@ -18,6 +19,7 @@ from clawshot.formats.evfl import (
 )
 from clawshot.generate import Settings, prepare
 from clawshot.generate.fill import allowed, shuffled_locations
+from clawshot.generate.rewards import catalog as reward_catalog
 from clawshot.patch import gifts
 from clawshot.patch import items as item_actors
 from clawshot.patch.gifts import GiftChange, GiftPatchError, Rule
@@ -261,6 +263,7 @@ def test_track_changes_no_gift_change_or_patched_flow():
 
 
 AUDIT_RECORD = "plans/tracker-auto-checks-audit.md"
+REWARD_AUDIT_RECORD = "plans/rounds/r30-tracker-boss-gate.md"
 FAILED_AUDIT = (  # spec tracker-auto-checks "Stays manual": failed the D2 audit
     "GC Rolling Goron as Adult",
     "Kak Anju as Adult",
@@ -285,18 +288,25 @@ PLAYED = {
 }
 
 
-def test_real_track_entries_are_accepted_only_where_played_cite_the_audit_and_sit_on_shuffled_world_checks():
+def test_real_track_entries_are_accepted_only_where_played_and_name_world_checks():
     rules = gifts.load()
     tracked = {name: rule for name, rule in rules.items() if rule.track}
-    assert len(tracked) == 51
     world = build_world(load_spec())
-    for name, rule in tracked.items():
-        assert name in world.locations, name
-        assert rule.cls != gifts.MORE, name
-        for entry in rule.track:
-            assert entry.accepted is (name in PLAYED), name
-            assert (entry.played_by is not None) is entry.accepted, name
-            assert entry.source.endswith(AUDIT_RECORD), name
+    groups = {
+        "ordinary": (AUDIT_RECORD, {name: rule for name, rule in tracked.items() if rule.cls != gifts.MORE}),
+        "dungeon rewards": (
+            REWARD_AUDIT_RECORD,
+            {name: rule for name, rule in tracked.items() if rule.cls == gifts.MORE},
+        ),
+    }
+    assert groups["dungeon rewards"][1].keys() == reward_catalog()["slots"].keys()
+    for label, (audit_record, group) in groups.items():
+        for name, rule in group.items():
+            assert name in world.locations, (label, name)
+            for entry in rule.track:
+                assert entry.accepted is (name in PLAYED), name
+                assert (entry.played_by is not None) is entry.accepted, name
+                assert entry.source.endswith(audit_record), (label, name, entry.source)
     assert not set(FAILED_AUDIT) & set(tracked)
 
 
@@ -397,6 +407,49 @@ def test_game_data_transform_keeps_the_byte_order():
     out = gifts.game_data_transform(["N"])(data)
     assert byml.byte_order(out) == "big"
     assert len(byml.read(out)["Data"]["Bool"]) == 5
+
+
+@pytest.mark.parametrize(
+    "names,order,expected",
+    [
+        ((), "little", "ff622f3bd8a1e90c999fb7446f9b4d577cc2f57689fc41bba38ae694080db3c1"),
+        ((), "big", "9999014cd9beca45cc9f8accecdc183af41128beb342059379543bae343d55aa"),
+        (
+            ("Clawshot.Gift.X.Event1", "Clawshot.Gift.Y.Event2"),
+            "little",
+            "e4a21b1d78b77e74680b6c84994b592b825214d05f31c16354d000357836d539",
+        ),
+        (
+            ("Clawshot.Gift.X.Event1", "Clawshot.Gift.Y.Event2"),
+            "big",
+            "342a12262413b00dc114b3160bec679cc04f4330ec6509fc56a386d57c611cb4",
+        ),
+        (("Clawshot.Gift.Z.Event3",), "little", "e32bbe4f54affa01f6abf4a7b01d40013f2dcf20045cc045b215aa34917ec831"),
+        (("Clawshot.Gift.Z.Event3",), "big", "78614abaa3749f236b4b6bdcd11f604615f6afa96be062df859e849bfde71243"),
+        pytest.param(
+            (
+                "Clawshot.Gift.Dm_FairyFountain_Courage.Event144",
+                "Clawshot.Gift.Dm_FairyFountain_Din.Event212",
+                "Clawshot.Gift.Dm_FairyFountain_Frore.Event174",
+                "Clawshot.Gift.Dm_FairyFountain_Nayru.Event163",
+                "Clawshot.Gift.Dm_FairyFountain_Power.Event141",
+                "Clawshot.Gift.Dm_FairyFountain_Wisdom.Event144",
+                "Clawshot.Gift.Npc_Goron_Medigoron_Adult.Event11",
+                "Clawshot.Gift.Npc_Hylia_044_Adult.Event3",
+                "Clawshot.Gift.Npc_Hylia_053_Adult.Event12",
+            ),
+            "little",
+            "b85eab8310d5d54a25de69272a36a25514b4d9467f46a5ea0c82baa95f29fd64",
+            id="main-production-gifts",
+        ),
+    ],
+)
+def test_add_flags_binary_matches_main_109d8cbc(names, order, expected):
+    # Captured with main109d8cbc's actual add_flags and this authored fixture;
+    # no historical checkout or game-derived fixture is needed when the test runs.
+    tree = game_data_list()
+    gifts.add_flags(tree, names)
+    assert hashlib.sha256(byml.write(tree, order)).hexdigest() == expected
 
 
 def test_every_linked_gift_check_has_a_rule():

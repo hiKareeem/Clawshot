@@ -6,8 +6,8 @@ writes them all, and every written file reads back with the expected contents an
 
 The ``written`` fixture composes the pickup steps alone (W34: Large on each pickup's own pouch and row), without
 ``make_seed``'s Large get on the granted items' own rows (W35), so there the native ocarina rows stay as the dump's.
-W35 as a seed writes it is checked by the last three tests of this module: alone in a default seed, alone on the
-table's size entry, and composed with the generated pickups and their Skulltula drops in one written set of tables.
+The last three tests check W35 alongside the default seed's Bomb Bag carrier, alone on the table's size entry,
+and composed with the generated pickups and their Skulltula drops in one written set of tables.
 """
 
 import pytest
@@ -20,12 +20,14 @@ from clawshot.patch import (
     OPTIONAL_STEPS,
     SONG_GET_EFFECTS,
     WORLD_PICKUPS,
+    custom_items,
     drops,
     freestanding,
     getitem,
     make_seed,
     ocarina_pickup,
     pickup_builder,
+    progressive_carriers,
     songs,
     tokens,
     write_seed,
@@ -197,8 +199,7 @@ def test_dump_a_floor_heart_per_group_is_swapped_and_keeps_its_wiring(written, r
 def test_dump_a_seed_without_pickup_steps_writes_the_large_get_on_the_granted_items_own_rows(romfs, tmp_path):
     """W35 as ``make_seed`` composes it: a default seed (Chest only, no pickup step) writes ``PouchGetType`` Large on
     the Fairy Ocarina's and the twelve songs' own ``PouchActorInfo`` rows and changes no other field or native row.
-    The dump's rows stay once each in their order (no pickup or Token row in any registry) and the file keeps its
-    length, so the written size table keeps the dump's entry, the one it needs."""
+    Only the chest Bomb Bag carrier adds a pouch row. No generated pickup or Token row enters any registry."""
     settings = Settings()
     assert settings.shuffle == ("Chest",)
     # No kind an ocarina, song or other generated pickup stands at, and no Token. The ocarina get model is a display
@@ -215,10 +216,10 @@ def test_dump_a_seed_without_pickup_steps_writes_the_large_get_on_the_granted_it
     files = {info.path: info for info in write_seed(output, romfs, tmp_path / "seed")}
     dictionaries = zsdic.Dictionaries.from_romfs(romfs)
     before = dictionaries.decompress(path, (romfs / path).read_bytes())
-    originals = {row["__RowId"]: row for row in byml.read(before)}
+    originals = table_rows(before)
     written_file = tmp_path / "seed" / "romfs" / path
     after = dictionaries.decompress(path, written_file.read_bytes())
-    rows = {row["__RowId"]: row for row in byml.read(after)}
+    rows = table_rows(after)
     large = pickup_builder.large_get_actors()
     assert set(large) == {getitem.FAIRY, getitem.TIME, *getitem.SONG_MODELS}
     changed = sorted(name for name, row in originals.items() if not byml.same(rows[name], row))
@@ -227,28 +228,25 @@ def test_dump_a_seed_without_pickup_steps_writes_the_large_get_on_the_granted_it
     assert len(changed) == 13  # the Ocarina of Time's row is Large natively
     for name in changed:
         assert byml.same(rows[name], {**originals[name], "PouchGetType": pickup_builder.LARGE})
-    # Complete row identities: the dump's rows, each once, in the dump's order, and the bytes W35 alone writes.
-    ids, native_ids = ([row["__RowId"] for row in byml.read(data)] for data in (after, before))
-    assert ids == native_ids == sorted(set(native_ids), key=str.encode)
-    assert len(ids) == len(set(ids)) == len(originals) == len(rows)
-    assert after == pickup_builder.patch_large_gets(before)
+    # Exact W35 bytes plus one independently constructed, sorted chest carrier row.
+    carrier = progressive_carriers.CARRIER
+    assert rows.keys() - originals.keys() == {carrier}
+    expected = byml.load(pickup_builder.patch_large_gets(before))
+    expected.root.append({**custom_items.POUCH_ROW, "__RowId": carrier})
+    expected.root.sort(key=lambda row: row["__RowId"].encode())
+    assert after == byml.dump(expected)
     for registry in tokens.REGISTRIES:  # a registry the seed leaves out is the dump's own
         seed_file = tmp_path / "seed" / "romfs" / registry
         source = seed_file if seed_file.is_file() else romfs / registry
         names = {row["__RowId"] for row in byml.read(dictionaries.decompress(registry, source.read_bytes()))}
+        assert carrier in names, registry
         assert not names & pickups and not [name for name in names if name.startswith(tokens.PICKUP_PREFIX)]
-    # The size entry: the same length, so the dump's entry, which is exactly what that length requires.
     native_table = rstb.read(dictionaries.decompress(rstb.TABLE_PATH, (romfs / rstb.TABLE_PATH).read_bytes()))
-    need = rstb.required_size(path, len(after))
-    assert files[path].size == files[path].new_size == len(before) == len(after)
-    assert files[path].entry == files[path].new_entry == native_table.get(path) == need
-    if rstb.TABLE_PATH in files:
-        table_file = tmp_path / "seed" / "romfs" / rstb.TABLE_PATH
-        table = rstb.read(dictionaries.decompress(rstb.TABLE_PATH, table_file.read_bytes()))
-    else:  # the writer leaves the table out only when no entry changed: the game keeps the dump's
-        assert all(info.entry is not None and info.entry == info.new_entry for info in files.values())
-        table = native_table
-    assert table.get(path) == native_table.get(path) == need
+    table_file = tmp_path / "seed" / "romfs" / rstb.TABLE_PATH
+    table = rstb.read(dictionaries.decompress(rstb.TABLE_PATH, table_file.read_bytes()))
+    assert files[path].size == len(before) < len(after) == files[path].new_size
+    assert files[path].entry == native_table.get(path) == rstb.required_size(path, len(before))
+    assert files[path].new_entry == table.get(path) == rstb.required_size(path, len(after))
 
 
 def test_dump_the_large_get_rows_alone_leave_the_tables_size_entry_as_it_is(romfs):

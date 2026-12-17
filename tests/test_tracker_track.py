@@ -298,14 +298,36 @@ def test_provisional_and_accepted_reads_differ_only_in_the_button_field(mixed):
     assert "provisional" not in text and "accepted" not in text and "Flag_P" not in text and "Flag_A" not in text
 
 
-def test_logic_counts_a_marked_check_as_done_whatever_its_read():
+def test_review_only_examines_marked_false_records_and_never_counts_them_as_open(mixed):
     from clawshot.tracker import logic as tracker_logic
+    from clawshot.tracker.silver import Collection
+    from clawshot.world import build_world
 
-    done = [
-        {"id": "A", "collected": False, "marked": True},  # a marked provisional false read
-        {"id": "B", "collected": None, "marked": True},
-        {"id": "C", "collected": True},
-    ]
-    totals, needs_supplies = tracker_logic._flag_open(done, None, None)
+    root, session, _, write = mixed
+    write({"Flag_P": False, "Flag_A": True}, 10)
+    session.configure(root)
+    session.mark("LW Skull Kid", True)
+    snap = session.mark("Test Shop Item", True)
+    done = [entry(snap, name) for name in ("LW Skull Kid", "Test Shop Item", "Song from Saria")]
+    world = build_world(
+        {
+            "start": "Root",
+            "goal": "Victory",
+            "items": {},
+            "regions": [
+                {
+                    "name": "Root",
+                    "locations": {"LW Skull Kid": {"type": "NPC", "rule": "age == 'child'"}},
+                    "events": {"Victory": "True"},
+                }
+            ],
+        }
+    )
+    restock = tracker_logic._RestockLogic(world, tracker_logic.Inventory({}, ()), {}, {}, Collection(world, {}))
+    totals, needs_supplies = tracker_logic._flag_open(done, restock.search(frozenset()), restock)
     assert not any(totals.values()) and not any(needs_supplies.values())
     assert all("in_logic" not in check for check in done)
+    kid, shop, collected = done
+    assert kid["would_be_in_logic"] == {"child": True, "adult": False, "either": True}
+    assert "would_be_in_logic" not in shop and "would_be_in_logic" not in collected
+    assert not {"item", "item_label", "assumed_sources", "restock"} & kid.keys()

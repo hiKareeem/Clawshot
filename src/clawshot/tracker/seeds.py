@@ -120,8 +120,9 @@ class Check:
       when H and H xor 2 are both set, whatever the reward: the token stock is a separate count. Both unset is "not
       collected" only in the audited layout (:data:`SOURCE_SAVE_VERSION`); one without the other, or any other
       layout, is unknown.
-    - ``track``: gifts whose rule lists native once-flags in ``gift_rules.toml`` ``track`` (spec tracker-auto-checks
-      D1, D6): a saved Bool, ``HavePlayedEvent.<flow>``, or a quest's ``Step_<quest>`` enum equal to a named step.
+    - ``track``: gifts whose rule lists native once-flags in ``gift_rules.toml`` ``track``, including dungeon reward
+      handoff histories independent of their assigned item (spec tracker-auto-checks D1, D6): a saved Bool,
+      ``HavePlayedEvent.<flow>``, or a quest's ``Step_<quest>`` enum equal to a named step.
       Any true is collected; all present and false is not collected; otherwise unknown (D11). Only for seeds this
       version made (D8). ``provisional`` is true while any entry is unplayed (``accepted = false``, D2, D4).
     - ``none``: no audited record (shops restock, section 17; swap-only gifts): always unknown, with ``reason``.
@@ -358,6 +359,7 @@ def _classify(
     tokens: Mapping[str, tuple[int, ...]],
     scrubs: Mapping[str, str],
     track: bool = True,
+    trade_flags: Mapping[str, str] | None = None,
 ) -> tuple[str, str, tuple[str, ...], tuple[int, ...], str | None, bool]:
     """(kind, method, flags, hashes, reason, flag is added by the patch). ``track``: read gifts' native track flags
     (only for a seed this version made, spec tracker-auto-checks D8)."""
@@ -380,6 +382,8 @@ def _classify(
         return "token", SOURCE_PAIR, (), sources, None, False
     if name in scrubs:
         return "scrub", NAMED_BOOL, (scrubs[name],), (), None, False
+    if trade_flags and name in trade_flags:
+        return "gift", NAMED_BOOL, (trade_flags[name],), (), None, True
     flags, added = _gift_record(name, ids)
     if flags:
         return "gift", NAMED_BOOL, flags, (), None, added
@@ -533,6 +537,12 @@ def load_seed(path: str | Path, *, index: Callable[[], Mapping[str, Place]] | No
             "Checks or flags that changed between versions may show wrongly."
         )
 
+    settings = spoiler.get("settings") if isinstance(spoiler.get("settings"), dict) else {}
+    trade_flags = {}
+    if same_version and settings.get("shuffle_trade_items") in ("child", "adult", "both"):
+        from clawshot.patch import trade
+
+        trade_flags = trade.flags(settings["shuffle_trade_items"])
     places = (index or location_index)()
     chests = _chest_hashes(spoiler)
     tokens = _token_sources(spoiler)
@@ -554,7 +564,7 @@ def load_seed(path: str | Path, *, index: Callable[[], Mapping[str, Place]] | No
         if place is None:
             unplaced += 1
         kind, method, flags, hashes, reason, is_added = _classify(
-            name, place, ids, chests, tokens, scrubs, track=same_version
+            name, place, ids, chests, tokens, scrubs, track=same_version, trade_flags=trade_flags
         )
         if is_added:
             added.append(flags)
@@ -563,6 +573,9 @@ def load_seed(path: str | Path, *, index: Callable[[], Mapping[str, Place]] | No
             untracked = True
         label = description.get("name") if isinstance(description.get("name"), str) else name
         where = description.get("where") if isinstance(description.get("where"), str) else ""
+        # Old spoilers used the world key and region for unnamed Skulltulas. Keep authored labels and save IDs.
+        if kind == "token" and label == name and name in catalog:
+            label, where = catalog[name].name, catalog[name].where
         display = item_names.get(item) if isinstance(item_names.get(item), str) else item
         checks.append(
             Check(
@@ -592,7 +605,6 @@ def load_seed(path: str | Path, *, index: Callable[[], Mapping[str, Place]] | No
             f"{unplaced} of the seed's checks are not in this version's world data; they show under {OTHER_AREA!r}."
         )
     counts = _count(placements, places)
-    settings = spoiler.get("settings") if isinstance(spoiler.get("settings"), dict) else {}
     digest = manifest.get("output_sha256")
     metadata = {
         "seed": spoiler.get("seed") if type(spoiler.get("seed")) is int else None,

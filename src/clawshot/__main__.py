@@ -10,7 +10,7 @@ The opening movie is removed by default (fast start ``intro``); ``--skip`` alone
 ``--areas`` with ``--goal`` makes a slice: only those areas' regions, beaten when the goal holds (round 3's
 playtest: ``--areas KokiriForest LostWood InsideTheDekuTree --goal "'Defeat Queen Gohma'"``). ``--shuffle Gift`` also
 moves the event gifts that can be changed (``clawshot.patch.gifts``); the others keep their items.
-``--shuffle Scrub`` adds the four saved one-time scrub families; repeat vendors stay vanilla.
+``--shuffle Scrub`` adds the four saved one-time scrub families; fixed fees also cover the summoned scrub.
 ``--shuffle BossHeart`` adds the boss-heart pickups (off).
 ``--shuffle Freestanding`` adds the fourteen saved heart-piece floor checks (off).
 ``--shuffle Token`` (off) shuffles all 100 native Gold Skulltulas across explicitly played reward families
@@ -33,7 +33,7 @@ from pathlib import Path
 
 from clawshot.generate import FillError, Settings
 from clawshot.generate import hints as hint_choices
-from clawshot.generate.fill import DUNGEON_ITEM_CHOICES
+from clawshot.generate.fill import DUNGEON_ITEM_CHOICES, require_trade_off
 from clawshot.pack import PackError
 from clawshot.pack.source import local_romfs
 from clawshot.patch import PatchError, gamedata, gifts, make_seed, write_seed
@@ -121,6 +121,7 @@ def main(argv: list[str] | None = None) -> int:
             "later pedestal bag changes are unplayed"
         ),
     )
+    parser.add_argument("--shuffle-trade-items", action="append", help=argparse.SUPPRESS)
     parser.add_argument("--bridge", choices=("vanilla", "stones", "medallions", "rewards", "tokens"))
     parser.add_argument(
         "--bridge-count",
@@ -176,7 +177,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--shop-slots", type=int, help="0..8 shuffled shelves per shop (first native indices)")
     parser.add_argument(
-        "--scrub-prices", choices=("vanilla", "fixed"), help="price policy for supported shuffled once-sale scrubs"
+        "--scrub-prices",
+        choices=("vanilla", "fixed"),
+        help="with Scrub shuffle, price policy for one-time sales and the scrub summoned by a Scrub Business Seed",
     )
     parser.add_argument("--scrub-price", type=int, help="fixed scrub fee, 0..1000 rupees (default 10)")
     parser.add_argument(
@@ -224,6 +227,32 @@ def main(argv: list[str] | None = None) -> int:
         help="experimental: replace Saria's bridge farewell and gift animation with a plain item get (default off)",
     )
     parser.add_argument(
+        "--skip-deku-tree-story",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="experimental: shorten the Great Deku Tree's story after Gohma; "
+        "keep the reward and farewell (default off)",
+    )
+    parser.add_argument(
+        "--skip-zelda-courtyard",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help=(
+            "experimental, default off: shorten the real Zelda/Impa courtyard sequence, retaining both assigned "
+            "checks and the Field send-off; Egg/Talon/guards remain. Played on Longshot 4.0.0 with Skip cinematics "
+            "on; that runtime setting off remains unplayed."
+        ),
+    )
+    parser.add_argument(
+        "--skip-first-master-sword-pull",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help=(
+            "experimental: shorten first pull, Rauru and first Sheik meeting; keep rewards and story (default off); "
+            "played on Longshot 4.0.0 only with runtime Skip cinematics ON; OFF and swordless second pull unplayed"
+        ),
+    )
+    parser.add_argument(
         "--event-item-models",
         action=argparse.BooleanOptionalAction,
         default=None,
@@ -245,6 +274,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
+        for mode in args.shuffle_trade_items or ():
+            require_trade_off(mode)
         settings = Settings.from_string(args.settings) if args.settings is not None else Settings()
         overrides = {}
         for option, field in (
@@ -267,6 +298,9 @@ def main(argv: list[str] | None = None) -> int:
             ("skip", "fast_start"),
             ("skippable_story", "skippable_story"),
             ("skip_saria_farewell", "skip_saria_farewell"),
+            ("skip_deku_tree_story", "skip_deku_tree_story"),
+            ("skip_zelda_courtyard", "skip_zelda_courtyard"),
+            ("skip_first_master_sword_pull", "skip_first_master_sword_pull"),
             ("event_item_models", "event_item_models"),
             ("songs", "songs"),
             ("shop_prices", "shop_prices"),

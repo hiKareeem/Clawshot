@@ -145,6 +145,11 @@ class FillError(RuntimeError):
         self.frontier = frontier
 
 
+def require_trade_off(mode: str) -> None:
+    if mode != "off":
+        raise ValueError("Trade items anywhere is not available in this version.")
+
+
 @dataclass(frozen=True)
 class Settings:
     """What a seed shuffles. ``shuffle`` lists OoT Randomizer location types whose items are shuffled among
@@ -182,6 +187,7 @@ class Settings:
     shuffle_100_token_reward: bool = DEFAULTS["shuffle_100_token_reward"]
     dungeon_rewards: bool = DEFAULTS["dungeon_rewards"]
     shuffle_master_sword: bool = DEFAULTS["shuffle_master_sword"]
+    shuffle_trade_items: str = DEFAULTS["shuffle_trade_items"]
     excluded_locations: tuple[str, ...] = tuple(DEFAULTS["excluded_locations"])
     bridge: str = DEFAULTS["bridge"]
     bridge_count: int = DEFAULTS["bridge_count"]
@@ -197,6 +203,9 @@ class Settings:
     # Reserved for reading old off-valued settings; the enabled feature is withdrawn.
     skippable_story: bool = DEFAULTS["skippable_story"]
     skip_saria_farewell: bool = DEFAULTS["skip_saria_farewell"]
+    skip_deku_tree_story: bool = DEFAULTS["skip_deku_tree_story"]
+    skip_zelda_courtyard: bool = DEFAULTS["skip_zelda_courtyard"]
+    skip_first_master_sword_pull: bool = DEFAULTS["skip_first_master_sword_pull"]
     event_item_models: bool = DEFAULTS["event_item_models"]
     songs: str = DEFAULTS["songs"]
     shop_prices: str = DEFAULTS["shop_prices"]
@@ -268,6 +277,7 @@ class Settings:
             raise ValueError("shuffle_hideout_keys must be a boolean")
         if self.shuffle_hideout_keys and "Chest" not in self.shuffle:
             raise ValueError("shuffle_hideout_keys moves the jail keys into shuffled chests: shuffle Chest")
+        require_trade_off(self.shuffle_trade_items)
         if type(self.shuffle_100_token_reward) is not bool:
             raise ValueError("shuffle_100_token_reward must be a boolean")
         # ``clawshot.patch.gifts.seed_setup`` expands Gift to NPC; an effective (spoiler) string names NPC.
@@ -314,6 +324,12 @@ class Settings:
             raise ValueError("Skippable story dialogue isn't available yet")
         if type(self.skip_saria_farewell) is not bool:
             raise ValueError("skip_saria_farewell must be a boolean")
+        if type(self.skip_deku_tree_story) is not bool:
+            raise ValueError("skip_deku_tree_story must be a boolean")
+        if type(self.skip_zelda_courtyard) is not bool:
+            raise ValueError("skip_zelda_courtyard must be a boolean")
+        if type(self.skip_first_master_sword_pull) is not bool:
+            raise ValueError("skip_first_master_sword_pull must be a boolean")
         if type(self.event_item_models) is not bool:
             raise ValueError("event_item_models must be a boolean")
         if not isinstance(self.forest, str) or self.forest not in CATALOG["forest"]:
@@ -372,14 +388,22 @@ class Settings:
             out["shuffle_hideout_keys"] = True  # absent when off: existing settings strings and logs keep their bytes
         if self.shuffle_master_sword:
             out["shuffle_master_sword"] = True
+        if self.shuffle_trade_items != "off":
+            out["shuffle_trade_items"] = self.shuffle_trade_items
+        if self.skip_first_master_sword_pull:
+            out["skip_first_master_sword_pull"] = True
         if self.shuffle_100_token_reward:
             out["shuffle_100_token_reward"] = True  # absent when off, like shuffle_hideout_keys
+        if self.skip_zelda_courtyard:
+            out["skip_zelda_courtyard"] = True  # absent when off: existing output keeps its bytes
         if self.excluded_locations:
             out["excluded_locations"] = list(self.excluded_locations)
         if self.starting_items:
             out["starting_items"] = list(self.starting_items)
         if self.starting_hearts:
             out["starting_hearts"] = self.starting_hearts
+        if self.skip_deku_tree_story:
+            out["skip_deku_tree_story"] = True
         if not self.event_item_models:
             out["event_item_models"] = False  # absent when on (the default): existing strings keep their bytes
         if self.starting_full_wallet:

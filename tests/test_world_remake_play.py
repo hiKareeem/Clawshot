@@ -1,4 +1,4 @@
-"""Kareem's 2026-11-08 play findings, with prerequisites kept around each newly verified route."""
+"""Kareem's play findings, with prerequisites kept around each newly verified route."""
 
 import pytest
 
@@ -6,12 +6,12 @@ from clawshot.generate import Settings, prepare
 from clawshot.world import ADULT, CHILD, Search, build_world, load_spec
 
 
-def starting_at(region, age=CHILD):
+def starting_at(region, age=CHILD, **logic):
     spec = load_spec()
     spec["settings"]["starting_age"] = age
     spec["start"] = "Playtest Start"
     spec["regions"].append({"name": "Playtest Start", "exits": {region: "is_starting_age"}})
-    return build_world(spec)
+    return build_world(spec, logic)
 
 
 @pytest.mark.parametrize("weapon", ["Slingshot", "Boomerang"])
@@ -38,6 +38,40 @@ def test_boomerang_opens_basement_eye_but_does_not_burn_the_web():
     search.collect("Deku Stick (1)")
     assert search.can_reach("Deku Tree Basement Back Room", CHILD)
     assert search.can_reach("Queen Gohma Boss Room", CHILD)
+
+
+def test_back_room_token_needs_fire_but_not_explosives():
+    world = starting_at("Deku Tree Basement Back Room")
+    token = world.locations["Deku Tree GS Basement Back Room"]
+    assert not Search(world, ["Boomerang", "Slingshot"]).can_access(token, CHILD)
+    # Sticks supply both the candle route and damage against the ordinary Skulltula.
+    assert Search(world, ["Boomerang", "Deku Stick (1)"]).can_access(token, CHILD)
+
+
+def test_back_room_slingshot_can_kill_but_cannot_fetch_the_token():
+    world = starting_at("Deku Tree Basement")
+    token = world.locations["Deku Tree GS Basement Back Room"]
+    search = Search(world, ["Deku Stick (1)", "Slingshot", "Hookshot"])
+    assert search.can_reach("Deku Tree Basement Back Room", CHILD)
+    assert not search.can_access(token, CHILD)
+    search.collect("Boomerang")
+    assert search.can_access(token, CHILD)
+
+
+def test_back_room_adult_bow_can_clear_the_blocker_but_needs_the_hookshot():
+    # Local route only: the ordinary Deku Tree entrance is still child-only.
+    world = starting_at("Deku Tree Basement", ADULT, shuffle_master_sword=True)
+    token = world.locations["Deku Tree GS Basement Back Room"]
+    search = Search(world, ["Bow", "Boomerang"])
+    assert search.can_reach("Deku Tree Basement Back Room", ADULT)
+    assert not search.can_access(token, ADULT)
+    search.collect("Hookshot")
+    assert search.can_access(token, ADULT)
+
+
+def test_bow_and_hookshot_do_not_open_the_deku_tree_to_adults():
+    world = starting_at("KF Outside Deku Tree", ADULT)
+    assert not Search(world, ["Bow", "Hookshot"]).can_reach("Deku Tree Lobby", ADULT)
 
 
 @pytest.mark.parametrize("stun", ["Slingshot", "Boomerang", "Deku Nuts (5)"])

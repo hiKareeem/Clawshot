@@ -27,11 +27,17 @@ once = ["Npc_Kokiri_001_Shop_Child/Event45"]
 class = "more"
 gate = "the cutscene plays once"
 reason = "no flow reads the reward; the game's story gates read the dungeon's quest step instead (DoorOfTime asks Get_StoneOfFire_IsCompleted_Exp, ...), so a moved reward breaks them both ways"
+track = [
+  { played = "Dm_ZoraFountain_0030", source = "EventSetting Dm_ZoraFountain_0030; grant Event3 in C03; reward shuffle preserves this scene history; plans/rounds/r30-tracker-boss-gate.md", accepted = false },
+]
 
 [check."Bongo Bongo"]
 class = "more"
 gate = "the cutscene plays once"
 reason = "no flow reads the reward; the game's story gates read the dungeon's quest step instead (DoorOfTime asks Get_StoneOfFire_IsCompleted_Exp, ...), so a moved reward breaks them both ways"
+track = [
+  { played = "Dm_Awake_Shadow_Get", source = "EventSetting Dm_Awake_Shadow_Get; Dm_Awake_Shadow_Get.110/Event3 in EntryPoint0; reward shuffle preserves this scene history; plans/rounds/r30-tracker-boss-gate.md", accepted = false },
+]
 
 [check."Colossus Great Fairy Reward"]
 class = "rewrite"
@@ -229,6 +235,9 @@ track = [
 class = "more"
 gate = "the cutscene plays once"
 reason = "no flow reads the reward; the game's story gates read the dungeon's quest step instead (DoorOfTime asks Get_StoneOfFire_IsCompleted_Exp, ...), so a moved reward breaks them both ways"
+track = [
+  { played = "Dm_DeathMtTrail_0025", source = "EventSetting Dm_DeathMtTrail_0025; grant Event26 in C01-07; reward shuffle preserves this scene history; plans/rounds/r30-tracker-boss-gate.md", accepted = false },
+]
 
 [check."LH Adult Fishing"]
 class = "swap"
@@ -342,6 +351,9 @@ track = [
 class = "more"
 gate = "the cutscene plays once"
 reason = "no flow reads the reward; the game's story gates read the dungeon's quest step instead (DoorOfTime asks Get_StoneOfFire_IsCompleted_Exp, ...), so a moved reward breaks them both ways"
+track = [
+  { played = "Dm_Awake_Water_Get", source = "EventSetting Dm_Awake_Water_Get; Dm_Awake_Water_Get.110/Event13 in EntryPoint0; reward shuffle preserves this scene history; plans/rounds/r30-tracker-boss-gate.md", accepted = false },
+]
 
 [check."OGC Great Fairy Reward"]
 class = "rewrite"
@@ -352,11 +364,17 @@ given = ["Dm_FairyFountain_Courage/Event11", "TriForcePoint/Event141", "Dm_Fairy
 class = "more"
 gate = "the cutscene plays once"
 reason = "no flow reads the reward; the game's story gates read the dungeon's quest step instead (DoorOfTime asks Get_StoneOfFire_IsCompleted_Exp, ...), so a moved reward breaks them both ways"
+track = [
+  { played = "Dm_Awake_Forest_Get", source = "EventSetting Dm_Awake_Forest_Get; Dm_Awake_Forest_Get.110/Event13 in EntryPoint0; reward shuffle preserves this scene history; plans/rounds/r30-tracker-boss-gate.md", accepted = false },
+]
 
 [check."Queen Gohma"]
 class = "more"
 gate = "the cutscene plays once"
 reason = "no flow reads the reward; the game's story gates read the dungeon's quest step instead (DoorOfTime asks Get_StoneOfFire_IsCompleted_Exp, ...), so a moved reward breaks them both ways"
+track = [
+  { played = "Dm_Kokiri_0130", source = "EventSetting Dm_Kokiri_0130; grant Event22 in C08, after boss death and before Dm_Kokiri_0140; reward shuffle preserves this scene history; plans/rounds/r30-tracker-boss-gate.md", accepted = false },
+]
 
 [check."Sheik at Colossus"]
 class = "rewrite"
@@ -465,16 +483,25 @@ track = [
 class = "more"
 gate = "the cutscene plays once"
 reason = "no flow reads the reward; the game's story gates read the dungeon's quest step instead (DoorOfTime asks Get_StoneOfFire_IsCompleted_Exp, ...), so a moved reward breaks them both ways"
+track = [
+  { played = "Dm_SageRoom_0005", source = "EventSetting Dm_SageRoom_0005; grant Event48 in Shine_Get_C18; reward shuffle preserves this scene history; plans/rounds/r30-tracker-boss-gate.md", accepted = false },
+]
 
 [check."Twinrova"]
 class = "more"
 gate = "the cutscene plays once"
 reason = "no flow reads the reward; the game's story gates read the dungeon's quest step instead (DoorOfTime asks Get_StoneOfFire_IsCompleted_Exp, ...), so a moved reward breaks them both ways"
+track = [
+  { played = "Dm_Awake_Spirit_Get", source = "EventSetting Dm_Awake_Spirit_Get; Dm_Awake_Spirit_Get.110/Event14 in EntryPoint0; reward shuffle preserves this scene history; plans/rounds/r30-tracker-boss-gate.md", accepted = false },
+]
 
 [check."Volvagia"]
 class = "more"
 gate = "the cutscene plays once"
 reason = "no flow reads the reward; the game's story gates read the dungeon's quest step instead (DoorOfTime asks Get_StoneOfFire_IsCompleted_Exp, ...), so a moved reward breaks them both ways"
+track = [
+  { played = "Dm_Awake_Fire_Get", source = "EventSetting Dm_Awake_Fire_Get; Dm_Awake_Fire_Get.110/Event13 in EntryPoint0; reward shuffle preserves this scene history; plans/rounds/r30-tracker-boss-gate.md", accepted = false },
+]
 
 [check."Wasteland Bombchu Salesman"]
 class = "rewrite"

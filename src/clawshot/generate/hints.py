@@ -44,6 +44,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from clawshot.census.hints import stone_labels
+from clawshot.generate.names import rupee_labels
 from clawshot.world.model import Location, World
 from clawshot.world.rules import CHILD, Rule
 from clawshot.world.search import Search
@@ -403,10 +404,13 @@ def text(
     wording = load()["wording"]
     if hint.kind == "junk":
         return wording["junk"][hint.line or 0]
+    location = ""
+    if hint.location:
+        location = rupee_labels().get(hint.location) or location_name(hint.location)
     fields = {
         "area": area_name(hint.area),
         "item": item_name(hint.item) if hint.item else "",
-        "location": location_name(hint.location) if hint.location else "",
+        "location": location,
     }
     if marked:
         fields = {key: f"{FIELD_START}{value}{FIELD_END}" for key, value in fields.items()}

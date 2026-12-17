@@ -1,0 +1,30 @@
+# Checks and direct clues only. Keys are the common parts of the world names.
+# e0f3ccfa placements, west to east except as noted (plans/rounds/r30-checks-rupee-labels.md).
+# Source hashes are decimal strings, not signed 64-bit TOML integers.
+[groups]
+"ZR Lower Bend Green Rupee" = ["3661284024861567877", "12818104578529512147"]
+"ZR Middle South Channel Blue Rupee" = ["13410543774724933525", "17324353931517538893", "11633715633323756970"]
+"ZR Middle South Channel Green Rupee" = [
+    "1391937830947703725", "1308828964686406569", "18049114647202169539", "5230435736251084516", "9119591811446675392",
+]
+"ZR Middle North Channel Green Rupee" = ["9871945473853767030", "3922348358728399997", "4690834361593581821"]
+"ZR Upper Channel Green Rupee" = ["1482691670641189285", "9631182645511745726"]
+# North to south
+"ZR Top Pool Green Rupee" = [
+    "15482102146451554097", "6048109687318133293", "2298283628328435720", "3328888660444152381", "4582064739131737845",
+]
+"ZD Grotto Blue Rupee" = [
+    "6454478348589065391", "16664642180278451461", "17151259896404091033",
+    "12326682905628388229", "13117411709061323811", "10666689264325218801",
+]
+# Singletons, then west to east
+"ZF North Ledge Green Rupee" = ["11672626208313429634"]
+"ZF West Ledge Green Rupee" = ["4077060633972129211"]
+"ZF South-East Ledge Green Rupee" = ["2207729956021615024", "16981113694024920682"]
+"ZF Lakebed West Slope Green Rupee" = ["4175716627569108253", "11743429110701869711"]
+"ZF Lakebed South-East Slope Green Rupee" = ["5568633841506517325", "6511717208019100686"]
+# Clockwise from north
+"ZF Lakebed Ring Green Rupee" = [
+    "15066348262714298279", "11712600857155855626", "10247339190834717086", "7430539662759067881",
+    "10518148330968147601", "5767588505352617062", "7369210492575735847", "9058546130605800023",
+]

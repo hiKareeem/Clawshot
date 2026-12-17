@@ -65,14 +65,14 @@ FILES = {
     "Banc/ZoraRiver/ZoraRiver_Child_Dynamic.bcett.byml.zs": ("chests", "rupees"),
     "Banc/ZoraRiver/ZoraRiver_Child_Static.bcett.byml.zs": ("freestanding", "tokens"),
     "ELink2/elink2.Product.110.belnk.zs": ("event_models", "songs", "ocarina_pickups", "world_pickups", "digging"),
-    "Event/EventFlow/AllSage.bfevfl.zs": ("reward_bridge", "master_sword", "scene_handoff", "lacs_guard"),
+    "Event/EventFlow/AllSage.bfevfl.zs": ("reward_bridge", "master_sword", "scene_handoff", "lacs_guard", "first_pull"),
     "Event/EventFlow/Dm_Awake_Fire_Get.110.bfevfl.zs": ("rewards", "event_models"),
     "Event/EventFlow/Dm_Awake_Forest_Get.110.bfevfl.zs": ("rewards", "event_models"),
     "Event/EventFlow/Dm_Awake_Shadow_Get.110.bfevfl.zs": ("rewards", "event_models"),
     "Event/EventFlow/Dm_Awake_Spirit_Get.110.bfevfl.zs": ("rewards", "event_models"),
     "Event/EventFlow/Dm_Awake_Water_Get.110.bfevfl.zs": ("rewards", "event_models"),
     "Event/EventFlow/Dm_DeathMtTrail_0025.bfevfl.zs": ("rewards", "event_models"),
-    "Event/EventFlow/Dm_DeathMtTrail_0050.bfevfl.zs": ("gifts", "event_models"),
+    "Event/EventFlow/Dm_DeathMtTrail_0050.bfevfl.zs": ("gifts", "event_models", "trade"),
     "Event/EventFlow/Dm_FairyFountain_Courage.bfevfl.zs": ("gifts", "fairy_prices"),
     "Event/EventFlow/Dm_FairyFountain_Din.bfevfl.zs": ("gifts", "fairy_prices"),
     "Event/EventFlow/Dm_FairyFountain_Frore.bfevfl.zs": ("gifts", "fairy_prices"),
@@ -80,22 +80,33 @@ FILES = {
     "Event/EventFlow/Dm_FairyFountain_Power.bfevfl.zs": ("gifts", "fairy_prices"),
     "Event/EventFlow/Dm_FairyFountain_Wisdom.bfevfl.zs": ("gifts", "fairy_prices"),
     "Event/EventFlow/Dm_Goron_0030.bfevfl.zs": ("gifts", "event_models", "darunia", "progressive_bonus"),
-    "Event/EventFlow/Dm_HrlCastle_0050.bfevfl.zs": ("gifts", "event_models"),
-    "Event/EventFlow/Dm_Kokiri_0130.bfevfl.zs": ("rewards", "event_models"),
+    "Event/EventFlow/Dm_HrlCastle_0050.bfevfl.zs": ("gifts", "event_models", "trade"),
+    "Event/EventFlow/Dm_Kokiri_0130.bfevfl.zs": ("rewards", "event_models", "deku_tree_story"),
     "Event/EventFlow/Dm_Kokiri_0150.bfevfl.zs": ("saria_farewell", "event_models"),
     "Event/EventFlow/Dm_Kokiri_0155.bfevfl.zs": ("gifts", "scene_gifts", "event_models", "saria_farewell", "ocarina"),
     "Event/EventFlow/Dm_LostWood_0040.bfevfl.zs": ("gifts", "event_models"),
     "Event/EventFlow/Dm_MelodyGet_Time.bfevfl.zs": ("gifts", "scene_gifts", "event_models", "ocarina"),
-    "Event/EventFlow/Dm_SY_BancChangeArrive.bfevfl.zs": ("master_sword", "scene_handoff", "fortress"),
-    "Event/EventFlow/Dm_SY_BancChange_EscapeDungeon.bfevfl.zs": ("gamedata", "lacs_guard"),
+    "Event/EventFlow/Dm_SY_BancChangeArrive.bfevfl.zs": ("king_zora", "master_sword", "scene_handoff", "fortress"),
+    "Event/EventFlow/Dm_SY_BancChange_EscapeDungeon.bfevfl.zs": ("gamedata", "lacs_guard", "deku_tree_story", "trade"),
     "Event/EventFlow/Dm_SY_Get.bfevfl.zs": ("ocarina_receipt", "ocarina"),
-    "Event/EventFlow/Dm_SY_GetInEvent.bfevfl.zs": ("gifts", "scrubs", "event_models", "bags", "ocarina"),
+    "Event/EventFlow/Dm_SY_GetInEvent.bfevfl.zs": ("gifts", "scrubs", "event_models", "bags", "ocarina", "trade"),
     "Event/EventFlow/Dm_SY_Get_WithoutPlayer.bfevfl.zs": ("ocarina_receipt", "ocarina"),
-    "Event/EventFlow/Dm_SageRoom_0005.bfevfl.zs": ("rewards", "event_models"),
+    "Event/EventFlow/Dm_SageRoom_0005.bfevfl.zs": ("rewards", "event_models", "pedestal_window"),
     "Event/EventFlow/Dm_TimeTemple_0130.bfevfl.zs": ("gifts", "event_models"),
     "Event/EventFlow/Dm_ZoraFountain_0030.bfevfl.zs": ("rewards", "event_models"),
-    "Event/EventFlow/DoorOfTime.bfevfl.zs": ("door", "master_sword", "scene_handoff", "darunia"),
+    "Event/EventFlow/DoorOfTime.bfevfl.zs": (
+        "door",
+        "master_sword",
+        "scene_handoff",
+        "darunia",
+        "trade",
+        "zelda_courtyard",
+        "first_pull",
+    ),
     "Event/EventFlow/Enemy_Scrub_Business_Common.bfevfl.zs": ("scrubs", "scrub_hint"),
+    "Event/EventFlow/Dm_SY_TreasureboxSmall.bfevfl.zs": ("keys", "progressive", "progressive_models"),
+    "Event/EventFlow/Dm_SY_Treasurebox.bfevfl.zs": ("keys", "progressive", "progressive_models"),
+    "Event/EventFlow/NaviChat.bfevfl.zs": ("keys", "progressive", "progressive_models"),
     "Event/EventFlow/GetPouchContent.bfevfl.zs": (
         "custom_items",
         "scene_gifts",
@@ -105,16 +116,27 @@ FILES = {
         "progressive",
         "bags",
         "ocarina",
+        "trade",
+        "pedestal_window",
     ),
-    "Event/EventFlow/Goto_HyruleCastle.bfevfl.zs": ("gifts", "door", "saria_farewell", "scene_handoff"),
+    "Event/EventFlow/Goto_HyruleCastle.bfevfl.zs": (
+        "gifts",
+        "door",
+        "saria_farewell",
+        "scene_handoff",
+        "trade",
+        "zelda_courtyard",
+    ),
+    "Event/EventFlow/MiniGame_BombchuBowling.bfevfl.zs": ("gifts", "story_gates"),
     "Event/EventFlow/MiniGame_DampeRace.bfevfl.zs": ("dampe_safety", "dampe_first_race"),
     "Event/EventFlow/Minigame_FindOutCucco.bfevfl.zs": ("gifts", "talon"),
-    "Event/EventFlow/Npc_Goron_Biggoron_Adult.bfevfl.zs": ("gifts", "event_models"),
+    "Event/EventFlow/Npc_Goron_Biggoron_Adult.bfevfl.zs": ("gifts", "event_models", "trade"),
     "Event/EventFlow/Npc_Hylia_009_Adult.bfevfl.zs": ("gifts", "start_items", "scene_handoff"),
     "Event/EventFlow/Npc_Hylia_048_BottleShop.bfevfl.zs": ("gifts", "big_poes"),
     "Event/EventFlow/Npc_Hylia_Dampe_001.110.bfevfl.zs": ("gifts", "digging"),
     "Event/EventFlow/Npc_SkullKid_Child_02.bfevfl.zs": ("skull_kid", "gifts"),
     "Event/EventFlow/ReplaceEquipmentForEraChange.bfevfl.zs": ("equipment", "master_sword"),
+    "Event/EventFlow/SubEvent_FindRichard.bfevfl.zs": ("gifts", "richard_white_dog"),
     "GameData/GameDataList.Product.110.byml.zs": (
         "gamedata",
         "gifts",
@@ -125,6 +147,8 @@ FILES = {
         "mido_schedule",
         "fairy_prices",
         "lacs_guard",
+        "richard",
+        "trade",
     ),
     "Mals/<language>.Product.110.sarc.zs": (
         "gifts",
@@ -141,7 +165,13 @@ FILES = {
         "trials",
         "keys",
         "digging",
+        "story_gates",
+        "progressive_carriers",
+        "trade",
+        "pedestal_window",
     ),
+    "Pack/Actor/Npc_Hylia_018_Shop_Adult.pack.zs": ("shops", "story_gates"),
+    "Pack/Actor/Npc_Hylia_018_Shop_Child.pack.zs": ("shops", "story_gates"),
     "RSDB/ActorInfo.Product.111.rstbl.byml.zs": (
         "tokens",
         "custom_items",
@@ -154,8 +184,20 @@ FILES = {
         "ocarina_pickups",
         "world_pickups",
         "digging",
+        "master_sword_get",
+        "progressive_carriers",
+        "trade",
     ),
-    "RSDB/EventSetting.Product.111.rstbl.byml.zs": ("receive_event", "scene_handoff", "keys", "progressive"),
+    "RSDB/EventSetting.Product.111.rstbl.byml.zs": (
+        "receive_event",
+        "scene_handoff",
+        "keys",
+        "progressive",
+        "progressive_models",
+        "trade",
+        "zelda_courtyard",
+        "first_pull",
+    ),
     "RSDB/GameActorInfo.Product.111.rstbl.byml.zs": (
         "tokens",
         "custom_items",
@@ -166,6 +208,9 @@ FILES = {
         "ocarina_pickups",
         "world_pickups",
         "digging",
+        "master_sword_get",
+        "progressive_carriers",
+        "trade",
     ),
     "RSDB/GameAnalyzedEventInfo.Product.111.rstbl.byml.zs": (
         "gifts",
@@ -174,6 +219,10 @@ FILES = {
         "scene_handoff",
         "keys",
         "progressive",
+        "progressive_models",
+        "trade",
+        "zelda_courtyard",
+        "first_pull",
     ),
     "RSDB/PouchActorInfo.Product.111.rstbl.byml.zs": (
         "large_get",
@@ -184,7 +233,12 @@ FILES = {
         "songs",
         "ocarina_pickups",
         "world_pickups",
+        "master_sword_get",
+        "progressive_carriers",
     ),
+    "Banc/HyruleCastle/HyruleCastle_Static.bcett.byml.zs": ("tokens", "trade"),
+    "Banc/LostWood/LostWood_Adult_Static.bcett.byml.zs": ("tokens", "trade"),
+    "Event/EventFlow/Npc_Hylia_053_Adult.bfevfl.zs": ("gifts", "trade"),
 }
 
 EXCLUSIVE_FILE_PAIRS = (
@@ -193,6 +247,16 @@ EXCLUSIVE_FILE_PAIRS = (
     ("Event/EventFlow/Dm_Kokiri_0155.bfevfl.zs", ("event_models", "ocarina")),
     ("Event/EventFlow/Dm_Kokiri_0155.bfevfl.zs", ("gifts", "ocarina")),
     ("Event/EventFlow/Dm_Kokiri_0155.bfevfl.zs", ("ocarina", "scene_gifts")),
+    # Selected trade sources are owned by trade, not simultaneously compiled by gifts.
+    ("Event/EventFlow/Dm_DeathMtTrail_0050.bfevfl.zs", ("gifts", "trade")),
+    ("Event/EventFlow/Dm_HrlCastle_0050.bfevfl.zs", ("gifts", "trade")),
+    ("Event/EventFlow/Goto_HyruleCastle.bfevfl.zs", ("gifts", "trade")),
+    ("Event/EventFlow/Npc_Goron_Biggoron_Adult.bfevfl.zs", ("gifts", "trade")),
+    # Only child trade writes these files, and child trade keeps the native courtyard.
+    ("Event/EventFlow/DoorOfTime.bfevfl.zs", ("trade", "zelda_courtyard")),
+    ("Event/EventFlow/Goto_HyruleCastle.bfevfl.zs", ("trade", "zelda_courtyard")),
+    ("RSDB/EventSetting.Product.111.rstbl.byml.zs", ("trade", "zelda_courtyard")),
+    ("RSDB/GameAnalyzedEventInfo.Product.111.rstbl.byml.zs", ("trade", "zelda_courtyard")),
 )
 
 SAME_UNIT_PAIRS = (
@@ -379,7 +443,328 @@ BASELINE_TESTS = {
 }
 
 COMPOSITION_TESTS = {
+    (
+        "bags",
+        "pedestal_window",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "big_poes",
+        "pedestal_window",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "custom_items",
+        "pedestal_window",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "dampe_refusal",
+        "pedestal_window",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "digging",
+        "pedestal_window",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "event_lines",
+        "pedestal_window",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "event_models",
+        "pedestal_window",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "giver_hint",
+        "pedestal_window",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "gifts",
+        "pedestal_window",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "gossip_hint",
+        "pedestal_window",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "keys",
+        "pedestal_window",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "ocarina",
+        "pedestal_window",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "pedestal_window",
+        "progressive",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "pedestal_window",
+        "progressive_bonus",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "pedestal_window",
+        "rewards",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "pedestal_window",
+        "scene_gifts",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "pedestal_window",
+        "scene_handoff",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "pedestal_window",
+        "scrub_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "pedestal_window",
+        "sheik_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "pedestal_window",
+        "static_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "pedestal_window",
+        "talon",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "pedestal_window",
+        "trials",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "pedestal_window",
+        "progressive_carriers",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "pedestal_window",
+        "story_gates",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "pedestal_window",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    ("fortress", "king_zora"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("king_zora", "master_sword"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("king_zora", "scene_handoff"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("age", "richard"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("door", "richard"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("fairy_prices", "richard"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("flags", "richard"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("gamedata", "richard"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("gifts", "richard"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("lacs_guard", "richard"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("mido_schedule", "richard"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("reward_bridge", "richard"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("big_poes", "story_gates"): (
+        "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits"
+    ),
+    ("custom_items", "story_gates"): (
+        "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits"
+    ),
+    ("dampe_refusal", "story_gates"): (
+        "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits"
+    ),
+    ("digging", "story_gates"): (
+        "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits"
+    ),
+    ("event_lines", "story_gates"): (
+        "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits"
+    ),
+    ("gifts", "story_gates"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("giver_hint", "story_gates"): (
+        "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits"
+    ),
+    ("gossip_hint", "story_gates"): (
+        "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits"
+    ),
+    ("keys", "story_gates"): (
+        "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits"
+    ),
+    ("scrub_hint", "story_gates"): (
+        "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits"
+    ),
+    ("sheik_hint", "story_gates"): (
+        "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits"
+    ),
+    ("shops", "story_gates"): (
+        "tests/test_writer_pairs_dump.py::test_bazaar_stock_release_preserves_shuffled_goods_in_both_native_packs"
+    ),
+    ("static_hint", "story_gates"): (
+        "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits"
+    ),
+    ("story_gates", "talon"): (
+        "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits"
+    ),
+    ("story_gates", "trials"): (
+        "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits"
+    ),
+    (
+        "master_sword_get",
+        "progressive_carriers",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "progressive_carriers",
+        "story_gates",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "big_poes",
+        "progressive_carriers",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "custom_items",
+        "progressive_carriers",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "dampe_refusal",
+        "progressive_carriers",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "digging",
+        "progressive_carriers",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "event_lines",
+        "progressive_carriers",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "event_models",
+        "progressive_carriers",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "floor_keys",
+        "progressive_carriers",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "getitem",
+        "progressive_carriers",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "gifts",
+        "progressive_carriers",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "gifts",
+        "progressive_models",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "giver_hint",
+        "progressive_carriers",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "gossip_hint",
+        "progressive_carriers",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "jail_keys",
+        "progressive_carriers",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "keys",
+        "progressive_carriers",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "keys",
+        "progressive_models",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "large_get",
+        "progressive_carriers",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "ocarina_pickups",
+        "progressive_carriers",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "progressive",
+        "progressive_models",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "progressive_carriers",
+        "saria_farewell",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "progressive_carriers",
+        "scrub_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "progressive_carriers",
+        "sheik_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "progressive_carriers",
+        "songs",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "progressive_carriers",
+        "static_hint",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "progressive_carriers",
+        "talon",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "progressive_carriers",
+        "tokens",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "progressive_carriers",
+        "trials",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "progressive_carriers",
+        "world_pickups",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "progressive_models",
+        "receive_event",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "progressive_models",
+        "scene_gifts",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "progressive_models",
+        "scene_handoff",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
     ("age", "lacs_guard"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("deku_tree_story", "gamedata"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("deku_tree_story", "lacs_guard"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("deku_tree_story", "event_models"): (
+        "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+    ),
+    ("deku_tree_story", "rewards"): (
         "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
     ),
     ("door", "lacs_guard"): (
@@ -1149,6 +1534,10 @@ COMPOSITION_TESTS = {
     ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
     (
         "gifts",
+        "richard_white_dog",
+    ): "tests/test_richard_white_dog.py::test_shuffled_reward_and_original_return_paths_survive",
+    (
+        "gifts",
         "saria_farewell",
     ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
     (
@@ -1511,9 +1900,343 @@ COMPOSITION_TESTS = {
         "tokens",
         "world_pickups",
     ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "custom_items",
+        "master_sword_get",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "digging",
+        "master_sword_get",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "event_models",
+        "master_sword_get",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "floor_keys",
+        "master_sword_get",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "getitem",
+        "master_sword_get",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "jail_keys",
+        "master_sword_get",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "large_get",
+        "master_sword_get",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "master_sword_get",
+        "ocarina_pickups",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "master_sword_get",
+        "saria_farewell",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "master_sword_get",
+        "songs",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "master_sword_get",
+        "tokens",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "master_sword_get",
+        "world_pickups",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "age",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "bags",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "big_poes",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "custom_items",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "dampe_refusal",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "darunia",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "digging",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "door",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "event_lines",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "event_models",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "fairy_prices",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "flags",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "floor_keys",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "gamedata",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "getitem",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "gifts",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "giver_hint",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "gossip_hint",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "jail_keys",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "keys",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "lacs_guard",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "master_sword",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "mido_schedule",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "ocarina",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "ocarina_pickups",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "progressive",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "progressive_bonus",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "receive_event",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "reward_bridge",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "saria_farewell",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "scene_gifts",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "scene_handoff",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "scrub_hint",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "scrubs",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "sheik_hint",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "songs",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "static_hint",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "talon",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    ("tokens", "trade"): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    (
+        "trade",
+        "trials",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "trade",
+        "world_pickups",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "deku_tree_story",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "master_sword_get",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "progressive_carriers",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",
+    (
+        "progressive_models",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "richard",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "story_gates",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    (
+        "darunia",
+        "zelda_courtyard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "door",
+        "zelda_courtyard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "gifts",
+        "zelda_courtyard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "keys",
+        "zelda_courtyard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "master_sword",
+        "zelda_courtyard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "progressive",
+        "zelda_courtyard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "receive_event",
+        "zelda_courtyard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "saria_farewell",
+        "zelda_courtyard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "scene_gifts",
+        "zelda_courtyard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "scene_handoff",
+        "zelda_courtyard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "progressive_models",
+        "zelda_courtyard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "darunia",
+        "first_pull",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "door",
+        "first_pull",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "first_pull",
+        "gifts",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "first_pull",
+        "keys",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "first_pull",
+        "lacs_guard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "first_pull",
+        "master_sword",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "first_pull",
+        "progressive",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "first_pull",
+        "receive_event",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "first_pull",
+        "reward_bridge",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "first_pull",
+        "scene_gifts",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "first_pull",
+        "scene_handoff",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "first_pull",
+        "progressive_models",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "first_pull",
+        "trade",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "first_pull",
+        "zelda_courtyard",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
 }
 
 PRODUCER_CALLS = {
+    "pedestal_window.changes": 1,
     "_goggles.longshot_vines.changes": 1,
     "age.changes": 1,
     "bags.changes": 1,
@@ -1535,16 +2258,19 @@ PRODUCER_CALLS = {
     "floor_keys.build": 1,
     "fortress.changes": 1,
     "freestanding.seed_setup": 1,
+    "deku_tree_story.changes": 1,
     "gamedata.changes": 1,
     "getitem.ocarina_changes": 1,
-    "gifts.game_data_transform": 1,
+    "gifts.game_data_transform": 2,
     "gifts.skull_kid_changes": 1,
     "hint_step": 1,
     "hookshot_hint_step": 1,
     "jail_keys.build": 1,
     "keys.changes": 1,
+    "king_zora.changes": 1,
     "lacs_guard.changes": 1,
     "master_sword.changes": 1,
+    "master_sword_get.build": 1,
     "mido_schedule.build": 1,
     "mido_schedule.changes": 1,
     "ocarina.changes": 1,
@@ -1554,10 +2280,15 @@ PRODUCER_CALLS = {
     "plan.make_plan": 1,
     "progressive.changes": 1,
     "progressive_bonus.changes": 1,
+    "progressive_carriers.build": 1,
+    "progressive_models.changes": 1,
     "receive_event.changes": 1,
     "reward_bridge.build": 1,
     "reward_bridge.changes": 1,
     "rewards.changes": 1,
+    "richard.build": 1,
+    "richard.changes": 1,
+    "richard_white_dog.changes": 1,
     "rupees.seed_setup": 1,
     "saria_farewell.changes": 1,
     "scene_gifts.changes": 1,
@@ -1567,6 +2298,7 @@ PRODUCER_CALLS = {
     "shops.patch_step": 1,
     "songs.build": 1,
     "start_items.changes": 1,
+    "story_gates.changes": 1,
     "talon.changes": 1,
     "text.dampe_refusal_changes": 1,
     "text.giver_hint_changes": 1,
@@ -1574,6 +2306,9 @@ PRODUCER_CALLS = {
     "text.static_hint_changes": 1,
     "tokens.seed_delivery": 1,
     "trials.changes": 1,
+    "trade.build": 1,
+    "zelda_courtyard.build": 1,
+    "first_pull.build": 1,
 }
 
 NON_WRITING_CALLS = (
@@ -1591,7 +2326,7 @@ NON_WRITING_CALLS = (
     "getitem.ocarina_locations",
     "gifts.check_steps",
     "gifts.scan_gifts",
-    "items.load",
+    "trade.actor_table",
     "ocarina_pickup.needed",
     "ocarina_pickup.pickups_for",
     "pickup_builder.items_for",
@@ -1616,6 +2351,7 @@ NON_WRITING_CALLS = (
 
 
 PRODUCER_WRITERS = {
+    "pedestal_window.changes": ("pedestal_window",),
     "_goggles.longshot_vines.changes": ("longshot_vines",),
     "age.changes": ("age",),
     "bags.changes": ("bags",),
@@ -1637,6 +2373,7 @@ PRODUCER_WRITERS = {
     "floor_keys.build": ("floor_keys",),
     "fortress.changes": ("fortress",),
     "freestanding.seed_setup": ("freestanding",),
+    "deku_tree_story.changes": ("deku_tree_story",),
     "gamedata.changes": ("gamedata",),
     "getitem.ocarina_changes": ("getitem",),
     "gifts.game_data_transform": ("flags",),
@@ -1645,8 +2382,10 @@ PRODUCER_WRITERS = {
     "hookshot_hint_step": ("sheik_hint",),
     "jail_keys.build": ("jail_keys",),
     "keys.changes": ("keys",),
+    "king_zora.changes": ("king_zora",),
     "lacs_guard.changes": ("lacs_guard",),
     "master_sword.changes": ("master_sword",),
+    "master_sword_get.build": ("master_sword_get",),
     "mido_schedule.build": ("mido_schedule",),
     "mido_schedule.changes": ("mido_schedule",),
     "ocarina.changes": ("ocarina",),
@@ -1656,10 +2395,15 @@ PRODUCER_WRITERS = {
     "plan.make_plan": ("chests",),
     "progressive.changes": ("progressive",),
     "progressive_bonus.changes": ("progressive_bonus",),
+    "progressive_carriers.build": ("progressive_carriers",),
+    "progressive_models.changes": ("progressive_models",),
     "receive_event.changes": ("receive_event",),
     "reward_bridge.build": ("reward_bridge",),
     "reward_bridge.changes": ("reward_bridge",),
     "rewards.changes": ("rewards",),
+    "richard.build": ("richard",),
+    "richard.changes": ("richard",),
+    "richard_white_dog.changes": ("richard_white_dog",),
     "rupees.seed_setup": ("rupees",),
     "saria_farewell.changes": ("saria_farewell",),
     "scene_gifts.changes": ("scene_gifts",),
@@ -1669,6 +2413,7 @@ PRODUCER_WRITERS = {
     "shops.patch_step": ("shops",),
     "songs.build": ("songs",),
     "start_items.changes": ("start_items",),
+    "story_gates.changes": ("story_gates",),
     "talon.changes": ("talon",),
     "text.dampe_refusal_changes": ("dampe_refusal",),
     "text.giver_hint_changes": ("giver_hint",),
@@ -1676,6 +2421,9 @@ PRODUCER_WRITERS = {
     "text.static_hint_changes": ("static_hint",),
     "tokens.seed_delivery": ("tokens",),
     "trials.changes": ("trials",),
+    "trade.build": ("trade",),
+    "zelda_courtyard.build": ("zelda_courtyard",),
+    "first_pull.build": ("first_pull",),
 }
 
 EXTERNAL_WRITERS = ("gifts",)  # CLI/app supply gifts.seed_setup through extra_steps.
@@ -1683,16 +2431,76 @@ EXTERNAL_WRITERS = ("gifts",)  # CLI/app supply gifts.seed_setup through extra_s
 SINGLE_TARGETS = {
     "bombs": ("Pack/Actor/Item_Bomb.pack.zs",),
     "digging": ("Pack/Actor/Obj_Heart_Piece_Digging_Hole.pack.zs",),
+    "king_zora": ("Event/EventFlow/Get_StoneOfWater.bfevfl.zs",),
+    "richard": (
+        "Logic/HrlMarket_Child_Dog_Prefab_7574.logic.module.ainb",
+        "Logic/Market_Child_Prefab_f3a2.logic.module.ainb",
+        "RSDB/Challenge.Product.111.rstbl.byml.zs",
+    ),
+    "story_gates": ("Event/EventFlow/DisplayShop.bfevfl.zs",),
+    "master_sword_get": ("Pack/Actor/Item_Clawshot_MasterSword.pack.zs",),
+    "progressive_carriers": ("Pack/Actor/Item_Clawshot_ProgressiveBombBag.pack.zs",),
+    "progressive_models": ("Event/EventFlow/ClawshotProgressiveChestModel.bfevfl.zs",),
+    "trade": (
+        "Component/AIScheduleParam/Npc_Hylia_049_Adult.game__component__AIScheduleParam.bgyml",
+        "Component/AIScheduleParam/Npc_Hylia_Malon_Child_Trade.game__component__AIScheduleParam.bgyml",
+        "Event/EventFlow/ClawshotTradeChildMalon.bfevfl.zs",
+        "Event/EventFlow/Dm_HrlCastle_0020.110.bfevfl.zs",
+        "Event/EventFlow/Get_StoneOfFire.bfevfl.zs",
+        "Event/EventFlow/LinkSleepInBed.bfevfl.zs",
+        "Event/EventFlow/Npc_Hylia_012_Adult.bfevfl.zs",
+        "Event/EventFlow/Npc_Hylia_017_Adult.bfevfl.zs",
+        "Event/EventFlow/Npc_Hylia_045_Adult.bfevfl.zs",
+        "Event/EventFlow/Npc_Hylia_049_Adult.bfevfl.zs",
+        "Event/EventFlow/Npc_Hylia_Malon_Child_Trade.bfevfl.zs",
+        "Event/EventFlow/Npc_Hylia_Soldier_003.bfevfl.zs",
+        "Event/EventFlow/Npc_Kokiri_Fado_Adult.bfevfl.zs",
+        "Event/EventFlow/Npc_Zora_KingZora_adult.bfevfl.zs",
+        "Event/EventFlow/SubEvent_GetSwordBigGoron.bfevfl.zs",
+        "Logic/LostWood_Adult_Prefab_b5e7.logic.module.ainb",
+        "Pack/Actor/Npc_Hylia_Malon_Child_Trade.pack.zs",
+        "UI/Layout2Archive/Common.Product.100.Nin_Ounce_NVN2.blarc.zs",
+        "UI/Pouch/PouchTable/PouchTable.game__ui__PouchTable.bgyml",
+    ),
+    "zelda_courtyard": ("Event/EventFlow/Clawshot_ZeldaCourtyard.bfevfl.zs",),
+    "first_pull": ("Event/EventFlow/Clawshot_FirstPull.bfevfl.zs",),
 }
 
 # Factories cannot return an RSTB transform (write._patch_path rejects it). The common
 # writer derives its allocations from all composed outputs; audit this extra output
 # explicitly rather than pretending it is a direct FileChanges producer.
 DERIVED_FILES = {
+    "pedestal_window": {
+        "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
+    },
+    "progressive_carriers": {
+        "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
+    },
+    "progressive_models": {
+        "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
+    },
     "fairy_prices": {
         "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
     },
     "digging": {
+        "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
+    },
+    "richard": {
+        "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
+    },
+    "story_gates": {
+        "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
+    },
+    "master_sword_get": {
+        "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
+    },
+    "trade": {
+        "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
+    },
+    "zelda_courtyard": {
+        "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
+    },
+    "first_pull": {
         "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
     },
 }
@@ -1701,6 +2509,168 @@ DERIVED_FILES = {
 # Explicit peer lists prevent a new writer from inheriting an old witness silently.
 # A sole direct writer has no peers; derived output names its actual finalizer.
 FILE_COMPOSITION_TESTS = {
+    ("pedestal_window", "Event/EventFlow/GetPouchContent.bfevfl.zs"): (
+        (
+            "custom_items",
+            "scene_gifts",
+            "scene_handoff",
+            "progressive_bonus",
+            "keys",
+            "progressive",
+            "bags",
+            "ocarina",
+            "trade",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("pedestal_window", "Event/EventFlow/Dm_SageRoom_0005.bfevfl.zs"): (
+        ("rewards", "event_models"),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("pedestal_window", "Mals/<language>.Product.110.sarc.zs"): (
+        (
+            "gifts",
+            "custom_items",
+            "dampe_refusal",
+            "talon",
+            "big_poes",
+            "scrub_hint",
+            "static_hint",
+            "giver_hint",
+            "event_lines",
+            "gossip_hint",
+            "sheik_hint",
+            "trials",
+            "keys",
+            "digging",
+            "story_gates",
+            "progressive_carriers",
+            "trade",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",),
+    ),
+    ("pedestal_window", "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs"): (
+        ("write.write",),
+        (
+            "tests/test_pedestal_window.py::test_common_writer_preserves_pedestal_messages_and_every_existing_allocation",
+        ),
+    ),
+    ("progressive_carriers", "Mals/<language>.Product.110.sarc.zs"): (
+        (
+            "gifts",
+            "custom_items",
+            "dampe_refusal",
+            "talon",
+            "big_poes",
+            "scrub_hint",
+            "static_hint",
+            "giver_hint",
+            "event_lines",
+            "gossip_hint",
+            "sheik_hint",
+            "trials",
+            "keys",
+            "digging",
+            "story_gates",
+            "trade",
+            "pedestal_window",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",),
+    ),
+    ("progressive_carriers", "RSDB/ActorInfo.Product.111.rstbl.byml.zs"): (
+        (
+            "tokens",
+            "custom_items",
+            "jail_keys",
+            "floor_keys",
+            "event_models",
+            "saria_farewell",
+            "getitem",
+            "songs",
+            "ocarina_pickups",
+            "world_pickups",
+            "digging",
+            "master_sword_get",
+            "trade",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",),
+    ),
+    ("progressive_carriers", "RSDB/GameActorInfo.Product.111.rstbl.byml.zs"): (
+        (
+            "tokens",
+            "custom_items",
+            "floor_keys",
+            "event_models",
+            "saria_farewell",
+            "songs",
+            "ocarina_pickups",
+            "world_pickups",
+            "digging",
+            "master_sword_get",
+            "trade",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",),
+    ),
+    ("progressive_carriers", "RSDB/PouchActorInfo.Product.111.rstbl.byml.zs"): (
+        (
+            "large_get",
+            "tokens",
+            "custom_items",
+            "jail_keys",
+            "floor_keys",
+            "songs",
+            "ocarina_pickups",
+            "world_pickups",
+            "master_sword_get",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",),
+    ),
+    ("progressive_models", "RSDB/EventSetting.Product.111.rstbl.byml.zs"): (
+        ("receive_event", "scene_handoff", "keys", "progressive", "trade", "zelda_courtyard", "first_pull"),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("progressive_models", "RSDB/GameAnalyzedEventInfo.Product.111.rstbl.byml.zs"): (
+        (
+            "gifts",
+            "receive_event",
+            "scene_gifts",
+            "scene_handoff",
+            "keys",
+            "progressive",
+            "trade",
+            "zelda_courtyard",
+            "first_pull",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("progressive_models", "Event/EventFlow/Dm_SY_TreasureboxSmall.bfevfl.zs"): (
+        ("keys", "progressive"),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("progressive_models", "Event/EventFlow/Dm_SY_Treasurebox.bfevfl.zs"): (
+        ("keys", "progressive"),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("progressive_models", "Event/EventFlow/NaviChat.bfevfl.zs"): (
+        ("keys", "progressive"),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("progressive_carriers", "Pack/Actor/Item_Clawshot_ProgressiveBombBag.pack.zs"): (
+        (),
+        ("tests/test_progressive_carriers.py::test_common_writer_preserves_carrier_and_selected_model_allocations",),
+    ),
+    ("progressive_models", "Event/EventFlow/ClawshotProgressiveChestModel.bfevfl.zs"): (
+        (),
+        ("tests/test_progressive_carriers.py::test_common_writer_preserves_carrier_and_selected_model_allocations",),
+    ),
+    ("progressive_carriers", "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs"): (
+        ("write.write",),
+        ("tests/test_progressive_carriers.py::test_common_writer_preserves_carrier_and_selected_model_allocations",),
+    ),
+    ("progressive_models", "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs"): (
+        ("write.write",),
+        ("tests/test_progressive_carriers.py::test_common_writer_preserves_carrier_and_selected_model_allocations",),
+    ),
     ("fairy_prices", "Event/EventFlow/Dm_FairyFountain_Courage.bfevfl.zs"): (
         ("gifts",),
         ("tests/test_writer_pairs_dump.py::test_public_fee_fairy_text_and_courage_wrapper_edits_survive_in_one_seed",),
@@ -1726,7 +2696,18 @@ FILE_COMPOSITION_TESTS = {
         ("tests/test_writer_pairs_dump.py::test_public_fee_fairy_text_and_courage_wrapper_edits_survive_in_one_seed",),
     ),
     ("fairy_prices", "GameData/GameDataList.Product.110.byml.zs"): (
-        ("gamedata", "gifts", "flags", "age", "door", "reward_bridge", "mido_schedule", "lacs_guard"),
+        (
+            "gamedata",
+            "gifts",
+            "flags",
+            "age",
+            "door",
+            "reward_bridge",
+            "mido_schedule",
+            "lacs_guard",
+            "richard",
+            "trade",
+        ),
         (
             "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
             "tests/test_fairy_prices_dump.py::test_dump_fees_and_all_message_writers_preserve_localized_price_controls",
@@ -1767,11 +2748,16 @@ FILE_COMPOSITION_TESTS = {
             "sheik_hint",
             "trials",
             "keys",
+            "story_gates",
+            "progressive_carriers",
+            "trade",
+            "pedestal_window",
         ),
         (
             "tests/test_digging_text_composition.py::test_digging_text_composes_with_every_message_writer_in_every_language",
             "tests/test_digging_text_composition.py::test_digging_directions_keep_dungeon_qualified_hints",
             "tests/test_digging_text_composition_dump.py::test_digging_and_all_text_writers_preserve_edits_in_every_language",
+            "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
         ),
     ),
     ("digging", "RSDB/ActorInfo.Product.111.rstbl.byml.zs"): (
@@ -1786,6 +2772,9 @@ FILE_COMPOSITION_TESTS = {
             "songs",
             "ocarina_pickups",
             "world_pickups",
+            "master_sword_get",
+            "progressive_carriers",
+            "trade",
         ),
         (
             "tests/test_digging_composition.py::test_digging_table_and_effect_writers_keep_both_edits",
@@ -1802,6 +2791,9 @@ FILE_COMPOSITION_TESTS = {
             "songs",
             "ocarina_pickups",
             "world_pickups",
+            "master_sword_get",
+            "progressive_carriers",
+            "trade",
         ),
         ("tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",),
     ),
@@ -1816,6 +2808,482 @@ FILE_COMPOSITION_TESTS = {
         ("write.write",),
         ("tests/test_digging_composition.py::test_common_writer_keeps_digging_and_prior_allocations",),
     ),
+    ("richard", "GameData/GameDataList.Product.110.byml.zs"): (
+        (
+            "gamedata",
+            "gifts",
+            "flags",
+            "age",
+            "door",
+            "reward_bridge",
+            "mido_schedule",
+            "fairy_prices",
+            "lacs_guard",
+            "trade",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("richard", "Logic/HrlMarket_Child_Dog_Prefab_7574.logic.module.ainb"): (
+        (),
+        ("tests/test_story_gates_dump.py::test_native_story_gate_changes_write_and_keep_contracts",),
+    ),
+    ("richard", "Logic/Market_Child_Prefab_f3a2.logic.module.ainb"): (
+        (),
+        ("tests/test_story_gates_dump.py::test_native_story_gate_changes_write_and_keep_contracts",),
+    ),
+    ("richard", "RSDB/Challenge.Product.111.rstbl.byml.zs"): (
+        (),
+        ("tests/test_story_gates_dump.py::test_native_story_gate_changes_write_and_keep_contracts",),
+    ),
+    ("richard", "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs"): (
+        ("write.write",),
+        ("tests/test_story_gates_dump.py::test_native_story_gate_changes_write_and_keep_contracts",),
+    ),
+    ("story_gates", "Event/EventFlow/DisplayShop.bfevfl.zs"): (
+        (),
+        ("tests/test_story_gates_dump.py::test_native_bomb_stock_preserves_selection_and_cleanup",),
+    ),
+    ("story_gates", "Event/EventFlow/MiniGame_BombchuBowling.bfevfl.zs"): (
+        ("gifts",),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("story_gates", "Mals/<language>.Product.110.sarc.zs"): (
+        (
+            "gifts",
+            "custom_items",
+            "dampe_refusal",
+            "talon",
+            "big_poes",
+            "scrub_hint",
+            "static_hint",
+            "giver_hint",
+            "event_lines",
+            "gossip_hint",
+            "sheik_hint",
+            "trials",
+            "keys",
+            "digging",
+            "progressive_carriers",
+            "trade",
+            "pedestal_window",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",),
+    ),
+    ("story_gates", "Pack/Actor/Npc_Hylia_018_Shop_Adult.pack.zs"): (
+        ("shops",),
+        ("tests/test_writer_pairs_dump.py::test_bazaar_stock_release_preserves_shuffled_goods_in_both_native_packs",),
+    ),
+    ("story_gates", "Pack/Actor/Npc_Hylia_018_Shop_Child.pack.zs"): (
+        ("shops",),
+        ("tests/test_writer_pairs_dump.py::test_bazaar_stock_release_preserves_shuffled_goods_in_both_native_packs",),
+    ),
+    ("story_gates", "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs"): (
+        ("write.write",),
+        ("tests/test_story_gates_dump.py::test_native_story_gate_changes_write_and_keep_contracts",),
+    ),
+    ("master_sword_get", "Pack/Actor/Item_Clawshot_MasterSword.pack.zs"): (
+        (),
+        (
+            "tests/test_master_sword_get_dump.py::test_native_display_wrapper_writes_without_changing_real_equipment_or_pedestal",
+        ),
+    ),
+    ("master_sword_get", "RSDB/ActorInfo.Product.111.rstbl.byml.zs"): (
+        (
+            "tokens",
+            "custom_items",
+            "jail_keys",
+            "floor_keys",
+            "event_models",
+            "saria_farewell",
+            "getitem",
+            "songs",
+            "ocarina_pickups",
+            "world_pickups",
+            "digging",
+            "progressive_carriers",
+            "trade",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",),
+    ),
+    ("master_sword_get", "RSDB/GameActorInfo.Product.111.rstbl.byml.zs"): (
+        (
+            "tokens",
+            "custom_items",
+            "floor_keys",
+            "event_models",
+            "saria_farewell",
+            "songs",
+            "ocarina_pickups",
+            "world_pickups",
+            "digging",
+            "progressive_carriers",
+            "trade",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",),
+    ),
+    ("master_sword_get", "RSDB/PouchActorInfo.Product.111.rstbl.byml.zs"): (
+        (
+            "large_get",
+            "tokens",
+            "custom_items",
+            "jail_keys",
+            "floor_keys",
+            "songs",
+            "ocarina_pickups",
+            "world_pickups",
+            "progressive_carriers",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",),
+    ),
+    ("master_sword_get", "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs"): (
+        ("write.write",),
+        (
+            "tests/test_master_sword_get_dump.py::test_native_display_wrapper_writes_without_changing_real_equipment_or_pedestal",
+        ),
+    ),
+    ("trade", "Banc/HyruleCastle/HyruleCastle_Static.bcett.byml.zs"): (
+        ("tokens",),
+        ("tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",),
+    ),
+    ("trade", "Banc/LostWood/LostWood_Adult_Static.bcett.byml.zs"): (
+        ("tokens",),
+        ("tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",),
+    ),
+    ("trade", "Event/EventFlow/Dm_DeathMtTrail_0050.bfevfl.zs"): (
+        ("gifts", "event_models"),
+        (
+            "tests/test_trade_dump.py::test_trade_source_flows_are_not_also_compiled_by_the_external_gift_writer",
+            "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+        ),
+    ),
+    ("trade", "Event/EventFlow/Dm_HrlCastle_0050.bfevfl.zs"): (
+        ("gifts", "event_models"),
+        (
+            "tests/test_trade_dump.py::test_trade_source_flows_are_not_also_compiled_by_the_external_gift_writer",
+            "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+        ),
+    ),
+    ("trade", "Event/EventFlow/Dm_SY_BancChange_EscapeDungeon.bfevfl.zs"): (
+        ("gamedata", "lacs_guard", "deku_tree_story"),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("trade", "Event/EventFlow/Dm_SY_GetInEvent.bfevfl.zs"): (
+        ("gifts", "scrubs", "event_models", "bags", "ocarina"),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("trade", "Event/EventFlow/DoorOfTime.bfevfl.zs"): (
+        ("door", "master_sword", "scene_handoff", "darunia", "zelda_courtyard", "first_pull"),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("trade", "Event/EventFlow/GetPouchContent.bfevfl.zs"): (
+        (
+            "custom_items",
+            "scene_gifts",
+            "scene_handoff",
+            "progressive_bonus",
+            "keys",
+            "progressive",
+            "bags",
+            "ocarina",
+            "pedestal_window",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("trade", "Event/EventFlow/Goto_HyruleCastle.bfevfl.zs"): (
+        ("gifts", "door", "saria_farewell", "scene_handoff", "zelda_courtyard"),
+        (
+            "tests/test_trade_dump.py::test_trade_source_flows_are_not_also_compiled_by_the_external_gift_writer",
+            "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+        ),
+    ),
+    ("trade", "Event/EventFlow/Npc_Goron_Biggoron_Adult.bfevfl.zs"): (
+        ("gifts", "event_models"),
+        (
+            "tests/test_trade_dump.py::test_trade_source_flows_are_not_also_compiled_by_the_external_gift_writer",
+            "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+        ),
+    ),
+    ("trade", "GameData/GameDataList.Product.110.byml.zs"): (
+        (
+            "gamedata",
+            "gifts",
+            "flags",
+            "age",
+            "door",
+            "reward_bridge",
+            "mido_schedule",
+            "fairy_prices",
+            "lacs_guard",
+            "richard",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("trade", "Mals/<language>.Product.110.sarc.zs"): (
+        (
+            "gifts",
+            "custom_items",
+            "dampe_refusal",
+            "talon",
+            "big_poes",
+            "scrub_hint",
+            "static_hint",
+            "giver_hint",
+            "event_lines",
+            "gossip_hint",
+            "sheik_hint",
+            "trials",
+            "keys",
+            "digging",
+            "story_gates",
+            "progressive_carriers",
+            "pedestal_window",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",),
+    ),
+    ("trade", "RSDB/ActorInfo.Product.111.rstbl.byml.zs"): (
+        (
+            "tokens",
+            "custom_items",
+            "jail_keys",
+            "floor_keys",
+            "event_models",
+            "saria_farewell",
+            "getitem",
+            "songs",
+            "ocarina_pickups",
+            "world_pickups",
+            "digging",
+            "master_sword_get",
+            "progressive_carriers",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",),
+    ),
+    ("trade", "RSDB/GameActorInfo.Product.111.rstbl.byml.zs"): (
+        (
+            "tokens",
+            "custom_items",
+            "floor_keys",
+            "event_models",
+            "saria_farewell",
+            "songs",
+            "ocarina_pickups",
+            "world_pickups",
+            "digging",
+            "master_sword_get",
+            "progressive_carriers",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_real_registry_writers_preserve_the_union_of_every_producers_rows",),
+    ),
+    ("trade", "RSDB/EventSetting.Product.111.rstbl.byml.zs"): (
+        (
+            "receive_event",
+            "scene_handoff",
+            "keys",
+            "progressive",
+            "progressive_models",
+            "zelda_courtyard",
+            "first_pull",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("trade", "RSDB/GameAnalyzedEventInfo.Product.111.rstbl.byml.zs"): (
+        (
+            "gifts",
+            "receive_event",
+            "scene_gifts",
+            "scene_handoff",
+            "keys",
+            "progressive",
+            "progressive_models",
+            "zelda_courtyard",
+            "first_pull",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("trade", "Component/AIScheduleParam/Npc_Hylia_049_Adult.game__component__AIScheduleParam.bgyml"): (
+        (),
+        ("tests/test_trade_dump.py::test_child_adult_composition_writes_a_self_contained_private_folder",),
+    ),
+    ("trade", "Component/AIScheduleParam/Npc_Hylia_Malon_Child_Trade.game__component__AIScheduleParam.bgyml"): (
+        (),
+        (
+            "tests/test_trade_dump.py::test_new_helpers_have_real_call_targets_and_no_undeclared_or_dead_entry_dependencies",
+        ),
+    ),
+    ("trade", "Event/EventFlow/ClawshotTradeChildMalon.bfevfl.zs"): (
+        (),
+        (
+            "tests/test_trade_dump.py::test_new_helpers_have_real_call_targets_and_no_undeclared_or_dead_entry_dependencies",
+        ),
+    ),
+    ("trade", "Event/EventFlow/Dm_HrlCastle_0020.110.bfevfl.zs"): (
+        (),
+        ("tests/test_trade_dump.py::test_child_adult_composition_writes_a_self_contained_private_folder",),
+    ),
+    ("trade", "Event/EventFlow/Get_StoneOfFire.bfevfl.zs"): (
+        (),
+        ("tests/test_trade_dump.py::test_child_adult_composition_writes_a_self_contained_private_folder",),
+    ),
+    ("trade", "Event/EventFlow/LinkSleepInBed.bfevfl.zs"): (
+        (),
+        (
+            "tests/test_trade_no_spoil_dump.py::test_native_sleep_cannot_remove_stock_or_show_spoilage_even_if_dream_flag_is_true",
+        ),
+    ),
+    ("trade", "Event/EventFlow/Npc_Hylia_012_Adult.bfevfl.zs"): (
+        (),
+        (
+            "tests/test_trade_handins_dump.py::test_every_native_grant_and_take_is_guarded_without_rewriting_native_presentation",
+        ),
+    ),
+    ("trade", "Event/EventFlow/Npc_Hylia_017_Adult.bfevfl.zs"): (
+        (),
+        (
+            "tests/test_trade_handins_dump.py::test_every_native_grant_and_take_is_guarded_without_rewriting_native_presentation",
+        ),
+    ),
+    ("trade", "Event/EventFlow/Npc_Hylia_045_Adult.bfevfl.zs"): (
+        (),
+        (
+            "tests/test_trade_handins_dump.py::test_every_native_grant_and_take_is_guarded_without_rewriting_native_presentation",
+        ),
+    ),
+    ("trade", "Event/EventFlow/Npc_Hylia_049_Adult.bfevfl.zs"): (
+        (),
+        (
+            "tests/test_trade_handins_dump.py::test_every_native_grant_and_take_is_guarded_without_rewriting_native_presentation",
+        ),
+    ),
+    ("trade", "Event/EventFlow/Npc_Hylia_053_Adult.bfevfl.zs"): (
+        ("gifts",),
+        (
+            "tests/test_trade_handins_dump.py::test_every_native_grant_and_take_is_guarded_without_rewriting_native_presentation",
+            "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+        ),
+    ),
+    ("trade", "Event/EventFlow/Npc_Hylia_Malon_Child_Trade.bfevfl.zs"): (
+        (),
+        (
+            "tests/test_trade_dump.py::test_new_helpers_have_real_call_targets_and_no_undeclared_or_dead_entry_dependencies",
+        ),
+    ),
+    ("trade", "Event/EventFlow/Npc_Hylia_Soldier_003.bfevfl.zs"): (
+        (),
+        ("tests/test_trade_dump.py::test_child_adult_composition_writes_a_self_contained_private_folder",),
+    ),
+    ("trade", "Event/EventFlow/Npc_Kokiri_Fado_Adult.bfevfl.zs"): (
+        (),
+        (
+            "tests/test_trade_handins_dump.py::test_every_native_grant_and_take_is_guarded_without_rewriting_native_presentation",
+        ),
+    ),
+    ("trade", "Event/EventFlow/Npc_Zora_KingZora_adult.bfevfl.zs"): (
+        (),
+        (
+            "tests/test_trade_handins_dump.py::test_every_native_grant_and_take_is_guarded_without_rewriting_native_presentation",
+        ),
+    ),
+    ("trade", "Event/EventFlow/SubEvent_GetSwordBigGoron.bfevfl.zs"): (
+        (),
+        (
+            "tests/test_trade_no_spoil_dump.py::test_native_hatch_and_race_paths_remain_but_delivery_starts_and_trade_loss_are_unreachable",
+        ),
+    ),
+    ("trade", "Logic/LostWood_Adult_Prefab_b5e7.logic.module.ainb"): (
+        (),
+        ("tests/test_trade_presence_dump.py::test_creation_constants_change_only_two_npcs_and_the_colocated_hostile",),
+    ),
+    ("trade", "Pack/Actor/Npc_Hylia_Malon_Child_Trade.pack.zs"): (
+        (),
+        ("tests/test_trade_dump.py::test_castle_source_does_not_rebind_ranch_or_native_hatch_conversations",),
+    ),
+    ("trade", "UI/Layout2Archive/Common.Product.100.Nin_Ounce_NVN2.blarc.zs"): (
+        (),
+        ("tests/test_trade_dump.py::test_child_adult_composition_writes_a_self_contained_private_folder",),
+    ),
+    ("trade", "UI/Pouch/PouchTable/PouchTable.game__ui__PouchTable.bgyml"): (
+        (),
+        ("tests/test_trade_dump.py::test_child_adult_composition_writes_a_self_contained_private_folder",),
+    ),
+    ("trade", "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs"): (
+        ("write.write",),
+        ("tests/test_trade_dump.py::test_child_adult_composition_writes_a_self_contained_private_folder",),
+    ),
+    ("richard_white_dog", "Event/EventFlow/SubEvent_FindRichard.bfevfl.zs"): (
+        ("gifts",),
+        (
+            "tests/test_richard_white_dog.py::test_shuffled_reward_and_original_return_paths_survive",
+            "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+        ),
+    ),
+    ("zelda_courtyard", "Event/EventFlow/Goto_HyruleCastle.bfevfl.zs"): (
+        ("gifts", "door", "saria_farewell", "scene_handoff", "trade"),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("zelda_courtyard", "Event/EventFlow/DoorOfTime.bfevfl.zs"): (
+        ("door", "master_sword", "scene_handoff", "darunia", "trade", "first_pull"),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("zelda_courtyard", "RSDB/EventSetting.Product.111.rstbl.byml.zs"): (
+        ("receive_event", "scene_handoff", "keys", "progressive", "progressive_models", "trade", "first_pull"),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("zelda_courtyard", "RSDB/GameAnalyzedEventInfo.Product.111.rstbl.byml.zs"): (
+        (
+            "gifts",
+            "receive_event",
+            "scene_gifts",
+            "scene_handoff",
+            "keys",
+            "progressive",
+            "progressive_models",
+            "trade",
+            "first_pull",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("zelda_courtyard", "Event/EventFlow/Clawshot_ZeldaCourtyard.bfevfl.zs"): (
+        (),
+        ("tests/test_zelda_courtyard_dump.py::test_new_helper_and_changed_callers_have_no_new_registration_gaps",),
+    ),
+    ("zelda_courtyard", "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs"): (
+        ("write.write",),
+        ("tests/test_zelda_courtyard_policy.py::test_common_writer_sizes_helper_and_preserves_prior_allocations",),
+    ),
+    ("first_pull", "Event/EventFlow/AllSage.bfevfl.zs"): (
+        ("reward_bridge", "master_sword", "scene_handoff", "lacs_guard"),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("first_pull", "Event/EventFlow/DoorOfTime.bfevfl.zs"): (
+        ("door", "master_sword", "scene_handoff", "darunia", "trade", "zelda_courtyard"),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("first_pull", "RSDB/EventSetting.Product.111.rstbl.byml.zs"): (
+        ("receive_event", "scene_handoff", "keys", "progressive", "progressive_models", "trade", "zelda_courtyard"),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("first_pull", "RSDB/GameAnalyzedEventInfo.Product.111.rstbl.byml.zs"): (
+        (
+            "gifts",
+            "receive_event",
+            "scene_gifts",
+            "scene_handoff",
+            "keys",
+            "progressive",
+            "progressive_models",
+            "trade",
+            "zelda_courtyard",
+        ),
+        ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("first_pull", "Event/EventFlow/Clawshot_FirstPull.bfevfl.zs"): (
+        (),
+        ("tests/test_first_pull.py::test_common_writer_keeps_short_pull_helper_registrations_and_allocations",),
+    ),
+    ("first_pull", "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs"): (
+        ("write.write",),
+        ("tests/test_first_pull.py::test_common_writer_keeps_short_pull_helper_registrations_and_allocations",),
+    ),
 }
 
 CALLER_PRODUCERS = {
@@ -1825,13 +3293,51 @@ CALLER_PRODUCERS = {
 
 EXTERNAL_FACTORY_WRITERS = {"gifts.seed_setup": ("gifts",)}
 
+# These explicit pairs run in the trade-enabled native flow recipe, not the two
+# vanilla-source recipes. A new peer cannot inherit this list automatically.
+TRADE_FLOW_PAIRS = (
+    ("pedestal_window", "trade"),
+    ("age", "trade"),
+    ("bags", "trade"),
+    ("custom_items", "trade"),
+    ("darunia", "trade"),
+    ("deku_tree_story", "trade"),
+    ("door", "trade"),
+    ("event_models", "trade"),
+    ("fairy_prices", "trade"),
+    ("flags", "trade"),
+    ("gamedata", "trade"),
+    ("gifts", "trade"),
+    ("keys", "trade"),
+    ("lacs_guard", "trade"),
+    ("master_sword", "trade"),
+    ("mido_schedule", "trade"),
+    ("ocarina", "trade"),
+    ("progressive", "trade"),
+    ("progressive_bonus", "trade"),
+    ("progressive_models", "trade"),
+    ("receive_event", "trade"),
+    ("reward_bridge", "trade"),
+    ("richard", "trade"),
+    ("saria_farewell", "trade"),
+    ("scene_gifts", "trade"),
+    ("scene_handoff", "trade"),
+    ("scrubs", "trade"),
+    ("first_pull", "trade"),
+)
+
+
 # Every excluded branch witness is required by the other native recipe, never waived globally.
 FLOW_PROFILE_OTHER_WITNESSES = {
     "heart-scenes": (
+        ("first_pull", "scene_gifts"),
         ("gifts", "ocarina"),
         ("ocarina", "saria_farewell"),
         ("event_models", "ocarina"),
         ("receive_event", "scene_gifts"),
+        ("progressive_models", "scene_gifts"),
+        ("scene_gifts", "zelda_courtyard"),
+        *TRADE_FLOW_PAIRS,
     ),
     "fairy-receipts": (
         ("custom_items", "scene_gifts"),
@@ -1839,5 +3345,30 @@ FLOW_PROFILE_OTHER_WITNESSES = {
         ("bags", "scene_gifts"),
         ("saria_farewell", "scene_gifts"),
         ("event_models", "saria_farewell"),
+        *TRADE_FLOW_PAIRS,
+        ("pedestal_window", "scene_gifts"),
+    ),
+    "trade": (
+        ("first_pull", "zelda_courtyard"),
+        # Trade owns Malon's Egg and this profile leaves Saria vanilla. Heart-scenes exercises the
+        # pair on Dm_Kokiri_0155; fairy-receipts still requires it on Goto_HyruleCastle.
+        ("gifts", "saria_farewell"),
+        ("custom_items", "scene_gifts"),
+        ("progressive_bonus", "scene_gifts"),
+        ("bags", "scene_gifts"),
+        ("saria_farewell", "scene_gifts"),
+        ("event_models", "saria_farewell"),
+        ("darunia", "zelda_courtyard"),
+        ("door", "zelda_courtyard"),
+        ("gifts", "zelda_courtyard"),
+        ("keys", "zelda_courtyard"),
+        ("master_sword", "zelda_courtyard"),
+        ("progressive", "zelda_courtyard"),
+        ("progressive_models", "zelda_courtyard"),
+        ("receive_event", "zelda_courtyard"),
+        ("saria_farewell", "zelda_courtyard"),
+        ("scene_gifts", "zelda_courtyard"),
+        ("scene_handoff", "zelda_courtyard"),
+        ("pedestal_window", "scene_gifts"),
     ),
 }

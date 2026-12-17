@@ -21,7 +21,7 @@ source = "Eurogamer, 'all new changes': time does not flow until Link has met Pr
 [events."Lon Lon Ranch"."Malon Song Source Cleared"]
 new = true
 rule = "is_child and Ocarina and at_day and at('Hyrule Castle Grounds', is_child and (Weird_Egg or Chicken))"
-source = "03-game-data.md section 48 (cs14e, build e0f3ccfa): the existing Song from Malon route reaches SubEvent_GetEponaSong -> Dm_MelodyGet_Epona; C07/Event82 is the sole AfterGetEponaSong write, after the source reward. A shuffled song elsewhere does not execute it. The source needs the child instrument/day/Talon-wake route (Overworld.json:2793); no Eponas Song ownership is required to clear it."
+source = "03-game-data.md section 48 (cs14e, build e0f3ccfa): the existing Song from Malon route reaches SubEvent_GetEponaSong -> Dm_MelodyGet_Epona; C07/Event82 is the sole AfterGetEponaSong write, after the source reward. A shuffled song elsewhere does not execute it. Native HyruleField_Child_Static Malon/Epona presence uses Goto_HyruleCastle_IsAfter_Step03_02_Exp, reached by the castle Egg hatch, not Talon's wake-up or Zelda. Child instrument/day plus Egg-or-Cucco castle access represents that hatch route; no Eponas Song ownership is required to clear the source."
 
 [events."Lon Lon Ranch".Epona]
 rule = "can_play(Eponas_Song) and is_adult and at_day and 'Malon Song Source Cleared'"
