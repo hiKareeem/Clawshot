@@ -27,7 +27,9 @@ def test_trade_choice_admits_child_only_and_refuses_missing_gifts_until_correcte
         with page.expect_response("**/api/import-settings") as initial:
             page.locator("#apply-string").click()
         assert initial.value.status == 200, initial.value.text()
-        choice = page.get_by_label("Trade items anywhere (experimental)", exact=True)
+        # The reading strip is a region named after the described setting, so the label alone matches two elements.
+        choice = page.locator("#setting-shuffle_trade_items")
+        expect(choice).to_have_accessible_name("Trade items anywhere (experimental)")
         expect(choice).to_be_disabled()
         expect(choice).to_have_value("off")
         gift = page.locator('[data-setting="shuffle"] input[value="Gift"]').locator("xpath=..")
