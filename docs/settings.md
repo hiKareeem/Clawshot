@@ -757,17 +757,23 @@ credit is a separate bug, not a failure of this map-access correction.
 `--skip-deku-tree-story` (app: **Shorten the Great Deku Tree's story after Gohma (experimental)**)
 is off by default.
 On the first blue warp, it skips the Tree's opening speech, the two story scenes and the dialogue
-before the reward. The animation, actual dungeon reward, menu and Tree's farewell remain.
+before the reward. It also cuts the later path conversation with Mido, Saria and Navi.
+The animation, actual dungeon reward, menu and Tree's farewell remain.
 Collect the separate boss heart pickup in Gohma's room; the warp won't give it to you.
 This does not skip the first meeting with the Tree or Saria's bridge farewell.
 `--no-skip-deku-tree-story` restores the full story. On Longshot 4.1.0 with Skip cinematics
 off, Kareem received the Emerald normally and a different dungeon reward when shuffled.
 You may see brief cuts between Link and the Tree before the reward. The final scene was
 skippable. Saria's farewell still played on the way to Hyrule Field. Taking the warp again
-with shuffled rewards repeated neither the story nor the rewards. This option leaves the path
-conversation unchanged. Once, on a save where Link had already visited Zelda but the forest
-was still closed, Mido spoke from off screen. The cause is unknown.
-[Story skip checks](../plans/rounds/r30-story-skips.md)
+with shuffled rewards repeated neither the story nor the rewards. The added path-conversation
+cut has not yet been tried in game. It keeps Mido's later placement and talk, the bridge
+farewell and the Field owl, without changing Mido's schedules.
+The first Hyrule Field owl meeting after this cut has not been played.
+With this option off, the path conversation is unchanged. Before this path cut existed, Kareem played with the option
+on: once, after Link had already visited Zelda while the forest was still closed, Mido spoke
+from off screen. The cause is unknown.
+[Earlier story shortening](../plans/rounds/r30-story-skips.md);
+[path-cut scope and play rows](../plans/rounds/r30-mido-path-cut.md).
 
 `--skip-saria-farewell` (app: **Skip Saria's bridge farewell (experimental)**) is off by default.
 It skips both the bridge farewell movie and its animated gift, then gives that location's

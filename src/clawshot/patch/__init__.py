@@ -550,10 +550,9 @@ def make_seed(
     changes += (lacs_guard.changes(romfs),)
     # Copy the finalized reward, not its vanilla item or Richard-only actor choreography.
     changes += (richard_white_dog.changes(),)
-    if settings.skip_deku_tree_story:
-        from clawshot.patch import deku_tree_story
+    from clawshot.patch import deku_tree_story
 
-        changes += (deku_tree_story.changes(),)
+    changes += (deku_tree_story.changes(enabled=settings.skip_deku_tree_story),)
     # Copy the shared receipt only after bag guards and all other receipt finalizers, including LACS.
     if dev_strength_models:
         from clawshot.patch import progressive_models
