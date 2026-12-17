@@ -139,8 +139,82 @@ without granting any missing item. Nothing changes how adult Link plays songs or
 
 The [Song placement and Closed help](../../src/clawshot/app/settings.toml) and
 [guide](../../docs/settings.md#door-of-time-and-returning-to-child) now distinguish the two Doors.
-Still to play: collect a shuffled moat gift other than the Ocarina of Time, open with Fairy alone
-and pull the sword.
+
+### Played follow-up and release evidence — 16 December 2026
+
+**One play on Longshot 4.1.0, `d028fb5b`.** A player started from an unedited child save before
+the drawbridge, saw Zelda escape, received a green rupee at the moat, learned the Song of Time,
+opened the Door and pulled the Master Sword with only the Fairy Ocarina. The played log showed
+the lesson, Door and game data loading from this build. The adult manual save confirmed the
+completed quest, open Door, first pull, Master Sword, Fairy Ocarina equipped and no Ocarina of
+Time acquired. This was a separate play from the edited altar check above, not a full playthrough.
+
+**0.3.14 release note.** The ordinary closed Door now counts either ocarina: compared with the
+build just before this change (`a96ac713`, not 0.3.13), all 50 Defaults seeds kept the same
+placements, progression and hints, while 19 of 50 Recommended seeds moved items and another
+nine changed only hints among those three measures.
+
+In the other **22 Recommended seeds**, the shuffle put the Fairy Ocarina out of reach until
+Link already needed an instrument, so he had to find the Ocarina of Time first. In **19**, Link
+could not reach the Ocarina of Time before his first sword pull: he could open the Door with the
+Fairy Ocarina and leave the other instrument for later. This does not mean the check itself was
+adult-only. In the remaining **nine**, the Ocarina of Time was reachable before the pull but optional.
+
+### Paired comparison
+
+The round orchestrator ran both stages under the gate on 16 December: `a96ac713` before,
+`d028fb5b` after. Stage A (19:28–20:27, six workers) compared the same settings and numbers
+in both builds. Each side had 576 cases plus one repeat per recipe. All 12 repeats per side
+matched apart from timing. Both sides passed every child pull, independent adult return and
+goal check, with no exhausted fills. The same 25 cases needed a retry on each side; **no
+individual attempt count changed**. All 101 ordinary Fairy-only pulls after the change could
+also reach both moat checks as a child.
+
+Counts below exclude repeats. **Changed** counts pairs with different item placements, progression
+spheres or hints, respectively; columns overlap. **Fairy** counts child pulls with the Fairy
+Ocarina after removing all placed Ocarinas of Time. **Needed** counts seeds that could no longer
+be finished after that removal. **Late** means no placed Ocarina of Time was reachable by child
+Link alone, even with the original placements. **Depth** is the sum of progression sphere counts,
+not the number of seeds. A single value means the same result before and after.
+
+| Recipe | Pairs | Changed: items / spheres / hints | Fairy | Needed | Late | Retried | Depth | Changed depth |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Defaults | 50 | 0 / 0 / 0 | 0 → 50 | 50 → 0 | 0 | 1 | 1208 | 0 |
+| Recommended | 50 | 19 / 6 / 28 | 0 → 28 | 50 → 22 | 0 → 19 | 6 | 1148 → 1146 | 4 |
+| Broad | 200 | 0 / 0 / 0 | 105 | 95 | 97 | 4 | 4144 | 0 |
+| QoL | 200 | 0 / 0 / 0 | 98 | 102 | 93 | 2 | 4145 | 0 |
+| Gift | 20 | 8 / 4 / 11 | 0 → 11 | 20 → 9 | 0 → 8 | 2 | 468 → 470 | 3 |
+| CountAnywhere | 8 | 5 / 5 / 6 | 0 → 6 | 8 → 2 | 0 → 5 | 1 | 188 → 176 | 5 |
+| FreeSong | 8 | 5 / 1 / 6 | 0 → 6 | 8 → 2 | 0 → 5 | 1 | 210 | 0 |
+| Owned | 8 | 0 / 0 / 0 | 0 | 8 | 0 | 0 | 195 | 0 |
+| OwnedCount | 8 | 0 / 0 / 0 | 0 | 8 | 0 | 2 | 175 | 0 |
+| SongOnly | 8 | 0 / 0 / 0 | 4 | 4 | 4 | 3 | 177 | 0 |
+| Open | 8 | 0 / 0 / 0 | 5 | 3 | 4 | 3 | 189 | 0 |
+| StartTime | 8 | 0 / 0 / 0 | 0 | 0 | 0 | 0 | 171 | 0 |
+
+**Against the prediction:** no recipe contradicted the expected scope. The prediction concerned
+which settings could change, not an exact number of moved items or retries.
+
+- All 144 ordinary closed cases changed the recorded settings string and first-pull minimum
+  (two to one). This includes Defaults and StartTime even though their items, spheres and hints
+  matched. StartTime already supplies the Ocarina of Time; removing placed copies does not take
+  it away. Defaults still gives it at the moat in normal play.
+- Recommended and all three other ordinary gift shuffles showed changes: Gift keeps songs at
+  lessons, CountAnywhere combines songs anywhere with a three-stone bridge, and FreeSong starts
+  with the Song of Time and free time travel. In Recommended, all six sphere changes were among
+  the 19 changed placements, and all 19 were among the 28 changed hints.
+- All 432 controls matched on every recorded measure apart from timing. Broad, QoL and Open use
+  an open Door; SongOnly keeps its one-instrument minimum. Owned and OwnedCount shuffle dungeon
+  rewards, the latter with a four-medallion bridge. Both kept the two-tier minimum and required
+  the Ocarina of Time in every case.
+
+**Stage B (20:27–20:48, one worker):** four full-output comparisons, each built once before and
+twice after. Every repeat was byte-identical. The Defaults sample changed only `spoiler.json`:
+the effective settings string and the first-pull ocarina minimum. Defaults with a three-stone
+bridge changed those same fields plus all 16 language archives, only the altar message in each.
+The wording and line limits passed; no resource size table changed. The shuffled dungeon reward
+and Song only samples were byte-identical across builds. These four samples do not establish
+byte identity for every seed, or test text wrapping on screen.
 
 ## Earlier wording review
 
