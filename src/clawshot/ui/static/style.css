@@ -1183,9 +1183,11 @@ dialog p {
   scroll-padding-block: 12px;
 }
 .reading .side-panel { display: contents; }
+/* Focus changes between pointer down and up. Resizing help then can clamp the
+   list's scroll position and move the button out from under the pointer. */
 .reading .description-panel {
   grid-area: 3 / 1 / 4 / -1;
-  max-height: min(36vh, 440px);
+  height: min(36vh, 440px);
   padding: 14px 32px;
   border-width: 1px 0;
   box-shadow: none;
@@ -1221,19 +1223,19 @@ dialog p {
   gap: 20px;
   align-items: center;
   padding-block: 8px;
-  min-height: 66px;
+  height: 66px;
   overflow: hidden;
 }
-.reading:not(.expanded) #description-title { max-width: 32ch; margin: 0; }
+.reading:not(.expanded) #description-title,
 .reading:not(.expanded) .description-panel > p {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
-  font-size: 15px;
-  max-width: 120ch;
   margin: 0;
 }
+.reading:not(.expanded) #description-title { max-width: 32ch; line-height: 24px; }
+.reading:not(.expanded) .description-panel > p { font-size: 15px; max-width: 120ch; }
 .reading:not(.expanded) #choice-help,
 .reading:not(.expanded) #description-text:has(+ #description-note:not([hidden])) { display: none; }
 #choice-help { margin-bottom: 0; max-width: 98ch; }
@@ -1294,7 +1296,12 @@ dialog p {
   #generation-bar { grid-template-columns: 1fr; }
   .reading .main-panel { height: auto; }
   .reading .description-panel { padding-inline: 16px; }
-  .reading:not(.expanded) .description-panel { grid-template-columns: 1fr; gap: 5px; }
+  .reading:not(.expanded) .description-panel {
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 5px;
+    height: 116px;
+  }
   #read-more { align-self: start; }
   .reading .key-hints { padding: 8px 12px; }
 }

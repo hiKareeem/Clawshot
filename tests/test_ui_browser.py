@@ -444,6 +444,106 @@ def test_moved_dump_offers_game_files_but_keeps_saved_seeds_available(browser_pa
         playwright.expect(page.locator("#check-dump")).to_be_visible()
 
 
+def test_preset_focus_does_not_steal_the_first_heart_click(browser_page, tmp_path):
+    from clawshot.app.preferences import Preferences
+    from clawshot.ui.server import Application
+
+    page = browser_page
+    page.set_viewport_size({"width": 1440, "height": 1000})
+    app = Application(preferences=Preferences(tmp_path / "paths.json"))
+    name = "Weekend challenge " * 4 + "final"
+    app.call("POST", "save-preset", {"name": name, "values": {"starting_hearts": 3}})
+    with running_server(app) as server:
+        page.goto(server.origin + server.prefix + "#settings")
+        page.locator("#release-consent-no").click()
+        row = page.locator(".saved-preset")
+        with page.expect_response("**/api/load-preset") as loaded:
+            row.locator(".saved-preset-load").click()
+        assert loaded.value.ok
+        hearts = page.locator("#setting-starting_hearts")
+        playwright.expect(hearts).to_have_value("3")
+        inventory = page.locator('[data-fold="Starting inventory"] > summary')
+        # The fold is also near the scroll limit. Isolate the mouse transition under test.
+        inventory.press("Enter")
+        increase = page.get_by_role("button", name="Increase Extra starting hearts")
+        playwright.expect(increase).to_be_visible()
+        overwrite = row.get_by_role("button", name=re.compile("^Overwrite preset"))
+        overwrite.click()
+        with page.expect_response("**/api/save-preset") as saved:
+            page.locator("#preset-confirm-yes").click()
+        assert saved.value.ok
+        playwright.expect(overwrite).to_be_focused()
+
+        # Scroll without changing focus. A locator click could scroll again or retry a moving target.
+        panel = page.locator(".main-panel")
+        panel.evaluate("el => el.scrollTop = el.scrollHeight")
+        playwright.expect(increase).to_be_in_viewport(ratio=1)
+        box = increase.bounding_box()
+        page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        playwright.expect(page.locator("#description-title")).to_have_text(name)
+        requests = []
+
+        def record_edit(request):
+            if request.url.endswith("/api/settings"):
+                requests.append(request.post_data_json["values"]["starting_hearts"])
+
+        page.on("request", record_edit)
+        page.mouse.down()
+        page.mouse.up()
+        assert hearts.input_value() == "4", requests
+        playwright.expect(inventory).to_contain_text("4 extra hearts")
+        assert requests == [4]
+
+
+def test_reading_strip_keeps_end_of_list_steady_across_help_lengths(browser_page, tmp_path):
+    from copy import deepcopy
+
+    from clawshot.app.preferences import Preferences
+    from clawshot.ui.server import Application
+
+    page = browser_page
+    with running_server(Application(preferences=Preferences(tmp_path / "paths.json"))) as server:
+        data = deepcopy(server.app.call("GET", "schema", {}))
+        fields = {row["key"]: row for row in data["schema"]}
+        fields["starting_hearts"].update(help="Short hint.", note="")
+        fields["starting_full_wallet"].update(
+            label="Start with enough rupees to fill the first wallet", help="Longer wallet hint. " * 20, note=""
+        )
+        page.route("**/api/schema", lambda route: route.fulfill(json=data))
+        page.goto(server.origin + server.prefix + "#settings")
+        page.locator("#release-consent-no").click()
+        page.locator('[data-fold="Starting inventory"] > summary').click()
+        plus = page.get_by_role("button", name="Increase Extra starting hearts")
+        wallet = page.locator('[data-setting="starting_full_wallet"] [role="switch"]')
+        strip = page.locator("#description")
+        hint = page.locator("#description-text")
+        for width, height in ((1440, 1000), (1280, 720), (620, 720)):
+            page.set_viewport_size({"width": width, "height": height})
+            for expanded in (False, True):
+                plus.focus()
+                if expanded:
+                    page.keyboard.press("F1")
+                    plus.focus()
+                panel = page.locator("html" if width <= 700 else ".main-panel")
+                panel.evaluate("el => el.scrollTop = el.scrollHeight")
+                assert panel.evaluate("el => el.scrollTop > 0 && el.scrollHeight - el.clientHeight - el.scrollTop < 1")
+                short = hint.bounding_box()["height"]
+                reserved = strip.bounding_box()["height"]
+                position = plus.bounding_box()["y"]
+                page.keyboard.press("Tab")
+                playwright.expect(wallet).to_be_focused()
+                if not expanded:
+                    assert hint.bounding_box()["height"] == pytest.approx(2 * short, abs=1)
+                assert strip.bounding_box()["height"] == reserved
+                assert plus.bounding_box()["y"] == position
+                page.keyboard.press("Shift+Tab")
+                playwright.expect(plus).to_be_focused()
+                assert strip.bounding_box()["height"] == reserved
+                assert plus.bounding_box()["y"] == position
+                if expanded:
+                    page.keyboard.press("Escape")
+
+
 def test_reading_strip_keeps_help_and_correction_at_the_keyboard_target(browser_page, tmp_path):
     from copy import deepcopy
 
