@@ -816,9 +816,9 @@ repeated after Save and Continue. On the closed-forest save the bridge farewell 
 second was not a fresh open-forest playthrough. The cut does not change
 Mido's schedules. The first Hyrule Field owl meeting after this cut has not been played.
 These visits don't establish what happens with Skip cinematics on.
-With this option off, the path conversation is unchanged. Before this path cut existed, Kareem played with the option
-on: once, after Link had already visited Zelda while the forest was still closed, Mido spoke
-from off screen. The cause is unknown.
+With this option off, the path conversation is unchanged. Before the cut, with the option on, Mido
+once spoke from off screen on a save where Link had already visited Zelda but the forest was still
+closed. The cause is unknown.
 [Earlier story shortening](../plans/rounds/r30-story-skips.md);
 [path-cut scope and play rows](../plans/rounds/r30-mido-path-cut.md).
 
