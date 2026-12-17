@@ -142,6 +142,21 @@ gated by the same-revision proof. The completed native proof and prepared
 packet are recorded below; the earlier offline checks are not substituted
 for either result.
 
+## Played results
+
+**16 December 2026 · Longshot 4.1.0 · `81d1ea46` (merged in `589e0ebf`).**
+With Skip cinematics off, a player saw a short fade instead of the
+conversation with Mido, Saria and Navi on the path back to the village.
+
+- **Kept Mido, closed forest:** Mido's later lines, the bridge farewell and
+  the reward still worked.
+- **Early Zelda, open forest:** on a continued save after visiting Zelda,
+  Mido started at the Deku Tree and his later talk still worked.
+
+The conversation did not repeat after Continue on either visit. Neither
+was a fresh open-forest start or a first Hyrule Field owl meeting. The
+reports and saved progress survive, but the two game logs do not.
+
 ## Selected private hand rows — 9 minutes; first owl left unplayed
 
 All rows use private copied profiles and saves, Longshot's
@@ -184,6 +199,8 @@ unplayed first-Field-owl sentence visible. No seed build, dump test,
 staging, boot or play was performed for this text change.
 
 ## Native proof and prepared hand rows
+
+This records preparation only. See [Played results](#played-results) for the later visits.
 
 The maintainer completed the native proof on
 `81d1ea46e055382a5f74fb784eebeeecf2fbb2cb` against base

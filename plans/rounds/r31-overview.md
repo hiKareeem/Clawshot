@@ -8,6 +8,12 @@ layout, and the two private pickup experiments carried on. No release date is se
 
 ## Lineup
 
+This is the opening plan. For the later results on Longshot 4.1.0, see the
+[forest path](r30-mido-path-cut.md#played-results) and [child trade](r31-trade-cucco.md#played-results)
+on 16 December, then [Play and tracking](r31-app-ux.md#played-results) and
+[reopening the last seed](r31-app-remember.md#played-results) on 17 December.
+Only child trade became available.
+
 | Track | Branch | What it does for the player | Kareem's play |
 |---|---|---|---|
 | Path conversation cut | `r30/mido-path-cut` | With "Shorten the Great Deku Tree's story after Gohma" on, the Mido, Saria and Navi conversation on the way out of the forest no longer plays. Cut only: Mido's schedule is not changed. Written and reviewed, not played. | 3 rows, about 14 minutes |

@@ -1,6 +1,7 @@
 # Round 31 — Remember Checks and optionally reopen Tracker
 
-**Built, not played.** App only: no generator, patch, pack, data or version change.
+**At the time of the original plan: built, not played.** See [Played results](#played-results)
+for the later app check. App only: no generator, patch, pack, data or version change.
 
 ## Decisions and behaviour
 
@@ -120,3 +121,13 @@ Use a same-version seed with saved progress and working in-logic checks. No game
    same link should follow it. Leave reopening on or turn it off as preferred.
 
 Keep both restarts; drop the optional OBS look first if short on time.
+
+## Played results
+
+**Reopen the last seed · 17 December 2026 · Longshot 4.1.0 · `891446a9` (after `f3dee6a3`).**
+With reopening enabled, the player restarted Clawshot with a sample seed, a chosen save folder
+and a specific slot. The checklist also asked whether **Open checks** and **Hide finished areas**
+came back. The player reported “everything worked as expected” for [both app checks](r31-app-ux.md#played-results)
+together. The saved choices and restart on Tracker were confirmed separately, not the appearance
+of Checks after restarting. This did not cover every filter, folded areas or both restarts in the
+earlier plan.
