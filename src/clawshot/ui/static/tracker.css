@@ -136,7 +136,7 @@ body.tracker-transparent, body.tracker-transparent .tracker-cell { background: t
   .expanded:has(#checks:not([hidden])) .description-panel {
     grid-area: 2 / 3;
     align-self: stretch;
-    max-height: none;
+    height: auto;
     min-height: 0;
     padding: 20px;
     border-width: 0 0 0 1px;
