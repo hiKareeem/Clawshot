@@ -41,13 +41,14 @@
 <section id="track">
 <h2>Start tracking</h2>
 <ol class="steps">
-<li>Generate a seed, or choose <strong>View seed</strong> under <strong>My seeds</strong>.</li>
-<li>Open <strong>Tracker</strong> and choose <strong>Use selected seed</strong>. Or choose the seed’s output folder and press <strong>Track seed</strong>.</li>
-<li>Leave <strong>Save folder</strong> empty for saves made through Clawshot’s Play. For manual loading or an emulator, choose the save folder that run actually uses.</li>
-<li>Save in the game. The tracker refreshes about once a second. Use <strong>Newest saved slot</strong> to follow saves, or pin a slot yourself.</li>
+<li>Choose <strong>Select and track</strong> after making a seed or in <strong>My seeds</strong>. <strong>Play</strong> also switches <strong>Tracker</strong>, <strong>Checks</strong> and OBS to that seed. Making a seed alone does not switch them.</li>
+<li>For a seed saved elsewhere, open <strong>App settings → Tracker &amp; saves</strong>, choose its output folder and press <strong>Track seed</strong>.</li>
+<li>Under <strong>App settings → Tracker &amp; saves</strong>, leave <strong>Save folder</strong> empty for saves made through Clawshot’s Play. For manual loading or an emulator, choose the save folder that run actually uses.</li>
+<li>Open <strong>Tracker</strong> and save in the game. The tracker refreshes about once a second. Use <strong>Newest saved slot</strong> to follow saves, or pin a slot yourself.</li>
 </ol>
 <p>Before the first save, <strong>No save loaded yet</strong> is expected. A <strong>?</strong> means unknown, not zero. For Ruto’s Letter, use Save and Continue and follow Newest saved slot; restarting Clawshot cannot reveal an unsaved pickup.</p>
 <p>Confirm you selected the right seed and save. A save does not reliably identify its seed; similar inventory is not proof they match. Tracking does not change your game files or saves. Manual marks are stored separately.</p>
+<p>To return here after a restart, turn on <strong>Reopen my last seed when Clawshot starts</strong> under <strong>App settings → Startup</strong>. It is off by default. It keeps the same seed, save folder and slot choice without starting the game or turning on spoilers. Seed settings still starts on Recommended.</p>
 </section>
 <section id="keys">
 <h2>Held is not found</h2>
@@ -63,7 +64,7 @@
 </section>
 <section id="marks">
 <h2>What the check marks mean</h2>
-<p>A <strong>check</strong> is one place you can collect a reward. Open <strong>Checks</strong> and point at one, or move to it with the up/down keys, to read its route and state. Unvisited shuffled rewards stay hidden by default; vanilla pick-ups show their usual item.</p>
+<p>A <strong>check</strong> is one place you can collect a reward. Open <strong>Checks</strong> and point at one, or move to it with the up/down keys, for directions. Choose <strong>Check details</strong> or press <strong>F1</strong> for its route and state. Unvisited shuffled rewards stay hidden by default; vanilla pick-ups show their usual item.</p>
 <figure class="app-shot">
 <a href="images/app-checks.png">
 <picture>
@@ -122,7 +123,7 @@
 <h2>Put the inventory on stream</h2>
 <ol>
 <li>Keep Clawshot running and tracking the right seed and save.</li>
-<li>Choose the OBS sections and layout, then <strong>Copy URL</strong>.</li>
+<li>Open <strong>App settings → OBS</strong>, choose the sections and layout, then <strong>Copy URL</strong>.</li>
 <li>Add an OBS <strong>Browser Source</strong> on the same computer and paste that URL. Check the picture before streaming.</li>
 </ol>
 <p>The OBS view shows inventory and counts, not check names, hidden locations, entrance connections or manual marks. It does not show the app’s warnings: check those in Tracker.</p>
