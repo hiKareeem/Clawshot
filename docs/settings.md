@@ -247,15 +247,26 @@ The legacy labels **Deku Nuts (5)** and **Deku Stick (1)** each deliver the nati
 Scrub Business Seed is not an ammo bundle or N64 Magic Bean: the played pickup added one seed; using it
 without buying anything **does not consume it**, which is native behavior.
 
-**Picking up ammunition and rupees again.** At the three floor kinds (`BossHeart`, `Freestanding`, `Rupee`) a
-bundle of arrows, bombs, Bombchus, nuts, sticks or seeds and a rupee behave as the game's own loose pickup of that
-item: the get plays on the first pickup, a later one shows only the message at the screen's edge and adds the amount.
-With the container full it is still collected and the check counts; nothing is added. At a Gold Skulltula every
-reward plays its get on every pickup, Bombchus the full hold-up: a reward there closes its Skulltula only through
-that get (without it the item was granted and the Skulltula came back). An empty Bottle and a Bottle with Milk can
-be at the three floor kinds; a bottle picked up with every bottle slot owned is collected and lost. Played by
-BBender on Longshot 4.1.0, 10 to 16 December 2026, not for every item and spot
-([record](../plans/world-pickups.md#runs-wp35-and-wp36-plan-133-and-138-played-by-bbender-on-longshot-410-2026-12-10-11-and-15)).
+**Bottles on the ground.** Turn on **Gifts and songs** to mix three empty bottles and one bottle of milk
+into the shuffle. They can replace boss hearts, loose Heart Pieces or loose rupees if you shuffle those spots.
+**Recommended** already shuffles gifts and boss hearts. **Defaults** shuffles chests only. Ruto's Letter
+stays at its own spot. If you already own all five bottle slots, an extra bottle disappears and the tracker
+still marks the spot collected. An ordinary seed has no sixth bottle.
+
+**Picking up ammunition and rupees again.** The spot decides how to collect the reward: press the pick-up
+button at a heart, or walk into a loose rupee's replacement or fetch it. The game decides what you see next.
+Picking up the same ammo again may show just the count, or you may get the item card again.
+At the Kokiri Forest pool, fetching the second bundle of Deku Nuts with the Boomerang gave another card.
+Walking into the second bundle on another run showed just the count. The runs also differed in when the
+player saved, so the Boomerang may not be the reason. With a full Bomb Bag the bombs still disappeared
+and the count stayed at 30. After saving and reloading, all three spots were empty.
+
+**Gold Skulltulas are different.** They keep the full pickup each time, even for a repeat, so the spider
+stays defeated. This rule also covers full bags, not yet checked in play at a spider. Two ranch Skulltulas
+gave five Bombchus each with two full hold-ups. Other checks on Longshot 4.1.0 included an empty bottle
+at King Dodongo's heart and milk at the ranch Heart Piece. Both spots stayed empty after reloading, and
+drinking the milk left half a bottle. [Pickup checks and limits](../plans/rounds/r31-pr51.md#row-30-wp51-king--17-december-2026)
+and [earlier runs](../plans/world-pickups.md#played-rows).
 
 **Excluded at Skulltulas:** songs unless `--songs anywhere`; progressive copies and their fixed tiers; keys, maps and
 compasses; every `Buy*`/shop-stock item (including refills and bottle contents); trade items; and Gerudo Pass
@@ -342,9 +353,9 @@ each of the fifteen at a Rupee spot; Kokiri Sword, Din's Fire, Light Arrows and 
 and Lenses of Truth, Ice Arrows, Nayru's Love and Zora Tunic at boss hearts. Other newly admitted item/kind pairs are inferred, not individually played ([played rows and limits](../plans/world-pickups.md#played-rows)).
 
 The three floor kinds also hold ordinary ammo and two capacity upgrades: **Arrows (5), Arrows (10), Bombs (5), Bombchus (5),
-Deku Nuts (5), Deku Stick (1), Deku Nut Capacity and Deku Stick Capacity**. Ammo keeps its usual small get; Bombchus show the
-full get the first time and the small one afterwards, like the game's own Bombchu drop; the capacity upgrades show the full get.
-A bundle found with its container full is still picked up, the spot is used up and nothing is added. Arrows and sticks are never
+Deku Nuts (5), Deku Stick (1), Deku Nut Capacity and Deku Stick Capacity**. Despite their names, the nut and stick
+bundles each give three. The capacity upgrades show the full pickup. Full bags need care: a spot can be used
+up without adding ammo, as seen with arrows and bombs. Arrows and sticks are never
 placed at a floor spot that can be reached before their container (a stick picked up without a stick bag would be lost); bombs and
 Bombchus need a Bomb Bag (D25); nuts need nothing. A player collected these rewards on Longshot 4.1.0 (2026-12-09): Bombs (5), Bombchus (5),
 Deku Nuts (5) and Deku Stick (1) at rupee spots; Arrows (10), Bombchus (5) and the red rupee at a floor Heart Piece; Bombs (5) and

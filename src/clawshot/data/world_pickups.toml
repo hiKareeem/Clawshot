@@ -733,6 +733,8 @@ admitted.Rupee = "BBender, WP13 PASS, 2026-12-03, Longshot 3.2.0: KF Waterfall L
 # only, or progressive): Bombs (10)/(20), Arrows (30), Deku Seeds, Deku Nuts (10), Bombchus (10)/(20), the bags,
 # quivers and bullet bags. ---
 
+# WP31 describes the earlier bundle builds, not a guarantee about repeat presentation after W67.
+# For repeats see WP35/36 in plans/world-pickups.md and rows 32 and 40 in plans/rounds/r31-pr51.md.
 [items."Arrows (5)"]
 actor = "Obj_ArrowBundle_Medium"
 grant = "bundle"
