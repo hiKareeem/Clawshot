@@ -193,9 +193,10 @@ quick-select sorts were not reported separately. Every non-Boomerang prize here 
 game files, not play at this chest. Songs, ocarinas, spells, Ice Arrows and Light Arrows can appear
 when the chosen settings already let them shuffle. The Lens cannot be its own prize in a
 generated seed: logic needs it to reach this check. Fire Arrows stay at their native source.
-In this build the prize can never be a progressive Hookshot, strength, scale, wallet, Bomb Bag,
-Bow, Slingshot or magic upgrade, nor a dungeon key or key ring, boss key, map, compass or
-Fortress jail key. Those need extra work for this prize: a limit of this build, not of the game.
+In this build the prize cannot be the Hookshot or Longshot, Bow or quiver, Slingshot or bullet bag,
+Bomb Bag, or any strength, scale, wallet or magic-meter upgrade. That includes the first item in
+each set, in Defaults and Recommended too. Dungeon keys or key rings, boss keys, maps, compasses
+and Fortress jail keys are also held here. This is a limit of this build, not of the game.
 Other destination restrictions still apply. The tracker reads the native first-win state,
 not possession of the reward or the ordinary chest-open flag.
 

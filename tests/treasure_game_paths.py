@@ -1,4 +1,4 @@
-"""Argument-aware EVFL graph reading, not engine execution or a stock-commit simulation."""
+"""Argument-aware EVFL reachability unions, not engine execution or dominance proofs."""
 
 from dataclasses import dataclass, field
 
@@ -32,8 +32,10 @@ class Trace:
 def read_paths(charts, name, entry, arguments, choose, *, opaque=()):
     """Expand calls and forks, binding only explicitly passed arguments.
 
-    Unknown query results conservatively expand every listed branch. Explicitly
-    listed external presentation/NPC interfaces are recorded, not simulated.
+    Unknown query results conservatively expand every listed branch. The returned
+    actions are a reachability union: their visit order proves neither co-occurrence
+    on one path nor grant-before-clear ordering, including across parallel arms.
+    Listed external presentation/NPC interfaces are recorded, not simulated.
     A missing argument remains symbolic so a downstream payload assertion fails.
     """
     result = Trace()
@@ -83,7 +85,7 @@ def read_paths(charts, name, entry, arguments, choose, *, opaque=()):
 
 
 def assert_receipt(trace, pouch, actor, *, minigame):
-    """A connected wrapper/core/grant certificate, including resolved payload and receipt flags."""
+    """Check reachable wrapper/core/grant bindings, not joint paths or acquisition order."""
     wrappers = [c for c in trace.calls if c.flow == pouch and c.entry.startswith("GetPouchContentByActorNameFor")]
     expected = "GetPouchContentByActorNameFor" + ("TreasureBox" if minigame else "ShowPickUpWindow")
     assert [(c.entry, c.params.get("ActorName")) for c in wrappers] == [(expected, actor)], wrappers

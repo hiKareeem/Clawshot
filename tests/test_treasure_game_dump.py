@@ -135,8 +135,8 @@ def test_only_the_prize_win_reaches_the_saved_clear_writer_not_room_or_loss_path
         and a.params.get("GameDataName") == tcg.COLLECTED
     ]
     if win:
-        grant = assert_receipt(trace, keys.POUCH, "Item_Boomerang", minigame=True)
+        assert_receipt(trace, keys.POUCH, "Item_Boomerang", minigame=True)
         assert len(writes) == 1 and writes[0].params["Value"] is True, writes
-        assert trace.actions.index(grant) < trace.actions.index(writes[0])
+        # Reachability only: DFS visit order cannot prove that grant dominates clear.
     else:
         assert not writes, (entry, writes)
