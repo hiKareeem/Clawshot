@@ -1,3 +1,4 @@
 [locations."Market Treasure Chest Game Reward"]
-keep_vanilla = "D17: reward joins shuffle only after its contents-swap in-game test; no passing test recorded yet"
-source = "decisions.md D17; r3-census.md Treasure Chest Game test remains pending"
+rule = "can_use(Lens_of_Truth)"
+was = "(Small_Key_Treasure_Chest_Game, 6)"
+source = "D17, Kareem 2026-12-18; plans/rounds/r31-tcg-first-prize.md. Native MiniGame_SequentialChoiceTreasure sells the first session key for 10 rupees, then five room key choices reach the prize; MiniGame_SmallKeyNum is unsaved and consumed by locks, not six permanent inventory keys. A usable Lens (including magic capacity) proves the choices, never guesses. Child/night/Time Flows are the region's entry rule. The native 200-rupee starting wallet covers the fee; like other affordable purchases, logic does not track the current rupee balance."

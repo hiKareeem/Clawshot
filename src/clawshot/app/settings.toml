@@ -346,7 +346,7 @@ useless = "Useless hints"
 # plans/03-game-data.md sections 19, 21, 23, 34, 36, 40.
 # Check totals come from generation, not duplicated metadata that goes stale with new checks.
 [shuffle.choice_help]
-Chest = "Shuffle ordinary chests, even small ones that can hold big rewards. Trap chests and the Treasure Chest Game's ordinary boxes stay the same."
+Chest = "Shuffle ordinary chests and the Treasure Chest Game's first prize. Play as child Link at night with the Lens, magic and 10 rupees. The Lens preview and owner still say Piece of Heart. Trap chests, the game's ten room boxes and later red-rupee prize stay native."
 Shop = "Shuffle stock in ordinary shops. Shop supplies stay on shelves, and mask loans don't change."
 Gift = "Shuffle gifts and songs from characters, including Great Fairies, frogs, minigames and both tunic gifts. Shuffle chests too for a chance to find items like the Light Arrows there. Some gifts stay fixed, and not every gift or replacement has been tried in play."
 Scrub = "Shuffle one-time Deku Scrub purchases. A fixed fee also changes the summoned scrub's prices, not its stock. Not every reward is confirmed at both ages."

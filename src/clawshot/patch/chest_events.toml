@@ -188,3 +188,9 @@ flow = "SageOfWater:IceCavern_WaterSerenade"
 patch = "keep"
 does = "the big-chest event, then Dm_MelodyGet_Water (Sheik teaches the Serenade of Water), sets SageOfWater_GetWaterSerenade, and challenge SageOfWater step Step04 or Step05"
 story_state = "retained wrapper: SageOfWater/Event60 grants the chest ContentName; Event281/283 plays Dm_MelodyGet_Water (song check C15/Event29, shared play-along at Event14), Event284/285 sets SageOfWater_GetWaterSerenade, Event282/280 advances Step04/Step05. Gift shuffle owns the song step, not the chest patch"
+
+[event.MiniGame_ChoiceTreasure_OpenClearTreasureBox]
+flow = "MiniGame_SequentialChoiceTreasure:MiniGame_SequentialChoiceTreasure_OpenClearTreasureBox"
+patch = "keep"
+does = "the minigame treasure-box get, then the native first-win state; keeps the later red-rupee prize separate"
+story_state = "retained wrapper: MiniGame_ChoiceTreasure_IsClear records the first win. Only the first prize's Drop__DropActor changes; the Lens preview, owner dialogue, room keys and repeat payout remain native. Source-bound progressive selection and dungeon-target grants stay excluded."

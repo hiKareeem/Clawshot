@@ -179,9 +179,27 @@ Point at a card for its description. A large reward in a small chest worked in p
 the Treasure Chest Game's ordinary boxes stay unchanged. For the Kokiri Shop price and purchase checks,
 see [Shops and scrub prices](#shops-and-scrub-prices).
 
+**Treasure Chest Game: first prize.** Chest shuffle includes only the first prize, in both
+**Defaults** and **Recommended**. Reach Castle Town Market as child Link at night after time can
+flow; bring a usable Lens, magic and 10 rupees. Logic follows the Lens-revealed key choices,
+never lucky guesses or six permanent keys. The starting wallet covers the fee; the logic assumes
+you can gather the rupees, not that your current balance is already enough.
+
+The Lens preview and the owner's line still promise a Piece of Heart; the opened chest gives
+its assigned reward, and hints and the tracker name that reward. A Boomerang was obtained, used
+and kept after reload on Longshot 4.1.0. The repeat game refused another entry, so its payout was
+not played; the two quick-select sorts were not reported separately. No other replacement
+family is certified by that play. Songs, ocarinas, spells, the Lens and magic arrows can appear
+when the chosen settings already let them shuffle. In this build the prize can never be a
+progressive Hookshot, strength, scale, wallet, Bomb Bag, Bow, Slingshot or magic upgrade,
+nor a dungeon key, boss key, map, compass or Fortress jail key. Those need extra work for
+this prize: a limit of this build, not of the game. Other destination restrictions still apply.
+The tracker reads
+the native first-win state, not possession of the reward or the ordinary chest-open flag.
+
 | Kind | Scope and acceptance |
 |---|---|
-| `Chest` | 178 of 184 ordinary chests; changed chest grants work in game. Includes the played bridge bean, ranch Hookshot, late windmill Longshot, Field/Lake, four-torch Lake grotto, Valley grottos, Fortress underground, Fountain scarecrow and Well hidden-hole routes. Goron City's sign-puzzle platform is reached and left with the adult's short Hookshot (tested on Longshot 3.2.0); its Time Block is absent. The Well requires the Lens conservatively. Duplicate/failure copies and repeat chests stay unchanged. Treasure Chest Game reward swap is built but untested and held; its 11 game boxes stay unchanged. |
+| `Chest` | 178 of 184 ordinary chests plus the Treasure Chest Game's first prize: 179 shuffled chest checks. Changed chest grants work in game. Includes the played bridge bean, ranch Hookshot, late windmill Longshot, Field/Lake, four-torch Lake grotto, Valley grottos, Fortress underground, Fountain scarecrow and Well hidden-hole routes. Goron City's sign-puzzle platform is reached and left with the adult's short Hookshot (tested on Longshot 3.2.0); its Time Block is absent. The Well requires the Lens conservatively. Duplicate/failure copies and repeat chests stay unchanged. The Treasure Chest Game's ten room boxes, keys and later red-rupee prize stay native. |
 | `Shop` | Ordinary shop shelves, native-display items only; slot swaps, restock and Castle Town purchases have in-game evidence. Bought goods (refills, ammo, Bombchus, bottle contents, hearts and magic jars) go only to shop shelves in every seed; no setting moves one to a chest, gift, scrub, floor pickup or Skulltula. Mask loans stay unchanged. |
 | `Gift` | Eligible NPC and song gifts, including Great Fairies, Kokiri shopkeeper, the adult Rolling Goron's and King Zora's tunic gifts, all seven frog checks, and the first paid item from Medigoron, Granny and the Wasteland carpet seller. These families have in-game evidence, not every individual swap. The shopkeeper's late window passed. See the remaining held checks below. |
 | `Scrub` | Four kinds of one-time Deku Scrub sale. Repeat stock is not shuffled. The adult Mirror Shield purchase that previously froze now finishes; other item/age combinations are not all played. |
