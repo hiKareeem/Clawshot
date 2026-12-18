@@ -49,7 +49,7 @@ Reading `data/world/world.toml:88–110,189–192`, `generate/fill.py:764–813,
 | Slingshot/bullet bag | Yes | Yes | No additional setting; existing pool/rules |
 | Magic | Yes | Yes | Magic is already needed for the Lens route |
 
-## Proposed hand rows — not yet built or played
+## Hand rows — four prepared, none played
 
 All five use private child Market/lobby starts, night, Lens and 240 MP, 99 rupees, first prize not won and all twelve game boxes closed. No orphan button/shortcut is allowed. Private edited starts list every typed edit; no real save is altered. Each row is about **6 minutes**, **30 minutes total** if all are chosen. They use the public path, model experiment off, on Longshot 4.1.0/game 1.1.1. Native room choices and the paid entry remain intact.
 
@@ -73,7 +73,7 @@ The representative choices cannot certify all eight sets individually. One row p
 - Invented flowcharts pass through the real serialized kept-event progressive compiler, shared bag and keep-Time finalizers, and optionally the separate private model compiler. Each ownership subset, capped case, MP-first state, mandatory base, missing/higher companion bag and delayed unrelated grant is exercised.
 - Executed synthetic branches assert grant before native win/cleanup. The native reader remains a reachability union, **not** a stock-commit or grant-before-clear dominance proof.
 - Original source events/registrations, native repeat and room/loss handlers, unrequested source bytes and ordinary progressive callers are protected. Request ordering is deterministic. Tracker first-win collection is checked with all eight family rewards, independently of misleading inventory/chest-open flags.
-- The maintainer's native file compiles the real first-prize source for each family, validates the final fixed payload/receipt flags for ownership subsets, checks source registrations, source-prefix preservation and an inverse of only the first actor's content/event fields. It separately executes the finalized pouch's target/stock guard after the native UI handoff, requiring Small before weapon only with no bag; existing Small/Medium/Large bags are preserved without another companion. UI effects and engine stock commits are not simulated. The optional model pass has a separate native witness. No native case is run by this track.
+- The maintainer's native file compiles the real first-prize source for each family, validates the final fixed payload/receipt flags for ownership subsets, checks source registrations, source-prefix preservation and an inverse of only the first actor's content/event fields. It separately executes the finalized pouch's target/stock guard after the native UI handoff, requiring Small before weapon only with no bag; existing Small/Medium/Large bags are preserved without another companion. UI effects and engine stock commits are not simulated. The optional model pass has a separate native witness. Maintainer-run results are recorded below.
 - The Market Banc chest footprint and its Door composition supplement are separable from the lift. The minigame flow's progressive/model owners and the existing native flow-pair recipe explicitly exercise that new source.
 
 ## Verification and release status
@@ -82,4 +82,31 @@ Final focused synthetic verification passed **317 tests**: 73 source-execution/s
 
 The final choice-policy and row-wording correction passed **90 focused tests**: 78 source/serialization/guard cases, 9 writer audits and 3 player-wording cases. Five pure policy cases retain the native Lens-owned answer, model only companion-bag stocks and leave unmodeled stock queries conservative. Ruff formatting and lint remained green. No product source changed after the 317-case caller matrix.
 
-The nine new native cases are written, not run. No native tier, seed build, packet build, staging, boot or game has been run for this lift. The five proposed rows have not been prepared or played. 0.3.15 waits for the accepted lift and Kareem's selected hand checks; this record does not admit an unplayed shape by implication.
+### Maintainer-run native verification — passed
+
+On 18 December 2026, the maintainer ran the pinned `12bed842a537cea4d4860514c4962234df949d43` native tier serially: the nine progressive-source cases and ten first-prize cases **passed, 19 passed / 0 skipped**. The run took about 80 seconds, from 17:07:46 to 17:09:08. Its final receipt was:
+
+```text
+NATIVE PASS 19 passed 0 skipped
+```
+
+This verifies the native-file transformations and compiled-graph assertions described above, not loaded-game behaviour, stock-commit timing or hand play.
+
+### Private hand inputs — built, not staged or booted
+
+The maintainer then prepared the four chosen private inputs on the same pinned code, from 17:09:09 to 17:14:20. Each uses the public writers with the model experiment off; the isolated diagnostic spec retains the original prize rule. The private inputs and staging instructions were produced. Individual seed preparation times:
+
+| Hand input | Preparation seconds |
+|---|---:|
+| TCG-MAGIC | 67.4 |
+| TCG-BOMB | 80.8 |
+| TCG-SLING | 67.2 |
+| TCG-PLAIN — Wallet | 70.9 |
+
+The final receipt was:
+
+```text
+PREPARE PASS TCG-PROGRESSIVES 4/5 rows verified; PUBLIC WRITERS; NOT STAGED OR BOOTED
+```
+
+These are built private diagnostic inputs, not an additional whole-seed beatability proof. None of the four is staged, boot-checked or played yet. **Strength remains unbuilt pending Kareem's choice.** Its shape is not admitted as played by the other four. 0.3.15 still waits for the accepted lift and Kareem's selected hand checks; the native and build passes do not replace them.
