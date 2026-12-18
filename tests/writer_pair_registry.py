@@ -51,7 +51,7 @@ FILES = {
     "Banc/KokiriForest/KokiriForest_Child_Dynamic.bcett.byml.zs": ("chests", "rupees"),
     "Banc/KokiriForest/KokiriForest_Child_Static.bcett.byml.zs": ("chests", "saria_farewell", "shops", "tokens"),
     "Banc/LostWood/LostWood_Adult_Static.bcett.byml.zs": ("tokens", "trade"),
-    "Banc/Market/Market_Child_Static.bcett.byml.zs": ("door", "shops", "tokens"),
+    "Banc/Market/Market_Child_Static.bcett.byml.zs": ("chests", "door", "shops", "tokens"),
     "Banc/SacredForestMeadow/SacredForestMeadow_Adult_Static.bcett.byml.zs": ("chests", "entrances", "tokens"),
     "Banc/SacredForestMeadow/SacredForestMeadow_Child_Static.bcett.byml.zs": ("chests", "entrances"),
     "Banc/ShadowTemple/ShadowTemple_Static.bcett.byml.zs": ("drops", "chests", "tokens"),
@@ -294,6 +294,10 @@ BASELINE_TESTS = {
     ): "tests/test_big_poe_lines_dump.py::test_collector_count_and_non_bottle_reward_name_compose_in_every_language",
     (
         "chests",
+        "door",
+    ): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    (
+        "chests",
         "longshot_vines",
     ): "tests/test_longshot_vines.py::test_common_writer_keeps_chest_and_other_dynamic_edits",
     (
@@ -444,6 +448,10 @@ BASELINE_TESTS = {
 }
 
 COMPOSITION_TESTS = {
+    (
+        "chests",
+        "door",
+    ): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
     (
         "bags",
         "pedestal_window",

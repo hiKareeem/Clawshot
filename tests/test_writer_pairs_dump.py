@@ -13,6 +13,7 @@ from test_songs import users_snapshot
 from writer_pair_registry import EXCLUSIVE_FILE_PAIRS, FILES, FLOW_PROFILE_OTHER_WITNESSES
 from writer_pair_support import assert_handin_order, preserve_edits, reaches, snapshot
 
+from clawshot import treasure_game as tcg
 from clawshot.census import definitions
 from clawshot.census.gifts import FLOW_VERSIONS, flow_files, reachable, scan_gifts
 from clawshot.census.hints import stone_labels
@@ -1002,6 +1003,20 @@ def test_banc_writers_preserve_every_other_actors_native_edit(romfs, native_cens
                 event,
             )
         )
+    prize = next(source for source in sources if source.id == tcg.FIRST_HASH)
+    changes.append(
+        ChestChange(
+            tcg.FIRST_PRIZE,
+            prize.id,
+            tcg.FIRST_PRIZE,
+            prize.files,
+            prize.actor,
+            "Rupees (20)",
+            prize.vanilla_item,
+            "Obj_Rupee_Red",
+            kept_event=events[tcg.EVENT],
+        )
+    )
     plan = Plan(changes, [], [])
 
     def chest_transform(path):
