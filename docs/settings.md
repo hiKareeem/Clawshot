@@ -193,10 +193,12 @@ quick-select sorts were not reported separately. Every non-Boomerang prize here 
 game files, not play at this chest. Songs, ocarinas, spells, Ice Arrows and Light Arrows can appear
 when the chosen settings already let them shuffle. The Lens cannot be its own prize in a
 generated seed: logic needs it to reach this check. Fire Arrows stay at their native source.
-The eight progressive equipment sets can also appear here under the same pool and logic rules
-as ordinary chests: Hookshot/Longshot, strength, scales, wallets, Bomb Bags, Bow/quivers,
-Slingshot/bullet bags and magic meters. The usable-Lens rule still needs magic before this prize.
-These progressive minigame receipts are not yet played; the separate
+The eight upgrade sets are allowed here under the existing pool and logic rules: Hookshot/Longshot,
+strength, scales, wallets, Bomb Bags, Bow/quivers, Slingshot/bullet bags and magic meters.
+Defaults and Recommended cannot put Hookshot/Longshot, strength upgrades or Bow/quivers here:
+every copy is kept on the adult side, and this shop is child-only. **Free time travel** removes
+that placement restriction. The usable-Lens rule still needs magic before this prize.
+These upgrades have not been tried at this chest; the separate
 [progressive-prize record](../plans/rounds/r31-tcg-progressives.md) lists the planned checks.
 Dungeon keys or key rings, boss keys, maps, compasses and Fortress jail keys remain held here:
 a limit of this build, not of the game. That additional limit does not restrict Defaults or

@@ -193,4 +193,4 @@ story_state = "retained wrapper: SageOfWater/Event60 grants the chest ContentNam
 flow = "MiniGame_SequentialChoiceTreasure:MiniGame_SequentialChoiceTreasure_OpenClearTreasureBox"
 patch = "keep"
 does = "the minigame treasure-box get, then the native first-win state; keeps the later red-rupee prize separate"
-story_state = "retained wrapper: MiniGame_ChoiceTreasure_IsClear records the first win. Only the first prize's Drop__DropActor changes; the Lens preview, owner dialogue, room keys and repeat payout remain native. Source-bound progressive selection and dungeon-target grants stay excluded."
+story_state = "Fixed prizes keep GetEventName; only the first-prize Banc contents field changes. Progressive prizes also bind GetEventName to an entry-time tier selector, preserving the native first-win lifecycle. MiniGame_ChoiceTreasure_IsClear records the first win. Lens preview, owner dialogue, room keys and repeat payout stay native. Dungeon-target grants remain excluded."

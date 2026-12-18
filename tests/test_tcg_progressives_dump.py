@@ -5,6 +5,7 @@ from dataclasses import replace
 from itertools import combinations
 
 import pytest
+from tcg_receipt_prefix import assert_bag_prefix
 from test_treasure_game_dump import MINIGAME, OPAQUE, choices
 from treasure_game_paths import read_paths
 
@@ -92,6 +93,14 @@ def compiled_case(romfs, native_source, family, *, models=False):
     ).flowchart
     assert charts[MINIGAME].events[: len(original.events)] == original.events
     assert charts[MINIGAME].entry_points[: len(original.entry_points)] == original.entry_points
+    cleanup = [
+        event
+        for event in charts[MINIGAME].events[len(original.events) :]
+        if isinstance(event, evfl.ActionEvent)
+        and charts[MINIGAME].actors[event.actor].name == "PouchContentGuestPerformer"
+        and charts[MINIGAME].actors[event.actor].actions[event.action] == "EventTriggerRequestDeath"
+    ]
+    assert cleanup and all(event.params == {"DeathReason": 4} for event in cleanup), cleanup
     before = byml.read(raw)
     after = copy.deepcopy(before)
     patch_tree(after, tcg.FILE, plan)
@@ -105,13 +114,18 @@ def compiled_case(romfs, native_source, family, *, models=False):
     return charts, row
 
 
-def assert_selected(charts, row, family, owned, mp, *, models=False):
+def assert_selected(charts, row, family, owned, mp, *, models=False, extra_stocks=None):
     selected = CHAINS[family][-1].actor if family == "Progressive Magic" and mp > 0 else next_tier(family, owned).actor
     ordinary_choice = choices(mp)
+    stocks = {actor: 1 for actor in owned} | dict(extra_stocks or {})
 
     def choose(actor, query, params):
         if query == "EventQueryIsGameDataBool" and params.get("GameDataName", "").startswith("IsGet."):
             return 0 if params["GameDataName"].removeprefix("IsGet.") in owned else 1
+        if query == "EventQueryIsGameDataString64" and params.get("GameDataName") == bags.MESSAGE_TARGET:
+            return 0 if params["Value"] == selected else 1
+        if query == "EventQueryIsExistInPouch":
+            return 0 if stocks.get(params["Actor"], 0) >= params["Num"] else 1
         return ordinary_choice(actor, query, params)
 
     trace = read_paths(
@@ -142,8 +156,16 @@ def assert_selected(charts, row, family, owned, mp, *, models=False):
         and a.params.get("IsGetEvent") is True
     ]
     assert [(a.params["Actor"], a.params["Num"]) for a in primary] == [(selected, 1)], primary
-    # Bag companions deliberately have IsGetEvent=false. This union proves reachable
-    # fixed payload/flags, not native stock-commit timing or grant/clear dominance.
+    # Native Event82 returns from the UI before entering the bag guard at the
+    # original grant boundary. UI/engine effects are not simulated by this prefix.
+    # Resolve the target setter and stock tests, requiring Small -> weapon iff absent.
+    handoff = next(event for event in charts[receipt_flow].events if event.name == "Event82")
+    assert isinstance(handoff, evfl.SubFlowEvent) and not handoff.flowchart
+    assert handoff.entry_point == "OpenRupeeUIIfNeed" and handoff.params == {
+        "ActorName": evfl.Argument("ActorName"),
+        "IsShowNumDisplay": evfl.Argument("IsShowNumDisplay"),
+    }
+    assert_bag_prefix(charts[receipt_flow], selected, stocks, after="Event82")
     assert any(a.params.get("GameDataName") == tcg.COLLECTED and a.params.get("Value") is True for a in trace.actions)
 
 
@@ -157,6 +179,10 @@ def test_native_first_prize_public_binding_and_finalized_receipt_keep_every_tier
     if family == "Progressive Magic":
         for capacity in (240, 480):
             assert_selected(charts, row, family, set(), capacity)
+    if family in ("Progressive Quiver", "Progressive Slingshot"):
+        bag_family = "bow" if family == "Progressive Quiver" else "slingshot"
+        for bag in bags.FAMILIES[bag_family][1]:
+            assert_selected(charts, row, family, set(), 0, extra_stocks={bag: 1})
 
 
 def test_native_optional_model_pass_preserves_the_same_minigame_source_and_receipt(native_source, romfs):

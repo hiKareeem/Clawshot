@@ -24,12 +24,48 @@ WIN = FLOW + "_OpenClearTreasureBox"
 BODY = "InventedSourceEntered"
 CLEANUP = "InventedMinigameEnded"
 ROOM = "InventedRoomFinished"
+WARPED = "InventedWarpCameraFinished"
 LOSS = "InventedLossFinished"
 
 
 def sources():
     documents, rows = model_sources()
-    documents[keys.POUCH].flowchart.actors.append(evfl.Actor("UISystemActor"))
+    pouch = documents[keys.POUCH].flowchart
+    pouch.actors.append(evfl.Actor("UISystemActor"))
+    grants = [
+        (index, event)
+        for index, event in enumerate(pouch.events)
+        if isinstance(event, evfl.ActionEvent) and pouch.actors[event.actor].actions[event.action] == GRANT
+    ]
+    assert len(grants) == 1
+    grant_index, grant = grants[0]
+    assert grant_index == 0  # The real bag writer fingerprints the native grant at index zero.
+    grant.params["IsGetEvent"] = evfl.Argument("IsGetInEvent")
+    call_index = len(pouch.events)
+    for event in pouch.events:
+        if getattr(event, "next", None) == grant_index:
+            event.next = call_index
+    pouch.events.append(
+        evfl.SubFlowEvent(
+            "CoreReceipt",
+            "",
+            "GetPouchContent",
+            evfl.NONE,
+            {
+                "ActorName": evfl.Argument("ActorName"),
+                "IsShowNumDisplay": True,
+                "IsTreasureBox": True,
+                "IsGetInEvent": True,
+            },
+        )
+    )
+    pouch.entry_points.append(evfl.EntryPoint("GetPouchContent", grant_index))
+    for point in pouch.entry_points:
+        point.sub_flow_events = sorted(
+            index
+            for index in keys._reachable(pouch, point.main_event)
+            if isinstance(pouch.events[index], (evfl.SubFlowEvent, evfl.SubFlowSwitchEvent))
+        )
     big = documents[keys.BIG].flowchart
     content = evfl.Argument("ContentName")
     give = len(big.events)
@@ -73,15 +109,22 @@ def sources():
     big.entry_points.append(evfl.EntryPoint("SuccessForMiniGame", start, [start]))
     source = evfl.Flowchart(
         FLOW,
-        [evfl.Actor("GameDataActor", actions=["EventTriggerSetGameDataBool"])],
+        [
+            evfl.Actor("GameDataActor", actions=["EventTriggerSetGameDataBool"]),
+            evfl.Actor("PouchContentGuestPerformer", actions=["EventTriggerRequestDeath"]),
+            evfl.Actor("EventEffectEmitter", actions=["EventEffectStopGetItem"]),
+        ],
         [
             evfl.ActionEvent("SourceBody", 0, 0, 1, {"GameDataName": BODY, "Value": True}),
             evfl.SubFlowEvent("OpenPrize", "", "InventedOpenPrize", 2, {"ContentName": content}),
-            evfl.ActionEvent("Win", 0, 0, 3, {"GameDataName": tcg.COLLECTED, "Value": True}),
-            evfl.ActionEvent("End", 0, 0, params={"GameDataName": CLEANUP, "Value": True}),
+            evfl.ActionEvent("AfterGet", 0, 0, 7, {"GameDataName": WARPED, "Value": True}),
+            evfl.ActionEvent("End", 0, 0, 9, {"GameDataName": CLEANUP, "Value": True}),
             evfl.SubFlowEvent("Deliver", keys.BIG, "SuccessForMiniGame", params={"ContentName": content}),
             evfl.ActionEvent("Room", 0, 0, params={"GameDataName": ROOM, "Value": True}),
             evfl.ActionEvent("Loss", 0, 0, params={"GameDataName": LOSS, "Value": True}),
+            evfl.ActionEvent("GuestDeath", 1, 0, 8, {"DeathReason": 4}),
+            evfl.ActionEvent("EffectStop", 2, 0, 3),
+            evfl.ActionEvent("Win", 0, 0, params={"GameDataName": tcg.COLLECTED, "Value": True}),
         ],
         [
             evfl.EntryPoint(WIN, 0, [1]),
@@ -128,8 +171,12 @@ class Run(ModelRun):
         for tier in held:
             self.state[f"IsGet.{tier.owned}"] = True
             self.stock[tier.actor] = 1
+        self.initial_stock = dict(self.stock)
 
     def perform(self, operation, actor, params):
         if operation == GRANT and params.get("IsGetEvent") is not False:
             assert self.state[BODY] and not self.state[tcg.COLLECTED]
+        if operation == "EventEffectStopGetItem":
+            assert actor == "EventEffectEmitter" and not params
+            return
         super().perform(operation, actor, params)

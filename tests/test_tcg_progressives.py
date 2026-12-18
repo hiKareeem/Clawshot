@@ -1,17 +1,25 @@
 """One invented source, serialized public writers, no native data or game execution."""
 
 import copy
+import json
+from dataclasses import replace
 from itertools import combinations
 
 import pytest
+import tcg_progressive_support as support
 from tcg_progressive_support import BODY, CLEANUP, FLOW, LOSS, ROOM, Run, compile_source, content, sources
+from tcg_receipt_prefix import assert_bag_prefix
 from test_progressive_models import CREATE, DELETE, GET_TEXT, GRANT, IGNITE, ModelRun, decoded
+from test_treasure_game import OTHER, OTHER_HASH, definition, source, spec
 
 from clawshot import treasure_game as tcg
+from clawshot.census.scan import CHEST
 from clawshot.formats import evfl
-from clawshot.generate import Settings, prepare
+from clawshot.generate import Seed, Settings, prepare
 from clawshot.generate.fill import allowed
-from clawshot.patch import keys
+from clawshot.patch import SeedOutput, events, keys, progressive_models
+from clawshot.patch.items import load as load_items
+from clawshot.patch.plan import PatchError, link, make_plan
 from clawshot.patch.progressive_carriers import CARRIER
 from clawshot.progressive import CHAINS, next_tier
 from clawshot.world import load_spec
@@ -26,10 +34,11 @@ def prepared_world():
 
 
 @pytest.mark.parametrize("family", CHAINS)
-def test_actual_world_first_prize_palette_admits_every_progressive_set(prepared_world, family):
+def test_source_palette_does_not_add_a_hold_beyond_existing_fill_staging_and_pool_rules(prepared_world, family):
     settings, world = prepared_world
     assert family not in world.locations[tcg.FIRST_PRIZE].excluded_items
     assert allowed(world, settings, tcg.FIRST_PRIZE, family)
+    # allowed() is the destination palette, not the later adult-return placement stage.
 
 
 @pytest.fixture(scope="module", params=[False, True], ids=["public", "private-model-pass"])
@@ -47,6 +56,17 @@ def check_receipt(run, selected, *, models):
     assert run.state[f"IsGet.{next(t.owned for ts in CHAINS.values() for t in ts if t.actor == selected)}"]
     assert run.models == ([(op, selected) for op in (CREATE, IGNITE, DELETE)] if models else [])
     assert not run.shown and not run.pending
+    death = [
+        i
+        for i, row in enumerate(run.log)
+        if row[:3] == ("action", "PouchContentGuestPerformer", "EventTriggerRequestDeath")
+    ]
+    stop = [i for i, row in enumerate(run.log) if row[:3] == ("action", "EventEffectEmitter", "EventEffectStopGetItem")]
+    assert len(death) == len(stop) == 1
+    assert run.log[death[0]][3] == {"DeathReason": 4}
+    assert death[0] < stop[0]
+    receipt_flow = progressive_models.MODEL_FLOW if models else keys.POUCH
+    assert_bag_prefix(run.documents[receipt_flow].flowchart, selected, run.initial_stock)
     grant = next(
         i
         for i, row in enumerate(run.log)
@@ -59,12 +79,70 @@ def check_receipt(run, selected, *, models):
         and row[3]["GameDataName"] == tcg.COLLECTED
     )
     assert grant < clear  # Actual executed branch, not the unordered native reachability union.
+    assert grant < death[0] < stop[0] < clear
     body = next(i for i, row in enumerate(run.log) if row[0] == "action" and row[3].get("GameDataName") == BODY)
     assert not [
         row
         for row in run.log[body:]
         if row[:3] == ("query", FLOW, "EventQueryIsGameDataBool") and row[3]["GameDataName"].startswith("IsGet.")
     ]
+
+
+@pytest.mark.parametrize("family", ("Boomerang", *CHAINS))
+def test_serialized_spoiler_describes_fixed_and_bound_first_prizes_without_the_old_hold(output, family):
+    _, compiled = output
+    settings, world = prepare(spec(), Settings())
+    seed = Seed(world, 31, settings, {tcg.FIRST_PRIZE: family, OTHER: "Boomerang"}, [tcg.FIRST_PRIZE, OTHER], [])
+    first = source()
+    other = source(id=OTHER_HASH, kind=CHEST, actor="Obj_TBox_A_02", event=None, vanilla_item="Item_Boomerang")
+    links = link(world, seed.shuffled, [definition(first), definition(other, OTHER)], [first, other])
+    plan = make_plan(seed, links, load_items(), events.load())
+    if family in CHAINS:
+        plan = replace(
+            plan,
+            changes=[
+                replace(change, key_event=compiled.bindings[tcg.EVENT, family].event, new_actor=content(family))
+                if change.id == tcg.FIRST_HASH
+                else change
+                for change in plan.changes
+            ],
+        )
+    serialized = json.loads(SeedOutput(seed, links, plan).spoiler_json())
+    prize = next(row for row in serialized["patch"]["changes"] if row["id"] == str(tcg.FIRST_HASH))
+    assert prize["story_state"] == (
+        "Fixed prizes keep GetEventName; only the first-prize Banc contents field changes. "
+        "Progressive prizes also bind GetEventName to an entry-time tier selector, "
+        "preserving the native first-win lifecycle. "
+        "MiniGame_ChoiceTreasure_IsClear records the first win. "
+        "Lens preview, owner dialogue, room keys and repeat payout stay native. "
+        "Dungeon-target grants remain excluded."
+    )
+    assert prize["kept_event"] == tcg.EVENT
+    if family in CHAINS:
+        assert prize["key_event"] == compiled.bindings[tcg.EVENT, family].event != tcg.EVENT
+    else:
+        assert "key_event" not in prize
+
+
+def test_unknown_guest_cleanup_still_fails_closed(monkeypatch):
+    documents, rows, analyzed = sources()
+    guest = next(actor for actor in documents[FLOW].flowchart.actors if actor.name == "PouchContentGuestPerformer")
+    guest.actions[0] = "InventedUnknownLifecycle"
+    monkeypatch.setattr(support, "sources", lambda: (documents, rows, analyzed))
+    with pytest.raises(PatchError, match="guest lifecycle changed"):
+        compile_source(((tcg.EVENT, "Progressive Wallet"),), models=True)
+
+
+@pytest.mark.parametrize("weapon", ("Item_Range_Bow", "Item_Range_SlingShot"))
+def test_missing_bag_companion_cannot_pass_the_native_prefix_contract(weapon):
+    chart = evfl.Flowchart(
+        keys.POUCH,
+        [evfl.Actor("PouchSystemActor", actions=[GRANT])],
+        [evfl.ActionEvent("BareWeapon", 0, 0, params={"Actor": weapon, "Num": 1, "IsGetEvent": True})],
+        [evfl.EntryPoint("GetPouchContent", 0)],
+    )
+    with pytest.raises(AssertionError):
+        assert_bag_prefix(chart, weapon, {})
 
 
 @pytest.mark.parametrize("family", CHAINS)
