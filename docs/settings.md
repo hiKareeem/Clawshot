@@ -180,22 +180,24 @@ the Treasure Chest Game's ordinary boxes stay unchanged. For the Kokiri Shop pri
 see [Shops and scrub prices](#shops-and-scrub-prices).
 
 **Treasure Chest Game: first prize.** Chest shuffle includes only the first prize, in both
-**Defaults** and **Recommended**. Reach Castle Town Market as child Link at night after time can
-flow; bring a usable Lens, magic and 10 rupees. Logic follows the Lens-revealed key choices,
+**Defaults** and **Recommended**. Logic requires child Link at night after time can flow,
+a usable Lens, magic and 10 rupees. It follows the Lens-revealed key choices,
 never lucky guesses or six permanent keys. The starting wallet covers the fee; the logic assumes
 you can gather the rupees, not that your current balance is already enough.
 
 The Lens preview and the owner's line still promise a Piece of Heart; the opened chest gives
-its assigned reward, and hints and the tracker name that reward. A Boomerang was obtained, used
-and kept after reload on Longshot 4.1.0. The repeat game refused another entry, so its payout was
-not played; the two quick-select sorts were not reported separately. No other replacement
-family is certified by that play. Songs, ocarinas, spells, the Lens and magic arrows can appear
-when the chosen settings already let them shuffle. In this build the prize can never be a
-progressive Hookshot, strength, scale, wallet, Bomb Bag, Bow, Slingshot or magic upgrade,
-nor a dungeon key, boss key, map, compass or Fortress jail key. Those need extra work for
-this prize: a limit of this build, not of the game. Other destination restrictions still apply.
-The tracker reads
-the native first-win state, not possession of the reward or the ordinary chest-open flag.
+its assigned reward. If a hint names the prize it uses the assigned item; the tracker reveals it
+after collection or with spoilers on. A Boomerang was obtained, used and kept after reload on
+Longshot 4.1.0. The repeat game refused another entry, so its payout was not played; the two
+quick-select sorts were not reported separately. Every non-Boomerang prize here rests on reading
+game files, not play at this chest. Songs, ocarinas, spells, Ice Arrows and Light Arrows can appear
+when the chosen settings already let them shuffle. The Lens cannot be its own prize in a
+generated seed: logic needs it to reach this check. Fire Arrows stay at their native source.
+In this build the prize can never be a progressive Hookshot, strength, scale, wallet, Bomb Bag,
+Bow, Slingshot or magic upgrade, nor a dungeon key or key ring, boss key, map, compass or
+Fortress jail key. Those need extra work for this prize: a limit of this build, not of the game.
+Other destination restrictions still apply. The tracker reads the native first-win state,
+not possession of the reward or the ordinary chest-open flag.
 
 | Kind | Scope and acceptance |
 |---|---|

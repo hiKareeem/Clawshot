@@ -4,6 +4,7 @@ import copy
 from pathlib import Path
 
 import pytest
+from treasure_game_paths import assert_receipt, read_paths
 
 from clawshot import treasure_game as tcg
 from clawshot.census.definitions import load as load_definitions
@@ -52,53 +53,90 @@ def test_first_prize_native_roundtrip_changes_one_field_and_nothing_in_room_or_r
     assert byml.same(result, original)
 
 
-def test_minigame_reaches_same_pouch_grant_and_magic_birth_is_zero_only(romfs):
+MINIGAME = "MiniGame_SequentialChoiceTreasure"
+OPAQUE = {
+    ("ActionGuide", "ActionGuide"),
+    ("ActionGuide", "OpenActionGuideSceen"),
+    ("Dm_SY_TreasureboxSmall", "SuccessForMiniGame"),
+    ("InitTalk", "InitTalk_OnEvent"),
+    ("NaviEventCommon", "NaviWarp_PlayerHomePos_Choice"),
+    ("NpcCommon", "NpcCommon_HandOver_NpcToPlayer_DisplayGet_NoDisplay"),
+    ("NpcCommon", "NpcCommon_Receive_PlayerToNpc"),
+}
+
+
+@pytest.fixture(scope="module")
+def native_paths(romfs):
     dictionaries = zsdic.Dictionaries.from_romfs(romfs)
     settings = read_romfs_byml(romfs, dictionaries, keys.SETTINGS)
     row = next(r for r in settings if r["__RowId"] == tcg.EVENT)
-    source = flow(romfs, dictionaries, Path(row["FlowchartFileName"]).stem)
-    assert events.load()[tcg.EVENT].flow == f"{source.name}:{row['EntryPointName']}"
-    calls = [source.events[i] for i in keys._reachable(source, source.entry_point(row["EntryPointName"]).main_event)]
-    clear_calls = [
-        e for e in calls if isinstance(e, evfl.SubFlowEvent) and e.entry_point.endswith("OpenTreasureBoxClear")
+    assert Path(row["FlowchartFileName"]).stem == MINIGAME
+    assert events.load()[tcg.EVENT].flow == f"{MINIGAME}:{row['EntryPointName']}"
+    return {name: flow(romfs, dictionaries, name) for name in (MINIGAME, keys.BIG, keys.POUCH, "Dm_SY_Get")}, row
+
+
+def choices(mp):
+    def choose(actor, query, params):
+        if (actor, query) == ("GameDataActor", "EventQueryIsBool") and isinstance(params["BoolValue"], bool):
+            return 0 if params["BoolValue"] else 1
+        if query == "EventQueryExistEventStarter":
+            return 0  # A chest actor started this opening.
+        if query == "EventQueryTreasureBoxIsDungeonCommonItemInside":
+            return 4  # The supplied Boomerang is not a native standing-dungeon item.
+        if query == "EventQueryCanAddToPorch":
+            return 0  # An unowned prize fits.
+        if query == "EventQueryIsExistInPouch" and params.get("Actor") == "Armor_Child_GlassTruth":
+            return 0  # The admitted route owns the Lens.
+        if query == "EventQueryIsGameDataInt" and params.get("GameDataName") == "PlayerStatus.MPMax":
+            target = params["Value"]
+            return 0 if mp < target else 1 if mp == target else 2
+        return None  # Conservatively read all other listed branches, including presentation forks.
+
+    return choose
+
+
+@pytest.mark.parametrize("minigame", (False, True))
+def test_connected_opening_preserves_content_through_dispatch_and_the_actual_positive_grant(native_paths, minigame):
+    charts, row = native_paths
+    name, entry = (MINIGAME, row["EntryPointName"]) if minigame else (keys.BIG, "Success")
+    trace = read_paths(charts, name, entry, {"ContentName": "Item_Boomerang"}, choices(240), opaque=OPAQUE)
+    dispatches = [c for c in trace.calls if c.flow == keys.BIG and c.entry == "Success_AddContent"]
+    assert [(c.params["ContentName"], c.params["IsMiniGame"]) for c in dispatches] == [("Item_Boomerang", minigame)]
+    assert_receipt(trace, keys.POUCH, "Item_Boomerang", minigame=minigame)
+
+
+@pytest.mark.parametrize("mp", (-1, 0, 240))
+def test_both_nonpositive_magic_birth_arms_and_positive_return_do_not_grant_capacity(native_paths, mp):
+    charts, _ = native_paths
+    trace = read_paths(charts, "Dm_SY_Get", "MPOpen", {}, choices(mp), opaque=OPAQUE)
+    operations = [(a.actor, a.operation) for a in trace.actions]
+    for operation in ("EventTriggerReserveBornMPGauge", "EventBornMPGauge"):
+        assert operations.count(("UISystemActor", operation)) == int(mp <= 0), operations
+    assert all(a.actor != "GameDataActor" for a in trace.actions), trace.actions
+    if mp > 0:
+        assert not trace.actions  # Positive capacity returns at the query, before gauge birth.
+
+
+@pytest.mark.parametrize(
+    "suffix,win",
+    (("Clear", True), ("Miss", False), ("Hit", False), ("LastHit", False)),
+)
+def test_only_the_prize_win_reaches_the_saved_clear_writer_not_room_or_loss_paths(native_paths, suffix, win):
+    charts, row = native_paths
+    entry = f"{MINIGAME}_Open{suffix}TreasureBox"
+    if win:
+        assert entry == row["EntryPointName"]
+    trace = read_paths(charts, MINIGAME, entry, {"ContentName": "Item_Boomerang"}, choices(240), opaque=OPAQUE)
+    writes = [
+        a
+        for a in trace.actions
+        if a.actor == "GameDataActor"
+        and a.operation == "EventTriggerSetGameDataBool"
+        and a.params.get("GameDataName") == tcg.COLLECTED
     ]
-    assert len(clear_calls) == 1
-    clear_nodes = [
-        source.events[i] for i in keys._reachable(source, source.entry_point(clear_calls[0].entry_point).main_event)
-    ]
-    assert any(
-        isinstance(e, evfl.SubFlowEvent) and e.flowchart == keys.BIG and e.entry_point == "SuccessForMiniGame"
-        for e in clear_nodes
-    )
-    big = flow(romfs, dictionaries, keys.BIG)
-    normal = big.events[big.entry_point("Success").main_event]
-    game = big.events[big.entry_point("SuccessForMiniGame").main_event]
-    assert isinstance(normal, evfl.SubFlowEvent) and isinstance(game, evfl.SubFlowEvent)
-    assert normal.entry_point == game.entry_point == "Success_"
-    assert normal.params == {"ContentName": evfl.Argument("ContentName"), "IsMiniGame": False}
-    assert game.params == {"ContentName": evfl.Argument("ContentName"), "IsMiniGame": True}
-    pouch = flow(romfs, dictionaries, keys.POUCH)
-    entries = [
-        pouch.events[pouch.entry_point(name).main_event]
-        for name in (
-            "GetPouchContentByActorNameForTreasureBox",
-            "GetPouchContentByActorNameForShowPickUpWindow",
-        )
-    ]
-    for call in entries:
-        assert isinstance(call, evfl.SubFlowEvent) and call.entry_point == "GetPouchContent"
-        assert call.params["IsTreasureBox"] is True and call.params["IsGetInEvent"] is True
-    assert {key: value for key, value in entries[0].params.items() if key != "IsShowNumDisplay"} == {
-        key: value for key, value in entries[1].params.items() if key != "IsShowNumDisplay"
-    }
-    get = flow(romfs, dictionaries, "Dm_SY_Get")
-    gate = get.events[get.entry_point("MPOpen").main_event]
-    assert isinstance(gate, evfl.SwitchEvent)
-    assert get.actors[gate.actor].queries[gate.query] == "EventQueryIsGameDataInt"
-    assert gate.params == {"GameDataName": "PlayerStatus.MPMax", "Index": -1, "Value": 0}
-    assert set(dict(gate.cases)) == {0, 1}  # Positive capacity returns without a born-gauge action.
-    for index in keys._reachable(get, gate.cases[0][1]):
-        event = get.events[index]
-        if isinstance(event, evfl.ActionEvent):
-            actor = get.actors[event.actor]
-            assert actor.name != "GameDataActor"  # This UI helper grants no capacity.
+    if win:
+        grant = assert_receipt(trace, keys.POUCH, "Item_Boomerang", minigame=True)
+        assert len(writes) == 1 and writes[0].params["Value"] is True, writes
+        assert trace.actions.index(grant) < trace.actions.index(writes[0])
+    else:
+        assert not writes, (entry, writes)

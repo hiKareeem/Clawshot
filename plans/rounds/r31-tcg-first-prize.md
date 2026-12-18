@@ -10,7 +10,7 @@ Stable source: `Banc/Market/Market_Child_Static.bcett.byml.zs`, Hash `1688148153
 
 ## Delivery families — reading, not new game execution
 
-The initial broad special-family hold was too conservative. The native binary flow was read again; no game was run for this investigation.
+The initial broad special-family hold was too conservative. The native binary flow was read again; no game was run for this investigation. **Every non-Boomerang prize at this chest rests on reading game files, not play there.**
 
 `MiniGame_SequentialChoiceTreasure:MiniGame_SequentialChoiceTreasure_OpenClearTreasureBox` calls its local `MiniGame_SequentialChoiceTreasure_OpenTreasureBoxClear`; Event191 calls `Dm_SY_Treasurebox:SuccessForMiniGame` with `ContentName`. Both that entry (Event86, `IsMiniGame=true`) and ordinary `Success` (Event85, false) call the same `Success_`, which calls `Success_AddContent` at Event53.
 
@@ -29,7 +29,9 @@ Here **(i/shared)** means an item-owned grant/presentation, with any common rece
 
 With dungeon reward shuffle enabled, the existing **reward-slots-only** rule is unchanged (`generate/fill.py:545–549`). With it off, native reward sources remain fixed; this change adds no stone or medallion to the pool. Nothing here releases an item at another destination or adds an otherwise absent item.
 
-In player terms: **this build cannot put a progressive Hookshot, strength, scale, wallet, Bomb Bag, Bow, Slingshot or magic upgrade here, or a dungeon key, boss key, map, compass or Fortress jail key.** Those two groups need extra work for this particular prize. This is a limit of this build, not a limit of the game. The family releases and the two remaining holds were accepted by the maintainer on 18 December.
+The table classifies delivery mechanisms, not random-pool or reachability eligibility. The unique Lens cannot be placed behind its own required Lens check. Fire Arrows have no movable source and stay native; the random-prize examples are Ice Arrows and Light Arrows. Existing fixed-meter source holds and progressive normalization remain unchanged.
+
+In player terms: **this build cannot put a progressive Hookshot, strength, scale, wallet, Bomb Bag, Bow, Slingshot or magic upgrade here, or a dungeon key or key ring, boss key, map, compass or Fortress jail key.** Those two groups need extra work for this particular prize. This is a limit of this build, not a limit of the game. The family releases and the two remaining holds were accepted by the maintainer on 18 December.
 
 ### The actual magic difference
 
@@ -74,9 +76,10 @@ Implemented: the exact first-prize link and retained native opening; per-source 
 - `src/clawshot/data/world/remake/extra_market.toml`, `src/clawshot/data/location_names.toml`: access rule and readable first-prize identity.
 - `src/clawshot/tracker/seeds.py`: native first-win Bool, never item ownership or the ordinary open flag.
 - `src/clawshot/app/settings.toml`, `README.md`, `docs/settings.md`, `plans/decisions.md`, `plans/rounds/r31-tcg-first-prize.md`: scope, wording and decision.
-- `tests/test_treasure_game.py`, `tests/test_treasure_game_dump.py`, `tests/test_patch_chests.py`: synthetic and native oracles.
+- `tests/test_treasure_game.py`, `tests/test_treasure_game_dump.py`, `tests/test_patch_chests.py`, `tests/test_app_location_picker.py`: synthetic, native and picker oracles.
+- `tests/treasure_game_paths.py`, `tests/test_treasure_game_paths.py`: argument-aware graph reading with disconnected-delivery negative controls.
 
-### Verification
+### Initial revision verification, before review corrections
 
 - Ruff format check and lint: **all seven changed Python files pass**.
 - **61/61 new synthetic TCG cases pass.** Final focused command: **63 passed**, including the two existing chest-catalogue tests.
@@ -91,4 +94,19 @@ The synthetic cases cover all eight raw copies and six targeted-grant representa
 
 **Not run:** the two new native-tier tests, the full suite, seed builds, the paired-main output comparison, an app browser run, or any game. Native tests will check the real first-prize inverse/roundtrip and saved first-win field, plus native minigame/common-pouch parity and the positive-magic gauge path. They await a maintainer GO; synthetic green is not a native-tier or full-seed pass. No additional hand row is requested for the accepted shared families; the two six-minute source-bound rows above remain follow-ups only.
 
-Smallest paired-main proposal: two pinned archive builds, main `972a409945c1cc9589fb2a9f258c030513c2dcd7` and the frozen candidate, same number and Defaults settings. Compare destination sets (only the first prize added), native pool multiset (one ordinary Piece of Heart added), settings, and written-resource provenance; compare rules and palettes outside this check unchanged. Adding a destination changes RNG consumption, so it would be false to require every old placement or output byte to remain unchanged. An optional separate Chest-off pair can check whole-output identity; it is not the waived default-off admission bar.
+Smallest paired-main proposal: two pinned archive builds, main `972a409945c1cc9589fb2a9f258c030513c2dcd7` and the frozen candidate, same number and Defaults settings. Compare destination sets (only the first prize added), native pool multiset (one ordinary Piece of Heart added), settings, and written-resource provenance; compare rules and palettes outside this check unchanged. Adding a destination changes RNG consumption, so it would be false to require every old placement or output byte to remain unchanged. The default full world refuses Chest-off settings because its progressive receipts need chests: an optional Chest-off control compares that refusal, not nonexistent output trees.
+
+### Review corrections
+
+- **Key-family ceiling:** added the Hideout and Treasure Chest Game ring types. The regression partitions all **19** types in the item catalogue, checks every held type's real names/aliases at this source, and rejects forced assignments of all **10** named key rings. Both special rings also exercise pool overrides. Silver-rupee puzzle credits remain subject to the unchanged global unmapped-dungeon restriction; no new silver-rupee source or delivery is admitted.
+- **Player examples and evidence:** removed Lens as a generated prize and Fire Arrows as a movable-pool example. Counterfactual fill reachability and movable-source checks cover the Boomerang, three spells, Ice/Light Arrows, both instruments and all twelve songs. This is catalogue/logic reading, not a generated seed. Player text distinguishes the logic route from lucky guesses and conditional hint/spoiler reveal from always-visible naming. All non-Boomerang prizes here are explicitly file-reading extrapolation.
+- **Location picker:** the first prize is offered and can be excluded with Chest shuffle, with or without Gift shuffle. The room-box negative remains; the still-native adult Anju progression gift replaces the obsolete held-prize negative.
+- **Native oracle:** the replacement walks calls with bound `ContentName`/`ActorName` and receipt flags, through `Success_AddContent`, the selected wrapper and the actual positive pouch action. Disconnected dispatch, dropped/wrong content, bypassed credit and lost acquisition history have invented-flow negative controls. The native cases read both negative/zero MP birth arms and the positive return; win must reach the saved clear writer after the grant, while loss and room paths must not. External presentation/NPC interfaces are explicitly recorded as opaque; this is a graph certificate, not an engine stock-commit simulation.
+
+The expanded native file has **10 cases** including the original first-prize inverse. It is written for the maintainer's native turn; no dump-tier test, seed build or game was run for these corrections. Repeat payout and the two source-bound follow-up rows remain unplayed and are not newly requested.
+
+Correction verification: **100 passed**, zero failures/errors: 75 first-prize cases, 12 invented-flow oracle cases, 11 location-picker cases and two existing chest-catalogue cases. Ruff format/lint and Python syntax checks pass for all ten Python files in the changed scope. The run followed a successful fresh no-game query, used `-n 2`, `CLAWSHOT_WORKERS=1`, BelowNormal/windowless processes and unset dump variables. The native file was parsed/imported, not executed.
+
+```sh
+uv run --with pytest-xdist pytest -n 2 -q -m "not dump" tests/test_treasure_game.py tests/test_treasure_game_paths.py tests/test_app_location_picker.py tests/test_patch_chests.py tests/test_treasure_game_dump.py
+```

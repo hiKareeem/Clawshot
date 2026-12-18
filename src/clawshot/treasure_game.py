@@ -15,6 +15,17 @@ COLLECTED = "MiniGame_ChoiceTreasure_IsClear"
 
 # Only the source-bound families need an additional minigame opening proof.
 HELD_TYPES = frozenset(
-    {"SmallKey", "SmallKeyRing", "BossKey", "GanonBossKey", "Map", "Compass", "HideoutSmallKey", "TCGSmallKey"}
+    {
+        "SmallKey",
+        "SmallKeyRing",
+        "BossKey",
+        "GanonBossKey",
+        "Map",
+        "Compass",
+        "HideoutSmallKey",
+        "HideoutSmallKeyRing",
+        "TCGSmallKey",
+        "TCGSmallKeyRing",
+    }
 )
 HELD_ITEMS = frozenset(CHAINS)

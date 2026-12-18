@@ -2,8 +2,10 @@
 
 import copy
 import json
+import tomllib
 from collections import Counter
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 from test_tracker_state import parse
@@ -14,9 +16,9 @@ from clawshot.census.definitions import load as load_definitions
 from clawshot.census.scan import CHEST, TREASURE_GAME_BOX, TREASURE_GAME_REWARD, Location
 from clawshot.formats import byml
 from clawshot.generate import FillError, Seed, Settings, from_placements, generate, hints, prepare, spoiler
-from clawshot.generate.fill import allowed, shuffled_locations
+from clawshot.generate.fill import allowed, is_restricted, shuffled_locations
 from clawshot.generate.names import load as load_names
-from clawshot.patch import events
+from clawshot.patch import events, gifts
 from clawshot.patch.items import load as load_items
 from clawshot.patch.plan import PatchError, link, make_plan, remake_vanilla
 from clawshot.patch.write import patch_tree
@@ -61,11 +63,38 @@ RAW = (
     "Progressive Slingshot",
     "Progressive Magic",
 )
+CATALOGUE = tomllib.loads(
+    (Path(__file__).parents[1] / "src/clawshot/data/world/items.toml").read_text(encoding="utf-8")
+)["items"]
+RINGS = {name: row["type"] for name, row in CATALOGUE.items() if row["type"].endswith("KeyRing")}
+# Closed classification: a newly introduced key type must receive an explicit source-policy review.
+TYPE_POLICY = {
+    "BossKey": "held",
+    "Compass": "held",
+    "Drop": "existing-policy",
+    "DungeonReward": "existing-policy",
+    "Event": "existing-policy",
+    "GanonBossKey": "held",
+    "HideoutSmallKey": "held",
+    "HideoutSmallKeyRing": "held",
+    "Item": "existing-policy",
+    "Map": "held",
+    "Refill": "existing-policy",
+    "Shop": "existing-policy",
+    "SilverRupee": "dungeon-restricted",
+    "SmallKey": "held",
+    "SmallKeyRing": "held",
+    "Song": "existing-policy",
+    "TCGSmallKey": "held",
+    "TCGSmallKeyRing": "held",
+    "Token": "existing-policy",
+}
 
 
 def spec():
     items = {name: {} for name in (*RELEASED, *RAW)}
     items.update({name: {"type": kind} for name, kind in TARGETED.items()})
+    items.update({name: {"type": kind} for name, kind in RINGS.items()})
     items["Sarias Song"] = {"type": "Song"}
     items["Piece of Heart"] = {"class": "priority"}
     return {
@@ -193,7 +222,36 @@ def test_source_bound_rewards_are_refused_even_for_external_placements(item):
         from_placements(spec(), 17, settings, {tcg.FIRST_PRIZE: item, OTHER: "Boomerang"})
 
 
-@pytest.mark.parametrize("item", ("Progressive Hookshot", "Small Key (Forest Temple)"))
+def test_every_catalogue_type_and_targeted_alias_has_an_explicit_delivery_policy():
+    assert {row["type"] for row in CATALOGUE.values()} == set(TYPE_POLICY)
+    assert {kind for kind, policy in TYPE_POLICY.items() if policy == "held"} == tcg.HELD_TYPES
+    settings, world = prepare(load_spec(), Settings(dungeon_items="all_anywhere", shuffle_hideout_keys=True))
+    first = world.locations[tcg.FIRST_PRIZE]
+    for name, row in CATALOGUE.items():
+        if TYPE_POLICY[row["type"]] == "held":
+            assert name in first.excluded_items, (name, row["type"])
+            assert not allowed(world, settings, tcg.FIRST_PRIZE, name), (name, row["type"])
+        elif TYPE_POLICY[row["type"]] == "dungeon-restricted":
+            assert is_restricted(world, settings, name), name
+            assert not allowed(world, settings, tcg.FIRST_PRIZE, name), name
+
+
+@pytest.mark.parametrize("item", RINGS)
+def test_real_named_rings_cannot_be_forced_into_first_prize(item):
+    settings = Settings(dungeon_items="all_anywhere", shuffle_hideout_keys=True)
+    with pytest.raises(FillError, match="Market Treasure Chest Game Reward: may not hold"):
+        from_placements(spec(), 17, settings, {tcg.FIRST_PRIZE: item, OTHER: "Boomerang"})
+
+
+@pytest.mark.parametrize(
+    "item",
+    (
+        "Progressive Hookshot",
+        "Small Key (Forest Temple)",
+        "Small Key Ring (Thieves Hideout)",
+        "Small Key Ring (Treasure Chest Game)",
+    ),
+)
 def test_native_pool_override_cannot_force_an_unsafe_first_prize(item):
     settings = Settings(dungeon_items="all_anywhere")
     result = generate(spec(), 22, settings, attempts=1, vanilla={tcg.FIRST_PRIZE: item})
@@ -203,13 +261,42 @@ def test_native_pool_override_cannot_force_an_unsafe_first_prize(item):
 
 
 @pytest.mark.parametrize("item", RELEASED)
-def test_shared_item_receipts_retain_existing_chest_eligibility(item):
+def test_shared_payload_delivery_ceiling_does_not_claim_random_pool_or_route_eligibility(item):
     settings = Settings(songs="anywhere")
     effective, world = prepare(spec(), settings)
     assert allowed(world, effective, tcg.FIRST_PRIZE, item)
     assert allowed(world, effective, OTHER, item)
     result = from_placements(spec(), 18, settings, {tcg.FIRST_PRIZE: item, OTHER: "Piece of Heart"})
     assert result.placements[tcg.FIRST_PRIZE] == item
+
+
+def test_player_examples_have_a_movable_source_and_no_first_prize_self_lock():
+    settings = Settings(shuffle=("Chest", *gifts.GIFT_TYPES), songs="anywhere")
+    original = gifts.logic_spec(load_spec(), settings)
+    _, world = prepare(original, settings)
+    original = gifts.restrict_spec(original, gifts.movable_checks(world, gifts.load()))
+    settings, world = prepare(original, settings)
+    moving = shuffled_locations(world, settings)
+    examples = [
+        "Boomerang",
+        "Dins Fire",
+        "Farores Wind",
+        "Nayrus Love",
+        "Ice Arrows",
+        "Light Arrows",
+        "Fairy Ocarina",
+        "Ocarina of Time",
+        *(name for name, row in CATALOGUE.items() if row["type"] == "Song"),
+    ]
+    for item in examples:
+        assert any(world.locations[name].vanilla == item for name in moving), item
+        assert allowed(world, settings, tcg.FIRST_PRIZE, item), item
+        other_items = [name for name in world.items if name != item]
+        other_items += [name for name in world.progressive if name != item]
+        assert Search.child_only(world, other_items).can_access(world.locations[tcg.FIRST_PRIZE], CHILD), item
+    assert not any(world.locations[name].vanilla == "Fire Arrows" for name in moving)
+    without_lens = [name for name in world.items if name != "Lens of Truth"] + list(world.progressive)
+    assert not Search.child_only(world, without_lens).can_access(world.locations[tcg.FIRST_PRIZE], CHILD)
 
 
 @pytest.mark.parametrize("item", ("Dins Fire", "Sarias Song", "Ocarina of Time"))
