@@ -10,6 +10,7 @@ import tcg_progressive_support as support
 from tcg_progressive_support import BODY, CLEANUP, FLOW, LOSS, ROOM, Run, compile_source, content, sources
 from tcg_receipt_prefix import assert_bag_prefix
 from test_progressive_models import CREATE, DELETE, GET_TEXT, GRANT, IGNITE, ModelRun, decoded
+from test_tcg_progressives_dump import selection_choices
 from test_treasure_game import OTHER, OTHER_HASH, definition, source, spec
 
 from clawshot import treasure_game as tcg
@@ -26,6 +27,21 @@ from clawshot.world import load_spec
 
 REQUESTS = tuple((tcg.EVENT, family) for family in CHAINS)
 CONTROL = (keys.SMALL, "Progressive Hookshot")
+
+
+@pytest.mark.parametrize(
+    "actor,stocks,expected",
+    [
+        ("Armor_Child_GlassTruth", {}, 0),
+        ("Armor_Child_GlassTruth", {"Item_BulletBag_Large": 1}, 0),
+        ("Item_Quiver_Small", {}, 1),
+        ("Item_Quiver_Large", {"Item_Quiver_Large": 1}, 0),
+        ("InventedUnmodeledStock", {"InventedUnmodeledStock": 1}, None),
+    ],
+)
+def test_native_choice_override_keeps_lens_owned_and_only_models_companion_bags(actor, stocks, expected):
+    choose = selection_choices(set(), 240, "Item_Range_SlingShot", stocks)
+    assert choose("PouchSystemActor", "EventQueryIsExistInPouch", {"Actor": actor, "Num": 1}) == expected
 
 
 @pytest.fixture(scope="module")

@@ -114,19 +114,27 @@ def compiled_case(romfs, native_source, family, *, models=False):
     return charts, row
 
 
-def assert_selected(charts, row, family, owned, mp, *, models=False, extra_stocks=None):
-    selected = CHAINS[family][-1].actor if family == "Progressive Magic" and mp > 0 else next_tier(family, owned).actor
+def selection_choices(owned, mp, selected, stocks):
     ordinary_choice = choices(mp)
-    stocks = {actor: 1 for actor in owned} | dict(extra_stocks or {})
+    companion_bags = {bag for _, tiers in bags.FAMILIES.values() for bag in tiers}
 
     def choose(actor, query, params):
         if query == "EventQueryIsGameDataBool" and params.get("GameDataName", "").startswith("IsGet."):
             return 0 if params["GameDataName"].removeprefix("IsGet.") in owned else 1
         if query == "EventQueryIsGameDataString64" and params.get("GameDataName") == bags.MESSAGE_TARGET:
             return 0 if params["Value"] == selected else 1
-        if query == "EventQueryIsExistInPouch":
+        if query == "EventQueryIsExistInPouch" and params.get("Actor") in companion_bags:
             return 0 if stocks.get(params["Actor"], 0) >= params["Num"] else 1
         return ordinary_choice(actor, query, params)
+
+    return choose
+
+
+def assert_selected(charts, row, family, owned, mp, *, models=False, extra_stocks=None):
+    selected = CHAINS[family][-1].actor if family == "Progressive Magic" and mp > 0 else next_tier(family, owned).actor
+    stocks = {actor: 1 for actor in owned} | dict(extra_stocks or {})
+
+    choose = selection_choices(owned, mp, selected, stocks)
 
     trace = read_paths(
         charts,
