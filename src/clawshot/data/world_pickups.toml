@@ -14,8 +14,9 @@
 #               Boomerang and the Hookshot can carry the pickup, false when they cannot ("event" is always false);
 #               evidence cites who played or read it, which build, which row. The contract is the location type's
 #               alone: no item entry and no builder option names a collection behaviour. A generated pickup carries
-#               its location type's contract whatever the item: touch puts the pouch fields DefaultAutoGet,
-#               PlayGetEventManyTimes and IsPlayGetEventPouchMax on its own pouch member (run WP19, row P1) and gives
+#               its location type's contract whatever the item: touch puts the pouch fields DefaultAutoGet and
+#               IsPlayGetEventPouchMax on its own pouch member (run WP19, row P1; since W67, BBender, 2026-12-10,
+#               without PlayGetEventManyTimes: whether a get plays again is the item's own) and gives
 #               it an attention sender of its own whose Catch client holds the game rupee's check list, read from the
 #               player's dump (probe WP27, row T3: a rupee's distance; pickup_builder.CATCH_CHECKS), no fetch
 #               empties its LiftableRef as the game's heart piece and heart container do. The game's own floor
@@ -82,10 +83,11 @@
 #                      BundleActor or BundleActorNum; its registry row is the bundle's own (BundleActor and count kept). A bundle (grant "bundle") is
 #                      built only by a "keep" builder and a "keep" builder builds only bundles (the loader checks)
 #   repeat_get         a "keep" builder only, required there (no other builder names it): true, the pickup's own pouch
-#                      member writes PlayGetEventManyTimes true (W63: the get plays on every pickup); false, it writes
+#                      member writes PlayGetEventManyTimes true (the get plays on every pickup); false, it writes
 #                      none, at every contract (the touch fields too), so the bundle's own chain decides, and the build
-#                      refuses a chain that sets it true (W66 proposal, BBender, 2026-12-09, run WP31 rows BC1/BC2/A2:
-#                      the game's own drop plays its Large get once). IsPlayGetEventPouchMax stays true either way
+#                      refuses a chain that sets it true. Every keep builder is false since W67 (BBender, 2026-12-10:
+#                      the item decides how its get looks, on a repeat pickup too; W66 was the Bombchus' case of it,
+#                      run WP31 rows BC1/BC2/A2). IsPlayGetEventPouchMax stays true either way (W63)
 #
 # Generated name: "Obj_Clawshot_" + actor, where the Item_Melody_ and Item_Ocarina_ families drop the leading
 # "Item_" and a floor actor its leading "Obj_" (Item_Melody_ZeldaLullaby -> Obj_Clawshot_Melody_ZeldaLullaby,
@@ -105,15 +107,15 @@
 # follows the location type (W51, BBender) (plans/world-pickups.md, "Decision: the behaviour of each location type").
 
 [location_types.BossHeart]
-provides = ["single", "equipment", "bundle", "foreign"]
+provides = ["single", "equipment", "bundle", "bottle", "foreign"]
 collection = { collect = "button", fetch = false, evidence = "BBender, 2026-12-04, Longshot v3.2.0, build 1.1.1: the game's heart container takes the pick-up button (row H, run wp19b, Gohma's room); its lift reference is empty in the dump (plans/world-pickups.md, Probe run WP19); phase 3: the variants on the generated body take the button there (BBender, 2026-12-04, rows B3, B4, B5, replay run WP22), and an empty lift reference stops the Boomerang on a generated pickup (BBender, 2026-12-04, row N1, probe WP20) (plans/world-pickups.md, Phase 3); generated pickups with their own parameter table (W57), Megaton Hammer, Song of Storms and another player's item, lie where the heart container appears, take the button and give the get once, the Boomerang does not carry them and walking in does not collect them (BBender, 2026-12-08, Longshot v3.2.0, build 1.1.1, rows H1 to H3, replay run WP30) (plans/world-pickups.md, Replay run WP30)" }
 
 [location_types.Freestanding]
-provides = ["single", "equipment", "bundle", "foreign"]
+provides = ["single", "equipment", "bundle", "bottle", "foreign"]
 collection = { collect = "button", fetch = false, evidence = "BBender, 2026-12-04, Longshot v3.2.0, build 1.1.1: the game's heart piece takes the pick-up button (row HP, run wp19c, Impa's cow pen); its lift reference is empty in the dump (plans/world-pickups.md, Probe run WP19); phase 3: generated pickups and variants there take the button (BBender, 2026-12-04, rows B1, B2, replay run WP22), the Hookshot pulls neither the game's heart piece nor a generated pickup (BBender, 2026-12-05, rows C1, C2, replay run WP23), the Boomerang does not carry a generated pickup and walking in does not collect it (BBender, 2026-12-08, rows D1, D2, replay run WP24); with the pickup's own parameter table (W57) it is also there after a save beside it, title and Continue (BBender, 2026-12-08, rows E1, E2, replay run WP26) (plans/world-pickups.md, Phase 3)" }
 
 [location_types.Rupee]
-provides = ["single", "equipment", "bundle", "foreign"]
+provides = ["single", "equipment", "bundle", "bottle", "foreign"]
 collection = { collect = "touch", fetch = true, evidence = "BBender, 2026-12-04, Longshot v3.2.0, build 1.1.1: the game's rupee is collected by touch (row R, run WP19) and carried by the Boomerang (round 20); a generated pickup with the pouch fields is collected by touch with the full hold-up (row P1, run WP19) (plans/world-pickups.md, Probe run WP19). Phase 3: generated pickups and variants at rupee spots are collected by touch and fetched; the Boomerang (BBender, 2026-12-04, rows A1 to A7, replay run WP21; 2026-12-05, row C5c, replay run WP23) and the Hookshot (row C3, replay run WP23) carry them and they are collected on arrival with the full hold-up; touch under water (rows A3, A5, C4) and in river current (row C5a); with the pickup's own parameter table (W57, BBender, 2026-12-08, row E4, replay run WP26); songs and ocarinas (BBender, 2026-12-08, rows F1 to F3, replay run WP28). Those rows were played before W60, and WP21 noted a touch distance larger than a rupee's (about three times, row T0, probe WP27). The touch distance now equals a rupee's through the pickup's own sender whose Catch client holds the rupee's check list (W60), as played with the full hold-up (BBender, 2026-12-08, row T3, probe WP27) (plans/world-pickups.md, Phase 3); the repository's build of W60: BBender, 2026-12-08, Longshot v3.2.0, build 1.1.1, rows G1 to G7, replay run WP29: Light Arrows, Fairy Ocarina, the heart piece and heart container variants, another player's item and Din's Fire at Kokiri Forest rupee spots taken at a rupee's distance (the game's green rupee, row RN, the reference), the Fairy Ocarina carried back by the Boomerang and collected on arrival, under water taken when dived to and not from the surface, the spots empty after leaving the forest and returning; the distance finding of WP21 and WP23 is closed (plans/world-pickups.md, Replay run WP29)" }
 
 # Every gift type (NPC, Song, Cutscene, Boss). A gift gives its item by event, with no world pickup: the table only
@@ -252,34 +254,20 @@ identity = "own"
 model_variation = "none"
 bundle = "refuse"
 
-# Plan task 12 (W62, W63, BBender, 2026-12-08; W65, 2026-12-09): the ammo bundles in a seed's pool, from the bundle
-# the Skulltula writer delivers (data/token_rewards.toml: the arrows' own floor actors Obj_ArrowBundle_Medium/_Large,
-# the other items' Item_ / TBox_ bundle rows). Each keeps its grant (bundle = "keep") and its own get at every floor type (W65,
-# BBender, 2026-12-09, replacing W61: the spot decides how a pickup is collected, the item how its get looks; so
-# "inherited": no GetType written, the registry row's PouchGetType the native one, the Small popup for arrows, bombs,
-# nuts and sticks, Bombchus' Large as their chain and row have it), stands on the arrow body (W62) and plays its get at
-# a full container (W63). Its own floor animation on the arrow body's set, Item_Common (read from the 1.1.1 dump, plan
-# task 12 research, wp-collection-research/bundles).
+# Plan task 12 (W62, W63, BBender, 2026-12-08; W65, 2026-12-09; W67, 2026-12-10): the ammo bundles in a seed's pool,
+# from the bundle the Skulltula writer delivers (data/token_rewards.toml: the arrows' own floor actors
+# Obj_ArrowBundle_Medium/_Large, the other items' Item_ / TBox_ bundle rows). Each keeps its grant (bundle = "keep")
+# and its own get at every floor type (W65, BBender, 2026-12-09, replacing W61: the spot decides how a pickup is
+# collected, the item how its get looks; so "inherited": no GetType written, the registry row's PouchGetType the native
+# one, the Small get for arrows, bombs, nuts and sticks, Bombchus' Large as their chain and row have it), stands on the
+# arrow body (W62) and is collected at a full container (W63: IsPlayGetEventPouchMax). Its own floor animation on the
+# arrow body's set, Item_Common (read from the 1.1.1 dump, plan task 12 research, wp-collection-research/bundles).
+# repeat_get = false (W67, BBender, 2026-12-10, replacing W63's PlayGetEventManyTimes and widening W66 from the
+# Bombchus to every bundle): no bundle's own chain sets PlayGetEventManyTimes (the 1.1.1 dump, the same research
+# output, read by Claude, 2026-12-10), so the item's get plays in full on its first pickup and as the game's repeat get
+# afterwards. Played for the Bombchus only (the game's Obj_Bombchu, WP31 BC1/BC2; ours at touch, WP32 BC1 to BC5, and
+# at a button spot, WP33 K2); the other bundles' repeat pickup is not yet played.
 [builders.bundle]
-animation = "native"
-animation_set = "same"
-pack = "native"
-heaps = "summed"
-pouch_get_type = "inherited"
-large_get = false
-pouch_row_dropped = []
-glow = "light"
-receipt = false
-identity = "own"
-model_variation = "none"
-bundle = "keep"
-repeat_get = true
-
-# The Bombchus: [builders.bundle] but for repeat_get (W66 proposal, BBender, 2026-12-09, run WP31 rows BC1/BC2/A2: the
-# game's own drop plays its Large get once). The game's Obj_Bombchu (DefaultAutoGet, no PlayGetEventManyTimes in its
-# chain) played the Large get with the fanfare on the first Bombchus and the small popup afterwards; ours with W63's
-# PlayGetEventManyTimes played the Large get again with Bombchus owned. Not yet played without it (run WP32).
-[builders.bundle_first_get]
 animation = "native"
 animation_set = "same"
 pack = "native"
@@ -298,7 +286,8 @@ repeat_get = false
 # the arrow body: its animation set is Item_Rupee_Green's, so it plays its AnimationParam's common floor animations on
 # the arrow body's set (as native_heart); its colour is a model variation frame of Obj_Rupee (GameActorInfo
 # ModelVariationAnims, copied: "native"). Its own get, as the ammo bundles' (W65: "inherited", its chain names no
-# GetType and its row's PouchGetType is the game's).
+# GetType and its row's PouchGetType is the game's), on a repeat pickup too (W67: repeat_get = false; the game's
+# Obj_Rupee_Red sets no PlayGetEventManyTimes).
 [builders.native_bundle]
 animation = "native"
 animation_set = "body"
@@ -312,7 +301,7 @@ receipt = false
 identity = "own"
 model_variation = "native"
 bundle = "keep"
-repeat_get = true
+repeat_get = false
 
 # --- Native floor actors (W6): the D27 palette, kept where played. native_at: where the game's own actor stands (the
 # hearts at the button kinds, the shields, tunics and rupees at Rupee); elsewhere their variant (plan 23.6). The red
@@ -778,11 +767,11 @@ admitted.Rupee = "BBender, WP31 A3, 2026-12-09, Longshot 4.1.0, build 1.1.1: KF 
 actor = "Item_BombchuBundle_Small"
 grant = "bundle"
 representation = "generated"
-builder = "bundle_first_get"
+builder = "bundle"
 source = "PouchActorInfo Item_BombchuBundle_Small: Material/Item tab, PouchGetType Large (pouch GetType Large), BundleActor Item_Bombchu x5, no PouchActor (token_rewards.toml); read from the 1.1.1 dump by Claude's subagent, 2026-12-08 (wp-collection-research/bundles)"
 admitted.BossHeart = "inferred from BBender's row WP33 K2 (Kak Impas House Freestanding PoH, 2026-12-09, Longshot 4.1.0: the button, only the small get on a second Bombchu pickup), the same button contract and build type, and from BBender's Bombs (5) row WP31 C1 (Dodongos Cavern King Dodongo Heart, the bundle builder at a boss heart); one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run; Run WP33)"
-admitted.Freestanding = "BBender, WP33 K2, 2026-12-09, Longshot 4.1.0, build 1.1.1, the builder bundle_first_get (W66): Kak Impas House Freestanding PoH as adult, the second Bombchu pickup (the first from the Kak Open Grotto Chest, row K1): not taken by touch, the button, only the small get, Bombchus 5 to 10, the spot flag set (plans/world-pickups.md, Run WP33); a full count at a button spot inferred from BBender's Arrows (10) row WP31 F2 and its own touch row WP32 BC5"
-admitted.Rupee = "BBender, WP32 BC1 to BC5, 2026-12-09, Longshot 4.1.0, build 1.1.1, the builder bundle_first_get (W66): five Kokiri Forest rupee spots, the first pickup the full hold-up with the fanfare, the later ones the small get as the game's own Obj_Bombchu drop (WP31 BC1, BC2), the fifth at a full count (20) collected, nothing added; save: Bombchus 20, all spot flags set (plans/world-pickups.md, W66); WP31 A2 played the earlier build that repeated the Large get (plans/world-pickups.md, Run WP31 on Longshot 4.1.0)"
+admitted.Freestanding = "BBender, WP33 K2, 2026-12-09, Longshot 4.1.0, build 1.1.1, the bundle builder without PlayGetEventManyTimes (W66; then named bundle_first_get): Kak Impas House Freestanding PoH as adult, the second Bombchu pickup (the first from the Kak Open Grotto Chest, row K1): not taken by touch, the button, only the small get, Bombchus 5 to 10, the spot flag set (plans/world-pickups.md, Run WP33); a full count at a button spot inferred from BBender's Arrows (10) row WP31 F2 and its own touch row WP32 BC5"
+admitted.Rupee = "BBender, WP32 BC1 to BC5, 2026-12-09, Longshot 4.1.0, build 1.1.1, the bundle builder without PlayGetEventManyTimes (W66; then named bundle_first_get): five Kokiri Forest rupee spots, the first pickup the full hold-up with the fanfare, the later ones the small get as the game's own Obj_Bombchu drop (WP31 BC1, BC2), the fifth at a full count (20) collected, nothing added; save: Bombchus 20, all spot flags set (plans/world-pickups.md, W66); WP31 A2 played the earlier build that repeated the Large get (plans/world-pickups.md, Run WP31 on Longshot 4.1.0)"
 
 [items."Deku Nuts (5)"]
 actor = "TBox_DekuNutBundle"
@@ -823,6 +812,39 @@ source = "PouchActorInfo Item_StickBag_Medium: KeyItem/KeyItem tab, PouchGetType
 admitted.BossHeart = "BBender, WP31 D1, 2026-12-09, Longshot 4.1.0, build 1.1.1: Jabu Jabus Belly Barinade Heart, the button prompt, the full hold-up; save: sticks 5 to 20, Item_StickBag_Medium 1 (plans/world-pickups.md, Run WP31 on Longshot 4.1.0)"
 admitted.Freestanding = "inferred from BBender's Light Arrows row of WP17 (GV Waterfall Freestanding PoH, with the finding recorded there) and Kareem's Megaton Hammer row WP-H (Kak Impas House Freestanding PoH); same build type, one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run); phase 3 (button, no fetch, own parameter table W57) inferred from BBender's Megaton Hammer row WP22 B1 and Ice Arrows and Light Arrows rows WP26 E1, E2, same build type (plans/world-pickups.md, Phase 3); its own get at a button spot: BBender's row WP31 D1 (Jabu Jabus Belly Barinade Heart, 2026-12-09, Longshot 4.1.0) (plans/world-pickups.md, Run WP31 on Longshot 4.1.0)"
 admitted.Rupee = "touch and fetch inferred from BBender's Light Arrows rows WP21 A2 and WP23 C3 and Ice Arrows row WP23 C5c, same build type (plans/world-pickups.md, Replay runs WP21 and WP23); with the pickup's own Catch client (W60) also inferred from BBender's Light Arrows row WP29 G1, same build type (plans/world-pickups.md, Replay run WP29); one played row per build type by BBender's choice of 2026-12-03 (plans/world-pickups.md, Third phase 2 run); its own get: BBender's row WP31 D1 (Jabu Jabus Belly Barinade Heart, 2026-12-09, Longshot 4.1.0) (plans/world-pickups.md, Run WP31 on Longshot 4.1.0)"
+
+# --- Phase 4 (plan task 13): the bottles in a seed's pool: with gifts shuffled, Bottle three times and Bottle with
+# Milk once (pool survey over six seeds by Claude, 2026-12-10, wp-collection-research/bottles; the grant actors are the
+# chest actors of data/item_actors.toml, the ones the Skulltula writer delivers). Ruto's Letter stays at its own
+# source in every surveyed seed and has no actor in data/item_actors.toml; the other bottle contents are in no pool:
+# out of scope (A13.1: no new pool entries). Built by [builders.item]: both are on Item_EventObject_Base with the
+# common animation set, the Large get in chain and row, no bundle and no PouchActor; the registry row, with BottleItem
+# and AssignableItem BottleA, is copied, so the contents are the native ones (spec 2.5). Their own pouch chain sets
+# DefaultAutoGet and PlayGetEventManyTimes; a button spot writes DefaultAutoGet false (run WP20, row N4).
+# Admitted at the three floor types on the rows of run WP35 (plan 13.3; BBender, 2026-12-10 and 11, Longshot 4.1.0,
+# build 1.1.1; plans/world-pickups.md, "Runs WP35 and WP36"), which is when the floor types began to provide the grant
+# type "bottle". Known limit, accepted by BBender on 2026-12-15: a bottle picked up with all five slots owned is
+# collected and lost (WP35 T6, T7, F2); a generated seed holds at most five bottles. ---
+
+[items."Bottle"]
+actor = "Item_Bottle"
+grant = "bottle"
+representation = "generated"
+builder = "item"
+source = "PouchActorInfo Item_Bottle: Material/Item tab, PouchGetType Large, PouchSpecialDeal Bottle, AssignableItem BottleA, no BottleItem (empty), BundleActorNum 1, no BundleActor, no PouchActor (token_rewards.toml); pouch chain Item_Bottle > Default: GetType Large, SpecialDeal Bottle, DefaultAutoGet, PlayGetEventManyTimes; ASRef Item_Common; read from the 1.1.1 dump by Claude, 2026-12-10 (wp-collection-research/bottles)"
+admitted.BossHeart = "inferred from BBender's Bottle with Milk row WP35 B1 (Dodongos Cavern King Dodongo Heart), the same builder and button contract, and from the Bottle's own button row WP35 F1 (plans/world-pickups.md, Runs WP35 and WP36)"
+admitted.Freestanding = "BBender, WP35 F1, 2026-12-11, Longshot 4.1.0, build 1.1.1: LLR Freestanding PoH as child, the button, full hold-up, the first bottle slot owned and empty in the save; gone after leaving the ranch (S4). With five slots owned (F2): collected and lost, no slot changed (plans/world-pickups.md, Runs WP35 and WP36)"
+admitted.Rupee = "BBender, WP35 T1, T3 and T7, 2026-12-10, Longshot 4.1.0, build 1.1.1: Kokiri Forest rupee spots as child, touch, full hold-up, one fetched with the Boomerang and collected on arrival; slots added in pickup order, the milk bottle's contents intact; spots empty after a map change and after save, title, Continue (T8). With five slots owned (T7): collected and lost, no slot changed (plans/world-pickups.md, Runs WP35 and WP36)"
+
+[items."Bottle with Milk"]
+actor = "Item_Bottle_Milk"
+grant = "bottle"
+representation = "generated"
+builder = "item"
+source = "PouchActorInfo Item_Bottle_Milk: Material/Item tab, PouchGetType Large, PouchSpecialDeal Bottle, AssignableItem BottleA, BottleItem MaxMilk, BundleActorNum 1, no BundleActor, no PouchActor (token_rewards.toml); pouch chain Item_Bottle_NoAutoSave > Item_Bottle > Default, all three in its own pack: GetType Large, SpecialDeal Bottle, DefaultAutoGet, PlayGetEventManyTimes, IsAutoSaveAfterPlayGet false; ASRef Item_Common; read from the 1.1.1 dump by Claude, 2026-12-10 (wp-collection-research/bottles)"
+admitted.BossHeart = "BBender, WP35 B1, 2026-12-10, Longshot 4.1.0, build 1.1.1: Dodongos Cavern King Dodongo Heart as child, not taken by touch, the button, full hold-up; the save's own empty bottle intact in the first slot, the milk in the second (plans/world-pickups.md, Runs WP35 and WP36)"
+admitted.Freestanding = "inferred from BBender's Bottle row WP35 F1 (LLR Freestanding PoH), the same builder and button contract, and from the milk's own button row WP35 B1 (plans/world-pickups.md, Runs WP35 and WP36)"
+admitted.Rupee = "BBender, WP35 T2, 2026-12-10, Longshot 4.1.0, build 1.1.1: KF Training Enclosure Northeast Rupee as child, touch, full hold-up, the first slot holds the milk in the save; spot empty after a map change and after save, title, Continue (T8). With five slots owned (T6): collected and lost, no slot changed (plans/world-pickups.md, Runs WP35 and WP36)"
 
 # --- Phase 2 (plan task 11, W15): the custom items. Their actors are made by the seed (patch.custom_items), not
 # read from the dump, and have no data/item_actors.toml line. Another player's item is one actor per location
