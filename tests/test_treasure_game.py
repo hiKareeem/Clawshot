@@ -212,14 +212,24 @@ def test_lens_and_logical_magic_prove_prize_without_persistent_keys(prepared, in
         assert search.inventory(CHILD).get("Progressive Wallet", 0) == 0  # 10 rupees fits the native wallet.
 
 
-@pytest.mark.parametrize("item", (*RAW, *TARGETED))
-def test_source_bound_rewards_are_refused_even_for_external_placements(item):
+@pytest.mark.parametrize("item", TARGETED)
+def test_targeted_rewards_are_refused_even_for_external_placements(item):
     settings = Settings(dungeon_items="all_anywhere", shuffle_hideout_keys=True, songs="anywhere")
     effective, world = prepare(spec(), settings)
     assert not allowed(world, effective, tcg.FIRST_PRIZE, item)
     assert allowed(world, effective, OTHER, item)  # The ceiling belongs to this source, not the item globally.
     with pytest.raises(FillError, match="Market Treasure Chest Game Reward: may not hold"):
         from_placements(spec(), 17, settings, {tcg.FIRST_PRIZE: item, OTHER: "Boomerang"})
+
+
+@pytest.mark.parametrize("item", RAW)
+def test_progressive_sets_can_use_the_first_prize_through_existing_chest_admission(item):
+    settings = Settings()
+    effective, world = prepare(spec(), settings)
+    assert allowed(world, effective, tcg.FIRST_PRIZE, item)
+    assert allowed(world, effective, OTHER, item)
+    result = from_placements(spec(), 17, settings, {tcg.FIRST_PRIZE: item, OTHER: "Boomerang"})
+    assert Counter(result.placements.values()) == {item: 1, "Boomerang": 1}
 
 
 def test_every_catalogue_type_and_targeted_alias_has_an_explicit_delivery_policy():
@@ -246,7 +256,6 @@ def test_real_named_rings_cannot_be_forced_into_first_prize(item):
 @pytest.mark.parametrize(
     "item",
     (
-        "Progressive Hookshot",
         "Small Key (Forest Temple)",
         "Small Key Ring (Thieves Hideout)",
         "Small Key Ring (Treasure Chest Game)",
@@ -420,7 +429,7 @@ def test_hint_and_tracker_name_assigned_reward_not_native_heart_piece(tmp_path):
     assert all(REPEAT_HASH not in c.hashes for c in loaded.checks)
 
 
-@pytest.mark.parametrize("reward", ("Boomerang", "Piece of Heart"))
+@pytest.mark.parametrize("reward", ("Boomerang", "Piece of Heart", *RAW))
 @pytest.mark.parametrize(
     ("won", "owned", "opened", "expected"),
     [

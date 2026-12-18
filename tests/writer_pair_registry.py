@@ -109,6 +109,7 @@ FILES = {
     "Event/EventFlow/Dm_SY_TreasureboxSmall.bfevfl.zs": ("keys", "progressive", "progressive_models"),
     "Event/EventFlow/Dm_SY_Treasurebox.bfevfl.zs": ("keys", "progressive", "progressive_models"),
     "Event/EventFlow/NaviChat.bfevfl.zs": ("keys", "progressive", "progressive_models"),
+    "Event/EventFlow/MiniGame_SequentialChoiceTreasure.bfevfl.zs": ("progressive", "progressive_models"),
     "Event/EventFlow/GetPouchContent.bfevfl.zs": (
         "custom_items",
         "scene_gifts",
@@ -2664,6 +2665,12 @@ FILE_COMPOSITION_TESTS = {
     ("progressive_models", "Event/EventFlow/NaviChat.bfevfl.zs"): (
         ("keys", "progressive"),
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("progressive_models", "Event/EventFlow/MiniGame_SequentialChoiceTreasure.bfevfl.zs"): (
+        ("progressive",),
+        (
+            "tests/test_tcg_progressives_dump.py::test_native_optional_model_pass_preserves_the_same_minigame_source_and_receipt",
+        ),
     ),
     ("progressive_carriers", "Pack/Actor/Item_Clawshot_ProgressiveBombBag.pack.zs"): (
         (),

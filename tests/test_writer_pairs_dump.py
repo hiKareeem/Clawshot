@@ -1,6 +1,7 @@
 """Native writer compositions, including the public registration handoff rather than rebuilt calls."""
 
 from collections import ChainMap
+from dataclasses import replace
 from functools import lru_cache
 from itertools import combinations
 from pathlib import Path
@@ -745,7 +746,8 @@ def flow_writers(request, romfs, public_handoff, trade_writers):
     steps.append(("darunia", darunia.changes()))
     source_seed = Seed(initial.world, initial.seed, initial.settings, placements, list(placements), [])
     steps.append(("progressive_bonus", progressive_bonus.changes(romfs, source_seed, prior_changes=prior())))
-    plan = make_plan(initial, links, table, chest_events.load())
+    forced = replace(initial, placements={**initial.placements, tcg.FIRST_PRIZE: "Progressive Hookshot"})
+    plan = make_plan(forced, links, table, chest_events.load())
     plan, changes = keys.changes(romfs, plan, prior_changes=prior())
     steps.append(("keys", changes))
     plan, changes = progressive.changes(romfs, plan, prior_changes=prior())

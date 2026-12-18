@@ -1,10 +1,8 @@
 """The Treasure Chest Game's first prize, not its room boxes or repeat payout.
 
-The minigame and ordinary chests share the fixed pouch receipt. Source-bound
-progressive selection and dungeon targeting still need their own source proof.
+The minigame shares the fixed pouch receipt and the kept-event progressive
+binding. Targeted dungeon credits still need their own source proof.
 """
-
-from clawshot.progressive import CHAINS
 
 FIRST_PRIZE = "Market Treasure Chest Game Reward"
 FIRST_HASH = 16881481538337649070
@@ -13,7 +11,7 @@ ACTOR = "Obj_HrlCity_Shop_TBox_A_02"
 EVENT = "MiniGame_ChoiceTreasure_OpenClearTreasureBox"
 COLLECTED = "MiniGame_ChoiceTreasure_IsClear"
 
-# Only the source-bound families need an additional minigame opening proof.
+# The kept opening does not provide named dungeon or jail credit.
 HELD_TYPES = frozenset(
     {
         "SmallKey",
@@ -28,4 +26,3 @@ HELD_TYPES = frozenset(
         "TCGSmallKeyRing",
     }
 )
-HELD_ITEMS = frozenset(CHAINS)

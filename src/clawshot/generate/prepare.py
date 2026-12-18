@@ -122,11 +122,7 @@ def _treasure_game(world: World) -> World:
     location = world.locations.get(treasure_game.FIRST_PRIZE)
     if location is None:
         return world
-    blocked = {
-        name
-        for name, item in world.items.items()
-        if name in treasure_game.HELD_ITEMS or item.type in treasure_game.HELD_TYPES
-    }
+    blocked = {name for name, item in world.items.items() if item.type in treasure_game.HELD_TYPES}
     return replace(
         world,
         locations={
