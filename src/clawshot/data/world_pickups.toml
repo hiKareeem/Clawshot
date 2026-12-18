@@ -265,8 +265,10 @@ bundle = "refuse"
 # repeat_get = false (W67, BBender, 2026-12-10, replacing W63's PlayGetEventManyTimes and widening W66 from the
 # Bombchus to every bundle): no bundle's own chain sets PlayGetEventManyTimes (the 1.1.1 dump, the same research
 # output, read by Claude, 2026-12-10), so the item's get plays in full on its first pickup and as the game's repeat get
-# afterwards. Played for the Bombchus only (the game's Obj_Bombchu, WP31 BC1/BC2; ours at touch, WP32 BC1 to BC5, and
-# at a button spot, WP33 K2); the other bundles' repeat pickup is not yet played.
+# afterwards. Before WP35/36, only repeat Bombchus had been played (the game's Obj_Bombchu, WP31 BC1/BC2;
+# ours at touch, WP32 BC1 to BC5, and at a button spot, WP33 K2). WP35a N1/N2 (nuts at rupee spots) and
+# WP35e H1/H2 (arrows at heart spots) each showed a small hold-up, then only the popup on the repeat
+# (plans/world-pickups.md:2257,2267).
 [builders.bundle]
 animation = "native"
 animation_set = "same"
@@ -364,6 +366,9 @@ native_at = ["Rupee"]
 builder = "native_bundle"
 source = "PouchActorInfo Obj_Rupee_Red: Rupee/KeyItem, Small/None, BundleActor Obj_Rupee_Green x20 (token_rewards.toml)"
 admitted.BossHeart = "D27 palette (Claude, 2026-11-08, after Kareem's King Dodongo test; plans/decisions.md D27); inferred from the played King Dodongo Hylian Shield row (plans/rounds/r18-equipment.md, Boss heart row); plan task 12: its variant Obj_Clawshot_Rupee_Red (button, no fetch, the bundle kept) replaces the game's own touch red rupee here, not yet played (its row is in run WP31); the variant here inferred from BBender's row WP31 E1, 2026-12-09, Longshot 4.1.0, build 1.1.1 (LLR Freestanding PoH: not taken by touch, the button, a small hold-up, rupees 18 to 38, the spot flag set), same build type and contract (plans/world-pickups.md, Run WP31 on Longshot 4.1.0)"
+# "Not yet played" below predates WP35/36: WP31 E1 already confirmed the button pickup at the ranch Heart Piece.
+# WP36b R1/R2 later showed a small hold-up, then only the popup for the red variant at two heart spots
+# (plans/world-pickups.md:2271); that repeat report does not distinguish loose hearts from boss hearts.
 admitted.Freestanding = "D27 native palette (plans/rounds/r8-freestanding.md); inferred from Kareem's Ranch Hylian Shield floor row (plans/rounds/r18-equipment.md, Freestanding row) and the shipped floor checks; plan task 12: its variant Obj_Clawshot_Rupee_Red (button, no fetch, the bundle kept) replaces the game's own touch red rupee here, not yet played (its row is in run WP31); played: BBender, WP31 E1, 2026-12-09, Longshot 4.1.0, build 1.1.1: LLR Freestanding PoH, not taken by touch, the button, a small hold-up, rupees 18 to 38, the spot flag set (plans/world-pickups.md, Run WP31 on Longshot 4.1.0)"
 admitted.Rupee = "Kareem, r24 RUP00: native red replacement, once, return and reload PASS at the southwest enclosure (plans/rounds/r24-rupees.md, row table)"
 
