@@ -53,7 +53,7 @@ def seed_identity(seed: Seed) -> str:
     digest = seed.metadata.get("output_sha256")
     if isinstance(digest, str) and digest:
         return digest
-    return hashlib.sha256(seed.spoiler_path.read_bytes()).hexdigest()
+    return seed.spoiler_sha256 or hashlib.sha256(seed.spoiler_path.read_bytes()).hexdigest()
 
 
 class MarkStore:

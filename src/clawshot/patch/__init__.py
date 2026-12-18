@@ -406,7 +406,7 @@ def make_seed(
         {
             name: custom.actors.get(name) or table.actor(out.placements[name])
             for name in sorted(trade_checks)
-            if name in out.placements
+            if name in shuffled_placements
         },
         mode=settings.shuffle_trade_items,
     )
@@ -550,10 +550,9 @@ def make_seed(
     changes += (lacs_guard.changes(romfs),)
     # Copy the finalized reward, not its vanilla item or Richard-only actor choreography.
     changes += (richard_white_dog.changes(),)
-    if settings.skip_deku_tree_story:
-        from clawshot.patch import deku_tree_story
+    from clawshot.patch import deku_tree_story
 
-        changes += (deku_tree_story.changes(),)
+    changes += (deku_tree_story.changes(enabled=settings.skip_deku_tree_story),)
     # Copy the shared receipt only after bag guards and all other receipt finalizers, including LACS.
     if dev_strength_models:
         from clawshot.patch import progressive_models
@@ -721,7 +720,7 @@ def hookshot_hint_step(romfs: str | Path, seed: Seed) -> FileChanges:
     source = stone_hints.hookshot_location(seed)
     locations = []
     if source is not None:
-        catalog = location_names.load()
+        catalog = location_names.for_seed(seed)
         label = catalog[source].name if source in catalog else source
         locations.append(location_names.rupee_labels().get(source, label))
     return text.sheik_hint_changes(romfs, locations)
@@ -748,7 +747,7 @@ def hint_step(romfs: str | Path, seed: Seed, table: item_actors.ItemActors) -> t
             "Compass",
         }
     )
-    catalog = location_names.load()
+    catalog = location_names.for_seed(seed)
     lines = {
         hint.label: stone_hints.text(
             hint,

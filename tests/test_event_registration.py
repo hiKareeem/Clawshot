@@ -546,6 +546,7 @@ RECIPES: dict[str, tuple[int, Settings, dict]] = {
             skip_saria_farewell=True,
             skip_zelda_courtyard=True,
             skip_first_master_sword_pull=True,
+            skip_deku_tree_story=True,
             songs="anywhere",
             shop_prices="affordable",
             scrub_prices="fixed",
@@ -586,6 +587,7 @@ _EVERY_RECIPE = _modules(
 _OPT_IN = _modules(
     "big_poes",
     "custom_items",
+    "deku_tree_story",
     "door",
     "event_models",  # event-items: events show the given item (setting on by default) once a gift or reward moves
     "fairy_prices",
@@ -613,9 +615,7 @@ WRITERS = {
     "rupees": _EVERY_RECIPE | _modules("gifts", "ocarina_pickup"),
     "progressive_models": _EVERY_RECIPE | _modules("text", "progressive_models"),
     "trade": _EVERY_RECIPE
-    | _modules(
-        "gifts", "trade_child", "trade_handins", "trade_availability", "trade_claim", "trade_hatch", "trade_no_spoil"
-    ),
+    | _modules("gifts", "trade_child", "trade_handins", "trade_availability", "trade_claim", "trade_no_spoil"),
 }
 FLOW_WRITERS = frozenset().union(*WRITERS.values())
 

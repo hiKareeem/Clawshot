@@ -6,7 +6,7 @@
 # independent of FAIRY-ADULT (Kareem 2026-12-01/02: adult Sun's Song recognition with only Fairy, then
 # Epona's Song, Song of Storms and Zelda's Lullaby with their effects) and of the adult_fairy_* switches for
 # ordinary site responses (world.toml, adult_fairy_ocarina.toml), which Claude's 2026-12-02 ruling keeps on.
-# The closed Door checks Time ownership separately.
+# Only the closed Door with shuffled dungeon rewards checks Time ownership separately.
 # Native (build e0f3ccfa, read-only trace in E:/OOTRemake/work/r18-logic/song-lessons): each lesson runs
 # Dm_SY_Ocarina LearningOcarinaPlayExample, LearningOcarinaFollowExample (EventWaitOcarinaInputForLearning with
 # EventPlayerPlayOcarinaFree: Link plays it himself) and LearningOcarinaPlayAuto(ForSeek) before its song step.

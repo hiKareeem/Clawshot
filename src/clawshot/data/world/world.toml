@@ -108,9 +108,9 @@ shuffle_master_sword = false
 # capability, not a copy tier: child DC still requires his Lullaby/Saria route, while adult strength needs copies.
 age_return_fill_families = ["Bow", "Progressive Hookshot", "Progressive Strength Upgrade", "Small Key (Forest Temple)", "Boss Key (Forest Temple)"]
 age_return_bypass_families = ["Progressive Strength Upgrade"]
-# Safe lower bound: closed Door requires Ocarina 2 + Time + the completed courtyard/Impa story.
+# TT01: only one instrument is guaranteed. The shuffled-rewards Door overrides this minimum.
 # Native child Bracelet requires Saria but adds no adult copy tier; the kit places the first adult copy itself.
-age_return_fill_inventory = { "Ocarina" = 2, "Song of Time" = 1, "Sarias Song" = 1, "Goron Bracelet" = 1, "Met Child Zelda" = 1 }
+age_return_fill_inventory = { "Ocarina" = 1, "Song of Time" = 1, "Sarias Song" = 1, "Goron Bracelet" = 1, "Met Child Zelda" = 1 }
 # Both early modes retain the compulsory native clock unlock (round16; see child_temple_of_time): Impa's send-off
 # and the Hyrule Field arrival. Closed's Door does not read the arrival, so its kit above is unchanged.
 # They cannot assume optional child strength/Saria/Time-ocarina pickups in that kit.

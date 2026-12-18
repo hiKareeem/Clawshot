@@ -283,3 +283,32 @@ fingerprint = "02b62a940e6cc524"
 replace = [
     { at = [2, 0, 6], with = "Take care!" },
 ]
+
+# Kareem approved all four Cucco acquisition strings on 2026-12-15.
+[[line]]
+family = "child"
+file = "ActorMsg/PouchContent.msbt"
+label = "Item_AlarmCucco_GetMessage"
+fingerprint = "61c231a926c841f9"
+replace = [{ at = [0, 0, 28], with = "You got a wake-up cucco!" }]
+
+[[line]]
+family = "child"
+file = "ActorMsg/PouchContent.msbt"
+label = "Item_AlarmCucco_Caption"
+fingerprint = "fa9a88a1d3f82a21"
+replace = [{ at = [0, 0, 103], with = "This cucco’s mighty crow is enough\nto wake even the heaviest of sleepers." }]
+
+[[line]]
+family = "adult"
+file = "ActorMsg/PouchContent.msbt"
+label = "Item_PocketCucco_GetMessage"
+fingerprint = "6376de158e7a4f64"
+replace = [{ at = [0, 0, 27], with = "You got a pocket cucco!" }]
+
+[[line]]
+family = "adult"
+file = "ActorMsg/PouchContent.msbt"
+label = "Item_PocketCucco_Caption"
+fingerprint = "d3712f09f022ccd0"
+replace = [{ at = [0, 0, 77], with = "This small cucco easily fits in\nthe palm of your hand." }]

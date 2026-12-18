@@ -1,6 +1,6 @@
-# Clawshot Discord kit (drafts for Kareem to post)
+# Clawshot Discord kit (drafts for the project lead to post)
 
-Drafts for Kareem to review and post himself; editing this file does not publish a message.
+Drafts for the project lead to review and post personally; editing this file does not publish a message.
 The repository and source-containing seed packs are **public test builds**. Share the pack zip,
 never a generated `seed` folder, cache or save. Full instructions: [seed-pack guide](../seed-pack.md).
 Permanent invite: **https://discord.gg/7R5ZXPcJqn**.
@@ -40,7 +40,7 @@ Permanent invite: **https://discord.gg/7R5ZXPcJqn**.
 ```
 Clawshot version (zip folder name, or Clawshot-<version>: at the start of the settings):
 Seed number and whole settings string (inside single backticks, or use Copy for Discord):
-Hash (Generate's Seed ready panel, or beside the seed in My seeds):
+Hash (under Seed created in Seed settings, or beside the seed in My seeds):
 Hookshot or Longshot version (Hookshot: first line of hookshot_log.txt; Longshot: the "longshot v..." line near the top of longshot_log.txt), or emulator name/version:
 Operating system:
 Where you were (area, child/adult Link) and what Link was doing:
@@ -90,12 +90,12 @@ Steps:
    the made seed loaded **as a mod through `HOS_MODS`**, using this pack's isolated `user` folder. Missing
    bin or missing mod-loader support must stop Play, never fall back to the root launcher or vanilla game.
    Start a new game the first time; later plays continue this pack's saves. Longshot v3.0.0-rc.2
-   passed Kareem's Windows app Play check on 2026-11-13: isolated saves/options, shuffled rewards and reload.
+   passed the Windows app Play check on 2026-11-13: isolated saves/options, shuffled rewards and reload.
    Later checks were played on Longshot 3.0.0 and 3.2.0.
 4. **Old overlay launchers crash on Hookshot 2.0.12+.** Use a newly built pack and the
    [current seed-pack guide](../seed-pack.md), not a zip or launcher from before the loading change.
    Hookshot 2.1.0 shows Switch icons in ordinary text while a seed is loaded.
-   Longshot v3.0.0-rc.2 kept Xbox prompts correctly in Kareem's app check.
+   Longshot v3.0.0-rc.2 kept Xbox prompts correctly in the app check.
 5. `seed/play-note.md` and `seed/spoiler.json` reveal item locations; open them only if you want spoilers,
    and keep them local. Ask in #help for one location if you want less of a spoiler.
    Reports need the seed/settings, hash, Clawshot version, runtime/version, OS, steps and the whole game log.
@@ -114,7 +114,7 @@ Code is included for inspection. Share the source-only zip, never its locally ge
 
 ### Playing in Lichii instead of Hookshot or Longshot
 
-Kareem confirmed seed8 loads and plays on **Lichii (Eden/yuzu family)**. Install uv, extract the pack and
+A player confirmed seed8 loads and plays on **Lichii (Eden/yuzu family)**. Install uv, extract the pack and
 run **Make seed** as above, providing your `.nup` or `.nx` filename or RomFS and **leaving the game folder empty**.
 No Hookshot or Longshot installation is needed. Wait for Verified seed, then follow these steps; do not run Play.
 
@@ -169,7 +169,7 @@ once at their normal price, then return to normal sales. Granny refills an exist
 with Blue Potion for 100 rupees; the carpet seller sells Bombchus; Medigoron sells a replacement
 Knife only after it breaks. Granny's Blue Potion leaves the shuffled pool, replaced by Rupees (5).
 Medigoron needs no wallet upgrade. Approach the carpet seller from the Gerudo Fortress side.
-Clawshot counts Hover Boots or the Longshot for the sand crossing. Kareem passed the purchases
+Clawshot counts Hover Boots or the Longshot for the sand crossing. Checks passed for the purchases
 and normal repeats after saved returns on Longshot 3.2.0 (2026-11-27). An intact-Knife “come back
 if it breaks” line is not a purchase prompt. See [merchant prices and requirements](../settings.md#gifts-enabled-versus-held).
 
@@ -185,24 +185,27 @@ opt-ins. **Small keys anywhere** moves small keys to shuffled chests; **All dung
 (experimental)** also moves boss keys, maps and compasses. **Dungeon entrances (experimental)**
 swaps only Forest and Fire; other entrance shuffle and Archipelago are unsupported.
 All eight upgrade chains are always progressive, with copies chest-only. Native tier name/text and
-grant follow ownership, while the rising model stays the base item. Kareem passed Hookshot/Scale
+grant follow ownership, while the rising model stays the base item. Checks passed for Hookshot/Scale
 chests and a separate-chest retest of the other top tiers on Longshot rc.2; not every collection order
 is played. See the [README](../../README.md) for the current scope and limits.
 
 New games initialize an empty nut slot (0/20); child Bow first followed by Boomerang use without a
-reload passed Kareem's 2026-11-12 check. Saves started with older builds are unchanged: after an
+reload passed the 2026-11-12 check. Saves started with older builds are unchanged: after an
 age-unusable pickup, Save and Continue before using other items; changing areas does not clear that jam.
 Known issues and safe settings: see the [README](../../README.md#known-issues), including the warning for **Fortress jail keys (experimental)**. Hookshot 2.0.12+
 loads seeds as mods, not through the crashing overlay route; Hookshot 2.1.0 text uses Switch icons.
 Play also supports Longshot (https://longshot.magicbean.dev/download). Its v3.0.0-rc.2 app check passed
 on 2026-11-13, including game options, Xbox prompts, shuffled rewards and save/reload. Later checks were
 played on Longshot 3.0.0 and 3.2.0, with app Play/save/Continue and the newer checks on 4.0.0.
-On Longshot 4.1.0 with game version 1.1.1, Kareem checked Dampé's shuffled dig prize, Medigoron's
-full-wallet purchase and the Castle quest text after skipping the owl introduction.
+During development on Longshot 4.1.0, a player reported that pressing Play on a different seed
+switched Tracker, Checks and the OBS preview to it. Separate gameplay checks on 4.1.0 with
+game version 1.1.1 covered Dampé's
+shuffled dig prize, Medigoron's full-wallet purchase and the Castle quest text after skipping
+the owl introduction.
 Paste settings strings inside single backticks (or use Copy for Discord): Discord drops their `_` otherwise.
 
-Full disclosure: Kareem directs AI coding agents building Clawshot. Automated checks test formats,
-logic and output; Kareem performs in-game acceptance. Untested work is labelled, not called proven.
+Full disclosure: the project lead directs AI coding agents building Clawshot. Automated checks test formats,
+logic and output; the lead performs in-game acceptance. Untested work is labelled, not called proven.
 We welcome testers, remake route evidence and small contributions under the MIT licence.
 
 Read the rules and seed-pack guide first. Share the pack zip, **never the generated seed folder**.

@@ -29,6 +29,7 @@ from clawshot.generate.fill import (
     fill,
     return_guarantee_conflict,
     shuffled_locations,
+    validate_trade_pool,
     with_screens,
 )
 from clawshot.generate.itembar import age_locked_pickups
@@ -87,6 +88,7 @@ def generate(
     """
     settings, world = prepare(spec, settings, seed=seed)
     vanilla = dict(vanilla or {})
+    validate_trade_pool(settings, vanilla)
     vanilla.update(normalize_pool(world, settings, vanilla))
     vanilla.update(starting_inventory.replace_pool(world, settings, vanilla))
     unknown = sorted(name for name in vanilla if name not in world.locations)
@@ -137,6 +139,7 @@ def from_placements(
     never assume a remote future item is already held."""
     settings, world = prepare(spec, settings, seed=seed)
     vanilla = dict(vanilla or {})
+    validate_trade_pool(settings, vanilla)
     shuffled = shuffled_locations(world, settings)
     shuffled_set = set(shuffled)
     fixed = {
@@ -256,7 +259,7 @@ def spoiler(seed: Seed, item_names: Mapping[str, str] | None = None) -> dict[str
         {name: seed.placements[name] for name in sphere if items[seed.placements[name]].progression}
         for sphere in seed.spheres
     ]
-    catalog = location_names.load()
+    catalog = location_names.for_seed(seed)
     shops = location_names.shops(seed)
     scrub_prices = seed.world.settings.get("scrub_sale_prices", {})
 
@@ -311,7 +314,7 @@ def spoiler(seed: Seed, item_names: Mapping[str, str] | None = None) -> dict[str
             "steps": [describe_step(step) for step in route.steps],
         }
     progressive = _progressive_grants(seed)
-    display = {**location_names.item_names(), **(item_names or {})}
+    display = {**location_names.item_names(trade_mode=seed.settings.shuffle_trade_items), **(item_names or {})}
     display.update((entry["family"], entry["family"]) for entry in progressive.values())
     named = {tier for entry in progressive.values() for tier in entry["possible_tiers"]}
     named.update(seed.placements.values())
@@ -401,7 +404,7 @@ def play_note(seed: Seed, log: Mapping[str, Any] | None = None) -> str:
             lines.append("| " + " | ".join(_markdown_cell(value) for value in values) + " |")
         lines.append("")
     if seed.settings.excluded_locations:
-        catalog = location_names.load()
+        catalog = location_names.for_seed(seed)
         lines.extend(["## Excluded locations", "", "These checks never hold progression in this seed.", ""])
         for name in seed.settings.excluded_locations:
             description = descriptions.get(name) or catalog.get(name)
@@ -439,7 +442,7 @@ def play_note(seed: Seed, log: Mapping[str, Any] | None = None) -> str:
             "## Age-locked items",
             "",
             "New games initialize an empty Deku Nut slot (0/20). Child Bow first followed by working Boomerang use"
-            " without a reload passed Kareem's 2026-11-12 check.",
+            " without a reload passed the 2026-11-12 check.",
             "Existing saves are unchanged. In saves started with older builds, Save and Continue before using"
             " other items after an age-unusable pickup; changing areas does not clear that older item-bar jam.",
             "",
@@ -470,24 +473,45 @@ def play_note(seed: Seed, log: Mapping[str, Any] | None = None) -> str:
     else:
         lines.append("No shuffled age-locked reward is reachable by the wrong age at its first search frontier.")
     lines.append("")
-    lines.extend(
-        [
-            "## Trade-slot order",
-            "",
-            "Trading items stay at their native checks. Wake child Talon with the Cucco and show Zelda's Letter"
-            " before taking Anju's adult Pocket Egg.",
-            "Child and adult trade items share one displayed slot; an owned adult trade item hides the Cucco."
-            " Save and Continue does not change that ownership-based slot choice.",
-            "",
-        ]
-    )
+    from clawshot.generate.trade import effective_families, policy
+
+    selected_trade = effective_families(seed.settings.shuffle_trade_items, seed.shuffled)
+    if not selected_trade:
+        lines.extend(
+            [
+                "## Trade-slot order",
+                "",
+                "Trading items stay at their native checks. Wake child Talon with the Cucco and show Zelda's Letter"
+                " before taking Anju's adult Pocket Egg.",
+                "Child and adult trade items share one displayed slot; an owned adult trade item hides the Cucco."
+                " Save and Continue does not change that ownership-based slot choice.",
+                "",
+            ]
+        )
+    else:
+        lines.extend(
+            [
+                "## Trade items anywhere (experimental)",
+                "",
+                f"Shuffled families in this seed: {', '.join(selected_trade)}.",
+                "Choose each held trade item in the RB quick-select strip. Native ages and recipient access remain.",
+                "Only effectively shuffled sources give assigned rewards; other trade sources stay native.",
+            ]
+        )
+        for family in selected_trade:
+            if policy()[family]["cucco_source"] in seed.shuffled:
+                cucco = "Cucco" if family == "child" else "Pocket Cucco"
+                lines.append(f"{cucco} is shuffled directly; its Egg source gives a shuffled reward, not an extra Egg.")
+        if "adult" in selected_trade:
+            lines.append("Claim Check still needs its native three-day wait.")
+        lines.append("")
     progressive = log.get("progressive_grants") or {}
     lines.extend(
         [
             "## Progressive items",
             "",
             "Hookshot, strength, scale, wallet, bomb bag, quiver, slingshot bag and magic upgrades are always"
-            " progressive (Kareem, 2026-11-13); no setting turns them back into fixed items.",
+            " progressive (confirmed 2026-11-13); no setting turns them back into fixed items.",
             "Only chests hold progressive copies. Every other check kind (gifts, shops, scrubs, floor pickups,"
             " Skulltulas) cannot choose a tier, so it never carries one.",
             "Where a native check still gives a fixed upgrade (Darunia's Bracelet, a Great Fairy's magic, a Skulltula"

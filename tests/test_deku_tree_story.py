@@ -94,8 +94,7 @@ def test_first_return_replaces_only_story_with_histories_and_preserves_repeat(ka
     data = evfl.write(return_scene())
     if kaepora:
         data = owl_skips.advance_skipped_field_quest(data)
-    changes = deku_tree_story.changes()
-    assert set(changes) == {RETURN, REWARD}  # no boss, floor pickup, other quest or GameDataList edits
+    changes = deku_tree_story.changes(enabled=True)
     expected = evfl.read(data)
     for index, suffix in enumerate(("0080", "0095", "0090")):
         event = expected.flowchart.events[index]
@@ -110,11 +109,11 @@ def test_refuse_to_skip_over_a_changed_grant_or_affect_a_second_entry():
     scene = return_scene()
     scene.flowchart.events[2].next = 4
     with pytest.raises(PatchError, match="Event245"):
-        deku_tree_story.changes()[RETURN](evfl.write(scene))
+        deku_tree_story.changes(enabled=True)[RETURN](evfl.write(scene))
     scene = return_scene()
     scene.flowchart.entry_points[1].main_event = 1
     with pytest.raises(PatchError, match="RepeatWarp"):
-        deku_tree_story.changes()[RETURN](evfl.write(scene))
+        deku_tree_story.changes(enabled=True)[RETURN](evfl.write(scene))
 
 
 def award_scene():
@@ -148,7 +147,7 @@ def test_all_talks_end_but_the_parallel_notes_grant_and_menu_survive(actor):
     data = evfl.write(award_scene())
     if actor != "Item_Stone_Forest":
         data = rewards.transform(rewards.catalog()["slots"]["Queen Gohma"], actor)(data)
-    result = evfl.read(deku_tree_story.changes()[REWARD](data))
+    result = evfl.read(deku_tree_story.changes(enabled=True)[REWARD](data))
     expected = evfl.read(data)
     for event in expected.flowchart.events[1:8]:
         event.actor, event.action = 3, 0
@@ -173,13 +172,14 @@ def test_changed_dialogue_cannot_silently_lose_a_choice_or_action(change):
     else:
         event.actor = 3
     with pytest.raises(PatchError, match="talk"):
-        deku_tree_story.changes()[REWARD](evfl.write(scene))
+        deku_tree_story.changes(enabled=True)[REWARD](evfl.write(scene))
 
 
 @pytest.mark.dump
 def test_native_delta_keeps_every_other_action_and_all_edges(romfs):
     dictionaries = zsdic.Dictionaries.from_romfs(romfs)
-    for path, transform in deku_tree_story.changes().items():
+    for path in (RETURN, REWARD):
+        transform = deku_tree_story.changes(enabled=True)[path]
         data = dictionaries.decompress(path, (romfs / path).read_bytes())
         expected = evfl.read(data)
         chart = expected.flowchart

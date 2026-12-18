@@ -35,6 +35,7 @@ FILES = {
     "Banc/Graveyard/Graveyard_Child_Static.bcett.byml.zs": ("chests", "freestanding", "tokens"),
     "Banc/HountedWasteland/HountedWasteland_Adult_Static.bcett.byml.zs": ("chests", "tokens"),
     "Banc/HountedWasteland/HountedWasteland_Child_Static.bcett.byml.zs": ("chests", "tokens"),
+    "Banc/HyruleCastle/HyruleCastle_Static.bcett.byml.zs": ("tokens", "trade"),
     "Banc/HyruleField/HyruleField_Adult_Dynamic.bcett.byml.zs": ("chests", "longshot_vines", "rupees"),
     "Banc/HyruleField/HyruleField_Adult_Static.bcett.byml.zs": ("chests", "freestanding", "tokens"),
     "Banc/HyruleField/HyruleField_Child_Dynamic.bcett.byml.zs": ("chests", "longshot_vines", "rupees"),
@@ -49,6 +50,7 @@ FILES = {
     "Banc/KokiriForest/KokiriForest_Adult_Static.bcett.byml.zs": ("chests", "shops", "tokens"),
     "Banc/KokiriForest/KokiriForest_Child_Dynamic.bcett.byml.zs": ("chests", "rupees"),
     "Banc/KokiriForest/KokiriForest_Child_Static.bcett.byml.zs": ("chests", "saria_farewell", "shops", "tokens"),
+    "Banc/LostWood/LostWood_Adult_Static.bcett.byml.zs": ("tokens", "trade"),
     "Banc/Market/Market_Child_Static.bcett.byml.zs": ("door", "shops", "tokens"),
     "Banc/SacredForestMeadow/SacredForestMeadow_Adult_Static.bcett.byml.zs": ("chests", "entrances", "tokens"),
     "Banc/SacredForestMeadow/SacredForestMeadow_Child_Static.bcett.byml.zs": ("chests", "entrances"),
@@ -130,9 +132,11 @@ FILES = {
     "Event/EventFlow/MiniGame_BombchuBowling.bfevfl.zs": ("gifts", "story_gates"),
     "Event/EventFlow/MiniGame_DampeRace.bfevfl.zs": ("dampe_safety", "dampe_first_race"),
     "Event/EventFlow/Minigame_FindOutCucco.bfevfl.zs": ("gifts", "talon"),
+    "Event/EventFlow/Npc_Kokiri_Mido_Child.bfevfl.zs": ("gamedata", "deku_tree_story"),
     "Event/EventFlow/Npc_Goron_Biggoron_Adult.bfevfl.zs": ("gifts", "event_models", "trade"),
     "Event/EventFlow/Npc_Hylia_009_Adult.bfevfl.zs": ("gifts", "start_items", "scene_handoff"),
     "Event/EventFlow/Npc_Hylia_048_BottleShop.bfevfl.zs": ("gifts", "big_poes"),
+    "Event/EventFlow/Npc_Hylia_053_Adult.bfevfl.zs": ("gifts", "trade"),
     "Event/EventFlow/Npc_Hylia_Dampe_001.110.bfevfl.zs": ("gifts", "digging"),
     "Event/EventFlow/Npc_SkullKid_Child_02.bfevfl.zs": ("skull_kid", "gifts"),
     "Event/EventFlow/ReplaceEquipmentForEraChange.bfevfl.zs": ("equipment", "master_sword"),
@@ -236,9 +240,6 @@ FILES = {
         "master_sword_get",
         "progressive_carriers",
     ),
-    "Banc/HyruleCastle/HyruleCastle_Static.bcett.byml.zs": ("tokens", "trade"),
-    "Banc/LostWood/LostWood_Adult_Static.bcett.byml.zs": ("tokens", "trade"),
-    "Event/EventFlow/Npc_Hylia_053_Adult.bfevfl.zs": ("gifts", "trade"),
 }
 
 EXCLUSIVE_FILE_PAIRS = (
@@ -2305,8 +2306,8 @@ PRODUCER_CALLS = {
     "text.scrub_hint_changes": 1,
     "text.static_hint_changes": 1,
     "tokens.seed_delivery": 1,
-    "trials.changes": 1,
     "trade.build": 1,
+    "trials.changes": 1,
     "zelda_courtyard.build": 1,
     "first_pull.build": 1,
 }
@@ -2420,8 +2421,8 @@ PRODUCER_WRITERS = {
     "text.scrub_hint_changes": ("scrub_hint",),
     "text.static_hint_changes": ("static_hint",),
     "tokens.seed_delivery": ("tokens",),
-    "trials.changes": ("trials",),
     "trade.build": ("trade",),
+    "trials.changes": ("trials",),
     "zelda_courtyard.build": ("zelda_courtyard",),
     "first_pull.build": ("first_pull",),
 }
@@ -2454,6 +2455,7 @@ SINGLE_TARGETS = {
         "Event/EventFlow/Npc_Hylia_049_Adult.bfevfl.zs",
         "Event/EventFlow/Npc_Hylia_Malon_Child_Trade.bfevfl.zs",
         "Event/EventFlow/Npc_Hylia_Soldier_003.bfevfl.zs",
+        "Event/EventFlow/Npc_Hylia_Soldier_009_Child.bfevfl.zs",
         "Event/EventFlow/Npc_Kokiri_Fado_Adult.bfevfl.zs",
         "Event/EventFlow/Npc_Zora_KingZora_adult.bfevfl.zs",
         "Event/EventFlow/SubEvent_GetSwordBigGoron.bfevfl.zs",
@@ -3168,6 +3170,10 @@ FILE_COMPOSITION_TESTS = {
         ),
     ),
     ("trade", "Event/EventFlow/Npc_Hylia_Soldier_003.bfevfl.zs"): (
+        (),
+        ("tests/test_trade_dump.py::test_child_adult_composition_writes_a_self_contained_private_folder",),
+    ),
+    ("trade", "Event/EventFlow/Npc_Hylia_Soldier_009_Child.bfevfl.zs"): (
         (),
         ("tests/test_trade_dump.py::test_child_adult_composition_writes_a_self_contained_private_folder",),
     ),

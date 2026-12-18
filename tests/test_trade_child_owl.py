@@ -5,12 +5,11 @@ from test_mido_schedule import STEPS
 from test_trade_child import execute
 from test_trade_child_chest import Run
 from test_trade_child_chest import compiled as compiled
-from test_trade_hatch import fixture as receipt_fixture
 
 from clawshot.formats import evfl
 from clawshot.generate import Settings
 from clawshot.generate.trade import families
-from clawshot.patch import gamedata, owl_skips, trade, trade_hatch
+from clawshot.patch import gamedata, keys, owl_skips, trade
 from clawshot.patch import trade_child as child
 from clawshot.patch.plan import PatchError
 from clawshot.save import key
@@ -71,7 +70,6 @@ def predicates(definitions, stage, inclusive):
         assert operation == 11 and variable == enum["Hash"] and literal_operation == 2
         wanted = list(enum["Values"]).index(literal)
         values[name] = current <= wanted if inclusive else current < wanted
-    values[child.HATCH_BEFORE] = Run(({}, definitions), stage=stage).expression(child.HATCH_BEFORE)
     return values
 
 
@@ -105,25 +103,32 @@ def test_owl_trade_matrix_uses_effective_target_and_keeps_later_progress(
 
 @pytest.mark.parametrize("kaepora", [False, True])
 @pytest.mark.parametrize("mode", ["child", "both"])
-@pytest.mark.parametrize("egg_first", [False, True])
-def test_deku_return_and_actual_egg_receipt_converge_without_rewinding_either_order(compiled, kaepora, mode, egg_first):
+@pytest.mark.parametrize("cucco_first", [False, True])
+def test_deku_return_and_cucco_receipt_do_not_arm_an_egg_or_change_each_others_inventory(
+    compiled, kaepora, mode, cucco_first
+):
     _, definitions = compiled
     returning, _ = composed(mode, kaepora)
-    receipt, commits = receipt_fixture()
-    receipt = evfl.read(trade_hatch.receipt_transform(receipt.name, commits, child=True)(evfl.write(receipt)))
-    stage, stock, fields = "Ready", {"Item_ZeldaLetter": 1}, {}
-    for document in (receipt, returning) if egg_first else (returning, receipt):
-        stock, fields, effects = execute(
-            document, stock=stock, fields=fields, expressions=predicates(definitions, stage, inclusive=True)
-        )
-        for effect in effects:
-            if effect[0] == "step":
-                assert effect[1] == QUEST
-                assert STEPS.index(effect[2]) >= STEPS.index(stage)
-                stage = effect[2]
-    assert stage == "Step03" and stock["Item_WeirdEgg"] == 1 and stock["Item_ZeldaLetter"] == 1
-    assert not fields.get(child.CHECKS[0].flag, False)
-    _, _, repeated = execute(returning, expressions=predicates(definitions, stage, inclusive=True))
+    run = Run(compiled, "Ready", deferred=True)
+    for receiving in (True, False) if cucco_first else (False, True):
+        if receiving:
+            run.chest(keys.SMALL)
+        else:
+            run.stock, run.fields, effects = execute(
+                returning,
+                stock=run.stock,
+                fields=run.fields,
+                expressions=predicates(definitions, run.stage, inclusive=True),
+            )
+            for effect in effects:
+                if effect[0] == "step":
+                    run.stage = effect[2]
+    assert run.stage == ("Step02" if kaepora else "Step01")
+    assert run.stock["Item_AlarmCucco"] == run.stock["Item_ZeldaLetter"] == 1
+    assert run.stock["Item_WeirdEgg"] == 0
+    assert not run.fields.get(child.CHECKS[0].flag, False)
+    run.stage = "Step04"
+    _, _, repeated = execute(returning, expressions=predicates(definitions, run.stage, inclusive=True))
     assert repeated == [("finish",)]
 
 

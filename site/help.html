@@ -39,7 +39,11 @@
 <section id="known">
 <h2>Known issues</h2>
 <p id="release-baseline">
-<strong>Known issues as of Clawshot 0.3.13.</strong> See the <a href="https://github.com/hiKareeem/Clawshot/releases/latest">latest release notes</a> for changes and additional cautions. Updating the app does not repair an existing seed.</p>
+<strong>Known issues as of Clawshot 0.3.14.</strong> See the <a href="https://github.com/hiKareeem/Clawshot/releases/latest">latest release notes</a> for changes and additional cautions. Updating the app does not repair an existing seed.</p>
+<h3 id="child-trade">Child trade items</h3>
+<p>A Cucco from a chest and keeping Zelda’s Letter through Continue have been tried. Getting the Cucco as a gift, finding a shuffled Letter and turning down the guard’s offer have not been confirmed. The Cucco’s new message and description appear only in US and European English. Keep a save before paying the guard: do not rely on the gate staying open after Continue.</p>
+<h3 id="door-of-time">The closed Door of Time</h3>
+<p>Both visits opening the Door came after Zelda’s escape and the moat lesson. Keep those steps when dungeon rewards stay in their usual places. If you change the Rainbow Bridge requirements, the new altar directions for this Door have not been read in game. <a href="shuffle.html#world">Door options and requirements</a>.</p>
 <h3 id="bomb-bag">Progressive chest appearances</h3>
 <p>In new seeds, the first progressive Bomb Bag from a chest gives 20-bomb capacity when you do not already own a bag. Earlier seeds can still give 30 first. A progressive chest can still show its first-tier model while giving an upgrade; the text and capacity can name a different tier. The 40-bomb upgrade’s appearance has not been tried with this repair.</p>
 <h3 id="boss-heart">King Dodongo’s missing reward on Longshot</h3>
@@ -49,15 +53,15 @@
 <p>A repair is included, but the original report of a beaten guard’s reward never appearing has not been reproduced on either the old or repaired version. The missing-reward problem is not known to be gone. Losing a real jail key could block the membership card. Old seed folders are not repaired; no workaround for an affected seed in progress is known.</p>
 </aside>
 <h3 id="first-start">Windows first start</h3>
-<p>While preparing the app, Windows can report that Clawshot could not download uv because it could not write to the <code>.tools</code> folder, even though the download worked. Double-click <code>Clawshot.bat</code> again: when this happened, the second start worked. The cause is not confirmed.</p>
+<p>Clawshot now briefly retries putting uv in place after a successful download, without downloading another copy. This retry has not been tried by a player. If Windows still cannot install uv, follow the instructions shown in the terminal.</p>
 <h3 id="runtime">Longshot</h3>
 <p>Longshot 4.0.0 and 4.1.0 have been used with Clawshot’s Play. Every Play follows your current launcher profile’s runtime version, or its default when none is named, even for a seed started on another 4.x version. It does not switch to another built version for you.</p>
 <p>Seeds need Longshot’s plain game copy. A launcher profile with code mods (such as the speedrun timer) gets its own separate copy, which Clawshot does not use. If Play says the version is not built yet: in the Longshot Launcher, make a profile with no mods, choose that Longshot version for it, press Play once and close the game, then keep that profile selected. Seeds never use your launcher profile’s mods.</p>
 <p>If Detect names an unexpected folder or version, keep its message and report it rather than switching builds to get past it. Linux detection has been tried with sample folders keeping versions and profiles beside or inside <code>launcher</code>, but the game was not started there. Other actual launcher layouts and manual-loading routes have not all been tried by the maintainers.</p>
 <h3 id="owl-limits">Later owl skips</h3>
 <p>The later owl removal was tried entering Lost Woods from Goron City and returning through that tunnel. The Kokiri entrance, other forced owl scenes, rides, mask interactions and Save and Continue were not newly tried. Flights you choose and their destinations remain.</p>
-<h3 id="settings-limits">Settings errors and reused choices</h3>
-<p>Scrolling import or preset errors into view, and reusing the previous version’s settings, have not yet been tried by a player. Keep any error text, and review <strong>Settings carried over</strong> before generating.</p>
+<h3 id="settings-limits">App help and saved views</h3>
+<p>The help layout, pasted settings strings, version warnings and saved views beyond <strong>Open checks</strong> and <strong>Hide finished areas</strong> have not been tried individually by a player. Review <strong>Settings carried over</strong> before generating from older choices.</p>
 <h3 id="fairies">Great Fairies</h3>
 <p>Shuffled Heart Containers have been tried at four fountains, but the changed explanations at Zora’s Fountain and Desert Colossus, other rewards, languages and every reload case have not. Natural travel to the Crater fountain and taking the summit reward before owning magic also remain untried. Sister advice still describes the original gifts.</p>
 <h3 id="fairy-prices">Changing Great Fairy prices</h3>
@@ -76,10 +80,11 @@
 <p>With <strong>One-time scrub sales</strong> on and <strong>Scrub prices</strong> set to <strong>Fixed fee</strong>, <strong>Fixed scrub fee</strong> also applies to the summoned scrub’s four offers. Only the 10-rupee quotes, declining without spending the Seed or money, and one potion purchase have been tried. Other fees, stock, languages and reloads have not all been tried.</p>
 <p>The fee changes prices, not how the menu is chosen. Declining and using the returned Seed again kept the same offers. During play they changed after a purchase consumed the Seed and another Scrub Business Seed was used; a new offer is not promised on every summon.</p>
 <h3 id="story-skips">Story shortening</h3>
-<p><strong>Shorten the Great Deku Tree's story after Gohma (experimental)</strong> leaves the path conversation with Mido, Saria and Navi unchanged; it cannot be skipped. Once, on a save where Link had already visited Zelda but the forest was still closed, Mido spoke from off screen. The cause is unknown.</p>
-<p><a href="shuffle.html#hints">All three experimental story-shortening options</a> are off by default. Brief Tree/Link camera cuts remain, and Rauru can show Link facing away during the short pull. Not every reward, Door of Time setting, instrument state or later interaction has been tried. The first Hyrule Field owl has not been tried with the Deku Tree shortening. Keep an earlier save before changing age: quitting between the pedestal handoff and Rauru’s notice has not been tried.</p>
+<p><strong>Shorten the Great Deku Tree's story after Gohma (experimental)</strong> now replaces the Mido, Saria and Navi path conversation with a short fade. The fade was tried with Longshot’s Skip cinematics off in a closed forest and in an open forest after visiting Zelda. The first Hyrule Field owl meeting after the cut has not been tried.</p>
+<p>With the option off, the path conversation still plays. Before the cut existed, Mido once spoke from off screen with this option on, on a save where Link had already visited Zelda while the forest was still closed. The cause is unknown.</p>
+<p><a href="shuffle.html#hints">All three experimental story-shortening options</a> are off by default. Brief Tree/Link camera cuts remain, and Rauru can show Link facing away during the short pull. Not every reward, Door of Time setting, instrument state or later interaction has been tried. Keep an earlier save before changing age: quitting between the pedestal handoff and Rauru’s notice has not been tried.</p>
 <h3>Before becoming adult</h3>
-<p>Learn Epona’s Song as a child before your first adult trip: the supported game update has a bug that can prevent Malon teaching it. Wake Talon and show Zelda’s Letter before taking Anju’s adult Pocket Egg; adult trade items can hide the child’s Cucco in the shared slot.</p>
+<p>Learn Epona’s Song as a child before your first adult trip: the supported game update has a bug that can prevent Malon teaching it. With trade shuffle off, wake Talon and show Zelda’s Letter before taking Anju’s adult Pocket Egg; adult trade items can hide the child’s Cucco in the shared slot. With <strong>Child trade items</strong> on, choose what you hold in the quick-select strip instead.</p>
 <h3>Crater routes and experimental settings</h3>
 <p>Keep an earlier safe save outside the Crater. The summit-side Hammer descent wearing the Goron Tunic in a seed, and bean exits, have not been played through. Experimental settings can expect routes that have not been tried through a full adventure.</p>
 <p>Custom hints and some dialogue remain English in every language. Some original lines, voice-over and scene models still describe the old reward.</p>
@@ -98,7 +103,7 @@
 <h3 id="names">Location names and older seeds</h3>
 <p>New seeds use remake landmarks and directions for all 100 Gold Skulltulas. “Zora's River: Bean Seller Soil Skulltula” is in the soil beside the bean seller, not a tree. Rupees in Zora’s River, Domain and Fountain use stable numbers that match their location clues; filtering finished locations or changing age does not renumber them. Older seed folders keep names already written into them.</p>
 <h3 id="obs-limits">OBS layouts</h3>
-<p>The default OBS link has kept working through an app restart and a change of seed. Other layouts and port changes have not been tried in OBS. Check the picture before streaming, and read warnings in the app’s Tracker tab.</p>
+<p>The default OBS link has kept working through an app restart and a change of seed. Play’s new seed switching was tried in the OBS preview, not a live stream. Other layouts and port changes have not all been tried in OBS. Check the picture before streaming, and read warnings in the app’s Tracker tab.</p>
 </section>
 <section id="pickups">
 <h2>A floor reward is missing</h2>
@@ -114,8 +119,8 @@
 </details>
 <details>
 <summary>The game dump is refused</summary>
-<p>Use the complete supported game with Version 1.1.1 applied, or select its separate update in Game. A base-only dump and newer unsupported updates are refused. Keep the error text; do not bypass the check or modify your dump to make it pass.</p>
-<p>Before using the Longshot Launcher’s cleanup for old builds, move Clawshot’s Game dump selection to another copy and Check it. Cleanup can remove the old build holding that dump.</p>
+<p>Use the complete supported game with Version 1.1.1 applied, or select its separate update under <strong>App settings → Game files</strong>. A base-only dump and newer unsupported updates are refused. Keep the error text; do not bypass the check or modify your dump to make it pass.</p>
+<p>Before using the Longshot Launcher’s cleanup for old builds, choose another copy under <strong>App settings → Game files → Game dump</strong> and press <strong>Check</strong>. Cleanup can remove the old build holding that dump.</p>
 </details>
 <details>
 <summary>A shared settings string will not load</summary>

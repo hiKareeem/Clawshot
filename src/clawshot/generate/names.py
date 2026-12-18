@@ -1,7 +1,7 @@
 """Player-facing labels; world identities, placements and access rules stay unchanged."""
 
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -60,9 +60,25 @@ def rupee_labels() -> dict[str, str]:
     }
 
 
-def item_names(path: Path = ITEM_CATALOG) -> dict[str, str]:
-    """The remake's name for each logic item whose name differs from the logic's; any other item shows its own."""
-    return tomllib.loads(path.read_text(encoding="utf-8"))["items"]
+def for_seed(seed: "Seed") -> dict[str, LocationName]:
+    from clawshot.generate.trade import location_names
+
+    result = load()
+    for name, label in location_names(seed.settings.shuffle_trade_items, seed.shuffled).items():
+        if name in result:
+            result[name] = replace(result[name], name=label)
+    return result
+
+
+def item_names(path: Path = ITEM_CATALOG, *, trade_mode: str = "off") -> dict[str, str]:
+    """Display aliases, with Cucco names added only for the selected trade families."""
+    result = tomllib.loads(path.read_text(encoding="utf-8"))["items"]
+    if trade_mode != "off":
+        from clawshot.generate.trade import families, policy
+
+        for family in families(trade_mode):
+            result.update(policy()[family].get("names", {}))
+    return result
 
 
 def shops(seed: "Seed") -> dict[str, dict]:

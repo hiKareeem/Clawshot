@@ -1,5 +1,6 @@
 """Settings metadata is a checked contract, not a second set of generator defaults."""
 
+import tomllib
 from dataclasses import make_dataclass
 from importlib import import_module
 
@@ -46,6 +47,14 @@ def test_missing_setting_or_choice_help_refuses_schema(tmp_path, monkeypatch, se
     use_metadata(tmp_path, monkeypatch, section, key)
     with pytest.raises(ValueError):
         schema()
+
+
+def test_setting_and_choice_help_fit_the_app():
+    metadata = tomllib.loads(schema_module.METADATA_PATH.read_text(encoding="utf-8"))
+    for setting, row in metadata.items():
+        assert len(row["help"]) <= 400, (setting, len(row["help"]))
+        for choice, text in row.get("choice_help", {}).items():
+            assert len(text) <= 400, (setting, choice, len(text))
 
 
 def test_effective_gift_string_can_be_loaded_back_into_player_controls():
@@ -219,7 +228,7 @@ def test_big_poe_and_fortress_controls_offer_only_supported_values_with_native_d
 
 @pytest.mark.parametrize("value", [0, 10, -1, True, "5", 5.0, None])
 def test_app_refuses_big_poe_counts_outside_one_to_nine(value):
-    with pytest.raises(ValueError, match="must be an integer from 1 to 9"):
+    with pytest.raises(ValueError, match="must be a whole number from 1 to 9"):
         validate({"big_poe_count": value})
 
 

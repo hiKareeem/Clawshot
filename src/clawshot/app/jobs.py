@@ -40,7 +40,7 @@ class GenerationRequest:
 
     def paths(self) -> tuple[Path, Path]:
         if type(self.seed) is not int or not -(2**53 - 1) <= self.seed <= 2**53 - 1:
-            raise ValueError("Seed must be an integer within JavaScript's exact integer range")
+            raise ValueError("Choose a whole seed number from -9007199254740991 to 9007199254740991.")
         source = absolute_path(self.dump, "Dump", allow_links=True)
         update = self.update_path()
         if source.is_dir() and update is None:  # base/romfs inside a dump folder: use, and protect, the whole dump

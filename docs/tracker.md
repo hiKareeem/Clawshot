@@ -5,6 +5,9 @@ is the number available to spend now; **Found / total** is the acquired count, i
 keys, out of that seed's dungeon total. Keys found outside their dungeon still appear under the
 correct dungeon. Boss key, map and compass are separate saved flags.
 
+At 1100 pixels wide or more, keys and inventory sit side by side. In a narrower window, inventory
+follows keys. Warnings appear above both. Use **Read more** or **F1** for the key counts and save help.
+
 The **Gerudo Fortress** row includes the four jail keys, including keys found in remote chests
 with the separate experimental jail-key option. The four guard-floor checks and the Well/Shadow
 floor-key checks read their native saved collection Bools, not actor-Hash records. Defeating a
@@ -12,25 +15,26 @@ guard or finding a jail key elsewhere does not by itself complete its floor-rewa
 These new source adapters and their played tracker updates still await in-game acceptance.
 
 New seeds call the waterfall-wall Skulltula **Zora River: Waterfall Ivy Skulltula**; seeds made
-before 0.3.10 keep their generated names. Kareem accepted this proposed name and the Blue Fire
-bottle wording on 9 December 2026. He reviewed one Checks-tab screenshot, not a game; the renamed
+before 0.3.10 keep their generated names. The project lead accepted this proposed name and the Blue Fire
+bottle wording on 9 December 2026. The review covered one Checks-tab screenshot, not a game; the renamed
 check has not been checked in a newly generated seed with **Gold Skulltula tokens** on
 ([app review](../plans/rounds/r29-names-wording.md#kareems-app-review--9-december-2026)).
 
 ## Start tracking
 
-1. Generate a seed, or **View seed** under Generate → My seeds.
-2. Open **Tracker** and press **Use selected seed**. Alternatively Browse to, or paste, the
+1. Choose **Select and track** after making a seed or on **My seeds**. **Play** switches Tracker,
+   Checks and OBS too. Making a new seed alone never interrupts tracking. Switching starts with spoilers off.
+2. For an output elsewhere, open **App settings → Tracker & saves**. Browse to, or paste, the
    seed's output folder and press **Track seed**. Both `output/seed/spoiler.json` and a raw
    generator folder containing `spoiler.json` are accepted.
 3. Leave **Save folder** empty for this seed's own Play saves (`output/profile/saves` on Longshot 4,
    `output/user` on Longshot 3.x or Hookshot). Tracking creates
-   or changes nothing in your game, seed or save folders; the only file it writes holds your manual
-   marks (see **Checks**). Before a new game is saved, the Tracker tab says **No save loaded yet**
+   or changes nothing in your game, seed or save folders. Clawshot keeps your preferences and manual
+   marks separately. Before a new game is saved, the Tracker tab says **No save loaded yet**
    and names the folder it is watching; items, keys and checks fill in about a second after the first
    save.
 4. The newest `slot_NN/progress.sav` by modification time is selected automatically. Use
-   **Slot** to pin another slot; choose **Newest saved slot** to follow the newest again.
+   **Slot** on Tracker to pin another slot; choose **Newest saved slot** to follow the newest again.
 5. Save in the game. The page polls once a second and updates without reloading. This is
    saved progress, not live process memory: unsaved pickups will not appear yet.
 
@@ -63,10 +67,12 @@ The **Checks** tab lists each area's checks by name; their rewards stay hidden u
 on. Under an area's heading the list drops the area part of a name. All 100 Gold Skulltulas
 now have landmark names. For example, **Zora's River: Waterfall Ivy Skulltula** appears as
 **Waterfall Ivy Skulltula**. Checks can also supply missing names for older seeds without
-rewriting them or moving your marks. Areas flow in two or three columns, depending on the
-window's width. Click an area's name to fold it away; **Collapse all** and **Expand all** do
-every area. Your browser remembers which areas you fold. Point at a check (or move to it with ↑ ↓)
-and the right-hand panel shows its full name, directions, how your save tracks it, whether it is
+rewriting them or moving your marks. Areas flow in two columns, or one if there is not
+room for both. Click an area's name to fold it away; **Collapse all** and **Expand all** do
+every area. Clawshot remembers which areas you fold, even with reopening off.
+Point at a check (or move to it with ↑ ↓)
+to read its name and directions. **Check details** or **F1** opens the side panel (below the list
+in narrow windows). **Esc** returns to the check. The panel says how your save tracks it, whether it is
 in logic, what supplies its route needs and why (including any items the save could not read,
 which count as not held).
 When only one age can collect a check under the seed's rules, the panel says **Child only**
@@ -124,8 +130,9 @@ a time, from 10 to 100 rupees) and any rupees you are short. Once he has sold al
 bean is out of logic. Beans are never assumed beyond what your save holds or the seller still has.
 His ten beans cost 550 rupees total (150 for the first five, 400 for the last five); the starting
 200-rupee wallet can pay every individual price, with rupees earned between visits.
-Unreadable seller stock is not assumed to be available. A planted receipt opens only its own spot, not every
-bean route; an unplanted spot still needs child access to plant. These tracker adjustments do not change seeds.
+Unreadable seller stock is not assumed to be available. A saved planting counts only at that
+spot. To plant elsewhere, you still need to reach that spot as a child. These tracker adjustments
+do not change seeds.
 
 A rupee shortfall means earning more; the tracker does not model where you earn those rupees.
 
@@ -143,15 +150,18 @@ field, it counts as not held. Other fixed progression pickups still need saved o
 the age selector, and it never asks you to fetch an item you already hold (see **Goron's Bracelet**). There is
 no setting for supplies.
 
-Kareem checked the 0.3.7 download on 2026-12-06 with prepared saves and the unmodified game on Longshot
+A player tested the 0.3.7 download on 2026-12-06 with prepared saves and the unmodified game on Longshot
 3.2.0. One bought bean showed **Supplies on hand**; after planting it at Zora's River, saving and reloading
 with no beans held, that ledge pickup needed no supplies while the Lost Woods bridge chest still needed
 them. Other bean plots remain built, not played; this is not a play of every supply combination
 ([played results](../plans/rounds/r27-tracker-seed.md#played-results)).
 
+Clawshot remembers **In logic for**, **Show**, **Hide finished areas** and which areas you folded.
+The same choices apply to every seed, even after you close and reopen the app.
+
 **Show** chooses the rows: **All checks** (the default), **Open checks** (collected, marked and skipped checks
 leave the list) or **Open and in logic**. Areas with nothing left to show fold away, and **Hide finished
-areas** also hides an area whose every check is done. Both choices are remembered in this browser.
+areas** also hides an area whose every check is done.
 Before any save is read, the tab lists the seed's checks with a **No save loaded yet** line and nothing
 can be marked.
 
@@ -159,13 +169,13 @@ can be marked.
   hearts, Gold Skulltula tokens, bottles, magic and dungeon items, plus the seed's starting items.
   The spoiler's placements are never used, so in-logic gives nothing away.
   An adult holding only the Fairy Ocarina (possible only in a seed) counts as able to use a learned song,
-  as the seed logic does. On Longshot 3.2.0, Kareem got Sun's Song recognition, Epona's Song's effect,
+  as the seed logic does. On Longshot 3.2.0, a player got Sun's Song recognition, Epona's Song's effect,
   Storms opening a hole and Lullaby calling a Great Fairy. Automated checks reached the Prelude and
   Minuet destinations. Song of Time blocks, Mido, Scarecrow summons, gossip-stone fairies and other
   warp escapes still count without individual play checks
   ([song evidence](../plans/rounds/r26-adult-fairy-ocarina.md#policy-nine-response-switches)). This is
-  automatic, not an extra tracker switch. Fairy stock is not ownership of the Ocarina of Time:
-  the tracker still distinguishes the two for the closed Door of Time.
+  automatic, not an extra tracker switch. The tracker accepts either instrument at the ordinary closed
+  Door. With dungeon rewards shuffled, it counts only the Ocarina of Time for that Door.
 - **Used-up items.** A trade item, Ruto's Letter or a shield counts once the save shows you got it,
   even after you traded it on, delivered it, or lost the shield. Bombchus count once found, even when
   used, but only with a held Bomb Bag. Bought Bombchus without the bag are not explosives.
@@ -227,8 +237,8 @@ can be marked.
 **In logic for**, beside the list, chooses the age: **Either age** (the default: a check counts when either age can reach
 it, as the seed's logic does), **Follow save**, **Child** or **Adult**. Follow save reads the save's
 `Sequence_IsChildhood` flag, which normal play keeps right but Longshot's debug age switch does not
-change. When the save does not say, Follow save shows either age and says so. Your choice is remembered
-in this browser. Styling, area counts, the details panel and the **Show** filter all follow it.
+change. When the save does not say, Follow save shows either age and says so.
+Styling, area counts, the details panel and the **Show** filter all follow it.
 
 In-logic needs a seed made by this same Clawshot version, whose settings rebuild into the seed's logic
 and whose every location is in this version's world. Otherwise the age control and filter are greyed
@@ -238,7 +248,9 @@ something up and save before it counts.
 The shuffled **Temple of Time Pedestal** appears under **Temple of Time**, not **Other**. Its former
 missing-area warning was a tracker catalogue omission, not a seed/world mismatch. This grouping fix
 does not add a saved collection record: mark that check by hand. Genuine unknown checks still appear
-under **Other** with the version warning; in-logic is unavailable if the seed's logic cannot be rebuilt.
+under **Other**. If the seed and tracker versions differ, use the Clawshot version that made the seed.
+If the versions match and checks are missing from their areas, please report it. In-logic is
+unavailable if Clawshot cannot rebuild the seed’s logic.
 
 **Marking checks done.** Some checks the save cannot show (a square): shop items, a few gifts, some
 floor pickups. Click such a check once you have it, so it leaves the open list; click it again to undo.
@@ -278,12 +290,13 @@ marking by hand: the trade hand-ins, shops, and the gifts whose records do not t
 Poes and the 100 Gold Skulltula reward). Until each of these records has been confirmed in a played
 game, a gift it reads as not given yet keeps the square and can be marked done, and your mark on it stays
 (and keeps its reward hidden) until the record reads given. Such a mark gets the **Unconfirmed** badge.
-Ten records are confirmed so far: each read as given after Kareem got that gift on Longshot 3.0.0
+Ten records are confirmed so far: each read as given after the player got that gift on Longshot 3.0.0
 (2026-11-23). They are the Zora's River frogs' prizes for Zelda's Lullaby, Saria's Song and Sun's Song, the
 Hyrule Field moat item and the Song of Time, Malon's song, Talon's Cuccos, Sheik at the Temple of Time, the
 Kakariko Shooting Gallery prize and the man on the Kakariko roof. These show no square.
-Reading these records needs a seed made by this same Clawshot version; for other seeds the tracker says
-so in one line and reads gifts as before ([design record](../plans/tracker-auto-checks.md)).
+Reading these records needs a seed made by the same Clawshot version. For older seeds the tracker
+still reads gifts as before. If the tracker can’t tell whether you got a gift, use the square
+beside it to mark it done ([design record](../plans/tracker-auto-checks.md)).
 
 **Dungeon rewards.** For the eight bosses and Rauru, Checks looks for the saved reward scene,
 not whether you hold the item, beat the boss or took its heart. This applies to shuffled and
@@ -341,12 +354,18 @@ and their copied marks without restarting Clawshot.
 
 Finished slots are `slot_00` through `slot_99` under `profile/saves/save/<uid>/` on Longshot 4 or
 `user/save/<uid>/` on Longshot 3.x. Neither `save-work` nor `modstore` is a save slot; the tracker skips
-both. On Longshot 4.0.0, Kareem saved and continued a new seed and the tracker followed his tested chests
+both. On Longshot 4.0.0, a player saved and continued a new seed and the tracker followed the tested chests
 (2026-12-06, a Clawshot test build, not the published 0.3.8 download). Moving Longshot 3 saves,
 settings, manual marks and skips to the profile was tested by automated runs, not played by hand.
-Linux Play and its profile-tracking workflow remain unplayed. On Longshot 4.1.0 with game version 1.1.1,
-Kareem checked Dampé's shuffled dig prize, Medigoron's full-wallet purchase and the Castle quest text after
-skipping the owl introduction, not the tracker.
+Linux Play and its profile-tracking workflow remain unplayed.
+During development on Longshot 4.1.0, a player reported that pressing **Play** on a different seed
+switched Tracker, Checks and the OBS preview to it. The player reported that both app checks
+worked as expected. With reopening on, Clawshot restarted on Tracker with the chosen seed, save
+folder and slot. The player confirmed that **Open checks** and **Hide finished areas** were both
+still ticked after the restart. This was an app visit on 17 December with saves prepared for this check,
+not a playthrough or a live stream. The earlier checks of Dampé’s shuffled dig prize,
+Medigoron’s full-wallet purchase and the castle quest text after skipping the owl introduction
+on 4.1.0 with game version 1.1.1 did not check tracking.
 
 For an emulator, choose this game's save folder (containing `slot_NN`), or its enclosing
 user/save folder. Nested user-ID/title-ID folders are searched. Multiple profiles can contain
@@ -379,7 +398,7 @@ but other changes can still leave an entrance broken even if the seed generates.
 
 ## OBS Browser Source
 
-1. Configure the Tracker tab and keep Clawshot running.
+1. Set up the tracker, open **App settings → OBS** and keep Clawshot running.
 2. Choose **OBS item labels**, **OBS columns** (Auto or 1–8), **OBS dungeon names**,
    **Transparent OBS background** and, under **OBS shows**, the sections to show, then **Copy URL**.
    These OBS-only controls do not change the in-app tracker layout.
@@ -393,8 +412,16 @@ but other changes can still leave an entrance broken even if the seed generates.
 
 The OBS link is private and read-only. Its port, token and appearance choices live in `obs.json`
 beside Clawshot's folder preferences, outside the app, so restarting, updating or choosing another
-seed does not replace it. After restarting Clawshot, choose the seed and save in Tracker; OBS
-follows that same selection. Do not publish the link or paste it into a public chat.
+seed does not replace it. Do not publish the link or paste it into a public chat.
+
+By default, after a restart OBS says **Choose a seed in the app** until you use **Select and track**,
+**Play** or **Track seed**.
+Turn on **App settings → Startup → Reopen my last seed when Clawshot starts** to start on Tracker and have Tracker, Checks and OBS
+follow the last seed you tracked, with the same save folder and slot choice. **Newest saved slot**
+still follows the newest save. Spoilers stay off and Seed settings starts on **Recommended**.
+If Clawshot can't reopen the seed, Tracker tells you once and OBS waits for you to choose a seed.
+Clawshot keeps these choices in `tracker.json` beside your folder preferences. Turning the option
+off forgets the seed and save selection for next time, not your Checks choices.
 
 Clawshot binds only `127.0.0.1`. The OBS link can read the saved inventory view and its local icons,
 not change settings, choose files, generate, open folders or play. The main app keeps its separate
@@ -494,7 +521,7 @@ All fonts are installed system fonts.
 `uv run python -m clawshot.ui --no-open` prints a token URL without opening any window or dialog.
 Paste paths to track saves; Browse/Open/Play remain disabled. The standalone OBS view is also
 available in this mode. The tracker never starts a game, writes a save, or changes seed contents;
-it writes only its manual-marks file in the preferences folder.
+it writes only its manual-marks file and its tracker preferences file in the preferences folder.
 
 The automated evidence uses synthetic saves, read-only copies of real saves and headless browser
 captures. Those checks do not prove in-game pickup/update behavior; the maintainers' in-game

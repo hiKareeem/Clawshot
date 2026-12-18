@@ -1,4 +1,4 @@
-"""Selected trade pools and reachability, including the early Letter/Egg ordering."""
+"""Selected Cucco trade pools and reachability, without Egg hatch or chain-order assumptions."""
 
 from collections import Counter
 from copy import deepcopy
@@ -10,6 +10,7 @@ from test_app_carryover import encoded
 from clawshot.__main__ import main
 from clawshot.app.schema import settings_payload, validate
 from clawshot.generate import FillError, Settings, prepare, trade
+from clawshot.generate.fill import shuffled_locations
 from clawshot.patch import gifts
 from clawshot.world import Search, load_spec
 from clawshot.world.rules import ADULT, CHILD, DAY
@@ -33,33 +34,25 @@ def test_off_keeps_existing_recipe_and_world_untouched(spec):
     assert Settings.from_string("CS1").shuffle_trade_items == "off"
 
 
-REFUSAL = "Trade items anywhere is not available in this version"
+REFUSAL = "Adult trade shuffle is unavailable. Choose Off or Child. Getting the Claim Check may not start the wait"
 
 
-def test_cli_and_app_off_replay_without_advertising_trade(spec, capsys):
-    with pytest.raises(SystemExit) as help_exit:
-        main(["--help"])
-    assert help_exit.value.code == 0
-    help_text = " ".join(capsys.readouterr().out.split())
-    assert "--skip-zelda-courtyard" in help_text
-    assert "Egg/Talon/guards remain." in help_text
-    assert "--shuffle-trade-items" not in help_text
-    assert "Trade anywhere" not in help_text
-    assert "Trade items anywhere" not in help_text
-    assert main(["--shuffle", "Chest", "Gift", "--shuffle-trade-items", "off", "--print-settings"]) == 0
+@pytest.mark.parametrize("mode", ("off", "child"))
+def test_cli_and_app_replay_the_same_mode_and_effective_world(spec, capsys, mode):
+    assert main(["--shuffle", "Chest", "Gift", "--shuffle-trade-items", mode, "--print-settings"]) == 0
     text = capsys.readouterr().out.strip()
-    assert text == Settings(shuffle=("Chest", "Gift")).to_string()
+    settings = Settings.from_string(text)
+    assert settings.shuffle_trade_items == mode
     restored = validate(text=text, spec=spec)
+    assert restored.to_string() == text
     effective, world = prepare(spec, restored)
     assert world.settings["adult_trade_shuffle"] is False
     replay = validate(text=effective.to_string(), spec=spec)
-    assert replay.shuffle_trade_items == "off"
-    payload = settings_payload(replay)
-    assert "shuffle_trade_items" not in payload["values"]
-    assert "shuffle_trade_items" not in settings_payload(Settings())["inactive"]
+    assert replay.shuffle_trade_items == mode
+    assert settings_payload(replay)["values"]["shuffle_trade_items"] == mode
 
 
-@pytest.mark.parametrize("mode", ("child", "adult", "both"))
+@pytest.mark.parametrize("mode", ("adult", "both"))
 def test_trade_refused_by_api_cs1_app_and_cli_even_if_followed_by_off(capsys, mode):
     values = {"shuffle": ["Chest", "Gift"], "shuffle_trade_items": mode}
     text = encoded(values).partition(":")[2]
@@ -82,8 +75,8 @@ def test_trade_refused_by_api_cs1_app_and_cli_even_if_followed_by_off(capsys, mo
 
 
 @pytest.mark.parametrize("mode", (True, False, None, "yes", "children"))
-def test_only_off_is_accepted(mode):
-    with pytest.raises(ValueError, match=REFUSAL):
+def test_only_the_approved_four_choice_values_are_accepted(mode):
+    with pytest.raises(ValueError, match="off, child, adult or both"):
         Settings(shuffle=("Chest", "Gift"), shuffle_trade_items=mode)
 
 
@@ -98,16 +91,20 @@ def test_only_selected_source_holds_are_released_and_tokens_can_enter_chests(spe
                 assert not {"Token", "BossHeart", "Freestanding"} & set(settings.item_location_types[item])
             elif spec["locations"][name].get("keep_vanilla"):
                 assert world.locations[name].keep_vanilla == spec["locations"][name]["keep_vanilla"]
+            assert world.locations[name].vanilla == (
+                item if family in trade.families(mode) else spec["locations"][name]["vanilla"]
+            )
     assert world.locations["Hideout Gerudo Membership Card"].keep_vanilla
-    assert "Chicken" not in trade.sources(mode).values()
-    assert "Pocket Cucco" not in trade.sources(mode).values()
+    pool = Counter(world.locations[name].vanilla for name in shuffled_locations(world, settings))
+    assert pool["Weird Egg"] == pool["Pocket Egg"] == 0
+    assert pool["Chicken"] == int("child" in trade.families(mode))
+    assert pool["Pocket Cucco"] == int("adult" in trade.families(mode))
 
 
 @pytest.mark.parametrize(
     "check,item,extra",
     [
         ("Kak Anju Trade Pocket Cucco", "Pocket Cucco", {"Wake Up Adult Talon": 1, "Epona": 1}),
-        ("Kak Anju Trade Pocket Cucco", "Pocket Egg", {"Wake Up Adult Talon": 1, "Epona": 1}),
         ("LW Trade Cojiro", "Cojiro", {}),
         ("Kak Granny Trade Odd Mushroom", "Odd Mushroom", {}),
         ("LW Trade Odd Potion", "Odd Potion", {}),
@@ -136,9 +133,10 @@ def test_early_letter_opens_kakariko_without_faking_talon_or_zeldas_source(spec)
     assert letter.holds("Kakariko Village Gate Open")
     assert letter.can_reach("Kak Behind Gate", CHILD)
     assert not letter.can_reach("HC Garden", CHILD)
-    egg = Search.child_only(world, ["Weird Egg"])
-    assert egg.can_reach("HC Garden", CHILD)
-    assert not egg.holds("Kakariko Village Gate Open")
+    cucco = Search.child_only(world, ["Chicken"])
+    assert cucco.can_reach("HC Garden", CHILD)
+    assert not cucco.holds("Kakariko Village Gate Open")
+    assert not Search.child_only(world, ["Weird Egg"]).can_reach("HC Garden", CHILD)
     store = next(
         exit
         for region in world.regions.values()
@@ -151,14 +149,14 @@ def test_early_letter_opens_kakariko_without_faking_talon_or_zeldas_source(spec)
 @pytest.mark.parametrize(
     "held,expected",
     [
-        (("Fairy Ocarina", "Weird Egg"), True),
+        (("Fairy Ocarina", "Weird Egg"), False),
         (("Fairy Ocarina", "Chicken"), True),
         (("Fairy Ocarina", "Zeldas Letter"), False),
         (("Fairy Ocarina",), False),
         (("Weird Egg",), False),
     ],
 )
-def test_malon_song_follows_castle_hatch_access_not_letter_or_source_reward(spec, held, expected):
+def test_malon_song_follows_cucco_castle_access_not_letter_egg_or_source_reward(spec, held, expected):
     _, world = prepare(spec, selected("child"))
     search = Search.child_only(world, held)
     assert search.can_access(world.locations["Song from Malon"], CHILD) is expected
@@ -173,3 +171,11 @@ def test_raw_adult_chain_override_cannot_contradict_the_physical_mode(spec):
                 shuffle=("Chest", "Gift"), shuffle_trade_items="adult", logic={"adult_trade_shuffle": False}
             ),
         )
+
+
+def test_pocket_egg_cannot_stand_in_for_a_shuffled_pocket_cucco(spec):
+    _, world = prepare(spec, selected("adult"))
+    held = Counter({"Pocket Egg": 1, "Wake Up Adult Talon": 1, "Epona": 1})
+    assert not world.locations["Kak Anju Trade Pocket Cucco"].rule.fn(held, ADULT, DAY)
+    held["Pocket Cucco"] = 1
+    assert world.locations["Kak Anju Trade Pocket Cucco"].rule.fn(held, ADULT, DAY)

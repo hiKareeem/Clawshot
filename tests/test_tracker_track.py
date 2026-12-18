@@ -146,14 +146,34 @@ def test_a_seed_from_another_version_keeps_todays_reads_with_one_warning(tmp_pat
     assert (by_name["LW Skull Kid"].method, by_name["LW Skull Kid"].track) == (seeds.NO_RECORD, ())
     assert by_name["Song from Windmill"].method == seeds.NAMED_BOOL
     notes = [w for w in seed.warnings if "need a seed made by" in w]
-    assert len(notes) == 1 and THIS_VERSION in notes[0]
+    assert len(notes) == 1 and f"You're using Clawshot {installed_version()}" in notes[0]
+    assert "made with Clawshot 0.0.1" in notes[0] and "Mark those gifts by hand" in notes[0]
+    assert "Other" not in notes[0]
     found = checks(build_state(seed, game_save({SKULL_KID: True})))
     assert found["LW Skull Kid"]["collected"] is None  # today's read: no record
     assert build_state(seed, None)["warnings"].count(notes[0]) == 1
     # No track gift in the seed: no such note, only the usual version warning.
     plain = load_seed(make_seed(tmp_path, generator="clawshot 0.0.1", placements={"Test Chest": "Bow"}, name="x"))
     assert not [w for w in plain.warnings if "need a seed made by" in w]
-    assert [w for w in plain.warnings if "made by clawshot 0.0.1" in w]
+    assert any("made with Clawshot 0.0.1" in w and "wrong status" in w for w in plain.warnings)
+
+
+@pytest.mark.parametrize("generator", ["clawshot 0.0.1", None])
+def test_unknown_checks_and_gifts_share_one_spoiler_free_explanation(tmp_path, places, generator):
+    placements = {"LW Skull Kid": "Bow", "Missing A": "Hookshot", "Missing B": "Boomerang"}
+    seed = load_seed(make_seed(tmp_path, generator=generator, placements=placements))
+    [warning] = seed.warnings
+    assert f"You're using Clawshot {installed_version()}" in warning
+    assert "doesn't recognize 2 checks. Look under 'Other'." in warning
+    assert "Mark those gifts by hand" in warning
+    assert "report" not in warning and all(item not in warning for item in placements.values())
+    if generator:
+        assert warning.count("Clawshot 0.0.1") == 1
+        assert "Track this seed with the version that made it" in warning
+    else:
+        assert "doesn't say which version" in warning
+        assert "None" not in warning
+    assert [c.location for c in seed.checks if c.area == "Other"] == ["Missing A", "Missing B"]
 
 
 def test_collected_gifts_add_nothing_to_what_is_held(tmp_path, places):

@@ -1,13 +1,11 @@
-"""Synthetic execution catches lost sources, false receipts and backwards story writes."""
+"""Synthetic execution catches lost sources, missing Cuccos and backwards story writes."""
 
 from collections import Counter
 
 import pytest
-from test_trade_hatch import fixture as receipt_fixture
 
 from clawshot.formats import evfl
 from clawshot.patch import trade_child as child
-from clawshot.patch import trade_hatch
 
 
 def execute(
@@ -71,6 +69,8 @@ def execute(
             effects.append(("step", params["ChallengeName"], params["StepName"]))
         elif command == "EventTransition":
             effects.append(("movie", params["EventName"]))
+        elif command == "PayTen":
+            stock["Rupees"] -= 10
         elif command == "Finish":
             effects.append(("finish",))
         else:
@@ -180,26 +180,16 @@ def test_late_child_actions_never_rewind_story_progress(before):
     assert effects == ([("step", "SyntheticQuest", "SyntheticStep")] if before else []) + [("finish",)]
 
 
-@pytest.mark.parametrize(
-    "owned,success,started", [(False, True, False), (True, True, False), (False, False, False), (False, True, True)]
-)
-def test_only_successful_first_child_egg_receipt_starts_native_hatching(owned, success, started):
-    document, commits = receipt_fixture()
-    original = document.flowchart.actors[0].params.copy()
-    document = evfl.read(trade_hatch.receipt_transform(document.name, commits, child=True)(evfl.write(document)))
-    egg = "Item_WeirdEgg"
-    stock, _, effects = execute(
-        document,
-        stock={egg: int(owned)},
-        success=success,
-        expressions={child.HATCH_BEFORE: not started},
+@pytest.mark.parametrize("cucco", (0, 1))
+def test_shuffled_malon_check_never_starts_hatching_or_supplies_an_extra_cucco(cucco):
+    stock, fields, effects = execute(
+        source_fixture(child.CHECKS[0], "TBox_Rupee_Blue"),
+        stock={"Item_AlarmCucco": cucco, "Item_ZeldaLetter": 1},
     )
-    assert stock[egg] == int(owned or success)
-    assert [effect for effect in effects if effect[0] == "step"] == (
-        [("step", "Goto_HyruleCastle", "Step03")] if not owned and success and not started else []
-    )
-    challenge = next(actor for actor in document.flowchart.actors if actor.name == "ChallengeSystemActor")
-    assert challenge.params == original and challenge.params is not None
+    assert stock["Item_AlarmCucco"] == cucco and stock["Item_WeirdEgg"] == 0
+    assert stock["Item_ZeldaLetter"] == 1 and stock["TBox_Rupee_Blue"] == 1
+    assert fields[child.CHECKS[0].flag] is True
+    assert effects == [("grant", "TBox_Rupee_Blue"), ("finish",)]
 
 
 @pytest.mark.parametrize("capacity,done", [(0, False), (2, False), (2, True)])
@@ -229,59 +219,76 @@ def test_zelda_capacity_rejection_cannot_retire_her_story_or_replay_a_completed_
         assert effects == ([] if done else [("movie", "Dm_HrlCastle_0050")]) + [("finish",)]
 
 
-def hatch_fixture():
+def gate_fixture():
     chart = evfl.Flowchart(
-        "Goto_HyruleCastle",
+        "Npc_Hylia_Soldier_009_Child",
         [
-            evfl.Actor("PouchSystemActor", actions=["EventTriggerAddOrRemovePouchContent"]),
-            evfl.Actor("ChallengeSystemActor", actions=["EventExecuteProgressChallengeStep"]),
+            evfl.Actor("GameDataActor", queries=["EventQueryIsGameDataBool"], actions=["EventTriggerSetGameDataBool"]),
+            evfl.Actor("SyntheticGate", actions=["PayTen", "Finish"]),
         ],
         [
-            evfl.SubFlowEvent("Request", "", "EggHatch", 1),
-            evfl.ActionEvent(
-                "Advance", 1, 0, evfl.NONE, {"ChallengeName": "Goto_HyruleCastle", "StepName": "Step03_02"}
+            evfl.SwitchEvent("Event6", 0, 0, [(0, 1), (1, 4)], {"Index": -1, "GameDataName": "IsGet.Item_WeirdEgg"}),
+            evfl.SwitchEvent(
+                "Event36",
+                0,
+                0,
+                [(0, 2), (1, 4)],
+                {"Index": -1, "GameDataName": "HavePlayedEvent.HyruleCastle_FoundBySecurity"},
             ),
-            evfl.ActionEvent("TakeEgg", 0, 0, 3, {"Actor": "Item_WeirdEgg", "Num": -1}),
-            evfl.ActionEvent("GiveCucco", 0, 0, evfl.NONE, {"Actor": "Item_AlarmCucco", "Num": 1}),
+            evfl.SwitchEvent(
+                "NativePaymentAdmission",
+                0,
+                0,
+                [(0, 3), (1, 4)],
+                {"Index": -1, "GameDataName": "SyntheticAcceptedAndCanPay"},
+            ),
+            evfl.ActionEvent("NativeTenRupeeFee", 1, 0, 5),
+            evfl.ActionEvent("RefusedOrDeclined", 1, 1),
+            evfl.ActionEvent(
+                "NativeOpenGate",
+                0,
+                0,
+                4,
+                {"GameDataName": "Npc_Hylia_Soldier_009_Child_OpenTheGate", "Index": -1, "Value": True},
+            ),
         ],
-        [evfl.EntryPoint("Step03_01_Npc_Navi_StepStart", 0), evfl.EntryPoint("EggHatch", 2)],
+        [evfl.EntryPoint("Give", 0)],
     )
-    document = evfl.EventFlowFile(chart.name, flowchart=chart)
-    return evfl.read(child.hatch_transform(evfl.write(document)))
+    return evfl.EventFlowFile(chart.name, flowchart=chart)
 
 
-@pytest.mark.parametrize("entry", ("Step03_01_Npc_Navi_StepStart", "EggHatch"))
-@pytest.mark.parametrize("cucco", (0, 1))
-def test_native_hatch_request_without_egg_neither_grants_cucco_nor_advances_castle(entry, cucco):
-    original = {"Item_WeirdEgg": 0, "Item_AlarmCucco": cucco, "Item_ZeldaLetter": 1}
-    stock, _, effects = execute(hatch_fixture(), entry=entry, stock=original)
-    assert stock == Counter(original)
-    assert effects == []
+@pytest.mark.parametrize(
+    "cucco,egg,caught,accepted",
+    [
+        (True, False, True, True),
+        (False, True, True, True),
+        (True, False, False, True),
+        (True, False, True, False),
+        (False, False, True, True),
+    ],
+)
+def test_gate_requires_cucco_history_and_native_capture_and_keeps_payment(cucco, egg, caught, accepted):
+    original = gate_fixture()
+    document = evfl.read(child.gate_transform(evfl.write(original)))
+    expected = evfl.read(evfl.write(original))
+    expected.flowchart.events[0].params["GameDataName"] = "IsGet.Item_AlarmCucco"
+    assert document == expected
+    fields = {
+        "IsGet.Item_AlarmCucco": cucco,
+        "IsGet.Item_WeirdEgg": egg,
+        "HavePlayedEvent.HyruleCastle_FoundBySecurity": caught,
+        "SyntheticAcceptedAndCanPay": accepted,
+    }
+    stock, actual, _ = execute(document, stock={"Rupees": 18}, fields=fields)
+    opens = cucco and caught and accepted
+    assert stock["Rupees"] == (8 if opens else 18)
+    assert actual.get("Npc_Hylia_Soldier_009_Child_OpenTheGate", False) is opens
 
 
-def test_real_remote_egg_receipt_hatches_once_without_malon_source_or_losing_letter():
-    document, commits = receipt_fixture()
-    document = evfl.read(trade_hatch.receipt_transform(document.name, commits, child=True)(evfl.write(document)))
-    stock, fields, effects = execute(document, stock={"Item_ZeldaLetter": 1}, expressions={child.HATCH_BEFORE: True})
-    assert stock["Item_WeirdEgg"] == 1
-    assert ("step", "Goto_HyruleCastle", "Step03") in effects
-    assert not fields.get(child.CHECKS[0].flag, False)
-    stock, fields, effects = execute(hatch_fixture(), entry="Step03_01_Npc_Navi_StepStart", stock=stock, fields=fields)
-    assert stock == Counter({"Item_WeirdEgg": 0, "Item_AlarmCucco": 1, "Item_ZeldaLetter": 1})
-    assert effects == [("step", "Goto_HyruleCastle", "Step03_02")]
-    repeated, _, effects = execute(hatch_fixture(), entry="Step03_01_Npc_Navi_StepStart", stock=stock, fields=fields)
-    assert repeated == stock and effects == []
+def test_gate_refuses_a_changed_native_history_boundary_before_editing():
+    document = gate_fixture()
+    document.flowchart.events[0].params["GameDataName"] = "SyntheticDifferentGate"
+    from clawshot.patch.plan import PatchError
 
-
-@pytest.mark.parametrize("egg", (0, 1))
-def test_shuffled_malon_check_never_initializes_hatch_and_empty_trigger_cannot_supply_its_egg(egg):
-    stock, fields, effects = execute(
-        source_fixture(child.CHECKS[0], "TBox_Rupee_Blue"),
-        stock={"Item_WeirdEgg": egg, "Item_ZeldaLetter": 1},
-    )
-    assert fields[child.CHECKS[0].flag] is True and stock["TBox_Rupee_Blue"] == 1
-    assert not any(effect[0] == "step" for effect in effects)
-    stock, _, effects = execute(hatch_fixture(), entry="Step03_01_Npc_Navi_StepStart", stock=stock, fields=fields)
-    assert stock["Item_ZeldaLetter"] == 1
-    assert stock["Item_AlarmCucco"] == egg and stock["Item_WeirdEgg"] == 0
-    assert effects == ([("step", "Goto_HyruleCastle", "Step03_02")] if egg else [])
+    with pytest.raises(PatchError, match="outer gate history predicate differs"):
+        child.gate_transform(evfl.write(document))

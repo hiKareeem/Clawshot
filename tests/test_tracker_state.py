@@ -146,7 +146,7 @@ def test_seed_layouts_and_save_folder(tmp_path, places):
         seed = load_seed(path)
         assert (seed.root, seed.layout, seed.user_path) == (root, "ui", root / "user")
     assert seed.metadata["short_hash"] == "AB" * 6 and seed.metadata["seed"] == 1
-    assert not [w for w in seed.warnings if "made by" in w]  # same generator version: no version warning
+    assert not any("You're using" in w for w in seed.warnings)  # same version: no advice to switch
 
     pack = load_seed(make_seed(tmp_path, layout="pack", name="pack"))
     assert (pack.layout, pack.user_path) == ("pack", tmp_path / "pack" / "user")
@@ -242,7 +242,11 @@ def test_seed_checks_kinds_and_dungeon_totals(tmp_path, places):
     assert seed.small_keys == {"Forest Temple": 3}
     assert seed.boss_keys == {"Forest Temple": 1} and seed.maps == {"Forest Temple": 1}
     assert seed.added_flags == ((FAIRY_FLAG,),)
-    assert any("not in this version's world data" in w for w in seed.warnings)
+    [warning] = seed.warnings
+    assert f"both from Clawshot {installed_version()}" in warning
+    assert "doesn't recognize 1 check. Look under 'Other'." in warning
+    assert "tracker problem. Please report it" in warning
+    assert "version that made it" not in warning
     assert next(c for c in seed.checks if c.location == "Unknown Place Chest").area == "Other"
 
 
@@ -575,7 +579,7 @@ def test_shuffled_pedestal_is_indexed_in_temple_of_time_not_reported_as_a_world_
     seed = load_seed(root)
     [check] = seed.checks
     assert check.area == "Temple of Time" and check.dungeon is None
-    assert not any("not in this version's world data" in warning for warning in seed.warnings)
+    assert not any("Other" in warning for warning in seed.warnings)
     assert check.method == seeds.NO_RECORD  # grouping does not invent collection evidence
     assert checks(build_state(seed, parse()))[name]["collected"] is None
     if with_description:

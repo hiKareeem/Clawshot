@@ -78,6 +78,12 @@ def fee_text_fixture(text_fixture, tmp_path_factory):
             for variant in range(5)
         }
         members[PRICE_MESSAGES] = msbt.write(msbt.Msbt(messages, buckets=7))
+        members["EventFlowMsg/SyntheticCuccos.msbt"] = msbt.write(
+            msbt.Msbt(
+                {label: trade_fixture.original() for label in ("ChildGet", "ChildCaption", "AdultGet", "AdultCaption")},
+                buckets=3,
+            )
+        )
         files[text.archive_path(language)] = sarc.write(members)
     for path, data in files.items():
         target = root / path
@@ -90,11 +96,35 @@ def fee_text_fixture(text_fixture, tmp_path_factory):
 def test_fee_defaults_and_every_message_writer_preserve_all_language_price_controls(
     fee_text_fixture, monkeypatch, price
 ):
-    monkeypatch.setattr(trade_text, "load", lambda: (trade_fixture.line(),))
+    def trade_marks(*, family=None):
+        if family is None:
+            return (trade_fixture.line(),)
+        labels = ("ChildGet", "ChildCaption") if family == "child" else ("AdultGet", "AdultCaption")
+        parts = trade_fixture.original()
+        return tuple(
+            trade_text.Line(
+                "EventFlowMsg/SyntheticCuccos.msbt",
+                label,
+                trade_text.fingerprint(parts),
+                (trade_text.Edit(5, 0, len(parts[5]) - 1, f" {family} acquired"),),
+            )
+            for label in labels
+        )
+
+    monkeypatch.setattr(trade_text, "load", trade_marks)
     root, files, _, marks, table, original_seed = fee_text_fixture
     seed = fixed_seed(original_seed, price)
     fees = fairy_prices.changes(seed.settings)
     writers = message_writers(root, seed, table, marks, digging.instruction_changes(root))
+    for path, original in tuple(writers["trade"].items()):
+        transforms = (original, trade_text.changes(family="child")[path], trade_text.changes(family="adult")[path])
+
+        def combined(data, transforms=transforms):
+            for transform in transforms:
+                data = transform(data)
+            return data
+
+        writers["trade"][path] = combined
     assert_fee_operands(lambda path: fees[path](files[path]), price)
     for language in LANGUAGES:
         before, after = assert_composition(files[text.archive_path(language)], writers, language)

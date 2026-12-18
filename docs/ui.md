@@ -10,7 +10,8 @@ Keep its terminal open while playing with the menu. Nothing requires administrat
 The starter first uses uv already on your PATH or in the app's `.tools` folder. If missing, it
 announces a one-time download of pinned uv 0.13.7 from its official GitHub release, checks the
 embedded SHA-256 before extracting/executing, and keeps it inside `.tools`. It changes no PATH,
-profile or system install. No internet or a blocked download gives the manual release link.
+profile or system install. If Windows briefly blocks the move into place, Clawshot tries again
+without downloading a second copy. No internet or a blocked download gives the manual release link.
 Dependencies come from `uv.lock` with `--frozen --no-dev`; Windows also selects the optional UI extra.
 The first start may also fetch Python and these dependencies; it never fetches a game. These starter
 downloads are separate from the app's opt-in [update check](#update-check), which installs nothing.
@@ -43,13 +44,15 @@ including their HTTP endpoints. Normal sessions enable them; Play also requires 
 ## Using it
 
 On a fresh page, Recommended and a random seed are already selected, with a new output under
-Documents. Choose and check your dump, then go straight to Generate; no settings changes or
-Hookshot/Longshot installation are required. Checked input paths are remembered in your user configuration.
+Documents. First time: after the update question, choose **App settings → Game files**, check the dump and
+open **Seed settings**. Next time Clawshot opens there, or on **Tracker** if you asked to reopen a seed and
+it opened. Click the status light to return to Game files. **Game verified** means the dump passed, not that
+Play is set up. Choose **Generate seed** at the top of Seed settings when ready; no settings changes or Hookshot/Longshot installation are required. Checked input paths are remembered in your user configuration.
 Saved folders live in `%APPDATA%/Clawshot/paths.json` on Windows, `~/Library/Application Support/Clawshot/paths.json`
 on macOS, and `$XDG_CONFIG_HOME/clawshot/paths.json` (or `~/.config/clawshot/paths.json`) on Linux.
 The game folder is saved as `game`; a folder an older Clawshot saved as `hookshot` is read as the game folder.
 
-- **Game:** your own romfs folder, `.nup` or `.nx` is the only required input. A Hookshot or Longshot folder
+- **App settings → Game files:** your own romfs folder, `.nup` or `.nx` is the only required input. A Hookshot or Longshot folder
   is optional and needed only for Play; emulator players can skip it. Choose one of:
   - for **Longshot 4 (Launcher 2)**, the launcher's program folder or its data folder: by default
     `%LOCALAPPDATA%\Longshot\data` on Windows, `Longshot/data` beside the portable launcher, or
@@ -62,8 +65,10 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
     In the Longshot Launcher, make a profile with no mods, choose this Longshot version for it, press Play once, close the game, keep that profile selected, then check again.
     A seed never uses your launcher profile's extra mods, including the speedrun timer.
     Each Play follows that choice even for a seed already started on another 4.x version; keep your current launcher profile on 4.0.0 to stay there.
-    Recorded app Play checks used 4.0.0. On 4.1.0 with game version 1.1.1, Kareem played the Dampé, Medigoron
-    and owl-skip quest checks, not those app Play workflows.
+    A player used **Play** to start, save and continue on Longshot 4.0.0. During development on
+    Longshot 4.1.0, a player reported that pressing **Play** on a different seed switched Tracker,
+    Checks and the OBS preview to it. Separate gameplay checks on 4.1.0 with game version 1.1.1
+    covered Dampé, Medigoron and the castle quest after skipping the owl introduction.
   - a Hookshot or Longshot 3.x game folder holding `bin` (`bin/hookshot.exe` or `bin/longshot.exe` on
     Windows, `bin/hookshot` or `bin/longshot` on Linux). Selecting a 3.x game folder directly still uses 3.x;
   - a Longshot 3.x launcher folder: the portable program folder or its `LongshotLauncher-data`, the installed
@@ -92,25 +97,32 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
   **Versions → Previous launcher files → Clean up** removes old builds and caches, including that dump.
   See [Longshot's migration guide](https://longshot.magicbean.dev/saves/#moving-from-launcher-1x).
 
-- **Settings:** Defaults restores generator defaults. Recommended selects Chest, Shop, Gift,
+- **Seed settings:** Defaults restores generator defaults. Recommended selects Chest, Shop, Gift,
   Scrub and BossHeart, with the remaining generator defaults. Every control and choice comes
-  from the app schema. Cards explain their coverage and actual gameplay evidence. Unavailable
-  choices remain visible with a reason. **Free time travel** under World, off by
+  from the app schema. Cards explain what each choice shuffles. See the settings guide for what has been tried in play. Unavailable
+  choices remain visible with a reason. **Excluded locations**, **Starting inventory** and **Advanced**
+  start closed. Their headings summarize your choices. Click a heading or press Enter to open it.
+  Closing a group never clears its values. A refused edit opens the group to show what needs fixing. **Free time travel** under World, off by
   default, is the command line's `--logic free_time_travel=true` with the same settings string
   ([settings](settings.md#door-of-time-and-returning-to-child)). Ineffective dependent settings are
   dimmed, retaining their values for later reactivation. Changes update the versioned share string;
-  paste and Apply does the reverse. Copy copies it, or selects it with keyboard-copy instructions if
-  permission is denied. **Clawshot updates** on Settings is an app preference, not a seed setting:
+  paste under **Share settings** at the top and press **Apply** to do the reverse. If the string is
+  refused, the reason appears beside it and the text stays there for correction. Copy copies it, or selects it with keyboard-copy instructions if
+  permission is denied. **Check for new versions at startup** under **App settings → Startup** is an app preference:
   settings strings never include it ([update check](#update-check)).
-  **Copy for Discord** (here and under Seed ready) copies the same string inside single backticks.
+  **Copy for Discord** (here and under Seed created) copies the same string inside single backticks.
   Discord reads text between two `_` as italics and drops them, which breaks a pasted string; inside
   backticks it stays exact. If you copy the plain string, wrap it in single backticks yourself.
-- **Generate:** choose a seed, or Random, and a **new** output folder. The suggestion is
+  Paste the whole string into **Apply**, **Use these settings in this version** or **Enter a shared
+  seed**. You can leave single backticks, a triple-backtick code block (with or without a language
+  name) or matching single or double quotes around it. The same version rules still apply.
+- **Generate seed** at the top of **Seed settings**: choose a seed, or Random, and a **new** output folder. The suggestion is
   `Documents/Clawshot/seed-<number>` (including redirected Windows/XDG Documents). Only that
   suggested parent may be created automatically, and only when generation starts. Browse for
   output chooses an existing parent and adds the seed name. Custom parents must already exist.
   Existing seeds are never rewritten. Progress reflects real stage boundaries, not estimated
   percentages within the fill. Cancellation removes only this job's private staging/cache.
+  Watch the stages here or change tabs while it runs. The result appears on Seed settings without changing tabs.
 - **Result:** Play in a detected mod-capable Hookshot or Longshot, Open seed folder, explicitly open
   **Play note (spoilers)**, or confirm revealing the raw spoiler JSON. Neither opens automatically.
   The read-only **Launches** line beside Play names the selected Longshot launcher profile and version;
@@ -121,15 +133,22 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
   profile copy are refused without rewriting them; generate into a fresh folder and keep the old saves.
   The log should name the files read from the seed (`mods: <file> <- <path in this seed>`); check the matching
   in-game reward too, since loading files alone does not prove gameplay.
-- **My seeds:** finished seeds remain available after restarting Clawshot. The default output
+- **My seeds:** your seeds remain available after restarting Clawshot. The default output
   folder and folders opened with Find seeds are remembered in your user configuration folder.
-  Each entry offers Play, Open folder and **Play note (spoilers)**, with a short hash. Only folders with
+  On the **My seeds** tab, each entry offers **Select and track**, Play, Open folder and **Play note (spoilers)**, with a short hash. Only folders with
   seed information or an older seed/romfs or romfs layout appear; unrelated folders are ignored.
   Older seeds get a calm regeneration message. Newest information files appear first.
-  Listing reads only the small information file; View and Play check the seed's actual digest.
-  Changed files are refused then, without repairing them. Finished seeds do not need the old dump path.
+  Listing reads only the small information file; Select and track and Play check the seed’s files.
+  Both actions switch Tracker, Checks and OBS. Making a new seed leaves all three alone.
+  Changed files are refused then, without repairing them. Your seeds do not need the old dump path.
 - **Tracker:** saved inventory, tiers and keys held/found per dungeon, with automatic save refresh
   and a compact, control-free OBS view. Default mode hides unvisited location rewards.
+  By default, choose a seed again after a restart. To pick up where you left off, turn on
+  **Reopen my last seed when Clawshot starts** under **App settings → Startup**. Tracker, Checks and
+  OBS follow the last seed you tracked with the same save folder and slot choice. This does not
+  start the game or load the seed's settings: **Seed settings** still starts on **Recommended**.
+  Checks remembers the age, which checks to show, whether to hide finished areas and which areas
+  you folded, even with reopening off. These app preferences aren't part of a settings string.
   [Tracker guide](tracker.md): Play saves, Longshot/emulator save folders, local icons and OBS.
 
 The new output layout is `output/seed/romfs` with the note and spoiler beside romfs. Play shares
@@ -197,16 +216,22 @@ A legacy Linux source build without `bin` is refused, as is a build for the othe
 Neither Hookshot nor Longshot has a macOS build (Longshot README,
 *What you need*: Windows 10/11 or Linux), so Play stays off there. Linux Play is **built, not accepted by
 the maintainers in game**; Linux Make verification does not certify the Linux UI.
-Windows app Play on **Longshot v3.0.0-rc.2** passed Kareem's 2026-11-13 app check:
+Windows app Play on **Longshot v3.0.0-rc.2** passed the 2026-11-13 app check:
 isolated saves, game options including Ocarina controls, shuffled rewards, Xbox prompts and reload.
 Later gameplay checks passed on **Longshot 3.0.0** and **3.2.0**, including story-scene rewards on
 2026-11-25 ([played results](../plans/rounds/r22-scenes.md#v2-played-acceptance-and-withdrawn-equipment-intervention)).
 Not every item or route has been played.
-On **Longshot 4.0.0**, Kareem made a new seed, started it through **Play**, saved and continued it, and
-the tracker followed his tested chests (2026-12-06, a Clawshot test build, not the published 0.3.8 download). Moving an existing Longshot 3 seed,
+On **Longshot 4.0.0**, a player made a new seed, started it through **Play**, saved and continued it, and
+the tracker followed the tested chests (2026-12-06, a Clawshot test build, not the published 0.3.8 download). Moving an existing Longshot 3 seed,
 including its manual marks and skips, was tested by automated runs, not played by hand. Linux Play remains
-unplayed; this does not certify every item, slot or manual-loading workflow. On Longshot 4.1.0 with game
-version 1.1.1, Kareem played the Dampé, Medigoron and owl-skip quest checks, not these app Play workflows.
+unplayed; this does not certify every item, slot or manual-loading workflow.
+During development on Longshot 4.1.0, a player reported that pressing **Play** on a different seed
+switched Tracker, Checks and the OBS preview to it. The player reported that both app checks
+worked as expected. With reopening on, Clawshot restarted on Tracker with the chosen seed, save
+folder and slot. The player confirmed that **Open checks** and **Hide finished areas** were both
+still ticked after the restart. This was an app visit on 17 December with saves prepared for this check,
+not a playthrough or a live stream. Separate gameplay checks on 4.1.0 with game version 1.1.1
+covered Dampé, Medigoron and the castle quest after skipping the owl introduction.
 
 ## Update check
 
@@ -221,7 +246,7 @@ The app's first start asks **May Clawshot check for new versions when it starts?
 > GitHub sees standard connection information, such as your IP address.
 
 Until you answer, nothing is checked. Either answer is remembered and takes effect at once; change it any
-time under **Settings → Clawshot updates → Check for new versions at startup**. This is an app
+time under **App settings → Startup → Check for new versions at startup**. This is an app
 preference, saved in your user configuration (`paths.json`, beside your remembered folders), not a seed
 setting: it is not in settings strings and changes no seed.
 
@@ -269,12 +294,16 @@ or card; Enter activates the focused action or toggles a card/switch. Text field
 text/caret input; Esc leaves an editor, and closes a dialog. The first-launch update question instead
 requires Yes or No; Esc does not answer it. The hint bar lists only actions that work for the current
 control. Disabled cards/rows remain focusable so their reasons can be read.
-Mouse hover and focus both update the description panel from schema help.
+On Seed settings, focus a control to read its help below the menu. **Read more** or **F1** opens the
+full text, including help for the choices. The setting and its current value stay at the top while
+you scroll with Up/Down. **Esc** returns to the control.
+Unavailable settings explain why on their row. If a value is refused, the correction stays beside it.
 
 The menu uses flat tan/brown colors, a label/value layout and system typography, based only on
 owner-supplied reference pictures. No game art, menu source, button icons, ornaments or font files
-are included. The desktop panel scrolls independently; small windows stack the description panel.
-The Generate action fits without scrolling at 1280×860.
+are included. On a desktop, the list scrolls between the controls and the help below. Narrow
+windows stack the controls and help.
+The Generate action stays in view at 1280×720.
 
 ## Where to change things
 
@@ -346,12 +375,12 @@ The adapter prefers [pywebview FileDialog enums](https://pywebview.flowrl.com/ap
 legacy-constant fallback. Headless screenshots use `--no-open` and a fresh browser profile; no
 OS dialog/window may be triggered. Keep screenshots outside the repository.
 
-Kareem confirmed a real pywebview window was responsive and Browse opened a normal folder picker
+In testing, a real pywebview window was responsive and Browse opened a normal folder picker
 on 2026-11-10. This does not confirm its NUP file picker or browser/Tk picker.
 
 Update-check tests replace the GitHub request with invented replies; they never contact GitHub. A live
 check against GitHub has not been verified by the maintainers.
-Kareem approved screenshots of the update prompt and notice, but the first-launch question in a real
+The project lead approved screenshots of the update prompt and notice, but the first-launch question in a real
 app window is still unverified. Screenshot approval does not establish a live check or opened release link
 ([update-check evidence](../plans/rounds/r26-update-check.md)).
 
@@ -367,7 +396,7 @@ installed Python package containing its static assets. Architecture and the loca
 
 ## Sharing
 
-Copy the result's number, settings and short hash. Enter a shared seed on Generate applies its
+Copy the result's number, settings and short hash. Enter a shared seed on Seed settings applies its
 number and settings together; another Clawshot version is refused before generating anything.
 Player strings begin `Clawshot-<version>:`; the existing CS1 codec remains the internal app/CLI format.
 The short hash comes from the finished files, not the number alone. Same version, number, settings
@@ -379,7 +408,7 @@ string then fails to apply; the string itself is unchanged, with no Discord-only
 ## Play note and spoilers
 
 **Play note (spoilers)** is a full spoiler: its wrong-age table, opening route and All shuffled
-rewards table list items by place. Generate and View seed never open or preview it automatically.
+rewards table list items by place. Generate and Select and track never open or preview it automatically.
 Choose the labeled action in the result or My seeds to open its equally labeled viewer.
 There is no spoiler-free note yet; that requires a later generator change. Raw spoiler JSON
 stays behind explicit confirmation. Note contents are rendered as text nodes, never executed
@@ -420,7 +449,7 @@ The tracker polls independently, so it can keep working while main-page status r
 Clawshot provides and downloads no game files. Dump your own Nintendo Switch 2 copy of *Ocarina
 of Time*, including **Version 1.1.1 (update v131072)**, build **e0f3ccfa**; the base game alone is not enough.
 Choose its updated `romfs`, full `.nup` or `.nx`, or dump folder with `base/romfs` and `updates/131072/romfs`.
-**Check** on Game compares four game files' contents with the supported build's fingerprints, not
+**Check** in Game files compares four game files' contents with the supported build's fingerprints, not
 the folder name. It never starts or changes the game. A different update or incomplete dump is
 refused: check your own dump and update, rather than renaming files or bypassing the check.
 If Check says **Not found: …**, that path no longer exists (including a stale remembered dump).
@@ -432,33 +461,36 @@ gets the input-type advice.
 
 Use a built Longshot 4 version or a Hookshot or Longshot 3.x build with mod loading. For legacy builds,
 Clawshot looks for the `HOS_MODS` marker in the game program. On Hookshot, **2.0.14** has been played and
-seeds also start on **2.1.0**. Longshot **v3.0.0-rc.2** passed Kareem's Windows app Play check on
-2026-11-13, including isolated saves/options, a shuffled chest and reload persistence. His later checks
+seeds also start on **2.1.0**. Longshot **v3.0.0-rc.2** passed the Windows app Play check on
+2026-11-13, including isolated saves/options, a shuffled chest and reload persistence. Later checks
 were played on Longshot **3.0.0** and **3.2.0**, including story-scene rewards on 2026-11-25
 ([played results](../plans/rounds/r22-scenes.md#v2-played-acceptance-and-withdrawn-equipment-intervention)).
 Not every item or route has been played.
 
-- **Hookshot:** on Game, choose the Hookshot Builder game folder containing `bin/hookshot.exe` on Windows
+- **Hookshot:** in Game files, choose the Hookshot Builder game folder containing `bin/hookshot.exe` on Windows
   or `bin/hookshot` on Linux, then press **Detect**. Update or repair Hookshot if refused. A Linux
   source-build folder without `bin/hookshot` is not enough. Hookshot's GitHub repository has been offline
   since 2026-11-13.
 - **Longshot 4:** get the Longshot Launcher from <https://longshot.magicbean.dev/download>.
   Clawshot plays the Longshot 4 version your current launcher profile uses, or the launcher's default version when the profile names none. If that version is not built, Clawshot says so and does not switch to another one.
-  On Game, choose the launcher folder or its data folder and press **Detect**. If building or preparation is needed:
+  In Game files, choose the launcher folder or its data folder and press **Detect**. If building or preparation is needed:
   In the Longshot Launcher, make a profile with no mods, choose this Longshot version for it, press Play once, close the game, keep that profile selected, then check again.
   A seed never uses your launcher profile's extra mods, including the speedrun timer.
   The seed's save and settings files are kept. Its Longshot version, language, upscaler and game copy follow your current launcher profile each time you press Play.
-  Recorded app Play checks used 4.0.0. On 4.1.0 with game version 1.1.1, Kareem played the Dampé,
-  Medigoron and owl-skip quest checks, not those app Play workflows.
+  A player used **Play** to start, save and continue on Longshot 4.0.0. During development on
+  Longshot 4.1.0, a player reported that pressing **Play** on a different seed switched Tracker,
+  Checks and the OBS preview to it. Separate gameplay checks on 4.1.0 with game version 1.1.1
+  covered Dampé, Medigoron and the castle quest after skipping the owl introduction.
 - **Longshot 3.x:** choose the game folder containing `bin/longshot.exe` on Windows or `bin/longshot`
-  on Linux, or the 3.x launcher folder (see **Game** above), then press **Detect**.
+  on Linux, or the 3.x launcher folder (see **Game files** above), then press **Detect**.
 
 Neither is needed for generating a seed or copying it to an emulator.
 
 ### Why is Play missing or greyed out?
 
-Generate a seed, or choose **View seed** in My seeds. Play needs a chosen Hookshot or Longshot folder,
-Windows or Linux, a successful **Detect**, and finished, unchanged seed files.
+Use **Play** after making a seed or directly on **My seeds**. You don’t need to choose **Select and track**
+first. Play needs a chosen Hookshot or Longshot folder, Windows or Linux, a successful **Detect**,
+and finished, unchanged seed files.
 It is disabled while generating or while a seed launched by this UI runs. Quit the running game and
 wait for any Longshot start or build to finish before pressing Play. Sessions with desktop actions
 turned off also disable Play. Read the message beneath the buttons. Generate old or changed seeds into a
@@ -467,7 +499,7 @@ emulator steps instead.
 
 ### What is the hash, and what if mine differs?
 
-**Hash** under Seed ready on Generate, also beside entries in My seeds, is a short fingerprint
+**Hash** under Seed created on Seed settings, also beside entries in My seeds, is a short fingerprint
 of the finished files, not the seed number. Share the number, whole settings string and hash.
 If yours differs, check the Clawshot version, number, whole settings string and supported game
 files match the shared recipe. Report both hashes and the recipe if it still differs; never edit
@@ -550,9 +582,9 @@ give the version, OS and whole UI error text (terminal error if it never opens).
   prize display; it may still show the original prize. Older seeds keep their original text.
 - **Saves started with older builds:** Save and Continue after an age-unusable pickup before using other
   items; changing areas does not clear the old item-bar jam. New games initialize an empty nut slot (0/20);
-  child Bow first followed by Boomerang use without a reload passed Kareem's 2026-11-12 check.
+  child Bow first followed by Boomerang use without a reload passed the 2026-11-12 check.
 - On **Hookshot 2.1.0**, ordinary text shows Switch button icons while a seed is loaded.
-  **Longshot v3.0.0-rc.2 showed Xbox prompts correctly** in Kareem's 2026-11-13
+  **Longshot v3.0.0-rc.2 showed Xbox prompts correctly** in the 2026-11-13
   app check. Longshot merges button-prompt sizes into the mod's size table (Longshot README, *Mods*).
   The ocarina note interface is drawn separately.
 - Earlier seeds can also lose boss keys, maps and compasses moved to small chests inside their
