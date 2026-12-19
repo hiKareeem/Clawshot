@@ -16,6 +16,10 @@ By submitting a contribution, you agree to license it under Clawshot's [MIT lice
 notices. Cite any ported work by project, file and commit in [NOTICE](NOTICE).
 
 - Dependencies and reused code must be permissively licensed: MIT, BSD, Apache-2.0, ISC or Zlib.
+  The sole exception is the unmodified Pyodide browser runtime (MPL-2.0, including its built-in
+  components), pinned by version and hash and served only with the website's separate generator,
+  with its licence, notices and links to the matching source. Never vendor it or include it in the
+  app ZIP. This exception does not cover patches, additional packages or other MPL code.
 - Do not copy code from GPL or unlicensed projects. A public download is not permission to reuse it.
   OoT Randomizer's MIT portions are usable; its GPL folders are not.
 - Do not read or use NX2navi code or documentation for an AI-assisted contribution; its licence
