@@ -1020,9 +1020,17 @@ function focusAfter(target) {
 }
 // Exact imports have no migration report, but can still request an inactive skip.
 function resetReportBody(data) {
-  const body = $("carry-report-body");
+  const body = $("carry-report-body"),
+    heading = $("carry-report-heading");
   body.replaceChildren();
+  heading.textContent = words.report_heading;
   if (data?.values.skip_zelda_courtyard && data.inactive.skip_zelda_courtyard) {
+    if (
+      !data.report ||
+      (data.valid && data.source_version === appVersion &&
+        !Object.values(data.report).some((part) => part.length))
+    )
+      heading.textContent = words.note_heading;
     const notice = element("p", "", data.inactive.skip_zelda_courtyard);
     notice.id = "carry-courtyard";
     body.append(notice);

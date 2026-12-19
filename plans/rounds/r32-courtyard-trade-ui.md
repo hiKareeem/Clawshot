@@ -21,6 +21,19 @@ continued refusal of adult trade. The headless app cases cover the disabled row,
 help, exact import, saved preset, no notice when the skip was off and re-enabling the stored choice.
 The existing courtyard policy tests exercise the writer boundary. No in-game row needed.
 
+## Report heading and preset compatibility
+
+A lone skip explanation on Apply, Enter a shared seed or a current preset says **Settings note**.
+An older version still says **Settings carried over**, even if the skip is the only line. The
+`r32/preset-report` change at `ced3d8a5` filters duplicate switch details and suppresses unchanged
+current-preset details in `app/carryover.py`. It does not remove the requested value or the inactive
+reason. The app adds that reason separately after loading, so an otherwise quiet current preset
+still explains the skip without claiming a migration. No shared change to the report payload.
+
+Written, not run: one browser page loads an exact string, an older string, a shared seed and a
+current preset without dismissing the report. Each load must show the right heading, one reason,
+the checked but disabled switch and no conflict. Re-enabling the switch clears the lone notice.
+
 ```sh
 uv run --with pytest-xdist --with playwright pytest -n 1 -m 'not dump' tests/test_app_schema.py tests/test_app_carryover.py tests/test_ui_trade_items.py tests/test_zelda_courtyard_policy.py
 ```

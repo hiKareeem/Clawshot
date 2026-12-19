@@ -37,6 +37,7 @@ WORDS = {
     "shared_guidance": "For settings only, open Seed settings and choose “Use these settings in this version”.",
     "carried": "Settings carried over from Clawshot {version}.",
     "report_heading": "Settings carried over",
+    "note_heading": "Settings note",
     "lost_heading": "Not carried over",
     "removed": "{setting}: no longer available; ignored.",
     "invalid": "{setting}: {old_value} is no longer allowed; using {default}.",
