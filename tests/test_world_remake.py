@@ -7,7 +7,7 @@ import pytest
 
 from clawshot.generate import Settings, prepare
 from clawshot.generate.fill import FillError, check_beatable
-from clawshot.world import ADULT, CHILD, Search, WorldError, build_world, load_spec, load_world, reachable
+from clawshot.world import ADULT, CHILD, DAY, NIGHT, Search, WorldError, build_world, load_spec, load_world, reachable
 from clawshot.world.load import apply_overrides
 
 WORLD_TOML = """
@@ -224,6 +224,24 @@ def test_night_comes_only_after_meeting_zelda():
     for name in night_only:
         assert not before.can_access(world.locations[name], CHILD), name
         assert after.can_access(world.locations[name], CHILD), name
+
+
+@pytest.mark.parametrize("strict", [False, True], ids=["relaxed", "strict"])
+@pytest.mark.parametrize("ignore_hours", [False, True], ids=["normal", "ignore-token-hours"])
+def test_bridge_and_cliff_tokens_need_the_child_story_clock_not_just_night(strict, ignore_hours):
+    world = load_world({"ensure_tod_access": strict, "gold_skulls_ignore_daytime": ignore_hours})
+    bridge = world.locations["GV GS Small Bridge"].rule
+    cliff = world.locations["Colossus GS Tree"].rule
+    child = {"Boomerang": 1}
+    adult = Search(world, ["Longshot"]).counts
+    for time in (DAY, NIGHT):
+        available = ignore_hours or not strict or time == NIGHT
+        for rule in (bridge, cliff):
+            assert rule(child, CHILD, time) is ignore_hours
+            assert rule(child | {"Time Flows": 1}, CHILD, time) is available
+            assert not rule({"Time Flows": 1}, CHILD, time)
+        assert not bridge(child, ADULT, time)
+        assert cliff(adult, ADULT, time) is available
 
 
 def test_richard_needs_no_letter_or_mountain_gate_and_cojiro_still_waits_for_epona():
