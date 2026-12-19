@@ -238,13 +238,15 @@ PHASE_THREE = [
     "Item_NutBag_Medium",
     "Item_StickBag_Medium",
 ]
+# Plan task 13 (13.4): the bottles, admitted at the three floor kinds (run WP35), last in the table's order.
+PHASE_FOUR = ["Item_Bottle", "Item_Bottle_Milk"]
 
 
 def test_every_generated_table_item_is_built_by_the_one_builder_with_its_declared_options():
     generated = [entry for entry in TABLE.items.values() if entry.generated]
     admitted = {entry.actor for entry in generated if entry.kinds()}
     custom = {"Item_Clawshot_Nothing", "Item_Clawshot_AP"}  # plan task 11 (WP14)
-    assert admitted == {*SONGS, FAIRY, TIME, BOOMERANG, HAMMER, *PHASE_TWO, *PHASE_THREE, *custom}
+    assert admitted == {*SONGS, FAIRY, TIME, BOOMERANG, HAMMER, *PHASE_TWO, *PHASE_THREE, *PHASE_FOUR, *custom}
     for entry in generated:
         options = pickup_builder.options(entry.actor)
         assert options == TABLE.builders[entry.builder]
@@ -468,7 +470,7 @@ def test_packs_follow_todays_settings_rules_and_an_unplaceable_item_gets_none():
     every_kind = ("Chest", "Gift", "Token", "BossHeart", "Freestanding", "Rupee")
     assert HAMMER not in ocarina_pickup.pickups_for(every_kind)  # not an ocarina: the single items have their own rule
     assert HAMMER not in getitem.SONG_MODELS
-    assert pickup_builder.items_for(every_kind) == [BOOMERANG, HAMMER, *PHASE_TWO, *PHASE_THREE]
+    assert pickup_builder.items_for(every_kind) == [BOOMERANG, HAMMER, *PHASE_TWO, *PHASE_THREE, *PHASE_FOUR]
     assert pickup_builder.items_for(("Chest", "Token", "Gift")) == []  # no floor kind shuffled: nothing to build
     for kind in [kind for kind in TABLE.location_types if kind != "Gift"]:  # Gift: the custom items only (plan task 11)
         assert "Megaton Hammer" in TABLE.palette(kind)
@@ -751,7 +753,13 @@ def test_the_single_items_names_are_the_literal_ones():
         ("Obj_Clawshot_Item_Boomerang", "Clawshot_Item_Boomerang"),
         ("Obj_Clawshot_Item_Hammer", "Clawshot_Item_Hammer"),
     ]
-    assert pickup_builder.items_for(("Chest", "Freestanding")) == [BOOMERANG, HAMMER, *PHASE_TWO, *PHASE_THREE]
+    assert pickup_builder.items_for(("Chest", "Freestanding")) == [
+        BOOMERANG,
+        HAMMER,
+        *PHASE_TWO,
+        *PHASE_THREE,
+        *PHASE_FOUR,
+    ]
 
 
 @pytest.mark.parametrize("item", ITEMS)
@@ -1174,8 +1182,20 @@ def test_dump_single_item_pickups_write_with_the_ocarina_pickups(romfs, tmp_path
 
 def test_other_items_are_built_by_settings_where_the_table_admits_or_trials_them(monkeypatch):
     every = tuple(TABLE.location_types)
-    assert pickup_builder.items_for(("Chest", "Freestanding")) == [BOOMERANG, HAMMER, *PHASE_TWO, *PHASE_THREE]
-    assert pickup_builder.items_for(("Chest", "Rupee", "BossHeart")) == [BOOMERANG, HAMMER, *PHASE_TWO, *PHASE_THREE]
+    assert pickup_builder.items_for(("Chest", "Freestanding")) == [
+        BOOMERANG,
+        HAMMER,
+        *PHASE_TWO,
+        *PHASE_THREE,
+        *PHASE_FOUR,
+    ]
+    assert pickup_builder.items_for(("Chest", "Rupee", "BossHeart")) == [
+        BOOMERANG,
+        HAMMER,
+        *PHASE_TWO,
+        *PHASE_THREE,
+        *PHASE_FOUR,
+    ]
     assert pickup_builder.items_for(("Chest", "Token", "Gift")) == []
     assert not {FAIRY, TIME, *getitem.SONG_MODELS} & set(pickup_builder.items_for(every))  # own rules
     # The parser still understands a trial: a synthetic table with the Boomerang on trial at Freestanding only and
@@ -1190,20 +1210,28 @@ def test_other_items_are_built_by_settings_where_the_table_admits_or_trials_them
     assert pickup_builder.items_for(("Chest", "Freestanding")) == [
         *PHASE_TWO,
         *PHASE_THREE,
+        *PHASE_FOUR,
     ]  # a trial is not built for a public seed
-    assert pickup_builder.items_for(("Chest", "Freestanding"), trial=True) == [BOOMERANG, *PHASE_TWO, *PHASE_THREE]
+    assert pickup_builder.items_for(("Chest", "Freestanding"), trial=True) == [
+        BOOMERANG,
+        *PHASE_TWO,
+        *PHASE_THREE,
+        *PHASE_FOUR,
+    ]
     assert pickup_builder.items_for(("Chest", "Rupee", "BossHeart", "Token", "Gift"), trial=True) == [
         HAMMER,
         *PHASE_TWO,
         *PHASE_THREE,
+        *PHASE_FOUR,
     ]
-    assert pickup_builder.items_for(("Chest", "Rupee")) == [HAMMER, *PHASE_TWO, *PHASE_THREE]
-    assert pickup_builder.items_for(("Chest", "BossHeart")) == [*PHASE_TWO, *PHASE_THREE]
+    assert pickup_builder.items_for(("Chest", "Rupee")) == [HAMMER, *PHASE_TWO, *PHASE_THREE, *PHASE_FOUR]
+    assert pickup_builder.items_for(("Chest", "BossHeart")) == [*PHASE_TWO, *PHASE_THREE, *PHASE_FOUR]
     assert pickup_builder.items_for(("Chest", "Freestanding", "Rupee"), trial=True) == [
         BOOMERANG,
         HAMMER,
         *PHASE_TWO,
         *PHASE_THREE,
+        *PHASE_FOUR,
     ]
 
 
@@ -1234,13 +1262,14 @@ def test_the_songs_and_ocarinas_own_rows_get_the_large_get_and_nothing_else_chan
 # Plan task 12 (12.2, W62, W63, W65): a bundle keeps its grant on the arrow body, synthetic packs only
 
 BOMBS = "Item_BombBundle_Small"  # a table bundle built with [builders.bundle]
-BOMBCHUS = "Item_BombchuBundle_Small"  # built with [builders.bundle_first_get] (repeat_get = false, W66 proposal)
+BOMBCHUS = "Item_BombchuBundle_Small"  # a table bundle with a Large get of its own (W66: the first case of W67)
 BUNDLED = actor_packs.work_path(actor_packs.actor_member("Item_Bomb"))
 SMALL = U32(murmur3_32(b"Small"))
 RED, GREEN = "Obj_Rupee_Red", "Obj_Rupee_Green"
 WALLET = actor_packs.work_path(actor_packs.actor_member("Item_Wallet_Small"))
 RUPEE_DEFAULT = "Component/PouchContentParam/RupeeDefault.game__component__PouchContentParam.bgyml"  # synthetic
-W63 = {"PlayGetEventManyTimes": True, "IsPlayGetEventPouchMax": True}
+W63 = {"IsPlayGetEventPouchMax": True}  # W67: no bundle writes PlayGetEventManyTimes (repeat_get = false)
+REPEATING = {"PlayGetEventManyTimes": True, **W63}  # what a repeat_get = true builder would write (none does)
 TOUCH_FETCH = pickup_table.Contract(pickup_table.TOUCH, True)
 
 
@@ -1288,16 +1317,13 @@ def effective_pouch(members: dict[str, bytes], actor: str) -> dict:
 
 
 def test_the_bundle_builders_keep_the_grant_and_the_native_get():
-    for name in ("bundle", "bundle_first_get", "native_bundle"):
+    for name in ("bundle", "native_bundle"):
         options = TABLE.builders[name]
         assert (options.bundle, options.pouch_get_type, options.large_get) == ("keep", "inherited", False)  # W65
-    assert {name for name, options in TABLE.builders.items() if options.bundle == "keep"} == {
-        "bundle",
-        "bundle_first_get",
-        "native_bundle",
-    }
+        assert options.repeat_get is False  # W67
+    assert {name for name, options in TABLE.builders.items() if options.bundle == "keep"} == {"bundle", "native_bundle"}
     assert pickup_builder.options(BOMBS) is TABLE.builders["bundle"]
-    assert pickup_builder.options(BOMBCHUS) is TABLE.builders["bundle_first_get"]  # W66 proposal
+    assert pickup_builder.options(BOMBCHUS) is TABLE.builders["bundle"]  # W67: one builder for every ammo bundle
     assert BOMBS not in pickup_builder.large_get_actors()  # W35 leaves every bundle's own row alone
     assert BOMBCHUS not in pickup_builder.large_get_actors()
 
@@ -1305,13 +1331,15 @@ def test_the_bundle_builders_keep_the_grant_and_the_native_get():
 @pytest.mark.parametrize("contract", [pickup_table.PLAIN, TOUCH_FETCH], ids=["button", "touch"])
 def test_a_bundle_pickup_keeps_the_native_count_and_multiplies_nothing(contract):
     """The no-multiplication test (plan 12.2): a fake bundle of 3. The pickup's own pouch member is ``$parent`` + the
-    contract's fields + W63's two fields, nothing else; the effective pouch is the native bundle's but for those."""
+    contract's field + W63's field, never PlayGetEventManyTimes (W67), nothing else; the effective pouch is the native
+    bundle's but for those."""
     native = bundle_pack()
     members, _ = build_pack(BOMBS, native, contract=contract)
     pickup = pickup_builder.pickup_name(BOMBS, contract)
     own = byml.read(members[songs.pouch_member(pickup)])
-    fields = {**(pickup_builder.TOUCH_FIELDS if contract == TOUCH_FETCH else {}), **W63}
+    fields = {**({"DefaultAutoGet": True} if contract == TOUCH_FETCH else {}), **W63}
     assert own == {"$parent": actor_packs.work_path(bundle_pouch(BOMBS)), **fields}
+    assert pickup_builder.REPEAT_GET not in effective_pouch(members, pickup)  # W67: the chain's own (unset) stands
     for key in ("PouchActor", "IsBundle", "BundleActor", "BundleActorNum", "GetType", "GetDemoOffsetPos"):
         assert key not in own, key
     mine, theirs = effective_pouch(members, pickup), effective_pouch(native, BOMBS)
@@ -1346,8 +1374,8 @@ def test_a_bundles_large_get_stays_its_own_and_a_button_over_an_auto_get_chain_t
 
 @pytest.mark.parametrize("contract", [pickup_table.PLAIN, TOUCH_FETCH], ids=["button", "touch"])
 def test_the_bombchus_play_their_large_get_once(contract):
-    """W66 proposal (BBender, 2026-12-09, run WP31 rows BC1/BC2/A2: the game's own drop plays its Large get once):
-    ``repeat_get = false`` writes no ``PlayGetEventManyTimes`` at either contract, the touch fields included; the
+    """W66 (BBender, 2026-12-09, run WP31 rows BC1/BC2/A2: the game's own drop plays its Large get once; every bundle
+    since W67): ``repeat_get = false`` writes no ``PlayGetEventManyTimes`` at either contract, the touch fields too; the
     chain's own value (here unset, as the game's) stands; ``IsPlayGetEventPouchMax`` stays true (W63)."""
     native = bundle_pack(BOMBCHUS, 5, GetType=LARGE)
     members, _ = build_pack(BOMBCHUS, native, contract=contract)
@@ -1370,9 +1398,10 @@ def test_a_bombchu_chain_that_repeats_its_get_is_refused():
 
 
 def test_the_pouch_fields_follow_repeat_get_and_only_a_kept_bundle_drops_it():
-    first, bundle = TABLE.builders["bundle_first_get"], TABLE.builders["bundle"]
-    assert (first.repeat_get, bundle.repeat_get, TABLE.builders["native_bundle"].repeat_get) == (False, True, True)
-    assert pickup_builder.pouch_fields_for(bundle, touch=True) == (pickup_builder.TOUCH_FIELDS, W63)
+    first = TABLE.builders["bundle"]
+    assert (first.repeat_get, TABLE.builders["native_bundle"].repeat_get) == (False, False)  # W67
+    repeating = dataclasses.replace(first, repeat_get=True)  # the option's other value, which no builder declares
+    assert pickup_builder.pouch_fields_for(repeating, touch=True) == (pickup_builder.TOUCH_FIELDS, REPEATING)
     assert pickup_builder.pouch_fields_for(first, touch=True) == (
         {"DefaultAutoGet": True, "IsPlayGetEventPouchMax": True},
         {"IsPlayGetEventPouchMax": True},
@@ -1382,8 +1411,6 @@ def test_the_pouch_fields_follow_repeat_get_and_only_a_kept_bundle_drops_it():
     assert item.repeat_get and pickup_builder.pouch_fields_for(item, touch=True) == (pickup_builder.TOUCH_FIELDS, {})
     with pytest.raises(PatchError, match='repeat_get = false is a bundle = "keep" option'):
         pickup_builder.pouch_fields_for(dataclasses.replace(item, repeat_get=False), touch=True)
-    # [builders.bundle_first_get] is [builders.bundle] but for repeat_get and its name.
-    assert dataclasses.replace(first, name="bundle", repeat_get=True) == bundle
 
 
 BUNDLE_REFUSALS = [
@@ -1475,8 +1502,8 @@ TABLE_BUNDLES = [entry.actor for entry in TABLE.items.values() if entry.grant ==
 @pytest.mark.parametrize("actor", TABLE_BUNDLES)
 def test_dump_every_table_bundle_keeps_its_native_grant_and_get(romfs, tmp_path, actor):
     """Plan task 12 (12.2, W63, W65) over the dump: every bundle of the table, at each contract it has a pickup for,
-    keeps the native bundle's effective pouch but for the contract's fields and W63's two (the Bombchus' one,
-    ``repeat_get = false``, W66 proposal), names no PouchActor, and its
+    keeps the native bundle's effective pouch but for the contract's fields and W63's one (``repeat_get = false``,
+    W67: no ``PlayGetEventManyTimes``), names no PouchActor, and its
     registry row is the native bundle's renamed; every native row is unchanged."""
     entry = next(e for e in TABLE.items.values() if e.actor == actor)
     own_contract = None if entry.generated else TABLE.native_contract(entry)
@@ -1496,15 +1523,15 @@ def test_dump_every_table_bundle_keeps_its_native_grant_and_get(romfs, tmp_path,
     theirs = effective_pouch(native, actor)
     rows = {registry: rows_by_id(read(registry)) for registry in tokens.REGISTRIES}
     originals = {registry: rows_by_id(dump(registry)) for registry in tokens.REGISTRIES}
-    repeat = TABLE.options(entry).repeat_get  # false: the Bombchus (W66 proposal), their get plays once
-    fields = W63 if repeat else {k: v for k, v in W63.items() if k != pickup_builder.REPEAT_GET}
+    repeat = TABLE.options(entry).repeat_get  # false for every bundle (W67): its get plays in full once
+    fields = REPEATING if repeat else W63
     free = ("DefaultAutoGet", *fields)
     for contract in contracts:
         pickup = pickup_builder.pickup_name(actor, contract)
         pack = sarc.read(read(getitem.pack_path(pickup)))
         own = byml.read(pack[songs.pouch_member(pickup)])
         mine = effective_pouch(pack, pickup)
-        print(pickup, "own:", own, "native:", {k: theirs.get(k) for k in ("GetType", "DefaultAutoGet", *W63)})
+        print(pickup, "own:", own, "native:", {k: theirs.get(k) for k in ("GetType", "DefaultAutoGet", *REPEATING)})
         assert set(own) <= {"$parent", *free}, own
         assert {k: v for k, v in mine.items() if k not in free} == {k: v for k, v in theirs.items() if k not in free}
         assert all(mine[key] is True for key in fields)
@@ -1513,6 +1540,140 @@ def test_dump_every_table_bundle_keeps_its_native_grant_and_get(romfs, tmp_path,
         assert not mine.get("SmallBagActor") and not mine.get("ExpansionMaxNumActor")  # W64: names no container
         assert pickup_builder.collection(pack, pickup) == contract
         native_row = originals[songs.POUCH_ACTOR_INFO][actor]
+        assert byml.same(rows[songs.POUCH_ACTOR_INFO][pickup], {**native_row, "__RowId": pickup})
+    for registry in tokens.REGISTRIES:
+        for name, row in originals[registry].items():
+            assert byml.write(rows[registry][name]) == byml.write(row)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Plan task 13 (A13.1, spec 2.5 P4 part): a bottle keeps its native contents on the arrow body, synthetic packs only
+
+BOTTLE, MILK = "Item_Bottle", "Item_Bottle_Milk"
+BOTTLE_DEAL = U32(murmur3_32(b"Bottle"))
+BOTTLE_CONTENTS = {BOTTLE: None, MILK: "MaxMilk"}  # the registry row's BottleItem: none is an empty bottle
+
+
+def bottle_pack(actor: str) -> dict[str, bytes]:
+    """A synthetic bottle in the Hammer's shape (no game data): its pouch names no ``PouchActor``, has the Large get
+    and the bottle's special deal, and sets the automatic get and the repeated get as the native bottles' chain."""
+    members = renamed_pack(hammer_pack(), HAMMER, actor)
+    members[bundle_pouch(actor)] = byml.write(
+        {
+            "$parent": actor_packs.work_path(tokens.POUCH_DEFAULT),
+            "Category": U32(957554845),
+            "GetType": LARGE,
+            "SpecialDeal": BOTTLE_DEAL,
+            "DefaultAutoGet": True,
+            "PlayGetEventManyTimes": True,
+        }
+    )
+    return members
+
+
+def bottle_pouch_row(actor: str) -> dict:
+    row = {
+        "ActionGuideType": "Bottle",
+        "AssignableItem": "BottleA",
+        "BottleItem": BOTTLE_CONTENTS[actor],
+        "BundleActorNum": I32(1),
+        "PouchCategory": "Material",
+        "PouchGetType": "Large",
+        "PouchSpecialDeal": "Bottle",
+        "PouchTabCategory": "Item",
+        "__RowId": actor,
+    }
+    return {k: v for k, v in row.items() if v is not None}
+
+
+def test_the_bottles_are_built_by_the_single_item_builder():
+    for actor in BOTTLE_CONTENTS:
+        entry = next(e for e in TABLE.items.values() if e.actor == actor)
+        assert (entry.grant, entry.generated, entry.builder) == ("bottle", True, "item")
+        assert pickup_builder.options(actor) is TABLE.builders["item"]
+    assert [pickup_builder.pickup_name(actor) for actor in BOTTLE_CONTENTS] == [
+        "Obj_Clawshot_Item_Bottle",
+        "Obj_Clawshot_Item_Bottle_Milk",
+    ]
+
+
+@pytest.mark.parametrize("contract", [pickup_table.PLAIN, TOUCH_FETCH], ids=["button", "touch"])
+@pytest.mark.parametrize("actor", list(BOTTLE_CONTENTS))
+def test_a_bottle_pickup_keeps_its_native_contents_and_grants_the_bottle_once(actor, contract):
+    """Spec 2.5 (P4 part): the pickup's pouch grants the native bottle actor itself, once, with the bottle's special
+    deal and Large get; its registry row is the bottle's own renamed, so the contents (``BottleItem``) and the slot
+    rule (``AssignableItem``, ``PouchSpecialDeal``) are the native ones. Only the contract's fields differ."""
+    native = bottle_pack(actor)
+    members, _ = build_pack(actor, native, contract=contract)
+    pickup = pickup_builder.pickup_name(actor, contract)
+    grant = actor_packs.work_path(actor_packs.actor_member(actor))
+    mine, theirs = effective_pouch(members, pickup), effective_pouch(native, actor)
+    free = ("GetDemoOffsetPos", tokens.GRANT_KEY, *pickup_builder.TOUCH_FIELDS)
+    assert {k: v for k, v in mine.items() if k not in free} == {k: v for k, v in theirs.items() if k not in free}
+    assert byml.same(mine["SpecialDeal"], BOTTLE_DEAL) and byml.same(mine["GetType"], LARGE)
+    components = actor_packs.closure([members], pickup).components
+    assert tokens.pouch_grant(mine, components) == mine[tokens.GRANT_KEY] == grant
+    assert tokens.canonical(components) == actor
+    assert not mine.get(tokens.BUNDLE_KEY) and "BundleActor" not in mine  # one bottle, never a bundle
+    assert mine["DefaultAutoGet"] is (contract == TOUCH_FETCH)  # the button over the bottles' auto get (WP20 N4)
+    assert mine["PlayGetEventManyTimes"] is True  # the native chain's: every bottle plays its get
+    assert pickup_builder.collection(members, pickup) == contract
+    rows = by_id([*item_pouch_rows(), *(bottle_pouch_row(a) for a in BOTTLE_CONTENTS)])
+    out = rows_by_id(pickup_builder.patch_pouch_actor_info(byml.write(rows), [actor], contracts={actor: (contract,)}))
+    assert byml.same(out[pickup], {**bottle_pouch_row(actor), "__RowId": pickup})
+    assert out[pickup].get("BottleItem") == BOTTLE_CONTENTS[actor]
+    assert (out[pickup]["AssignableItem"], out[pickup]["PouchSpecialDeal"]) == ("BottleA", "Bottle")
+    for row in rows:
+        assert byml.write(out[row["__RowId"]]) == byml.write(row)
+
+
+def test_the_milk_bottles_pickup_holds_nothing_of_the_empty_bottles_row_or_pack():
+    members, _ = build_pack(MILK, bottle_pack(MILK))
+    rows = by_id([*item_pouch_rows(), *(bottle_pouch_row(a) for a in BOTTLE_CONTENTS)])
+    out = rows_by_id(pickup_builder.patch_pouch_actor_info(byml.write(rows), [MILK]))
+    assert pickup_builder.pickup_name(BOTTLE) not in out and out[pickup_builder.pickup_name(MILK)]["BottleItem"]
+    assert actor_packs.closure([members], pickup_builder.pickup_name(MILK)).actors == {actor_packs.actor_member(MILK)}
+
+
+TABLE_BOTTLES = [entry.actor for entry in TABLE.items.values() if entry.grant == "bottle"]
+
+
+@pytest.mark.dump
+@pytest.mark.parametrize("actor", TABLE_BOTTLES)
+def test_dump_every_table_bottle_keeps_its_native_contents(romfs, tmp_path, actor):
+    """Plan task 13 (2.5, P4 part) over the dump: every bottle of the table, at both contracts, grants the native
+    bottle actor with the native effective pouch but for the offset, the named grant and the contract's fields, and
+    its registry row is the native bottle's renamed (``BottleItem``, ``AssignableItem``); every native row is
+    unchanged."""
+    contracts = (pickup_table.PLAIN, TOUCH_FETCH)
+    delivery = pickup_builder.build(romfs, [actor], contracts={actor: contracts})
+    out = tmp_path / "seed"
+    write(Plan([], [], []), romfs, out, extra_changes=(delivery.changes,), new_files=delivery.new_files)
+    dictionaries = zsdic.Dictionaries.from_romfs(romfs)
+
+    def read(name):
+        return dictionaries.decompress(name, (out / "romfs" / name).read_bytes())
+
+    def dump(name):
+        return dictionaries.decompress(name, (romfs / name).read_bytes())
+
+    native = sarc.read(dump(getitem.pack_path(actor)))
+    theirs = effective_pouch(native, actor)
+    rows = {registry: rows_by_id(read(registry)) for registry in tokens.REGISTRIES}
+    originals = {registry: rows_by_id(dump(registry)) for registry in tokens.REGISTRIES}
+    grant = actor_packs.work_path(actor_packs.actor_member(actor))
+    free = ("GetDemoOffsetPos", tokens.GRANT_KEY, *pickup_builder.TOUCH_FIELDS)
+    native_row = originals[songs.POUCH_ACTOR_INFO][actor]
+    assert (native_row["AssignableItem"], native_row["PouchSpecialDeal"]) == ("BottleA", "Bottle")
+    for contract in contracts:
+        pickup = pickup_builder.pickup_name(actor, contract)
+        pack = sarc.read(read(getitem.pack_path(pickup)))
+        mine = effective_pouch(pack, pickup)
+        print(pickup, "own:", byml.read(pack[songs.pouch_member(pickup)]), "row:", rows[songs.POUCH_ACTOR_INFO][pickup])
+        assert {k: v for k, v in mine.items() if k not in free} == {k: v for k, v in theirs.items() if k not in free}
+        assert tokens.pouch_grant(mine, actor_packs.closure([pack], pickup).components) == grant
+        assert byml.same(mine["GetType"], LARGE) and not mine.get(tokens.BUNDLE_KEY)
+        assert pickup_builder.collection(pack, pickup) == contract
         assert byml.same(rows[songs.POUCH_ACTOR_INFO][pickup], {**native_row, "__RowId": pickup})
     for registry in tokens.REGISTRIES:
         for name, row in originals[registry].items():

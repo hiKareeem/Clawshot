@@ -13,6 +13,11 @@
 # - Placement data (Market_Child_Static/_Dynamic, read by E:/OOTRemake/work/r4-logic-child/actors.py), Banc
 #   coordinates in metres, y up.
 
+[exits."Market Entrance"."Hyrule Field"]
+rule = "True"
+was = "is_adult or at_day"
+source = "Kareem, 2026-12-18; remake 1.1.1 e0f3ccfa, Market_Child exit 3383512720384608334 and DoorOfTime Events 77/78 (plans/03-game-data.md): no night closure. The bridge is up while Zelda's escape is pending (IsHyruleFieldBridgeClose); that temporary state is not modelled."
+
 # Night: the remake's clock starts only once Link has met Zelda ('Time Flows', child_hyrule_castle.toml;
 # cross-area decision, Main, round 4), so every child night rule asks for it.
 

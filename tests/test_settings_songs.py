@@ -293,6 +293,39 @@ def test_played_chest_lifts_refuse_unplayed_scrub_and_pedestal_destinations(item
     assert allowed(world, settings, "Skulltula", item) is token_shuffle
 
 
+@pytest.mark.parametrize("floors", [(), ("BossHeart",), ("Freestanding",), ("Rupee",), ("Rupee", "BossHeart")])
+@pytest.mark.parametrize("token", [False, True])
+def test_bottle_gifts_only_gain_selected_floor_destinations(floors, token):
+    kinds = ("NPC", "Chest", "Token", "BossHeart", "Freestanding", "Rupee")
+    bottles = ("Bottle", "Bottle with Milk")
+    world = build_world(
+        {
+            "start": "Root",
+            "goal": "True",
+            "items": {item: {"class": "normal"} for item in bottles},
+            "regions": [{"name": "Root", "locations": {kind: {"type": kind, "rule": "True"} for kind in kinds}}],
+        }
+    )
+    extra = (*floors, "Token") if token else floors
+    settings = Settings(shuffle=("Chest", "NPC", *extra))
+    held = gifts.held_items(
+        world, bottles, items.load(), set(), token_shuffle=token, floor_kinds=gifts.floor_kinds(settings.shuffle)
+    )
+    actual = replace(settings, item_location_types=held)
+    expected = {
+        "Bottle": ("Boss", "Chest", "Cutscene", "NPC", *extra),
+        "Bottle with Milk": ("Boss", "Cutscene", "NPC", *extra),
+    }
+    assert actual.to_string() == replace(settings, item_location_types=expected).to_string()
+    for item in bottles:
+        for kind in kinds:
+            assert allowed(world, actual, kind, item) == (kind in expected[item]), (kind, item)
+    if "Rupee" in floors:
+        narrow = replace(actual, location_type_items={"Rupee": ("Bottle",)})
+        assert allowed(world, narrow, "Rupee", "Bottle")
+        assert not allowed(world, narrow, "Rupee", "Bottle with Milk")
+
+
 def test_unscoped_chest_catalog_records_keep_legacy_item_type_release(monkeypatch):
     item = "Bottle with Milk"
     world = build_world(

@@ -2,6 +2,7 @@
 from the game's only in the intended events, a GameDataList that differs only in the added flags, and an analyzed-event
 table that differs only in Granny's Talk row."""
 
+import json
 from copy import deepcopy
 from dataclasses import replace
 
@@ -424,6 +425,17 @@ def test_dump_gift_shuffle_slice_writes_each_moved_gift(romfs, tmp_path):
     held_spec, held_settings, held_step = gifts.seed_setup(
         romfs, load_spec(), Settings(shuffle=("Chest", gifts.SHUFFLE), songs="song")
     )
+    expected = {"Bottle": ["Boss", "Chest", "Cutscene", "NPC"], "Bottle with Milk": ["Boss", "Cutscene", "NPC"]}
+    holds = held_settings.as_dict()["item_location_types"]
+    assert {item: holds[item] for item in expected} == expected
+    # Replaying a pre-fix string must drop stale destinations, not an unrelated restriction.
+    stale = {item: (*kinds, "BossHeart", "Freestanding", "Rupee") for item, kinds in expected.items()}
+    restricted = replace(
+        held_settings, item_location_types={**held_settings.item_location_types, "Kokiri Sword": ("Chest",)}
+    )
+    replay = replace(restricted, item_location_types={**restricted.item_location_types, **stale})
+    _, restored, _ = gifts.seed_setup(romfs, load_spec(), Settings.from_string(replay.to_string()))
+    assert restored.to_string() == restricted.to_string()
     _, held_world = prepare(held_spec, held_settings)
     held_placements = {name: loc.vanilla for name, loc in held_world.locations.items()}
     source, destination = "Kak Anju as Child", gifts.SHOPKEEPER_CHECK
@@ -445,6 +457,62 @@ def test_dump_gift_shuffle_slice_writes_each_moved_gift(romfs, tmp_path):
             event = next(e for e in evfl.read(transforms[s.file](original)).flowchart.events if e.name == s.event)
             actor = actors.actor(item)
             assert event.params[s.param] == actor, s.id
+
+
+@pytest.mark.dump
+@pytest.mark.parametrize(
+    "shuffle",
+    [
+        ("Chest", "Gift"),
+        ("Chest", "Gift", "Token"),
+        ("Chest", "NPC"),
+        ("Chest", "Shop", "Gift", "Scrub"),
+        ("Chest", "Gift", "BossHeart"),
+        ("Chest", "Gift", "Freestanding"),
+        ("Chest", "Gift", "Rupee"),
+        ("Chest", "Gift", "BossHeart", "Freestanding", "Rupee", "Token"),
+    ],
+    ids=["gift", "gift-token", "npc", "recommended-no-boss", "boss", "loose", "rupee", "all-songs-anywhere"],
+)
+def test_dump_bottle_gift_destinations_and_whole_folder_replay(romfs, tmp_path, shuffle):
+    """Include the spoiler, play note and app manifest. A placement-only oracle misses inactive holds."""
+    from clawshot.app.jobs import publish_seed
+    from clawshot.generate import Settings
+    from clawshot.pack import tree_digest
+    from clawshot.patch import make_seed, write_seed
+    from clawshot.world.load import load_spec
+
+    extra = set(shuffle) & {"BossHeart", "Freestanding", "Rupee", "Token"}
+    songs = "anywhere" if len(extra) == 4 else "song"
+    if songs == "anywhere":
+        extra.add("Song")
+    expected = {
+        "Bottle": sorted({"Boss", "Chest", "Cutscene", "NPC"} | extra),
+        "Bottle with Milk": sorted({"Boss", "Cutscene", "NPC"} | extra),
+    }
+    settings = Settings(shuffle=shuffle, songs=songs)
+    for name in ("original", "replay"):
+        spec, effective, step = gifts.seed_setup(romfs, load_spec(), settings)
+        output = make_seed(romfs, 7, effective, spec, extra_steps=[step])
+        seed = output.seed
+        holds = seed.settings.as_dict()["item_location_types"]
+        assert {item: holds[item] for item in expected} == expected
+        written = write_seed(output, romfs, tmp_path / "seed")
+        publish_seed(
+            tmp_path,
+            tmp_path / name,
+            {
+                "seed": seed.seed,
+                "shuffled": len(seed.shuffled),
+                "spheres": len(seed.spheres),
+                "resources": len(written),
+                "settings_string": seed.settings.to_string(),
+            },
+        )
+        if name == "original":
+            saved = (tmp_path / name / "clawshot-seed.json").read_text(encoding="utf-8")
+            settings = Settings.from_string(json.loads(saved)["settings_string"])
+    assert tree_digest(tmp_path / "original") == tree_digest(tmp_path / "replay")
 
 
 @pytest.mark.dump

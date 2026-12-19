@@ -21,6 +21,14 @@ source = "Kareem in game via Claude, 2026-11-08, seed-shop-7; plans/03-game-data
 # Floor is presentation only; identities, exclusions and logic are unchanged. See section39.
 
 [[location]]
+location = "Market Treasure Chest Game Reward"
+name = "Treasure Chest Game: first prize"
+where = "Castle Town Market, Treasure Chest Game: enter as child Link at night after time can flow. Bring the Lens, magic and 10 rupees; follow the key chests through five rooms to the first prize. The Lens preview and owner still say Piece of Heart."
+oot_randomizer_name = "Market Treasure Chest Game Reward"
+source = "plans/rounds/r31-tcg-first-prize.md; D17, 2026-12-18: first prize only; native first-win completion is MiniGame_ChoiceTreasure_IsClear, not the chest-open flag."
+ids = ["16881481538337649070"]
+
+[[location]]
 location = "KF Shopkeeper Gift"
 name = "Kokiri Shopkeeper Gift"
 where = "Kokiri Forest, Kokiri Shop: pass Mido, talk to the Great Deku Tree, then return to the child shopkeeper at the counter. When shuffled, the uncollected gift remains available after Gohma and the castle visit."
