@@ -144,6 +144,18 @@ OWN_FORMULA: dict[str, tuple[int, int]] = {
     # R13 native new-game Sequence: 5916 raw -> 6296 allocated, rounded32 +376.
     # 107/108 native Sequence AINBs share this overhead; not a generic AINB rule.
     "Sequence/SetPouchAndStatusForGameStart.module.ainb": (32, 376),
+    # R32 Fire chest modules, native 1.1.1/v131072: eight 1597 -> 1976, last 2501 -> 2904.
+    # All nine fit round32(size)+376; only the query strings grow, not the graph.
+    # Grown files are unplayed until the Fire-cell rows; this is not a generic AINB rule.
+    "Logic/FireTemple_Level_Room_02_Prefab_3004.logic.module.ainb": (32, 376),
+    "Logic/FireTemple_Level_Room_20_Prefab_7421.logic.module.ainb": (32, 376),
+    "Logic/FireTemple_Level_Room_22_Prefab_e0c9.logic.module.ainb": (32, 376),
+    "Logic/FireTemple_Level_Room_23_Prefab_efdf.logic.module.ainb": (32, 376),
+    "Logic/FireTemple_Level_Room_10_Prefab_b3bc.logic.module.ainb": (32, 376),
+    "Logic/FireTemple_Level_Room_04_Prefab_d826.logic.module.ainb": (32, 376),
+    "Logic/FireTemple_Level_Room_05_Prefab_5b8f.logic.module.ainb": (32, 376),
+    "Logic/FireTemple_Level_Room_11_Prefab_c20f.logic.module.ainb": (32, 376),
+    "Logic/FireTemple_Level_Room_17_Prefab_a4ce.logic.module.ainb": (32, 376),
     # The always-loaded effect file: 52,401,096 raw -> 52,405,256, rounded + 4136, where every other effect file is
     # rounded + 264; nothing measured on them predicts the difference (section 51). Measured on this one file, so
     # it equals the native entry plus the rounded growth (BBender, 2026-11-23).

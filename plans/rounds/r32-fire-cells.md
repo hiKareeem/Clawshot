@@ -1,0 +1,117 @@
+# Fire Temple cell access after completion
+
+## Decision and status
+
+19 December: Kareem chose the chest-access repair, verbatim: **“Oh, definitely a please”.**
+It is always on, not a new option. The published precaution remains in force until the played rows pass;
+[this branch's player wording](../../docs/fire-temple-cells.md) is marked qualification pending.
+
+**WRITTEN, NOT RUN.** No pytest, collection, fill, seed build, packet preparation, stage, boot, browser or game
+has run for this change. Only permitted static Ruff checking is planned before this commit. The captured-seed
+exposure calculation remains a separate pending task after the game-closed window, not evidence supplied by
+this patch or these rows.
+
+## Read native mechanism
+
+Nine chests, not eight: the eight small-key cells plus the native Boss Key cell. Opening the physical cage
+sets `Npc_Goron_<id>_ShutterisOpen`; speaking to the prisoner and completing the rescue sets
+`Npc_Goron_<id>_Delete`. The chest reads the latter, not the switch. The separate
+`Npc_Goron_<id>_Adult_FireTemple_Delete` removes the rescued actor. Native NPC modules also remove remaining
+prisoners when `SageOfFire_IsCompleted_Exp` is true without setting their rescue-talk flags.
+
+That native expression means saved `Step_SageOfFire == Complete`, not merely the death frame, the
+`DefeatBoss` or `GoToWarpPoint` step, nor owning the Fire Medallion. The exit scenes write Complete.
+
+| Goron | Cell chest Hash | Chest AI module suffix | Native raw bytes | Native entry | Written raw bytes (static) | New entry (static) |
+|---|---:|---|---:|---:|---:|---:|
+| 005 | 5634724236470386190 | Room_02_3004 | 1597 | 1976 | 1668 | 2072 |
+| 001 | 3949488292768750868 | Room_20_7421 | 1597 | 1976 | 1668 | 2072 |
+| 003 | 1705064956286753527 | Room_22_e0c9 | 1597 | 1976 | 1668 | 2072 |
+| 007 | 12567412825200613393 | Room_23_efdf | 1597 | 1976 | 1668 | 2072 |
+| 004 | 12945617941305968586 | Room_10_b3bc | 1597 | 1976 | 1668 | 2072 |
+| 002 | 16785682308850448108 | Room_04_d826 | 1597 | 1976 | 1668 | 2072 |
+| 008 | 9634924691849556346 | Room_05_5b8f | 1597 | 1976 | 1668 | 2072 |
+| 009 | 10521366928524045067 | Room_11_c20f | 1597 | 1976 | 1668 | 2072 |
+| 010 | 14060099092170010696 | Room_17_a4ce | 2501 | 2904 | 2572 | 2968 |
+
+All paths are `Logic/FireTemple_Level_Room_<room>_Prefab_<suffix>.logic.module.ainb`.
+Native sizes and entries were **read**, while written sizes/entries are arithmetic from the unexecuted writer.
+
+## Repair and isolation
+
+- Each original rescue query becomes `HoldGameDataGetBoolExpSimple`, reading one unsaved expression:
+  **its own rescue-talk Bool OR native Fire completion**. Nine rows, ResetType0/SaveFileIndex-1.
+- Append three query strings (+71 bytes per file); rewrite only class pointer/hash and String input name/default.
+  Do not add nodes, change query lists, actor references or any existing connection or string bytes.
+- Last cell: keep `Unlock <- OperateAND.True`, whose inputs are `Area_ccd2` Player **IsNotHit** and rescue result.
+  The completion OR replaces only that rescue operand, not the AND or the sensor.
+- All nine prisoner modules, all cage switches, NPC flows, source Hashes, open/collection state and item grants stay native.
+  No global rescue writes; no chest is marked collected.
+- Always register the step in `patch.make_seed`, independent of shuffle selection or slice. No pool/fill/logic change.
+- Nine exact inputs added to `pack/resources.toml`; the gate's fixture must gain those same inputs before native/NUP proof.
+
+The existing prebuilt-file writer deliberately refuses file growth, so this repair uses ordinary `FileChanges`.
+The approved shared edit adds **only nine exact `OWN_FORMULA` entries**, round32(bytes)+376, observed on native
+1.1.1/update v131072. No generic AINB sizing rule and no change to `patch/write.py`. New entries grow by96bytes
+for eight modules and64 for the last; all are under3KiB, far below256MiB. Existing size-table serialization and
+mount limits are unchanged. Same-node query growth has not been booted or played.
+
+## Written tests and commands awaiting the game-closed GO
+
+`test_fire_cells.py`: invented byte fixtures, all nine exact identities, query-only byte changes, independent
+OR truth tables over all native steps and both rescue states, last-cell player condition, unchanged saved rows/
+metadata, source drift/collisions/double application, exact resource inputs, nine grown-allocation cases and an
+unlisted AINB refusal. **38 synthetic cases written, not collected or run.**
+
+`test_fire_cells_dump.py`: nine native graph/allocation witnesses, a native GameData/saved-layout witness and
+common writer/size-table/untouched-NPC output witness. **11 native cases written, not collected or run.**
+The actual public seed's returned transforms also have a new GameData/graph witness in `test_writer_pairs_dump.py`.
+The writer registry declares the real GameData peers and direct/derived footprints; its existing three native
+flow profiles now include this repair so prior writers' original edits remain required.
+
+Focused commands (only after permission; BelowNormal/windowless, one run, worker1):
+
+```sh
+uv run --with pytest-xdist pytest -n 2 tests/test_fire_cells.py tests/test_writer_pairs.py
+```
+
+Native inputs are selected only on the native command; unset the three dump variables for synthetic work.
+After the fixture has the nine files:
+
+```sh
+uv run --with pytest-xdist pytest -n 2 tests/test_fire_cells_dump.py tests/test_writer_pairs_dump.py::test_public_seed_preserves_other_game_data_writers_when_fire_cells_are_added tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units
+```
+
+Neither command has been run. Ruff results are reported with the frozen handoff, not substituted for functional proof.
+
+## Private qualification rows — written, not prepared/staged/booted/played
+
+One private library family: adult Fire Temple, Volvagia beaten at the blue warp. Read baseline: adult,
+`GoToWarpPoint`, six hearts,28rupees; all nine talk flags false and all nine chests closed by named Bool and
+Bool64 identity. It is not a player's seed or save. No new inventory or unowned button assignment is created.
+
+| Row | Minutes | Controlled private start | What play must show |
+|---|---:|---|---|
+| Normal cell after clear | 3 | Complete; Goron005 talk/actor flags false; cage open; closed near-boss cell chest; chest-front position | Absent Goron, chest opens and gives20rupees, save/Continue retains open state with no duplicate |
+| Last cell after clear | 3 | Complete; Goron010 talk/actor flags false; cage open; closed last-cell chest; outside the native sensor | Absent Goron, chest opens with original player guard intact, gives20rupees, save/Continue no duplicate |
+| Native talk before clear | 3 | GetBossKey; Goron005 talk/actor flags false; cage open; closed near-boss cell chest | Cannot open before talk, native rescue succeeds, then chest grants once and remains open after Continue |
+
+The recipe uses the public writer's FireTemple-only external-placement path with two forced20-rupee prizes;
+it is a private source fixture, **not a filled seed or a beatability result**. Every other Fire chest keeps its
+native prize. A committed archive, native/library hashes, exact typed edits/inversion and independent disk reads
+must pass before an operator boot is offered. Start coordinates are derived from the native chest's front,
+not a proved collision-safe start anchor: boot/landing qualification and an immediate hand stop rule are mandatory.
+
+Do not drop the last-cell or pre-clear control to claim the same coverage. If fewer minutes are available, stop
+with the incomplete coverage recorded. Saves show collection/quest/rescue state; UI, interaction, player sensor,
+landing and Continue still require the player's report and actual mod load lines. A manufactured Complete field
+is not a played boss-death/blue-warp transition. No published warning is removed by this commit.
+
+## Static verification before freezing
+
+Scoped `ruff format --check` and `ruff check`: **PASS**, eight Python files including the private packet recipe.
+No pytest or collect-only was run; the synthetic/native counts above are the written parameterizations, not
+observed results. The packet's argument parsing, guards and readback have not been rehearsed during the streaming
+hold. The fixture still needs the nine inputs before the operator's native/NUP run. Existing size-table handling
+is unchanged; a written native witness requires its byte length to remain unchanged and below256MiB, and restores
+the updated entries to check that no other entry changed.
