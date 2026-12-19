@@ -567,11 +567,11 @@ Child Link can leave the Market for Hyrule Field at night when Zelda's escape is
 The remake exit rule removes the inherited daytime restriction; it does not change shop hours,
 the real drawbridge or Zelda's escape. The route search does not model the temporary story closure.
 
-**If the drawbridge is up, don't use Prelude to get into town. See Zelda flee from the
-Hyrule Field side first. Keep a separate save outside.** Warping in as a child while the escape
-is pending can leave Link on the town side after reloading. This was already present in 0.3.14.
-It is not evidence that a seed forces that arrival, and the night-exit rule does not repair it.
-
+**Known issue, already present in 0.3.14:** with Zelda's escape pending and the drawbridge up,
+a child who uses the Prelude of Light to warp into town cannot walk out, even after reloading.
+If the bridge is up, don't use Prelude to get into town. See Zelda flee from the Hyrule Field side
+first. Keep a separate save outside. This does not show a seed forces that arrival, and the
+night-exit rule does not repair the story bridge.
 
 **Richard and Cojiro.** In new seeds, Richard can be found at night once the world clock has started.
 Neither Zelda's Letter nor opening the Kakariko mountain gate is required. Richard's quest enables the owner's
@@ -853,13 +853,13 @@ Setup supplies the full admitted palette before placement: native floor hearts, 
 the Boomerang, Megaton Hammer and both ocarinas. Songs need **Gifts and songs** on and **Song placement** set to **Anywhere supported**.
 The fifteen additional rewards are: boots, Mirror Shield, Kokiri and Biggoron Swords, Lenses of Truth, Echo Gem, the three
 spells, Gift of Halved Damage, Ice and Light Arrows, and both tunics. Boss hearts and loose Heart Pieces
-require the pick-up action even for tunics. At loose rupee spots, walk into the reward or fetch it.
+require the pick-up button even for tunics. At loose rupee spots, walk into the reward or fetch it.
 Repeat ammo can show just the count or another item card. Skulltulas keep the full pickup to finish the check.
 
 With **Gifts and songs**, three empty bottles and a bottle of milk can move to any of those three floor
-kinds that are shuffled; Ruto's Letter stays separate. No new location or sixth bottle is added.
-If all five slots are owned, an extra bottle spends the source without adding another bottle.
-The tracker follows the collected source, not whether its reward remains in the inventory.
+kinds you shuffle. Ruto's Letter stays separate. Logic can require a bottle, not a sixth bottle. Picking up
+an extra one with all five slots owned spends the spot without giving another bottle. The tracker follows
+the spot, not the contents of your inventory. [Played examples and limits](../plans/rounds/r31-pr51.md).
 
 Supplied Nothing/foreign placements use custom letter bodies and
 location-specific text; the solo fill never places them. See the [full palette](settings.md#what-enters-the-shuffle)

@@ -51,7 +51,7 @@ FILES = {
     "Banc/KokiriForest/KokiriForest_Child_Dynamic.bcett.byml.zs": ("chests", "rupees"),
     "Banc/KokiriForest/KokiriForest_Child_Static.bcett.byml.zs": ("chests", "saria_farewell", "shops", "tokens"),
     "Banc/LostWood/LostWood_Adult_Static.bcett.byml.zs": ("tokens", "trade"),
-    "Banc/Market/Market_Child_Static.bcett.byml.zs": ("door", "shops", "tokens"),
+    "Banc/Market/Market_Child_Static.bcett.byml.zs": ("chests", "door", "shops", "tokens"),
     "Banc/SacredForestMeadow/SacredForestMeadow_Adult_Static.bcett.byml.zs": ("chests", "entrances", "tokens"),
     "Banc/SacredForestMeadow/SacredForestMeadow_Child_Static.bcett.byml.zs": ("chests", "entrances"),
     "Banc/ShadowTemple/ShadowTemple_Static.bcett.byml.zs": ("drops", "chests", "tokens"),
@@ -109,6 +109,7 @@ FILES = {
     "Event/EventFlow/Dm_SY_TreasureboxSmall.bfevfl.zs": ("keys", "progressive", "progressive_models"),
     "Event/EventFlow/Dm_SY_Treasurebox.bfevfl.zs": ("keys", "progressive", "progressive_models"),
     "Event/EventFlow/NaviChat.bfevfl.zs": ("keys", "progressive", "progressive_models"),
+    "Event/EventFlow/MiniGame_SequentialChoiceTreasure.bfevfl.zs": ("progressive", "progressive_models"),
     "Event/EventFlow/GetPouchContent.bfevfl.zs": (
         "custom_items",
         "scene_gifts",
@@ -294,6 +295,10 @@ BASELINE_TESTS = {
     ): "tests/test_big_poe_lines_dump.py::test_collector_count_and_non_bottle_reward_name_compose_in_every_language",
     (
         "chests",
+        "door",
+    ): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
+    (
+        "chests",
         "longshot_vines",
     ): "tests/test_longshot_vines.py::test_common_writer_keeps_chest_and_other_dynamic_edits",
     (
@@ -444,6 +449,10 @@ BASELINE_TESTS = {
 }
 
 COMPOSITION_TESTS = {
+    (
+        "chests",
+        "door",
+    ): "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit",
     (
         "bags",
         "pedestal_window",
@@ -2656,6 +2665,12 @@ FILE_COMPOSITION_TESTS = {
     ("progressive_models", "Event/EventFlow/NaviChat.bfevfl.zs"): (
         ("keys", "progressive"),
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
+    ),
+    ("progressive_models", "Event/EventFlow/MiniGame_SequentialChoiceTreasure.bfevfl.zs"): (
+        ("progressive",),
+        (
+            "tests/test_tcg_progressives_dump.py::test_native_optional_model_pass_preserves_the_same_minigame_source_and_receipt",
+        ),
     ),
     ("progressive_carriers", "Pack/Actor/Item_Clawshot_ProgressiveBombBag.pack.zs"): (
         (),

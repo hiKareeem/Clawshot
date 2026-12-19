@@ -634,6 +634,28 @@ def test_pickup_pouch_grants_the_reward_not_a_token(world):
         assert pouch["IsPlayGetEventPouchMax"] is True  # get events for full-pouch acquisitions (section 10.3)
 
 
+def test_the_pickup_policy_keeps_the_repeated_get_that_closes_the_source(world):
+    """Runs WP35 (S2b, S4, S5) and WP37 (BBender, 2026-12-15): a reward whose repeated pickup plays no get event is
+    granted but never closes its source (the token graph completes on a get's death only), so the Skulltula returns.
+    The policy therefore writes PlayGetEventManyTimes on every reward, whatever the reward's own pouch says."""
+    assert tokens.POLICY == {"DefaultAutoGet": True, "PlayGetEventManyTimes": True, "IsPlayGetEventPouchMax": True}
+    edit_pack(
+        world,
+        "Item_Boomerang",
+        member(BOOMERANG_COMPONENTS["PouchContentRef"]),
+        lambda tree: tree.update(PlayGetEventManyTimes=False),
+    )
+    delivery = tokens.build(world, CORE, census(), rewards=ALLOWED)
+    seen = set()
+    for path, file in delivery.new_files.items():
+        pack = sarc.read(file.data)
+        pickup = next(name for name in (BOOMERANG_PICKUP, SHIELD_PICKUP) if tokens.pack_path(name) == path)
+        ref = member(actor_packs.closure([pack], pickup).components["PouchContentRef"])
+        assert actor_packs.resolve_node([pack], ref, builtin=tokens.POUCH_DEFAULT)["PlayGetEventManyTimes"] is True
+        seen.add(pickup)
+    assert seen == {BOOMERANG_PICKUP, SHIELD_PICKUP}
+
+
 def test_a_reward_granting_its_own_identity_gets_a_pouch_naming_its_canonical_actor(world):
     """Item_Hammer-like donors name no PouchActor; the pickup names its grant explicitly, as the played pickups do: the
     donor's canonical ActorName, the identity native implicit grants record (IsGet.<canonical>)."""

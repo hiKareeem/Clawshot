@@ -126,26 +126,29 @@ only. Some checks stay unchanged pending in-game tests; the evidence and limits 
 rules are still being checked. Every generated seed must pass the logic search before it is written;
 that proves the model, not that every route has been verified in the game.
 
-**0.3.15 release draft:** reusing 0.3.14 settings and the same seed number changes the seed,
-including with **Defaults**. Use the original version to recreate an older seed; do not replace
-a played seed's mod or assume its save is compatible. Seed comparison figures:
-`<SEEDS_CHANGED_VS_0.3.14>` (pending the release comparison).
+**Seed compatibility.** Reusing the same settings string and seed number makes a different seed
+than 0.3.14, on every preset. All 500 compared seeds changed, as did all 300 with paired dungeon
+entrances. None was refused, and the location names in logic stayed the same. To recreate an older
+seed, use the version that made it. Keep an existing seed's original files and saves; do not replace
+its mod with newly generated output.
 
 | Feature | Current evidence and limits |
 |---|---|
-| Chests | 178 of 184 ordinary chests plus the Treasure Chest Game's first prize: 179 shuffled chest checks in Defaults and Recommended. Duplicate/failure copies and repeat rewards stay unchanged. The first prize needs child Link at night, the Lens, magic and 10 rupees. Its preview and owner can still promise a Piece of Heart; the opened chest gives the assigned reward. Progressive upgrades are eligible under the other placement rules. The room boxes, keys and later prize stay native. [Scope and limits](docs/settings.md#what-enters-the-shuffle). |
+| Chests | Changed chest rewards work in game. 178 of 184 ordinary chests plus the Treasure Chest Game's first prize: 179 shuffled chest checks. Duplicate/failure copies and repeat rewards stay unchanged. Includes the played Field/Lake routes, four-torch Lake grotto, Valley grottos, Fortress underground, Fountain scarecrow and Well hidden-hole routes; the Well conservatively requires the Lens. Logic requires child Link at night, the Lens, magic and 10 rupees for the Treasure Chest Game; its preview and owner still say Piece of Heart. A Boomerang prize was used and kept after reload on Longshot 4.1.0. On Longshot 4.1.0 a Giant Wallet, double magic, a first Bomb Bag and the Slingshot (with the Bullet Bag (50) kept) were each also received here once. The Bomb Bag and the Slingshot were kept after saving and reloading; a reload was not reported for the wallet or the magic. The Slingshot was not fired. Other upgrade rewards have not all been tried here; untried prizes rest on reading game files, not play at this chest. The repeat payout is unplayed. Its ten room boxes and later red-rupee prize stay native. [Scope and destination limits](docs/settings.md#what-enters-the-shuffle). |
 | Shops | Shuffled native shop items and purchases work in game. Arbitrary major items cannot use a stand-in shelf display. |
 | NPC gifts and songs | Gift swaps and Great Fairy once-only rewards work in game, as does the Kokiri shopkeeper's extended gift window. All seven frog checks have passed their in-game experiment. The adult Rolling Goron's and King Zora's tunic gifts are shuffled too; each gave its shuffled item once in game. Not every gift or item combination has been played. |
 | One-time Business Scrubs | Four kinds of one-time sale are shuffled. With Scrub shuffle, [Fixed fee](docs/settings.md#shops-and-scrub-prices) also applies to the scrub summoned by a Scrub Business Seed, without shuffling its stock. The adult Mirror Shield purchase that previously froze now finishes. Not every sale or item/age combination has been played. |
-| Boss hearts and floor Heart Pieces | Use the pick-up action, even for a rupee or tunic. With **Gifts and songs** on, three empty bottles and one bottle of milk can move to these spots or to shuffled loose rupees; the fifth bottle stays at Ruto's Letter. **Recommended** includes gifts and boss hearts. **Defaults** shuffles chests only. Songs need **Anywhere supported**. [All floor rewards and limits](docs/settings.md#what-enters-the-shuffle). |
+| Boss hearts and floor Heart Pieces | Use the pick-up button, even for a rupee or tunic. With **Gifts and songs** on, you can find an empty bottle or a bottle of milk here or at shuffled loose rupees. **Recommended** includes gifts and boss hearts, so its seeds can change. **Defaults** shuffles only chests. Songs need **Anywhere supported**. [All floor rewards and limits](docs/settings.md#what-enters-the-shuffle). |
 | Freestanding rupees | Experimental `--shuffle ... Rupee`, off in **Defaults** and **Recommended**. All 109 sources / 167 copies have individual remake route bindings; no partial subset. Routes combine played observations and cited native data. The Crater ridge was scouted, not played through; logic requires adult Link with the Goron Tunic, Longshot and a playable Scarecrow's Song. A shuffled rupee spot can hold the floor Heart Piece rewards, plus green, blue and purple rupees; not every source/reward pair was played. [Route qualification](plans/rounds/r24-rupees.md#selected-admission--all-109) and [current pickup plays](plans/world-pickups.md#played-rows). |
-| Gold Skulltulas | Optional, off in both presets; requires Chest shuffle. All 100 native sources are admitted, each with its structural check. Generated donors add Fairy Ocarina and songs with songs anywhere; ten songs are accepted by analogy, not individually played. All non-token rewards spin. Repeat ammo on the ground can show just the count or another item card; Skulltulas keep the full pickup each time. Other [destination restrictions](docs/settings.md#what-enters-the-shuffle) remain. |
+| Gold Skulltulas | Optional, off in both presets; requires Chest shuffle. All 100 native sources are admitted, each with its structural check. Generated donors add Fairy Ocarina and songs with songs anywhere; ten songs are accepted by analogy, not individually played. All non-token rewards spin. Repeat ammo on the ground can show just the count or another item card. Skulltulas keep the full pickup each time. [Restrictions and play checks](docs/settings.md#what-enters-the-shuffle). |
 | 100-token House reward | Separate default-off option; requires Gift shuffle. Allows progression at the first reward without changing the native repeating payout. [Settings and played evidence](docs/settings.md#what-enters-the-shuffle). |
 | Hints and convenience options | Gossip Stones speak hints without the Mask of Truth by default; this, fast start, the forest option that opens only the exit bridge (`--forest closed_deku`) and 10-rupee Kokiri prices have in-game evidence. |
 | Scene handoffs | Lessons use a normal get only with zero stock of both ocarinas; either instrument retains the native lesson, at either age. Saria's separate farewell skip remains experimental and off by default. [Settings and played evidence](docs/settings.md#scene-handoffs-experimental). |
 | Free time travel | Off by default. Early adult return, the Prelude scene and the corrected first adult arrival have passed in-game checks. |
 | Starting inventory | Experimental starting item choices; optional extra hearts and full wallet, all empty/off by default and for New Game only. Starting copies leave the pool as junk; unsafe choices are refused. One broad New Game start passed on Longshot 3.0.0 (2026-11-21): its items, songs, 6 hearts and 500 rupees worked, Impa's and the Windmill's lessons still played, the Ocarina of Time stayed equipped, and the Master Sword pull and pause maps worked. Other choices are not individually played. [Settings](docs/settings.md#starting-inventory-experimental). |
 | Master Sword shuffle | Experimental, default off; requires Chest shuffle and free time travel. The sword goes to a chest; the pedestal still changes age. [Settings and played evidence](docs/settings.md#master-sword-shuffle). |
+
+Progressive Strength was also received at the Treasure Chest Game's first prize, once: with the Silver Gauntlets already owned and no Goron Bracelet, the child got the Goron Bracelet, the Silver Gauntlets stayed, and both were still there after saving and reloading. Lifting with it was not tried there.
 
 With Gift and Token shuffle (Token is off in both presets), played bottle, Double Defense, Echo Gem and gold-rupee
 rewards may also reach Skulltulas. With Gift shuffle, eight gift items may also be found in chests: Light Arrows,
@@ -461,10 +464,11 @@ older automated visits into hand play or qualify Zora's Fountain, Desert Colossu
 
 ### Known issues
 
-- **Prelude into town with the drawbridge up.** If the drawbridge is up, don't use Prelude to get
+- **Prelude into town with the drawbridge up.** This known issue already affects 0.3.14.
+  With Zelda's escape pending and the drawbridge up, a child who uses the Prelude of Light to warp
+  into town cannot walk out, even after reloading. If the bridge is up, don't use Prelude to get
   into town. See Zelda flee from the Hyrule Field side first. Keep a separate save outside.
-  A child can be trapped on the town side after warping in, even after reloading. This was already
-  present in 0.3.14. Counting the Market's night exit in logic does not lower the story bridge.
+  Counting the Market's night exit in logic does not lower the story bridge.
   [Market and Prelude advice](docs/settings.md#market-at-night-and-prelude).
 
 - **Mido on the path after Gohma.** With **Shorten the Great Deku Tree's story after Gohma (experimental)**

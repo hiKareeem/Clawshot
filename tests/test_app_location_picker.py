@@ -48,11 +48,18 @@ def test_realistic_gift_list_is_not_refused_for_gifts_that_stay_vanilla():
     assert settings.excluded_locations == tuple(sorted(names))
 
 
+@pytest.mark.parametrize("kinds", (["Chest"], ["Chest", "Gift"]))
+def test_first_treasure_chest_game_prize_is_selectable_and_excludable_with_chest(kinds):
+    prize = "Market Treasure Chest Game Reward"
+    assert prize in picker()["choices"]
+    assert validate({"shuffle": kinds, KEY: [prize]}).excluded_locations == (prize,)
+
+
 def test_permanently_held_progression_is_not_offered_but_native_junk_can_be_excluded():
     row = picker()
-    held = "Market Treasure Chest Game Reward"
+    held = "Kak Anju as Adult"
     assert held not in row["choices"]
     assert "Market Treasure Chest Game Room 1 Top" not in row["choices"]
     assert "Market Shooting Gallery Expert Reward" in row["choices"]
-    with pytest.raises(ValueError, match="unshuffled progression.*Market Treasure Chest Game Reward"):
+    with pytest.raises(ValueError, match="unshuffled progression.*Kak Anju as Adult"):
         validate({"shuffle": ["Chest", "Gift"], KEY: [held]})

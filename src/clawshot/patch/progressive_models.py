@@ -38,6 +38,7 @@ _GUEST_ACTIONS = {
     "EventTriggerPlayerNoHit",
     "EventTriggerInvalidateShadow",
     "EventTriggerSetModelLodManual",
+    "EventTriggerRequestDeath",
 }
 
 

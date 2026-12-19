@@ -181,18 +181,36 @@ see [Shops and scrub prices](#shops-and-scrub-prices).
 
 **Treasure Chest Game: first prize.** Chest shuffle includes only the first prize, in both
 **Defaults** and **Recommended**. Logic requires child Link at night after time can flow,
-a usable Lens, magic and 10 rupees. Follow the Lens-revealed key choices, not lucky guesses.
-The ten room boxes, keys and later red-rupee prize stay unchanged.
+a usable Lens, magic and 10 rupees. It follows the Lens-revealed key choices,
+never lucky guesses or six permanent keys. The starting wallet covers the fee; the logic assumes
+you can gather the rupees, not that your current balance is already enough.
 
-The Lens preview and the owner can still promise a Piece of Heart; the opened chest gives its
-assigned reward. Progressive Hookshot, strength, scale, wallet, Bomb Bag, quiver, Slingshot and
-magic rewards are eligible when the other pool and route rules allow them. Defaults and Recommended
-keep every Hookshot, strength and Bow/quiver copy on the adult side, so those families cannot
-be this child-only prize under those presets. **Free time travel** removes that placement restriction.
-The Lens cannot be its own prize in a generated seed because it is needed to reach the prize.
-Dungeon keys or key rings, boss keys, maps, compasses and Fortress jail keys remain excluded here.
-The tracker reads the game's first-win record, not possession of the reward or an ordinary
-chest-open record. Not every reward, upgrade, repeat or reload has been tried here.
+The Lens preview and the owner's line still promise a Piece of Heart; the opened chest gives
+its assigned reward. If a hint names the prize it uses the assigned item; the tracker reveals it
+after collection or with spoilers on. A Boomerang was obtained, used and kept after reload on
+Longshot 4.1.0. The repeat game refused another entry, so its payout was not played; the two
+quick-select sorts were not reported separately. On Longshot 4.1.0 a Giant Wallet, double magic,
+a first Bomb Bag and the Slingshot (with the Bullet Bag (50) kept) were each also received here once.
+The Bomb Bag and the Slingshot were kept after saving and reloading; a reload was not reported
+for the wallet or the magic. The Slingshot was not fired.
+Untried prizes here rest on reading game files, not play at this chest.
+Songs, ocarinas, spells, Ice Arrows and Light Arrows can appear
+when the chosen settings already let them shuffle. The Lens cannot be its own prize in a
+generated seed: logic needs it to reach this check. Fire Arrows stay at their native source.
+The eight upgrade sets are allowed here under the existing pool and logic rules: Hookshot/Longshot,
+strength, scales, wallets, Bomb Bags, Bow/quivers, Slingshot/bullet bags and magic meters.
+Defaults and Recommended cannot put Hookshot/Longshot, strength upgrades or Bow/quivers here:
+every copy is kept on the adult side, and this shop is child-only. **Free time travel** removes
+that placement restriction. The usable-Lens rule still needs magic before this prize.
+Of these, one wallet, one magic meter, one Bomb Bag and the Slingshot were received at this chest;
+the Bomb Bag and the Slingshot were kept after saving and reloading. The Slingshot was not fired. Other upgrades have not all been tried here.
+Progressive Strength was also received at the Treasure Chest Game's first prize, once: with the Silver Gauntlets already owned and no Goron Bracelet, the child got the Goron Bracelet, the Silver Gauntlets stayed, and both were still there after saving and reloading. Lifting with it was not tried there.
+The separate [progressive-prize record](../plans/rounds/r31-tcg-progressives.md) lists what was played.
+Dungeon keys or key rings, boss keys, maps, compasses and Fortress jail keys remain held here:
+a limit of this build, not of the game. That additional limit does not restrict Defaults or
+Recommended, which already keep dungeon items in their own dungeon and leave jail keys native.
+Other destination restrictions still apply. The tracker reads the native first-win state,
+not possession of the reward or the ordinary chest-open flag.
 
 | Kind | Scope and acceptance |
 |---|---|
@@ -262,16 +280,26 @@ The legacy labels **Deku Nuts (5)** and **Deku Stick (1)** each deliver the nati
 Scrub Business Seed is not an ammo bundle or N64 Magic Bean: the played pickup added one seed; using it
 without buying anything **does not consume it**, which is native behavior.
 
-**Bottles on the ground.** With **Gifts and songs** on, three empty bottles and one bottle of milk
-can move among supported shuffled places. They can replace boss hearts, loose Heart Pieces or
-loose rupees if those groups are shuffled. **Recommended** already enables gifts and boss hearts;
-**Defaults** shuffles chests only. The fifth bottle stays at Ruto's Letter. No new location is added.
-If all five bottle slots are already owned, an extra bottle spends the spot without adding a sixth;
-the tracker can still mark the source collected. An ordinary seed has no sixth bottle.
+**Bottles on the ground.** Turn on **Gifts and songs** to mix three empty bottles and one bottle of milk
+into the shuffle. They can replace boss hearts, loose Heart Pieces or loose rupees if you shuffle those spots.
+**Recommended** already shuffles gifts and boss hearts. **Defaults** shuffles chests only. Ruto's Letter
+stays at its own spot. If you already own all five bottle slots, an extra bottle disappears and the tracker
+still marks the spot collected. An ordinary seed has no sixth bottle.
 
-**Repeat ammunition.** A repeat floor pickup may show the count or another item card. Skulltulas
-keep the full pickup each time so the spider stays defeated. Not every full-stock case or reload
-has been tried.
+**Picking up ammunition and rupees again.** The spot decides how to collect the reward: press the pick-up
+button at a heart, or walk into a loose rupee's replacement or fetch it. The game decides what you see next.
+Picking up the same ammo again may show just the count, or you may get the item card again.
+At the Kokiri Forest pool, fetching the second bundle of Deku Nuts with the Boomerang gave another card.
+Walking into the second bundle on another run showed just the count. The runs also differed in when the
+player saved, so the Boomerang may not be the reason. With a full Bomb Bag the bombs still disappeared
+and the count stayed at 30. After saving and reloading, all three spots were empty.
+
+**Gold Skulltulas are different.** They keep the full pickup each time, even for a repeat, so the spider
+stays defeated. This rule also covers full bags, not yet checked in play at a spider. Two ranch Skulltulas
+gave five Bombchus each with two full hold-ups. Other checks on Longshot 4.1.0 included an empty bottle
+at King Dodongo's heart and milk at the ranch Heart Piece. Both spots stayed empty after reloading, and
+drinking the milk left half a bottle. [Pickup checks and limits](../plans/rounds/r31-pr51.md#row-30-wp51-king--17-december-2026)
+and [earlier runs](../plans/world-pickups.md#played-rows).
 
 **Excluded at Skulltulas:** songs unless `--songs anywhere`; progressive copies and their fixed tiers; keys, maps and
 compasses; every `Buy*`/shop-stock item (including refills and bottle contents); trade items; and Gerudo Pass
@@ -1184,10 +1212,11 @@ deviation and evidence: [Master Sword play record](../plans/rounds/r19-sword.md)
 Child Link can walk from the Market to Hyrule Field at night when Zelda's escape is not pending.
 The night-exit rule changes what the seed counts, not the drawbridge in the game.
 
-**If the drawbridge is up, don't use Prelude to get into town. See Zelda flee from the
-Hyrule Field side first. Keep a separate save outside.** A child who warps in while the escape
-is pending can remain trapped on the town side after reloading. This also affects 0.3.14.
-The logic change is not a bridge repair or a promise that every arrival inside town can get out.
+**Known issue, already present in 0.3.14:** with Zelda's escape pending and the drawbridge up,
+a child who uses the Prelude of Light to warp into town cannot walk out, even after reloading.
+If the bridge is up, don't use Prelude to get into town. See Zelda flee from the Hyrule Field side
+first. Keep a separate save outside. The logic change does not lower the story bridge or promise
+that a child arriving inside town can walk out.
 
 ## Door of Time and returning to child
 
@@ -1481,4 +1510,3 @@ Python 3.12+ with uv; rationale and product choices: [decisions](../plans/decisi
 
 For porting, see [logic reference](logic.md). Credits: [NOTICE](../NOTICE), including OoT Randomizer
 `526b4c8d` and Archipelago `Fill.py` at `1041167c` (`generate/fill.py` safe swap). Licence: [MIT](../LICENSE).
-

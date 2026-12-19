@@ -296,7 +296,12 @@ autoplays nothing (on a floor their ``DropItem`` AI starts :data:`SPIN`), so und
 and a song's effect never showed (BBender, run T1, 2026-11-24). Census of the v3.2.0 dump (Claude, 2026-11-25): each
 of the 38 native ``token_rewards.toml`` actors' display ASInfo equals the token's but for the autoplay, and each
 animation set they use (``Item_Common``, ``Item_Rupee_Green``, ``Obj_Heart_Piece``) has a :data:`SPIN` state."""
-# Touch collection, and get events for repeated and full-pouch acquisitions (section 10.3).
+# Touch collection, and get events for repeated and full-pouch acquisitions (section 10.3). The repeated get is part of
+# the mechanism, not a matter of taste: the reward's graph (TOKEN_GRAPH) closes its source only on a death of reason 10,
+# the one a get event ends in. A reward whose repeated pickup shows the popup alone (ammunition, without
+# PlayGetEventManyTimes) is granted but ends by another reason: it stays lying, the source's records stay unset and
+# the Skulltula returns (BBender, runs WP35 rows S2b/S4/S5 and probe WP37, 2026-12-15; plans/world-pickups.md). So
+# the floor types' rule that the item alone decides a repeated pickup (W67) does not reach the Skulltula rewards.
 POLICY = {"DefaultAutoGet": True, "PlayGetEventManyTimes": True, "IsPlayGetEventPouchMax": True}
 GRANT_KEY = "PouchActor"  # the inventory actor a pouch component grants (see pouch_grant)
 BUNDLE_KEY = "IsBundle"  # a bundle grants BundleActorNum of its BundleActor

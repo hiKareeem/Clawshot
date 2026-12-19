@@ -38,7 +38,7 @@ maintainer and a failed or unplayed row leaves its pairing unadmitted (6.6).
 | W7 | Admission is automatic in the existing shuffles. A proven pairing joins the public palette of its existing shuffle setting. No new setting and no private flag once proven. | Claude, accepted by BBender |
 | W8 | Play proof per item plus per adapter. Each item is played once at one floor source; each location type once with one generated item; each special grant type (bundle, bottle, progressive) gets one extra row per location type. Other pairings are admitted by combining those proofs, and this record says which were inferred. | Claude, accepted by BBender |
 | W9 | Dungeon keys, maps, compasses, stones, medallions and the Master Sword are a separate follow-up spec: their credit is bound to their source and needs its own mechanism. | BBender |
-| W10 | Every generated pickup uses the full item get (hold-up pose, Large get), consumables included. Amounts and grants stay native. | Claude, accepted by BBender |
+| W10 | *(Replaced by W67 on 2026-12-10.)* Every generated pickup uses the full item get (hold-up pose, Large get), consumables included. Amounts and grants stay native. | Claude, accepted by BBender |
 | W11 | Pots: interface only. This work fixes what a pot adapter can rely on; no pot code, pot checks or pot logic. | Claude, accepted by BBender |
 | W12 | Phases by grant difficulty (P1 table, builder and floor adapters; P2 equipment and single items, foreign items; P3 ammo and fixed capacity; P4 bottles; P5 progressive; P6 tokens). Each phase ends with played proof. All phases ship in one pull request. | Claude; one pull request by BBender |
 | W13 | Songs and ocarinas move onto the shared builder, and the Fairy Ocarina is re-played on the Impa roof heart piece. If it works its Freestanding exclusion lifts; if not it stays a recorded exception. | Claude, accepted by BBender |
@@ -2056,3 +2056,321 @@ differences: `C:/Users/bened/ootr/work/wp-output-oracle/p3-final/`.
   Stick (1) reaches no floor spot at all, and the capacities are never on the floor (they are in the pool only with
   Scrub shuffled, and no case combines Scrub with a floor type). Their packs are written and checked; the
   placement paths for these combinations rest on the unit tests and the forced QA seeds (WP31 to WP33).
+
+## Phase 4, task 13: bottles on the floor
+
+Branch `feature/world-pickups-p4`, off phase 3's head `e26bfaa` (pull request 49 not yet merged; to be moved onto
+main after Kareem merges it with his fixes).
+Pull request 49 was merged on 2026-12-11; the branch was moved onto main `1a30b6f` (0.3.12) on 2026-12-15, see "The
+branch moved onto main" below.
+
+### Research (dump and code, Claude, 2026-12-10)
+
+Scripts and output: `C:/Users/bened/ootr/work/wp-collection-research/bottles/` (`out/dump.txt`, `out/pool2.txt`),
+outside the repository.
+
+- In a seed's pool (six seeds, gifts shuffled through `gifts.seed_setup`): Bottle three times, Bottle with Milk
+  once; they land at Chest, Token and the gift types today. Without Gift in the shuffle no bottle is in the pool.
+  Ruto's Letter stayed at its own source (`LH Underwater Item`, not shuffled) in every seed and has no actor in
+  `data/item_actors.toml`; no other bottle content is in a pool. **Scope of 13.1: Bottle and Bottle with Milk**
+  (Claude). The pool survey of task 12 (`bundles/pool.py`) did not call `gifts.seed_setup`, so it never shuffled a
+  gift; its statements about gift-only items came from the code, not from that survey.
+- The grant actors (dump): `Item_Bottle` and `Item_Bottle_Milk` are on `Item_EventObject_Base` with the common item
+  animation set, the Large get in chain and row, `SpecialDeal` Bottle, no bundle and no `PouchActor`. Their chain
+  sets `DefaultAutoGet` and `PlayGetEventManyTimes` themselves. The contents are the registry row's `BottleItem`
+  (none for the empty bottle, `MaxMilk`); both rows name `AssignableItem` BottleA. The milk's chain
+  (`Item_Bottle_NoAutoSave` > `Item_Bottle`) is whole in its own pack.
+- Slots: the save holds five (`BottleA` to `BottleE`, `tracker/state.py`). A generated seed has at most five
+  bottles (four in the pool and Ruto's Letter), so a pickup with every slot owned can only come from given
+  placements.
+- The game's own floor bottle is `Obj_Bottle_Letter` only (in water, its own sender); not used.
+
+### Built (Claude, 2026-12-10), not yet played
+
+- **Table:** two entries, `Bottle` and `Bottle with Milk`, grant `bottle`, generated, on `[builders.item]`. No
+  builder change and no new builder option: both packs build from the dump as the Megaton Hammer's did. **Admitted
+  nowhere, and no floor type provides the grant type `bottle` yet** (spec 6.6); only the run seed's copy of the
+  table has both.
+- **Tests:** synthetic, both bottles at both contracts: the pickup grants the native bottle actor once, its
+  effective pouch is the native one but for the offset, the named grant and the contract's fields, and its registry
+  row is the bottle's own renamed (`BottleItem`, `AssignableItem`, `PouchSpecialDeal` kept: spec 2.5).
+  `test_dump_every_table_bottle_keeps_its_native_contents` says the same over the dump; it was run for both
+  bottles and passed (38 s). Targeted files only: 1293 passed, 12 skipped; ruff clean.
+- Run seed WP34 (`C:/Users/bened/ootr/work/world-pickups/seeds/WP34/seed`, base seed 3402, sheet in `RUNS-p4.md`):
+  its copy of the table admits both bottles at the three floor types and adds `bottle` to their `provides`. The
+  forced bottles are placed directly (no Gift in the shuffle, so none is in the pool).
+- For BBender to confirm (Claude's choices): the scope (two items, Ruto's Letter out), the `item` builder with no
+  option of its own, admitting nowhere before the run, and that a button spot leaves `IsPlayGetEventPouchMax`
+  unset (the touch contract writes it): what a button pickup does with every slot owned is to be seen in row F2.
+
+### W67: the item decides its get on a repeat pickup too, and the decisions reviewed against it (2026-12-10)
+
+**The rule (BBender, 2026-12-10, his words: the checks determine "how does one trigger pickup", the items determine
+"how does the pickup behave after the trigger").** It is W48 and W65 said for everything after the trigger: which
+get plays, whether it plays again on a later pickup, what happens at a full container. BBender on the game's ammo: the
+first pickup is a small hold-up without the fanfare, later ones only the popup. He asked whether our ammo does this;
+it did not, and he asked for the change in phase 4 and for a review of the earlier decisions (below).
+
+**W67 (the rule BBender's; the build Claude's proposal, "add the change to phase 4" by BBender): no table bundle
+writes `PlayGetEventManyTimes`.** It replaces that half of W63 and widens W66 from the Bombchus to every bundle.
+
+- Before: `[builders.bundle]` (arrows, bombs, nuts, sticks) and `[builders.native_bundle]` (the red rupee's variant
+  at heart spots) had `repeat_get = true`, so their pickup played its small hold-up on every pickup (read from the
+  table and the builder; a second pickup of one of them in one file was never played).
+- Read from the 1.1.1 dump (task 12's research output, `wp-collection-research/bundles/out/dump.txt`; Claude,
+  2026-12-10): no bundle's own chain sets `PlayGetEventManyTimes` (`TBox_DekuNutBundle`,
+  `Item_DekuStickBundle_Small`, `Item_BombBundle_Small`, `Item_BombchuBundle_Small`, `Obj_ArrowBundle_Medium`,
+  `Obj_ArrowBundle_Large`, `Obj_Rupee_Red`), and none of the game's floor ammo does (`Obj_Bomb`, `Obj_DekuNut`,
+  `Obj_DekuStick`, `Obj_DekuSeed`, `Obj_ArrowBundle_*`, `Obj_Bombchu`, the rupees). So the build's refusal of a chain
+  that sets it true meets no table bundle. The game's floor ammo and rupees set `IsPlayGetEventPouchMax` themselves,
+  `Obj_Bombchu` excepted; the chest bundles of bombs, nuts, sticks and Bombchus do not.
+- Built (uncommitted): both keep builders have `repeat_get = false`; `[builders.bundle_first_get]` is removed and
+  "Bombchus (5)" uses `[builders.bundle]` (its pack is unchanged by this). The option stays in the loader and the
+  builder, with no builder declaring true. `IsPlayGetEventPouchMax` stays on every bundle (the other half of W63:
+  collected at a full container, as WP32 BC5 played without `PlayGetEventManyTimes`).
+- What changes in a seed: the packs of Arrows (5), Arrows (10), Bombs (5), Deku Nuts (5), Deku Stick (1) at both
+  contracts and of `Obj_Clawshot_Rupee_Red` lose one pouch field. Not shown on the output oracle.
+- Checks: `ruff format --check` and `ruff check` clean; the 63 test files touching the pickup code, 2278 passed, 107
+  skipped. The full suite and the dump test over the bundles were not run.
+- **Not played.** The admissions of these five items and the red rupee's variant cite rows played with the field
+  (WP31 A3 to A5, C1, E1, F1, F2; WP32 BB). For the pack as it is now they rest on the Bombchus' rows with the same
+  pouch shape (WP32 BC1 to BC5 at touch, WP33 K2 at a button spot). Left admitted for now; whether they stay so before
+  plan 13.6 is played is BBender's call (6.6).
+
+**Review of the decisions against the rule (Claude, 2026-12-10; read from this record, the spec, the table and the
+builder, nothing played).** Not listed: decisions about scope, phases, fill policy, files and names, which say nothing
+about a get.
+
+| Decision | Against the rule? | What is so |
+|---|---|---|
+| W63, `PlayGetEventManyTimes` on every bundle | yes, changed by W67 | above |
+| W49's touch as built (`TOUCH_FIELDS` = `tokens.POLICY`) | **yes, open** | The touch contract writes three fields; only `DefaultAutoGet` is the trigger. `PlayGetEventManyTimes` and `IsPlayGetEventPouchMax` say what happens after it, so every non-bundle item differs between a rupee spot (both written) and a heart spot (its own chain's). Seen from it: the phase 4 bottles (touch writes `IsPlayGetEventPouchMax`, a button spot leaves it unset); probably "Nothing" and a second copy of any single item. Touch without `PlayGetEventManyTimes` is played (WP32, Bombchus); touch without `IsPlayGetEventPouchMax` is not, and WP19 P1 proved touch with all three. Changing it changes every `_TouchFetch` pack and needs their rows again |
+| W59, an owned shield or tunic at a heart spot | **yes, open** | The variant plays the normal get, the game's own actor at a rupee spot a small popup (WP22 B4, WP27 S): the same item behaves differently by spot. Accepted as a known difference, cause unknown. Both chains have `PlayGetEventManyTimes`; they differ in `DefaultAutoGet`, the sender and the body, so the trigger's mechanism may itself change the get (WP19 P3 lost the hold-up with the rupee's sender). If so the rule has a limit in the game and that should be recorded as such |
+| The token writer's `POLICY`, W66's open point (a), plan 17.6 | **yes, open (Kareem's area)** | A Skulltula reward gets all three fields, so every ammo reward there plays its get on every pickup, Bombchus the Large one. Plan 17.6 writes "get events on repeated and full-pouch pickups" into the Token type's contract, that is, into the trigger side; A17.1 asks for unchanged token output. One of the two gives |
+| W10, W49 "the full hold-up kept (W10)", spec 2.4, 6.1, plan 23.6, 23.9 | wording only | W10 says every generated pickup has the Large get. W37, W55 and W65 already replaced it by "the item's own get" for the spells, the hearts and the consumables; what is left of it is W34/W35 (songs, the Fairy Ocarina), which is a rule about those items at every check type and fits. Spec 2.4 still asks for Large in both places for every pickup |
+| W34, W35 | no | the item's own row, at every check type |
+| W37, W55, W65, W66 | no | each is the rule for one group of items |
+| W48, W50, W51, W53, W54, W60 | no | collection, fetch and distance: the trigger |
+| W6 with W50 (the game's own actor at its own type, a variant elsewhere) | no by intent | two actors for one item are where W59's difference comes from |
+| W26 (P5, tier 1 pickup with both fields) | not judged | the tier step runs in the get; a property of progressive items at every spot, to be looked at when P5 is built |
+
+Proposals for the open rows (Claude; none built, plan 13.7): the touch contract writes `DefaultAutoGet` alone, with
+one probe row for touch at a full pouch first; W59 gets a probe that tells the sender's effect from the pouch's; the
+token question goes to Kareem with this table.
+
+### W67 as decided, and what follows for phase 4 (interview with BBender, 2026-12-10)
+
+The section above was written before this interview; where the two differ, this one holds. Its rows marked "open"
+are decided here.
+
+**W67 (BBender; the wording Claude's, confirmed by him).** The location type decides how a pickup is triggered:
+by touch or with the button, whether it can be fetched, and from what distance. Everything after the trigger is
+the item's: which get plays, and what plays when the item is picked up again. The reference is the primary way
+the item is obtained in the unchanged game. One project rule applies on top, at every location type alike: a
+check can always be collected, also with a full container (`IsPlayGetEventPouchMax`, the kept half of W63).
+
+- Note on the reference (BBender): for ammo the primary way is its loose drop (a small hold-up the first time, the
+  popup afterwards). For shields and tunics it is the chest get; the loose actors a Like Like gives back are "not
+  the usual item get" and are not the reference.
+- Scope (BBender, 2026-12-10: "such a type of check should overwrite the after trigger behavior"): W67's "the
+  item decides" holds where the check is a pickup lying in the world (Freestanding, BossHeart, Rupee, a Gold
+  Skulltula's reward). Where the check is given by an event (the Gift types: NPC, song, cutscene and boss gifts;
+  a chest's opening), the event owns what is shown after the trigger and overrides the item's get, as today:
+  Saria's gift shows its in-scene text box and no hold-up whatever the item (WP-G1). This was already so by W49
+  (the Gift contract is `event`) and W65 ("chests, gifts and cutscenes are not affected"); nothing in plan 13.5
+  to 13.10 touches an event's presentation.
+- W67 replaces W10 (and spec 2.4's "full item get"), the repeat half of W63, and takes in W66 and W65. W34 and
+  W35 stand: the Large get of the songs and the Fairy Ocarina was decided for those items at every check type.
+
+| Question | Decision (BBender, 2026-12-10) | Claude's recommendation |
+|---|---|---|
+| `IsPlayGetEventPouchMax` on every bundle | stays: a check can always be collected, also with full ammo | the same |
+| The touch contract's two get fields | `PlayGetEventManyTimes` goes, `IsPlayGetEventPouchMax` stays; bottles at a button spot with every slot owned are settled by their own row | the same |
+| When, and the admissions meanwhile | both changes in phase 4, one run list with the bottles; the ammo and the red rupee's variant stay admitted on the branch; the pull request only after the rows pass | the same |
+| The ammo change already built in the shared working tree | kept; the plan says so (13.5) | the same |
+| W59, an owned shield or tunic | reopened. The reference is the chest get; a chest row with the item already owned is played, then the representation that differs is fixed, the fix decided after the row | Claude had recommended keeping W59 accepted; the reference is BBender's |
+| Gold Skulltula rewards | into phase 4, Kareem asked in the pull request ("i think he will agree"). Unchanged: the Skulltula comes back when its reward was not picked up, the reward can be fetched with the Boomerang and the Hookshot, it is collected by touch; after the trigger the item decides | Claude had recommended phase 6 |
+
+- Read from the records for the reference: in the unchanged game a chest whose shield is already owned gives rupees
+  instead (Kareem, the shield grave, `plans/rounds/r7-overview.md`); in a seed a changed chest gives the placed item
+  on both branches (`plans/rounds/r5-seeds.md`). No played row says what that get looks like with the shield owned,
+  so the chest row is needed.
+- **Built:** the ammo change only (the section above). **Not built:** the touch contract (plan 13.6), the token
+  writer (13.7), anything for shields and tunics (13.9), the help texts (13.10). BBender, 2026-12-10: another agent
+  is working on phase 4 in this working tree and builds them from the plan; the agent of this review made no
+  further code change after the ammo one.
+- Plan tasks 13.5 to 13.10 (`docs/specs/world-pickups/plan.md`) replace the 13.5 to 13.7 written before the
+  interview. Spec 2.4 and the W10 rows are reworded.
+- Consequence not yet looked at: the token writer's `POLICY` is also the builder's `TOUCH_FIELDS`
+  (`pickup_builder.TOUCH_FIELDS = tokens.POLICY`), so 13.6 and 13.7 may be one change in the code; and jail keys
+  check `PlayGetEventManyTimes` on their source pouch (`patch/jail_keys.py`), which 13.7 must not break.
+
+### Plan 13.6 and 13.7 as built (Claude, 2026-12-10): one change, the two-field policy
+
+`tokens.POLICY` is `DefaultAutoGet` and `IsPlayGetEventPouchMax`; `PlayGetEventManyTimes` is no longer in it.
+`pickup_builder.TOUCH_FIELDS` is that policy, so the touch contract (13.6) and the Skulltula reward pouch (13.7) change
+together. Jail keys keep their three fields in a constant of their own (`jail_keys.KEY_POLICY`): they are keys with a
+count, not world pickups in W67's sense, and their output is unchanged.
+
+Differences in written files against the phase 3 head (deliberate, W67):
+
+- every `Obj_Clawshot_<actor>_TouchFetch` pack (rupee spots): the pickup's own pouch member holds two fields where it
+  held three. Whether the get plays on a repeat pickup is now what the item's own pouch chain says (the bottles set it,
+  the bundles and single items do not).
+- every Gold Skulltula reward pack (`tokens.build`): the same, on the reward's derived pouch member.
+- button packs (`Obj_Clawshot_<actor>`, heart spots): byte-identical; the frozen digests in `tests/test_pickup_table.py`
+  did not move.
+
+Tests: `tests/test_pickup_contracts.py` (the touch fields are the two; a touch pickup of each builder type writes no
+repeated get; an item's own value stands at a touch spot, set or not set), `tests/test_tokens.py` (the policy is the
+two; a reward's own value is inherited); the Skulltula mechanism tests (return, fetch, touch, token assignment) are
+unchanged and pass. 47 synthetic test files, 3459 passed, 108 skipped; ruff clean. No dump test was run.
+
+Open for Kareem (PR): the Skulltula rewards played and admitted before this change (rc.3 families, R22 packets) were
+played with the repeated get written. Rows S1 to S4 of run WP35 replay the ammo case.
+
+Run seeds WP35 and WP36 (`RUNS-p4.md` in the run folder) replace WP34, which was built before this change and never
+played. The remake's Lon Lon Ranch has three shuffled Skulltulas (Tree, Tower, House Window), so the 13.8 Skulltula
+rows are three rewards there.
+
+### The branch moved onto main (2026-12-15)
+
+Pull request 49 was merged with its three commits unchanged, so the move was a fast-forward of the branch to main
+`1a30b6f` with the uncommitted phase 4 tree stashed and restored. One conflict, in `patch/jail_keys.py`: main added
+`SHARED_PARENT` and this branch `KEY_POLICY` at the same place; both are kept (Claude). After it: ruff clean; the 52
+synthetic test files that touch the pickup, token and jail key code, 1891 passed, 205 skipped. No full suite, no dump
+test.
+
+Both run seeds were rebuilt from the moved tree (`seeds/WP35-main`, base seed 3503 after the tool's retries;
+`seeds/WP36-main`, base seed 3611). Every generated pickup pack of the rebuilt WP35 (`Obj_Clawshot_*`) is
+byte-identical to the one in the first build, so the rows played before the move were not replayed (Claude).
+
+### Runs WP35 and WP36 (plan 13.3 and 13.8; played by BBender on Longshot 4.1.0, 2026-12-10, 11 and 15)
+
+Sheet and per-launch results: `C:/Users/bened/ootr/work/world-pickups/RUNS-p4.md`. Launches wp35a to wp35d ran on the
+first build (tree on `e26bfaa`), wp35e, wp35f and both wp36 launches on the rebuilt seeds. Counts, slots and flags
+were read by Claude from each run's save; the gets are BBender's words.
+
+| Row | Where, what | Result |
+|---|---|---|
+| wp35a T1 to T3 | Bottle, Bottle with Milk, Bottle at rupee spots (one fetched) | touch, full hold-up; three slots in pickup order, the milk kept |
+| wp35a N1, N2 | Deku Nuts (5) twice at rupee spots | small hold-up, then the popup only; nuts 6 |
+| wp35a BF | Bombs (5) at a rupee spot, bag full | small hold-up, collected, bombs unchanged, spot empty |
+| wp35a T6, T7 | a bottle at a rupee spot with five slots owned | collected with the full get and lost; no slot changed |
+| wp35a T8 | map change, and save, title, Continue | every collected spot stays empty, bottles kept |
+| wp35b B1 | Bottle with Milk at King Dodongo's heart | button, full hold-up; the save's bottle intact, the milk in the next slot |
+| wp35c F1 | Bottle at the ranch heart piece | button, full hold-up, first slot |
+| wp35c S1, S3 | Skulltula rewards: first Bombchus (5); Deku Nuts (5) fetched from the window | full hold-up; small hold-up; both sources closed |
+| wp35c S2a | reward left lying, ranch left and entered | the Skulltula is back |
+| wp35c S2b, S4, wp35c3 S5 | a second Bombchus (5) from a Skulltula | **failed**: popup only, Bombchus granted (10, then 15), but the reward stays lying, the source's two records stay unset and the Skulltula returns. No detour before S5 |
+| wp35d F2 | Bottle at a heart piece with five slots owned | full get, collected and lost; no slot changed |
+| wp35e H1, H2 | Arrows (10) twice at heart spots | small hold-up, then the popup only; arrows 9 to 29 |
+| wp35f H3 | Arrows (10) at a heart spot, 30 of 30 | small hold-up, collected, arrows 30, spot flag set |
+| wp36a P1 to P6 | one first pickup per builder type at rupee spots (item, song, ocarina fetched, equipment, native_get, custom) | each its own get, by touch; all spot flags set. P4 (Kokiri Sword, shop back corner) played text and sound without the hold-up pose |
+| wp36a P7, P8 | an owned Boomerang and an owned Kokiri Sword at rupee spots | small popup, spot empty (BBender: passing) |
+| wp36b R1, R2 | the red rupee's variant twice at heart spots | small hold-up, then the popup only; rupees 28 to 68 |
+| wp36b X1, X2 | an owned Hylian Shield and an owned Goron Tunic from chests (13.9's reference) | the full hold-up, both |
+
+Found:
+
+1. **A Gold Skulltula reward that plays only the popup is not used up** (S2b, S5). Rewards that played a get event
+   closed their source. The token mechanism completes on the pickup's death reason 10 (`PickedUp`, `patch/tokens.py`);
+   a popup-only pickup evidently does not end that way. Rupee spots are not affected (N2). It comes from plan 13.7.
+   Not fixed yet.
+2. The hold-up pose is missing at `KF Kokiri Shop Back Corner Rupee` (wp35a T6, wp36a P4; other spots with the same
+   kind of pickup played it). BBender, 2026-12-15: it looks like a touch pickup taken while airborne, so probably a
+   small ledge at this spot. Cause not shown.
+3. A bottle picked up with every slot owned is collected and lost at both contracts. A generated seed has at most
+   five bottles (research above), so only given placements reach it.
+
+### Research and probe run WP37: why a popup-only Skulltula reward is not used up (Claude, BBender; 2026-12-15)
+
+BBender, 2026-12-15, asked for a real fix to be researched before the repeated get is given back to the rewards.
+Scripts and output outside the repository: `C:/Users/bened/ootr/work/wp-collection-research/token-popup/`. The token
+graph was decoded there with dt-12345's `ainb` (GPL-2.0), unmodified, in `C:/Users/bened/ootr/work/third-party/`;
+nothing of it is in the repository.
+
+- Read from the 1.1.1 dump: `Item_Token_Gold.root.ainb` (SHA256 as pinned in `patch/tokens.py`) asks
+  `QueryDeathIsDead`; when dead, an integer selector on `DeathReason` sends the value 10 to the sequence
+  `OneShotGoldTokenDeadAfter`, `ExecuteDeathSignalDeathProcedure`, and every other value to
+  `ExecuteGenericSetResultNone`. The selector has this one case. The token's death table differs from the loose
+  drops' (`DropItem`) in `PickedUp`: `IsWaitForSignal` true.
+- Probe seed WP37 (`probe_seed.py`): a copy of `seeds/WP35-main` in which the selector's default names the
+  completion sequence too (one 4-byte value at file offset 0x7e4, 6 to 8), in every pack of the seed that holds the
+  graph, the dump's `Obj_Token_Gold` pack added with the same change. Sizes unchanged.
+- Run wp37a (BBender, Longshot 4.1.0, from the save of wp35c3: Bombchus 15, tower Skulltula open): the tower's
+  Bombchus (5) played the popup only and **the reward disappeared**; the save holds Bombchus 20 and both records of the
+  source (Hash 2730878115209290675 and its xor 2) set. The log shows the reward pack's `mods:` line.
+- So a popup-only pickup does end the reward with a death, of a reason other than 10. The graph ignores it and the
+  `PickedUp` procedure's wait for the signal fits the reward left lying, visible and dead (Claude's reading; which
+  reason either pickup path uses is not shown by the files).
+- Rest of wp37a (BBender): the tower Skulltula stayed gone after going to the Market and back, and after save, title,
+  load.
+- Not a fix as probed: with the default changed, every death of the reward closes its source, also one that grants
+  nothing (a fall into an abyss), where today the Skulltula returns.
+
+### Decisions after the run list (BBender, 2026-12-15; each Claude's recommendation unless said)
+
+| Question | Decision |
+|---|---|
+| Plan 13.9, owned shields and tunics | Accepted as it is. The reference (wp36b X1, X2): an owned Hylian Shield and an owned Goron Tunic from a chest play the full hold-up. At heart spots the variant plays the normal get (WP22 B4); at rupee spots an owned one gives the small popup (WP27 S), as every owned item does there (wp36a P7, P8, which BBender passed). Nothing is built; W59's difference stays accepted. |
+| A bottle with every slot owned | Recorded as a known limit, no fill rule: collected and lost at both contracts; a generated seed holds at most five bottles. |
+| The bottles' admission (plan 13.3, 13.4) | Both admitted at Freestanding, Rupee and BossHeart. |
+| The Skulltula reward that plays only the popup | A real fix to be researched first (BBender's choice; Claude had recommended giving the repeated get back). Research and probe above; how to go on is open. |
+
+Built for the admissions (Claude, 2026-12-15, uncommitted): `data/world_pickups.toml` (the three floor types provide
+`bottle`; each bottle's three admissions cite its WP35 rows, the pairing not played itself reads "inferred from");
+`tests/test_pickup_table.py`, `tests/test_pickup_builder.py`, `tests/test_pickup_table_writers.py` (the pinned
+palettes hold the two bottles last; the test that kept them unadmitted now asks for the three admissions). Ruff
+clean; the 52 pickup, token and jail key test files, 1897 passed, 205 skipped. No full suite, no dump test.
+
+### The Skulltula rewards keep the repeated get; rerun WP38 (BBender, Claude; 2026-12-16)
+
+Decision (BBender, 2026-12-16, Claude's recommendation, "option C"): the repeated get is given back to the Gold
+Skulltula rewards now, and the real fix (a reward that may end with the popup alone and still closes its source) is
+proposed to Kareem in the phase's pull request, not built here. This takes plan 13.7 back: W67 holds at the floor
+types and does not reach the Skulltula rewards. W66's open point (a) stays as it was before phase 4: a Bombchu reward
+from a Skulltula plays its Large get on every pickup.
+
+Built (Claude, uncommitted):
+
+- `patch/tokens.py`: `POLICY` is main's three fields again (`DefaultAutoGet`, `PlayGetEventManyTimes`,
+  `IsPlayGetEventPouchMax`), with the reason beside it; `patch/jail_keys.py` is main's file again (it imports that
+  policy).
+- `patch/pickup_builder.py`: `TOUCH_FIELDS` is its own constant of two fields, no longer the token policy. The floor
+  packs are unchanged by this.
+- Tests: `test_tokens.py` (`test_the_pickup_policy_keeps_the_repeated_get_that_closes_the_source`: a reward whose
+  own pouch says false still resolves to true), `test_pickup_contracts.py` (the touch tests read `TOUCH_FIELDS`; the
+  two constants are pinned apart). Ruff clean; the 52 pickup, token and jail key test files, 1897 passed, 205 skipped.
+- Output: the Skulltula reward packs are main's again for the same placements, so phase 4 changes no token output
+  (A17.1 holds again). Seed `WP38` (WP35's settings and forced placements, base seed 3503) against `WP35-main`: only
+  the 14 `Obj_GoldSkulltulaDrop_*` packs and the size table differ, every other file is byte-identical.
+
+Run wp38a (BBender, Longshot 4.1.0, 2026-12-16, seed `WP38`, save child-lon-lon-ranch-malon; sheet in `RUNS-p4.md`):
+
+| Row | Result |
+|---|---|
+| S1 tree, Bombchus (5), first | as expected: touch, full hold-up |
+| S2a tower, reward left lying, Market and back | as expected: the Skulltula is back |
+| S2b tower, second Bombchus (5) | as expected: full hold-up again, the reward is gone |
+| S3 house window, Deku Nuts (5), fetched with the Boomerang | as expected: carried back, collected, small hold-up |
+| S4 Market and back | as expected: all three gone |
+| SV (Claude, from the save) | Bombchus 10, nuts 3; each source's two records set: Tree 341792603838029977 and ...979, Tower 2730878115209290675 and ...673, House Window 15889002414176907668 and ...670 |
+
+Issue 1 is closed by this for phase 4. The floor rows were not played again: no file they load differs.
+
+For Kareem (pull request): the finding (a Skulltula reward's source closes only on a death of reason 10, the one a
+get event ends in; probe WP37), the possible fix and what it needs (a second case or a reward-own death table so that
+a reward lost into an abyss does not close its source; an AINB written or patched; its size), and plan 17.6's wording,
+which keeps "get events on repeated and full-pouch pickups" for the Token type.
+
+Plan 13.10: spec 2.4 and W10 already read "the item's own get"; `docs/settings.md` got a paragraph on repeat pickups
+at the floor kinds and at Gold Skulltulas and on the bottles. The command line's one-line help for `--shuffle` is
+unchanged (it names the kinds only).
+
+End of phase 4 checks (Claude, 2026-12-16, uncommitted tree on main `1a30b6f`): `ruff format --check` and
+`ruff check` clean; the full synthetic suite, 8063 passed, 1186 skipped, 3 failed. Two were
+`test_world_rupee_routes.py`'s pinned rupee palette, which lacked the two bottles (added; the file passes, 52). The
+third, `test_tracker_supply_words.py::test_each_source_renders_without_raw_region_or_rule_names`, fails the same way
+on a clean checkout of main `1a30b6f` on this machine ("collect in Dampé's grave" not in the rendered words) and
+touches nothing of this phase. No dump test was run in this session.

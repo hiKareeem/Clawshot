@@ -38,9 +38,13 @@
 - **D16 Fixed items now, progressive later** (Kareem, 2026-11-07): a check gives one fixed item (finding the
   Longshot first gives the Longshot). Progressive items come later through event-flow edits or Hookshot hooks. A
   downgrade (the Hookshot found after the Longshot) is to be tested in game.
-- **D17 Treasure Chest Game: only the reward chest is shuffled** (Kareem, 2026-11-07). The 11 game boxes stay
-  vanilla for now (Ship of Harkinian has shuffling them as an option; a later setting). The reward chest joins
-  the chests once its contents swap is tested in game.
+- **D17 Treasure Chest Game: first prize only** (Kareem, 2026-11-07; reaffirmed 2026-12-18).
+  "Yes to TCG first prize, never at the second prize to stay consistent with the rest of the minigames."
+  The ten room boxes/keys and later red-rupee prize stay native. On 2026-12-18 the first prize gave a
+  usable Boomerang, kept after reload on Longshot 4.1.0; repeat entry was refused, so its payout is
+  untested. Ordinary Chest shuffle includes the first prize without another option. The Lens preview
+  and owner line keep their native Piece of Heart appearance/wording. See
+  [first-prize scope and evidence](rounds/r31-tcg-first-prize.md).
 - **D18 Fast start: the intro skip is on by default; Saria, Mido, the Deku Tree's talk and Kaepora are settings**
   (Claude, round 4 spec; both settings' in-game tests passed for Kareem, 2026-11-07). Skipping Mido changes the
   logic (no sword and shield to reach the Deku Tree).

@@ -346,15 +346,15 @@ useless = "Useless hints"
 # plans/03-game-data.md sections 19, 21, 23, 34, 36, 40.
 # Check totals come from generation, not duplicated metadata that goes stale with new checks.
 [shuffle.choice_help]
-Chest = "Shuffle ordinary chests, even small ones that can hold big rewards. Trap chests and the Treasure Chest Game's ordinary boxes stay the same."
+Chest = "Shuffle ordinary chests and the Treasure Chest Game's first prize. Play as child Link at night with the Lens, magic and 10 rupees. The Lens preview and owner still say Piece of Heart. Trap chests, the game's ten room boxes and later red-rupee prize stay native."
 Shop = "Shuffle stock in ordinary shops. Shop supplies stay on shelves, and mask loans don't change."
-Gift = "Shuffle gifts and songs from characters, including Great Fairies, frogs, minigames and both tunic gifts. Shuffle chests too for a chance to find items like the Light Arrows there. Some gifts stay fixed, and not every gift or replacement has been tried in play."
+Gift = "Shuffle gifts and songs from characters, including Great Fairies, frogs, minigames and both tunic gifts. Empty bottles and bottles of milk can replace shuffled boss hearts, loose Heart Pieces and loose rupees. Shuffle chests too for a chance to find the Light Arrows there. Some gifts stay fixed; not every swap has been tried in play."
 Scrub = "Shuffle one-time Deku Scrub purchases. A fixed fee also changes the summoned scrub's prices, not its stock. Not every reward is confirmed at both ages."
-BossHeart = "Shuffle the Heart Containers bosses leave behind. Press the pick-up button even for a rupee; the Boomerang and Hookshot can't fetch it. Ammo is lost if your bag is full."
-Freestanding = "Shuffle loose Pieces of Heart with the same rewards as boss hearts. Off in both presets. Use the pick-up button, not the Boomerang or Hookshot."
-Token = "Give all 100 Gold Skulltulas shuffled rewards and let tokens appear in chests. Requires Chests; off in both presets. Only collected tokens count. Only House rewards up to 50 tokens can hold items you need unless you enable 100-token reward; the Rainbow Bridge can require more tokens separately."
+BossHeart = "Shuffle the Heart Containers bosses leave behind. With Gifts and songs, you can find empty bottles or milk here. Press the pick-up button even for a rupee; the Boomerang and Hookshot can't fetch it. With a full bag you can spend the spot without gaining ammo."
+Freestanding = "Shuffle loose Pieces of Heart with the same rewards as boss hearts, including bottles with Gifts and songs on. Off in both presets. Use the pick-up button, not the Boomerang or Hookshot."
+Token = "Give all 100 Gold Skulltulas shuffled rewards and let tokens appear in chests. Requires Chests; off in both presets. Skulltulas keep the full pickup even for repeats. Full bags haven't been tested here. Only collected tokens count. Only House rewards up to 50 tokens can hold items you need unless you enable 100-token reward; the Rainbow Bridge can require more tokens separately."
 # Round 24: kind, label and off-in-every-preset per Claude's GO; evidence in plans/rounds/r24-rupees.md.
-Rupee = "Shuffle loose green, blue, red and purple rupees, including underwater ones, but not silver rupees or drops. Walk into rewards or use the Boomerang or Hookshot. Off in both presets; collecting a spot clears it for both ages."
+Rupee = "Shuffle loose green, blue, red and purple rupees, including underwater ones, but not silver rupees or drops. With Gifts and songs, you can find bottles here. Walk into rewards or use the Boomerang or Hookshot. Repeat ammo may show just the count or another item card. Off in both presets; collecting a spot clears it for both ages."
 [dungeon_items.choice_help]
 own_dungeon = "Keep keys, maps and compasses in their own dungeon."
 anywhere = "Let small keys move to any shuffled chest, except Shadow's floor key. The Well floor pickup still looks like a key even when it gives 20 rupees. Key counters show only the current dungeon."

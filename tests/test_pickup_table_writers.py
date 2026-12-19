@@ -221,7 +221,7 @@ def test_the_rupee_ceiling_keeps_todays_order():
     assert list(anywhere.items()) == TODAY_PALETTES["Rupee"]
     on_songs = rupees.ceiling(world, Settings(songs="song"), ACTORS)
     expected = [(i, a) for i, a in TODAY_PALETTES["Rupee"] if TABLE.items[i].actor not in getitem.SONG_MODELS]
-    assert list(on_songs.items()) == expected and len(expected) == 35  # 12 of phase 1, 15 of phase 2, 8 of phase 3
+    assert list(on_songs.items()) == expected and len(expected) == 37  # phase 1: 12; 2: 15; 3: 8; the 2 bottles
 
 
 def test_rupee_items_are_the_tables_native_rupee_palette_colours_first():

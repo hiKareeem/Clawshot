@@ -25,6 +25,8 @@ from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any
 
+from clawshot import treasure_game
+
 MANIFEST = "clawshot-seed.json"  # app.library.MANIFEST, kept literal so the tracker needs no UI import
 PACK_MANIFEST = "pack.json"  # pack.build's manifest beside the pack's seed folder
 SPOILER = "spoiler.json"
@@ -113,6 +115,7 @@ class Check:
       ``Clawshot.Gift.<flow>.<event>``, section 19); one-time scrubs read their native success-only completion Bool
       (``patch.scrubs.SALES``; section 23). A gift's added flag is named after its first census step, so every step
       of the check is a candidate and the one the save holds is read.
+      The Treasure Chest Game's first prize reads its native first-win Bool instead; its chest-open flag stays false.
     - ``placement_hash``: boss hearts and anchored floor Heart Pieces, the audited placement-Hash Bool64 families of
       section 44. Persistence of a replaced pickup is per-experiment there, so an unset Hash is reported unknown,
       never "not collected".
@@ -372,6 +375,11 @@ def _classify(
         if name in chests:
             raise SeedError(f"the spoiler's patch plan lists {name!r} as both a chest and a Gold Skulltula source")
         return "token", SOURCE_PAIR, (), tokens[name], None, False
+    if name == treasure_game.FIRST_PRIZE:
+        hashes = chests.get(name) or _hash_ids(list(ids))
+        if hashes != (treasure_game.FIRST_HASH,):
+            return "chest", NO_RECORD, (), hashes, "the first-prize actor Hash differs from the played source", False
+        return "chest", NAMED_BOOL, (treasure_game.COLLECTED,), hashes, None, False
     if name in chests or location_type == "Chest":
         hashes = chests.get(name) or _hash_ids(list(ids))
         if not hashes:

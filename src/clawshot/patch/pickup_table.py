@@ -23,8 +23,8 @@ outside its ``native_at`` any more (the former ``NATIVE_LIMITS`` is gone).
 
 A bundle (grant ``bundle``: ammo, the red rupee) is built only by a builder whose ``bundle`` option is ``keep``, and a
 ``keep`` builder builds only bundles: the pickup keeps the native bundle's grant (plan 12.2, ``patch.pickup_builder``).
-A ``keep`` builder also declares ``repeat_get`` (W66 proposal), whether its pickups play their get on every pickup;
-no other builder names it.
+A ``keep`` builder also declares ``repeat_get`` (W66; false for every one since W67), whether its pickups play their
+get on every pickup; no other builder names it.
 
 A pairing the table does not admit is refused (:meth:`Table.require`, :meth:`Table.require_actor`) with a message
 naming the item, the location type and the missing capability: the grant type the adapter does not provide, the
@@ -182,7 +182,8 @@ class BuilderOptions:
     repeat_get: bool = True
     """With ``bundle = "keep"``: true, the pickup's own pouch member writes ``PlayGetEventManyTimes`` (W63: the get
     plays on every pickup); false, it writes none, so the chain's own value stands (W66 proposal, BBender, 2026-12-09,
-    run WP31 rows BC1/BC2/A2: the game's own drop plays its Large get once). A refusing builder declares none: true."""
+    run WP31 rows BC1/BC2/A2: the game's own drop plays its Large get once; W67, BBender, 2026-12-10: every table
+    bundle, the item decides how its get looks on a repeat pickup too). A refusing builder declares none: true."""
 
 
 def generated_name(actor: str) -> str:

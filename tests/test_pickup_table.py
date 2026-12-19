@@ -104,6 +104,9 @@ P3_ITEMS = {
     "Deku Nut Capacity": "Obj_Clawshot_Item_NutBag_Medium",
     "Deku Stick Capacity": "Obj_Clawshot_Item_StickBag_Medium",
 }
+# Plan task 13 (13.4): the bottles, generated, admitted at the three floor kinds after run WP35 (BBender, 2026-12-10
+# and 11), last in the table.
+P4_ITEMS = {"Bottle": "Obj_Clawshot_Item_Bottle", "Bottle with Milk": "Obj_Clawshot_Item_Bottle_Milk"}
 
 # The ceilings of the table as shipped, songs = anywhere and every item in the world, in the order the code builds them
 # (the order reaches the effective settings string: generate/fill.py Settings.overrides, location_type_items).
@@ -140,6 +143,7 @@ TODAY_PALETTES = {
             **P2_ITEMS,
             **TUNICS_AT_HEARTS,
             **P3_ITEMS,
+            **P4_ITEMS,
         }.items()
     ),
     # drops.floor_items(kind="Freestanding")
@@ -154,6 +158,7 @@ TODAY_PALETTES = {
             **P2_ITEMS,
             **TUNICS_AT_HEARTS,
             **P3_ITEMS,
+            **P4_ITEMS,
         }.items()
     ),
     # rupees.seed_setup: {**rupees.ITEMS, **drops.floor_items(kind="Rupee")}
@@ -170,6 +175,7 @@ TODAY_PALETTES = {
                 **HAMMER,
                 **P2_ITEMS,
                 **P3_ITEMS,
+                **P4_ITEMS,
             }
         ).items()
     ),
@@ -179,8 +185,12 @@ TODAY_RUPEE_ITEMS = {**COLOURS, **at_rupee(NATIVE_AT_RUPEE), **TUNICS}  # rupees
 _WORLD_ONLY = {*TIME.values(), *FAIRY.values(), *SONGS.values(), *BOOMERANG.values(), *HAMMER.values()}
 _HEART_PHASE_TWO = {*P2_ITEMS.values(), *TUNICS_AT_HEARTS.values(), *NOTHING.values(), *FOREIGN.values()}
 TODAY_ACTORS = {
-    "BossHeart": frozenset({*NATIVE_AT_HEARTS.values(), *_WORLD_ONLY, *_HEART_PHASE_TWO, *P3_ITEMS.values()}),
-    "Freestanding": frozenset({*NATIVE_AT_HEARTS.values(), *_WORLD_ONLY, *_HEART_PHASE_TWO, *P3_ITEMS.values()}),
+    "BossHeart": frozenset(
+        {*NATIVE_AT_HEARTS.values(), *_WORLD_ONLY, *_HEART_PHASE_TWO, *P3_ITEMS.values(), *P4_ITEMS.values()}
+    ),
+    "Freestanding": frozenset(
+        {*NATIVE_AT_HEARTS.values(), *_WORLD_ONLY, *_HEART_PHASE_TWO, *P3_ITEMS.values(), *P4_ITEMS.values()}
+    ),
     "Rupee": frozenset(
         {
             *COLOURS.values(),
@@ -189,6 +199,7 @@ TODAY_ACTORS = {
             *TUNICS.values(),
             *(actor + TOUCH_FETCH for actor in P2_ITEMS.values()),
             *(actor + TOUCH_FETCH for actor in P3_ITEMS.values()),
+            *(actor + TOUCH_FETCH for actor in P4_ITEMS.values()),
             *(actor + TOUCH_FETCH for actor in NOTHING.values()),
             *(actor + TOUCH_FETCH for actor in FOREIGN.values()),
         }
@@ -227,10 +238,13 @@ PHASE_THREE = frozenset(
         "Item_StickBag_Medium",
     )
 )
+# Plan task 13: the bottles' entries. The lift is listed for every generated entry, admitted anywhere or not.
+PHASE_FOUR = frozenset({"Obj_Clawshot_Item_Bottle", "Obj_Clawshot_Item_Bottle_Milk"})
 _PLAIN_LIFTED = (
     frozenset({*TIME.values(), *FAIRY.values(), *SONGS.values(), *BOOMERANG.values(), *HAMMER.values()})
     | PHASE_TWO
     | PHASE_THREE
+    | PHASE_FOUR
     | {"Obj_Clawshot_Nothing", "Obj_Clawshot_AP"}  # plan task 11: the custom items' entries
 )
 # drops.LIFTED: both contracts of every generated actor, and the native items' variants (plan 23.6)
@@ -297,10 +311,10 @@ def test_the_floor_palettes_keep_todays_order(kind):
     assert list(TABLE.palette(kind).items()) == [*TODAY_PALETTES[kind], *CUSTOM_AT[kind].items()]
 
 
-def test_the_rupee_ceiling_is_37_items_with_songs_on_songs_and_49_anywhere():
+def test_the_rupee_ceiling_is_39_items_with_songs_on_songs_and_51_anywhere():
     palette = TABLE.palette("Rupee")
-    assert len(palette) == 49  # 24 of phase 1, 13 + 2 tunics of phase 2, 8 of phase 3 (plan 12.6), the 2 custom items
-    assert len({item: a for item, a in palette.items() if TABLE.items[item].actor not in getitem.SONG_MODELS}) == 37
+    assert len(palette) == 51  # phase 1: 24; phase 2: 13 + 2 tunics; phase 3: 8; the 2 bottles; the 2 custom items
+    assert len({item: a for item, a in palette.items() if TABLE.items[item].actor not in getitem.SONG_MODELS}) == 39
 
 
 @pytest.mark.parametrize("kind", FLOOR_KINDS)
@@ -591,12 +605,11 @@ CAPACITIES = {
 def test_the_ammo_are_generated_bundles_keeping_their_grant_with_their_own_get():
     for item, (actor, world) in AMMO.items():
         entry = TABLE.items[item]
-        builder = "bundle_first_get" if item == "Bombchus (5)" else "bundle"  # W66 proposal: the Bombchus' get once
-        assert (entry.actor, entry.world_actor, entry.grant, entry.builder) == (actor, world, "bundle", builder)
+        assert (entry.actor, entry.world_actor, entry.grant, entry.builder) == (actor, world, "bundle", "bundle")
         assert entry.generated and entry.native_at == ()
         options = TABLE.options(entry)
         assert (options.bundle, options.pouch_get_type, options.large_get) == ("keep", "inherited", False)  # W65
-        assert options.repeat_get == (item != "Bombchus (5)")
+        assert options.repeat_get is False  # W67: every ammo bundle plays its full get once
     assert {item: TABLE.items[item].actor for item in AMMO} == {  # the Skulltula writer's bundles
         item: actor for item, actor in tokens_rewards().items() if item in AMMO
     }
@@ -661,17 +674,50 @@ def test_only_bundles_keep_and_every_bundle_keeps():
         assert keep == (entry.grant == "bundle"), entry.name
 
 
-def test_repeat_get_is_a_keep_builders_option_and_only_the_bombchus_play_their_get_once():
-    """W66 proposal (BBender, 2026-12-09, run WP31 rows BC1/BC2/A2: the game's own drop plays its Large get once)."""
+def test_repeat_get_is_a_keep_builders_option_and_no_bundle_repeats_its_get():
+    """W67 (BBender, 2026-12-10): the item decides how its get looks, on a repeat pickup too, so no keep builder writes
+    PlayGetEventManyTimes (W66, run WP31 rows BC1/BC2/A2, was the Bombchus' case of it)."""
     data = tomllib.loads(pickup_table.TABLE_TOML.read_text(encoding="utf-8"))["builders"]
     for name, info in data.items():
         assert ("repeat_get" in info) == (info["bundle"] == pickup_table.KEEP), name
-    assert {name for name, options in TABLE.builders.items() if not options.repeat_get} == {"bundle_first_get"}
-    assert {k: v for k, v in data["bundle_first_get"].items() if k != "repeat_get"} == {
-        k: v for k, v in data["bundle"].items() if k != "repeat_get"
-    }
-    assert [e.name for e in TABLE.items.values() if e.builder == "bundle_first_get"] == ["Bombchus (5)"]
+    assert {name for name, options in TABLE.builders.items() if not options.repeat_get} == {"bundle", "native_bundle"}
     assert all(options.repeat_get for name, options in TABLE.builders.items() if options.bundle != pickup_table.KEEP)
+
+
+# Plan task 13 (A13.1): the bottles a seed's pool holds, generated, on the single-item builder. Their grant actors
+# are the chest actors of data/item_actors.toml, the ones the Skulltula writer delivers (data/token_rewards.toml).
+BOTTLES = {
+    "Bottle": ("Item_Bottle", "Obj_Clawshot_Item_Bottle"),
+    "Bottle with Milk": ("Item_Bottle_Milk", "Obj_Clawshot_Item_Bottle_Milk"),
+}
+
+
+def test_the_pooled_bottles_are_generated_entries_with_the_grant_type_bottle():
+    actors = item_actors.load().actors
+    for item, (actor, world) in BOTTLES.items():
+        entry = TABLE.items[item]
+        assert (entry.actor, entry.world_actor, entry.grant, entry.builder) == (actor, world, "bottle", "item")
+        assert entry.generated and entry.native_at == ()
+        assert TABLE.options(entry).bundle == "refuse"
+        assert actors[item] == actor
+    assert {item: TABLE.items[item].actor for item in BOTTLES} == {
+        item: actor for item, actor in tokens_rewards().items() if item in BOTTLES
+    }
+    assert [e.name for e in TABLE.items.values() if e.grant == "bottle"] == list(BOTTLES)  # no other bottle (A13.1)
+
+
+def test_the_bottles_are_admitted_at_the_three_floor_types_on_their_played_rows():
+    """Plan 13.3 and 13.4 (spec 6.6): both bottles are admitted at Freestanding, Rupee and BossHeart, each admission
+    naming run WP35, and those floor types provide the grant type; no other type admits a bottle."""
+    for item in BOTTLES:
+        entry = TABLE.items[item]
+        assert set(entry.admitted) == set(FLOOR_KINDS) and entry.trial == {}, item
+        for kind in FLOOR_KINDS:
+            assert "WP35" in entry.admitted[kind], (item, kind)
+            assert item in TABLE.palette(kind)
+            assert "bottle" in TABLE.location_types[kind].provides
+            TABLE.require(item, kind)
+    assert "bottle" not in TABLE.location_types["Gift"].provides
 
 
 def tokens_rewards():

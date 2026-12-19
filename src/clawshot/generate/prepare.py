@@ -5,6 +5,7 @@ from collections.abc import Mapping
 from dataclasses import replace
 from typing import Any
 
+from clawshot import treasure_game
 from clawshot.generate import entrances, key_families, rewards, swords, tokens, trade, trials
 from clawshot.generate import start as starting_inventory
 from clawshot.generate.fill import SHOP_ONLY_PREFIX, FillError, Settings
@@ -88,6 +89,8 @@ def prepare(spec: Mapping[str, Any], settings: Settings, *, seed: int = 0) -> tu
     spec = with_fairy_prices(spec, settings.fairy_prices, settings.fairy_price)
     spec, connections = entrances.prepare_spec(spec, settings, seed)
     world = entrances.attach(build_world(world_spec(spec, settings), settings.logic), connections)
+    if "Chest" in settings.shuffle:
+        world = _treasure_game(world)
     if settings.excluded_locations:
         world = _exclude_locations(world, settings)
     settings, world = starting_inventory.prepare(world, settings)
@@ -112,6 +115,21 @@ def _physical_settings(spec: Mapping[str, Any], settings: Settings) -> Mapping[s
                 f"{name} logic must agree with the seed's {name} setting ({value!r}); remove that logic override"
             )
     return {**spec, "settings": {**table, **owned}} if owned else spec
+
+
+def _treasure_game(world: World) -> World:
+    """Compile the first prize's delivery ceiling into the shared placer policy."""
+    location = world.locations.get(treasure_game.FIRST_PRIZE)
+    if location is None:
+        return world
+    blocked = {name for name, item in world.items.items() if item.type in treasure_game.HELD_TYPES}
+    return replace(
+        world,
+        locations={
+            **world.locations,
+            location.name: replace(location, excluded_items=tuple(sorted(blocked | set(location.excluded_items)))),
+        },
+    )
 
 
 def _exclude_locations(world: World, settings: Settings) -> World:

@@ -5,6 +5,7 @@ from dataclasses import replace
 
 import pytest
 
+from clawshot import treasure_game as tcg
 from clawshot.census.hints import stone_labels
 from clawshot.generate import Seed, Settings, hints
 from clawshot.world.load import build_world, load_world
@@ -189,3 +190,42 @@ def test_required_goal_item_still_prevents_a_barren_hint(item_data, monkeypatch)
     seed.world.goal = goal
     seed.world.items = item_data | {"Bombchus (10)": replace(item_data["Bombchus (10)"], alias=("Bombchus", 1))}
     assert all(h.kind != "barren" for h in hints.choose(seed, "always", "only"))
+
+
+@pytest.mark.parametrize("remove_entry", [False, True], ids=["real-list", "entry-removed"])
+def test_first_prize_sometimes_hint_uses_real_location_list(item_data, monkeypatch, remove_entry):
+    data = hints.load()
+    chosen_data = data | {
+        "distributions": data["distributions"] | {"only_sometimes": {"weights": {"sometimes": 1}, "always": False}},
+    }
+    # Keep the real lists in the positive case so deleting the data entry loses this hint.
+    if remove_entry:
+        chosen_data["lists"] = data["lists"] | {
+            "sometimes": [name for name in data["lists"]["sometimes"] if name != tcg.FIRST_PRIZE],
+        }
+    monkeypatch.setattr(hints, "load", lambda: chosen_data)
+    stone = "KF Gossip Stone"
+    placements = {tcg.FIRST_PRIZE: "Boomerang"}
+    world = build_world(
+        {
+            "start": "Start",
+            "goal": "True",
+            "items": {"Boomerang": {}},
+            "regions": [
+                {
+                    "name": "Start",
+                    "hint": "MARKET",
+                    "locations": {tcg.FIRST_PRIZE: "True", stone: "True"},
+                }
+            ],
+            "locations": {
+                tcg.FIRST_PRIZE: {"type": "Chest", "vanilla": "Boomerang"},
+                stone: {"type": "HintStone"},
+            },
+        }
+    )
+    world.items = item_data
+    seed = Seed(world, 0, Settings(), placements, list(placements), [list(placements)])
+    chosen = hints.choose(seed, "always", "only_sometimes")
+    expected = (None, None, "junk") if remove_entry else (tcg.FIRST_PRIZE, "Boomerang", "sometimes")
+    assert [(hint.location, hint.item, hint.kind) for hint in chosen] == [expected]

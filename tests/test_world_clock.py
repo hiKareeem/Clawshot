@@ -34,6 +34,20 @@ def worlds():
     return {start: build_world({**spec, "start": start}) for start in ("Hyrule Field", "Temple of Time")}
 
 
+@pytest.fixture(scope="module", params=[False, True], ids=["relaxed", "strict"])
+def market_world(request):
+    return build_world(load_spec(), {"ensure_tod_access": request.param})
+
+
+@pytest.mark.parametrize("age", [CHILD, ADULT])
+@pytest.mark.parametrize("time", [DAY, NIGHT])
+def test_market_bridge_has_no_opening_hours(market_world, age, time):
+    # Test the crossings directly: waiting at the castle or arriving via the woods can mask a closed exit.
+    for source, target in (("Market Entrance", "Hyrule Field"), ("Hyrule Field", "Market Entrance")):
+        (crossing,) = (edge for edge in market_world.regions[source].exits if edge.target == target)
+        assert crossing.rule({}, age, time), (source, target, age, time)
+
+
 @pytest.mark.parametrize("age", [CHILD, ADULT])
 @pytest.mark.parametrize("history", HISTORIES)
 def test_time_flows_needs_both_saved_clock_flags(worlds, history, age):

@@ -52,10 +52,11 @@ type, never to the item or a builder option. An item gets one actor per contract
 (:func:`seed_contracts`: the contracts of the shuffled location types admitting it, plus the plain actor as the
 Skulltula donor of songs and ocarinas), named by :func:`pickup_name` (``pickup_table.contract_name``: the plain
 ``(button, no fetch)`` actor keeps the unsuffixed name). The contract's fields are written in the pack: touch is the
-three ``tokens.POLICY`` fields on the pickup's own pouch member (run WP19, row P1) and a ``PickUpItem``-shaped
-attention sender of the pickup's own whose Catch client holds the game's rupee's check list (:func:`catch_client`,
-probe WP27 row T3: taken at a rupee's distance with the full hold-up; the arrow's own client reached about three times
-as far); no fetch is an empty ``LiftableRef`` at the pickup's ActorParam, as the game's heart piece writes it; the
+two :data:`TOUCH_FIELDS` on the pickup's own pouch member (W67; run WP19, row P1 played three) and a
+``PickUpItem``-shaped attention sender of the pickup's own whose Catch client holds the game's rupee's check list
+(:func:`catch_client`, probe WP27 row T3: taken at a rupee's distance with the full hold-up; the arrow's own client
+reached about three times as far); no fetch is an empty ``LiftableRef`` at the pickup's ActorParam, as the game's
+heart piece writes it; the
 button over an item whose pouch chain sets ``DefaultAutoGet`` writes it false there (run WP20, row N4). Every other
 member and every row field is the same between an item's contracts, and they share one glow user (:func:`glow_user`).
 :func:`collection` reads a pack's contract back, a built pickup's or the game's own floor actor's.
@@ -99,10 +100,15 @@ NATIVE_ANIMATION_REFS = ("ActorNameRef", "ModelInfoRef", "AnimationRef", "PouchC
 SHOWN_REFS = ("ModelInfoRef", "PouchContentRef")  # what every item's ActorParam must name
 LIFT_KEY = "LiftableRef"  # what the Boomerang and the Hookshot carry an actor by (plans/world-pickups.md, Fetching)
 NO_LIFT = ""  # the empty reference the game's Obj_Heart_Piece and Obj_Heart_Container write over Obj_Item_Base's
-TOUCH_FIELDS = tokens.POLICY
-"""The pouch fields of a touch pickup (W49): DefaultAutoGet, PlayGetEventManyTimes and IsPlayGetEventPouchMax, as the
-token writer puts them; on the arrow body, with its PickUpItem sender kept, they made a generated pickup touch with the
-full hold-up (run WP19, row P1; the row with the rupee's sender too lost the hold-up, P3)."""
+TOUCH_FIELDS = {"DefaultAutoGet": True, "IsPlayGetEventPouchMax": True}
+"""The pouch fields of a touch pickup (W49, W67): DefaultAutoGet, the trigger, and IsPlayGetEventPouchMax, the project
+rule that a check can always be collected, also at a full pouch (the kept half of W63). Never PlayGetEventManyTimes:
+what plays when an item is picked up again is the item's own, so its pouch chain's value stands (W67, BBender,
+2026-12-10; plan 13.6). Until then the contract wrote all three, as the token writer did, and with them on the arrow
+body, its PickUpItem sender kept, a generated pickup was collected by touch with the full hold-up (run WP19, row P1;
+the row with the rupee's sender too lost the hold-up, P3); touch without PlayGetEventManyTimes was played for the
+Bombchus (run WP32, BC1 to BC5) and the floor types (runs WP35, WP36). The token writer keeps the third field
+(``tokens.POLICY``): a Skulltula reward's source closes only through a get event (run WP35, probe WP37)."""
 SENDER_KEY = "AttentionSenderRef"
 SENDER = "Component/AttentionSenderParam/PickUpItem.game__component__AttentionSenderParam.bgyml"  # the arrow body's
 CATCH = "Attention/ClientParam/Item_Catch.game__attention__ClientParam.bgyml"  # its Catch client
@@ -133,7 +139,7 @@ BUNDLE_FIELDS = {"PlayGetEventManyTimes": True, "IsPlayGetEventPouchMax": True}
 """W63 (BBender, 2026-12-08): every bundle pickup (``bundle = "keep"``) writes these on its own pouch member, at every
 contract: at a full container the get plays, the source is used up and nothing is added, as the Skulltula writer's
 bundles (``tokens.POLICY``). At a button spot ``DefaultAutoGet`` stays false or unset. A ``repeat_get = false``
-builder (the Bombchus, W66 proposal) writes ``IsPlayGetEventPouchMax`` alone (:data:`REPEAT_GET`)."""
+builder (W66 the Bombchus; W67 every table bundle) writes ``IsPlayGetEventPouchMax`` alone (:data:`REPEAT_GET`)."""
 REPEAT_GET = "PlayGetEventManyTimes"
 """The field a ``repeat_get = false`` builder never writes, neither as a touch field nor as W63's (W66 proposal,
 BBender, 2026-12-09, run WP31 rows BC1/BC2/A2: the game's own drop plays its Large get once). The game's
@@ -229,7 +235,7 @@ TOKEN = "Token"
 TOKEN_DONOR = PLAIN
 """The contract of the actor the Skulltula writer takes as its donor (``tokens.GeneratedDonor``; the songs and the
 ocarinas): the plain-named one, ``Obj_Clawshot_Melody_<Song>`` and ``Obj_Clawshot_Ocarina_<Kind>``. The writer
-reads its identity, display and pouch, never its lift reference, and writes the touch fields (``tokens.POLICY``) on a
+reads its identity, display and pouch, never its lift reference, and writes its policy (``tokens.POLICY``) on a
 derived pouch only when the donor's pouch lacks them; so the plain actor keeps the token output byte-identical
 (A17.1), where a touch actor would not. Phase 6 (17.6) moves the token's own contract into the table."""
 
@@ -808,7 +814,7 @@ def _check_kept_bundle(pickup: str, own: Mapping, native: Mapping, get_type, fie
 def collection(members: Mapping[str, bytes], actor: str) -> Contract:
     """The contract an actor's pack carries (plan 23.5), a generated pickup's or the game's own floor actor's: touch
     when its pouch chain sets ``DefaultAutoGet`` (the field that names the automatic get; a generated touch pickup
-    also carries the other two :data:`TOUCH_FIELDS`, run WP19 row P1), else the button; fetchable unless its
+    also carries the other of :data:`TOUCH_FIELDS`), else the button; fetchable unless its
     ActorParam's ``LiftableRef`` is the empty reference (the game's heart piece and heart container)."""
     packed = actor_packs.closure([members], actor)
     own = _pouch([members], packed.components)
