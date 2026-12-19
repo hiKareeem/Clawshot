@@ -536,8 +536,10 @@ def public_handoff(romfs, native_census):
 
 
 def apply_returned(romfs, path, changes):
-    dictionaries = zsdic.Dictionaries.from_romfs(romfs)
-    data = dictionaries.decompress(path, (romfs / path).read_bytes())
+    data = (romfs / path).read_bytes()
+    if path.endswith(".zs"):
+        dictionaries = zsdic.Dictionaries.from_romfs(romfs)
+        data = dictionaries.decompress(path, data)
     for step in changes:
         if transform := step.get(path):
             data = transform(data)

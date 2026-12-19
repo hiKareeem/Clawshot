@@ -63,7 +63,7 @@ def test_native_game_data_adds_only_unsaved_or_expressions(romfs):
 def test_common_writer_emits_only_chest_queries_expressions_and_size_table_leaving_npcs_native(romfs, tmp_path):
     paths = {c.path for c in fire_cells.CELLS} | {GAME_DATA_LIST}
     native_hashes = {
-        path: hashlib.sha256((romfs / path).read_bytes()).hexdigest() for path in (*sorted(paths), *NPC_MODULES)
+        path: hashlib.sha256((romfs / path).read_bytes()).hexdigest() for path in sorted(paths | {rstb.TABLE_PATH})
     }
     output = tmp_path / "mod"
     written = write(Plan([], [], []), romfs, output, extra_changes=(fire_cells.changes(),))

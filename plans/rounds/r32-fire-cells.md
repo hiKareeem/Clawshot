@@ -115,3 +115,13 @@ observed results. The packet's argument parsing, guards and readback have not be
 hold. The fixture still needs the nine inputs before the operator's native/NUP run. Existing size-table handling
 is unchanged; a written native witness requires its byte length to remain unchanged and below256MiB, and restores
 the updated entries to check that no other entry changed.
+
+## Review corrections
+
+The public returned-transform witness now reads uncompressed AINB bytes directly and decompresses only `.zs`
+inputs, then applies the returned transforms in their registered order. The working-set witness hashes only
+production inputs (including the native size table), not absent test-only NPC files; it retains both the exact
+output-set check and explicit absence checks for all nine prisoner module overrides. No production manifest or
+graph edit changed. The three private player checklists retain the Open/talk, Save and Continue observations in
+plain words; runtime, saved-state, sensor and evidence-collection instructions are kept in the operator record.
+These corrections remain unexecuted under the streaming hold; only scoped Ruff may run.
