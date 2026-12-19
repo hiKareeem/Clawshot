@@ -138,9 +138,12 @@ def test_private_trade_requests_are_not_filtered_out_of_older_strings(monkeypatc
         with pytest.raises(ValueError, match="Adult trade shuffle is unavailable"):
             carry_string(value, spec=synthetic_spec())
     child = carry_string(
-        encoded({"shuffle": ["Chest", "Gift"], "shuffle_trade_items": "child"}, source), spec=load_spec()
+        encoded({"shuffle": ["Chest", "Gift"], "shuffle_trade_items": "child", "skip_zelda_courtyard": True}, source),
+        spec=load_spec(),
     )
     assert child["valid"] and child["values"]["shuffle_trade_items"] == "child", child
+    assert child["values"]["skip_zelda_courtyard"] is True
+    assert "Child trade items" in child["inactive"]["skip_zelda_courtyard"]
     original = carry_string(f"Clawshot-{source}:CS1", spec=synthetic_spec())
     explicit = carry_string(encoded({"shuffle_trade_items": "off"}, source), spec=synthetic_spec())
     for result in (original, explicit):

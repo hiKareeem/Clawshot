@@ -83,6 +83,20 @@ def test_very_strong_cli_settings_can_be_selected_in_the_app(capsys):
     assert validate(text=text).hint_distribution == "very_strong"
 
 
+def test_child_trade_disables_the_courtyard_skip_without_changing_the_requested_settings():
+    requested = Settings(shuffle=("Chest", "Gift"), shuffle_trade_items="child", skip_zelda_courtyard=True)
+    payload = settings_payload(validate(text=requested.to_string()))
+    assert payload["values"]["skip_zelda_courtyard"] is True
+    assert "Child trade items" in payload["inactive"]["skip_zelda_courtyard"]
+    assert payload["settings_string"] == requested.to_string()
+    assert "skip_zelda_courtyard" not in settings_payload(Settings(skip_zelda_courtyard=True))["inactive"]
+    # A projected private draft is not permission to import or generate with adult trade.
+    private = schema_module.form_payload(payload["values"] | {"shuffle_trade_items": "both"})
+    assert private["inactive"]["skip_zelda_courtyard"] == payload["inactive"]["skip_zelda_courtyard"]
+    with pytest.raises(ValueError, match="Adult trade shuffle is unavailable"):
+        validate(private["values"])
+
+
 def test_inactive_prices_keep_their_values_and_activate_only_with_their_check_kind():
     inactive = Settings(shuffle=("Chest",), shop_prices="affordable", scrub_prices="fixed", scrub_price=75)
     payload = settings_payload(inactive)
