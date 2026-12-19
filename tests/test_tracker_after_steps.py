@@ -1,6 +1,6 @@
 """What Checks still needs from the player, not a change to what the seed can reach."""
 
-from test_r22_tracker_reports import heads, report, rows, tracker
+from test_r22_tracker_reports import OPEN, RUPEES, SHIELD_SHOP, heads, report, rows, tracker
 from test_tracker_logic_inventory import stock
 
 from clawshot.generate import Settings
@@ -71,6 +71,38 @@ def test_either_can_take_an_adult_bypass_and_a_day_route_never_needs_the_lesson(
     assert checks["Shortcut"]["after_steps"] == {"child": [LESSON]}
     assert checks["Day or night"]["in_logic"]["child"] and "after_steps" not in checks["Day or night"]
     assert not checks["Blocked"]["in_logic"]["either"] and "after_steps" not in checks["Blocked"]
+
+
+def test_shield_purchase_bypasses_the_lesson_only_when_the_save_can_afford_it():
+    world = build_world(
+        {
+            "start": "Root",
+            "goal": "True",
+            "items": {"Deku Shield": {}},
+            "regions": [
+                {
+                    "name": "Root",
+                    "events": {"Met Child Zelda": "age == 'child'"},
+                    "exits": {"KF Kokiri Shop": "True"},
+                    "locations": {"Chest": {"type": "Chest", "rule": "'Met Child Zelda' or 'Deku Shield'"}},
+                },
+                {
+                    "name": "KF Kokiri Shop",
+                    "locations": {SHIELD_SHOP: {"type": "Shop", "rule": "True", "vanilla": "Deku Shield"}},
+                },
+            ],
+        }
+    )
+    logic = tracker(world, Settings(shuffle=("Chest",), cheap_deku_shield=True))
+    flags = {SENDOFF: False, "IsGet.Weapon_Shield_Deku": False}
+    for rupees in (9, 10):
+        saved = stock("Weapon_Shield_Deku", 0) | {RUPEES: rupees}
+        chest = rows(report(logic, {"Forest": ["Chest"]}, flags, saved))["Chest"]
+        assert chest["in_logic"] == OPEN
+        if rupees == 9:
+            assert chest["after_steps"] == {age: [LESSON] for age in OPEN}
+        else:
+            assert "after_steps" not in chest
 
 
 def test_a_night_only_silver_puzzle_is_recomputed_with_the_same_stick_restock():
