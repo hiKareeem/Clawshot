@@ -48,6 +48,31 @@ def test_market_bridge_has_no_opening_hours(market_world, age, time):
         assert crossing.rule({}, age, time), (source, target, age, time)
 
 
+@pytest.mark.parametrize("time", [DAY, NIGHT])
+def test_castle_crossings_have_no_opening_hours(market_world, time):
+    # Check the edges before a visit to Ganon's grounds can supply night and mask a time restriction.
+    def crossing(source, target):
+        (edge,) = (edge for edge in market_world.regions[source].exits if edge.target == target)
+        return edge.rule
+
+    back = crossing("Castle Grounds", "Market")
+    assert back({}, CHILD, time)
+    assert back({}, ADULT, time)
+    assert crossing("Ganons Castle Ledge", "Ganons Castle Lobby")({}, ADULT, time)
+    rock = crossing("Ganons Castle Grounds", "OGC Great Fairy Fountain")
+    assert not rock({"Progressive Strength Upgrade": 2}, ADULT, time)
+    assert rock({"Progressive Strength Upgrade": 3}, ADULT, time)
+    assert not rock({"Progressive Strength Upgrade": 3}, CHILD, time)
+
+
+def test_castle_approach_still_supplies_night_without_opening_the_bridge(market_world):
+    search = Search(replace(market_world, start="Castle Grounds", start_tod=DAY))
+    search.update()
+    assert search.reached[ADULT]["Ganons Castle Grounds"] == NIGHT
+    assert not search.can_reach("Ganons Castle Grounds", CHILD)
+    assert not search.can_reach("Ganons Castle Ledge", ADULT)
+
+
 @pytest.mark.parametrize("age", [CHILD, ADULT])
 @pytest.mark.parametrize("history", HISTORIES)
 def test_time_flows_needs_both_saved_clock_flags(worlds, history, age):

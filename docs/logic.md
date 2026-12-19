@@ -529,6 +529,12 @@ and no opening scene played; the saved state confirmed the two Stones and closed
 shuffled reward and a medallion-count bridge below/at its count also passed. These are bounded checks, not a
 complete reward-shuffled playthrough. Other completion gates stay native; see [reward settings](settings.md#dungeon-rewards-and-ganons-castle-bridge).
 
+Link doesn't need to wait for night to return from the castle grounds to the Market, lift the rock
+outside the Great Fairy's fountain with the Golden Gauntlets, or enter Ganon's Castle from the ledge.
+The Rainbow Bridge still controls access to the ledge. The search still treats arrival on Ganon's
+grounds as night. These [route rules](../plans/rounds/r32-castle-clocks.md) come from reading the
+game files, not a daytime playthrough.
+
 The Light Arrows scene (LACS) and vanilla bridge follow completion of the Shadow and Spirit awakenings,
 not owned medallions, including with default settings. The six trials and finale still require usable Light Arrows.
 In new seeds, the first Forest Temple exit and first Prelude of Light lesson no longer roll back a later sages'
