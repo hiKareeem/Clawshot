@@ -326,6 +326,7 @@ def make_seed(
         equipment,
         king_zora,
         lacs_guard,
+        market_bridge,
         master_sword,
         mido_schedule,
         reward_bridge,
@@ -338,6 +339,7 @@ def make_seed(
 
     changes += (
         door.changes(out.placements, mode=settings.door_of_time, dungeon_rewards=settings.dungeon_rewards),
+        market_bridge.changes(),
         start_items.changes(settings),
         bombs.changes(enabled=world.settings.get("bombs_without_bracelet", False)),
         story_gates.changes(romfs),

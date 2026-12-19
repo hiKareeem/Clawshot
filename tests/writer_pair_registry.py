@@ -39,7 +39,14 @@ FILES = {
     "Banc/HyruleField/HyruleField_Adult_Dynamic.bcett.byml.zs": ("chests", "longshot_vines", "rupees"),
     "Banc/HyruleField/HyruleField_Adult_Static.bcett.byml.zs": ("chests", "freestanding", "tokens"),
     "Banc/HyruleField/HyruleField_Child_Dynamic.bcett.byml.zs": ("chests", "longshot_vines", "rupees"),
-    "Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs": ("chests", "freestanding", "rupees", "tokens", "talon"),
+    "Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs": (
+        "chests",
+        "freestanding",
+        "rupees",
+        "tokens",
+        "market_bridge",
+        "talon",
+    ),
     "Banc/IceCavern/IceCavern_Static.bcett.byml.zs": ("chests", "tokens"),
     "Banc/InsideJabuJabuBelly/InsideJabuJabuBelly_Static.bcett.byml.zs": ("drops", "chests", "tokens"),
     "Banc/InsideTheDekuTree/InsideTheDekuTree_Static.bcett.byml.zs": ("drops", "chests", "tokens"),
@@ -443,7 +450,14 @@ BASELINE_TESTS = {
     ): "tests/test_pickup_builder.py::test_build_composes_with_the_song_step_and_leaves_static_to_it",
 }
 
+_FIELD_WRITERS = "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit"
+
 COMPOSITION_TESTS = {
+    ("chests", "market_bridge"): _FIELD_WRITERS,
+    ("freestanding", "market_bridge"): _FIELD_WRITERS,
+    ("market_bridge", "rupees"): _FIELD_WRITERS,
+    ("market_bridge", "talon"): _FIELD_WRITERS,
+    ("market_bridge", "tokens"): _FIELD_WRITERS,
     (
         "bags",
         "pedestal_window",
@@ -2270,6 +2284,7 @@ PRODUCER_CALLS = {
     "keys.changes": 1,
     "king_zora.changes": 1,
     "lacs_guard.changes": 1,
+    "market_bridge.changes": 1,
     "master_sword.changes": 1,
     "master_sword_get.build": 1,
     "mido_schedule.build": 1,
@@ -2385,6 +2400,7 @@ PRODUCER_WRITERS = {
     "keys.changes": ("keys",),
     "king_zora.changes": ("king_zora",),
     "lacs_guard.changes": ("lacs_guard",),
+    "market_bridge.changes": ("market_bridge",),
     "master_sword.changes": ("master_sword",),
     "master_sword_get.build": ("master_sword_get",),
     "mido_schedule.build": ("mido_schedule",),
@@ -2511,6 +2527,10 @@ DERIVED_FILES = {
 # Explicit peer lists prevent a new writer from inheriting an old witness silently.
 # A sole direct writer has no peers; derived output names its actual finalizer.
 FILE_COMPOSITION_TESTS = {
+    ("market_bridge", "Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs"): (
+        ("chests", "freestanding", "rupees", "tokens", "talon"),
+        (_FIELD_WRITERS,),
+    ),
     ("pedestal_window", "Event/EventFlow/GetPouchContent.bfevfl.zs"): (
         (
             "custom_items",
