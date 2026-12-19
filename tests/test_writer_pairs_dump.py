@@ -1016,6 +1016,7 @@ def test_banc_writers_preserve_every_other_actors_native_edit(romfs, native_cens
             "Rupees (20)",
             prize.vanilla_item,
             "Obj_Rupee_Red",
+            None,
             kept_event=events[tcg.EVENT],
         )
     )
