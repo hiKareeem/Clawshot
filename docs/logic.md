@@ -561,6 +561,18 @@ requires Dodongo's completion and available night. Sources: `remake/child_hyrule
 Tests confirmed Saria before Darunia and the Step03 escape/reload controls on Longshot on
 2026-11-13; Bombchu Shop's entrance correction remains native-data evidence.
 
+**Child Market night exit and the raised drawbridge.**
+
+Child Link can leave the Market for Hyrule Field at night when Zelda's escape is not pending.
+The remake exit rule removes the inherited daytime restriction; it does not change shop hours,
+the real drawbridge or Zelda's escape. The route search does not model the temporary story closure.
+
+**Known issue, already present in 0.3.14:** with Zelda's escape pending and the drawbridge up,
+a child who uses the Prelude of Light to warp into town cannot walk out, even after reloading.
+If the bridge is up, don't use Prelude to get into town. See Zelda flee from the Hyrule Field side
+first. Keep a separate save outside. This does not show a seed forces that arrival, and the
+night-exit rule does not repair the story bridge.
+
 **Richard and Cojiro.** In new seeds, Richard can be found at night once the world clock has started.
 Neither Zelda's Letter nor opening the Kakariko mountain gate is required. Richard's quest enables the owner's
 normal search schedule and the roaming dog without opening the mountain gate. For the first reward,

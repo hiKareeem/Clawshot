@@ -126,9 +126,15 @@ only. Some checks stay unchanged pending in-game tests; the evidence and limits 
 rules are still being checked. Every generated seed must pass the logic search before it is written;
 that proves the model, not that every route has been verified in the game.
 
+**Seed compatibility.** Reusing the same settings string and seed number makes a different seed
+than 0.3.14, on every preset. All 500 compared seeds changed, as did all 300 with paired dungeon
+entrances. None was refused, and the location names in logic stayed the same. To recreate an older
+seed, use the version that made it. Keep an existing seed's original files and saves; do not replace
+its mod with newly generated output.
+
 | Feature | Current evidence and limits |
 |---|---|
-| Chests | Changed chest rewards work in game. 178 of 184 ordinary chests plus the Treasure Chest Game's first prize: 179 shuffled chest checks. Duplicate/failure copies and repeat rewards stay unchanged. Includes the played Field/Lake routes, four-torch Lake grotto, Valley grottos, Fortress underground, Fountain scarecrow and Well hidden-hole routes; the Well conservatively requires the Lens. Logic requires child Link at night, the Lens, magic and 10 rupees for the Treasure Chest Game; its preview and owner still say Piece of Heart. A Boomerang prize was used and kept after reload on Longshot 4.1.0. On Longshot 4.1.0 a Giant Wallet, double magic, a first Bomb Bag and the Slingshot (with the Bullet Bag (50) kept) were each also received here once; other upgrades, strength included, were not tried, and every other prize rests on reading game files. The repeat payout is unplayed. Its ten room boxes and later red-rupee prize stay native. [Scope and destination limits](docs/settings.md#what-enters-the-shuffle). |
+| Chests | Changed chest rewards work in game. 178 of 184 ordinary chests plus the Treasure Chest Game's first prize: 179 shuffled chest checks. Duplicate/failure copies and repeat rewards stay unchanged. Includes the played Field/Lake routes, four-torch Lake grotto, Valley grottos, Fortress underground, Fountain scarecrow and Well hidden-hole routes; the Well conservatively requires the Lens. Logic requires child Link at night, the Lens, magic and 10 rupees for the Treasure Chest Game; its preview and owner still say Piece of Heart. A Boomerang prize was used and kept after reload on Longshot 4.1.0. On Longshot 4.1.0 a Giant Wallet, double magic, a first Bomb Bag and the Slingshot (with the Bullet Bag (50) kept) were each also received here once and kept after saving and reloading. The Slingshot was not fired. Other upgrade rewards have not all been tried here; untried prizes rest on reading game files, not play at this chest. The repeat payout is unplayed. Its ten room boxes and later red-rupee prize stay native. [Scope and destination limits](docs/settings.md#what-enters-the-shuffle). |
 | Shops | Shuffled native shop items and purchases work in game. Arbitrary major items cannot use a stand-in shelf display. |
 | NPC gifts and songs | Gift swaps and Great Fairy once-only rewards work in game, as does the Kokiri shopkeeper's extended gift window. All seven frog checks have passed their in-game experiment. The adult Rolling Goron's and King Zora's tunic gifts are shuffled too; each gave its shuffled item once in game. Not every gift or item combination has been played. |
 | One-time Business Scrubs | Four kinds of one-time sale are shuffled. With Scrub shuffle, [Fixed fee](docs/settings.md#shops-and-scrub-prices) also applies to the scrub summoned by a Scrub Business Seed, without shuffling its stock. The adult Mirror Shield purchase that previously froze now finishes. Not every sale or item/age combination has been played. |
@@ -141,6 +147,8 @@ that proves the model, not that every route has been verified in the game.
 | Free time travel | Off by default. Early adult return, the Prelude scene and the corrected first adult arrival have passed in-game checks. |
 | Starting inventory | Experimental starting item choices; optional extra hearts and full wallet, all empty/off by default and for New Game only. Starting copies leave the pool as junk; unsafe choices are refused. One broad New Game start passed on Longshot 3.0.0 (2026-11-21): its items, songs, 6 hearts and 500 rupees worked, Impa's and the Windmill's lessons still played, the Ocarina of Time stayed equipped, and the Master Sword pull and pause maps worked. Other choices are not individually played. [Settings](docs/settings.md#starting-inventory-experimental). |
 | Master Sword shuffle | Experimental, default off; requires Chest shuffle and free time travel. The sword goes to a chest; the pedestal still changes age. [Settings and played evidence](docs/settings.md#master-sword-shuffle). |
+
+Progressive Strength has not been tried at the Treasure Chest Game's first prize yet. <!-- STRENGTH-ROW-50 -->
 
 With Gift and Token shuffle (Token is off in both presets), played bottle, Double Defense, Echo Gem and gold-rupee
 rewards may also reach Skulltulas. With Gift shuffle, eight gift items may also be found in chests: Light Arrows,
@@ -455,6 +463,13 @@ Later human checks on Longshot 4.0.0 covered four fountains as listed above; the
 older automated visits into hand play or qualify Zora's Fountain, Desert Colossus or every reward.
 
 ### Known issues
+
+- **Prelude into town with the drawbridge up.** This known issue already affects 0.3.14.
+  With Zelda's escape pending and the drawbridge up, a child who uses the Prelude of Light to warp
+  into town cannot walk out, even after reloading. If the bridge is up, don't use Prelude to get
+  into town. See Zelda flee from the Hyrule Field side first. Keep a separate save outside.
+  Counting the Market's night exit in logic does not lower the story bridge.
+  [Market and Prelude advice](docs/settings.md#market-at-night-and-prelude).
 
 - **Mido on the path after Gohma.** With **Shorten the Great Deku Tree's story after Gohma (experimental)**
   on, a short fade replaces the path conversation with Mido, Saria and Navi; this was played on
