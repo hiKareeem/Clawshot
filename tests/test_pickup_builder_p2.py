@@ -438,5 +438,6 @@ def test_a_held_gift_item_may_also_go_to_the_floor_kinds_admitting_it():
     assert allowed(world, settings, "Rupee", held_item) and allowed(world, settings, "NPC", held_item)
     assert not allowed(world, settings, "Freestanding", held_item)
     assert not allowed(world, settings, "Rupee", other)
-    assert gifts.floor_kinds()[held_item] == FLOOR  # the project's table
-    assert gifts.floor_kinds()["Archipelago Item"] == FLOOR  # "Gift" is no location type
+    floor = gifts.floor_kinds(("Chest", "NPC"))
+    assert floor[held_item] == FLOOR  # Older holds keep even inactive kinds in saved settings.
+    assert floor["Archipelago Item"] == FLOOR  # "Gift" is no location type

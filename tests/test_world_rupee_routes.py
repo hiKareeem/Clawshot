@@ -236,6 +236,9 @@ def test_every_source_on_every_surface_admits_the_full_authorized_palette(world,
         "Deku Stick (1)",
         "Deku Nut Capacity",
         "Deku Stick Capacity",
+        # plan task 13 (13.3): the bottles, the rows of WP35
+        "Bottle",
+        "Bottle with Milk",
         "Nothing",
         "Archipelago Item",
     }

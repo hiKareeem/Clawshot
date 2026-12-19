@@ -840,8 +840,16 @@ Selecting the option without admitted sources refuses output, never silently shu
 Setup supplies the full admitted palette before placement: native floor hearts, shields and rupee colours,
 the Boomerang, Megaton Hammer and both ocarinas. Songs need **Gifts and songs** on and **Song placement** set to **Anywhere supported**.
 The fifteen additional rewards are: boots, Mirror Shield, Kokiri and Biggoron Swords, Lenses of Truth, Echo Gem, the three
-spells, Gift of Halved Damage, Ice and Light Arrows, and both tunics. Generated bodies use the pick-up button; the
-tunics retain native touch actors. Supplied Nothing/foreign placements use custom letter bodies and
+spells, Gift of Halved Damage, Ice and Light Arrows, and both tunics. Boss hearts and loose Heart Pieces
+require the pick-up button even for tunics. At loose rupee spots, walk into the reward or fetch it.
+Repeat ammo can show just the count or another item card. Skulltulas keep the full pickup to finish the check.
+
+With **Gifts and songs**, three empty bottles and a bottle of milk can move to any of those three floor
+kinds you shuffle. Ruto's Letter stays separate. Logic can require a bottle, not a sixth bottle. Picking up
+an extra one with all five slots owned spends the spot without giving another bottle. The tracker follows
+the spot, not the contents of your inventory. [Played examples and limits](../plans/rounds/r31-pr51.md).
+
+Supplied Nothing/foreign placements use custom letter bodies and
 location-specific text; the solo fill never places them. See the [full palette](settings.md#what-enters-the-shuffle)
 and [development plays and inferences](../plans/world-pickups.md#played-rows). Source/body-family admission and
 per-item evidence are distinct; neither is every-pair play proof.

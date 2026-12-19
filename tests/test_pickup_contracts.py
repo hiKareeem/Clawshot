@@ -3,7 +3,7 @@
 Every ``[location_types.<Kind>]`` of ``data/world_pickups.toml`` states how a pickup there is collected (``button``,
 ``touch`` or ``event``) and whether the Boomerang and the Hookshot can fetch it; no item entry and no builder option
 names a collection behaviour. A generated item gets one actor per contract (its collection fields live in its pack
-and rows): touch is the three pouch fields of ``tokens.POLICY`` on the pickup's own pouch member (run WP19, row P1),
+and rows): touch is the two pouch fields ``pickup_builder.TOUCH_FIELDS`` (W67) on the pickup's own pouch member,
 no fetch an empty ``LiftableRef`` as the game's heart piece writes it. Synthetic packs, rows and sources built in code
 (hard rule 1).
 """
@@ -239,7 +239,7 @@ def test_a_pickup_written_for_a_location_type_carries_its_contract_whatever_the_
     pickup, members = build(builder, contract)
     assert pickup_builder.collection(members, pickup) == contract
     pouch = own_pouch(members, pickup)
-    for key, value in tokens.POLICY.items():  # touch: the three pouch fields on the pickup's own member (WP19 P1)
+    for key, value in pickup_builder.TOUCH_FIELDS.items():  # touch: its pouch fields on the pickup's own member
         assert (pouch.get(key) == value) is (contract.collect == "touch"), (key, pouch)
     lift = components(members, pickup).get("LiftableRef")
     assert lift == ("?" + LIFT if contract.fetch else "")  # W51: no fetch empties it, at the pickup's own level
@@ -277,13 +277,62 @@ def test_an_items_pickups_differ_only_in_their_contracts_fields(builder, contrac
                 "?" + pickup_builder.sender_member(plain) if contract.collect == "touch" else sender[1]
             )
         elif key == pouch:  # the grant and the get the same; only the touch fields differ
-            for field in tokens.POLICY:
+            for field in pickup_builder.TOUCH_FIELDS:
                 if contract.collect == "touch":
                     assert tree.pop(field) is True
                 assert field not in expected
         assert byml.same(tree, expected), key
         if key not in (param, pouch, songs.elink_member(plain), getitem.animation_member(plain)):
             assert data == base[key], key  # every other member byte-identical
+
+
+# Plan 13.6 (W67, BBender, 2026-12-10): the touch contract is the trigger and the project rule that a check can always
+# be collected; what plays when an item is picked up again is the item's own.
+W67_TOUCH = {"DefaultAutoGet": True, "IsPlayGetEventPouchMax": True}
+REPEATED_GET = "PlayGetEventManyTimes"
+
+
+def test_the_touch_fields_are_the_trigger_and_the_full_pouch_rule_only():
+    assert pickup_builder.TOUCH_FIELDS == W67_TOUCH
+    assert REPEATED_GET not in pickup_builder.TOUCH_FIELDS
+    # the token writer keeps the repeated get: its source closes through a get event only (run WP35, probe WP37)
+    assert tokens.POLICY == {**W67_TOUCH, REPEATED_GET: True}
+
+
+@pytest.mark.parametrize("builder", list(BUILDER_TYPES))
+def test_a_touch_pickup_writes_no_repeated_get_whatever_the_item(builder):
+    pickup, members = build(builder, TOUCH_FETCH)
+    own = own_pouch(members, pickup)
+    assert {key: own.get(key) for key in W67_TOUCH} == W67_TOUCH, own
+    assert REPEATED_GET not in own, own
+    button = own_pouch(*reversed(build(builder, PLAIN)))
+    assert not set(button) & {REPEATED_GET, "IsPlayGetEventPouchMax"}, button  # a button pickup writes neither
+
+
+@pytest.mark.parametrize("value", [True, None], ids=["set by the item", "not set by the item"])
+def test_an_items_own_repeated_get_stands_at_a_touch_spot(value):
+    """Where the item's own pouch chain sets PlayGetEventManyTimes (the bottles do) the touch pickup inherits it; where
+    it does not, the pickup has none. Either way the pickup's own member does not name the field."""
+    actor, item, arrow = BUILDER_TYPES["item"]
+    native = item()
+    pouch = actor_packs.reference(actor_packs.closure([native], actor).components["PouchContentRef"])
+    tree = byml.read(native[pouch])
+    tree.pop(REPEATED_GET, None)
+    if value is not None:
+        tree[REPEATED_GET] = value
+    native[pouch] = byml.write(tree)
+    file = pickup_builder.pickup_pack(
+        actor,
+        arrow=sarc.write(with_lift(arrow())),
+        item_pack=sarc.write(native),
+        contract=TOUCH_FETCH,
+        catch_donor=CATCH,
+    )
+    pickup, members = pickup_builder.pickup_name(actor, TOUCH_FETCH), sarc.read(file.data)
+    assert REPEATED_GET not in own_pouch(members, pickup)
+    effective = actor_packs.resolve_node([members], songs.pouch_member(pickup), builtin=tokens.POUCH_DEFAULT)
+    assert effective.get(REPEATED_GET) is value
+    assert {key: effective.get(key) for key in W67_TOUCH} == W67_TOUCH
 
 
 def test_a_button_pickup_whose_item_pouch_already_sets_auto_get_writes_it_false():
@@ -618,7 +667,7 @@ def test_a_heart_variant_at_a_rupee_spot_is_collected_by_touch_can_be_fetched_an
     members = variant(HEART_PIECE, native, TOUCH_FETCH)
     assert pickup_builder.collection(members, name) == TOUCH_FETCH
     pouch = own_pouch(members, name)
-    assert {key: pouch[key] for key in tokens.POLICY} == dict(tokens.POLICY)  # the three touch fields (WP19 P1)
+    assert {key: pouch[key] for key in pickup_builder.TOUCH_FIELDS} == pickup_builder.TOUCH_FIELDS  # W67
     assert pouch["PouchActor"] == actor_packs.work_path(actor_packs.actor_member(HEART_PIECE))  # one grant, its own
     assert byml.same(pickup_builder.pouch_get_type(members, name), MEDIUM)  # its own get kept (point to confirm)
     assert components(members, name)["LiftableRef"] == "?" + LIFT  # fetchable: the arrow body's lift

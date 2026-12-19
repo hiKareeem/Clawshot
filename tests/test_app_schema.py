@@ -57,6 +57,19 @@ def test_setting_and_choice_help_fit_the_app():
             assert len(text) <= 400, (setting, choice, len(text))
 
 
+def test_floor_help_explains_bottle_sources_and_does_not_promise_a_popup_on_repeats():
+    shuffle = next(row for row in schema() if row["key"] == "shuffle")
+    tips = {option["value"]: option["help"] for option in shuffle["options"]}
+    assert "empty bottles" in tips["Gift"].lower() and "milk" in tips["Gift"]
+    for kind in ("BossHeart", "Freestanding", "Rupee"):
+        assert "Gifts and songs" in tips[kind] and "bottle" in tips[kind]
+    for kind in ("BossHeart", "Freestanding"):
+        assert "pick-up button" in tips[kind]
+    assert "walk into" in tips["Rupee"].lower() and "Boomerang" in tips["Rupee"]
+    assert "count or another item card" in tips["Rupee"]
+    assert "full pickup even for repeats" in tips["Token"]
+
+
 def test_effective_gift_string_can_be_loaded_back_into_player_controls():
     effective = Settings(shuffle=("Chest", *GIFT_TYPES))
     restored = validate(text=effective.to_string())

@@ -1825,7 +1825,7 @@ def seed_setup(
         chest_actors,
         songs=settings.songs,
         token_shuffle=token_policy.SHUFFLE in settings.shuffle,
-        floor_kinds=floor_kinds(),
+        floor_kinds=floor_kinds(settings.shuffle),
     )
     if trade_checks:
         trade_items = set(trade_policy.sources(settings.shuffle_trade_items).values())
@@ -1893,13 +1893,20 @@ def seed_setup(
     return restrict_spec(spec, shuffled, check_steps(census, definitions)), settings, step
 
 
-def floor_kinds() -> dict[str, tuple[str, ...]]:
-    """Logic item -> the floor location types the compatibility table admits it at (never the table's ``Gift``,
-    which is no location type)."""
+def floor_kinds(shuffle: Sequence[str]) -> dict[str, tuple[str, ...]]:
+    """Floor destinations for held gifts. ``Gift`` itself is not a location type.
+
+    Holds are part of the saved settings string. Keep older items' lists intact, but don't add
+    new bottle destinations to seeds that don't shuffle those spots.
+    """
     from clawshot.patch import custom_items, pickup_table
 
     return {
-        item: tuple(kind for kind in entry.kinds() if kind != custom_items.GIFT_KIND)
+        item: tuple(
+            kind
+            for kind in entry.kinds()
+            if kind != custom_items.GIFT_KIND and (entry.grant != "bottle" or kind in shuffle)
+        )
         for item, entry in pickup_table.table().items.items()
     }
 
@@ -1921,8 +1928,7 @@ def held_items(
     Scoped records add only their named destination kinds to existing Gift/Token eligibility.
     Unscoped records retain the existing item-type hold release.
     Independently played Token rewards may also use Skulltulas; this does not certify their chest path.
-    A held item may also go to the floor location types the compatibility table admits it at
-    (``floor_kinds``: :func:`floor_kinds`): each is a played row of its world pickup (world-pickups, plan 10.6).
+    Floor destinations come from :func:`floor_kinds`; the table distinguishes played pairs from inferences.
     """
     out = {}
     for item in items:
