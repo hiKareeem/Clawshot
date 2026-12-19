@@ -191,7 +191,8 @@ after collection or with spoilers on. A Boomerang was obtained, used and kept af
 Longshot 4.1.0. The repeat game refused another entry, so its payout was not played; the two
 quick-select sorts were not reported separately. On Longshot 4.1.0 a Giant Wallet, double magic,
 a first Bomb Bag and the Slingshot (with the Bullet Bag (50) kept) were each also received here once.
-Each was kept after saving and reloading. The Slingshot was not fired.
+The Bomb Bag and the Slingshot were kept after saving and reloading; a reload was not reported
+for the wallet or the magic. The Slingshot was not fired.
 Untried prizes here rest on reading game files, not play at this chest.
 Songs, ocarinas, spells, Ice Arrows and Light Arrows can appear
 when the chosen settings already let them shuffle. The Lens cannot be its own prize in a
@@ -201,8 +202,8 @@ strength, scales, wallets, Bomb Bags, Bow/quivers, Slingshot/bullet bags and mag
 Defaults and Recommended cannot put Hookshot/Longshot, strength upgrades or Bow/quivers here:
 every copy is kept on the adult side, and this shop is child-only. **Free time travel** removes
 that placement restriction. The usable-Lens rule still needs magic before this prize.
-Of these, one wallet, one magic meter, one Bomb Bag and the Slingshot were received at this chest
-and kept after saving and reloading. The Slingshot was not fired. Other upgrades have not all been tried here.
+Of these, one wallet, one magic meter, one Bomb Bag and the Slingshot were received at this chest;
+the Bomb Bag and the Slingshot were kept after saving and reloading. The Slingshot was not fired. Other upgrades have not all been tried here.
 Progressive Strength was also received at the Treasure Chest Game's first prize, once: with the Silver Gauntlets already owned and no Goron Bracelet, the child got the Goron Bracelet, the Silver Gauntlets stayed, and both were still there after saving and reloading. Lifting with it was not tried there.
 The separate [progressive-prize record](../plans/rounds/r31-tcg-progressives.md) lists what was played.
 Dungeon keys or key rings, boss keys, maps, compasses and Fortress jail keys remain held here:
