@@ -19,6 +19,7 @@ from clawshot.census.ootr import OOTR_COMMIT, Match, shops, spots
 from clawshot.census.scan import GOLD_SKULLTULA, HEART_CONTAINER, SHOP_SLOT, Location
 
 LOCATIONS_TOML = Path(__file__).resolve().parents[1] / "data" / "locations.toml"
+NON_CHECKS_TOML = LOCATIONS_TOML.with_name("non_checks.toml")
 FIELDS = ("id", "kind", "area", "name", "vanilla_item", "oot_randomizer_name")
 
 HEADER = f"""\
@@ -68,6 +69,17 @@ def loads(text: str) -> list[Definition]:
 
 def load(path: str | Path = LOCATIONS_TOML) -> list[Definition]:
     return loads(Path(path).read_text(encoding="utf-8"))
+
+
+def non_check_names() -> frozenset[str]:
+    """Bundled world keys that are neither pending checks nor choices for new exclusions.
+
+    Unlinked actors and refill events have no location name to hide. This is a reporting
+    classification, not a reason to remove a source of items from the logic world.
+    """
+    with NON_CHECKS_TOML.open("rb") as stream:
+        data = tomllib.load(stream)
+    return frozenset(data["world"]).union(name for name in data["repeat_scrubs"].values() if name)
 
 
 def _quote(s: str) -> str:

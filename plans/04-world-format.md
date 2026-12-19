@@ -126,12 +126,13 @@ match those counts. Which N64 doors are gone is not known, so a rule's count is 
 the remake's locked doors are N64 doors, no door needs more keys than OoT Randomizer's worst-order count or more
 than the dungeon holds, so the cap never asks for fewer keys than a door needs.
 
-`tests/test_world_census.py` holds the world to the census: every location of a type the census covers (`Chest`,
-`BossHeart`, `Scrub`, `GrottoScrub`, `Shop`, `MaskShop`, `GS Token`, `Collectable`) is linked from a census
-definition of the matching kind and area (`Location.area`), or is `n64_only`; the rest are *pending*. The test
-prints the pending list and fails when it grows past `MAX_PENDING`. Other types are skipped by type: freestanding
-rupees and hearts, pots, crates, beehives, wonder items, rupee towers, silver rupees (no census kind), and NPC,
-cutscene, song and boss-reward gifts (event flows).
+`tests/test_world_census.py` checks every link’s kind and area, even for a duplicate or a loan.
+For the types in `COVERED`, an unlinked world key is *pending* unless it is `n64_only` or listed
+in [non_checks.toml](../src/clawshot/data/non_checks.toml). The report fails above `MAX_PENDING`.
+The register distinguishes world names, repeat actors by Hash and translated refill labels.
+Only world keys (including confirmed repeat-seller matches) are subtracted from the pending and
+exclusion lists. Subtract these same keys when auditing `keep_vanilla` for future work.
+Never use the register to delete a rule, change a placement or reject an older settings string.
 
 ### Fixed or progressive items
 

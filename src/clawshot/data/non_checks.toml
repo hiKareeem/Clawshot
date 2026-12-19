@@ -1,0 +1,74 @@
+# Not independent, one-time item checks. Inventory for the app and the census backlog, NOT a fill filter.
+# Keep the original locations, actors and supply events: logic, old settings and saves still use them.
+# Evidence and counting units: plans/rounds/r32-retire-non-checks.md.
+
+# The later red-rupee chest has a census Hash but no world key. Never the first-win chest.
+repeat_prize = "6781536951709667179"
+
+[world]
+# Remake overrides, extra_*.toml: only the canonical copy or successful first prize counts.
+"Gerudo Valley Chest (TBox_Rupee_Red) [Child]" = "duplicate"
+"Goron City Chest (TBox_Rupee_Green)" = "failure"
+"Graveyard Chest (TBox_Rupee_Red)" = "repeat"
+"Graveyard Chest (TBox_Rupee_Blue)" = "repeat"
+"Kakariko Village Chest (TBox_Rupee_Purple) [Adult]" = "duplicate"
+"Kokiri Forest Chest (TBox_Rupee_Purple)" = "duplicate"
+
+# D17: room choices and the starting key last only for the current game.
+"Market Treasure Chest Game Room 1 Bottom" = "session"
+"Market Treasure Chest Game Room 1 Top" = "session"
+"Market Treasure Chest Game Room 2 Bottom" = "session"
+"Market Treasure Chest Game Room 2 Top" = "session"
+"Market Treasure Chest Game Room 3 Bottom" = "session"
+"Market Treasure Chest Game Room 3 Top" = "session"
+"Market Treasure Chest Game Room 4 Bottom" = "session"
+"Market Treasure Chest Game Room 4 Top" = "session"
+"Market Treasure Chest Game Room 5 Bottom" = "session"
+"Market Treasure Chest Game Room 5 Top" = "session"
+"Market Treasure Chest Game Salesman" = "session"
+
+# D10: these imported Ice Trap names have no item in the remake.
+"Spirit Temple First Mirror Left Chest" = "trap"
+"Gerudo Training Ground Heavy Block Fourth Chest" = "trap"
+"Ganons Castle Water Trial Left Chest" = "trap"
+"Ganons Castle Light Trial First Right Chest" = "trap"
+"Ganons Castle Light Trial Second Left Chest" = "trap"
+"Ganons Castle Light Trial Third Right Chest" = "trap"
+
+# The eight MaskShop loans are not ordinary shop sales.
+"Market Mask Shop Item 1" = "loan"
+"Market Mask Shop Item 2" = "loan"
+"Market Mask Shop Item 3" = "loan"
+"Market Mask Shop Item 4" = "loan"
+"Market Mask Shop Item 5" = "loan"
+"Market Mask Shop Item 6" = "loan"
+"Market Mask Shop Item 7" = "loan"
+"Market Mask Shop Item 8" = "loan"
+
+# Hash -> world name, or empty if there is no confirmed match. Room 7 is the only seller in
+# Dodongo's Cavern (remake/child_dodongos_cavern.toml). Both theater variants share one key.
+# Do not infer identities from the stock or the order of the actors. See r6-tokens.md:22–42.
+[repeat_scrubs]
+"15945446340598299551" = ""  # Bottom Of The Well Room 1 Scrub (Item_Bottle_GreenPotion)
+"8721287453021850502" = ""  # Shadow Temple Room 9 Scrub (Item_Bottle_GreenPotion)
+"7388739057158296701" = "Dodongos Cavern Deku Scrub Side Room Near Dodongos"  # Dodongo Cavern Room 7 Scrub
+"9496373148524757782" = "Jabu Jabus Belly Deku Scrub"
+"12901354557574090016" = ""  # Hyrule Field Scrub (Shop_DekuSeedBundle_02)
+"16672855544778411393" = ""  # Hyrule Field Scrub (Shop_BombBundle_01)
+"17418042722045679657" = ""  # Hyrule Field Scrub (Shop_DekuNutBundle_01)
+"2214083465643671502" = "LW Deku Scrub Grotto Rear"
+"14619830301496284497" = ""  # Lost Wood Scrub (Shop_ArrowBundle_01)
+"2569517939889411425" = "LW Deku Scrub Near Deku Theater Left"
+"11385057993574159532" = "LW Deku Scrub Near Deku Theater Right"  # LW Deku Scrub Near Deku Theater Right [heart]
+"15048088372638595204" = "LW Deku Scrub Near Deku Theater Right"  # LW Deku Scrub Near Deku Theater Right [potion]
+
+# Imported Drop labels grouped by the supply they unlock. Not location names. This classifies
+# the refill, not a Great Fairy gift, shop purchase or any container that produces it.
+[refills]
+Fairy = [
+    "Gossip Stone Fairy", "Bean Plant Fairy", "Butterfly Fairy", "Fairy Pond",
+    "Fairy Pot", "Free Fairies", "Wall Fairy",
+]
+Bugs = ["Bug Shrub", "Bug Rock", "Wandering Bugs"]
+Fish = ["Lone Fish", "Fish Group"]
+"Blue Fire" = ["Blue Fire"]
