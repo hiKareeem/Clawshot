@@ -569,6 +569,9 @@ counts the house at night once he can come home, but his Cucco game is daytime o
 [The early refusal was played; the hours are from recollection](../plans/rounds/r32-day-night-doors.md).
 Defaults and Recommended ignore hours, not age or the castle route.
 
+**Market back alley.** Child Link can enter [both ordinary houses by day or night](../plans/rounds/r32-day-night-doors.md).
+The doors don't require the clock to have started. Richard's quest and the Bombchu Shop still need night.
+
 **Child Market night exit and the raised drawbridge.**
 
 Child Link can leave the Market for Hyrule Field at night when Zelda's escape is not pending.

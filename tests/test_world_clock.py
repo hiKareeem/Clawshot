@@ -111,6 +111,15 @@ def test_backyard_fence_is_not_the_second_cucco_glide(market_world, time):
 
 
 @pytest.mark.parametrize("time", [DAY, NIGHT])
+def test_market_alley_houses_open_without_waiting_for_the_clock(market_world, time):
+    for house in ("Market Man in Green House", "Market Dog Lady House"):
+        door = _door_rule(market_world, "Market Back Alley", house)
+        assert door({}, CHILD, time), house
+        assert door({"Time Flows": 1}, CHILD, time), house
+    assert not market_world.locations["Market Lost Dog"].rule({}, CHILD, time)
+
+
+@pytest.mark.parametrize("time", [DAY, NIGHT])
 def test_potion_shops_keep_their_own_ages_and_daytime_hours(market_world, time):
     daytime = time == DAY or not market_world.settings["ensure_tod_access"]
     front = _door_rule(market_world, "Kakariko Village", "Kak Potion Shop Front")
