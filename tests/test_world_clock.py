@@ -138,6 +138,22 @@ def test_talons_door_needs_the_castle_route_but_only_his_game_needs_day(market_w
     assert not game(counts, ADULT, time)
 
 
+def test_child_trade_opens_talons_door_at_night_but_not_his_game():
+    settings = Settings(shuffle=GIFTS, shuffle_trade_items="child", forest="open", logic={"ensure_tod_access": True})
+    _, world = prepare(load_spec(), settings)
+    door = _door_rule(world, "Lon Lon Ranch", "LLR Talons House")
+    game = world.locations["LLR Talons Chickens"].rule
+    for item in ("Chicken", "Weird Egg", "Zeldas Letter"):
+        search = Search.child_only(world, [item])
+        assert search.can_reach("Hyrule Castle Grounds", CHILD)
+        counts = search.inventory(CHILD)
+        assert not counts.get("Suns Song")
+        assert door(counts, CHILD, NIGHT) is (item == "Chicken"), item
+        assert not game(counts, CHILD, NIGHT), item
+        assert door(counts, CHILD, DAY) is (item == "Chicken"), item
+        assert game(counts, CHILD, DAY) is (item == "Chicken"), item
+
+
 @pytest.fixture(scope="module")
 def song_clock():
     spec = load_spec()
