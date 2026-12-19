@@ -61,10 +61,47 @@ def test_named_settings_restart_and_startup_recommended_are_independent(tmp_path
             "added": [],
             "missing": [],
             "notice": "",
-            "details": ["Logic overrides: Free time travel: Off."],
+            "details": [],
         }
         assert request(server, "job")[2]["status"] == "idle"
     assert config.read_bytes() == paths_before
+
+
+def test_current_preset_loads_free_time_travel_without_a_carry_report(tmp_path):
+    app = application(tmp_path / "paths.json")
+    app.call("POST", "save-preset", {"name": "Travel", "values": {"free_time_travel": True}})
+    loaded = app.call("POST", "load-preset", {"name": "Travel"})
+    assert loaded["valid"] and loaded["values"]["free_time_travel"] is True
+    assert loaded["message"] == text("loaded", name="Travel")
+    assert not any(loaded["report"].values())
+
+
+def test_older_preset_keeps_its_report_without_repeating_the_switch(tmp_path):
+    app = application(tmp_path / "paths.json")
+    app.call("POST", "save-preset", {"name": "Travel", "values": {"free_time_travel": True}})
+    record = app.preferences.presets.get("Travel")
+    record["generator_version"] = "0.3.14"
+    app.preferences.presets.save("Earlier", record)
+    loaded = app.call("POST", "load-preset", {"name": "Earlier"})
+    assert loaded["valid"] and loaded["values"]["free_time_travel"] is True
+    assert loaded["report"]["notice"] == text("clean")
+    assert loaded["report"]["details"] == []
+
+
+def test_current_preset_only_reports_advanced_choices_when_settings_changed(tmp_path):
+    app = application(tmp_path / "paths.json")
+    values = {"logic": {"age_return_guarantee": False}}
+    app.call("POST", "save-preset", {"name": "Advanced", "values": values})
+    loaded = app.call("POST", "load-preset", {"name": "Advanced"})
+    assert loaded["valid"] and loaded["values"]["logic"] == values["logic"]
+    assert not any(loaded["report"].values())
+
+    record = app.preferences.presets.get("Advanced")
+    record["values"]["removed_option"] = True
+    app.preferences.presets.save("Changed", record)
+    report = app.call("POST", "load-preset", {"name": "Changed"})["report"]
+    assert report["lost"] == [text("removed", setting="removed_option")]
+    assert report["details"] == ["Logic overrides: age_return_guarantee: Off."]
 
 
 def test_explicit_collision_overwrite_delete_and_missing_status(tmp_path):
