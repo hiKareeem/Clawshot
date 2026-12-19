@@ -121,6 +121,73 @@ def test_an_early_pull_before_the_field_arrival_cannot_be_returned_from(mode):
     assert return_guarantee_conflict(pre_arrival, settings), {"mode": mode, "kit": before_arrival}
 
 
+def _door_rule(world, source, target):
+    (edge,) = (edge for edge in world.regions[source].exits if edge.target == target)
+    return edge.rule
+
+
+@pytest.mark.parametrize("time", [DAY, NIGHT])
+def test_backyard_fence_is_not_the_second_cucco_glide(market_world, time):
+    backyard = _door_rule(market_world, "Kakariko Village", "Kak Backyard")
+    assert backyard({}, CHILD, time)
+    assert backyard({}, ADULT, time)
+    roof = _door_rule(market_world, "Kakariko Village", "Kak Odd Medicine Rooftop")
+    assert roof({}, CHILD, time) is (time == DAY or not market_world.settings["ensure_tod_access"])
+
+
+@pytest.mark.parametrize("time", [DAY, NIGHT])
+def test_market_alley_houses_open_without_waiting_for_the_clock(market_world, time):
+    for house in ("Market Man in Green House", "Market Dog Lady House"):
+        door = _door_rule(market_world, "Market Back Alley", house)
+        assert door({}, CHILD, time), house
+        assert door({"Time Flows": 1}, CHILD, time), house
+    assert not market_world.locations["Market Lost Dog"].rule({}, CHILD, time)
+
+
+@pytest.mark.parametrize("time", [DAY, NIGHT])
+def test_potion_shops_keep_their_own_ages_and_daytime_hours(market_world, time):
+    daytime = time == DAY or not market_world.settings["ensure_tod_access"]
+    front = _door_rule(market_world, "Kakariko Village", "Kak Potion Shop Front")
+    assert not front({}, CHILD, time)
+    assert front({}, ADULT, time) is daytime
+    market = _door_rule(market_world, "Market", "Market Potion Shop")
+    assert market({}, CHILD, time) is daytime
+    assert not market({}, ADULT, time)
+
+
+@pytest.mark.parametrize("time", [DAY, NIGHT])
+@pytest.mark.parametrize("item", ["Weird Egg", "Chicken"])
+def test_talons_door_needs_the_castle_route_but_only_his_game_needs_day(market_world, time, item):
+    door = _door_rule(market_world, "Lon Lon Ranch", "LLR Talons House")
+    assert door({}, ADULT, time)
+    assert not door({item: 1}, CHILD, time)  # No castle access.
+    world = replace(market_world, start="Hyrule Castle Grounds")
+    search = Search.child_only(world)
+    assert not door(search.inventory(CHILD), CHILD, time)
+    search.collect(item)
+    counts = search.inventory(CHILD)
+    assert door(counts, CHILD, time)
+    game = world.locations["LLR Talons Chickens"].rule
+    assert game(counts, CHILD, time) is (time == DAY or not world.settings["ensure_tod_access"])
+    assert not game(counts, ADULT, time)
+
+
+def test_child_trade_opens_talons_door_at_night_but_not_his_game():
+    settings = Settings(shuffle=GIFTS, shuffle_trade_items="child", forest="open", logic={"ensure_tod_access": True})
+    _, world = prepare(load_spec(), settings)
+    door = _door_rule(world, "Lon Lon Ranch", "LLR Talons House")
+    game = world.locations["LLR Talons Chickens"].rule
+    for item in ("Chicken", "Weird Egg", "Zeldas Letter"):
+        search = Search.child_only(world, [item])
+        assert search.can_reach("Hyrule Castle Grounds", CHILD)
+        counts = search.inventory(CHILD)
+        assert not counts.get("Suns Song")
+        assert door(counts, CHILD, NIGHT) is (item == "Chicken"), item
+        assert not game(counts, CHILD, NIGHT), item
+        assert door(counts, CHILD, DAY) is (item == "Chicken"), item
+        assert game(counts, CHILD, DAY) is (item == "Chicken"), item
+
+
 @pytest.fixture(scope="module")
 def song_clock():
     spec = load_spec()
