@@ -126,15 +126,20 @@ only. Some checks stay unchanged pending in-game tests; the evidence and limits 
 rules are still being checked. Every generated seed must pass the logic search before it is written;
 that proves the model, not that every route has been verified in the game.
 
+**0.3.15 release draft:** reusing 0.3.14 settings and the same seed number changes the seed,
+including with **Defaults**. Use the original version to recreate an older seed; do not replace
+a played seed's mod or assume its save is compatible. Seed comparison figures:
+`<SEEDS_CHANGED_VS_0.3.14>` (pending the release comparison).
+
 | Feature | Current evidence and limits |
 |---|---|
-| Chests | Changed chest rewards work in game. 178 of 184 ordinary chests are shuffled; duplicate/failure copies and repeat rewards stay unchanged. Includes the played Field/Lake routes, four-torch Lake grotto, Valley grottos, Fortress underground, Fountain scarecrow and Well hidden-hole routes; the Well conservatively requires the Lens. |
+| Chests | 178 of 184 ordinary chests plus the Treasure Chest Game's first prize: 179 shuffled chest checks in Defaults and Recommended. Duplicate/failure copies and repeat rewards stay unchanged. The first prize needs child Link at night, the Lens, magic and 10 rupees. Its preview and owner can still promise a Piece of Heart; the opened chest gives the assigned reward. Progressive upgrades are eligible under the other placement rules. The room boxes, keys and later prize stay native. [Scope and limits](docs/settings.md#what-enters-the-shuffle). |
 | Shops | Shuffled native shop items and purchases work in game. Arbitrary major items cannot use a stand-in shelf display. |
 | NPC gifts and songs | Gift swaps and Great Fairy once-only rewards work in game, as does the Kokiri shopkeeper's extended gift window. All seven frog checks have passed their in-game experiment. The adult Rolling Goron's and King Zora's tunic gifts are shuffled too; each gave its shuffled item once in game. Not every gift or item combination has been played. |
 | One-time Business Scrubs | Four kinds of one-time sale are shuffled. With Scrub shuffle, [Fixed fee](docs/settings.md#shops-and-scrub-prices) also applies to the scrub summoned by a Scrub Business Seed, without shuffling its stock. The adult Mirror Shield purchase that previously froze now finishes. Not every sale or item/age combination has been played. |
-| Boss hearts and floor Heart Pieces | Optional, off by default. The five native floor pickups, Boomerang, Megaton Hammer, both ocarinas and fifteen more fixed equipment/single rewards can replace either kind of heart. Songs can appear if **Gifts and songs** is on and **Song placement** is **Anywhere supported**. The [full floor palette](docs/settings.md#what-enters-the-shuffle) distinguishes generated pick-up-button bodies from native touch tunics and supplied custom rewards. See the [current pickup plays and limits](plans/world-pickups.md#played-rows) alongside the [earlier integration record](plans/rounds/r22-pr42-integration.md). |
+| Boss hearts and floor Heart Pieces | Use the pick-up action, even for a rupee or tunic. With **Gifts and songs** on, three empty bottles and one bottle of milk can move to these spots or to shuffled loose rupees; the fifth bottle stays at Ruto's Letter. **Recommended** includes gifts and boss hearts. **Defaults** shuffles chests only. Songs need **Anywhere supported**. [All floor rewards and limits](docs/settings.md#what-enters-the-shuffle). |
 | Freestanding rupees | Experimental `--shuffle ... Rupee`, off in **Defaults** and **Recommended**. All 109 sources / 167 copies have individual remake route bindings; no partial subset. Routes combine played observations and cited native data. The Crater ridge was scouted, not played through; logic requires adult Link with the Goron Tunic, Longshot and a playable Scarecrow's Song. A shuffled rupee spot can hold the floor Heart Piece rewards, plus green, blue and purple rupees; not every source/reward pair was played. [Route qualification](plans/rounds/r24-rupees.md#selected-admission--all-109) and [current pickup plays](plans/world-pickups.md#played-rows). |
-| Gold Skulltulas | Optional, off in both presets; requires Chest shuffle. All 100 native sources are admitted, each with its structural check. Generated donors add Fairy Ocarina and songs with songs anywhere; ten songs are accepted by analogy, not individually played. All non-token rewards spin. Other [destination restrictions](docs/settings.md#what-enters-the-shuffle) remain. |
+| Gold Skulltulas | Optional, off in both presets; requires Chest shuffle. All 100 native sources are admitted, each with its structural check. Generated donors add Fairy Ocarina and songs with songs anywhere; ten songs are accepted by analogy, not individually played. All non-token rewards spin. Repeat ammo on the ground can show just the count or another item card; Skulltulas keep the full pickup each time. Other [destination restrictions](docs/settings.md#what-enters-the-shuffle) remain. |
 | 100-token House reward | Separate default-off option; requires Gift shuffle. Allows progression at the first reward without changing the native repeating payout. [Settings and played evidence](docs/settings.md#what-enters-the-shuffle). |
 | Hints and convenience options | Gossip Stones speak hints without the Mask of Truth by default; this, fast start, the forest option that opens only the exit bridge (`--forest closed_deku`) and 10-rupee Kokiri prices have in-game evidence. |
 | Scene handoffs | Lessons use a normal get only with zero stock of both ocarinas; either instrument retains the native lesson, at either age. Saria's separate farewell skip remains experimental and off by default. [Settings and played evidence](docs/settings.md#scene-handoffs-experimental). |
@@ -455,6 +460,12 @@ Later human checks on Longshot 4.0.0 covered four fountains as listed above; the
 older automated visits into hand play or qualify Zora's Fountain, Desert Colossus or every reward.
 
 ### Known issues
+
+- **Prelude into town with the drawbridge up.** If the drawbridge is up, don't use Prelude to get
+  into town. See Zelda flee from the Hyrule Field side first. Keep a separate save outside.
+  A child can be trapped on the town side after warping in, even after reloading. This was already
+  present in 0.3.14. Counting the Market's night exit in logic does not lower the story bridge.
+  [Market and Prelude advice](docs/settings.md#market-at-night-and-prelude).
 
 - **Mido on the path after Gohma.** With **Shorten the Great Deku Tree's story after Gohma (experimental)**
   on, a short fade replaces the path conversation with Mido, Saria and Navi; this was played on

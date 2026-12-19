@@ -561,6 +561,18 @@ requires Dodongo's completion and available night. Sources: `remake/child_hyrule
 Tests confirmed Saria before Darunia and the Step03 escape/reload controls on Longshot on
 2026-11-13; Bombchu Shop's entrance correction remains native-data evidence.
 
+**Child Market night exit and the raised drawbridge.**
+
+Child Link can leave the Market for Hyrule Field at night when Zelda's escape is not pending.
+The remake exit rule removes the inherited daytime restriction; it does not change shop hours,
+the real drawbridge or Zelda's escape. The route search does not model the temporary story closure.
+
+**If the drawbridge is up, don't use Prelude to get into town. See Zelda flee from the
+Hyrule Field side first. Keep a separate save outside.** Warping in as a child while the escape
+is pending can leave Link on the town side after reloading. This was already present in 0.3.14.
+It is not evidence that a seed forces that arrival, and the night-exit rule does not repair it.
+
+
 **Richard and Cojiro.** In new seeds, Richard can be found at night once the world clock has started.
 Neither Zelda's Letter nor opening the Kakariko mountain gate is required. Richard's quest enables the owner's
 normal search schedule and the roaming dog without opening the mountain gate. For the first reward,
@@ -840,8 +852,16 @@ Selecting the option without admitted sources refuses output, never silently shu
 Setup supplies the full admitted palette before placement: native floor hearts, shields and rupee colours,
 the Boomerang, Megaton Hammer and both ocarinas. Songs need **Gifts and songs** on and **Song placement** set to **Anywhere supported**.
 The fifteen additional rewards are: boots, Mirror Shield, Kokiri and Biggoron Swords, Lenses of Truth, Echo Gem, the three
-spells, Gift of Halved Damage, Ice and Light Arrows, and both tunics. Generated bodies use the pick-up button; the
-tunics retain native touch actors. Supplied Nothing/foreign placements use custom letter bodies and
+spells, Gift of Halved Damage, Ice and Light Arrows, and both tunics. Boss hearts and loose Heart Pieces
+require the pick-up action even for tunics. At loose rupee spots, walk into the reward or fetch it.
+Repeat ammo can show just the count or another item card. Skulltulas keep the full pickup to finish the check.
+
+With **Gifts and songs**, three empty bottles and a bottle of milk can move to any of those three floor
+kinds that are shuffled; Ruto's Letter stays separate. No new location or sixth bottle is added.
+If all five slots are owned, an extra bottle spends the source without adding another bottle.
+The tracker follows the collected source, not whether its reward remains in the inventory.
+
+Supplied Nothing/foreign placements use custom letter bodies and
 location-specific text; the solo fill never places them. See the [full palette](settings.md#what-enters-the-shuffle)
 and [development plays and inferences](../plans/world-pickups.md#played-rows). Source/body-family admission and
 per-item evidence are distinct; neither is every-pair play proof.

@@ -179,9 +179,24 @@ Point at a card for its description. A large reward in a small chest worked in p
 the Treasure Chest Game's ordinary boxes stay unchanged. For the Kokiri Shop price and purchase checks,
 see [Shops and scrub prices](#shops-and-scrub-prices).
 
+**Treasure Chest Game: first prize.** Chest shuffle includes only the first prize, in both
+**Defaults** and **Recommended**. Logic requires child Link at night after time can flow,
+a usable Lens, magic and 10 rupees. Follow the Lens-revealed key choices, not lucky guesses.
+The ten room boxes, keys and later red-rupee prize stay unchanged.
+
+The Lens preview and the owner can still promise a Piece of Heart; the opened chest gives its
+assigned reward. Progressive Hookshot, strength, scale, wallet, Bomb Bag, quiver, Slingshot and
+magic rewards are eligible when the other pool and route rules allow them. Defaults and Recommended
+keep every Hookshot, strength and Bow/quiver copy on the adult side, so those families cannot
+be this child-only prize under those presets. **Free time travel** removes that placement restriction.
+The Lens cannot be its own prize in a generated seed because it is needed to reach the prize.
+Dungeon keys or key rings, boss keys, maps, compasses and Fortress jail keys remain excluded here.
+The tracker reads the game's first-win record, not possession of the reward or an ordinary
+chest-open record. Not every reward, upgrade, repeat or reload has been tried here.
+
 | Kind | Scope and acceptance |
 |---|---|
-| `Chest` | 178 of 184 ordinary chests; changed chest grants work in game. Includes the played bridge bean, ranch Hookshot, late windmill Longshot, Field/Lake, four-torch Lake grotto, Valley grottos, Fortress underground, Fountain scarecrow and Well hidden-hole routes. Goron City's sign-puzzle platform is reached and left with the adult's short Hookshot (tested on Longshot 3.2.0); its Time Block is absent. The Well requires the Lens conservatively. Duplicate/failure copies and repeat chests stay unchanged. Treasure Chest Game reward swap is built but untested and held; its 11 game boxes stay unchanged. |
+| `Chest` | 178 of 184 ordinary chests plus the Treasure Chest Game's first prize: 179 shuffled chest checks. Changed chest grants work in game. Includes the played bridge bean, ranch Hookshot, late windmill Longshot, Field/Lake, four-torch Lake grotto, Valley grottos, Fortress underground, Fountain scarecrow and Well hidden-hole routes. Goron City's sign-puzzle platform is reached and left with the adult's short Hookshot (tested on Longshot 3.2.0); its Time Block is absent. The Well requires the Lens conservatively. Duplicate/failure copies and repeat chests stay unchanged. The Treasure Chest Game's ten room boxes, keys and later red-rupee prize stay native. |
 | `Shop` | Ordinary shop shelves, native-display items only; slot swaps, restock and Castle Town purchases have in-game evidence. Bought goods (refills, ammo, Bombchus, bottle contents, hearts and magic jars) go only to shop shelves in every seed; no setting moves one to a chest, gift, scrub, floor pickup or Skulltula. Mask loans stay unchanged. |
 | `Gift` | Eligible NPC and song gifts, including Great Fairies, Kokiri shopkeeper, the adult Rolling Goron's and King Zora's tunic gifts, all seven frog checks, and the first paid item from Medigoron, Granny and the Wasteland carpet seller. These families have in-game evidence, not every individual swap. The shopkeeper's late window passed. See the remaining held checks below. |
 | `Scrub` | Four kinds of one-time Deku Scrub sale. Repeat stock is not shuffled. The adult Mirror Shield purchase that previously froze now finishes; other item/age combinations are not all played. |
@@ -246,6 +261,17 @@ Arrow and stick bundles retain their container screens, at Skulltulas and at the
 The legacy labels **Deku Nuts (5)** and **Deku Stick (1)** each deliver the native bundle of **3**.
 Scrub Business Seed is not an ammo bundle or N64 Magic Bean: the played pickup added one seed; using it
 without buying anything **does not consume it**, which is native behavior.
+
+**Bottles on the ground.** With **Gifts and songs** on, three empty bottles and one bottle of milk
+can move among supported shuffled places. They can replace boss hearts, loose Heart Pieces or
+loose rupees if those groups are shuffled. **Recommended** already enables gifts and boss hearts;
+**Defaults** shuffles chests only. The fifth bottle stays at Ruto's Letter. No new location is added.
+If all five bottle slots are already owned, an extra bottle spends the spot without adding a sixth;
+the tracker can still mark the source collected. An ordinary seed has no sixth bottle.
+
+**Repeat ammunition.** A repeat floor pickup may show the count or another item card. Skulltulas
+keep the full pickup each time so the spider stays defeated. Not every full-stock case or reload
+has been tried.
 
 **Excluded at Skulltulas:** songs unless `--songs anywhere`; progressive copies and their fixed tiers; keys, maps and
 compasses; every `Buy*`/shop-stock item (including refills and bottle contents); trade items; and Gerudo Pass
@@ -332,9 +358,9 @@ each of the fifteen at a Rupee spot; Kokiri Sword, Din's Fire, Light Arrows and 
 and Lenses of Truth, Ice Arrows, Nayru's Love and Zora Tunic at boss hearts. Other newly admitted item/kind pairs are inferred, not individually played ([played rows and limits](../plans/world-pickups.md#played-rows)).
 
 The three floor kinds also hold ordinary ammo and two capacity upgrades: **Arrows (5), Arrows (10), Bombs (5), Bombchus (5),
-Deku Nuts (5), Deku Stick (1), Deku Nut Capacity and Deku Stick Capacity**. Ammo keeps its usual small get; Bombchus show the
-full get the first time and the small one afterwards, like the game's own Bombchu drop; the capacity upgrades show the full get.
-A bundle found with its container full is still picked up, the spot is used up and nothing is added. Arrows and sticks are never
+Deku Nuts (5), Deku Stick (1), Deku Nut Capacity and Deku Stick Capacity**. Despite their names, the nut and stick
+bundles each give three. The capacity upgrades show the full pickup. Full bags need care: a spot can be used
+up without adding ammo, as seen with arrows and bombs. Arrows and sticks are never
 placed at a floor spot that can be reached before their container (a stick picked up without a stick bag would be lost); bombs and
 Bombchus need a Bomb Bag (D25); nuts need nothing. A player collected these rewards on Longshot 4.1.0 (2026-12-09): Bombs (5), Bombchus (5),
 Deku Nuts (5) and Deku Stick (1) at rupee spots; Arrows (10), Bombchus (5) and the red rupee at a floor Heart Piece; Bombs (5) and
@@ -1153,6 +1179,16 @@ and not covered by that pass. No item window is inserted into the white-faded ha
 deviation and evidence: [Master Sword play record](../plans/rounds/r19-sword.md) and
 [Master Sword design](../plans/rounds/r18-master-sword-design.md).
 
+## Market at night and Prelude
+
+Child Link can walk from the Market to Hyrule Field at night when Zelda's escape is not pending.
+The night-exit rule changes what the seed counts, not the drawbridge in the game.
+
+**If the drawbridge is up, don't use Prelude to get into town. See Zelda flee from the
+Hyrule Field side first. Keep a separate save outside.** A child who warps in while the escape
+is pending can remain trapped on the town side after reloading. This also affects 0.3.14.
+The logic change is not a bridge repair or a promise that every arrival inside town can get out.
+
 ## Door of Time and returning to child
 
 | Option | Requirement / effect |
@@ -1445,3 +1481,4 @@ Python 3.12+ with uv; rationale and product choices: [decisions](../plans/decisi
 
 For porting, see [logic reference](logic.md). Credits: [NOTICE](../NOTICE), including OoT Randomizer
 `526b4c8d` and Archipelago `Fill.py` at `1041167c` (`generate/fill.py` safe swap). Licence: [MIT](../LICENSE).
+
