@@ -65,13 +65,14 @@ def _patch(data: bytes) -> bytes:
         or not byml.same({k: area.get(k) for k in TRANSFORM}, TRANSFORM)
     ):
         raise PatchError(f"{BANC}: changed escape area {area!r}")
-    # The return seam ends at Z 29.08. Include both the arrival (32.16) and the save at the boards (32.81).
+    # Valley road contact supports half-extents (r31-prelude-bridge.md). Keep the Field face fixed.
+    # The return seam ends at Z 30.02; the town arrival and blocked save are at 32.16 and 32.81.
     town = 31.5
     x, y, z = area["Translate"]
-    width, height, depth = area["Scale"]
-    field = z + depth / 2
+    half_width, half_height, half_depth = area["Scale"]
+    field = z + half_depth
     area["Translate"] = [x, y, byml.F32((town + field) / 2)]
-    area["Scale"] = [width, height, byml.F32(field - town)]
+    area["Scale"] = [half_width, half_height, byml.F32((field - town) / 2)]
     result = byml.dump(document)
     if difference := byml.difference(root, byml.read(result)):
         raise PatchError(f"{BANC}: escape area read-back differs: {difference}")

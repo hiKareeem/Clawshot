@@ -43,22 +43,28 @@ def patch(data):
     return bridge.changes()[bridge.BANC](data)
 
 
-def check_change(data):
-    before = byml.read(data)
-    after = byml.read(patch(data))
-    old, new = (next(a for a in tree["Actors"] if a["Hash"] == bridge.AREA) for tree in (before, after))
-    centre, depth = new["Translate"][2], new["Scale"][2]
-    outside = old["Translate"][2] + old["Scale"][2] / 2
-    assert centre + depth / 2 == pytest.approx(outside, abs=0.000005)
-    assert centre - depth / 2 == pytest.approx(31.5, abs=0.000005)
-    assert 28.141 + 1.879 / 2 < centre - depth / 2
+def put_back_escape_area(before, after):
+    """Check both faces of the emitted box before undoing just the two intended changes."""
+    (old,) = (a for a in before["Actors"] if a["Hash"] == bridge.AREA)
+    (new,) = (a for a in after["Actors"] if a["Hash"] == bridge.AREA)
+    centre, half_depth = new["Translate"][2], new["Scale"][2]
+    outside = old["Translate"][2] + old["Scale"][2]
+    assert centre + half_depth == pytest.approx(outside, abs=0.000005)
+    assert centre - half_depth == pytest.approx(31.5, abs=0.000005)
+    assert centre - half_depth > 28.141 + 1.879
     for point in ((-0.045, 150.661, 32.164), (-0.045, 150.609, 32.815)):
-        assert point[2] < old["Translate"][2] - old["Scale"][2] / 2
-        for pos, origin, size in zip(point, new["Translate"], new["Scale"], strict=True):
-            assert abs(pos - origin) < size / 2
+        assert point[2] < old["Translate"][2] - old["Scale"][2]
+        for pos, origin, half_size in zip(point, new["Translate"], new["Scale"], strict=True):
+            assert abs(pos - origin) < half_size
     for field in ("Translate", "Scale"):
         assert isinstance(new[field][2], byml.F32)
         new[field][2] = old[field][2]
+
+
+def check_change(data):
+    before = byml.read(data)
+    after = byml.read(patch(data))
+    put_back_escape_area(before, after)
     assert byml.difference(before, after) is None
 
 
