@@ -551,6 +551,10 @@ Its route is Malon's fixed Egg / Chicken (the shuffled Cucco with Child trade it
 courtyard, Impa and an Ocarina.
 `Field Owl Arrival` models the saved arrival effect, not literal owl history: native owl play or the real send-off's
 missing-arrival restoration supplies it. `Time Flows` and both early Door rules require both events.
+Child Link needs that clock for the [night Skulltulas under Gerudo Valley's first bridge and on
+the Guay cliff at the Desert Colossus](../plans/rounds/r32-night-guards.md), even on Defaults and
+Recommended. Adult Link's night route to the cliff with the Longshot is unchanged.
+
 The temporary first-adult clock hold is clearable at the native adult Market exit or a genuine
 Temple return to child; it is not a persistent search prerequisite. The Market Bombchu Shop also
 requires Dodongo's completion and available night. Sources: `remake/child_hyrule_castle.toml`,
