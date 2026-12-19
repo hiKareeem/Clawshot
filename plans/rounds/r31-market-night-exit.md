@@ -25,8 +25,22 @@ The [remake rule](../../src/clawshot/data/world/remake/child_market.toml) replac
 
 Only the two strict searches changed their answer for the direct crossing. These four comparisons did not write mods, test other seeds or show what happens at a raised bridge in play.
 
-## Separate question: Prelude of Light
+## Two different crossings — 18 December 2026, Longshot 4.1.0
 
-A [debug teleport](r21-pr40.md) put Kareem on the wrong side of the raised bridge. That was **not** a Prelude warp. With Gifts and songs, including Recommended, an early child lesson can give Prelude. Anywhere supported allows other shuffled sources too; starting items can grant it directly. Plain Defaults leaves the ordinary lesson after Forest Temple. The risk needs a child who actually warps during that short interval without another way out; no frequency or ordinary-play trap is established.
+**Ordinary night walk, one play.** With Zelda's escape not pending, Kareem walked out of the Market as child Link at night. This optional last step of row 46 called for no save. His report:
 
-**Proposed private play, three minutes, not played:** from Hyrule Field with the escape pending, the Door closed and Prelude the only warp, try the song. Report a refusal or the landing. If admitted, try walking out, save and reload the newest save, and report the bridge and the way out again. This is separate from checking the normal night crossing.
+> Drawbridge is down, could get to the field.
+
+**Row 49, PRELUDE-03, one play — separate issue outside this clock change.** A [debug teleport](r21-pr40.md) had put Kareem behind the raised bridge before. This time he played the song himself. His report:
+
+> 49: Bridge is up. Prelude took me to ToT, walked out to Hyrule Field map, hit the raised drawbridge, cannot get around. Same position after reload, bridge still up
+
+The maintainer built and staged a private row on public 0.3.14 (`972a4099`, Defaults), **not** the clock change. Only Prelude ownership was added to a library child save. Plain Defaults leaves that lesson until after Forest Temple. This was not a playthrough from New Game.
+
+The played log shows `mods: Event/EventFlow/DoorOfTime.bfevfl.zs` and both child Field placement files from the row. It records Hyrule Field, song 11 recognised on the buttons, Market, then Hyrule Field. The screenshot shows the Field name while Link faces the planks. **Loading the Field map did not put him across the bridge.** The first autosave is in the Market. The next autosave and the manual save are at the same gate on the town side, less than 2 mm apart. The reload result is Kareem's report, not a new save or an identified slot in the log.
+
+The start and all three saves agree: Impa's send-off done, Fire and Water stone quests complete, Door of Time at Step03 and shut, bridge up, escape unplayed, Fairy Ocarina and no other warp song. The [escape trigger](../03-game-data.md) is beyond the gate. No ordinary way out was found on those saves. Death, restarting the game and other ways out were not played.
+
+**Advice for an early Prelude:** if the bridge is up, don't warp into town. Approach from Hyrule Field and see Zelda flee first. Keep a separate save outside.
+
+Recommended can give Prelude at a child lesson; Anywhere supported adds other sources, and starting items can grant it directly. The search can count the blocked walk, but its [Prelude rule](../../src/clawshot/data/world/root.toml) already requires the same permission to [leave the forest](../../src/clawshot/data/world/kokiri_forest.toml) as the normal road to the Field. This play shows a dangerous choice, not a seed that forces it. No change to the bridge or the song here.
