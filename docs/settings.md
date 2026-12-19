@@ -189,7 +189,8 @@ The Lens preview and the owner's line still promise a Piece of Heart; the opened
 its assigned reward. If a hint names the prize it uses the assigned item; the tracker reveals it
 after collection or with spoilers on. A Boomerang was obtained, used and kept after reload on
 Longshot 4.1.0. The repeat game refused another entry, so its payout was not played; the two
-quick-select sorts were not reported separately. Every non-Boomerang prize here rests on reading
+quick-select sorts were not reported separately. On Longshot 4.1.0 a Giant Wallet, double magic, a first Bomb Bag and the Slingshot (with the Bullet Bag (50) kept) were each also received here once;
+a reload and use were not reported for those four. Every other prize here rests on reading
 game files, not play at this chest. Songs, ocarinas, spells, Ice Arrows and Light Arrows can appear
 when the chosen settings already let them shuffle. The Lens cannot be its own prize in a
 generated seed: logic needs it to reach this check. Fire Arrows stay at their native source.
@@ -198,8 +199,9 @@ strength, scales, wallets, Bomb Bags, Bow/quivers, Slingshot/bullet bags and mag
 Defaults and Recommended cannot put Hookshot/Longshot, strength upgrades or Bow/quivers here:
 every copy is kept on the adult side, and this shop is child-only. **Free time travel** removes
 that placement restriction. The usable-Lens rule still needs magic before this prize.
-These upgrades have not been tried at this chest; the separate
-[progressive-prize record](../plans/rounds/r31-tcg-progressives.md) lists the planned checks.
+Of these, one wallet, one magic meter, one Bomb Bag and the Slingshot were received at this chest (above);
+the other upgrades, strength included, were not tried there. The separate
+[progressive-prize record](../plans/rounds/r31-tcg-progressives.md) lists what was played.
 Dungeon keys or key rings, boss keys, maps, compasses and Fortress jail keys remain held here:
 a limit of this build, not of the game. That additional limit does not restrict Defaults or
 Recommended, which already keep dungeon items in their own dungeon and leave jail keys native.

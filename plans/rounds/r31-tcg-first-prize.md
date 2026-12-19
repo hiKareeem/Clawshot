@@ -10,7 +10,7 @@ Stable source: `Banc/Market/Market_Child_Static.bcett.byml.zs`, Hash `1688148153
 
 ## Delivery families — reading, not new game execution
 
-The initial broad special-family hold was too conservative. The native binary flow was read again; no game was run for this investigation. **Every non-Boomerang prize at this chest rests on reading game files, not play there.**
+The initial broad special-family hold was too conservative. The native binary flow was read again; no game was run for this investigation. **Every non-Boomerang prize at this chest rests on reading game files, not play there.** (True when this record was written; four upgrade prizes were received there later: see [r31-tcg-progressives.md](r31-tcg-progressives.md).)
 
 `MiniGame_SequentialChoiceTreasure:MiniGame_SequentialChoiceTreasure_OpenClearTreasureBox` calls its local `MiniGame_SequentialChoiceTreasure_OpenTreasureBoxClear`; Event191 calls `Dm_SY_Treasurebox:SuccessForMiniGame` with `ContentName`. Both that entry (Event86, `IsMiniGame=true`) and ordinary `Success` (Event85, false) call the same `Success_`, which calls `Success_AddContent` at Event53.
 
