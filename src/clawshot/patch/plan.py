@@ -12,14 +12,15 @@ compasses and boss keys. The generic actor would credit the standing dungeon or 
 so even a chest retaining the same generic actor needs a target-specific grant. ``clawshot.patch.keys``
 binds that grant and named pickup text. Missing own-dungeon small-chest grants use the same lifecycle.
 
-Chests only (D15): a shuffled location that is not a census chest (a Treasure Chest Game box, D17) stops the plan.
+Chests only (D15), plus the played first Treasure Chest Game prize (D17); its room boxes and repeat never join.
 """
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
+from clawshot import treasure_game
 from clawshot.census.definitions import Definition
-from clawshot.census.scan import CHEST, Location
+from clawshot.census.scan import CHEST, TREASURE_GAME_REWARD, Location
 from clawshot.chest_openings import source_for
 from clawshot.generate import Seed
 from clawshot.generate.fill import HIDEOUT_KEY_SOURCE, HIDEOUT_SMALL_KEY, SMALL_KEY
@@ -157,13 +158,34 @@ def link(world: World, shuffled: Sequence[str], definitions: Sequence[Definition
         if not found:
             problems.append(f"{name}: no census definition has this oot_randomizer_name or remake name")
             continue
-        not_chests = [f"{d.id} ({d.kind})" for d in found if d.kind != CHEST]
+        not_chests = [
+            f"{d.id} ({d.kind})"
+            for d in found
+            if d.kind != CHEST
+            and not (
+                name == treasure_game.FIRST_PRIZE
+                and d.kind == TREASURE_GAME_REWARD
+                and d.id == treasure_game.FIRST_HASH
+                and d.area == "Market"
+            )
+        ]
         if not_chests:
             problems.append(f"{name}: links to {', '.join(not_chests)}; seeds shuffle chests only (D15, D17)")
             continue
         missing = [d.id for d in found if d.id not in by_id]
         if missing:
             problems.append(f"{name}: the census of this dump has no chest {missing}")
+            continue
+        if name == treasure_game.FIRST_PRIZE and any(
+            by_id[d.id].kind != TREASURE_GAME_REWARD
+            or by_id[d.id].id != treasure_game.FIRST_HASH
+            or by_id[d.id].files != (treasure_game.FILE,)
+            or by_id[d.id].actor != treasure_game.ACTOR
+            or by_id[d.id].event != treasure_game.EVENT
+            or by_id[d.id].area != "Market"
+            for d in found
+        ):
+            problems.append(f"{name}: first-prize file, Hash, actor or opening differs from the played source")
             continue
         chests[name] = sorted((by_id[d.id] for d in found), key=lambda loc: loc.id)
     if problems:

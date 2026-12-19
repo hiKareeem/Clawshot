@@ -2,6 +2,7 @@
 
 from collections import Counter
 
+from clawshot import treasure_game
 from clawshot.census.definitions import load as load_definitions
 from clawshot.generate import Settings
 from clawshot.generate.fill import shuffled_locations
@@ -13,7 +14,7 @@ def test_every_census_chest_is_a_location_or_explicitly_excluded():
     world = load_world()
     missing = []
     for definition in load_definitions():
-        if definition.kind != "chest":
+        if definition.kind != "chest" and definition.id != treasure_game.FIRST_HASH:
             continue
         name = definition.oot_randomizer_name or definition.name
         location = world.locations.get(name)
@@ -36,7 +37,7 @@ def test_shuffled_chest_key_pool_has_no_phantom_keys():
     actors.check(world.items)
     named = {}
     for definition in definitions:
-        if definition.kind == "chest":
+        if definition.kind == "chest" or definition.id == treasure_game.FIRST_HASH:
             named.setdefault(definition.oot_randomizer_name or definition.name, []).append(definition)
     pool = []
     for name in shuffled_locations(world, Settings()):
