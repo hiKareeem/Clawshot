@@ -122,13 +122,17 @@ def test_potion_shops_keep_their_own_ages_and_daytime_hours(market_world, time):
 
 
 @pytest.mark.parametrize("time", [DAY, NIGHT])
-def test_talons_door_has_no_hours_but_his_game_does(market_world, time):
+@pytest.mark.parametrize("item", ["Weird Egg", "Chicken"])
+def test_talons_door_needs_the_castle_route_but_only_his_game_needs_day(market_world, time, item):
     door = _door_rule(market_world, "Lon Lon Ranch", "LLR Talons House")
-    assert door({}, CHILD, time)
     assert door({}, ADULT, time)
-    # Meet the game's castle prerequisite without granting a way to change the time.
+    assert not door({item: 1}, CHILD, time)  # No castle access.
     world = replace(market_world, start="Hyrule Castle Grounds")
-    counts = Search.child_only(world, ["Weird Egg"]).inventory(CHILD)
+    search = Search.child_only(world)
+    assert not door(search.inventory(CHILD), CHILD, time)
+    search.collect(item)
+    counts = search.inventory(CHILD)
+    assert door(counts, CHILD, time)
     game = world.locations["LLR Talons Chickens"].rule
     assert game(counts, CHILD, time) is (time == DAY or not world.settings["ensure_tod_access"])
     assert not game(counts, ADULT, time)

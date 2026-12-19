@@ -136,7 +136,11 @@ def test_early_letter_opens_kakariko_without_faking_talon_or_zeldas_source(spec)
     cucco = Search.child_only(world, ["Chicken"])
     assert cucco.can_reach("HC Garden", CHILD)
     assert not cucco.holds("Kakariko Village Gate Open")
-    assert not Search.child_only(world, ["Weird Egg"]).can_reach("HC Garden", CHILD)
+    egg = Search.child_only(world, ["Weird Egg"])
+    assert not egg.can_reach("HC Garden", CHILD)
+    assert not letter.can_reach("LLR Talons House", CHILD)
+    assert not egg.can_reach("LLR Talons House", CHILD)
+    assert cucco.can_reach("LLR Talons House", CHILD)
     store = next(
         exit
         for region in world.regions.values()

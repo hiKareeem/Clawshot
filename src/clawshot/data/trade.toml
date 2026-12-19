@@ -22,6 +22,7 @@ source = "Native Goto_HyruleCastle/Event35 and Dm_HrlCastle_0050/Event59; canoni
 "Malon Song Source Cleared" = "is_child and Ocarina and at_day and at('Hyrule Castle Grounds', is_child and Chicken)"
 [child.exits]
 "HC Garden" = "Chicken"
+"LLR Talons House" = "is_adult or skip_child_zelda or at('Hyrule Castle Grounds', is_child and Chicken)"
 "Market Mask Shop Storefront" = "'Kakariko Village Gate Open'"
 
 [adult]

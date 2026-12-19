@@ -563,10 +563,11 @@ Tests confirmed Saria before Darunia and the Step03 escape/reload controls on Lo
 
 **Kakariko and Lon Lon Ranch at night.** The search lets child Link glide into Kakariko's backyard
 with a Cucco after dark. It still counts the second glide to the roof by day. The Kakariko Potion
-Shop front is for adults by day, not children. Once Talon is home, a child can enter his ranch
-house at night, but his Cucco game is daytime only. Whether the door opens before he comes home is
-unknown. These [route changes](../plans/rounds/r32-day-night-doors.md) are based on recollection,
-not new play. Defaults and Recommended ignore hours, not age.
+Shop front is for adults by day, not children. Child Link must be able to wake Talon at the castle
+to count his ranch house. If the door is shut, take the Wake-Up Cucco to Talon first. The search
+counts the house at night once he can come home, but his Cucco game is daytime only.
+[The early refusal was played; the hours are from recollection](../plans/rounds/r32-day-night-doors.md).
+Defaults and Recommended ignore hours, not age or the castle route.
 
 **Child Market night exit and the raised drawbridge.**
 

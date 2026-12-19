@@ -12,9 +12,9 @@
 # event 'Time Flows' is set in child_hyrule_castle.toml).
 
 [exits."Lon Lon Ranch"."LLR Talons House"]
-rule = "True"
+rule = "is_adult or skip_child_zelda or at('Hyrule Castle Grounds', is_child and (Weird_Egg or Chicken))"
 was = "is_adult or at_day"
-source = "Kareem, 2026-12-19, recollection, not a played check: once Talon is home a child can enter at night, but the Cucco game is daytime only. Whether the door opens before Talon is home is unknown. Defaults and Recommended already counted the house at any hour. Remove only the hours test; no new story condition."
+source = "Kareem, played 19 Dec 2026, Clawshot 0.3.15 on Longshot 4.1.0: door shut before waking Talon at the castle. Use the Cucco game's castle route (Overworld.json:2815; Chicken only with Child trade). Hours by recollection: once Talon is home a child can enter at night, but the game is daytime only. Defaults and Recommended already ignored hours."
 
 [locations."LLR GS House Window"]
 rule = "can_use(Boomerang) and ((at_night and 'Time Flows') or gold_skulls_ignore_daytime)"
