@@ -30,7 +30,9 @@ ADDED_SINCE_038 = [
 
 def synthetic_spec():
     """The same tiny world, declaring the logic switches exercised by these cases."""
-    return minimal_spec() | {"settings": {"free_time_travel": False, "age_return_guarantee": True}}
+    return minimal_spec() | {
+        "settings": {"free_time_travel": False, "bombs_without_bracelet": False, "age_return_guarantee": True}
+    }
 
 
 def encoded(values, source="0.0.1"):
