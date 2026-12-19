@@ -13,6 +13,7 @@ from clawshot.patch.gifts import (
     SHOPKEEPER_CHECK,
     SHOPKEEPER_STEPS,
 )
+from clawshot.treasure_game import FIRST_HASH, FIRST_PRIZE
 
 CATALOG = Path(__file__).resolve().parents[1] / "src/clawshot/data/location_names.toml"
 GIFT_KINDS = {"npc_gift", "event_gift", "song"}
@@ -38,6 +39,8 @@ def test_every_supported_placement_and_linked_gift_has_directions_for_all_copies
                     or definition.name.startswith("Gerudo Fortress Jail Key ")
                 )
             )
+            # The Treasure Chest Game's first prize is a shuffled check; its repeat payout and room boxes are not.
+            or (definition.kind == "treasure_game_reward" and definition.id == FIRST_HASH)
         ):
             continue
         key = definition.oot_randomizer_name or definition.name
@@ -52,6 +55,7 @@ def test_every_supported_placement_and_linked_gift_has_directions_for_all_copies
     for event, name in GALLERY_EXPERT_CHECKS.items():
         expected[name].add("MiniGame_HitTarget/" + event)
         ootr[name] = ""
+    assert expected[FIRST_PRIZE] == {str(FIRST_HASH)}, "the first prize is one check with one physical chest"
     rows = catalog()
     actual = {row["location"]: row for row in rows}
     assert len(actual) == len(rows), "two descriptions for one logical check"
