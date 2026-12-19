@@ -11,6 +11,11 @@
 # Time of day: the remake's clock starts only once Link has met Zelda (cross-area decision, Main, round 4; the
 # event 'Time Flows' is set in child_hyrule_castle.toml).
 
+[exits."Lon Lon Ranch"."LLR Talons House"]
+rule = "True"
+was = "is_adult or at_day"
+source = "Kareem, 2026-12-19, recollection, not a played check: once Talon is home a child can enter at night, but the Cucco game is daytime only. Whether the door opens before Talon is home is unknown. Defaults and Recommended already counted the house at any hour. Remove only the hours test; no new story condition."
+
 [locations."LLR GS House Window"]
 rule = "can_use(Boomerang) and ((at_night and 'Time Flows') or gold_skulls_ignore_daytime)"
 was = "can_use(Boomerang) and (at_night or gold_skulls_ignore_daytime)"

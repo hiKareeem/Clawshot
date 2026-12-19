@@ -561,6 +561,13 @@ requires Dodongo's completion and available night. Sources: `remake/child_hyrule
 Tests confirmed Saria before Darunia and the Step03 escape/reload controls on Longshot on
 2026-11-13; Bombchu Shop's entrance correction remains native-data evidence.
 
+**Kakariko and Lon Lon Ranch at night.** The search lets child Link glide into Kakariko's backyard
+with a Cucco after dark. It still counts the second glide to the roof by day. The Kakariko Potion
+Shop front is for adults by day, not children. Once Talon is home, a child can enter his ranch
+house at night, but his Cucco game is daytime only. Whether the door opens before he comes home is
+unknown. These [route changes](../plans/rounds/r32-day-night-doors.md) are based on recollection,
+not new play. Defaults and Recommended ignore hours, not age.
+
 **Child Market night exit and the raised drawbridge.**
 
 Child Link can leave the Market for Hyrule Field at night when Zelda's escape is not pending.

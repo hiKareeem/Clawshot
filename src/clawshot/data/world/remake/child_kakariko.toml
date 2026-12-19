@@ -18,6 +18,16 @@
 # "Time Always Moves"). The event 'Time Flows' (child_hyrule_castle.toml) stands for that; every child night rule
 # here asks for it.
 
+[exits."Kakariko Village"."Kak Backyard"]
+rule = "True"
+was = "is_adult or at_day"
+source = "Kareem, 2026-12-19, recollection, not a played check: a child can glide over the backyard fence by the windmill with a Cucco after dark. Remake e0f3ccfa: the seven CatchCucco birds have no time-based Presence and use Always in Ready. This covers the fence, not the second glide to the roof."
+
+[exits."Kakariko Village"."Kak Potion Shop Front"]
+rule = "is_adult and at_day"
+was = "is_child or at_day"
+source = "Kareem, 2026-12-19, recollection, not a played check: a child cannot enter the Kakariko Potion Shop. Remake e0f3ccfa: child front door 9389460458534039023 has interaction and opening disabled (6794); the adult doors check Day (426e) in both village states."
+
 # Impa's cow-pen heart piece. N64: the cow pen is inside Impa's house, entered through a wall hole from the cucco-pen
 # roof, which a child reaches by gliding with a cucco from the construction site (OoT Randomizer: child, by day).
 # Remake: the pen is a separate shed behind Impa's house, its heart piece on the shed roof.
