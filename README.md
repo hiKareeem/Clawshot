@@ -148,7 +148,7 @@ its mod with newly generated output.
 | Starting inventory | Experimental starting item choices; optional extra hearts and full wallet, all empty/off by default and for New Game only. Starting copies leave the pool as junk; unsafe choices are refused. One broad New Game start passed on Longshot 3.0.0 (2026-11-21): its items, songs, 6 hearts and 500 rupees worked, Impa's and the Windmill's lessons still played, the Ocarina of Time stayed equipped, and the Master Sword pull and pause maps worked. Other choices are not individually played. [Settings](docs/settings.md#starting-inventory-experimental). |
 | Master Sword shuffle | Experimental, default off; requires Chest shuffle and free time travel. The sword goes to a chest; the pedestal still changes age. [Settings and played evidence](docs/settings.md#master-sword-shuffle). |
 
-Progressive Strength has not been tried at the Treasure Chest Game's first prize yet. <!-- STRENGTH-ROW-50 -->
+Progressive Strength was also received at the Treasure Chest Game's first prize, once: with the Silver Gauntlets already owned and no Goron Bracelet, the child got the Goron Bracelet, the Silver Gauntlets stayed, and both were still there after saving and reloading. Lifting with it was not tried there.
 
 With Gift and Token shuffle (Token is off in both presets), played bottle, Double Defense, Echo Gem and gold-rupee
 rewards may also reach Skulltulas. With Gift shuffle, eight gift items may also be found in chests: Light Arrows,

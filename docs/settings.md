@@ -203,7 +203,7 @@ every copy is kept on the adult side, and this shop is child-only. **Free time t
 that placement restriction. The usable-Lens rule still needs magic before this prize.
 Of these, one wallet, one magic meter, one Bomb Bag and the Slingshot were received at this chest
 and kept after saving and reloading. The Slingshot was not fired. Other upgrades have not all been tried here.
-Progressive Strength has not been tried at the Treasure Chest Game's first prize yet. <!-- STRENGTH-ROW-50 -->
+Progressive Strength was also received at the Treasure Chest Game's first prize, once: with the Silver Gauntlets already owned and no Goron Bracelet, the child got the Goron Bracelet, the Silver Gauntlets stayed, and both were still there after saving and reloading. Lifting with it was not tried there.
 The separate [progressive-prize record](../plans/rounds/r31-tcg-progressives.md) lists what was played.
 Dungeon keys or key rings, boss keys, maps, compasses and Fortress jail keys remain held here:
 a limit of this build, not of the game. That additional limit does not restrict Defaults or

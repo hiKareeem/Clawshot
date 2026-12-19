@@ -163,3 +163,12 @@ No additional TCG-specific grant/capacity fault is shown by the corrected rows. 
 The requested Continue and immediate-firing legs, Recently Selected and repeat offer were not reported and are not promoted to passes from saved ownership or a screenshot. On 18 December the maintainer accepted the bounded grant/capacity/source-parity verdicts and no product repair for the private reader's strict Small/union-load expectations. Clarification is being requested from memory, **not another replay**. The unreported legs remain open observations, not retroactive full-checklist passes; Strength is the remaining unplayed delivery shape.
 
 This update changes only the round record. No product source, private kit or played input changed. No pytest, seed build, staging or game run was performed for this documentation update; the evidence work was read-only inspection of the supplied copies and existing code/data.
+
+## Played results — 19 December 2026, Longshot 4.1.0
+
+This section adds later reports to the 18 December results above. The older observations stay as first reported.
+
+- **Save and reload, 18 December rows.** Kareem later confirmed that all four upgrades above (Wallet, Magic, Bomb Bag and Slingshot) stayed after saving and reloading. The Slingshot was not fired. His words: **“Save reload yes, I forgot to fire a seed though, stayed at 50”**.
+- **Strength.** The start owned the Silver Gauntlets, with no Goron Bracelet and no Golden Gauntlets; the first prize held a progressive Strength copy. Kareem won the game once and opened the prize. His words: **“Got Goron's Bracelet, Silver kept, both there after reload.”** His screenshots show the text “You were given the Goron Bracelet!” and the Collection screen with the Goron Bracelet cell filled beside the grey adult gauntlets. Reading the row's copied saves agrees: Goron Bracelet newly owned, Silver Gauntlets still owned, no Golden Gauntlets, 99 to 89 rupees, first-win set. **PLAYED PASS for the selected grant, one play.** The played build's product head is `12bed842`; the first prize's own product files are unchanged from it in the release.
+
+Still not played at this chest: lifting with the Bracelet received here, the higher Strength tiers, Hookshot, Scale and Bow/quiver copies, firing the Slingshot, Continue, Recently Selected and the repeat offer.
