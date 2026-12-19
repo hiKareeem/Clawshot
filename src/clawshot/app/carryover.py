@@ -366,6 +366,10 @@ def carry_values(
         value = payload["values"][key]
         default = defaults.get(key, info["default"])
         if key in INTERNAL_FIELDS:
+            if key == "logic" and value:
+                # The form already shows these switches. Filter only the report, not the saved choices.
+                switches = {row["logic_override"] for row in rows if "logic_override" in row and not row.get("hidden")}
+                value = {name: choice for name, choice in value.items() if name not in switches}
             if _json(value) != _json(default):
                 report["details"].append(text("detail", setting=_plain_label(info), value=_display(info, value, known)))
         elif key not in source_keys:
@@ -376,6 +380,13 @@ def carry_values(
             else:
                 row = text("detail", setting=_plain_label(info), value=_display(info, value, known))
             report[section].append(row)
+    if payload["valid"] and not (report["lost"] or report["renamed"] or report["added"]):
+        if report["details"] and source_version == version("clawshot"):
+            # Advanced choices alone aren't a migration when reloading a current preset.
+            report["details"].clear()
+        elif payload["values"]["logic"] and not any(report.values()) and is_newer(version("clawshot"), source_version):
+            # An older preset whose only details were switches still gets a report.
+            report["notice"] = text("clean")
     return payload | {"source_version": source_version, "report": report}
 
 

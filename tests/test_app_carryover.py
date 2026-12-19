@@ -30,7 +30,9 @@ ADDED_SINCE_038 = [
 
 def synthetic_spec():
     """The same tiny world, declaring the logic switches exercised by these cases."""
-    return minimal_spec() | {"settings": {"free_time_travel": False, "age_return_guarantee": True}}
+    return minimal_spec() | {
+        "settings": {"free_time_travel": False, "bombs_without_bracelet": False, "age_return_guarantee": True}
+    }
 
 
 def encoded(values, source="0.0.1"):
@@ -636,7 +638,8 @@ def test_supplied_release_settings_remain_strict_and_survive_preset_restart(tmp_
         assert report[key] == []
     assert report["added"] == ADDED_SINCE_038
     assert report["notice"] == ""
-    assert report["details"] == ["Logic overrides: Free time travel: On."]
+    assert payload["values"]["free_time_travel"] is True
+    assert report["details"] == []
     path = tmp_path / "preferences/paths.json"
     Preferences(path).presets.save("Release choices", preset_record(asdict(restored)))
     record = Preferences(path).presets.get("Release choices")
@@ -706,6 +709,15 @@ def test_report_lists_starting_item_names_not_array_notation():
     assert result["report"]["added"] == ["Starting items (experimental): Boomerang, Kokiri Sword."]
 
 
+def test_older_string_lists_only_logic_overrides_without_a_visible_switch():
+    logic = {"free_time_travel": True, "bombs_without_bracelet": True, "age_return_guarantee": False}
+    result = carry_string(encoded({"logic": logic}, "0.3.14"), spec=synthetic_spec())
+    assert result["valid"], result
+    assert result["values"]["logic"] == logic
+    assert result["values"]["free_time_travel"] and result["values"]["bombs_without_bracelet"]
+    assert result["report"]["details"] == ["Logic overrides: age_return_guarantee: Off."]
+
+
 def test_default_internal_controls_are_absent_from_the_unknown_source_report():
     result = carry({}, known_options=None, source_version="0.0.1")
     assert result["valid"], result
@@ -727,7 +739,6 @@ def test_default_internal_controls_are_absent_from_the_unknown_source_report():
 @pytest.mark.parametrize(
     "key,value,expected",
     [
-        ("logic", {"free_time_travel": False}, "Logic overrides: Free time travel: Off."),
         ("areas", ["Test"], "Playtest areas: Test."),
         ("goal", "Sword", "Playtest goal: Sword."),
         ("item_location_types", {"Sword": ["Chest"]}, "Item destination restrictions: Sword: Chest."),
