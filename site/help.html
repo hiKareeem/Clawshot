@@ -39,14 +39,15 @@
 <section id="known">
 <h2>Known issues</h2>
 <p id="release-baseline">
-<strong>Known issues for Clawshot 0.3.15 (release draft).</strong> This draft is not published. Read the <a href="https://github.com/hiKareeem/Clawshot/releases/latest">latest published release notes</a> before starting a seed. Updating the app does not repair an existing seed.</p>
+<strong>Known issues as of Clawshot 0.3.15.</strong> See the <a href="https://github.com/hiKareeem/Clawshot/releases/latest">latest release notes</a> for changes and additional cautions. Updating the app does not repair an existing seed.</p>
 <h3 id="seed-version">Reusing an older seed’s settings</h3>
-<p>Reusing the same settings and seed number gives a different seed than Clawshot 0.3.14, including with Defaults. To recreate an older seed, use the version that made it. Keep playing an existing seed with its original files and saves; do not replace its mod with newly generated output.</p>
-<p><strong>Release draft — seed comparison figures pending:</strong> <code>&lt;SEEDS_CHANGED_VS_0.3.14&gt;</code>.</p>
+<p>Reusing the same settings string and seed number makes a different seed than Clawshot 0.3.14, on every preset. To recreate an older seed, use the version that made it. Keep playing an existing seed with its original files and saves; do not replace its mod with newly generated output.</p>
 <h3 id="market-prelude">Prelude into town with the drawbridge up</h3>
-<p>If the drawbridge is up, don’t use Prelude to get into town. See Zelda flee from the Hyrule Field side first. Keep a separate save outside. A child who warps into town while the escape is pending can be trapped on the town side of the raised bridge, even after reloading. This problem was already present in Clawshot 0.3.14; the night-exit logic change does not lower the bridge.</p>
+<p>With Zelda’s escape pending and the drawbridge up, a child who uses the Prelude of Light to warp into town cannot walk out, even after reloading. If the bridge is up, don’t use Prelude to get into town. See Zelda flee from the Hyrule Field side first. Keep a separate save outside. This known issue already affects Clawshot 0.3.14; the night-exit logic change does not lower the bridge.</p>
 <h3 id="treasure-game">Treasure Chest Game’s first prize</h3>
-<p>The Lens preview and the owner can still promise a Piece of Heart. The opened first-prize chest gives the seed’s assigned reward instead. The room boxes, keys and later prize stay unchanged. Not every reward, upgrade, repeat or reload has been tried at this prize. Dungeon keys, key rings, boss keys, maps, compasses and Fortress jail keys are not placed here in this build.</p>
+<p>The Lens preview and the owner can still promise a Piece of Heart. The opened first-prize chest gives the seed’s assigned reward instead. The room boxes, keys and later prize stay unchanged.</p>
+<p>A Giant Wallet, double magic, a first Bomb Bag and the Slingshot were received here. The Bomb Bag and Slingshot were kept after saving and reloading; the Slingshot was not fired. Reloads were not reported for the wallet or magic. A Goron Bracelet was received with Silver Gauntlets already owned. Both were still there after a reload; lifting with the Bracelet was not tried.</p>
+<p>Not every reward, upgrade, repeat or reload has been tried at this prize. Dungeon keys, key rings, boss keys, maps, compasses and Fortress jail keys are not placed here in this build.</p>
 <h3 id="bottles">Bottles at floor pickups</h3>
 <p>Use the pick-up action at a boss heart or loose Heart Piece; collect a freestanding-rupee replacement as a rupee. If all five bottle slots are already owned, an extra bottle uses up the spot without adding a sixth bottle. The tracker can still show that spot as collected. Not every bottle, spot, age or reload has been tried. Keep an earlier save before an unfamiliar pickup.</p>
 <h3 id="child-trade">Child trade items</h3>
