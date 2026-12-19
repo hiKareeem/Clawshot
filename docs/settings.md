@@ -903,8 +903,9 @@ is granted at New Game. Story progression, time-flow prerequisites and Door of T
 retain their existing requirements. `--no-skip-zelda-courtyard` keeps the native sequence.
 This does not enable the withdrawn story-dialogue Skip button or the unsupported
 `skip_child_zelda` logic override.
-With **Child trade items** enabled, this skip is not applied; this option does not
-shorten Zelda and Impa's sequence.
+With **Child trade items** on, the app disables this switch and keeps the full sequence.
+If a settings string or saved preset requests both, the app keeps both choices and explains
+why the skip won’t apply. Turn off **Child trade items** to use the skip again.
 
 An always-on softlock guard replaces song lessons with a normal item get only when **both**
 Fairy Ocarina and Ocarina of Time have zero pouch stock. Either instrument keeps the entire
