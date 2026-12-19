@@ -61,7 +61,7 @@ label = "Excluded locations"
 kind = "multi"
 display = "locations"
 group = "Items"
-help = "Keep items you need to finish out of selected checks. Nothing is excluded by default. If a check normally gives a required item, shuffle its kind before excluding it."
+help = "Keep items you need to finish out of selected checks. Duplicate chests, temporary keys, mask loans and repeat sales aren’t separate checks. Nothing is excluded by default. If a check normally gives a required item, shuffle its kind before excluding it."
 [bridge]
 label = "Ganon's Castle bridge (experimental)"
 kind = "choice"

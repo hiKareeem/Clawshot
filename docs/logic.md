@@ -40,6 +40,10 @@ ported file/line or remake evidence. See `plans/04-world-format.md`, Overrides.
 The same specification defines `n64_only` (not a remake check), `keep_vanilla` (present but not
 shuffled), `vanilla_fixed` (a concrete tier), and `new = true` (a remake addition). Preserve those
 meanings in a port. Do not turn a held check into a randomized check just because it has a rule.
+These fields aren’t a list of work left to do. [Non-checks](../src/clawshot/data/non_checks.toml)
+include things that still matter to logic: you can borrow a mask, gather supplies or use a key
+during a minigame without earning another one-time prize. The list affects the app’s exclusion
+choices and the census report, not the world or the items a seed places.
 The current acceptance boundary is in [settings](settings.md), with observations in
 `plans/playtest/answers.md` and the [roadmap index](../plans/00-roadmap.md) plus its linked play records.
 Cow work remains research only; no cow shuffle option or production check shipped

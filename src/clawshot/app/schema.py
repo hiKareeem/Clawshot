@@ -9,6 +9,7 @@ from functools import cache
 from pathlib import Path
 
 from clawshot import starting
+from clawshot.census.definitions import non_check_names
 from clawshot.generate import FillError, Settings, hints, prepare
 from clawshot.generate.exclusions import validate_exclusions
 from clawshot.generate.fill import (
@@ -59,11 +60,13 @@ def _location_metadata() -> dict[str, dict]:
         gifts.restrict_spec(preview, gifts.movable_checks(possible, gifts.load())), all_settings
     )
     moving = set(shuffled_locations(possible, all_settings))
+    non_checks = non_check_names()
     live = [
         loc
         for loc in world.locations.values()
         if loc.n64_only is None
         and loc.vanilla is not None
+        and loc.name not in non_checks
         and not (possible.items[possible.locations[loc.name].vanilla].progression and loc.name not in moving)
     ]
     labels, choice_help, option_info = {}, {}, {}
