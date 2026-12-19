@@ -1206,6 +1206,7 @@ SCYTHE = "the silver rupees in the Ice Cavern's scythe room"
 BLOCKS = "the silver rupees in the Ice Cavern's push-block room"
 PUZZLES = {"child": [SCYTHE, BLOCKS], "adult": [SCYTHE], "either": [BLOCKS]}
 AFTER = ". Reachable puzzles, not recorded as solved."
+LESSON = "Meet Zelda and finish Impa's lesson"
 
 
 def ice(**options):
@@ -1228,6 +1229,32 @@ def test_an_in_logic_check_says_which_reachable_silver_puzzles_it_comes_after(tm
     rendered = tab(tmp_path, ice(), actions=at_age(age, {"check": "Ice Chest", "event": "pointermove"}))
     assert rendered["details"]["rows"]["After"] == phrases + AFTER
     assert rendered["details"]["rows"]["State"] == "Open, in logic"
+
+
+def test_story_step_follows_the_view_without_changing_open_logic_rows_or_hiding_puzzles(tmp_path):
+    entry = check("Ice Chest", False, (True,) * 3)
+    snap = listing([area_with("Ice Cavern", entry, check("Other Chest", False, (True,) * 3))])
+
+    def show(age):
+        return tab(
+            tmp_path,
+            snap,
+            actions=at_age(
+                age,
+                {"id": "tracker-show", "value": "logic", "event": "change"},
+                {"check": "Ice Chest", "event": "pointermove"},
+            ),
+        )
+
+    before = show("child")
+    entry["after_steps"] = {"child": [LESSON]}
+    child = show("child")
+    assert child["details"]["rows"]["After"] == LESSON
+    assert child["checks"] == before["checks"] and child["areaHeads"] == before["areaHeads"]
+    assert classes(child)["Ice Chest"]["shown"]
+    assert "After" not in show("either")["details"]["rows"]
+    entry["after_puzzles"] = PUZZLES
+    assert show("child")["details"]["rows"]["After"] == f"{LESSON}\n{SCYTHE} and {BLOCKS}{AFTER}"
 
 
 def test_once_the_save_records_the_puzzles_solved_the_after_row_disappears(tmp_path):
@@ -1255,7 +1282,11 @@ def test_a_markable_check_behind_puzzles_still_marks_done_on_click(tmp_path):
 
 @pytest.mark.parametrize("done", ["collected", "marked", "skipped"])
 def test_finished_rows_never_say_what_they_come_after(tmp_path, done):
-    entry = check("Ice Chest", False, (True,) * 3) | {"after_puzzles": PUZZLES, done: True}
+    entry = check("Ice Chest", False, (True,) * 3) | {
+        "after_steps": {"either": [LESSON]},
+        "after_puzzles": PUZZLES,
+        done: True,
+    }
     snap = listing([area_with("Ice Cavern", entry)])
     rendered = tab(tmp_path, snap, actions=[{"check": "Ice Chest", "event": "pointermove"}])
     assert "After" not in rendered["details"]["rows"]

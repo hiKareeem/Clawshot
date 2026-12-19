@@ -1044,10 +1044,12 @@ function supplySourcePlace(name) {
     add("State", stateWords(state, noSaveNow));
     add("In logic", logicWords(entry));
     if (state.inLogic === false) add("Shelf release", (check.stock_release?.[view.key] || []).join(" "));
-    // In logic can ride on silver-rupee puzzles the save shows unsolved but the route can clear on the way: name
-    // them for the selected age. Wording only — no marker, and never a claim the check or a puzzle is collected.
-    const puzzles = state.inLogic === true ? check.after_puzzles?.[view.key] || [] : [];
-    if (puzzles.length) add("After", puzzles.join(" and ") + ". Reachable puzzles, not recorded as solved.");
+    if (state.inLogic === true) {
+      const steps = check.after_steps?.[view.key]?.join("\n") || "";
+      const puzzles = check.after_puzzles?.[view.key];
+      const puzzleNote = puzzles?.length ? puzzles.join(" and ") + ". Reachable puzzles, not recorded as solved." : "";
+      add("After", steps && puzzleNote ? steps + "\n" + puzzleNote : steps || puzzleNote);
+    }
     if (state.diamond === "needs-supplies") add(DIAMOND_WORDS["needs-supplies"], [
       state.needs.length ? supplyWords(state.needs) + "\nYour saved stock falls short; a restock counts once your save shows it." : "",
       state.sources.length ? sourceWords(state.sources) +
