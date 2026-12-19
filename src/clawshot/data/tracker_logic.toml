@@ -284,6 +284,7 @@ source = "data/world/remake/child_hyrule_castle.toml, event Time Flows: 'Field O
 
 [story."Met Child Zelda"]
 flag = "HavePlayedEvent.Dm_HrlField_0020"
+after = "Meet Zelda and finish Impa's lesson"
 source = "data/world/remake/child_hyrule_castle.toml, event Time Flows: 'Met Child Zelda' is HavePlayedEvent.Dm_HrlField_0020, Impa's send-off (round16 clock predicate); patch/door.py SENDOFF."
 
 # Saved completion governs what lies beyond these actions, not the encounter's own obtainable rewards.

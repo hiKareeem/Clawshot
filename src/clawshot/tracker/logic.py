@@ -22,6 +22,7 @@ State fields:
 - ``restock`` on open checks gives per-age known-shortage flags; on areas it counts hollow-diamond routes,
   including legacy assumed sources. ``restock_requirements`` names one sufficient set of approved shortages,
   source routes and price thresholds. ``supplies_on_hand`` names one sufficient set of held consumables.
+  ``after_steps`` names required story steps the save shows unfinished, by collection age.
   ``after_puzzles`` names reachable, unsolved silver-rupee puzzles required by a route; this never marks a
   puzzle or a check collected. ``silver_rupees_reason`` explains when shuffled silver sources disable projection.
   Conditional searches never collect shuffled placements or modify the seed's world.
@@ -108,7 +109,7 @@ class CellMap:
 class StoryStep:
     """A saved logic name (``[story.<name>]``). ``vanilla_at`` limits item credit to its fixed source.
     ``saved_only`` keeps downstream completion saved; ``local_regions`` may project direct encounter references.
-    ``after`` labels an area hint."""
+    ``after`` labels a saved-only area gate or a projected step in a check's details."""
 
     flag: str
     source: str
@@ -665,10 +666,10 @@ def save_age(save: save_format.Save | None) -> str | None:
 
 
 class _SourceLogic:
-    """Explain derived resource items, never change the authoritative search.
+    """Explain reachable checks without changing the authoritative search.
 
-    Counterfactual searches disable resource-event grants and projected puzzles, never story/age events or saved
-    items. Remove dispensable sources in world order, then puzzles, to retain one shared sufficient route.
+    Minimize resource grants and projected puzzles together, without removing story events. Separately test
+    each labelled story step against all routes under this same restock allowance and price limit.
     Searches and explanations live only as long as the saved inventory; no placed reward is consulted.
     """
 
@@ -707,6 +708,16 @@ class _SourceLogic:
         self._unadjusted: Search | None = None
         self.puzzle_names = puzzles.derived(full)
         self.searches[frozenset(self.names), frozenset(self.puzzle_names)] = full
+
+        # Share one fresh search per unsaved step across checks and ages. Recompute puzzle access too:
+        # a puzzle might only become reachable after the step. Never start from the full search's gains.
+        self.without_steps: dict[str, Search] = {}
+        for name, step in load_mapping().story.items():
+            if step.saved_only or not step.after or inv.counts.get(name) or f"story: {name}" in inv.unknown:
+                continue
+            if full.holds(name):
+                without = replace(world, events=[event for event in world.events if event.name != name])
+                self.without_steps[step.after] = puzzles.search(without, self.items, self.unknown)
 
     def _search(self, allowed: frozenset[str], puzzles: frozenset[str]) -> Search:
         key = allowed, puzzles
@@ -1416,6 +1427,9 @@ def _flag_open(
             sources = restock.sources(allowed)
             assumed[key], puzzles[key] = sources.explain(location, key)
             adjusted[key] = sources.adjustments(location, key)
+            for phrase, without in sources.without_steps.items():
+                if not without.can_access(location, None if key == "either" else key):
+                    entry.setdefault("after_steps", {}).setdefault(key, []).append(phrase)
             if middle[key]:
                 requirements[key] = restock.explain(location, key)
             else:
