@@ -206,6 +206,10 @@ can be marked.
   can count the heart, dungeon reward and blue warp as reachable if you can win the fight,
   even before you win it. Closed-forest exits still wait for saved Gohma completion. Keaton
   Mask access waits for the saved letter-show event, not merely the letter.
+  A night check can be **in logic** before the clock starts. If you can meet Zelda now and the
+  selected age needs that step, **Check details** says **After: Meet Zelda and finish Impa's lesson**.
+  The line disappears when your save shows you finished the lesson. If Clawshot can't read that
+  step, it won't say you still need it.
   An area blocked solely by one undone event can show an **After:** hint. Other story steps are worked
   out from the logic itself; the generator's reachability is unchanged.
 - **Shop shelf releases.** Point at an out-of-logic shelf to see **Shelf release** in the side

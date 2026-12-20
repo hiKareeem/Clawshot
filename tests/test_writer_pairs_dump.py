@@ -41,6 +41,7 @@ from clawshot.patch import (
     event_lines,
     event_models,
     fairy_prices,
+    fire_cells,
     first_pull,
     floor_keys,
     fortress,
@@ -55,6 +56,7 @@ from clawshot.patch import (
     king_zora,
     lacs_guard,
     make_seed,
+    market_bridge,
     master_sword,
     master_sword_get,
     mido_schedule,
@@ -535,8 +537,10 @@ def public_handoff(romfs, native_census):
 
 
 def apply_returned(romfs, path, changes):
-    dictionaries = zsdic.Dictionaries.from_romfs(romfs)
-    data = dictionaries.decompress(path, (romfs / path).read_bytes())
+    data = (romfs / path).read_bytes()
+    if path.endswith(".zs"):
+        dictionaries = zsdic.Dictionaries.from_romfs(romfs)
+        data = dictionaries.decompress(path, data)
     for step in changes:
         if transform := step.get(path):
             data = transform(data)
@@ -697,6 +701,7 @@ def flow_writers(request, romfs, public_handoff, trade_writers):
             ("door", door.changes({}, mode="open", dungeon_rewards=True)),
             ("story_gates", story_gates.changes(romfs)),
             ("richard", richard.changes()),
+            ("fire_cells", fire_cells.changes()),
             ("start_items", start_items.changes(start)),
             ("equipment", equipment.changes()),
             ("king_zora", king_zora.changes()),
@@ -1067,6 +1072,7 @@ def test_banc_writers_preserve_every_other_actors_native_edit(romfs, native_cens
         ("tokens", registry["tokens"]),
         ("floor_keys", registry["floor_keys"]),
         ("door", door.changes({}, mode="open")),
+        ("market_bridge", market_bridge.changes()),
         ("talon", talon.changes(romfs, {talon.CHECK: "Boomerang"})),
         ("saria_farewell", registry["saria_farewell"]),
         ("trade", trade_writers[1]),
@@ -1094,3 +1100,23 @@ def test_banc_writers_preserve_every_other_actors_native_edit(romfs, native_cens
         for pair in combinations(writers, 2)
     }
     assert required <= seen, ("unexercised Banc writer pairs", sorted(required - seen), "observed", sorted(seen))
+
+
+def test_public_seed_preserves_other_game_data_writers_when_fire_cells_are_added(romfs, public_handoff):
+    _, output = public_handoff
+    repair_paths = {gamedata.GAME_DATA_LIST, *(cell.path for cell in fire_cells.CELLS)}
+    repair = [step for step in output.extra_changes if set(step) == repair_paths]
+    assert len(repair) == 1
+    path = gamedata.GAME_DATA_LIST
+    before = byml.read(apply_returned(romfs, path, [step for step in output.extra_changes if step is not repair[0]]))
+    after = byml.read(apply_returned(romfs, path, output.extra_changes))
+    added = {key(cell.expression) for cell in fire_cells.CELLS}
+    assert len([row for row in after["Data"]["BoolExp"] if row["Hash"] in added]) == 9
+    after["Data"]["BoolExp"] = [row for row in after["Data"]["BoolExp"] if row["Hash"] not in added]
+    assert byml.same(before, after), byml.difference(before, after)
+    # The complete returned recipe, not a rebuilt factory list, must actually patch each native query.
+    for cell in fire_cells.CELLS:
+        from test_fire_cells import assert_only_query_changed
+
+        native = (romfs / cell.path).read_bytes()
+        assert_only_query_changed(native, apply_returned(romfs, cell.path, output.extra_changes), cell)

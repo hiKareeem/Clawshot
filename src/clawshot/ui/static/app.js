@@ -823,6 +823,8 @@ async function syncControls(changed) {
     inactive = data.inactive;
     updateFoldCounts();
     applyDependencies();
+    if (!values.skip_zelda_courtyard || !inactive.skip_zelda_courtyard)
+      $("carry-courtyard")?.remove();
     settingsString = data.settings_string;
     shareString = data.share_string;
     showShareString();
@@ -879,7 +881,7 @@ async function applyString() {
     showShareString();
     renderSettings();
     valid = true;
-    clearReport();
+    clearReport(data);
     $("settings-state").textContent = "Settings string applied to all controls";
     error("");
   } catch (e) {
@@ -1016,10 +1018,28 @@ function focusAfter(target) {
       ) || $("preset-heading")
     ).focus();
 }
-function renderReport(data) {
+// Exact imports have no migration report, but can still request an inactive skip.
+function resetReportBody(data) {
   const body = $("carry-report-body"),
-    report = data.report;
+    heading = $("carry-report-heading");
   body.replaceChildren();
+  heading.textContent = words.report_heading;
+  if (data?.values.skip_zelda_courtyard && data.inactive.skip_zelda_courtyard) {
+    if (
+      !data.report ||
+      (data.valid && data.source_version === appVersion &&
+        !Object.values(data.report).some((part) => part.length))
+    )
+      heading.textContent = words.note_heading;
+    const notice = element("p", "", data.inactive.skip_zelda_courtyard);
+    notice.id = "carry-courtyard";
+    body.append(notice);
+  }
+  return body;
+}
+function renderReport(data) {
+  const body = resetReportBody(data),
+    report = data.report;
   if (report.notice) body.append(element("p", "", report.notice));
   const section = (heading, rows) => {
     if (!rows.length) return;
@@ -1044,8 +1064,8 @@ function renderReport(data) {
   )
     body.append(element("p", "", words.clean));
 }
-function clearReport() {
-  $("carry-report-body").replaceChildren();
+function clearReport(data) {
+  resetReportBody(data);
   reportConflict = false;
   $("preset-status").textContent = "";
   renderPresetActions();
@@ -1915,7 +1935,7 @@ $("apply-shared").addEventListener("click", async () => {
     $("seed").value = String(data.seed);
     renderSettings();
     valid = true;
-    clearReport();
+    clearReport(data);
     syncing = false;
     suggestOutput();
     renderJob(await api("select-seed", { output: null }));

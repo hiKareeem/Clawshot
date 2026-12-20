@@ -1,11 +1,12 @@
 import pytest
 from test_drops_seed_dump import put_back_lift
+from test_market_bridge import put_back_escape_area
 
 from clawshot.census import definitions
 from clawshot.census.scan import GAME_DATA_LIST, read_romfs_byml, scan
 from clawshot.formats import byml, zsdic
 from clawshot.generate import Settings
-from clawshot.patch import drops, freestanding, make_seed, pickup_table, write_seed
+from clawshot.patch import drops, freestanding, make_seed, market_bridge, pickup_table, write_seed
 from clawshot.patch.write import patch_tree
 from clawshot.world.search import Search
 
@@ -75,12 +76,16 @@ def test_freestanding_seed_uses_only_admitted_pickups_and_preserves_access_and_o
     assert search.won()
     write_seed(output, romfs, tmp_path / "seed")
     dicts = zsdic.Dictionaries.from_romfs(romfs)
-    for path in sorted({p for loc in census.values() for p in loc.files}):
+    paths = {p for loc in census.values() for p in loc.files}
+    assert market_bridge.BANC in paths  # The Lon Lon Ranch heart shares the child Field file.
+    for path in sorted(paths):
         raw = dicts.decompress(path, (romfs / path).read_bytes())
         expected = byml.read(raw)
         target = tmp_path / "seed" / "romfs" / path
         actual = byml.read(dicts.decompress(path, target.read_bytes())) if target.exists() else byml.read(raw)
         patch_tree(expected, path, output.plan)
+        if path == market_bridge.BANC:
+            put_back_escape_area(expected, actual)
         for actor_id, loc in census.items():
             if path not in loc.files:
                 continue

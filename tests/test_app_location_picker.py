@@ -3,6 +3,7 @@
 import pytest
 
 from clawshot.app import schema, settings_payload, validate
+from clawshot.census.definitions import non_check_names
 
 KEY = "excluded_locations"
 CHEST = "KF Kokiri Sword Chest"
@@ -53,6 +54,28 @@ def test_first_treasure_chest_game_prize_is_selectable_and_excludable_with_chest
     prize = "Market Treasure Chest Game Reward"
     assert prize in picker()["choices"]
     assert validate({"shuffle": kinds, KEY: [prize]}).excluded_locations == (prize,)
+
+
+def test_non_checks_are_not_offered_but_the_real_prizes_still_are():
+    choices = set(picker()["choices"])
+    assert choices.isdisjoint(non_check_names())
+    assert {
+        "DMC Deku Scrub",
+        "LW Deku Scrub Near Bridge",
+        "LW Deku Scrub Grotto Front",
+        "Gerudo Valley Chest (TBox_Rupee_Red) [Adult]",
+        "Kakariko Village Chest (TBox_Rupee_Purple) [Adult Alternative]",
+        "Lost Wood Chest (TBox_Rupee_Purple)",
+        "Market Treasure Chest Game Reward",
+    } <= choices
+
+
+def test_old_exclusion_can_still_round_trip_without_becoming_a_new_choice():
+    name = "Goron City Chest (TBox_Rupee_Green)"
+    assert name not in picker()["choices"]
+    settings = validate({KEY: [name]})
+    assert settings.excluded_locations == (name,)
+    assert validate(text=settings_payload(settings)["settings_string"]) == settings
 
 
 def test_permanently_held_progression_is_not_offered_but_native_junk_can_be_excluded():

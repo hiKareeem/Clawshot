@@ -1,0 +1,4 @@
+[locations."GV GS Small Bridge"]
+rule = "can_use(Boomerang) and ((at_night and 'Time Flows') or gold_skulls_ignore_daytime)"
+was = "can_use(Boomerang) and (at_night or gold_skulls_ignore_daytime)"
+source = "Remake e0f3ccfa, GerudoValley_Child_Static Hash 15265071047503310220: nocturnal under the first bridge (plans/rounds/r3-census.md). Keep the Boomerang from Overworld.json:624. Child night requires the Field arrival and Impa's send-off (child_hyrule_castle.toml, Time Flows; plans/rounds/r16-time.md)."

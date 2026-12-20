@@ -40,6 +40,10 @@ ported file/line or remake evidence. See `plans/04-world-format.md`, Overrides.
 The same specification defines `n64_only` (not a remake check), `keep_vanilla` (present but not
 shuffled), `vanilla_fixed` (a concrete tier), and `new = true` (a remake addition). Preserve those
 meanings in a port. Do not turn a held check into a randomized check just because it has a rule.
+These fields aren’t a list of work left to do. [Non-checks](../src/clawshot/data/non_checks.toml)
+include things that still matter to logic: you can borrow a mask, gather supplies or use a key
+during a minigame without earning another one-time prize. The list affects the app’s exclusion
+choices and the census report, not the world or the items a seed places.
 The current acceptance boundary is in [settings](settings.md), with observations in
 `plans/playtest/answers.md` and the [roadmap index](../plans/00-roadmap.md) plus its linked play records.
 Cow work remains research only; no cow shuffle option or production check shipped
@@ -529,6 +533,12 @@ and no opening scene played; the saved state confirmed the two Stones and closed
 shuffled reward and a medallion-count bridge below/at its count also passed. These are bounded checks, not a
 complete reward-shuffled playthrough. Other completion gates stay native; see [reward settings](settings.md#dungeon-rewards-and-ganons-castle-bridge).
 
+Link doesn't need to wait for night to return from the castle grounds to the Market, lift the rock
+outside the Great Fairy's fountain with the Golden Gauntlets, or enter Ganon's Castle from the ledge.
+The Rainbow Bridge still controls access to the ledge. The search still treats arrival on Ganon's
+grounds as night. These [route rules](../plans/rounds/r32-castle-clocks.md) come from reading the
+game files, not a daytime playthrough.
+
 The Light Arrows scene (LACS) and vanilla bridge follow completion of the Shadow and Spirit awakenings,
 not owned medallions, including with default settings. The six trials and finale still require usable Light Arrows.
 In new seeds, the first Forest Temple exit and first Prelude of Light lesson no longer roll back a later sages'
@@ -551,6 +561,10 @@ Its route is Malon's fixed Egg / Chicken (the shuffled Cucco with Child trade it
 courtyard, Impa and an Ocarina.
 `Field Owl Arrival` models the saved arrival effect, not literal owl history: native owl play or the real send-off's
 missing-arrival restoration supplies it. `Time Flows` and both early Door rules require both events.
+Child Link needs that clock for the [night Skulltulas under Gerudo Valley's first bridge and on
+the Guay cliff at the Desert Colossus](../plans/rounds/r32-night-guards.md), even on Defaults and
+Recommended. Adult Link's night route to the cliff with the Longshot is unchanged.
+
 The temporary first-adult clock hold is clearable at the native adult Market exit or a genuine
 Temple return to child; it is not a persistent search prerequisite. The Market Bombchu Shop also
 requires Dodongo's completion and available night. Sources: `remake/child_hyrule_castle.toml`,
@@ -560,6 +574,17 @@ requires Dodongo's completion and available night. Sources: `remake/child_hyrule
 [clock audit](../plans/rounds/r16-time.md#rc7-played-results-and-clock-follow-up-2026-11-17).
 Tests confirmed Saria before Darunia and the Step03 escape/reload controls on Longshot on
 2026-11-13; Bombchu Shop's entrance correction remains native-data evidence.
+
+**Kakariko and Lon Lon Ranch at night.** The search lets child Link glide into Kakariko's backyard
+with a Cucco after dark. It still counts the second glide to the roof by day. The Kakariko Potion
+Shop front is for adults by day, not children. Child Link must be able to wake Talon at the castle
+to count his ranch house. If the door is shut, take the Wake-Up Cucco to Talon first. The search
+counts the house at night once he can come home, but his Cucco game is daytime only.
+[The early refusal was played; the hours are from recollection](../plans/rounds/r32-day-night-doors.md).
+Defaults and Recommended ignore hours, not age or the castle route.
+
+**Market back alley.** Child Link can enter [both ordinary houses by day or night](../plans/rounds/r32-day-night-doors.md).
+The doors don't require the clock to have started. Richard's quest and the Bombchu Shop still need night.
 
 **Child Market night exit and the raised drawbridge.**
 

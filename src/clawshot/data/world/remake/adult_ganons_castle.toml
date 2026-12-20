@@ -1,6 +1,22 @@
 # Ganon's Castle/Tower, remake e0f3ccfa. Banc/InsideGanonCastle read-only.
 # Walkthrough: https://www.eurogamer.net/inside-ganondorfs-castle-walkthrough-zelda-ocarina-of-time
 
+# The grounds still supply night. These three crossings don't require it (Kareem, 2026-12-19).
+[exits."Castle Grounds"."Market"]
+rule = "True"
+was = "is_child or at_dampe_time"
+source = "Remake e0f3ccfa, GanonCastle request 13693906042294233218: player contact leads to Market_Adult/Market_Entrance_FromCastle without an hours check. Child return unchanged. See plans/rounds/r32-castle-clocks.md."
+
+[exits."Ganons Castle Grounds"."OGC Great Fairy Fountain"]
+rule = "can_use(Golden_Gauntlets)"
+was = "can_use(Golden_Gauntlets) and at_dampe_time"
+source = "Remake e0f3ccfa, GanonCastle Obj_LiftRock_C_01 13713923972504494620: heavy lift and saved GanonCastle_Field_LiftRock, no clock test in the rock or fountain logic. See plans/rounds/r32-castle-clocks.md."
+
+[exits."Ganons Castle Ledge"."Ganons Castle Lobby"]
+rule = "True"
+was = "at_dampe_time"
+source = "Remake e0f3ccfa, GanonCastle request 2915220413397515389: player contact leads to InsideGanonCastle/Entrance, no time test in Dm_SY_BancChangeGo_GanonCastle. The bridge still gates the ledge. See plans/rounds/r32-castle-clocks.md."
+
 [exits."Ganons Castle Main"."Ganons Castle Fire Trial"]
 rule = "can_use(Golden_Gauntlets) and (logic_fewer_tunic_requirements or can_use(Goron_Tunic))"
 was = "logic_fewer_tunic_requirements or can_use(Goron_Tunic)"

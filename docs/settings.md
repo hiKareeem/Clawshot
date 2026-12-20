@@ -152,9 +152,12 @@ spoilers and tracker. The game's warp is unchanged; this adds no new played land
 
 ## Excluded locations
 
-In the app, **Excluded locations** groups checks by area. Search by check name, world name or area. Permanently held
-progression sources are not offered. Selected checks never hold progression; they still receive
-ordinary or priority non-progression items. Nothing is excluded by default. The CLI accepts exact world check names:
+In the app, **Excluded locations** groups checks by area. Search by check name, world name or area.
+The list leaves out fixed progression sources and [things that aren’t separate checks](#what-enters-the-shuffle).
+If an older list includes a name no longer offered, it stays under **Other** so you can remove it.
+A valid exclusion still works even if the app no longer offers it. Excluded checks never hold progression;
+they still receive ordinary or priority non-progression items. Nothing is excluded by default.
+The CLI accepts exact world check names:
 
 ```sh
 uv run python -m clawshot --shuffle Chest Gift --exclude-locations "ZR Frogs Ocarina Game" "Kak 100 Gold Skulltula Reward" --print-settings
@@ -175,9 +178,15 @@ grants stay unchanged even when their kind is selected. Upgrade chains are alway
 in chests only; see [Progressive items](#progressive-items).
 
 **What to shuffle** lists the groups below.
-Point at a card for its description. A large reward in a small chest worked in play; trap chests and
-the Treasure Chest Game's ordinary boxes stay unchanged. For the Kokiri Shop price and purchase checks,
-see [Shops and scrub prices](#shops-and-scrub-prices).
+Point at a card for its description. A large reward in a small chest worked in play.
+For the Kokiri Shop price and purchase checks, see [Shops and scrub prices](#shops-and-scrub-prices).
+
+**Not separate checks.** A second copy of a chest, the wrong answer to the Goron City signs
+and Dampé’s repeat rupee prizes don’t add rewards to find. Trap chests have no item.
+In the Treasure Chest Game the owner’s key and the five pairs of room boxes are part of each game;
+only the first grand prize counts. Mask loans, repeat Scrub sales and renewable supplies such as fish,
+bugs, fairies and Blue Fire stay available in the usual way. One-time sales, ordinary shop shelves
+and Great Fairy gifts can still be shuffled.
 
 **Treasure Chest Game: first prize.** Chest shuffle includes only the first prize, in both
 **Defaults** and **Recommended**. Logic requires child Link at night after time can flow,
@@ -323,8 +332,8 @@ Played on **Longshot 3.0.0 stable, 2026-11-20**: the first reward gave Hammer at
 then the native repeating 200-rupee gold payout. This does not certify every possible replacement
 ([100-token reward checks](../plans/rounds/r19-tokens.md)).
 
-Cows, pots, crates, recovery hearts, Treasure Chest Game keys and
-silver-rupee puzzles stay unchanged; loose rupees change only with `Rupee` above. Dungeon rewards have
+Cows, pots, crates, recovery hearts and silver-rupee puzzles stay unchanged;
+loose rupees change only with `Rupee` above. Dungeon rewards have
 their own default-off option below. Earlier pot and ground-rupee
 experiments are not seed options: grants were observed, but a thrown pot stranded and lost its
 reward. Completion and recovery are not solved by a destruction flag.
@@ -903,8 +912,9 @@ is granted at New Game. Story progression, time-flow prerequisites and Door of T
 retain their existing requirements. `--no-skip-zelda-courtyard` keeps the native sequence.
 This does not enable the withdrawn story-dialogue Skip button or the unsupported
 `skip_child_zelda` logic override.
-With **Child trade items** enabled, this skip is not applied; this option does not
-shorten Zelda and Impa's sequence.
+With **Child trade items** on, the app disables this switch and keeps the full sequence.
+If a settings string or saved preset requests both, the app keeps both choices and explains
+why the skip won’t apply. Turn off **Child trade items** to use the skip again.
 
 An always-on softlock guard replaces song lessons with a normal item get only when **both**
 Fairy Ocarina and Ocarina of Time have zero pouch stock. Either instrument keeps the entire

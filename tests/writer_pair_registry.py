@@ -39,7 +39,14 @@ FILES = {
     "Banc/HyruleField/HyruleField_Adult_Dynamic.bcett.byml.zs": ("chests", "longshot_vines", "rupees"),
     "Banc/HyruleField/HyruleField_Adult_Static.bcett.byml.zs": ("chests", "freestanding", "tokens"),
     "Banc/HyruleField/HyruleField_Child_Dynamic.bcett.byml.zs": ("chests", "longshot_vines", "rupees"),
-    "Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs": ("chests", "freestanding", "rupees", "tokens", "talon"),
+    "Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs": (
+        "chests",
+        "freestanding",
+        "rupees",
+        "tokens",
+        "market_bridge",
+        "talon",
+    ),
     "Banc/IceCavern/IceCavern_Static.bcett.byml.zs": ("chests", "tokens"),
     "Banc/InsideJabuJabuBelly/InsideJabuJabuBelly_Static.bcett.byml.zs": ("drops", "chests", "tokens"),
     "Banc/InsideTheDekuTree/InsideTheDekuTree_Static.bcett.byml.zs": ("drops", "chests", "tokens"),
@@ -154,6 +161,7 @@ FILES = {
         "lacs_guard",
         "richard",
         "trade",
+        "fire_cells",
     ),
     "Mals/<language>.Product.110.sarc.zs": (
         "gifts",
@@ -448,7 +456,14 @@ BASELINE_TESTS = {
     ): "tests/test_pickup_builder.py::test_build_composes_with_the_song_step_and_leaves_static_to_it",
 }
 
+_FIELD_WRITERS = "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit"
+
 COMPOSITION_TESTS = {
+    ("chests", "market_bridge"): _FIELD_WRITERS,
+    ("freestanding", "market_bridge"): _FIELD_WRITERS,
+    ("market_bridge", "rupees"): _FIELD_WRITERS,
+    ("market_bridge", "talon"): _FIELD_WRITERS,
+    ("market_bridge", "tokens"): _FIELD_WRITERS,
     (
         "chests",
         "door",
@@ -2247,6 +2262,7 @@ COMPOSITION_TESTS = {
 
 PRODUCER_CALLS = {
     "pedestal_window.changes": 1,
+    "fire_cells.changes": 1,
     "_goggles.longshot_vines.changes": 1,
     "age.changes": 1,
     "bags.changes": 1,
@@ -2279,6 +2295,7 @@ PRODUCER_CALLS = {
     "keys.changes": 1,
     "king_zora.changes": 1,
     "lacs_guard.changes": 1,
+    "market_bridge.changes": 1,
     "master_sword.changes": 1,
     "master_sword_get.build": 1,
     "mido_schedule.build": 1,
@@ -2362,6 +2379,7 @@ NON_WRITING_CALLS = (
 
 PRODUCER_WRITERS = {
     "pedestal_window.changes": ("pedestal_window",),
+    "fire_cells.changes": ("fire_cells",),
     "_goggles.longshot_vines.changes": ("longshot_vines",),
     "age.changes": ("age",),
     "bags.changes": ("bags",),
@@ -2394,6 +2412,7 @@ PRODUCER_WRITERS = {
     "keys.changes": ("keys",),
     "king_zora.changes": ("king_zora",),
     "lacs_guard.changes": ("lacs_guard",),
+    "market_bridge.changes": ("market_bridge",),
     "master_sword.changes": ("master_sword",),
     "master_sword_get.build": ("master_sword_get",),
     "mido_schedule.build": ("mido_schedule",),
@@ -2520,6 +2539,10 @@ DERIVED_FILES = {
 # Explicit peer lists prevent a new writer from inheriting an old witness silently.
 # A sole direct writer has no peers; derived output names its actual finalizer.
 FILE_COMPOSITION_TESTS = {
+    ("market_bridge", "Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs"): (
+        ("chests", "freestanding", "rupees", "tokens", "talon"),
+        (_FIELD_WRITERS,),
+    ),
     ("pedestal_window", "Event/EventFlow/GetPouchContent.bfevfl.zs"): (
         (
             "custom_items",
@@ -2724,6 +2747,7 @@ FILE_COMPOSITION_TESTS = {
             "lacs_guard",
             "richard",
             "trade",
+            "fire_cells",
         ),
         (
             "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
@@ -2837,6 +2861,7 @@ FILE_COMPOSITION_TESTS = {
             "fairy_prices",
             "lacs_guard",
             "trade",
+            "fire_cells",
         ),
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
     ),
@@ -3032,6 +3057,7 @@ FILE_COMPOSITION_TESTS = {
             "fairy_prices",
             "lacs_guard",
             "richard",
+            "fire_cells",
         ),
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
     ),
@@ -3326,6 +3352,7 @@ TRADE_FLOW_PAIRS = (
     ("door", "trade"),
     ("event_models", "trade"),
     ("fairy_prices", "trade"),
+    ("fire_cells", "trade"),
     ("flags", "trade"),
     ("gamedata", "trade"),
     ("gifts", "trade"),
@@ -3393,3 +3420,52 @@ FLOW_PROFILE_OTHER_WITNESSES = {
         ("pedestal_window", "scene_gifts"),
     ),
 }
+
+# Fire-cell repair: exact direct files and shared GameData peers, not generic AINB coverage.
+SINGLE_TARGETS["fire_cells"] = (
+    "Logic/FireTemple_Level_Room_02_Prefab_3004.logic.module.ainb",
+    "Logic/FireTemple_Level_Room_20_Prefab_7421.logic.module.ainb",
+    "Logic/FireTemple_Level_Room_22_Prefab_e0c9.logic.module.ainb",
+    "Logic/FireTemple_Level_Room_23_Prefab_efdf.logic.module.ainb",
+    "Logic/FireTemple_Level_Room_10_Prefab_b3bc.logic.module.ainb",
+    "Logic/FireTemple_Level_Room_04_Prefab_d826.logic.module.ainb",
+    "Logic/FireTemple_Level_Room_05_Prefab_5b8f.logic.module.ainb",
+    "Logic/FireTemple_Level_Room_11_Prefab_c20f.logic.module.ainb",
+    "Logic/FireTemple_Level_Room_17_Prefab_a4ce.logic.module.ainb",
+)
+_FIRE_DATA_PEERS = (
+    "gamedata",
+    "gifts",
+    "flags",
+    "age",
+    "door",
+    "reward_bridge",
+    "mido_schedule",
+    "fairy_prices",
+    "lacs_guard",
+    "richard",
+    "trade",
+)
+_FIRE_DATA_WITNESS = (
+    "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+)
+for _peer in _FIRE_DATA_PEERS:
+    COMPOSITION_TESTS[tuple(sorted(("fire_cells", _peer)))] = _FIRE_DATA_WITNESS
+DERIVED_FILES["fire_cells"] = {
+    "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
+}
+FILE_COMPOSITION_TESTS["fire_cells", "GameData/GameDataList.Product.110.byml.zs"] = (
+    _FIRE_DATA_PEERS,
+    (_FIRE_DATA_WITNESS,),
+)
+for _path in SINGLE_TARGETS["fire_cells"]:
+    FILE_COMPOSITION_TESTS["fire_cells", _path] = (
+        (),
+        ("tests/test_fire_cells_dump.py::test_each_native_chest_query_keeps_its_graph_and_gets_bounded_allocation",),
+    )
+FILE_COMPOSITION_TESTS["fire_cells", "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs"] = (
+    ("write.write",),
+    (
+        "tests/test_fire_cells_dump.py::test_common_writer_emits_only_chest_queries_expressions_and_size_table_leaving_npcs_native",
+    ),
+)

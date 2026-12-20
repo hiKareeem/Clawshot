@@ -61,7 +61,7 @@ label = "Excluded locations"
 kind = "multi"
 display = "locations"
 group = "Items"
-help = "Keep items you need to finish out of selected checks. Nothing is excluded by default. If a check normally gives a required item, shuffle its kind before excluding it."
+help = "Keep items you need to finish out of selected checks. Duplicate chests, temporary keys, mask loans and repeat sales aren’t separate checks. Nothing is excluded by default. If a check normally gives a required item, shuffle its kind before excluding it."
 [bridge]
 label = "Ganon's Castle bridge (experimental)"
 kind = "choice"
@@ -206,6 +206,7 @@ label = "Skip Zelda and Impa sequence (experimental)"
 kind = "boolean"
 group = "World"
 help = "Off by default. After the usual Egg, Talon and guards, get both courtyard rewards and travel to Hyrule Field with Impa's send-off. Nothing is granted at New Game. This skip is not used with Child trade items on."
+enabled_when = [{ key = "shuffle_trade_items", equals = "off", reason = "The Zelda and Impa sequence won’t be skipped because Child trade items is on." }]
 [skip_first_master_sword_pull]
 label = "Short first Master Sword pull (experimental)"
 kind = "boolean"
