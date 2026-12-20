@@ -43,7 +43,7 @@
 <p>
 <strong>Recommended</strong> is selected when the app opens. It shuffles chests, shop shelves, gifts and songs, one-time scrub sales, and boss Heart Containers. <strong>Defaults</strong> shuffles chests only.</p>
 <p>Both leave Gold Skulltulas, floor Heart Pieces and freestanding rupees off, and keep dungeon items in their own dungeon.</p>
-<p>You can save named presets in <strong>Seed settings</strong>. They keep your choices, not a seed number or game files. When reusing older choices, review <strong>Settings carried over</strong> before generating. Reusing choices in a newer version does not reproduce the old seed.</p>
+<p>You can save named presets in <strong>Seed settings</strong>. They keep your choices, not a seed number or game files. When reusing older choices, review <strong>Settings carried over</strong> before generating. Reloading a preset no longer lists choices it already had. Reusing choices in a newer version does not guarantee the same seed; <a href="help.html#seed-version">read the compatibility notes</a>.</p>
 <figure class="app-shot">
 <a href="images/app-settings.png">
 <img src="images/app-settings.png" width="699" height="377" loading="lazy" alt="Recommended preset with the item choices shown below.">
@@ -73,14 +73,14 @@
 <dt>Boss Heart Containers and floor Heart Pieces</dt>
 <dd>Find other supported rewards at these spots, not any item without restriction. Both are optional; Recommended includes boss hearts. Not every surface, reward or reload has been tried in game. <a href="help.html#pickups">Read the pickup advice before visiting unfamiliar spots</a>, including the <a href="help.html#boss-heart">missing King Dodongo reward report</a>.</dd>
 <dt>Gold Skulltula tokens</dt>
-<dd>Optional, off in both presets; requires shuffled chests. All 100 sources take part, and tokens can move into chests. A defeated Skulltula can drop another supported reward. Not every reward or collection order has been tried in game. <a href="help.html#ocarina">Ocarina appearance issue</a>.</dd>
+<dd>Optional, off in both presets; requires shuffled chests. All 100 sources take part, and tokens can move into chests. A defeated Skulltula can drop another supported reward. As a child, the Skulltulas on Gerudo Valley’s small bridge and the Desert Colossus tree wait for the day and night cycle, after you meet Zelda and finish Impa’s send-off. Not every reward or collection order has been tried in game. <a href="help.html#ocarina">Ocarina appearance issue</a>.</dd>
 <dt>Freestanding rupees (experimental)</dt>
 <dd>Off in both presets. Loose ordinary rupees can hold supported rewards too. Pots, crates, enemies, scrub drops and silver rupees stay unchanged. Not every spot and reward pair has been tried in game. <a href="help.html#pickups">Read the pickup advice</a> before visiting an unfamiliar replacement.</dd>
 </dl>
 <p>
 <strong>Not shuffled:</strong> cows, pots, crates, silver-rupee puzzles and adult trading items. Other entrance shuffle and Archipelago are unsupported.</p>
 <p>
-<strong>Excluded locations</strong> lets you search for reward spots by area and keep required items out of them. They still hold rewards. Choices that leave too little room for required items are refused.</p>
+<strong>Excluded locations</strong> lets you search for reward spots by area and keep required items out of them. They still hold rewards. Suggestions leave out things that are not separate checks, such as repeat prizes and refills. An older valid selection stays under <strong>Other</strong> and still works. Choices that leave too little room for required items are refused.</p>
 </section>
 <section id="keys">
 <h2>Keys and dungeon rewards</h2>
@@ -112,13 +112,13 @@
 <dt>Dungeon entrances (experimental)</dt>
 <dd>Off by default. Only Forest and Fire front entrances can swap, with paired returns. Boss doors, blue warps and every other entrance stay unchanged. Blue warps return to their usual places, not the swapped front. This has not been played through in full. Use a complete, unmodified supported dump and read the <a href="help.html#entrances">entrance limits</a>.</dd>
 <dt>Ganon's Castle bridge (experimental)</dt>
-<dd>Keep the normal bridge story or require a count of Stones, medallions, combined rewards or tokens. This does not clear trials. Separately, <strong>Ganon's trials remaining (experimental)</strong> lets you choose zero to six remaining trials. Trial counts three to five have not been played. <a href="help.html#trials">See the limits for the other counts</a>.</dd>
+<dd>Keep the normal bridge story or require a count of Stones, medallions, combined rewards or tokens. This does not clear trials. The seed’s rules no longer wait for night on three adult routes on the grounds outside Ganon’s Castle: back to the Market, to the Great Fairy’s fountain, and from the castle ledge into the lobby. The fountain’s rock still needs the Golden Gauntlets, and reaching the ledge still needs the bridge. Separately, <strong>Ganon's trials remaining (experimental)</strong> lets you choose zero to six remaining trials. Trial counts three to five have not been played. <a href="help.html#trials">See the limits for the other counts</a>.</dd>
 <dt>Gerudo Fortress carpenters</dt>
 <dd>Choose <strong>Rescue one (experimental)</strong> to shorten the Fortress to its yard-level rescue. Some arrival and onward routes remain untried in game. An existing save with a carpenter already rescued still needs all four.</dd>
 <dt>Big Poe count (experimental)</dt>
 <dd>Choose one to nine sales before the bottle reward. Five is normal. The changed count has only been tried individually at one sale; counts two to nine have not.</dd>
 </dl>
-<p>Child Link can leave the Market for Hyrule Field at night when Zelda’s escape is not pending. The seed’s rules now count that night exit; they do not lower a raised story bridge. <a href="help.html#market-prelude">Read the Prelude warning before warping into town</a>.</p>
+<p>Child Link can leave the Market for Hyrule Field at night when Zelda’s escape is not pending. Both Market back-alley houses count by day and night. For a child, the seed’s rules need Talon woken at Hyrule Castle before counting his ranch house, at any hour; the Cucco game inside stays daytime only. <a href="help.html#market-prelude">Prelude, the drawbridge and older seed folders</a>. See the <a href="https://github.com/hiKareeem/Clawshot/blob/main/docs/logic.md">full route reference</a> for individual doors and paths.</p>
 </section>
 <section id="hints">
 <h2>Hints and less waiting</h2>
@@ -127,7 +127,7 @@
 <p>Three more story options are experimental and off by default:</p>
 <ul>
 <li><strong>Shorten the Great Deku Tree's story after Gohma (experimental)</strong> shortens the story before the dungeon reward and replaces the Mido, Saria and Navi path conversation with a short fade. It keeps the boss outro, blue warp, reward and Tree farewell. <a href="help.html#story-skips">Story-shortening limits</a>.</li>
-<li><strong>Skip Zelda and Impa sequence (experimental)</strong> shortens the courtyard meeting and send-off, keeping its assigned rewards and trip to Hyrule Field. With trade shuffle off, you still do the Egg, Talon and guard approach; it gives nothing at the start of a game. With <strong>Child trade items</strong> on, this skip has no effect: meet Zelda and finish Impa’s send-off.</li>
+<li><strong>Skip Zelda and Impa sequence (experimental)</strong> shortens the courtyard meeting and send-off, keeping its assigned rewards and trip to Hyrule Field. With trade shuffle off, you still do the Egg, Talon and guard approach; it gives nothing at the start of a game. With <strong>Child trade items</strong> on, the app shows this skip as unavailable and explains why. Both choices can still be kept in a string or preset, but the courtyard scenes play in full. <a href="help.html#child-trade">Child trade limits</a>.</li>
 <li><strong>Short first Master Sword pull (experimental)</strong> shortens the first pull, Chamber of Sages and first adult Sheik meeting. It keeps the rewards, healing and story progress without giving Prelude early or changing later time travel.</li>
 </ul>
 <p>
