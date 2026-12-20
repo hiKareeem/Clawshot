@@ -126,10 +126,11 @@ only. Some checks stay unchanged pending in-game tests; the evidence and limits 
 rules are still being checked. Every generated seed must pass the logic search before it is written;
 that proves the model, not that every route has been verified in the game.
 
-**Seed compatibility.** Reusing the same settings string and seed number makes a different seed
-than 0.3.14, on every preset. All 500 compared seeds changed, as did all 300 with paired dungeon
-entrances. None was refused, and the location names in logic stayed the same. To recreate an older
-seed, use the version that made it. Keep an existing seed's original files and saves; do not replace
+**Seed compatibility.** Reusing settings from another version does not guarantee the same seed.
+Compared with 0.3.15, the same settings string and seed number kept item placements in all 50 Defaults and all 50 Recommended seeds. Broader shuffle choices moved items in 5 of 200 seeds; quality-of-life choices moved them in 2 of 200. With paired dungeon entrances, broader choices moved items in 5 of 200; Defaults and Recommended kept their placements. <!-- SEEDS-0316 -->
+No locations entered or left logic. The spoiler's collection groups and the play note's Sphere numbers
+can differ even when the items stay put; they are not a required play order. To recreate an older
+seed, use its original version. Keep an existing seed's original files and saves; do not replace
 its mod with newly generated output.
 
 | Feature | Current evidence and limits |
@@ -149,6 +150,10 @@ its mod with newly generated output.
 | Master Sword shuffle | Experimental, default off; requires Chest shuffle and free time travel. The sword goes to a chest; the pedestal still changes age. [Settings and played evidence](docs/settings.md#master-sword-shuffle). |
 
 Progressive Strength was also received at the Treasure Chest Game's first prize, once: with the Silver Gauntlets already owned and no Goron Bracelet, the child got the Goron Bracelet, the Silver Gauntlets stayed, and both were still there after saving and reloading. Lifting with it was not tried there.
+
+New seeds keep the Fire Temple cell chests available after you finish the temple. Before then,
+talk to each freed Goron first; in older seed folders, do so before defeating Volvagia.
+[Fire Temple cell advice](docs/fire-temple-cells.md).
 
 With Gift and Token shuffle (Token is off in both presets), played bottle, Double Defense, Echo Gem and gold-rupee
 rewards may also reach Skulltulas. With Gift shuffle, eight gift items may also be found in chests: Light Arrows,
@@ -209,6 +214,12 @@ Both wait for Field-arrival clock state and Zelda/Impa's real send-off. The open
 later escape/moat order repair and immediate child-return clock clear passed on Longshot rc.7.
 The Hyrule Field day/night clock reportedly worked as expected in later seeds (2026-11-21); the
 first-arrival lighting repair has not been checked separately in game. For new seeds; no save-repair or older-seed compatibility guarantee.
+
+In new seeds, approaching the raised drawbridge from town while Zelda's escape is pending starts
+the escape and leaves child Link outside, including after using Prelude of Light to reach town.
+Take the item in the moat and finish the lesson before saving; reloading the older town-side save
+plays the escape again. Older seed folders keep the old behaviour: see Zelda flee from the Field
+side before warping into town. [Prelude and the bridge](docs/settings.md#market-at-night-and-prelude).
 
 Cows remain **research only; nothing shipped** ([cow research](plans/rounds/r19-cows.md)).
 Cows, pots and crates are not shuffled. Dungeon reward shuffle is a separate experimental option, off by default; it does not move rewards outside their nine slots.
@@ -463,13 +474,6 @@ Later human checks on Longshot 4.0.0 covered four fountains as listed above; the
 older automated visits into hand play or qualify Zora's Fountain, Desert Colossus or every reward.
 
 ### Known issues
-
-- **Prelude into town with the drawbridge up.** This known issue already affects 0.3.14.
-  With Zelda's escape pending and the drawbridge up, a child who uses the Prelude of Light to warp
-  into town cannot walk out, even after reloading. If the bridge is up, don't use Prelude to get
-  into town. See Zelda flee from the Hyrule Field side first. Keep a separate save outside.
-  Counting the Market's night exit in logic does not lower the story bridge.
-  [Market and Prelude advice](docs/settings.md#market-at-night-and-prelude).
 
 - **Mido on the path after Gohma.** With **Shorten the Great Deku Tree's story after Gohma (experimental)**
   on, a short fade replaces the path conversation with Mido, Saria and Navi; this was played on

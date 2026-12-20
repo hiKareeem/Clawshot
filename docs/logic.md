@@ -592,11 +592,13 @@ Child Link can leave the Market for Hyrule Field at night when Zelda's escape is
 The remake exit rule removes the inherited daytime restriction; it does not change shop hours,
 the real drawbridge or Zelda's escape. The route search does not model the temporary story closure.
 
-**Known issue, already present in 0.3.14:** with Zelda's escape pending and the drawbridge up,
-a child who uses the Prelude of Light to warp into town cannot walk out, even after reloading.
-If the bridge is up, don't use Prelude to get into town. See Zelda flee from the Hyrule Field side
-first. Keep a separate save outside. This does not show a seed forces that arrival, and the
-night-exit rule does not repair the story bridge.
+New seeds also let the escape start from the town side when child Link approaches the raised
+drawbridge with Zelda's escape pending, including after a Prelude warp into town. The scene leaves
+Link outside. Take the moat item and finish the lesson before saving; reloading the older town-side
+save plays the escape again.
+
+Older seed folders keep the old behaviour: see Zelda flee from the Field side before warping
+into town, and keep a separate save outside. This is separate from the route search's night-exit rule.
 
 **Richard and Cojiro.** In new seeds, Richard can be found at night once the world clock has started.
 Neither Zelda's Letter nor opening the Kakariko mountain gate is required. Richard's quest enables the owner's

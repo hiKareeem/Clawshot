@@ -97,12 +97,15 @@ to correct, and generating or saving stays disabled until the error is fixed.
 The report uses the same choice names as the controls, **On/Off** for switches and **None** for
 empty selections. Default-valued internal options are left out; nondefault Advanced values use
 plain labels and readable values, without JSON notation.
+A switch already shown in the form is not listed again as an Advanced choice. Reloading a
+current-version preset does not report unchanged choices; an explanation of an unavailable
+setting can still appear.
 
 Settings strings still include their generator version. **Apply** and **Enter a shared seed**
 keep exact-version checks; they do not silently translate an old seed recipe.
 To reuse choices from an older string, paste it under **Seed settings → Share settings** and choose
 **Use these settings in this version**. The same report explains anything that could not carry.
-**The same seed number will make a different seed than the old version did.**
+Reusing choices from another version does not guarantee the same item placements; use the original version to recreate its seed.
 This action does not change your seed number, start generation or rewrite any existing seed.
 
 CS1 strings omit values equal to that release's defaults. For released versions, Clawshot uses
@@ -157,6 +160,7 @@ The list leaves out fixed progression sources and [things that aren’t separate
 If an older list includes a name no longer offered, it stays under **Other** so you can remove it.
 A valid exclusion still works even if the app no longer offers it. Excluded checks never hold progression;
 they still receive ordinary or priority non-progression items. Nothing is excluded by default.
+This filters the picker's suggestions, not checks in the tracker, placed items or supply routes.
 The CLI accepts exact world check names:
 
 ```sh
@@ -180,6 +184,10 @@ in chests only; see [Progressive items](#progressive-items).
 **What to shuffle** lists the groups below.
 Point at a card for its description. A large reward in a small chest worked in play.
 For the Kokiri Shop price and purchase checks, see [Shops and scrub prices](#shops-and-scrub-prices).
+
+New seeds keep Fire Temple cell chests available after you finish the temple. Before then,
+talk to each freed Goron first; in older seed folders, do so before defeating Volvagia.
+[Fire Temple cell advice](fire-temple-cells.md).
 
 **Not separate checks.** A second copy of a chest, the wrong answer to the Goron City signs
 and Dampé’s repeat rupee prizes don’t add rewards to find. Trap chests have no item.
@@ -1222,11 +1230,13 @@ deviation and evidence: [Master Sword play record](../plans/rounds/r19-sword.md)
 Child Link can walk from the Market to Hyrule Field at night when Zelda's escape is not pending.
 The night-exit rule changes what the seed counts, not the drawbridge in the game.
 
-**Known issue, already present in 0.3.14:** with Zelda's escape pending and the drawbridge up,
-a child who uses the Prelude of Light to warp into town cannot walk out, even after reloading.
-If the bridge is up, don't use Prelude to get into town. See Zelda flee from the Hyrule Field side
-first. Keep a separate save outside. The logic change does not lower the story bridge or promise
-that a child arriving inside town can walk out.
+In new seeds, approaching the raised drawbridge from town while Zelda's escape is pending
+starts the escape and leaves child Link outside, including after using Prelude of Light to get
+into town. Take the item in the moat and finish the lesson before saving. Reloading the older
+town-side save plays the escape again.
+
+Older seed folders keep the old behaviour. See Zelda flee from the Hyrule Field side before
+using Prelude to get into town, and keep a separate save outside.
 
 ## Door of Time and returning to child
 
