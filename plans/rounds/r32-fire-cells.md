@@ -6,10 +6,9 @@
 It is always on, not a new option. The published precaution remains in force until the played rows pass;
 [this branch's player wording](../../docs/fire-temple-cells.md) is marked qualification pending.
 
-**WRITTEN, NOT RUN.** No pytest, collection, fill, seed build, packet preparation, stage, boot, browser or game
-has run for this change. Only permitted static Ruff checking is planned before this commit. The captured-seed
-exposure calculation remains a separate pending task after the game-closed window, not evidence supplied by
-this patch or these rows.
+The implementation and command sections below retain the initial **WRITTEN, NOT RUN** snapshot. Subsequent
+native qualification, the three played rows and the synthetic-composition correction are recorded at the end
+of this document; those later observations supersede the original pending statuses.
 
 ## Read native mechanism
 
@@ -125,3 +124,25 @@ output-set check and explicit absence checks for all nine prisoner module overri
 graph edit changed. The three private player checklists retain the Open/talk, Save and Continue observations in
 plain words; runtime, saved-state, sensor and evidence-collection instructions are kept in the operator record.
 These corrections remain unexecuted under the streaming hold; only scoped Ruff may run.
+
+## Played qualification and synthetic-composition correction
+
+19 December, Longshot 4.1.0: the normal-cell-after-clear, last-cell-after-clear and native-talk-before-clear
+rows all **PLAYED PASS**. Kareem reported each prize, the open chest and 20 rupees after reload. All three
+final readers independently matched changed manual saves, their exact GameData/scene/query load origins and
+the expected rescue state: no rescued prisoners after completion; only the tested prisoner rescued before it.
+The controlled quest-state starts do not prove a full boss/warp transition or every physical cell route.
+The private packet used fourteen blue-rupee fillers and the two red-rupee targets, not fourteen native prizes.
+
+The four `test_key_bindings.py` public-factory cases constructed only key/Navi/Mido GameData and therefore lacked
+all nine Fire rescue Bools, the native completion expression and quest Enum. The always-on repair intentionally
+validates these inputs even for a key-only world or slice; skipping that validation would conceal native drift.
+The fixture now merges the independently invented Fire GameData before calculating its save-layout metadata,
+as it already did for Mido. No production code, writer ordering, manifest, graph or native refusal changed.
+A missing-rescue-row case explicitly retains the refusal.
+
+This is an incomplete synthetic fixture, not a missing input in the supported native 1.1.1 data: the real
+packet's public writer already passed the identical strict guard before the three played rows. No public
+setting removes these inputs or changes their names; a modified or incompatible dump must still refuse them.
+The requested whole synthetic tier is the composition check for this test-only correction, not another dump
+run or a new seed build.
