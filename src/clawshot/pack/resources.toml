@@ -40,6 +40,15 @@ files = [
     "Logic/HyruleField_Child_Prefab_91f9.logic.module.ainb", # R16: late moat pickup
     "Logic/HyruleField_Child_Prefab_32f7.logic.module.ainb", # R16: moat sensors/air wall
     "Logic/GanonCastle_Level_Field_00_Prefab_14ba.logic.module.ainb", # R18: count bridge, retaining native scene/latch
+    "Logic/FireTemple_Level_Room_02_Prefab_3004.logic.module.ainb", # Fire cells: rescue OR completion
+    "Logic/FireTemple_Level_Room_20_Prefab_7421.logic.module.ainb",
+    "Logic/FireTemple_Level_Room_22_Prefab_e0c9.logic.module.ainb",
+    "Logic/FireTemple_Level_Room_23_Prefab_efdf.logic.module.ainb",
+    "Logic/FireTemple_Level_Room_10_Prefab_b3bc.logic.module.ainb",
+    "Logic/FireTemple_Level_Room_04_Prefab_d826.logic.module.ainb",
+    "Logic/FireTemple_Level_Room_05_Prefab_5b8f.logic.module.ainb",
+    "Logic/FireTemple_Level_Room_11_Prefab_c20f.logic.module.ainb",
+    "Logic/FireTemple_Level_Room_17_Prefab_a4ce.logic.module.ainb", # last cell retains the player-sensor AND
     "Sequence/SetPouchAndStatusForGameStart.module.ainb", # R13: new-game-only item-bar initialization
 ]
 patterns = [

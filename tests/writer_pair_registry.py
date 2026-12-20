@@ -161,6 +161,7 @@ FILES = {
         "lacs_guard",
         "richard",
         "trade",
+        "fire_cells",
     ),
     "Mals/<language>.Product.110.sarc.zs": (
         "gifts",
@@ -2261,6 +2262,7 @@ COMPOSITION_TESTS = {
 
 PRODUCER_CALLS = {
     "pedestal_window.changes": 1,
+    "fire_cells.changes": 1,
     "_goggles.longshot_vines.changes": 1,
     "age.changes": 1,
     "bags.changes": 1,
@@ -2377,6 +2379,7 @@ NON_WRITING_CALLS = (
 
 PRODUCER_WRITERS = {
     "pedestal_window.changes": ("pedestal_window",),
+    "fire_cells.changes": ("fire_cells",),
     "_goggles.longshot_vines.changes": ("longshot_vines",),
     "age.changes": ("age",),
     "bags.changes": ("bags",),
@@ -2744,6 +2747,7 @@ FILE_COMPOSITION_TESTS = {
             "lacs_guard",
             "richard",
             "trade",
+            "fire_cells",
         ),
         (
             "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
@@ -2857,6 +2861,7 @@ FILE_COMPOSITION_TESTS = {
             "fairy_prices",
             "lacs_guard",
             "trade",
+            "fire_cells",
         ),
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
     ),
@@ -3052,6 +3057,7 @@ FILE_COMPOSITION_TESTS = {
             "fairy_prices",
             "lacs_guard",
             "richard",
+            "fire_cells",
         ),
         ("tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",),
     ),
@@ -3346,6 +3352,7 @@ TRADE_FLOW_PAIRS = (
     ("door", "trade"),
     ("event_models", "trade"),
     ("fairy_prices", "trade"),
+    ("fire_cells", "trade"),
     ("flags", "trade"),
     ("gamedata", "trade"),
     ("gifts", "trade"),
@@ -3413,3 +3420,52 @@ FLOW_PROFILE_OTHER_WITNESSES = {
         ("pedestal_window", "scene_gifts"),
     ),
 }
+
+# Fire-cell repair: exact direct files and shared GameData peers, not generic AINB coverage.
+SINGLE_TARGETS["fire_cells"] = (
+    "Logic/FireTemple_Level_Room_02_Prefab_3004.logic.module.ainb",
+    "Logic/FireTemple_Level_Room_20_Prefab_7421.logic.module.ainb",
+    "Logic/FireTemple_Level_Room_22_Prefab_e0c9.logic.module.ainb",
+    "Logic/FireTemple_Level_Room_23_Prefab_efdf.logic.module.ainb",
+    "Logic/FireTemple_Level_Room_10_Prefab_b3bc.logic.module.ainb",
+    "Logic/FireTemple_Level_Room_04_Prefab_d826.logic.module.ainb",
+    "Logic/FireTemple_Level_Room_05_Prefab_5b8f.logic.module.ainb",
+    "Logic/FireTemple_Level_Room_11_Prefab_c20f.logic.module.ainb",
+    "Logic/FireTemple_Level_Room_17_Prefab_a4ce.logic.module.ainb",
+)
+_FIRE_DATA_PEERS = (
+    "gamedata",
+    "gifts",
+    "flags",
+    "age",
+    "door",
+    "reward_bridge",
+    "mido_schedule",
+    "fairy_prices",
+    "lacs_guard",
+    "richard",
+    "trade",
+)
+_FIRE_DATA_WITNESS = (
+    "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+)
+for _peer in _FIRE_DATA_PEERS:
+    COMPOSITION_TESTS[tuple(sorted(("fire_cells", _peer)))] = _FIRE_DATA_WITNESS
+DERIVED_FILES["fire_cells"] = {
+    "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
+}
+FILE_COMPOSITION_TESTS["fire_cells", "GameData/GameDataList.Product.110.byml.zs"] = (
+    _FIRE_DATA_PEERS,
+    (_FIRE_DATA_WITNESS,),
+)
+for _path in SINGLE_TARGETS["fire_cells"]:
+    FILE_COMPOSITION_TESTS["fire_cells", _path] = (
+        (),
+        ("tests/test_fire_cells_dump.py::test_each_native_chest_query_keeps_its_graph_and_gets_bounded_allocation",),
+    )
+FILE_COMPOSITION_TESTS["fire_cells", "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs"] = (
+    ("write.write",),
+    (
+        "tests/test_fire_cells_dump.py::test_common_writer_emits_only_chest_queries_expressions_and_size_table_leaving_npcs_native",
+    ),
+)
