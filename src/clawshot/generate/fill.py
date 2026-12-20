@@ -234,6 +234,7 @@ class Settings:
     door_of_time: str = DEFAULTS["door_of_time"]
     gerudo_fortress: str = DEFAULTS["gerudo_fortress"]
     big_poe_count: int = DEFAULTS["big_poe_count"]
+    fishing_prize_any_size: bool = DEFAULTS["fishing_prize_any_size"]
     hints: str = DEFAULTS["hints"]
     hint_distribution: str = DEFAULTS["hint_distribution"]
     starting_items: tuple[str, ...] = tuple(DEFAULTS["starting_items"])
@@ -365,6 +366,8 @@ class Settings:
                 f"big_poe_count must be an integer from 1 to 9 (native 5), not {self.big_poe_count!r}: 0 would need "
                 "a free reward and 10 would collide with the collector's native 1000-point reward"
             )
+        if type(self.fishing_prize_any_size) is not bool:
+            raise ValueError("fishing_prize_any_size must be a boolean")
         if self.hints not in hint_choices.MODES:
             raise ValueError(f"hints must be one of {hint_choices.MODES}")
         if self.hint_distribution not in hint_choices.distributions():
@@ -438,6 +441,8 @@ class Settings:
             out["gerudo_fortress"] = self.gerudo_fortress  # absent at native defaults: existing strings keep bytes
         if self.big_poe_count != 5:
             out["big_poe_count"] = self.big_poe_count
+        if self.fishing_prize_any_size:
+            out["fishing_prize_any_size"] = True
         if self.item_location_types:
             out["item_location_types"] = {
                 k: list(self.item_location_types[k]) for k in sorted(self.item_location_types)

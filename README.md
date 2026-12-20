@@ -120,6 +120,10 @@ chest tracking on 4.0.0. Other in-logic routes and manual marks remain unplayed 
 Choose the kinds you want. The UI starts with Recommended; the generator's Defaults shuffle chests
 only. Some checks stay unchanged pending in-game tests; the evidence and limits are below.
 
+**Fishing prizes from any fish** is on in Recommended and off in Defaults. Keep a fish caught with the normal
+lure, then finish fishing for that age's first prize. Records, later rupee prizes and sinking-lure refusals stay
+as usual. This change has not been tried in game. [Fishing setting and limits](docs/settings.md#fishing-prizes-from-any-fish).
+
 ## Status
 
 **Public test builds, not a finished randomizer.** Seeds are being played and the remake's access

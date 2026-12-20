@@ -325,6 +325,7 @@ def make_seed(
         door,
         equipment,
         fire_cells,
+        fishing,
         king_zora,
         lacs_guard,
         market_bridge,
@@ -378,7 +379,15 @@ def make_seed(
         table.actor,
         location_actors=custom.actors,
     )
-    changes += (event_lines.changes(romfs, moved_lines, big_poe_count=settings.big_poe_count),)
+    changes += (
+        event_lines.changes(
+            romfs,
+            moved_lines,
+            big_poe_count=settings.big_poe_count,
+            fishing_prize_any_size=settings.fishing_prize_any_size,
+        ),
+        fishing.changes(enabled=settings.fishing_prize_any_size),
+    )
     if settings.event_item_models or event_models is not None:
         # Events show the given item through containers (event-items, setting event_item_models); the pilot's
         # event_models keyword limits it to the events named.

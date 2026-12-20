@@ -1142,6 +1142,27 @@ conflicts, `--print-settings` only encodes it.
 `open` is not offered. Played scope and the provisional locked-cell decision are recorded in the
 [Fortress evidence](../plans/rounds/r25-qol.md).
 
+## Fishing prizes from any fish
+
+`--fishing-prize-any-size` (app: **Fishing prizes from any fish**, under World) lets a kept fish of any size,
+caught with the normal lure, earn that age's first fishing prize when you finish fishing. This applies to the
+native prize or the seed's shuffled reward. You still rent the rod, catch a fish and keep it; talking without a
+kept fish gives nothing. Sinking-lure catches remain disqualified.
+
+**On in Recommended; off in Defaults.** `--no-fishing-prize-any-size` overrides a settings string.
+Presets derived from Defaults, including the maintainers' Broad and QoL recipes, remain off unless they select
+this option. Earlier saved presets and settings strings do not silently turn it on.
+
+Records, the record board, the separate loach route and later rupee prizes keep their usual rules. Only the two
+English first-prize instructions change (US and European English); other languages keep their original size
+wording. The normal-lure loach's native size lines still describe its large catch. The seed's fishing rules
+already require reaching the pond at the right age, not a fish size, so this setting changes no logic, pool,
+placements or tracker collection flags. Automatic fishing collection readings remain unconfirmed.
+
+**Built, not played.** Both ages' small-fish first reward, repeat reward, Save and Continue and record display
+still need the [two fishing play rows](../plans/rounds/r32-fishing-any-size.md#private-play-rows-not-prepared).
+With the option off, existing settings strings and complete written output keep their bytes.
+
 ## Big Poe count (experimental)
 
 `--big-poe-count N` (app: **Big Poe count (experimental)**, under World) accepts 1–9. **Five is the native

@@ -1,0 +1,130 @@
+# Fishing prizes from any fish
+
+## Decision and scope
+
+Kareem approved a new option on 20 December: **On in Recommended, Off in Defaults and presets derived from
+Defaults**; ordinary kept fish caught with the normal lure only; English keeper wording, with the final text
+approved below by Kareem. His answers to those three proposals were “Agree”, “Yeah, no sinking lure”,
+and “Perfect”. The maintainers proposed the first-prize-only bypass rather than lowering every size threshold.
+
+- Setting: `fishing_prize_any_size`; app **Fishing prizes from any fish**, under World;
+  `--fishing-prize-any-size` / `--no-fishing-prize-any-size`.
+- Fresh Recommended selects it. Defaults and the existing Defaults-based Broad/QoL recipes do not; neither do
+  earlier saved presets or settings strings. Broad and QoL are maintainer recipes, not extra app presets.
+- Both ages, native or shuffled first reward. Renting, actually catching and keeping a fish remain required.
+- No rod, bite, escape, fish-size, population, loach, sinking-lure, record, board or repeat-prize retune.
+- No new saved flags, item-stock captures, actor packs, resource inputs or runtime code.
+- **Not played.** This branch is a built data change pending the two private play rows below, not a new play claim.
+
+## Native boundary and composition
+
+Supported game 1.1.1/update v131072: `Event/EventFlow/MiniGame_Fishing.bfevfl.zs` has 661 native events.
+Only `Event226` case 1, the ordinary-fish edge, is redirected. Four appended queries check sinking lure, age,
+and the respective original prize flag. A normal-lure unearned prize reaches the existing `Event573` child
+or `Event579` adult grant. An already-earned flag or sinking lure returns to native `Event581` grading.
+The loach edge, three 40/50/60 comparisons, all native events, grant continuations and original flag setters
+remain unchanged. Normal-lure loaches keep their own native extra payment and age-prize route.
+
+The selected grant can already be a shuffled gift or the native scale's protected bonus wrapper. The bypass
+keeps that exact source event, including any intervening bag follow-up, rather than emitting a literal item.
+The common writer owns compression and resource-size growth. English wording is folded into `event_lines`:
+validate the incoming native fingerprint, substitute a shuffled prize's marked name, then replace only the
+instruction prefix. This avoids moving a name mark before it is used or rereading a modified archive as native.
+Other languages and every other message keep their bytes when only this option changes.
+
+## Logic and tracker
+
+No logic or pool change. [The pond rules](../../src/clawshot/data/world/lake_hylia.toml) already require the
+appropriate age at the fishing pond, not a minimum catch size. Rental and catching still happen in the game.
+The original `MiniGame_Fishing_GetHeartPiece` and `MiniGame_Fishing_GetGoldScale` saved Bools remain the
+collection observables. [Their tracker declarations](../../src/clawshot/patch/gift_rules.toml) still have
+`accepted=false`: this change does not promote unconfirmed automatic tracking.
+
+## WORDING FOR KAREEM
+
+**Approved by Kareem on 20 December 2026: “Wording's good.”** This covers both keeper lines and the app help.
+US English and European English only; both have the same native
+text and fingerprint. `\n` below denotes the exact line break. A shuffled reward retains its existing name
+substitution in place of “heart-shaped prize” or “golden prize”; the new prefix does not replace that name.
+
+| Label, both English locales | Native visible text | Proposed visible text with the native reward |
+|---|---|---|
+| `Talk_153` | `If ya bring me a fish that's bigger than 50 cm,\nI'll give ya a beautiful heart-shaped prize!` | `Bring me any fish caught with the normal lure,\nand I'll give ya a beautiful heart-shaped prize!` |
+| `Talk_154` | `If you bring me a fish that's bigger than 60 cm,\nI'll give ya a fantastic golden prize!` | `Bring me any fish caught with the normal lure,\nand I'll give ya a fantastic golden prize!` |
+
+No other keeper line changes. The loach-only 50/60 cm statements still truthfully describe its native 76–99 cm
+catch; native repeat advice still describes larger catches earning better repeat prizes. Record-board variables,
+numbers, names and control tags are untouched. The app and guide explicitly say **first prize**.
+
+App help (under 400 characters):
+
+> Keep any fish caught with the normal lure, then finish fishing for that age's first prize. Records and later
+> rupee prizes stay as usual. Sinking lure catches don't qualify. On in Recommended, off in Defaults. Not yet
+> tried in game.
+
+## Private play rows (not prepared)
+
+Longshot 4.1.0, supported game 1.1.1, private save copies only. **Two rows, 6 minutes each**; stop at the cap,
+never rush or call an unfinished second catch a pass. No packet, staged folder, boot or game run was made here.
+
+| Row | Required qualified start | Player actions and required evidence |
+|---|---|---|
+| CHILD-ANY-FISH, 6 min | Child at an accessible working pond; child first-prize Bool false; normal lure; enough rupees for two rentals; no held fish; a known record greater than the intended under-40 cm catch; other-age flag recorded. | Read the board; actually catch and keep a small normal-lure fish; finish fishing and receive the assigned first reward once. Record the centimetres and card. Save, Continue; prize retained, original child flag true, other age unchanged, board size/owner still accurate. Submit a second small fish: native repeat treatment, no second first reward. Save. |
+| ADULT-ANY-FISH, 6 min | Adult at an accessible working pond; adult first-prize Bool false; normal lure; enough rupees; no held fish; known record above the intended below-40 cm catch; other-age flag recorded. | Same actions, adult reward and original adult flag. Record both catches, the actual repeat reward and reload result; compare the board and other-age flag to the start. |
+
+A cheap sinking-lure catch may be added only if the qualified start makes it practical; it must still refuse
+the first prize. Do not turn either row into a loach search. Starts cannot counterfeit a kept catch: kept-size,
+kept-fish and lure fields are unsaved. Preserve start/manual/autosaves plus exact played logs showing the modified
+fishing flow and enabled English archive loaded. Neither synthetic execution nor a native write is a played pass.
+
+## Verification design
+
+Synthetic cases cover small/boundary/large sizes at both ages; no kept fish; sinking-lure refusal; native repeats
+and loach; original grants, bag follow-ups and once-only tails; native-boundary refusal; settings/CS1/CLI/app,
+Recommended versus Defaults-derived recipes; English-only and partial-shuffle naming/control preservation;
+fingerprints; the common writer's complete Off directory; headless app and Help/Settings surfaces.
+
+Native cases read and write the real EVFL, retain both gift and protected-scale transformations, compose real
+shuffled names in both English archives while all other locales retain their bytes, and execute the real enabled
+public factory's returned transforms. A separate one-time whole-output proof compares every written file from
+pinned main and this branch, with the same seed/settings, for Defaults and Recommended with this option off.
+That comparison belongs to this feature delta, not a permanent snapshot that would forbid unrelated future changes.
+
+Checks and observed results are recorded below only after they run.
+
+### Repeat-row boundary
+
+Reading: native `Event415` also retains its 26 cm cutoff. Qualify **27–39 cm** ordinary catches for the repeat
+hand-in when the row specifically expects a rupee, rather than falsely making a 26 cm catch a failure. The
+first-prize bypass itself has no such cutoff; a real kept 26 cm fish still qualifies while the flag is false.
+
+## Executed verification
+
+All commands used BelowNormal priority, no visible window, `CLAWSHOT_WORKERS=1`, two pytest workers and a
+600-second command cap. The required game census admitted each executed command. A nonzero census earlier
+paused execution before the next command; no game, staging or boot was started.
+
+| Check | Observed result |
+|---|---|
+| Ruff project lint and format check | PASS; 985 Python files already formatted |
+| Focused fishing, settings, name edits, price/text composition, writer audit and UI/API callers | 411 passed |
+| Actual headless app switch, Recommended/Defaults reset, help panel, website Settings and Help | Three isolated runs passed; screenshots viewed and retained privately |
+| Native fishing flow, shared gift/scale guard, real English marks/all other locale bytes, public factory and resource-size writer | 4 passed |
+| Whole written-output Off identity against pinned main `ae01d560dead9568befd1420af9fcf229ecf2361` | PASS: Defaults 87 files; Recommended with fishing explicitly Off 111 files; every written file hashed, no excluded paths |
+| Carryover/API callers after the exact new-default report update | 114 passed |
+| Entire synthetic tier, attempted once | Stopped at the authorized 600-second cap, 22% displayed; no final count or green suite result |
+
+The Off comparison used the same seed and three-area Gohma recipe in each independently imported source tree,
+including all output files and metadata, not merely the new writer's empty Off transform. It is whole-output
+parity for that recipe, not a full-world generation claim. Only tests changed afterward; production code did not.
+
+The capped tier displayed six failures. A two-file diagnostic reproduced exactly six carryover-report
+assertions: their expected added-controls lists lacked **Fishing prizes from any fish: Off (default)**.
+Production restored Off correctly, retained the canonical settings string and preserved the historical release
+catalogue. The test-only update admits exactly that new report row and checks the restored value stays Off;
+the complete carryover/API/fishing-settings check then passed 114 cases. It does not suppress reports or alter
+production. No second whole-suite run was made.
+
+**The whole synthetic tier is not certified by this attempt.** The uncompleted remainder still needs the
+maintainers' next authorized verification turn. The native writer and headless checks are not runtime load
+proof or a played fishing pass. Both private six-minute rows remain necessary.

@@ -140,6 +140,7 @@ FILES = {
     "Event/EventFlow/MiniGame_BombchuBowling.bfevfl.zs": ("gifts", "story_gates"),
     "Event/EventFlow/MiniGame_DampeRace.bfevfl.zs": ("dampe_safety", "dampe_first_race"),
     "Event/EventFlow/Minigame_FindOutCucco.bfevfl.zs": ("gifts", "talon"),
+    "Event/EventFlow/MiniGame_Fishing.bfevfl.zs": ("fishing", "gifts", "progressive_bonus"),
     "Event/EventFlow/Npc_Kokiri_Mido_Child.bfevfl.zs": ("gamedata", "deku_tree_story"),
     "Event/EventFlow/Npc_Goron_Biggoron_Adult.bfevfl.zs": ("gifts", "event_models", "trade"),
     "Event/EventFlow/Npc_Hylia_009_Adult.bfevfl.zs": ("gifts", "start_items", "scene_handoff"),
@@ -459,6 +460,13 @@ BASELINE_TESTS = {
 _FIELD_WRITERS = "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit"
 
 COMPOSITION_TESTS = {
+    ("fishing", "gifts"): "tests/test_fishing_dump.py::test_native_first_prize_writers_preserve_gifts_and_bonus_guard",
+    ("fishing", "progressive_bonus"): (
+        "tests/test_fishing_dump.py::test_native_first_prize_writers_preserve_gifts_and_bonus_guard"
+    ),
+    ("gifts", "progressive_bonus"): (
+        "tests/test_fishing_dump.py::test_native_first_prize_writers_preserve_gifts_and_bonus_guard"
+    ),
     ("chests", "market_bridge"): _FIELD_WRITERS,
     ("freestanding", "market_bridge"): _FIELD_WRITERS,
     ("market_bridge", "rupees"): _FIELD_WRITERS,
@@ -2267,6 +2275,7 @@ PRODUCER_CALLS = {
     "age.changes": 1,
     "bags.changes": 1,
     "big_poes.changes": 1,
+    "fishing.changes": 1,
     "bombs.changes": 1,
     "custom_step": 1,
     "dampe_first_race.changes": 1,
@@ -2384,6 +2393,7 @@ PRODUCER_WRITERS = {
     "age.changes": ("age",),
     "bags.changes": ("bags",),
     "big_poes.changes": ("big_poes",),
+    "fishing.changes": ("fishing",),
     "bombs.changes": ("bombs",),
     "custom_step": ("custom_items",),
     "dampe_first_race.changes": ("dampe_first_race",),
@@ -2533,12 +2543,23 @@ DERIVED_FILES = {
     "first_pull": {
         "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
     },
+    "fishing": {
+        "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
+    },
 }
 
 # Per-file witnesses supplement, never replace, the legacy per-pair audit above.
 # Explicit peer lists prevent a new writer from inheriting an old witness silently.
 # A sole direct writer has no peers; derived output names its actual finalizer.
 FILE_COMPOSITION_TESTS = {
+    ("fishing", "Event/EventFlow/MiniGame_Fishing.bfevfl.zs"): (
+        ("gifts", "progressive_bonus"),
+        ("tests/test_fishing_dump.py::test_native_first_prize_writers_preserve_gifts_and_bonus_guard",),
+    ),
+    ("fishing", "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs"): (
+        ("write.write",),
+        ("tests/test_fishing_dump.py::test_native_common_writer_sizes_the_grown_flow_without_new_saved_flags",),
+    ),
     ("market_bridge", "Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs"): (
         ("chests", "freestanding", "rupees", "tokens", "talon"),
         (_FIELD_WRITERS,),
