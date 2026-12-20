@@ -3,6 +3,7 @@
 import copy
 
 import pytest
+from test_fire_cells import game_data as fire_cell_game_data
 from test_mido_schedule import game_data as mido_game_data
 from test_mido_schedule import schedule as mido_schedule
 from test_richard import module_fixture, native_shaped_quest
@@ -573,8 +574,11 @@ def test_public_seed_preserves_named_key_credit_and_first_weapon_bag(tmp_path, z
             }
             for tier in ("Small", "Medium", "Large")
         )
-    for kind, entries in mido_game_data()["Data"].items():
-        game_data["Data"].setdefault(kind, []).extend(entries)
+    # The public factory also composes the always-on Fire repair, even in this key-only invented world.
+    # Supply its native-shaped inputs rather than weakening or bypassing its GameData validation.
+    for fixture in (mido_game_data(), fire_cell_game_data()):
+        for kind, entries in fixture["Data"].items():
+            game_data["Data"].setdefault(kind, []).extend(entries)
     file_end = patch_api.gifts._table_end(game_data["Data"], lambda _, row: row["SaveFileIndex"] == 0)
     all_end = patch_api.gifts._table_end(game_data["Data"], lambda kind, _: kind not in patch_api.gifts.UNSAVED_TYPES)
     game_data["MetaData"] = {

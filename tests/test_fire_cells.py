@@ -180,11 +180,13 @@ def test_module_mismatch_is_refused(damage):
         fire_cells.stage(fixture, bytes(raw))
 
 
-@pytest.mark.parametrize("damage", ("rescue", "completion", "steps", "collision", "duplicate"))
+@pytest.mark.parametrize("damage", ("rescue", "missing-rescue", "completion", "steps", "collision", "duplicate"))
 def test_changed_game_data_or_second_application_is_refused(damage):
     tree = game_data()
     if damage == "rescue":
         tree["Data"]["Bool"][0]["ResetTypeValue"] = byml.I32(0)
+    elif damage == "missing-rescue":
+        tree["Data"]["Bool"].pop(0)
     elif damage == "completion":
         tree["Data"]["BoolExp"][0]["Values"][1][1] = byml.U64(key("DefeatBoss"))
     elif damage == "steps":
