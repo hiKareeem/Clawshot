@@ -343,6 +343,7 @@ def test_published_release_catalog_recovers_every_supported_omitted_default():
         "0.3.12",
         "0.3.13",
         "0.3.14",
+        "0.3.15",
     )
     catalog = carryover.release_snapshots()
     assert set(catalog["versions"]) == set(releases)
@@ -394,6 +395,11 @@ def test_published_release_catalog_recovers_every_supported_omitted_default():
     assert catalog["versions"]["0.3.14"] == {
         "tag": "v0.3.14",
         "commit": "fc692853aa5506f795b1aef9550237b2a7a98c1d",
+        "snapshot": "a8e1f344b5ac6bc4",
+    }
+    assert catalog["versions"]["0.3.15"] == {
+        "tag": "v0.3.15",
+        "commit": "e2984595d0e7ad79a2a03cd1d9acd1f58c9ee60d",
         "snapshot": "a8e1f344b5ac6bc4",
     }
     for source in releases:
@@ -586,6 +592,22 @@ def test_0314_omitted_choices_use_published_defaults_on_a_newer_build(monkeypatc
     assert loaded["values"]["fairy_prices"] == "vanilla"
     assert loaded["values"]["fairy_price"] == 10
     assert loaded["share_string"].startswith("Clawshot-0.3.15:")
+    assert loaded["report"]["notice"] == ""
+    assert loaded["report"]["missing"] == []
+
+
+def test_0315_omitted_choices_use_published_defaults_on_a_newer_build(monkeypatch):
+    monkeypatch.setattr(carryover, "version", lambda _: "0.3.16")
+    monkeypatch.setattr("clawshot.app.sharing.version", lambda _: "0.3.16")
+    future_defaults = Settings(shop_slots=1, starting_full_wallet=True, fairy_prices="fixed", fairy_price=50)
+    monkeypatch.setattr(carryover, "Settings", lambda: future_defaults)
+    loaded = carry_string("Clawshot-0.3.15:CS1", spec=synthetic_spec())
+    assert loaded["valid"], loaded
+    assert loaded["values"]["shop_slots"] == 8
+    assert loaded["values"]["starting_full_wallet"] is False
+    assert loaded["values"]["fairy_prices"] == "vanilla"
+    assert loaded["values"]["fairy_price"] == 10
+    assert loaded["share_string"].startswith("Clawshot-0.3.16:")
     assert loaded["report"]["notice"] == ""
     assert loaded["report"]["missing"] == []
 
