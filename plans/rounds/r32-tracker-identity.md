@@ -13,7 +13,10 @@ reads that require the same generator version. A matching layout still cannot pr
   installed requested families before the later check for a shuffled source.
 - Count moved gifts, mandatory sale and expert gates, one actor for Nothing, one per other player's
   item, and one shared Bomb Bag carrier when the changed chests use it. A native chest drop in an
-  older patch plan is not that carrier. The two actor-history names come from the same pure helper
+  older patch plan is not that carrier. Versions before 0.3.13 never used it. For later or unknown
+  versions, a Bomb Bag chest without a recorded drop actor leaves the carrier uncertain, just like
+  a missing plan. Only a complete pair of carrier records can explain the difference, whether or
+  not the remote item event is present. The two actor-history names come from the same pure helper
   as the patch. No change to generated files, settings or patch order is intended.
 - The spoiler omits the optional remote item event. It can also lack a chest plan or omit unshuffled
   sales and expert prizes whose admission depends on the game files. When those known additions

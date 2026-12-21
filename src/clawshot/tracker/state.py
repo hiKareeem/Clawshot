@@ -573,7 +573,9 @@ def _identity(seed: Seed, save: save_format.Save | None) -> dict[str, Any]:
         }
     missing = sum(all(save.flag(name) is None for name in names) for names in seed.added_flags)
     if not missing and added > expected:
-        optional = sum(any(save.flag(name) is not None for name in names) for names in seed.optional_flags)
+        optional = sum(
+            len(group) for group in seed.optional_flags if all(save.flag(name) is not None for name in group)
+        )
         if added == expected + optional:
             return {
                 "status": "unverifiable",

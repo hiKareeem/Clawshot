@@ -173,7 +173,7 @@ class Seed:
     entrances: Any = None
     """Untrusted entrance spoiler metadata; never part of the spoiler-free identity."""
     spoiler_sha256: str | None = None  # The exact bytes parsed, absent on in-memory test seeds.
-    optional_flags: tuple[tuple[str, ...], ...] = ()  # Build decisions the spoiler doesn't record.
+    optional_flags: tuple[tuple[str, ...], ...] = ()  # Each unrecorded option adds its entire group or none.
 
     @property
     def settings_string(self) -> str | None:
@@ -281,7 +281,33 @@ def _gift_record(name: str, ids: tuple[str, ...]) -> tuple[tuple[str, ...], bool
     return tuple(gifts.FLAG_PREFIX + step.replace("/", ".") for step in steps), True
 
 
-def _item_flags(placements: Mapping[str, str], patch: Any) -> list[str]:
+def _carrier(placements: Mapping[str, str], patch: Any, generator: str | None) -> bool | None:
+    """Whether a changed chest installed the shared carrier. A Bomb Bag alone doesn't identify its actor."""
+    from clawshot.patch import progressive_carriers
+
+    if isinstance(patch, Mapping) and "changes" in patch:
+        inconclusive = False
+        for change in patch["changes"]:
+            drop = change.get("drop_actor")
+            if isinstance(drop, list) and len(drop) == 2 and isinstance(drop[1], str):
+                if drop[1] == progressive_carriers.CARRIER:
+                    return True
+            elif change.get("item", placements.get(change["location"])) == progressive_carriers.FAMILY:
+                inconclusive = True
+        if not inconclusive:
+            return False
+    elif progressive_carriers.FAMILY not in placements.values():
+        return False
+
+    # Before 0.3.13 even a changed Bomb Bag chest used a native drop.
+    from clawshot.app.updates import is_newer
+
+    if generator and generator.startswith("clawshot ") and is_newer("0.3.13", generator.removeprefix("clawshot ")):
+        return False
+    return None
+
+
+def _item_flags(placements: Mapping[str, str], carrier: bool | None) -> list[str]:
     """Reconstruct the new actors from custom_step and the chest plan, not native item ownership."""
     from clawshot.patch import custom_items, progressive_carriers
 
@@ -289,31 +315,21 @@ def _item_flags(placements: Mapping[str, str], patch: Any) -> list[str]:
     actors = [custom_items.NOTHING] if custom_items.NOTHING_ITEM in items else []
     foreign_count = sum(item == custom_items.FOREIGN_ITEM for item in items)
     actors.extend(custom_items.FOREIGN.format(index=i) for i in range(foreign_count))
-    # Only changed chests install the shared carrier. Older builds used a native drop for the same item.
-    if isinstance(patch, Mapping):
-        for change in patch.get("changes", ()):
-            drop = change.get("drop_actor")
-            if isinstance(drop, list) and len(drop) == 2:
-                carrier = drop[1] == progressive_carriers.CARRIER
-            else:
-                carrier = change.get("item", placements.get(change["location"])) == progressive_carriers.FAMILY
-            if carrier:
-                actors.append(progressive_carriers.CARRIER)
-                break
+    if carrier:
+        actors.append(progressive_carriers.CARRIER)
     return custom_items.actor_flags(actors)
 
 
-def _optional_flags(spoiler: Mapping[str, Any], settings: Mapping[str, Any]) -> tuple[tuple[str, ...], ...]:
+def _optional_flags(
+    placements: Mapping[str, str], settings: Mapping[str, Any], carrier: bool | None
+) -> tuple[tuple[str, ...], ...]:
     """Possible additions outside the recorded placements. Never use their presence to certify a match."""
     from clawshot.patch import custom_items, gifts, progressive_carriers, receive_event
 
     # The API-only receive_event switch is in neither settings nor patch.steps.
-    optional = [(receive_event.FLAG,)]
-    placements = spoiler["placements"]
-    patch = spoiler.get("patch")
-    no_plan = not isinstance(patch, Mapping) or "changes" not in patch
-    if no_plan and progressive_carriers.FAMILY in placements.values():
-        optional.extend((flag,) for flag in custom_items.actor_flags((progressive_carriers.CARRIER,)))
+    optional: list[tuple[str, ...]] = [(receive_event.FLAG,)]
+    if carrier is None:
+        optional.append(tuple(custom_items.actor_flags((progressive_carriers.CARRIER,))))
     # Gift setup can normalize even unshuffled purchases and expert prizes (e.g. Song-only shuffle).
     # Admission depends on the dump census; unshuffled rows aren't in the spoiler.
     shuffle = settings.get("shuffle")
@@ -613,7 +629,8 @@ def load_seed(
         added.append((trade_claim.STARTED,))
     places = (index or location_index)()
     chests = _chest_hashes(spoiler)
-    added.extend((flag,) for flag in _item_flags(placements, spoiler.get("patch")))
+    carrier = _carrier(placements, spoiler.get("patch"), generator)
+    added.extend((flag,) for flag in _item_flags(placements, carrier))
     tokens = _token_sources(spoiler)
     scrubs = _scrub_flags()
     catalog = location_catalog()
@@ -726,7 +743,7 @@ def load_seed(
         maps=counts["Map"],
         compasses=counts["Compass"],
         added_flags=tuple(added),
-        optional_flags=_optional_flags(spoiler, settings),
+        optional_flags=_optional_flags(placements, settings, carrier),
         warnings=tuple(warnings),
         entrances=spoiler.get("entrances"),
     )

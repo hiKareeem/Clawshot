@@ -13,6 +13,7 @@ from test_ui import request, running_server
 
 from clawshot.app.library import write_manifest
 from clawshot.app.preferences import Preferences
+from clawshot.app.schema import schema
 from clawshot.generate import Settings
 from clawshot.pack import tree_digest
 from clawshot.save import BOOL, BOOL64, INT, MAGIC, key
@@ -398,6 +399,7 @@ def track_seed(tracker_seed, monkeypatch):
 # tracker-auto-checks P7.d, 3.4
 def test_marks_on_a_provisional_not_collected_gift_only_and_obs_unchanged(track_seed):
     root, _ = track_seed
+    schema()  # Build the real location index outside the loopback deadline, as on the app's settings page.
     with running_server(Application(preferences=Preferences())) as server:
         assert request(server, "tracker-configure", {"seed": str(root)})[0] == 200
         status, _, marked = request(server, "tracker-mark", {"check": "LW Skull Kid", "marked": True})

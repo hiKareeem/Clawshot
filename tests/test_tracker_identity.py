@@ -92,14 +92,31 @@ def test_multiple_chests_install_one_carrier_and_missing_names_do_not_spoil_the_
     assert "BombBag" not in state(seed, ())["identity"]["detail"]
 
 
-def test_legacy_chest_without_carrier_and_missing_plan_are_distinct(tmp_path):
+@pytest.mark.parametrize(
+    "patch",
+    [
+        None,
+        {"changes": [{"location": "Chest", "id": "1"}]},
+        {"changes": [{"location": "Chest", "id": "1", "item": "Progressive Bomb Bag"}]},
+        {"changes": [{"location": "Chest", "id": "1", "drop_actor": ["Old", "Native"]}]},
+    ],
+)
+def test_pre_carrier_release_never_needs_a_carrier_even_with_incomplete_rows(tmp_path, patch):
     placements = {FAIRY: "Bow", "Chest": "Progressive Bomb Bag"}
-    change = {"location": "Chest", "id": "1", "item": placements["Chest"], "drop_actor": ["Old", "Native"]}
-    seed = read_seed(tmp_path, placements, version="0.3.12", patch={"changes": [change]})
+    seed = read_seed(tmp_path, placements, version="0.3.12", patch=patch)
     assert_layout(seed, (FAIRY_FLAG,))
     assert state(seed, (FAIRY_FLAG, *CARRIER))["identity"]["status"] == "mismatch"
-    no_plan = read_seed(tmp_path, placements)
-    assert state(no_plan, (FAIRY_FLAG, *CARRIER))["identity"]["status"] == "unverifiable"
+
+
+@pytest.mark.parametrize("patch", [None, {"changes": [{"location": "Chest", "id": "1"}]}])
+@pytest.mark.parametrize("event", [(), (receive_event.FLAG,)])
+def test_inconclusive_chest_can_explain_only_a_complete_carrier_pair(tmp_path, patch, event):
+    seed = read_seed(tmp_path, {FAIRY: "Bow", "Chest": "Progressive Bomb Bag"}, patch=patch)
+    required = (FAIRY_FLAG, *event)
+    assert state(seed, required)["identity"]["status"] == ("unverifiable" if event else "consistent")
+    for single in CARRIER:
+        assert state(seed, (*required, single))["identity"]["status"] == "mismatch"
+    assert state(seed, (*required, *CARRIER))["identity"]["status"] == "unverifiable"
 
 
 def test_nothing_shares_one_actor_foreign_items_each_have_their_own(tmp_path):
