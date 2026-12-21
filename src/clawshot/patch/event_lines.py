@@ -19,6 +19,7 @@ import hashlib
 import tomllib
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
+from itertools import chain
 from pathlib import Path
 
 from clawshot.formats import msbt, sarc, zsdic
@@ -320,14 +321,18 @@ def archive_transform(language: str, swaps: Swaps, *, fishing_prize_any_size: bo
             if file not in files:
                 raise PatchError(f"fishing text: missing {file} in {language}")
             originals = msbt.read(files[file]).messages
-            for label, (expected, start, prefix) in fishing.KEEPER_LINES.items():
+            prize_instructions = (
+                (label, (expected, 0, length, prefix))
+                for label, (expected, length, prefix) in fishing.KEEPER_LINES.items()
+            )
+            for label, (expected, start, length, given) in chain(prize_instructions, fishing.INTRO_LINES.items()):
                 if label not in originals or fingerprint(originals[label]) != expected:
                     raise PatchError(f"fishing text: {file}:{label} {language} differs from its native fingerprint")
                 native = originals[label]
                 parts = edits.get(file, {}).get(label, native)
-                if raw_text(parts)[:start] != raw_text(native)[:start]:
+                if raw_text(parts)[: start + length] != raw_text(native)[: start + length]:
                     raise PatchError(f"fishing text: {file}:{label} {language} prize naming changed the instructions")
-                edits.setdefault(file, {})[label] = apply_marks(parts, [(0, start, [prefix])])
+                edits.setdefault(file, {})[label] = apply_marks(parts, [(start, length, [given])])
         return text.edit_messages(edits)(data)
 
     return transform

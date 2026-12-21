@@ -1153,14 +1153,16 @@ kept fish gives nothing. Sinking-lure catches remain disqualified.
 Presets derived from Defaults, including the maintainers' Broad and QoL recipes, remain off unless they select
 this option. Earlier saved presets and settings strings do not silently turn it on.
 
-Records, the record board, the separate loach route and later rupee prizes keep their usual rules. Only the two
-English first-prize instructions change (US and European English); other languages keep their original size
-wording. The normal-lure loach's native size lines still describe its large catch. The seed's fishing rules
-already require reaching the pond at the right age, not a fish size, so this setting changes no logic, pool,
+Records, the record board, the separate loach route and later rupee prizes keep their usual rules. English
+first-prize instructions and five rental/explanation lines change (US and European English); other languages keep
+their original size wording. The normal-lure loach's native size lines still describe its large catch. The seed's
+fishing rules already require reaching the pond at the right age, not a fish size, so this setting changes no logic, pool,
 placements or tracker collection flags. Automatic fishing collection readings remain unconfirmed.
 
-**Built, not played.** Both ages' small-fish first reward, repeat reward, Save and Continue and record display
-still need the [two fishing play rows](../plans/rounds/r32-fishing-any-size.md#private-play-rows-not-prepared).
+On Longshot 4.1.0, a child 28 cm catch gave the Piece of Heart; the adult got the Golden Scale and then a blue
+rupee on the repeat. Saved prize state and record sizes matched the starts. The child repeat and both Continue
+steps were not reported separately. The new introductory wording has not been played
+([evidence and limits](../plans/rounds/r32-fishing-any-size.md#played-21-december)).
 With the option off, existing settings strings and complete written output keep their bytes.
 
 ## Big Poe count (experimental)

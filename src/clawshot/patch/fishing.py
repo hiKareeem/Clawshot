@@ -26,6 +26,41 @@ KEEPER_LINES = {
     ),
 }
 
+# Approved introduction edits: native fingerprint, text span start/length, replacement.
+# Fees, page breaks and other controls are retained by the common mark editor.
+INTRO_LINES = {
+    "Talk_01": (
+        "65bdd4e8bff974d2",
+        82,
+        59,
+        "! Keep any fish caught with the normal lure\nfor your first prize!",
+    ),
+    "Talk_01_2": (
+        "5972022b9094c5e5",
+        82,
+        59,
+        "! Keep any fish caught with the normal lure\nfor your first prize!",
+    ),
+    "Talk_51": (
+        "09e4033cf309af52",
+        94,
+        52,
+        "Keep any fish caught with the normal lure\nfor your first prize.",
+    ),
+    "Talk_129": (
+        "74a17200afdc5a15",
+        99,
+        53,
+        "Keep any fish caught with the normal lure\nfor your first prize!",
+    ),
+    "Talk_129_2": (
+        "dfff819229c5bbb2",
+        99,
+        53,
+        "Keep any fish caught with the normal lure\nfor your first prize!",
+    ),
+}
+
 
 def patch(data: bytes) -> bytes:
     """Redirect only the ordinary-fish edge, never a grant, collection flag or record action."""

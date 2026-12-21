@@ -14,7 +14,7 @@ and “Perfect”. The maintainers proposed the first-prize-only bypass rather t
 - Both ages, native or shuffled first reward. Renting, actually catching and keeping a fish remain required.
 - No rod, bite, escape, fish-size, population, loach, sinking-lure, record, board or repeat-prize retune.
 - No new saved flags, item-stock captures, actor packs, resource inputs or runtime code.
-- **Not played.** This branch is a built data change pending the two private play rows below, not a new play claim.
+- Both small-fish first prizes and the adult repeat were played on 21 December, Longshot 4.1.0; the limits below remain. The five newly approved introductory lines are not a new played claim.
 
 ## Native boundary and composition
 
@@ -52,9 +52,17 @@ substitution in place of “heart-shaped prize” or “golden prize”; the new
 | `Talk_153` | `If ya bring me a fish that's bigger than 50 cm,\nI'll give ya a beautiful heart-shaped prize!` | `Bring me any fish caught with the normal lure,\nand I'll give ya a beautiful heart-shaped prize!` |
 | `Talk_154` | `If you bring me a fish that's bigger than 60 cm,\nI'll give ya a fantastic golden prize!` | `Bring me any fish caught with the normal lure,\nand I'll give ya a fantastic golden prize!` |
 
-No other keeper line changes. The loach-only 50/60 cm statements still truthfully describe its native 76–99 cm
-catch; native repeat advice still describes larger catches earning better repeat prizes. Record-board variables,
-numbers, names and control tags are untouched. The app and guide explicitly say **first prize**.
+Kareem approved the five additional rental/explanation lines on **21 December 2026**: **“Fishing wording's good, thank you.”**
+The source edits only their fingerprinted size-condition spans, retaining the original fee and every control/page
+token. The approved visible replacement is **“Keep any fish caught with the normal lure for your first prize!”**
+(with a period rather than an exclamation in `Talk_51`). `Talk_01`/`Talk_01_2` also replace the old comma/conjunction
+with the approved exclamation and space. `Talk_01` and `Talk_129` retain 10 rupees; `Talk_01_2`, `Talk_51` and
+`Talk_129_2` retain 30. This adds no named-prize span or new locale.
+
+`Talk_152` stays native: `Event649`/`Event650` reach it only after that age's first prize is earned. Its
+bigger/fancier advice describes later rupee grading, not a minimum for the first prize. The loach-only 50/60 cm
+statements still describe its native 76–99 cm catch. Record-board variables, numbers, names and control tags are
+untouched. The app and guide explicitly say **first prize**.
 
 App help (under 400 characters):
 
@@ -62,10 +70,11 @@ App help (under 400 characters):
 > rupee prizes stay as usual. Sinking lure catches don't qualify. On in Recommended, off in Defaults. Not yet
 > tried in game.
 
-## Private play rows (not prepared)
+## Private play rows
 
-Longshot 4.1.0, supported game 1.1.1, private save copies only. **Two rows, 6 minutes each**; stop at the cap,
-never rush or call an unfinished second catch a pass. No packet, staged folder, boot or game run was made here.
+Longshot 4.1.0, supported game 1.1.1, private save copies only. The original checklists were **two rows, 6 minutes
+each**; stop at the cap, never rush or call an unfinished second catch a pass. Maintainers prepared/staged the
+private rows and Kareem played them on 21 December. The agent started no game or staging operation.
 
 | Row | Required qualified start | Player actions and required evidence |
 |---|---|---|
@@ -125,6 +134,42 @@ catalogue. The test-only update admits exactly that new report row and checks th
 the complete carryover/API/fishing-settings check then passed 114 cases. It does not suppress reports or alter
 production. No second whole-suite run was made.
 
-**The whole synthetic tier is not certified by this attempt.** The uncompleted remainder still needs the
-maintainers' next authorized verification turn. The native writer and headless checks are not runtime load
-proof or a played fishing pass. Both private six-minute rows remain necessary.
+**The whole synthetic tier is not certified by the capped attempt.** After the 21 December run hold was released,
+the five-introduction delta passed the following bounded checks, with one worker, BelowNormal/windowless and a
+fresh zero game census before each command. Dump variables were unset except `OOT_ROMFS` on the native command.
+
+| Wording-delta check | Observed result |
+|---|---|
+| Ruff check and format check, four changed Python files | PASS |
+| Fishing, text/name callers, price composition, generation and writer-registration synthetic files | 274 passed in 24.67 seconds |
+| Native fishing, event-line and Big Poe text-composition files | 11 passed in 35.23 seconds |
+| Whole-suite collection only, no tests executed | 11,231 collected in 3.71 seconds; three existing iterator-parametrization deprecation warnings |
+| New complete-output Off proof from two pinned source archives | Pending; not inferred from the empty Off transform |
+
+The synthetic command was `uv run --frozen --with pytest-xdist --extra ui pytest -q -n 1 -m 'not dump' -p no:cacheprovider`
+on `test_fishing.py`, `test_fishing_text.py`, `test_fishing_settings.py`, `test_event_lines.py`,
+`test_big_poe_lines.py`, `test_fairy_prices_composition.py`, `test_writer_pairs.py`,
+`test_event_registration.py` and `test_generate.py`, all under `tests/`.
+The native command used the same runner with `-m dump` on `test_fishing_dump.py`, `test_event_lines_dump.py`
+and `test_big_poe_lines_dump.py`. It checked the actual five fingerprints, retained fees and every control/page
+token, exact native `Talk_152`, mixed shuffled-prize names, and unchanged other-locale archive bytes. Collection
+used `pytest --collect-only -q -p no:cacheprovider`. No whole synthetic execution, new boot or new hand row was run.
+
+### Played 21 December
+
+Kareem, Longshot 4.1.0, child row: **“No mention of size, got a 28cm and got a HP for it.”**
+Adult row: **“Golden on first prize, blue rupee on second.”** Screenshots include adult 40 cm and 33 cm catches.
+Both are below the native adult threshold and the 45 cm record; the 40 cm catch is outside the checklist's
+preferred under-40 window, not a failure of the any-size first grant.
+
+Reading stable copies of the private final profiles found the child first-prize Bool true, exactly one extra
+heart quarter, the other-age Bool unchanged and both record sizes still 40/45 cm. The exact child flow and English
+archive load lines were observed before its full rotated log was lost; no complete-log reader pass was claimed.
+The adult frozen reader passed against the retained played log: Golden Scale stock/history set, adult prize
+true, child prize false, life/pieces and both records unchanged. Its rupees went from 69 to 44 across the second
+rental/reward, consistent with the reported blue rupee. Final-state evidence comes from stable copies of the private
+played profiles, not a complete per-write history.
+
+The child repeat and both Continue steps remain unreported. Kept catch size/lure are unsaved, so their evidence
+is the player's words/screenshots, not the save. The maintainers accepted these bounded results. No new hand row
+is requested for the five-line wording-only repair; the new text itself remains unplayed.

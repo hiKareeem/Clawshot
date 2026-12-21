@@ -14,7 +14,7 @@ LANGUAGES = ("USen", "EUen", "USfr", "JPja")
 
 @pytest.fixture
 def source(monkeypatch):
-    labels, instructions, marks = {}, {}, {}
+    labels, instructions, introductions, marks = {}, {}, {}, {}
     for label, check, prefix, prize in (
         ("Talk_153", "LH Child Fishing", "Invented child size condition: ", "invented child reward"),
         ("Talk_154", "LH Adult Fishing", "Invented adult size condition: ", "invented adult reward"),
@@ -37,6 +37,30 @@ def source(monkeypatch):
             label,
             {language: event_lines.Marks(expected, ((len(prefix), len(prize)),)) for language in LANGUAGES},
         )
+    for label, (_, _, _, given) in fishing.INTRO_LINES.items():
+        fee = 10 if label in ("Talk_01", "Talk_129") else 30
+        obsolete = "An invented size requirement."
+        parts = [
+            msbt.Tag(0, 1, b"\x07\x00"),
+            "An invented rental fee: ",
+            msbt.Tag(0, 3, b"\x00\x00"),
+            str(fee),
+            msbt.Tag(0, 3, b"\xff\xff"),
+            " rupees. ",
+            msbt.Tag(0, 3, b"\x01\x00"),
+            obsolete,
+            msbt.Tag(0, 3, b"\xff\xff"),
+            msbt.Tag(0, 1, b"\x02\x00"),
+            "An invented ending.",
+        ]
+        labels[label] = parts
+        introductions[label] = (
+            event_lines.fingerprint(parts),
+            event_lines.raw_text(parts).index(obsolete),
+            len(obsolete),
+            given,
+        )
+    labels["Talk_152"] = ["An invented repeat-prize rule.", msbt.Tag(0, 1, b"\x03\x00")]
     labels["Unrelated"] = ["An invented separate keeper reply.", msbt.Tag(0, 1, b"\x01\x00")]
     pouch = msbt.Msbt(
         {"NewReward_Name": ["An invented 50 cm reward"], "AdultReward_Name": ["Another invented reward"]}, buckets=3
@@ -49,6 +73,7 @@ def source(monkeypatch):
         }
     )
     monkeypatch.setattr(fishing, "KEEPER_LINES", instructions)
+    monkeypatch.setattr(fishing, "INTRO_LINES", introductions)
     return archive, labels, marks
 
 
@@ -74,6 +99,14 @@ def test_language_scope_and_partial_shuffle_preserve_native_or_shuffled_prize_an
     named_messages = msbt.read(before[fishing.MESSAGES]).messages
     messages = msbt.read(after[fishing.MESSAGES]).messages
     assert messages["Unrelated"] == originals["Unrelated"]
+    assert messages["Talk_152"] == originals["Talk_152"]
+    for label, (_, start, length, given) in fishing.INTRO_LINES.items():
+        old = named_messages[label]
+        raw = event_lines.raw_text(old)
+        assert event_lines.raw_text(messages[label]) == raw[:start] + given + raw[start + length :]
+        assert [part for part in messages[label] if isinstance(part, msbt.Tag)] == [
+            part for part in old if isinstance(part, msbt.Tag)
+        ]
     for label, (_, start, prefix) in fishing.KEEPER_LINES.items():
         old = named_messages[label]
         assert event_lines.raw_text(messages[label]) == prefix + event_lines.raw_text(old)[start:]
@@ -86,7 +119,7 @@ def test_language_scope_and_partial_shuffle_preserve_native_or_shuffled_prize_an
             )
 
 
-@pytest.mark.parametrize("label", ["Talk_153", "Talk_154"])
+@pytest.mark.parametrize("label", [*fishing.KEEPER_LINES, *fishing.INTRO_LINES])
 def test_changed_native_instruction_refuses_even_when_its_reward_is_not_shuffled(source, label):
     archive, _, _ = source
     files = sarc.read(archive)
@@ -95,6 +128,23 @@ def test_changed_native_instruction_refuses_even_when_its_reward_is_not_shuffled
     files[fishing.MESSAGES] = msbt.write(document)
     with pytest.raises(PatchError, match="native fingerprint"):
         event_lines.archive_transform("USen", {}, fishing_prize_any_size=True)(sarc.write(files))
+
+
+@pytest.mark.parametrize("label", [*fishing.KEEPER_LINES, *fishing.INTRO_LINES])
+def test_missing_instruction_refuses_only_for_enabled_english(source, label):
+    archive, _, _ = source
+    files = sarc.read(archive)
+    document = msbt.read(files[fishing.MESSAGES])
+    del document.messages[label]
+    files[fishing.MESSAGES] = msbt.write(document)
+    incomplete = sarc.write(files)
+    for language in LANGUAGES:
+        assert event_lines.archive_transform(language, {}, fishing_prize_any_size=False)(incomplete) == incomplete
+        if language in ("USen", "EUen"):
+            with pytest.raises(PatchError, match="native fingerprint"):
+                event_lines.archive_transform(language, {}, fishing_prize_any_size=True)(incomplete)
+        else:
+            assert event_lines.archive_transform(language, {}, fishing_prize_any_size=True)(incomplete) == incomplete
 
 
 def test_conflicting_reward_marks_cannot_overwrite_the_instructions(source):

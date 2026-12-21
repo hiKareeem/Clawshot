@@ -93,6 +93,20 @@ def test_native_english_instructions_preserve_shuffled_names_and_all_other_local
         }
         named_document = msbt.read(before[fishing.MESSAGES])
         document = msbt.read(after[fishing.MESSAGES])
+        assert document.messages["Talk_152"] == named_document.messages["Talk_152"], language
+        for label, (_, start, length, given) in fishing.INTRO_LINES.items():
+            old = named_document.messages[label]
+            parts = document.messages[label]
+            raw = event_lines.raw_text(old)
+            assert event_lines.raw_text(parts) == raw[:start] + given + raw[start + length :], (language, label)
+            assert [part for part in parts if isinstance(part, msbt.Tag)] == [
+                part for part in old if isinstance(part, msbt.Tag)
+            ], (language, label)
+            visible = event_lines.collapse(event_lines.raw_text(parts))[0]
+            assert "Keep any fish caught with the normal lure for your first prize" in visible
+            fee = 10 if label in ("Talk_01", "Talk_129") else 30
+            assert f"{fee} rupees" in visible, (language, label)
+            document.messages[label] = old
         for label, (_, start, prefix) in fishing.KEEPER_LINES.items():
             assert event_lines.raw_text(document.messages[label]) == (
                 prefix + event_lines.raw_text(named_document.messages[label])[start:]
@@ -120,6 +134,11 @@ def test_public_factory_runs_the_enabled_flow_and_english_instruction_edits(romf
         messages = msbt.read(sarc.read(written[path])[fishing.MESSAGES]).messages
         for label, (_, _, prefix) in fishing.KEEPER_LINES.items():
             assert event_lines.raw_text(messages[label]).startswith(prefix)
+        for label in fishing.INTRO_LINES:
+            assert (
+                "Keep any fish caught with the normal lure for your first prize"
+                in event_lines.collapse(event_lines.raw_text(messages[label]))[0]
+            )
 
 
 def test_native_common_writer_sizes_the_grown_flow_without_new_saved_flags(romfs, tmp_path):
