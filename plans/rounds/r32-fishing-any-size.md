@@ -144,7 +144,7 @@ fresh zero game census before each command. Dump variables were unset except `OO
 | Fishing, text/name callers, price composition, generation and writer-registration synthetic files | 274 passed in 24.67 seconds |
 | Native fishing, event-line and Big Poe text-composition files | 11 passed in 35.23 seconds |
 | Whole-suite collection only, no tests executed | 11,231 collected in 3.71 seconds; three existing iterator-parametrization deprecation warnings |
-| New complete-output Off proof from two pinned source archives | Pending; not inferred from the empty Off transform |
+| Complete-output Off proof from two pinned source archives, run by the maintainer | PASS: Defaults 87 files, Recommended 111 files; 198 identical in total |
 
 The synthetic command was `uv run --frozen --with pytest-xdist --extra ui pytest -q -n 1 -m 'not dump' -p no:cacheprovider`
 on `test_fishing.py`, `test_fishing_text.py`, `test_fishing_settings.py`, `test_event_lines.py`,
@@ -154,6 +154,15 @@ The native command used the same runner with `-m dump` on `test_fishing_dump.py`
 and `test_big_poe_lines_dump.py`. It checked the actual five fingerprints, retained fees and every control/page
 token, exact native `Talk_152`, mixed shuffled-prize names, and unchanged other-locale archive bytes. Collection
 used `pytest --collect-only -q -p no:cacheprovider`. No whole synthetic execution, new boot or new hand row was run.
+
+The 21 December maintainer-run Off comparison imported separate pinned archives of baseline
+`e1e4d364e73bf7fb5514bc10460f91f1f3226f50` and wording source
+`537b7f20accb6ad19b50ce0f013519aa449b9655`. Defaults and Recommended were each decoded from their own source,
+required equal, and built with fishing disabled, the same private seed number and the existing three-area Gohma
+recipe. This is **complete written-output identity for those area-sliced recipes**, not a full-world seed proof.
+Every written file, including metadata, was hashed without exclusions or normalization. The operator reported
+`OFF IDENTICAL TOTAL 198 files; PINNED BOTH; NOT STAGED OR BOOTED`, exit 0, and the receipt was read. Subsequent
+changes in this freeze are evidence-only; production source remains exactly that proven wording source.
 
 ### Played 21 December
 
