@@ -557,7 +557,7 @@ def _track(entries: tuple[Any, ...], save: save_format.Save) -> tuple[bool | Non
 
 def _identity(seed: Seed, save: save_format.Save | None) -> dict[str, Any]:
     """Whether the save could come from this seed, from the only seed-specific save data Clawshot writes: the saved
-    Bools its gift patch adds to GameDataList [S19: kept by the game; the save's Bool section is exactly the
+    Bools its patches add to GameDataList [S19: kept by the game; the save's Bool section is exactly the
     GameDataList's saved Bools]. Clawshot saves carry no seed number, so a match is consistency, not proof."""
     expected = len(seed.added_flags)
     if save is None:
@@ -571,11 +571,20 @@ def _identity(seed: Seed, save: save_format.Save | None) -> dict[str, Any]:
             "expected_added": expected,
             "save_added": None,
         }
-    missing = [names[0] for names in seed.added_flags if all(save.flag(name) is None for name in names)]
+    missing = sum(all(save.flag(name) is None for name in names) for names in seed.added_flags)
+    if not missing and added > expected:
+        optional = sum(any(save.flag(name) is not None for name in names) for names in seed.optional_flags)
+        if added == expected + optional:
+            return {
+                "status": "unverifiable",
+                "detail": "the seed doesn't say whether it added all the flags in this save",
+                "expected_added": None,
+                "save_added": added,
+            }
     if added != expected or missing:
         detail = (
             f"this seed adds {expected} saved flag(s); the save's game added {added}"
-            + (f" and lacks {', '.join(missing)}" if missing else "")
+            + (f" and lacks {missing} expected flag(s)" if missing else "")
             + ": the save is from another seed, or was last saved without this seed loaded"
         )
         return {"status": "mismatch", "detail": detail, "expected_added": expected, "save_added": added}

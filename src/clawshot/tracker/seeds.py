@@ -34,7 +34,7 @@ MAX_SPOILER_BYTES = 64 << 20
 
 # Bools in progress.sav for an unmodified GameDataList of build e0f3ccfa: "The save's Bool section holds exactly the
 # GameDataList Bools with SaveFileIndex 0 (10212 in every slot read)" (plans/03-game-data.md section 19). Each saved
-# Bool the gift patch adds (``patch.gifts.add_flags``) grows it by one.
+# Bool a patch adds (``patch.gifts.add_flags``) grows it by one.
 NATIVE_SAVED_BOOLS = 10212
 
 # Gold Skulltula sources (plans/rounds/r15-tokens-spec.md sections 2.1 and 3.4). The native token's death-reason-10
@@ -155,7 +155,7 @@ class Seed:
     facts (seed number, settings string, generator, manifest hash); ``checks`` every shuffled location in world order;
     ``small_keys``/``boss_keys``/``maps``/``compasses`` how many of each dungeon item the seed holds (shuffled
     placements plus unshuffled vanilla sources); ``added_flags`` the candidate names of every saved Bool the seed's
-    gift patch adds, one tuple per added Bool."""
+    patches add, one tuple per added Bool."""
 
     root: Path
     seed_dir: Path
@@ -173,6 +173,7 @@ class Seed:
     entrances: Any = None
     """Untrusted entrance spoiler metadata; never part of the spoiler-free identity."""
     spoiler_sha256: str | None = None  # The exact bytes parsed, absent on in-memory test seeds.
+    optional_flags: tuple[tuple[str, ...], ...] = ()  # Build decisions the spoiler doesn't record.
 
     @property
     def settings_string(self) -> str | None:
@@ -278,6 +279,54 @@ def _gift_record(name: str, ids: tuple[str, ...]) -> tuple[tuple[str, ...], bool
         return (rule.flag,), False
     steps = tuple(i for i in ids if "/" in i)
     return tuple(gifts.FLAG_PREFIX + step.replace("/", ".") for step in steps), True
+
+
+def _item_flags(placements: Mapping[str, str], patch: Any) -> list[str]:
+    """Reconstruct the new actors from custom_step and the chest plan, not native item ownership."""
+    from clawshot.patch import custom_items, progressive_carriers
+
+    items = placements.values()
+    actors = [custom_items.NOTHING] if custom_items.NOTHING_ITEM in items else []
+    foreign_count = sum(item == custom_items.FOREIGN_ITEM for item in items)
+    actors.extend(custom_items.FOREIGN.format(index=i) for i in range(foreign_count))
+    # Only changed chests install the shared carrier. Older builds used a native drop for the same item.
+    if isinstance(patch, Mapping):
+        for change in patch.get("changes", ()):
+            drop = change.get("drop_actor")
+            if isinstance(drop, list) and len(drop) == 2:
+                carrier = drop[1] == progressive_carriers.CARRIER
+            else:
+                carrier = change.get("item", placements.get(change["location"])) == progressive_carriers.FAMILY
+            if carrier:
+                actors.append(progressive_carriers.CARRIER)
+                break
+    return custom_items.actor_flags(actors)
+
+
+def _optional_flags(spoiler: Mapping[str, Any], settings: Mapping[str, Any]) -> tuple[tuple[str, ...], ...]:
+    """Possible additions outside the recorded placements. Never use their presence to certify a match."""
+    from clawshot.patch import custom_items, gifts, progressive_carriers, receive_event
+
+    # The API-only receive_event switch is in neither settings nor patch.steps.
+    optional = [(receive_event.FLAG,)]
+    placements = spoiler["placements"]
+    patch = spoiler.get("patch")
+    no_plan = not isinstance(patch, Mapping) or "changes" not in patch
+    if no_plan and progressive_carriers.FAMILY in placements.values():
+        optional.extend((flag,) for flag in custom_items.actor_flags((progressive_carriers.CARRIER,)))
+    # Gift setup can normalize even unshuffled purchases and expert prizes (e.g. Song-only shuffle).
+    # Admission depends on the dump census; unshuffled rows aren't in the spoiler.
+    shuffle = settings.get("shuffle")
+    if isinstance(shuffle, list) and any(kind in shuffle for kind in (*gifts.GIFT_TYPES, gifts.SHUFFLE)):
+        catalog = location_catalog()
+        for name, rule in _gift_rules().items():
+            if name in placements or name not in catalog:
+                continue
+            if rule.purchase or name in gifts.GALLERY_EXPERT_CHECKS.values():
+                flags, added = _gift_record(name, catalog[name].ids)
+                if added and flags:
+                    optional.append(flags)
+    return tuple(optional)
 
 
 def _gift_track(name: str) -> tuple[Any, ...]:
@@ -392,7 +441,7 @@ def _classify(
         return "token", SOURCE_PAIR, (), sources, None, False
     if name in scrubs:
         return "scrub", NAMED_BOOL, (scrubs[name],), (), None, False
-    if trade_flags and name in trade_flags:
+    if track and trade_flags and name in trade_flags:
         return "gift", NAMED_BOOL, (trade_flags[name],), (), None, True
     flags, added = _gift_record(name, ids)
     if flags:
@@ -552,21 +601,24 @@ def load_seed(
     trade_mode = settings.get("shuffle_trade_items", "off")
     if trade_mode not in ("off", "child", "adult", "both"):
         raise SeedError(f"The spoiler has an unknown trade item mode: {trade_mode!r}")
-    trade_flags = {}
-    if same_version and trade_mode != "off":
-        from clawshot.patch import trade
+    from clawshot.generate.trade import effective_families, families, location_names
+    from clawshot.patch import trade, trade_claim
 
-        trade_flags = trade.flags(trade_mode)
+    # D8 gates automatic collection reads, not the layout of the saved table. The writer installs the
+    # entire family's flags even for a single shuffled source. 0.3.13 installed every requested family.
+    selected = families(trade_mode) if generator == "clawshot 0.3.13" else effective_families(trade_mode, placements)
+    trade_flags = {name: flag for family in selected for name, flag in trade.flags(family).items()}
+    added = [(flag,) for flag in trade_flags.values()]
+    if "adult" in selected:
+        added.append((trade_claim.STARTED,))
     places = (index or location_index)()
     chests = _chest_hashes(spoiler)
+    added.extend((flag,) for flag in _item_flags(placements, spoiler.get("patch")))
     tokens = _token_sources(spoiler)
     scrubs = _scrub_flags()
     catalog = location_catalog()
-    from clawshot.generate.trade import location_names
-
     trade_labels = location_names(trade_mode, placements)
     checks = []
-    added: list[tuple[str, ...]] = []
     unplaced = 0
     untracked = False  # a gift with track entries that this seed's version gate keeps on today's read (D8)
     for name, item in placements.items():
@@ -583,8 +635,11 @@ def load_seed(
         kind, method, flags, hashes, reason, is_added = _classify(
             name, place, ids, chests, tokens, scrubs, track=same_version, trade_flags=trade_flags
         )
-        if is_added:
-            added.append(flags)
+        if is_added and name not in trade_flags:
+            # seed_step leaves an unmoved gift alone, except for mandatory gate/transaction rewrites.
+            rule = _gift_rules()[name]
+            if not rule.given or rule.once or rule.purchase or not place or item != place.vanilla:
+                added.append(flags)
         track = _gift_track(name) if method == TRACK else ()
         if not same_version and kind == "gift" and _gift_track(name):
             untracked = True
@@ -671,6 +726,7 @@ def load_seed(
         maps=counts["Map"],
         compasses=counts["Compass"],
         added_flags=tuple(added),
+        optional_flags=_optional_flags(spoiler, settings),
         warnings=tuple(warnings),
         entrances=spoiler.get("entrances"),
     )

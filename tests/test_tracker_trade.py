@@ -5,7 +5,7 @@ import json
 import pytest
 from test_tracker_state import checks, parse
 
-from clawshot.patch import trade
+from clawshot.patch import trade, trade_claim
 from clawshot.tracker import build_state, load_seed
 from clawshot.tracker.logic import inventory
 from clawshot.tracker.seeds import NAMED_BOOL, NATIVE_SAVED_BOOLS, Place, installed_version
@@ -27,14 +27,19 @@ def test_only_the_saved_source_flag_marks_its_trade_check_collected(tmp_path, mo
     (root / "spoiler.json").write_text(json.dumps(spoiler), encoding="utf-8")
     seed = load_seed(root, index=lambda: {name: Place("Synthetic", None, "NPC") for name in names})
     assert all(check.method == NAMED_BOOL and check.flags == (flags[check.location],) for check in seed.checks)
-    fields = {flag: False for flag in flags.values()}
+    fields = dict.fromkeys(flags.values(), False)
+    if mode in ("adult", "both"):
+        fields[trade_claim.STARTED] = False
+    total = NATIVE_SAVED_BOOLS + len(fields)
     fields.update(
         {"IsGet.Item_ClaimCheck": True, "IsGet.Item_ZeldaLetter": True, "HavePlayedEvent.Dm_HrlCastle_0050": True}
     )
-    before = checks(build_state(seed, parse(fields, bool_total=NATIVE_SAVED_BOOLS + len(flags))))
+    state = build_state(seed, parse(fields, bool_total=total))
+    assert state["identity"]["status"] == "consistent"
+    before = checks(state)
     assert all(before[name]["collected"] is False for name in names)
     fields[flags[names[-1]]] = True
-    after = checks(build_state(seed, parse(fields, bool_total=NATIVE_SAVED_BOOLS + len(flags))))
+    after = checks(build_state(seed, parse(fields, bool_total=total)))
     assert after[names[-1]]["collected"] is True
     assert all(after[name]["collected"] is False for name in names[:-1])
 
