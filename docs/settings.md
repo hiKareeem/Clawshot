@@ -1160,8 +1160,9 @@ fishing rules already require reaching the pond at the right age, not a fish siz
 placements or tracker collection flags. Automatic fishing collection readings remain unconfirmed.
 
 On Longshot 4.1.0, a child 28 cm catch gave the Piece of Heart; the adult got the Golden Scale and then a blue
-rupee on the repeat. Saved prize state and record sizes matched the starts. The child repeat and both Continue
-steps were not reported separately. The new introductory wording has not been played
+rupee on the repeat. Each save showed the first prize earned for that age. The record sizes stayed the same.
+The child repeat and both Continue steps were not reported separately. The new introductory wording has not
+been played
 ([evidence and limits](../plans/rounds/r32-fishing-any-size.md#played-21-december)).
 With the option off, existing settings strings and complete written output keep their bytes.
 

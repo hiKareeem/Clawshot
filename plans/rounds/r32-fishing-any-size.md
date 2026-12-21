@@ -161,8 +161,25 @@ The 21 December maintainer-run Off comparison imported separate pinned archives 
 required equal, and built with fishing disabled, the same private seed number and the existing three-area Gohma
 recipe. This is **complete written-output identity for those area-sliced recipes**, not a full-world seed proof.
 Every written file, including metadata, was hashed without exclusions or normalization. The operator reported
-`OFF IDENTICAL TOTAL 198 files; PINNED BOTH; NOT STAGED OR BOOTED`, exit 0, and the receipt was read. Subsequent
-changes in this freeze are evidence-only; production source remains exactly that proven wording source.
+`OFF IDENTICAL TOTAL 198 files; PINNED BOTH; NOT STAGED OR BOOTED`, exit 0, and the receipt was read. The receipt
+commit changed evidence only. The subsequent review repair below changes help/site prose and browser expectations,
+not game writers, game text, settings values or defaults; this output comparison was not rerun for that copy-only delta.
+
+### Review copy repair
+
+The guide now distinguishes the first prize **earned for each played age** from the record sizes that stayed
+unchanged. App and site copy no longer call the feature wholly unplayed: small catches at both ages and the
+adult repeat reward were played. Child repeat, Save/Continue and the five new English introductory lines remain
+unconfirmed. The site links to the guide and these play limits. These changes stay on this branch; nothing was
+published. The revised browser test passed with the fishing-setting, app-schema and UI callers:
+**51 passed in 46.82 seconds**, one worker, BelowNormal/windowless, after a zero game census.
+Ruff check/format passed for the changed test file. The real headless Edge witness exercised app F1 help,
+Defaults/Recommended reset and both local site pages; both formerly stale assertions now require the bounded
+played claims and their unconfirmed legs. All three captured surfaces were viewed:
+`fishing-any-size-app.png`, `fishing-any-size-help.png` and `fishing-any-size-site-settings.png`
+(private screenshots, not repository assets). No game-text, writer, option value, default or prize behaviour
+changes in this review repair. The earlier 274 synthetic, 11 native and pinned 198-file Off results remain
+bounded evidence for the unchanged writer source; they are not claimed as rerun for this help-only delta.
 
 ### Played 21 December
 
