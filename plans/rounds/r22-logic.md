@@ -218,16 +218,19 @@ its other fight weapon with Master Sword shuffle and its heat protection for the
 
 ## Zora's River downstream
 
-`remake/child_zora_river.toml` adds `Zora River -> ZR Front`, `was = "True"`, matching upstream:
-`can_blast_or_smash or 'Zora River Domain Arrival'`. Generated `zora_river.toml` stays untouched.
+**Correction, 21 December.** This round mirrored the old upstream Domain bypass downstream.
+The [round 14 adult control](r14-steps.md#confirmed-mismatch-field-side-zora-river-entry) was
+contaminated: both rock death records were already set in both arms. It isolated the walls,
+not destruction of the rocks. Both directions now require `here(can_blast_or_smash)`.
+The generated `zora_river.toml` stays untouched.
 
 Evidence: `03-game-data.md` section 48; native `ZoraRiver_Common_08f0` nodes 1/3/4/10/11/12/13 create their walls iff
 NOT (`Zorariver_BrokenRock_Broken` OR Water == Step03 OR Water > Step03). Both entrance rocks' deaths set that Bool.
-The common geometry is not directional. Existing source event models the real river-to-Domain transition, not mere
-Domain reachability or a former reward. Existing paired adult check showed Ready/false blocked, Step03/false open,
-including reload. This change mirrors that condition and Kareem's downstream failure; no new gameplay patch.
+The common geometry is not directional. The river-to-Domain transition advances Water but does not
+remove the physical rocks. Kareem reported the downstream obstruction on 0.2.6 and the standing rocks
+after a Domain visit on 0.3.16. The historical tests below describe the old logic, not a fresh-rock play.
 
-Regression coverage extends `tests/test_story_steps_river.py`: start inside the river at each age, reject no tool,
+Original regression coverage extended `tests/test_story_steps_river.py`: start inside the river at each age, reject no tool,
 Bag without strength and child Hammer; accept age-usable bomb kit, adult Hammer, or saved Domain-arrival event.
 Existing upstream, Lost Woods and reverse Domain tests retained. Focused command:
 `CLAWSHOT_WORKERS=1 uv run --with pytest-xdist pytest -n 2 tests/test_story_steps_river.py`:
