@@ -13,7 +13,7 @@ from writer_pair_registry import FILES
 
 from clawshot.census.gifts import FLOW_DIR, FLOW_SUFFIX, FLOW_VERSIONS
 from clawshot.census.hints import GOSSIP_MESSAGES
-from clawshot.formats import byml, evfl, msbt, sarc, zsdic
+from clawshot.formats import byml, evfl, msbt, rstb, sarc, zsdic
 from clawshot.generate import Seed, Settings, prepare
 from clawshot.generate.hints import Hint
 from clawshot.patch import (
@@ -27,6 +27,7 @@ from clawshot.patch import (
     key_text,
     keys,
     master_sword,
+    merchant_prices,
     pedestal_window,
     progressive_carriers,
     scrubs,
@@ -36,6 +37,8 @@ from clawshot.patch import (
     trade_text,
     trials,
 )
+from clawshot.patch.plan import Plan
+from clawshot.patch.write import write
 from clawshot.world.load import load_spec
 
 LANGUAGES = (
@@ -62,6 +65,7 @@ KEY_HINT = f"They say Mido's house — middle right holds the {KEY}."
 POE_CHECK = "Market 10 Big Poes"
 POE_SITE = (big_poes.MESSAGES, "Talk_63")
 DAMPE_SITE = (digging.MESSAGES, "Talk_26")
+GRANNY = "EventFlowMsg/Npc_Hylia_053_Adult.msbt"
 WISDOM_CHECK = "DMC Great Fairy Reward"
 WISDOM_SITE = ("EventFlowMsg/Dm_FairyFountain_Wisdom.msbt", "Dm_FairyFountain_Wisdom_0002_01")
 
@@ -116,6 +120,7 @@ def message_writers(romfs, seed, table, marks, digging_changes):
         "dampe_refusal": text.dampe_refusal_changes(romfs),
         "talon": talon.changes(romfs, seed.placements),
         "big_poes": big_poes.changes(romfs, count=count),
+        "merchant_prices": merchant_prices.granny_changes(romfs),
         "scrub_hint": text.scrub_hint_changes(romfs, sales, table, dict.fromkeys(sales, 17)),
         "static_hint": text.static_hint_changes(romfs, seed, table),
         "giver_hint": text.giver_hint_changes(romfs, seed, table),
@@ -201,6 +206,12 @@ def assert_composition(native, writers, language):
         document = baseline[member]
         document.messages.update(expected[member])
         assert msbt.read(actual[member]) == document, (language, member)
+    granny = msbt.read(actual[GRANNY]).messages
+    assert granny["Talk_101"] == msbt.read(native_files[GRANNY]).messages["Talk_101"], language
+    assert granny["ClawshotFirstSale"] == [
+        part.replace("100", "50").replace("１００", "５０") if isinstance(part, str) else part
+        for part in granny["Talk_101"]
+    ], language
     return native_files, actual
 
 
@@ -230,6 +241,7 @@ def synthetic_messages(language, table):
     voice = msbt.Tag(3, 0, b"\x0f\x00\x00")
     return {
         big_poes.MESSAGES: poe,
+        GRANNY: {"Talk_101": [voice, f"A refill costs 100 rupees ({language})."]},
         trade_fixture.FILE: {trade_fixture.LABEL: trade_fixture.original()},
         digging.MESSAGES: {
             "Talk_33": [voice, f"The tour starts now ({language})."],
@@ -353,6 +365,32 @@ def test_digging_text_composes_with_every_message_writer_in_every_language(text_
             WISDOM_SITE: f"I offer Returning Disc {language}.",
         }.items():
             assert shown(msbt.read(after[file]).messages[label]) == line, (language, file, label)
+
+
+def test_common_writer_sizes_the_new_merchant_offer(text_fixture, tmp_path, zsdic_pack):
+    _, archives, *_ = text_fixture
+    romfs = write_romfs(tmp_path / "input", zsdic_pack, archives)
+    dictionaries = zsdic.Dictionaries.from_romfs(romfs)
+    original = rstb.ResourceSizeTable()
+    for language in LANGUAGES:
+        original.set(text.archive_path(language), 1 << 20 if language == "USen" else 1)
+    path = romfs / rstb.TABLE_PATH
+    path.parent.mkdir(parents=True)
+    path.write_bytes(dictionaries.compress(rstb.TABLE_PATH, rstb.write(original)))
+    out = tmp_path / "output"
+    write(Plan([], [], []), romfs, out, extra_changes=(merchant_prices.granny_changes(romfs),))
+
+    def result(name):
+        return dictionaries.decompress(name, (out / "romfs" / name).read_bytes())
+
+    final = rstb.read(result(rstb.TABLE_PATH))
+    for language in LANGUAGES:
+        name = text.archive_path(language)
+        data = result(name)
+        assert final.get(name) == max(original.get(name), rstb.required_size(name, len(data)))
+        messages = msbt.read(sarc.read(data)[GRANNY]).messages
+        assert shown(messages["ClawshotFirstSale"]) == f"A refill costs 50 rupees ({language})."
+        assert shown(messages["Talk_101"]) == f"A refill costs 100 rupees ({language})."
 
 
 def test_digging_directions_keep_dungeon_qualified_hints(text_fixture):

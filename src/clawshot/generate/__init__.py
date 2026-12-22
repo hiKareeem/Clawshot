@@ -36,7 +36,7 @@ from clawshot.generate.itembar import age_locked_pickups
 from clawshot.generate.prepare import prepare, world_spec
 from clawshot.generate.progressive import normalize_pool
 from clawshot.generate.route import NoChildOpening, opening
-from clawshot.world import fairy_prices
+from clawshot.world import fairy_prices, merchants
 from clawshot.world.model import World
 
 __all__ = [
@@ -273,6 +273,12 @@ def spoiler(seed: Seed, item_names: Mapping[str, str] | None = None) -> dict[str
         )
         if name in shops:
             result.update(shops[name])
+        elif name in merchants.PRICES and seed.settings.merchant_prices == "affordable":
+            result.update(
+                price=merchants.DISCOUNT,
+                where=merchants.describe(name, result["where"]),
+                opens="First purchase only",
+            )
         elif name in scrub_prices:
             result.update(price=scrub_prices[name], opens="Native scrub puzzle and once-sale gate")
         elif name in seed.world.settings.get("fairy_sale_prices", {}):

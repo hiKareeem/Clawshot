@@ -16,10 +16,12 @@ from clawshot.generate import Settings
 from clawshot.world import load_spec
 
 ADDED_SINCE_0311 = [
+    "Expensive merchants: Follow Gifts and songs (default).",
     "Trade items anywhere (experimental): Off (native trade rewards) (default).",
     "Shorten the Great Deku Tree's story after Gohma (experimental): Off (default).",
     "Skip Zelda and Impa sequence (experimental): Off (default).",
     "Short first Master Sword pull (experimental): Off (default).",
+    "Merchant prices: Usual prices (default).",
 ]
 ADDED_SINCE_038 = [
     *ADDED_SINCE_0311,

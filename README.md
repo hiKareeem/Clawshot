@@ -201,13 +201,16 @@ on Longshot 4.0.0 (2026-12-08). Earlier Boomerang and Megaton Hammer appearances
 song appearances and the remaining interruption/payment cases are not played ([digging coverage](plans/rounds/r29-digging.md#played-results-on-the-shipped-flow)).
 On Longshot 4.1.0 with game version 1.1.1, the shuffled Boomerang rose without the Piece of Heart glow.
 
-With **Gifts and songs** on, **Medigoron, Granny and the Wasteland carpet seller** each sell one
-shuffled item once at their normal price, then return to normal sales. Granny refills an existing empty
+**Expensive merchants** follows **Gifts and songs** by default. You can also keep normal sales only
+or shuffle the first purchase from **Medigoron, Granny and the Wasteland carpet seller** even with
+gifts off. **Merchant prices** can lower each shuffled purchase to 50 rupees; normal sales never
+get the discount. After a shuffled purchase, Granny refills an existing empty
 bottle with Blue Potion for 100 rupees; the carpet seller sells Bombchus; Medigoron sells a
 replacement Knife only after it breaks. Granny's Blue Potion is replaced by **Rupees (5)** in
 the shuffled pool. Medigoron needs no wallet upgrade. Reach the carpet seller from the Fortress
 side with Hover Boots or Longshot, or the existing opt-in Wasteland crossing trick.
-In-game checks confirmed the purchases, saved returns and repeat sales on Longshot 3.2.0 (2026-11-27);
+The separate choices and discount haven't been confirmed in play. At usual prices with gifts on,
+players confirmed the purchases, saved returns and repeat sales on Longshot 3.2.0 (2026-11-27);
 the intact-Knife “come back if it breaks” line is not another purchase offer.
 On Longshot 4.1.0 with game version 1.1.1, Medigoron took 200 rupees from a full wallet, then the shuffled
 rupee reward paid out and the sale did not repeat. The carpet seller's equivalent full-stock purchase was not played.

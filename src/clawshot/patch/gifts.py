@@ -48,14 +48,17 @@ from clawshot.formats import byml, evfl, zsdic
 from clawshot.formats.byml import I32, U32
 from clawshot.generate import Settings, prepare
 from clawshot.generate import tokens as token_policy
+from clawshot.generate.fill import shuffled_locations
 from clawshot.generate.rewards import catalog as reward_catalog
-from clawshot.patch import bags, custom_items
+from clawshot.patch import bags, custom_items, merchant_prices
 from clawshot.patch.gamedata import GAME_DATA_LIST
 from clawshot.patch.items import ItemActors
 from clawshot.patch.key_targets import DUNGEON_TARGETS, DungeonGrant
 from clawshot.patch.plan import PatchError
+from clawshot.patch.write import FileChanges
 from clawshot.save import TYPES, murmur3_32
 from clawshot.settings import CATALOG, DEFAULTS
+from clawshot.world import merchants
 from clawshot.world.model import World
 
 RULES_TOML = Path(__file__).with_name("gift_rules.toml")
@@ -132,9 +135,8 @@ MERCHANT_SHOPS = {
     "GC Medigoron": ("SimpleShopRoot_Npc_Goron_Medigoron_Adult", "Event119"),
     "Wasteland Bombchu Salesman": ("SimpleShopRoot", "Event150"),
 }
-GRANNY_CHECK = "Kak Granny Buy Blue Potion"
-# A refill is not a bottle-container prize. Keep one ordinary, already-supported junk copy in the pool.
-GRANNY_POOL_ITEM = "Rupees (5)"
+GRANNY_CHECK = merchants.GRANNY
+GRANNY_POOL_ITEM = merchants.FILLER
 ANALYZED = "RSDB/GameAnalyzedEventInfo.Product.111.rstbl.byml.zs"
 
 # Merchant stock actors identify native sources, not the generic gift's payout actor.
@@ -310,6 +312,7 @@ class GiftChange:
     item: str  # native grant actor; plan resolves tunic shelf displays to their Obj_ gift actors
     dungeon_grant: DungeonGrant | None = None
     stock_reward: bool = False  # native capped rupees/refills, safe to truncate after payment
+    discounted: bool = False
 
     @property
     def check(self) -> str:
@@ -883,6 +886,8 @@ def _purchase(fc: evfl.Flowchart, flow: str, change: GiftChange) -> None:
         if not isinstance(grant, evfl.SubFlowEvent) or grant.entry_point != "GetInEventInBottle_BlueBottleShop":
             raise GiftPatchError(f"{step.id}: not Granny's native bottle sale")
         _native_purchase_gate(fc, "Buy_BluePotion", change)
+        if change.discounted:
+            merchant_prices.discount(fc, change.check, grant)
         if change.item != step.vanilla_item:
             # Non-refill rewards use an ordinary gift; only that path needs an explicit charge.
             # _set_item resolves its actor after the pristine native graph has been preserved.
@@ -910,6 +915,8 @@ def _purchase(fc: evfl.Flowchart, flow: str, change: GiftChange) -> None:
         if not isinstance(call, evfl.SubFlowEvent) or (call.flowchart, call.entry_point) != ("SimpleShop", entry):
             raise GiftPatchError(f"{step.id}: not the native merchant sale")
         _native_purchase_gate(fc, "Talk", change)
+        if change.discounted:
+            merchant_prices.discount(fc, change.check, call)
         call.entry_point = specialized
         if change.check == "GC Medigoron":
             # Sword ownership (including Biggoron's Sword) must not consume an independent reward.
@@ -1616,19 +1623,15 @@ def logic_spec(spec: Mapping[str, Any], settings: Settings) -> Mapping[str, Any]
     from clawshot.generate import trade as trade_policy
 
     spec = trade_policy.prepare_spec(spec, settings)
-    if SHUFFLE not in settings.shuffle and "NPC" not in settings.shuffle:
-        return spec
-    spec = shopkeeper_spec(spec)
-    granny = spec["locations"].get(GRANNY_CHECK)
-    if granny and granny.get("vanilla") == "Blue Potion" and granny.get("keep_vanilla") is None:
-        spec = {
-            **spec,
-            "locations": {
-                **spec["locations"],
-                GRANNY_CHECK: {**granny, "vanilla": GRANNY_POOL_ITEM},
-            },
-        }
-    return spec
+    npc = SHUFFLE in settings.shuffle or "NPC" in settings.shuffle
+    if npc:
+        spec = shopkeeper_spec(spec)
+    mode = settings.expensive_merchants
+    if mode == "follow_gifts":
+        if not npc:
+            return spec
+        mode = "shuffle"
+    return merchants.prepare_spec(spec, mode)
 
 
 def movable_checks(world: World, rules: Mapping[str, Rule]) -> list[str]:
@@ -1740,6 +1743,7 @@ def seed_step(
     dungeon_grants: Mapping[tuple[str, str], DungeonGrant] | None = None,
     foreign_actors: Mapping[str, str] | None = None,
     stock_actors: frozenset[str] = frozenset(),
+    discounted: frozenset[str] = frozenset(),
     bowling_previews: bool = True,
 ) -> Callable[[Mapping[str, str]], dict[str, Callable[[bytes], bytes]]]:
     """The seed's patch step for gifts: placements (location -> logic item) in, the flow and GameDataList
@@ -1768,6 +1772,8 @@ def seed_step(
             or any(s.call in VARIABLE_RUPEE_CALLS for s in steps[name])
         }
         changes = plan(moved, gifts, definitions, rules, stock_actors=stock_actors)
+        if discounted:
+            changes = [replace(c, discounted=True) if c.check in discounted else c for c in changes]
         if dungeon_grants:
             changes = [
                 replace(change, dungeon_grant=dungeon_grants.get((change.check, placements[change.check])))
@@ -1778,20 +1784,32 @@ def seed_step(
     return step
 
 
+@dataclass(frozen=True)
+class GiftStep:
+    """The prepared gift writer and the purchases it owns, even among unrelated extra steps."""
+
+    apply: Callable[[Mapping[str, str]], FileChanges]
+    sales: frozenset[str]
+    prices: str
+
+    def __call__(self, placements: Mapping[str, str]) -> FileChanges:
+        return self.apply(placements)
+
+
 def seed_setup(
     romfs: str | Path,
     spec: Mapping[str, Any],
     settings: Settings,
     *,
     foreign: Mapping[str, Any] | None = None,
-) -> tuple[dict[str, Any], Settings, Callable[[Mapping[str, str]], dict[str, Callable[[bytes], bytes]]]]:
+) -> tuple[dict[str, Any], Settings, GiftStep]:
     """For ``--shuffle Gift``: the spec with the gifts that cannot move held vanilla, the settings shuffling the
     gift types in place of ``Gift`` and a placement policy from ``settings.songs`` plus the verified chest
     actor list in ``data/settings.toml``), and the patch step to pass to ``make_seed``. ``foreign`` is
     ``make_seed``'s (location -> another player's item): a gift holding one gives that location's actor."""
     spec = logic_spec(spec, settings)
-    bowling_previews = SHUFFLE in settings.shuffle or "NPC" in settings.shuffle
-    if bowling_previews:
+    npc_shuffle = SHUFFLE in settings.shuffle or "NPC" in settings.shuffle
+    if npc_shuffle:
         locations = dict(spec["locations"])
         for name in ("Market Bombchu Bowling Bombchus", "Market Bombchu Bowling Bomb"):
             if name not in locations:
@@ -1811,6 +1829,17 @@ def seed_setup(
     rules, actors = load(), trade_patch.actor_table(settings.shuffle_trade_items)
     _, world = prepare(spec, settings)
     shuffled = seed_checks(world, census, definitions, rules, actors)
+    sellers_only = settings.expensive_merchants == "shuffle" and not set(settings.shuffle).intersection(GIFT_TYPES)
+    if sellers_only:
+        shuffled = [name for name in shuffled if name in merchants.PRICES]
+    # Legacy partial recipes can normalize purchases outside the selected types. Never discount those.
+    sales = frozenset()
+    if settings.expensive_merchants == "shuffle":
+        sales = frozenset(merchants.PRICES).intersection(shuffled_locations(world, settings))
+        if missing := sales.difference(shuffled):
+            raise GiftPatchError(f"Missing native merchant sales: {sorted(missing)}")
+    elif npc_shuffle:
+        sales = frozenset(merchants.PRICES).intersection(shuffled)
     from clawshot.generate import trade as trade_policy
 
     trade_checks = trade_policy.checks(settings.shuffle_trade_items)
@@ -1827,10 +1856,20 @@ def seed_setup(
         token_shuffle=token_policy.SHUFFLE in settings.shuffle,
         floor_kinds=floor_kinds(settings.shuffle),
     )
+    # None of the three sellers guarantees a Bomb Bag. Let this pack use chests under the same D25 screen
+    # as every other bomb refill, without giving the actor a global chest receipt.
+    if settings.independent_merchants and merchants.CARPET in sales:
+        pack = vanilla[merchants.CARPET]
+        if pack != merchants.CARPET_PACK or actors.actor(pack) != "Item_BombchuBundle_Medium":
+            raise GiftPatchError(f"Unexpected carpet merchant pack: {pack!r}")
+        held[pack] = (*held[pack], "Chest")
     if trade_checks:
         trade_items = set(trade_policy.sources(settings.shuffle_trade_items).values())
         held = {item: kinds for item, kinds in held.items() if item not in trade_items}
-    songs = (SONG_TYPE,) if settings.songs == "song" else ()
+    exclusive = settings.exclusive_location_types
+    if not sellers_only:
+        songs = (SONG_TYPE,) if settings.songs == "song" else ()
+        exclusive = tuple(t for t in exclusive if t != SONG_TYPE) + songs
     settings = replace(
         settings,
         # Rebuild the derived gift restrictions when replaying an effective spoiler string or changing songs.
@@ -1838,7 +1877,7 @@ def seed_setup(
             **{k: v for k, v in settings.item_location_types.items() if k not in vanilla.values()},
             **held,
         },
-        exclusive_location_types=tuple(t for t in settings.exclusive_location_types if t != SONG_TYPE) + songs,
+        exclusive_location_types=exclusive,
     )
     settings = trade_policy.restrict_settings(world, settings)
     dicts = zsdic.Dictionaries.from_romfs(Path(romfs))
@@ -1846,7 +1885,7 @@ def seed_setup(
     files = flow_files(Path(romfs), versions)
     stock_actors = (
         _stock_sale_actors(read_romfs_byml(Path(romfs), dicts, "RSDB/PouchActorInfo.Product.111.rstbl.byml.zs"))
-        if any(name in MERCHANT_SHOPS and world.locations[name].type in settings.shuffle for name in shuffled)
+        if not sales.isdisjoint(MERCHANT_SHOPS)
         else frozenset()
     )
     # Generic pouch grants do not credit dungeon maps/compasses. Reuse the chest grant's target/field contract.
@@ -1872,7 +1911,8 @@ def seed_setup(
         dungeon_grants=dungeon_grants,
         foreign_actors=location_actors,
         stock_actors=stock_actors,
-        bowling_previews=bowling_previews,
+        discounted=sales if settings.merchant_prices == "affordable" else frozenset(),
+        bowling_previews=npc_shuffle,
     )
 
     def step(placements: Mapping[str, str]) -> dict[str, Callable[[bytes], bytes]]:
@@ -1890,7 +1930,9 @@ def seed_setup(
         )
         return {**gift_step(placements), **hints}
 
-    return restrict_spec(spec, shuffled, check_steps(census, definitions)), settings, step
+    if not sellers_only:
+        spec = restrict_spec(spec, shuffled, check_steps(census, definitions))
+    return spec, settings, GiftStep(gift_step if sellers_only else step, sales, settings.merchant_prices)
 
 
 def floor_kinds(shuffle: Sequence[str]) -> dict[str, tuple[str, ...]]:

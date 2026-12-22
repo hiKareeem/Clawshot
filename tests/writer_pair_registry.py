@@ -176,6 +176,7 @@ FILES = {
         "dampe_refusal",
         "talon",
         "big_poes",
+        "merchant_prices",
         "scrub_hint",
         "static_hint",
         "giver_hint",
@@ -2283,6 +2284,8 @@ PRODUCER_CALLS = {
     "bags.changes": 1,
     "big_poes.changes": 1,
     "fishing.changes": 1,
+    "gifts.seed_setup": 1,
+    "merchant_prices.granny_changes": 1,
     "bombs.changes": 1,
     "custom_step": 1,
     "dampe_first_race.changes": 1,
@@ -2402,6 +2405,8 @@ PRODUCER_WRITERS = {
     "bags.changes": ("bags",),
     "big_poes.changes": ("big_poes",),
     "fishing.changes": ("fishing",),
+    "gifts.seed_setup": ("gifts",),
+    "merchant_prices.granny_changes": ("merchant_prices",),
     "bombs.changes": ("bombs",),
     "custom_step": ("custom_items",),
     "dampe_first_race.changes": ("dampe_first_race",),
@@ -2598,6 +2603,7 @@ FILE_COMPOSITION_TESTS = {
             "dampe_refusal",
             "talon",
             "big_poes",
+            "merchant_prices",
             "scrub_hint",
             "static_hint",
             "giver_hint",
@@ -2626,6 +2632,7 @@ FILE_COMPOSITION_TESTS = {
             "dampe_refusal",
             "talon",
             "big_poes",
+            "merchant_prices",
             "scrub_hint",
             "static_hint",
             "giver_hint",
@@ -2812,6 +2819,7 @@ FILE_COMPOSITION_TESTS = {
             "dampe_refusal",
             "talon",
             "big_poes",
+            "merchant_prices",
             "scrub_hint",
             "static_hint",
             "giver_hint",
@@ -2927,6 +2935,7 @@ FILE_COMPOSITION_TESTS = {
             "dampe_refusal",
             "talon",
             "big_poes",
+            "merchant_prices",
             "scrub_hint",
             "static_hint",
             "giver_hint",
@@ -3099,6 +3108,7 @@ FILE_COMPOSITION_TESTS = {
             "dampe_refusal",
             "talon",
             "big_poes",
+            "merchant_prices",
             "scrub_hint",
             "static_hint",
             "giver_hint",
@@ -3536,4 +3546,48 @@ FILE_COMPOSITION_TESTS[
 ] = (
     ("write.write",),
     ("tests/test_rolling_goron_dump.py::test_native_first_visit_preserves_other_entries_and_sizes",),
+)
+
+# One new offer in each language archive; the ordinary repeat quote remains the native label.
+_MERCHANT_PEERS = (
+    "gifts",
+    "custom_items",
+    "dampe_refusal",
+    "talon",
+    "big_poes",
+    "scrub_hint",
+    "static_hint",
+    "giver_hint",
+    "event_lines",
+    "gossip_hint",
+    "sheik_hint",
+    "trials",
+    "keys",
+    "digging",
+    "story_gates",
+    "progressive_carriers",
+    "trade",
+    "pedestal_window",
+)
+_MERCHANT_WITNESS = (
+    "tests/test_digging_text_composition_dump.py::test_digging_and_all_text_writers_preserve_edits_in_every_language"
+)
+for _peer in _MERCHANT_PEERS:
+    COMPOSITION_TESTS[tuple(sorted(("merchant_prices", _peer)))] = _MERCHANT_WITNESS
+FILE_COMPOSITION_TESTS["merchant_prices", "Mals/<language>.Product.110.sarc.zs"] = (
+    _MERCHANT_PEERS,
+    (
+        _MERCHANT_WITNESS,
+        "tests/test_digging_text_composition.py::test_digging_text_composes_with_every_message_writer_in_every_language",
+        "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    ),
+)
+DERIVED_FILES["merchant_prices"] = {
+    "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
+}
+FILE_COMPOSITION_TESTS[
+    "merchant_prices", "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs"
+] = (
+    ("write.write",),
+    ("tests/test_digging_text_composition.py::test_common_writer_sizes_the_new_merchant_offer",),
 )
