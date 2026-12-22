@@ -21,6 +21,7 @@ from clawshot.generate.fill import (
 from clawshot.generate.names import load as load_names
 from clawshot.patch import gamedata, gifts
 from clawshot.settings import CATALOG, validate_logic_overrides
+from clawshot.world import merchants
 from clawshot.world.load import WorldError, build_world, load_spec
 from clawshot.world.model import World
 
@@ -75,6 +76,8 @@ def _location_metadata() -> dict[str, dict]:
         labels[loc.name] = readable.name if readable else loc.name
         undescribed = f"{loc.type} check in {area}. No player description yet: shown by its world name."
         choice_help[loc.name] = readable.where if readable else undescribed
+        if loc.name in merchants.PRICES:
+            choice_help[loc.name] += ". With the merchant discount, the shuffled item costs 50 rupees instead."
         option_info[loc.name] = {"area": area, "type": loc.type}
     return {"labels": labels, "choice_help": choice_help, "option_info": option_info}
 

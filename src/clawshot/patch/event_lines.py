@@ -26,6 +26,7 @@ from clawshot.formats.msbt import Part
 from clawshot.patch import big_poes, talon, text
 from clawshot.patch.plan import PatchError
 from clawshot.patch.write import FileChanges
+from clawshot.world import merchants
 
 MARKS_TOML = Path(__file__).with_name("event_marks.toml")
 FIELDS = {"check", "item", "file", "label", "marks"}
@@ -58,7 +59,7 @@ _PRIZE_WORDING = {
 # sales: gifts.MERCHANT_SHOPS and gifts.GRANNY_CHECK). Both sales speak the same messages, so a renamed offer would
 # keep naming the shuffled item on every repeat sale: their marks wait, like decision D's re-offers (Claude,
 # 2026-11-28, rebase onto main; for BBender to confirm).
-REPEAT_SALES = frozenset({"GC Medigoron", "Kak Granny Buy Blue Potion", "Wasteland Bombchu Salesman"})
+REPEAT_SALES = frozenset(merchants.PRICES)
 # Talon's Cucco game (main's talon.py): with a moved prize, his first-prize lines (Talk_09_2, Talk_29) are main's
 # neutral lines (its D26), and his repeat prize (Talk_11, Talk_56) and milk sale (Talk_57) still give milk. None of
 # the five marked lines names the given item any more, so their marks wait (Claude, 2026-11-28, rebase onto main;

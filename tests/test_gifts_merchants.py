@@ -184,6 +184,7 @@ def sale(actor, rupees, npc):
     return {
         "ActorName": actor,
         "Price": rupees,
+        "MinusRupeeValue": -rupees,
         "Payment_MessageId": f"{npc}: here you are",
         "ShopCancel_MessageId": f"{npc}: another time",
         "LackRupee_MessageId": f"{npc}: too few rupees",
@@ -212,6 +213,7 @@ def granny():
             ),
             ("Event31", "call", ":Buy_BluePotion", None, None),
             say("Event33", "Granny: come back later"),
+            say("Event111", f"EventFlowMsg/{GRANNY_FLOW}:Talk_101", "Event7"),
             ("Event7", "ask", "GameSystemActor.EventQueryTalkChoice2", {0: "Event11", 1: "Event9"}, None),
             say("Event9", "Granny: maybe next time"),
             ("Event11", "ask", "PouchSystemActor.EventQueryHasRuppe", {0: "Event15", 1: "Event14"}, {"Value": 100}),
@@ -228,7 +230,7 @@ def granny():
             ),
             say("Event20", "Granny: thank you"),
         ],
-        {"Talk": "Event3", "Buy_BluePotion": "Event7"},
+        {"Talk": "Event3", "Buy_BluePotion": "Event111"},
     )
 
 
@@ -432,7 +434,7 @@ def flag(check):
     return gifts.GiftChange(gifts.load()[check], (gift_steps()[check],), MERCHANTS[check].stock).flag
 
 
-def step(checks, vanilla):
+def step(checks, vanilla, discounted=frozenset()):
     """The seed's gift step for ``checks`` (``vanilla``: each check's logic item in the world)."""
     rules = gifts.load()
     steps = gift_steps()
@@ -445,17 +447,18 @@ def step(checks, vanilla):
         vanilla,
         PATHS,
         stock_actors=gifts._stock_sale_actors(STOCK_ROWS),
+        discounted=discounted,
     )
 
 
-def transforms(placements=None, *, pin=False):
+def transforms(placements=None, *, pin=False, discounted=frozenset()):
     """Ordinary seeds move every merchant from its pool item; ``placements``: check -> logic item.
 
     ``pin``: Granny is held native (out of the ordinary fill) and composed separately as the explicit identity pin.
     """
     ordinary = [check for check in MERCHANTS if not (pin and check == GRANNY)]
     vanilla = {check: MERCHANTS[check].item for check in ordinary}
-    out = step(ordinary, vanilla)({**vanilla, **(placements or {})})
+    out = step(ordinary, vanilla, discounted)({**vanilla, **(placements or {})})
     if pin:
         assert PATHS[GRANNY_FLOW] not in out
         pinned = step([GRANNY], PIN)(PIN)
@@ -464,9 +467,9 @@ def transforms(placements=None, *, pin=False):
     return out
 
 
-def seed(placements=None, *, pin=False):
+def seed(placements=None, *, pin=False, discounted=frozenset()):
     """The patched synthetic game, every flow written and read back."""
-    changed = transforms(placements, pin=pin)
+    changed = transforms(placements, pin=pin, discounted=discounted)
     charts = {}
     for name, fc in native().items():
         data = evfl.write(evfl.EventFlowFile(name, flowchart=fc))
@@ -655,6 +658,45 @@ def break_knife(save):
 def granny_seed(reward):
     """``None``: the explicit native pin; otherwise an ordinary seed placing ``reward`` at Granny."""
     return seed(pin=True) if reward is None else seed({GRANNY: reward})
+
+
+@pytest.mark.parametrize("check,normal", [(MEDIGORON, 200), (GRANNY, 100), (CARPET, 90)])
+def test_only_the_successful_first_purchase_costs_fifty(check, normal):
+    charts = seed({check: "Iron Boots"}, discounted=frozenset({check}))
+    save = granny_save(49) if check == GRANNY else Save(49)
+    assert_refused(charts, check, save)
+    save.rupees = 50
+    assert_refused(charts, check, save, accept=False)
+    if check == GRANNY:
+        assert_refused(charts, check, granny_save(50, ["Bug", None, None, None]))
+    said = talk(charts, MERCHANTS[check].flow, save)
+    if check == GRANNY:
+        assert f"EventFlowMsg/{GRANNY_FLOW}:ClawshotFirstSale" in said
+        assert save.bottles[1] == "Empty"
+    assert save.rupees == 0 and save.pouch == {"Item_HeavyBoot": 1}
+    assert save.flags[flag(check)]
+    save = save.reload()
+    save.rupees = normal - 1
+    assert_refused(charts, check, save)
+    save.rupees = normal
+    assert_native_sale(charts, check, save)
+    assert save.rupees == 0
+
+
+@pytest.mark.parametrize("check,expected", [(MEDIGORON, 155), (CARPET, 155), (GRANNY, 150)])
+def test_discount_preserves_full_wallet_debit_order(check, expected):
+    charts = seed({check: "Rupees (5)"}, discounted=frozenset({check}))
+    save = granny_save(200) if check == GRANNY else Save(200)
+    save.capacity["Rupee"] = 200
+    talk(charts, MERCHANTS[check].flow, save)
+    assert save.rupees == expected and save.flags[flag(check)]
+
+
+@pytest.mark.parametrize("check,stock,count", [(MEDIGORON, GIANT, 1), (CARPET, "Bombchu", 10)])
+def test_a_shuffled_identity_purchase_still_gets_the_discount(check, stock, count):
+    save = Save(50)
+    talk(seed(discounted=frozenset({check})), MERCHANTS[check].flow, save)
+    assert save.rupees == 0 and save.pouch == {stock: count} and save.flags[flag(check)]
 
 
 def test_granny_identity_pin_refills_the_owned_empty_bottle_and_completes_once():

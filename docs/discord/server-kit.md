@@ -164,10 +164,12 @@ prize now give shuffled rewards. Both passed their in-game checks on 2026-11-10
 In every seed, the first completed paid dig at Dampé's Royal Tomb-directed spot gives its prize
 once with its own appearance. Other soils and later digs are ordinary; normal fees still apply.
 
-With **Gift** on, Medigoron, Granny and the Wasteland carpet seller each sell one shuffled item
-once at their normal price, then return to normal sales. Granny refills an existing empty bottle
+**Expensive merchants** follows **Gifts and songs** by default. You can instead keep normal sales
+or shuffle the first purchase from Medigoron, Granny and the Wasteland carpet seller even with gifts off.
+**Merchant prices** can lower just those shuffled purchases to 50 rupees each. The new choices haven't
+been confirmed in play. Normal sales keep their usual prices. Granny refills an existing empty bottle
 with Blue Potion for 100 rupees; the carpet seller sells Bombchus; Medigoron sells a replacement
-Knife only after it breaks. Granny's Blue Potion leaves the shuffled pool, replaced by Rupees (5).
+Knife only after it breaks. Only a shuffled first purchase adds Rupees (5) instead of Granny's Blue Potion.
 Medigoron needs no wallet upgrade. Approach the carpet seller from the Gerudo Fortress side.
 Clawshot counts Hover Boots or the Longshot for the sand crossing. Checks passed for the purchases
 and normal repeats after saved returns on Longshot 3.2.0 (2026-11-27). An intact-Knife “come back

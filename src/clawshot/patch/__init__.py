@@ -35,6 +35,7 @@ from clawshot.patch import (
     freestanding,
     gamedata,
     gifts,
+    merchant_prices,
     pickup_table,
     rupees,
     scrubs,
@@ -136,6 +137,10 @@ def make_seed(
     validate_generation_settings(settings)
     spec = load_spec() if spec is None else spec
     validate_logic_overrides(spec, settings.logic)
+    # Without a gift kind the CLI and app supply no gift step. Build only the three requested sales.
+    if settings.expensive_merchants == "shuffle" and not extra_steps:
+        spec, settings, step = gifts.seed_setup(romfs, spec, settings, foreign=foreign)
+        extra_steps = (step,)
     definitions = census_definitions.load()
     if scrubs.SHUFFLE in settings.shuffle:
         spec, settings, step = scrubs.seed_setup(spec, settings)
@@ -357,6 +362,8 @@ def make_seed(
     )
     changes += (reward_bridge.changes(mode=settings.bridge, count=settings.bridge_count),)
     changes += (big_poes.changes(romfs, count=settings.big_poe_count),)
+    if settings.merchant_prices == "affordable" and gifts.GRANNY_CHECK in shuffled_placements:
+        changes += (merchant_prices.granny_changes(romfs),)
     scrub_previews = {name: out.placements[name] for name in out.shuffled if name in scrubs.SALES}
     changes += (text.scrub_hint_changes(romfs, scrub_previews, table, scrubs.sale_prices(settings)),)
     changes += (text.static_hint_changes(romfs, out, table),)

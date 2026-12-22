@@ -191,6 +191,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--scrub-price", type=int, help="fixed scrub fee, 0..1000 rupees (default 10)")
     parser.add_argument(
+        "--expensive-merchants",
+        choices=("follow_gifts", "vanilla", "shuffle"),
+        help="follow Gift, keep normal sales, or shuffle the first sale by Medigoron, Granny and the carpet seller",
+    )
+    parser.add_argument(
+        "--merchant-prices", choices=("vanilla", "affordable"), help="affordable: 50 rupees per shuffled merchant sale"
+    )
+    parser.add_argument(
         "--fairy-prices",
         choices=("vanilla", "fixed"),
         help="fee policy for all six Great Fairies, even without Gift shuffle (unlike scrub prices)",
@@ -313,6 +321,8 @@ def main(argv: list[str] | None = None) -> int:
             ("skip_first_master_sword_pull", "skip_first_master_sword_pull"),
             ("event_item_models", "event_item_models"),
             ("songs", "songs"),
+            ("expensive_merchants", "expensive_merchants"),
+            ("merchant_prices", "merchant_prices"),
             ("shop_prices", "shop_prices"),
             ("shop_slots", "shop_slots"),
             ("scrub_prices", "scrub_prices"),

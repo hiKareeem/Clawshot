@@ -7,9 +7,9 @@ import pytest
 from clawshot.census import definitions
 from clawshot.census.gifts import FLOW_VERSIONS, flow_files, reachable, scan_gifts
 from clawshot.census.scan import read_romfs_byml
-from clawshot.formats import evfl, zsdic
+from clawshot.formats import evfl, msbt, sarc, zsdic
 from clawshot.generate import Settings, prepare
-from clawshot.patch import gifts, items
+from clawshot.patch import gifts, items, merchant_prices, text
 from clawshot.world import load_spec
 
 pytestmark = pytest.mark.dump
@@ -22,6 +22,94 @@ def merchant_context(romfs):
     files = flow_files(romfs, {str(key): str(value) for key, value in versions.items()})
     rows = read_romfs_byml(romfs, dictionaries, "RSDB/PouchActorInfo.Product.111.rstbl.byml.zs")
     return dictionaries, files, scan_gifts(romfs), gifts._stock_sale_actors(rows)
+
+
+def test_first_sale_quotes_in_every_language_keep_native_repeats(romfs, merchant_context):
+    dictionaries, *_ = merchant_context
+    changes = merchant_prices.granny_changes(romfs)
+    assert len(changes) == 16
+    for language in text.languages(romfs):
+        path = text.archive_path(language)
+        data = dictionaries.decompress(path, (romfs / path).read_bytes())
+        native = sarc.read(data)
+        for npc, labels in (("Goron_Medigoron", ("Talk_02",)), ("Hylia_044", ("Talk_08", "Talk_09"))):
+            messages = msbt.read(native[f"EventFlowMsg/Npc_{npc}_Adult.msbt"]).messages
+            for label in labels:
+                price_tag = msbt.Tag(2, 12, b"\x10\x00SimpleShop_Price\xff\xff")
+                assert messages[label].count(price_tag) == 1, (language, label)
+        granny = "EventFlowMsg/Npc_Hylia_053_Adult.msbt"
+        before = msbt.read(native[granny]).messages
+        after = msbt.read(sarc.read(changes[path](data))[granny]).messages
+        offer = after.pop("ClawshotFirstSale")
+        assert after == before
+        assert offer == [
+            part.replace("100", "50").replace("１００", "５０") if isinstance(part, str) else part
+            for part in before["Talk_101"]
+        ], language
+        assert offer != before["Talk_101"]
+
+
+def test_merchants_without_other_gifts_price_only_the_first_branch(romfs, merchant_context):
+    dictionaries, files, _, _ = merchant_context
+    choices = Settings(expensive_merchants="shuffle", merchant_prices="affordable")
+    spec, settings, step = gifts.seed_setup(romfs, load_spec(), choices)
+    _, world = prepare(spec, settings)
+    changes = step({name: loc.vanilla for name, loc in world.locations.items()})
+    assert "Chest" in settings.item_location_types["Bombchus (10)"]
+    assert "Chest" not in settings.item_location_types["Giants Knife"]
+    assert gifts.SHOPKEEPER_CHECK not in world.locations
+    assert not any(path.startswith("Mals/") for path in changes)
+    for flow, setter, caller, price in (
+        ("Npc_Goron_Medigoron_Adult", "Event29", "Event11", 200),
+        ("Npc_Hylia_044_Adult", "Event5", "Event3", 90),
+        ("Npc_Hylia_053_Adult", "Event179", "Event11", 100),
+    ):
+        path = files[flow]
+        raw = dictionaries.decompress(path, (romfs / path).read_bytes())
+        changed = evfl.read(changes[path](raw)).flowchart
+        events = {e.name: e for e in changed.events}
+        entry = changed.entry_point("ClawshotGiftNativePurchase" + flow)
+        repeat = {
+            changed.events[i].name.split("_", 1)[1]: changed.events[i] for i in reachable(changed, entry.main_event)
+        }
+        assert events[setter].params["Value"] == 50 and repeat[setter].params["Value"] == price
+        if price == 100:
+            assert events[caller].params["Value"] == 50 and repeat[caller].params["Value"] == 100
+            assert events["Event111"].params["MessageId"].endswith(":ClawshotFirstSale")
+            assert repeat["Event111"].params["MessageId"].endswith(":Talk_101")
+        else:
+            for event, amount in ((events[caller], 50), (repeat[caller], price)):
+                assert (event.params["Price"], event.params["MinusRupeeValue"]) == (amount, -amount)
+
+
+def test_normal_sales_only_has_no_merchant_writes_with_gifts_enabled(romfs, merchant_context):
+    _, files, _, _ = merchant_context
+    choices = Settings(shuffle=("Chest", "Gift"), expensive_merchants="vanilla", merchant_prices="affordable")
+    spec, settings, step = gifts.seed_setup(romfs, load_spec(), choices)
+    _, world = prepare(spec, settings)
+    changes = step({name: loc.vanilla for name, loc in world.locations.items()})
+    assert world.locations[gifts.GRANNY_CHECK].vanilla == "Blue Potion"
+    for flow in ("Npc_Goron_Medigoron_Adult", "Npc_Hylia_044_Adult", "Npc_Hylia_053_Adult", "SimpleShop"):
+        assert files[flow] not in changes
+
+
+def test_partial_song_recipe_does_not_discount_unshuffled_sales(romfs, merchant_context):
+    dictionaries, files, _, _ = merchant_context
+    settings = Settings(shuffle=("Chest", "Song"))
+
+    def outputs(choices):
+        spec, effective, step = gifts.seed_setup(romfs, load_spec(), choices)
+        _, world = prepare(spec, effective)
+        transforms = step({name: loc.vanilla for name, loc in world.locations.items()})
+        return {
+            path: transforms[path](dictionaries.decompress(path, (romfs / path).read_bytes()))
+            for path in (files["Npc_Goron_Medigoron_Adult"], files["Npc_Hylia_044_Adult"], files["SimpleShop"])
+            if path in transforms
+        }
+
+    baseline = outputs(settings)
+    assert files["Npc_Hylia_044_Adult"] in baseline
+    assert outputs(replace(settings, merchant_prices="affordable")) == baseline
 
 
 @pytest.mark.parametrize("check,gate_name", [("GC Medigoron", "Event120"), ("Wasteland Bombchu Salesman", "Event17")])
@@ -61,6 +149,7 @@ def test_native_pre_payment_gate_is_bypassed_only_for_stock_in_the_private_sale(
 def test_real_gift_setup_classifies_the_stock_reward_before_compiling_the_private_sale(romfs, merchant_context):
     dictionaries, files, _, _ = merchant_context
     spec, settings, step = gifts.seed_setup(romfs, load_spec(), Settings(shuffle=("Chest", "Gift")))
+    assert "Chest" not in settings.item_location_types["Bombchus (10)"]
     _, world = prepare(spec, settings)
     placements = {name: location.vanilla for name, location in world.locations.items()}
     placements["GC Medigoron"] = "Rupees (5)"
