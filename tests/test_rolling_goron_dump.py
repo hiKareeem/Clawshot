@@ -1,6 +1,7 @@
 """The patched arrival and unmodified native requests must agree on which visit is due."""
 
 import pytest
+from test_door_stage import evaluate, indexed
 from test_rolling_goron import CAMERA, CARD, FLOW, INIT, QUEST, SCENE, TRAIL, route
 
 from clawshot.formats import byml, evfl, rstb, zsdic
@@ -83,11 +84,43 @@ def test_trail_and_both_woods_roads_keep_their_native_requests(romfs):
                 if field == "AddEventName":
                     assert "Event32" in {edited.events[i].name for i in reachable}
 
-    data = byml.read(raw(GAME_DATA_LIST))["Data"]
-    (gate,) = [row for row in data["BoolExp"] if row["Hash"] == key("GoronCity_Adult_InitDemo")]
-    assert gate["Values"] == [[0, key("Sequence_IsChildhood")], [5], [0, key(f"HavePlayedEvent.{SCENE}")], [5], [3]]
+    # Bolero can bypass the city until after Fire Temple. Native Add has no completion
+    # condition: after the card on Trail, or via either Woods road with the wall open.
+    rows = indexed(byml.read(raw(GAME_DATA_LIST)))
+    gate = key("GoronCity_Adult_InitDemo")
+    woods = key("GoronCity_Adult_InitDemo_FromLostWood")
+    assert rows["BoolExp"][gate]["Values"] == [
+        [0, key("Sequence_IsChildhood")],
+        [5],
+        [0, key(f"HavePlayedEvent.{SCENE}")],
+        [5],
+        [3],
+    ]
+    state = {
+        "Sequence_IsChildhood": False,
+        "Step_SageOfFire": "Complete",
+        f"HavePlayedEvent.{SCENE}": False,
+        f"HavePlayedEvent.{CARD}": False,
+        "GoronCity_LostWood_WallCrack_Broke": True,
+    }
+    assert evaluate(rows, key("SageOfFire_IsCompleted_Exp"), state)
+    assert route(edited, child=False, seen=False) == ["EventTriggerParticipateEvent", SCENE]
+    assert evaluate(rows, woods, state)
+    assert not evaluate(rows, woods, {**state, "GoronCity_LostWood_WallCrack_Broke": False})
+    state[f"HavePlayedEvent.{CARD}"] = True
+    assert evaluate(rows, gate, state)
+    state[f"HavePlayedEvent.{SCENE}"] = True
+    assert not evaluate(rows, gate, state) and not evaluate(rows, woods, state)
+
     sage = evfl.read(raw(keys.flow_path("SageOfFire"))).flowchart
     reachable = keys._reachable(sage, sage.entry_point(SCENE).main_event)
     nodes = {sage.events[i].name: sage.events[i] for i in reachable}
     assert nodes["Event329"].params == {"GameDataName": f"HavePlayedEvent.{SCENE}", "Index": -1, "Value": True}
-    assert nodes["Event4"].params["StepName"] == "StopDaruniaJr"
+    # Pin the native completed-quest guard, not an emulation of the engine's setter.
+    # See plans/rounds/r32-rolling-goron.md for the independent native trace.
+    step = nodes["Event4"]
+    actor = sage.actors[step.actor]
+    assert (actor.name, actor.actions[step.action]) == ("ChallengeSystemActor", "EventExecuteProgressChallengeStep")
+    assert step.params["ChallengeName"] == "SageOfFire"
+    assert step.params["StepName"] == "StopDaruniaJr"
+    assert step.params["IsIgnoreCompletedChallenge"] is True

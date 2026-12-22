@@ -75,6 +75,31 @@ Separately compared the decoded graph by event name and the analysis table again
 to the base outputs. The entire decoded size table matched after just two increases: arrival
 177,968 → 178,416 and analysis 262,248 → 262,280. No seed metadata differences.
 
+## Fire Temple already completed
+
+**File and native code evidence, not a played claim.** Bolero can bypass the city. With both histories
+clear, adult Link can therefore reach this first visit with `Step_SageOfFire` already `Complete`. This
+does not make the scene itself new: in the unmodified game a later Trail visit after the card still
+qualifies for the extra scene, as do both Woods requests when the wall is open. Neither expression
+tests the quest step. The first adult Trail visit now reaches the same scene without needing that
+second visit. The Crater request is still separate.
+
+In the supported 1.1.1 game, Event4 asks for a specific step, `StopDaruniaJr`, rather than advancing
+to the next step. The challenge actor passes `IsIgnoreCompletedChallenge` to the action separately
+from the option controlling progress notifications. Tracing the native action showed that when this
+argument is true, as it is here, the action looks up the named quest and skips the request if its
+current step is `Complete`. The normal step submission path also rejects a completed quest before
+it can queue a change.
+
+So Event4 cannot roll this completed quest back. This does not establish protection for an unfinished
+late step, suppress the movie or its history, or settle the visible NPC state after completion.
+The native test evaluates the actual completion and entry expressions and pins Event4's operation,
+step and guard; it does not execute the engine. No product change or new packet for this case.
+
+After review, all seven production event-registration recipes explicitly require the writer.
+All seven passed, as did both native arrival cases with the completed-quest assertions and both
+focused Ruff checks. The test and evidence changes leave the original code and play packet intact.
+
 ## Play boundary
 
 One three-minute check: adult Link, both histories clear, walk in once from Death Mountain Trail. Look for

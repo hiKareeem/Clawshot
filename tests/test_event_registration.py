@@ -579,6 +579,7 @@ _EVERY_RECIPE = _modules(
     "ocarina",
     "progressive_bonus",
     "richard_white_dog",
+    "rolling_goron",
     "saria_farewell",  # event-items Q2/D9: the bridge Saria's own actor, every seed
     "scene_handoff",
     "scrubs",
