@@ -579,6 +579,11 @@ Longshot 3.2.0 (2026-11-25): Ice Arrows and the Mirror Shield came in place of t
 and Goron City's doors and story continued as usual ([shop and gift checks](../plans/rounds/r22-shops.md)).
 The Goron and Zora Tunics themselves can still be found in shops and chests.
 
+In every new seed, with or without `Gift`, adult Link gets the Rolling Goron's scene on his first
+visit from Death Mountain Trail if he hasn't seen it yet. You still have to stop the Goron yourself.
+If you arrive as an adult first, the city introduction waits for child Link's first visit from the trail.
+In older seed folders, leave and come back if you see the city introduction instead of the Goron.
+
 With `Gift` selected, **Medigoron, Granny and the Wasteland carpet seller each sell one shuffled
 item once**, at their normal price. Declining does not use up the shuffled item. After buying it,
 their normal sales return; saving and continuing does not give another shuffled reward.

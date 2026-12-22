@@ -160,6 +160,9 @@ New seeds keep the Fire Temple cell chests available after you finish the temple
 talk to each freed Goron first; in older seed folders, do so before defeating Volvagia.
 [Fire Temple cell advice](docs/fire-temple-cells.md).
 
+In new seeds, enter Goron City from Death Mountain Trail as an adult and the Rolling Goron's scene
+starts on your first visit. No need to leave and come back. The city introduction waits for child Link.
+
 With Gift and Token shuffle (Token is off in both presets), played bottle, Double Defense, Echo Gem and gold-rupee
 rewards may also reach Skulltulas. With Gift shuffle, eight gift items may also be found in chests: Light Arrows,
 Nayru's Love, Farore's Wind, the Echo Gem, Double Defense, Biggoron's Sword, an empty Bottle and Rupees (200).
