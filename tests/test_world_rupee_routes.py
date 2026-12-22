@@ -239,6 +239,15 @@ def test_every_source_on_every_surface_admits_the_full_authorized_palette(world,
         # plan task 13 (13.3): the bottles, the rows of WP35
         "Bottle",
         "Bottle with Milk",
+        # plan task 16: the progressive chains, the rows of wp39b and wp44k
+        "Progressive Hookshot",
+        "Progressive Strength",
+        "Progressive Scale",
+        "Progressive Wallet",
+        "Progressive Bomb Bag",
+        "Progressive Quiver",
+        "Progressive Slingshot",
+        "Progressive Magic",
         "Nothing",
         "Archipelago Item",
     }

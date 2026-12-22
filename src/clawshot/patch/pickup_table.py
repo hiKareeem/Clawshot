@@ -45,6 +45,7 @@ from typing import Any
 from clawshot.patch import custom_items, getitem, songs, tokens
 from clawshot.patch import items as item_actors
 from clawshot.patch.plan import PatchError
+from clawshot.progressive import CHAINS
 
 TABLE_TOML = Path(__file__).resolve().parents[1] / "data" / "world_pickups.toml"
 GRANT_TYPES = ("single", "equipment", "bundle", "bottle", "progressive", "foreign")
@@ -64,6 +65,13 @@ _SHORT_FAMILIES = ("Item_Melody_", "Item_Ocarina_")
 # ``Obj_`` as a native item's variant does (:func:`variant_name`): ``Obj_Clawshot_ArrowBundle_Medium``.
 _OBJ = "Obj_"
 FOREIGN_GRANT = "foreign"
+PROGRESSIVE_GRANT = "progressive"
+"""A progressive copy (plan task 15, W26): the entry is named for its native chain (``clawshot.progressive.CHAINS``)
+and its ``actor`` is the chain's first tier, whose pickup every copy shows; the tier a copy gives is picked in the
+get flows (``patch.progressive_pickup``). No fixed first tier has an entry beside it (W28): those flows tell a
+pickup by its name alone."""
+FIRST_TIERS = MappingProxyType({tiers[0].actor: family for family, tiers in CHAINS.items()})
+"""First tier actor -> its chain."""
 _CUSTOM_PREFIX = "Item_Clawshot_"
 FOREIGN_FAMILY = custom_items.FOREIGN.partition("{")[0].rstrip("_")
 """``Item_Clawshot_AP``: the table actor of another player's item. A seed makes one actor per location
@@ -149,7 +157,7 @@ BUILDER_CHOICES: dict[str, tuple[str, ...]] = {
     "heaps": ("summed", "body"),
     "pouch_get_type": ("explicit", "inherited", "large"),
     "glow": ("light", "song"),
-    "identity": ("own", "canonical"),
+    "identity": ("own", "canonical", "named"),
     "model_variation": ("none", "native"),
     "bundle": ("refuse", KEEP),
 }
@@ -611,7 +619,7 @@ def parse(data: Mapping[str, Any], *, source: str = "<data>") -> Table:
     owners: dict[str, str] = {}
     for name, info in data.get("items", {}).items():
         where = f"item {name!r}"
-        if name not in known_items and name not in CUSTOM_ITEMS:
+        if name not in known_items and name not in CUSTOM_ITEMS and name not in CHAINS:
             _refuse(source, f"unknown item {name!r}: not a logic item of data/item_actors.toml")
         if stray := sorted(set(info) - _ITEM_KEYS):
             _refuse(source, f"{where}: unknown key {stray[0]!r} (a generated name is derived, never given)")
@@ -629,6 +637,22 @@ def parse(data: Mapping[str, Any], *, source: str = "<data>") -> Table:
             )
         if grant == FOREIGN_GRANT and name not in CUSTOM_ITEMS:
             _refuse(source, f"{where}: only the custom items {list(CUSTOM_ITEMS)} have the grant {FOREIGN_GRANT!r}")
+        if name in CHAINS:
+            first = CHAINS[name][0].actor
+            if (actor, grant, representation) != (first, PROGRESSIVE_GRANT, GENERATED):
+                _refuse(
+                    source,
+                    f"{where}: a progressive chain is its first tier {first!r}, grant {PROGRESSIVE_GRANT!r}, "
+                    f"generated; not {(actor, grant, representation)!r}",
+                )
+        elif grant == PROGRESSIVE_GRANT:
+            _refuse(source, f"{where}: only the native chains {list(CHAINS)} have the grant {PROGRESSIVE_GRANT!r}")
+        elif actor in FIRST_TIERS:
+            _refuse(
+                source,
+                f"{where}: {actor!r} is the first tier of {FIRST_TIERS[actor]!r}, whose copies its pickup shows; "
+                "a fixed first tier has no pickup beside it (W28)",
+            )
         if representation == GENERATED:
             if "world_actor" in info:
                 _refuse(source, f"{where}: a generated item names no world_actor (it is {generated_name(actor)!r})")

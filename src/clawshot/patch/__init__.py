@@ -497,6 +497,14 @@ def make_seed(
     # Both normal and camera-obstructed world receipts precede the shared keep-Time guard.
     if ocarina_delivery is not None and ocarina_delivery.receipt:
         changes += (ocarina_pickup.receipt_changes(romfs),)
+    # A progressive copy at a world pickup picks its tier in the same two flows, after the receipt (plan task 15).
+    from clawshot.patch import progressive_pickup
+
+    pickup_families = progressive_pickup.placed(
+        shuffled_placements, {name: out.world.locations[name].type for name in shuffled_placements}
+    )
+    if pickup_families:
+        changes += (progressive_pickup.changes(romfs, pickup_families, prior_changes=changes),)
     changes += (ocarina.changes(romfs, prior_changes=changes),)
     # The carrier's own row/pack precede the ocarina and song cosmetic finalizers.
     from clawshot.patch import digging

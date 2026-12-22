@@ -147,6 +147,14 @@ BBender, 2026-12-09, run WP31 rows BC1/BC2/A2: the game's own drop plays its Lar
 ours, with it, played the Large get with Bombchus owned (A2). Its bundle's chain must not set it true."""
 
 
+PROGRESSIVE_FIELDS = {"PlayGetEventManyTimes": True, "IsPlayGetEventPouchMax": True}
+"""W26 (plan task 15): a progressive copy's pickup (the table's grant ``progressive``) writes both on its own pouch
+member at every contract. Every copy is a new item, so its get has to play with the first tier owned and at a full
+container; the tier is picked inside that get (``patch.progressive_pickup``), and a pickup whose get does not play
+is not used up (run WP35, probe WP37). This is the item's own behaviour on a repeat pickup (W67), not the contract's.
+Played (BBender, 2026-12-21, run wp39b and after: a second and third copy play their get with lower tiers owned)."""
+
+
 def pouch_fields_for(choice: BuilderOptions, *, touch: bool) -> tuple[dict[str, bool], dict[str, bool]]:
     """The touch fields (:data:`TOUCH_FIELDS` when ``touch``, else none) and the kept bundle's fields
     (:data:`BUNDLE_FIELDS` with ``bundle = "keep"``, else none) a pickup of ``choice`` writes on its own pouch member:
@@ -440,6 +448,7 @@ def arrow_pickup_pack(
     fetch: bool = True,
     catch: Mapping | None = None,
     grant: bool = True,
+    grant_actor: str | None = None,
 ) -> NewFile:
     """The Arrow-body floor pickup: ``Obj_Arrow_Fire``'s pack (``arrow``, decompressed) with its ActorParam renamed
     to ``pickup`` and pointing at ``item`` (its ActorName, the ``model`` ModelInfo member, the ``animation``
@@ -515,7 +524,9 @@ def arrow_pickup_pack(
     pack[animation] = item_members[animation] if animation_data is None else animation_data
     for member in dependencies:
         pack[member] = item_members[member]
-    granted = {"GetDemoOffsetPos": donor_pouch["GetDemoOffsetPos"], "PouchActor": actor_path(name)} if grant else {}
+    # ``grant_actor`` (default ``name``): an item named for another actor whose pouch grants the item itself.
+    pouch_actor = actor_path(name if grant_actor is None else grant_actor)
+    granted = {"GetDemoOffsetPos": donor_pouch["GetDemoOffsetPos"], "PouchActor": pouch_actor} if grant else {}
     pack[pouch] = byml.write(
         {"$parent": "Work/" + pouch_parent.replace(".bgyml", ".gyml"), **granted, **(pouch_fields or {})}
     )
@@ -669,9 +680,13 @@ def pickup_pack(
     name = tokens.canonical(native.components) or actor
     if choice.identity == "own" and name != actor:
         raise PatchError(f"{actor}: its ActorName is {name!r}, not its own")
-    if choice.identity == "canonical" and name == actor:
-        raise PatchError(f'{actor}: its ActorName is its own; identity = "canonical" is for an item named for another')
-    grant = actor_path(name)
+    if choice.identity != "own" and name == actor:
+        raise PatchError(
+            f'{actor}: its ActorName is its own; identity = "{choice.identity}" is for an item named for another'
+        )
+    # "named" (plan task 15, the Goron Bracelet): named for another actor, its pouch grants the item itself.
+    granted = actor if choice.identity == "named" else name
+    grant = actor_path(granted)
     effective = _pouch([members], native.components)
     keep = choice.bundle == pickup_table.KEEP
     if effective.get(tokens.BUNDLE_KEY) and not keep:
@@ -685,6 +700,10 @@ def pickup_pack(
             )
         if effective.get(tokens.GRANT_KEY):
             raise PatchError(f"{actor}: a bundle whose pouch names {effective[tokens.GRANT_KEY]!r}; none is kept")
+    elif choice.identity == "named" and effective.get(tokens.GRANT_KEY) != grant:
+        raise PatchError(
+            f'{actor}: its pouch grants {effective.get(tokens.GRANT_KEY)!r}, not the item itself (identity = "named")'
+        )
     elif effective.get(tokens.GRANT_KEY, grant) != grant:
         raise PatchError(f"{actor}: its pouch grants {effective[tokens.GRANT_KEY]!r}, not {name}")
     get_type = effective.get("GetType")
@@ -709,6 +728,9 @@ def pickup_pack(
         pouch_fields = {**(pouch_fields or {}), AUTO_GET: False}
     if keep:  # W63: the get plays at a full container too, and the source is used up (W66: once, with repeat_get false)
         pouch_fields = {**(pouch_fields or {}), **bundle_fields}
+    progressive = found.grant == pickup_table.PROGRESSIVE_GRANT
+    if progressive:  # W26: every copy is a new item, whatever the first tier's own chain says
+        pouch_fields = {**(pouch_fields or {}), **PROGRESSIVE_FIELDS}
     model, pouch = (reference(native.components[key]) for key in SHOWN_REFS)
     if own_animation:
         animation, animation_data = reference(native.components["AnimationRef"]), None
@@ -735,6 +757,7 @@ def pickup_pack(
         fetch=contract.fetch,
         catch=catch,
         grant=not keep,
+        grant_actor=granted,
     )
     built = sarc.read(file.data)
     packed = actor_packs.closure([built], pickup)
@@ -758,16 +781,18 @@ def pickup_pack(
                 f"{pickup}: names the actors {sorted(named)}, not only {name} and the bundled "
                 f"{effective[BUNDLE_ACTOR]!r} (overridden in its pouch chain, not counted: {overridden})"
             )
-    elif named != {actor_member(name)}:
+    elif named != {actor_member(granted)}:
         raise PatchError(
-            f"{pickup}: names the actors {sorted(named)}, not only its grant {name} (overridden in its pouch chain, "
-            f"not counted: {overridden})"
+            f"{pickup}: names the actors {sorted(named)}, not only its grant {granted} (overridden in its pouch "
+            f"chain, not counted: {overridden})"
         )
     own = _pouch([built], packed.components)
     if keep:
         _check_kept_bundle(pickup, own, effective, get_type, bundle_fields)
     elif tokens.pouch_grant(own, packed.components) != grant or not byml.same(own.get("GetType"), get_type):
-        raise PatchError(f"{pickup}: its pouch does not grant {name} with the get {get_type!r}: {own!r}")
+        raise PatchError(f"{pickup}: its pouch does not grant {granted} with the get {get_type!r}: {own!r}")
+    if progressive and (missing := {k: own.get(k) for k, v in PROGRESSIVE_FIELDS.items() if own.get(k) != v}):
+        raise PatchError(f"{pickup}: a progressive copy's pouch lacks the fields {PROGRESSIVE_FIELDS}: {missing}")
     if collection(built, pickup) != contract:
         raise PatchError(
             f"{pickup}: its pack does not carry the {contract} contract: {collection(built, pickup)} "
@@ -873,7 +898,7 @@ def actor_info_rows(
         choice, pickup = options(actor), pickup_name(actor, contract)
         summed, own_animation = choice.heaps == "summed", choice.animation == "native"
         heaps = (HEAP, RENDER_HEAP) if summed else ()
-        named = ("ActorName",) if choice.identity == "canonical" else ()
+        named = ("ActorName",) if choice.identity != "own" else ()  # "canonical", "named": named for another actor
         needs = (
             (PICKUP_DONOR, arrow, heaps),
             (shown[actor], rows[shown[actor]], getitem.MODEL_FIELDS),

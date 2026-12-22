@@ -6,9 +6,13 @@ import pytest
 
 from clawshot.generate import Settings, generate, prepare
 from clawshot.generate.fill import allowed, fill, shuffled_locations
+from clawshot.progressive import CHAINS
 from clawshot.world import build_world
 from clawshot.world.load import load_spec
 from clawshot.world.search import Search
+
+# world.toml [native_progressive] destinations (world-pickups phase 5: the floor kinds and the gift types)
+PROGRESSIVE_DESTINATIONS = ("Boss", "BossHeart", "Chest", "Cutscene", "Freestanding", "NPC", "Rupee", "Song")
 
 
 @pytest.fixture
@@ -240,14 +244,7 @@ def test_buy_refill_destination_boundary_uses_effective_settings(spec):
     chest_settings, _ = prepare(spec, Settings(item_location_types={"Kokiri Sword": ("Chest",)}))
     assert chest_settings.item_location_types == {
         "Kokiri Sword": ("Chest",),
-        "Progressive Hookshot": ("Chest",),
-        "Progressive Strength": ("Chest",),
-        "Progressive Scale": ("Chest",),
-        "Progressive Wallet": ("Chest",),
-        "Progressive Bomb Bag": ("Chest",),
-        "Progressive Quiver": ("Chest",),
-        "Progressive Slingshot": ("Chest",),
-        "Progressive Magic": ("Chest",),
+        **dict.fromkeys(CHAINS, PROGRESSIVE_DESTINATIONS),
     }
 
 

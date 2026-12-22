@@ -139,6 +139,22 @@ source = "Claude, Round6 review, 2026-11-08: opt-in policy based on the shared I
 excluded_items = []
 source = "Kareem via Claude, Longshot 3.2.0, 2026-11-25 R22 gallery07/08: both ocarinas PASS only with PR40 packs and ActorInfo, mandatory in patch.make_seed; native Time09 crashes and has no fallback (plans/rounds/r22-lifts.md). BBender, Longshot 3.1.1, 2026-11-24 H1/H2: both ocarinas at KF Shopkeeper Gift and LW Deku Scrub Near Bridge with the model, owned and immediately played; native-pack crash reproduced in4.1 (plans/ocarina-song-drops-everywhere.md)."
 
+# World-pickups plan task 15, W29 (Claude, accepted by BBender 2026-12-01): a gift may hold a progressive copy only
+# when every one of its steps gives in a way listed here (patch.progressive_gift.shape: the entry point the step
+# calls, or "PouchSystemActor.EventTriggerAddOrRemovePouchContent" for a step adding to the pouch itself, with
+# "+query" or "+actor" where the flow lacked the selector's query or its GameDataActor). Each entry is
+# "<shape>" = "<who played which row, build, date, record>". One played gift admits every gift of its shape (W72,
+# BBender 2026-12-21); a shape without a played gift stays closed: 7 of the 29 shapes are played, 25 of the 62
+# shuffled gifts. The record of every row: plans/world-pickups.md, "Played: phase 5".
+[progressive_gifts.shapes]
+"NpcCommon:NpcCommon_HandOver_NpcToPlayer_NoDisplay" = "BBender, Longshot 4.1.0, build 1.1.1: Kak Anju as Child, Progressive Wallet gave the Adult's Wallet (run wp40d1 row D1, 2026-12-21, and run wp43j row J3, 2026-12-22), shown and granted the same, IsGet read from the save"
+"GetPouchContent:GetPouchContentByActorName+query" = "BBender, Longshot 4.1.0, build 1.1.1, 2026-12-21: Song from Malon, Progressive Scale gave the Silver Scale, her scene ended as usual (run wp40b row B5), IsGet read from the save"
+"GetPouchContent:GetPouchContentByActorName+actor" = "BBender, Longshot 4.1.0, build 1.1.1, 2026-12-21: Song from Impa, Progressive Scale gave the Silver Scale, her scene ended as usual (run wp40d2 row D2), IsGet read from the save"
+"Dm_SY_GetInEvent:GetInEvent_NotLookatObjectTurnOff" = "BBender, Longshot 4.1.0, build 1.1.1, 2026-12-21: LW Target in Woods, Progressive Strength gave the Goron's Bracelet (run wp40d3 row D3), IsGet read from the save"
+"PouchSystemActor.EventTriggerAddOrRemovePouchContent" = "BBender, Longshot 4.1.0, build 1.1.1, 2026-12-21: HF Ocarina of Time Item, Progressive Bomb Bag gave the biggest Bomb Bag with the middle one owned, the scene continued as usual (run wp40d4 row D4), IsGet read from the save"
+"Dm_SY_GetInEvent:GetInEvent_Demo_NotLookatObjectEntry" = "BBender, Longshot 4.1.0, build 1.1.1, 2026-12-21: HC Great Fairy Reward, Progressive Magic gave the double meter with a meter owned, her scene ended as usual (run wp40d5 row D5), MPMax 480 read from the save"
+"Dm_SY_GetInEvent:GetInEvent" = "BBender, Longshot 4.1.0, build 1.1.1, 2026-12-22: Kak Man on Roof, Progressive Wallet gave the Giant's Wallet right after Anju's copy gave the Adult's Wallet (run wp43j row J4), IsGet read from the save"
+
 # Claude, r14 Track E, 2026-11-13: public native seeds refuse unpaired
 # access overrides. Unchanged world defaults are always allowed.
 # These values have paired game transforms or change generation guarantees only.

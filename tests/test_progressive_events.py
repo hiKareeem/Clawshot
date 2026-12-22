@@ -292,3 +292,104 @@ def test_late_native_bonus_skips_unsafe_regrant_without_losing_quest_or_once_pro
             run.entry("NativeQuest", "Start", {})
             assert run.pouch == ([] if blocked else [content])
             assert run.state["NativeQuestStep"] == 1
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# The chest an event of its own opens (world-pickups W24, plan 15.6)
+
+
+def test_an_event_opened_chest_keeps_its_hold_until_its_binding_is_played(monkeypatch):
+    from clawshot import chest_openings
+
+    chest, event = "Obj_TBox_A_01_memo11", "HrlField_Note_11_Treaurebox_D_T"
+    assert dict(chest_openings.EVENT_OPENED) == {chest: event}
+    assert set(chest_openings.PLAYED_EVENT_OPENED) == {chest}  # played: runs wp40f, wp41g, wp42h (W73)
+    assert chest_openings.source_for(chest) == event
+    monkeypatch.setattr(chest_openings, "PLAYED_EVENT_OPENED", frozenset())
+    assert chest_openings.source_for(chest) is None
+    monkeypatch.setattr(chest_openings, "PLAYED_EVENT_OPENED", frozenset({chest}))
+    assert chest_openings.source_for(chest, "Kept_Event") == "Kept_Event"
+    assert chest_openings.source_for("Obj_TBox_A_01") == "Dm_SY_TreasureboxSmall"
+
+
+@pytest.mark.dump
+def test_dump_the_event_opened_chest_binds_every_chain_through_its_own_event(romfs, monkeypatch):
+    from clawshot import chest_openings
+    from clawshot.census.scan import CHEST, scan
+
+    ((actor, source),) = chest_openings.EVENT_OPENED.items()
+    unbound = [
+        location
+        for location in scan(romfs)
+        if location.kind == CHEST
+        and location.actor.removesuffix("_NoBake") not in (chest_openings.SMALL_CHESTS | chest_openings.BIG_CHESTS)
+    ]
+    assert {location.actor for location in unbound} == {actor}  # the dump's only chest without a default opening
+    assert {location.event for location in unbound} == {None}  # no placement names the event: the actor's pack does
+    monkeypatch.setattr(chest_openings, "PLAYED_EVENT_OPENED", frozenset({actor}))
+    dictionaries = zsdic.Dictionaries.from_romfs(romfs)
+    chest = unbound[0]
+    report = []
+    for family, tiers in CHAINS.items():
+        change = ChestChange(
+            family, chest.id, family, chest.files, chest.actor, family, chest.vanilla_item, tiers[0].actor, None
+        )
+        plan, transforms = progressive.changes(romfs, Plan([change], [], []))
+        bound = plan.changes[0].key_event
+        assert bound and bound != source
+        written = {
+            path: transform(dictionaries.decompress(path, (romfs / path).read_bytes()))
+            for path, transform in transforms.items()
+        }
+        rows = {row["__RowId"]: row for row in byml.read(written[keys.SETTINGS])}
+        assert bound in rows and bound in {row["__RowId"] for row in byml.read(written[keys.ANALYZED])}
+        flow = Path(rows[bound]["FlowchartFileName"]).stem
+        assert flow == Path(rows[source]["FlowchartFileName"]).stem
+        chart = evfl.read(written[keys.flow_path(flow)]).flowchart
+        assert rows[bound]["EntryPointName"] in {entry.name for entry in chart.entry_points}
+        prefix = f"Clawshot_Content_{family.replace(' ', '')}_"
+        pouch = evfl.read(written[keys.flow_path(keys.POUCH)]).flowchart
+        assert any(entry.name.startswith(prefix) for entry in pouch.entry_points), family
+        report.append((family, bound, rows[bound]["EntryPointName"]))
+    print("event-opened chest bindings:", *report, sep="\n  ")
+
+
+@pytest.mark.dump
+def test_dump_the_event_opened_chest_binds_every_dungeon_item_family_through_its_own_event(romfs, monkeypatch):
+    """Releasing the chest also lifts its dungeon-item hold (W73): every family a seed can put there compiles."""
+    from clawshot import chest_openings
+    from clawshot.census.scan import CHEST, scan
+    from clawshot.patch.key_targets import HIDEOUT, DungeonGrant
+
+    ((actor, source),) = chest_openings.EVENT_OPENED.items()
+    (chest,) = [location for location in scan(romfs) if location.kind == CHEST and location.actor == actor]
+    monkeypatch.setattr(chest_openings, "PLAYED_EVENT_OPENED", frozenset({actor}))
+    dictionaries = zsdic.Dictionaries.from_romfs(romfs)
+    cases = {
+        "small key": {"named_key": "ForestTemple"},
+        "hideout key": {"named_key": HIDEOUT.id},
+        **{
+            family: {"dungeon_item": DungeonGrant("ForestTemple", family, named=True)}
+            for family in ("BossKey", "Map", "Compass")
+        },
+    }
+    report = []
+    for label, grant in cases.items():
+        change = ChestChange(
+            label, chest.id, label, chest.files, chest.actor, label, chest.vanilla_item, "Synthetic_Key", None, **grant
+        )
+        plan, transforms = keys.changes(romfs, Plan([change], [], []))
+        bound = plan.changes[0].key_event
+        assert bound and bound != source, label
+        written = {
+            path: transform(dictionaries.decompress(path, (romfs / path).read_bytes()))
+            for path, transform in transforms.items()
+        }
+        rows = {row["__RowId"]: row for row in byml.read(written[keys.SETTINGS])}
+        assert bound in rows and bound in {row["__RowId"] for row in byml.read(written[keys.ANALYZED])}, label
+        flow = Path(rows[bound]["FlowchartFileName"]).stem
+        assert flow == Path(rows[source]["FlowchartFileName"]).stem, label
+        chart = evfl.read(written[keys.flow_path(flow)]).flowchart
+        assert rows[bound]["EntryPointName"] in {entry.name for entry in chart.entry_points}, label
+        report.append((label, bound, rows[bound]["EntryPointName"]))
+    print("event-opened chest dungeon-item bindings:", *report, sep="\n  ")

@@ -77,13 +77,16 @@ def test_a_seed_from_given_placements_has_no_opening_route_instead_of_failing_th
     assert spoiler(out)["opening_route"] is None
 
 
-def test_external_copies_remain_chest_only_and_native_quest_rewards_stay_at_their_source():
+def test_external_copies_keep_to_their_destinations_and_native_quest_rewards_stay_at_their_source():
     spec = load_spec()
-    settings = Settings(shuffle=("Chest", "NPC"))
+    settings = Settings(shuffle=("Chest", "Shop"))
     settings, world = prepare(spec, settings)
-    placements = dict.fromkeys(shuffled_locations(world, settings), "Rupees (5)")
+    placements = {
+        name: world.locations[name].vanilla if world.locations[name].type == "Shop" else "Rupees (5)"
+        for name in shuffled_locations(world, settings)
+    }
     chest = next(name for name in placements if world.locations[name].type == "Chest")
-    gift = next(name for name in placements if world.locations[name].type == "NPC")
+    gift = next(name for name in placements if world.locations[name].type == "Shop")  # no destination of a copy
     placements[chest] = "Progressive Hookshot"
     out = from_placements(spec, 1, settings, placements)
     assert out.placements[chest] == "Progressive Hookshot"
