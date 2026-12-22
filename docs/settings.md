@@ -179,7 +179,7 @@ no output is written for a seed that cannot be proved. This changes generation o
 
 `--shuffle` selects kinds; default is `Chest`. Checks excluded for unresolved access or unsafe
 grants stay unchanged even when their kind is selected. Upgrade chains are always progressive,
-in chests only; see [Progressive items](#progressive-items).
+in chests, floor pickups and played gifts; see [Progressive items](#progressive-items).
 
 **What to shuffle** lists the groups below.
 Point at a card for its description. A large reward in a small chest worked in play.
@@ -495,17 +495,34 @@ off (2026-11-13):
 | Progressive Slingshot | Slingshot, Bullet Bag (40), Bullet Bag (50) |
 | Progressive Magic | Magic Meter (Single), Magic Meter (Double) |
 
-**Chests only.** A copy's chest event reads what Link owns and chooses the next tier before the
-get window, so the window's name and text and the granted item are that tier; the model rising
-from the chest stays the family's first tier ([section 47](../plans/03-game-data.md)). Gifts,
-shops, scrubs and floor pickups cannot choose a tier, so the fill never places a copy there.
-Every physical chest linked to a check must have a supported source-bound opening.
-Unreviewed variants remain eligible for ordinary fixed rewards, but not progressive
-copies; the generator applies that exclusion before fill rather than failing at write time.
+**Where a copy can be.** In a chest, at a floor pickup (rupee spots, heart pieces, boss hearts)
+and at some gifts, each when its kind is shuffled. Shops, scrubs and Gold Skulltulas cannot hold
+one, so the fill never places a copy there.
+
+- **Chests.** The chest event reads what Link owns and chooses the next tier before the get
+  window, so the window's name and text and the granted item are that tier; the model rising
+  from the chest stays the family's first tier ([section 47](../plans/03-game-data.md)).
+  Every physical chest linked to a check must have a supported source-bound opening.
+  Unreviewed variants remain eligible for ordinary fixed rewards, but not progressive
+  copies; the generator applies that exclusion before fill rather than failing at write time.
+- **Floor pickups.** The pickup lying in the world is always the family's first tier (a Hookshot,
+  a Goron Bracelet, a small Bomb Bag and so on), and so is the model Link holds up; the text and
+  the item received are the next tier. In a seed with a copy at a floor pickup, every floor
+  pickup's get starts three frames later (no pause was noticed in play).
+- **Gifts.** A gift can hold a copy only where its way of handing over the item has been played:
+  25 of the 62 shuffled gifts today (for example Anju, Malon's and Impa's songs, the Lost Woods
+  target, the item from the castle moat, the Hyrule Castle Great Fairy, the man on the Kakariko
+  roof). The other gifts never receive a copy.
+
+Played on Longshot 4.1.0 (2026-12-21 and 22, on the 0.3.12 code): every family at a rupee spot, including
+two copies one after the other and the first tier with nothing owned; copies at heart pieces and
+boss hearts with a lower tier already owned; seven gifts. Boss hearts were not played with two
+copies in a row. Not every family was played at every kind
+([record](../plans/world-pickups.md)).
 
 
 **Native upgrades are bonuses.** Wherever a native check still gives a fixed upgrade (Darunia's
-Bracelet, a Great Fairy's magic, a Skulltula wallet, a minigame bag or scale), the chests also
+Bracelet, a Great Fairy's magic, a Skulltula wallet, a minigame bag or scale), the shuffled checks that can hold a copy also
 hold the full set of copies, one per tier, each replacing an ordinary filler item, and the logic
 counts only the copies. No play order between native rewards and chests is assumed or needed.
 A native reward never downgrades: where the native grant would not keep a higher tier, it is
@@ -1403,8 +1420,10 @@ Previously generated seeds can lose these three items from small chests. Rebuild
 does not re-award a chest already opened in an existing save.
 
 Every physical copy of a destination must support its source-bound opening. The Hyrule Field
-heart-piece chest lacks that contract, so it cannot hold off-dungeon keys, maps or compasses.
-It remains shuffled for other eligible rewards; no new opening is assumed.
+heart-piece chest, which a fairy note's scene opens, has its own: a progressive copy, a small key
+and a boss key were played there on Longshot 4.1.0 (2026-12-21, on the 0.3.12 code), so it can
+hold progressive copies and off-dungeon keys, maps and compasses (maps and compasses by inference
+from the boss key).
 
 A key found outside its dungeon names that dungeon in both pickup messages — for example
 "Small Key (Forest Temple)" and the caption "Opens one locked door." / "Dungeon: Forest Temple" —
