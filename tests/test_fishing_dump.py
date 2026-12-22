@@ -47,11 +47,14 @@ def test_native_first_prize_writers_preserve_gifts_and_bonus_guard(romfs):
     change = gifts.GiftChange(gifts.load()["LH Child Fishing"], (step,), "Item_Boomerang")
     gifted = gifts.flow_transform("MiniGame_Fishing", (change,))(native)
     before = evfl.read(gifted)
+    combined = evfl.read(fishing.patch(gifted))
+    assert_only_ordinary_edge_changed(before, combined)
     pouch_path = keys.flow_path(keys.POUCH)
     pouch = evfl.read(dictionaries.decompress(pouch_path, (romfs / pouch_path).read_bytes()))
-    progressive_bonus.guard_grants(before.flowchart, pouch.flowchart, {"Event579": "Item_Scale_Gold"})
-    combined = evfl.read(fishing.patch(evfl.write(before)))
-    assert_only_ordinary_edge_changed(before, combined)
+    progressive_bonus.guard_grants(combined.flowchart, pouch.flowchart, {"Event579": "Item_Scale_Gold"})
+    written = evfl.read(evfl.write(combined))
+    assert written == combined
+    combined = written
     events = {event.name: event for event in combined.flowchart.events}
     child = events["Event573"]
     adult = events["Event579"]

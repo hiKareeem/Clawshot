@@ -43,6 +43,7 @@ from clawshot.patch import (
     fairy_prices,
     fire_cells,
     first_pull,
+    fishing,
     floor_keys,
     fortress,
     freestanding,
@@ -650,6 +651,8 @@ def flow_writers(request, romfs, public_handoff, trade_writers):
     selected = gifts.seed_checks(initial.world, native_gifts, defined, rules, table)
     placements = dict.fromkeys(selected, "Boomerang")
     placements.pop("GC Darunias Joy", None)
+    # Keep the adult native scale bonus alongside the shuffled child gift and any-size gate.
+    placements.pop("LH Adult Fishing", None)
     heart = request.param == "heart-scenes"
     trading = request.param == "trade"
     trade_owned = trade.flags("both") if trading else {}
@@ -664,6 +667,7 @@ def flow_writers(request, romfs, public_handoff, trade_writers):
             "HC Malon Egg": "Boomerang",
             "HC Zeldas Letter": "Boomerang",
             "LW Ocarina Memory Game": "Megaton Hammer",
+            "LH Child Fishing": "Boomerang",
             talon.CHECK: "Boomerang",
             master_sword.PEDESTAL: "Rupees (20)",
             gifts.GRANNY_CHECK: "Boomerang",
@@ -690,6 +694,7 @@ def flow_writers(request, romfs, public_handoff, trade_writers):
         ("gamedata", gamedata.changes(chosen)),
         ("skull_kid", gifts.skull_kid_changes()),
         ("gifts", gift_changes),
+        ("fishing", fishing.changes(enabled=True)),
         ("scrubs", scrubs.changes(dict.fromkeys(scrubs.SALES, table.actor("Mirror Shield")))),
         ("rewards", rewards.changes(romfs, reward_places)),
     ]
@@ -869,6 +874,16 @@ def test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units(ro
                 assert independent != original
                 active.append(owner)
         seen.update(tuple(sorted(pair)) for pair in combinations(active, 2))
+        if path == fishing.FLOW:
+            assert {"fishing", "gifts", "progressive_bonus"} <= set(active), (profile, active)
+            chart = evfl.read(data).flowchart
+            events = {event.name: event for event in chart.events}
+            assert events["Event573"].params["ReveiveItem"] == "Item_Boomerang"
+            assert events["Event579"].flowchart == keys.POUCH
+            assert events["Event579"].entry_point == "Clawshot_Bonus_MiniGame_Fishing_Event579"
+            for age_name, grant in (("Child", "Event573"), ("Adult", "Event579")):
+                selector = events[fishing.PREFIX + age_name]
+                assert chart.events[dict(selector.cases)[1]] == events[grant]
         if profile == "trade" and path == "Event/EventFlow/Npc_Hylia_053_Adult.bfevfl.zs":
             assert active == ["gifts", "trade"], ("Granny needs both actual writers in this file", active)
             chart = evfl.read(data).flowchart
