@@ -6,6 +6,7 @@ help = "Vanilla-like generator defaults; chests only."
 
 [recommended]
 label = "Recommended"
-help = "The public test seeds' shuffle kinds; other settings use generator defaults."
+help = "Chests, shops, gifts, one-time scrubs and boss hearts; first fishing prizes accept any normal-lure fish."
 [recommended.values]
 shuffle = ["Chest", "Shop", "Gift", "Scrub", "BossHeart"]
+fishing_prize_any_size = true

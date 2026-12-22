@@ -48,6 +48,7 @@ forest = "closed" # D24, Kareem: defaults close to vanilla; closed_deku/open are
 door_of_time = "closed" # D35; both early modes wait for Zelda/Impa's send-off (round16); free travel is separate
 gerudo_fortress = "normal" # Round25: native four rescues; "fast" (experimental) keeps one actual one-torch rescue
 big_poe_count = 5 # Round25: native 5; 1..9 Big Poe sales before the collector's bottle; 0 and 10 refused
+fishing_prize_any_size = false # First normal-lure prize only; Recommended opts in, Defaults-derived recipes do not
 hints = "always" # D26, Kareem: stones speak without the Mask of Truth (OoT Randomizer's default); "mask" as vanilla
 hint_distribution = "balanced" # Round 7: data/hints.toml; OoT Randomizer's default distribution
 starting_items = [] # Round 20: concrete audited starts, empty keeps existing new-game behavior

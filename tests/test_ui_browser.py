@@ -788,3 +788,40 @@ def test_checks_restore_the_filter_and_clear_details_of_hidden_rows(browser_page
             shot(page, f"hidden-{action}.png")
             if action == "fold":
                 page.get_by_role("button", name="Expand all").click()
+
+
+def test_fishing_setting_has_recommended_default_defaults_reset_and_player_help(browser_page):
+    page = browser_page
+    with running_server() as server:
+        page.goto(server.origin + server.prefix + "#settings")
+        page.wait_for_function("() => document.documentElement.dataset.ready === 'true'")
+        page.get_by_role("button", name="No", exact=True).click()
+        fishing = page.locator("#setting-fishing_prize_any_size")
+        playwright.expect(fishing).to_be_checked()
+        page.locator('[data-setting="fishing_prize_any_size"]').hover()
+        page.keyboard.press("F1")
+        playwright.expect(page.locator("#description-text")).to_contain_text("normal lure")
+        playwright.expect(page.locator("#description-text")).to_contain_text(
+            "Small catches at both ages and adult repeat were played. "
+            "The child repeat and reloading were not confirmed. "
+            "The new English intro has not been tried in game."
+        )
+        shot(page, "fishing-any-size-app.png")
+        page.keyboard.press("Escape")
+        page.locator("[data-preset=defaults]").click()
+        playwright.expect(fishing).not_to_be_checked()
+        page.locator("[data-preset=recommended]").click()
+        playwright.expect(fishing).to_be_checked()
+    root = Path(__file__).resolve().parents[1]
+    page.goto((root / "site/help.html").as_uri() + "#fishing")
+    playwright.expect(page.locator("#fishing + p")).to_contain_text("Sinking-lure catches do not qualify")
+    playwright.expect(page.locator("#fishing + p + p")).to_contain_text(
+        "Small catches at both ages and adult repeat rewards were played on Longshot 4.1.0. "
+        "The record sizes stayed the same. "
+        "The child repeat and reloading were not confirmed. "
+        "The new English intro has not been tried in game."
+    )
+    shot(page, "fishing-any-size-help.png")
+    page.goto((root / "site/shuffle.html").as_uri() + "#world")
+    playwright.expect(page.locator("#world")).to_contain_text("Fishing prizes from any fish")
+    shot(page, "fishing-any-size-site-settings.png")

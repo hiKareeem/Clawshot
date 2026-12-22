@@ -178,6 +178,15 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     parser.add_argument(
+        "--fishing-prize-any-size",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help=(
+            "any kept normal-lure fish earns that age's first fishing prize; records and repeat prizes stay native; "
+            "off in Defaults, on in Recommended; not yet played"
+        ),
+    )
+    parser.add_argument(
         "--songs", choices=("song", "anywhere"), help="song locations only (default), or all songs anywhere"
     )
     parser.add_argument(
@@ -322,6 +331,7 @@ def main(argv: list[str] | None = None) -> int:
             ("door_of_time", "door_of_time"),
             ("gerudo_fortress", "gerudo_fortress"),
             ("big_poe_count", "big_poe_count"),
+            ("fishing_prize_any_size", "fishing_prize_any_size"),
             ("hints", "hints"),
             ("hint_distribution", "hint_distribution"),
             ("fairy_prices", "fairy_prices"),
