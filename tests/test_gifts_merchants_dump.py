@@ -9,7 +9,7 @@ from clawshot.census.gifts import FLOW_VERSIONS, flow_files, reachable, scan_gif
 from clawshot.census.scan import read_romfs_byml
 from clawshot.formats import evfl, msbt, sarc, zsdic
 from clawshot.generate import Settings, prepare
-from clawshot.patch import gifts, items, merchant_prices, text
+from clawshot.patch import gifts, items, make_seed, merchant_prices, text
 from clawshot.world import load_spec
 
 pytestmark = pytest.mark.dump
@@ -80,6 +80,54 @@ def test_merchants_without_other_gifts_price_only_the_first_branch(romfs, mercha
         else:
             for event, amount in ((events[caller], 50), (repeat[caller], price)):
                 assert (event.params["Price"], event.params["MinusRupeeValue"]) == (amount, -amount)
+
+
+@pytest.mark.parametrize("prepared", [False, True])
+def test_unrelated_step_keeps_one_writer_per_forced_sale(romfs, merchant_context, prepared):
+    dictionaries, files, *_ = merchant_context
+    settings = Settings(expensive_merchants="shuffle", merchant_prices="affordable")
+    spec = load_spec()
+    archive = text.archive_path("USen")
+    member = "EventFlowMsg/Npc_Hylia_053_Adult.msbt"
+
+    def unrelated(placements):
+        return {archive: text.add_messages({member: {"ExtraGreeting": ["Welcome."]}})}
+
+    steps = [unrelated]
+    if prepared:
+        spec, settings, step = gifts.seed_setup(romfs, spec, settings)
+        steps.append(step)
+    output = make_seed(romfs, 321221, settings, spec, extra_steps=steps)
+
+    def composed(path):
+        data = dictionaries.decompress(path, (romfs / path).read_bytes())
+        for changes in output.extra_changes:
+            if path in changes:
+                data = changes[path](data)
+        return data
+
+    for flow, grant in (
+        ("Npc_Goron_Medigoron_Adult", "Event11"),
+        ("Npc_Hylia_044_Adult", "Event3"),
+        ("Npc_Hylia_053_Adult", "Event12"),
+    ):
+        graph = evfl.read(composed(files[flow])).flowchart
+        flag = f"Clawshot.Gift.{flow}.{grant}"
+        assert any(
+            isinstance(event, evfl.SwitchEvent) and (event.params or {}).get("GameDataName") == flag
+            for event in graph.events
+        )
+        assert sum(entry.name == "ClawshotGiftNativePurchase" + flow for entry in graph.entry_points) == 1
+        assert any(
+            isinstance(event, evfl.ActionEvent)
+            and event.params is not None
+            and event.params.get("GameDataName") == "SimpleShop_Price"
+            and event.params.get("Value") == 50
+            for event in graph.events
+        )
+    messages = msbt.read(sarc.read(composed(archive))[member]).messages
+    assert messages["ExtraGreeting"] == ["Welcome."]
+    assert "ClawshotFirstSale" in messages
 
 
 def test_normal_sales_only_has_no_merchant_writes_with_gifts_enabled(romfs, merchant_context):

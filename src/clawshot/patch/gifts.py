@@ -55,6 +55,7 @@ from clawshot.patch.gamedata import GAME_DATA_LIST
 from clawshot.patch.items import ItemActors
 from clawshot.patch.key_targets import DUNGEON_TARGETS, DungeonGrant
 from clawshot.patch.plan import PatchError
+from clawshot.patch.write import FileChanges
 from clawshot.save import TYPES, murmur3_32
 from clawshot.settings import CATALOG, DEFAULTS
 from clawshot.world import merchants
@@ -1783,13 +1784,25 @@ def seed_step(
     return step
 
 
+@dataclass(frozen=True)
+class GiftStep:
+    """The prepared gift writer and the purchases it owns, even among unrelated extra steps."""
+
+    apply: Callable[[Mapping[str, str]], FileChanges]
+    sales: frozenset[str]
+    prices: str
+
+    def __call__(self, placements: Mapping[str, str]) -> FileChanges:
+        return self.apply(placements)
+
+
 def seed_setup(
     romfs: str | Path,
     spec: Mapping[str, Any],
     settings: Settings,
     *,
     foreign: Mapping[str, Any] | None = None,
-) -> tuple[dict[str, Any], Settings, Callable[[Mapping[str, str]], dict[str, Callable[[bytes], bytes]]]]:
+) -> tuple[dict[str, Any], Settings, GiftStep]:
     """For ``--shuffle Gift``: the spec with the gifts that cannot move held vanilla, the settings shuffling the
     gift types in place of ``Gift`` and a placement policy from ``settings.songs`` plus the verified chest
     actor list in ``data/settings.toml``), and the patch step to pass to ``make_seed``. ``foreign`` is
@@ -1917,9 +1930,9 @@ def seed_setup(
         )
         return {**gift_step(placements), **hints}
 
-    if sellers_only:
-        return spec, settings, gift_step
-    return restrict_spec(spec, shuffled, check_steps(census, definitions)), settings, step
+    if not sellers_only:
+        spec = restrict_spec(spec, shuffled, check_steps(census, definitions))
+    return spec, settings, GiftStep(gift_step if sellers_only else step, sales, settings.merchant_prices)
 
 
 def floor_kinds(shuffle: Sequence[str]) -> dict[str, tuple[str, ...]]:

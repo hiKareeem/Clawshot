@@ -53,6 +53,7 @@ from clawshot.patch.custom_items import Foreign
 from clawshot.patch.plan import Links, PatchError, Plan, link, make_plan, remake_vanilla, restrict_event_openings
 from clawshot.patch.write import FileChanges, NewFile, WrittenFile, write
 from clawshot.settings import CATALOG, validate_logic_overrides
+from clawshot.world import merchants
 from clawshot.world.load import load_spec
 
 __all__ = ["PatchError", "PatchStep", "SeedOutput", "make_seed", "write_seed"]
@@ -137,10 +138,13 @@ def make_seed(
     validate_generation_settings(settings)
     spec = load_spec() if spec is None else spec
     validate_logic_overrides(spec, settings.logic)
-    # Without a gift kind the CLI and app supply no gift step. Build only the three requested sales.
-    if settings.expensive_merchants == "shuffle" and not extra_steps:
+    # An unrelated step cannot deliver the sales. Reuse the caller's prepared writer exactly once.
+    gift_steps = [step for step in extra_steps if isinstance(step, gifts.GiftStep)]
+    if len(gift_steps) > 1:
+        raise PatchError("Multiple gift writers for the same seed")
+    if settings.expensive_merchants == "shuffle" and not gift_steps:
         spec, settings, step = gifts.seed_setup(romfs, spec, settings, foreign=foreign)
-        extra_steps = (step,)
+        extra_steps = (step, *extra_steps)
     definitions = census_definitions.load()
     if scrubs.SHUFFLE in settings.shuffle:
         spec, settings, step = scrubs.seed_setup(spec, settings)
@@ -178,6 +182,10 @@ def make_seed(
     table = trade.actor_table(settings.shuffle_trade_items)
     table.check(world.items)
     shuffled = shuffled_locations(world, settings)
+    if gift_steps:
+        writer = gift_steps[0]
+        if writer.sales != merchants.PRICES.keys() & shuffled or writer.prices != settings.merchant_prices:
+            raise PatchError("Prepared gifts do not match the selected merchant sales and prices")
     chests = [name for name in shuffled if world.locations[name].type == "Chest"]
     shop_locations = tuple(name for name in shuffled if world.locations[name].type == "Shop")
     floor_pickups = sum(

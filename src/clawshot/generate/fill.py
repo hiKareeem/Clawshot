@@ -198,7 +198,7 @@ class Settings:
     the same names (``clawshot.generate.prepare``); a raw logic override may only repeat them."""
 
     shuffle: tuple[str, ...] = tuple(DEFAULTS["shuffle"])
-    expensive_merchants: str = DEFAULTS["expensive_merchants"]
+    expensive_merchants: str = field(default=DEFAULTS["expensive_merchants"], kw_only=True)
     dungeon_items: str = DEFAULTS["dungeon_items"]
     shuffle_hideout_keys: bool = DEFAULTS["shuffle_hideout_keys"]
     shuffle_100_token_reward: bool = DEFAULTS["shuffle_100_token_reward"]
@@ -225,7 +225,7 @@ class Settings:
     skip_first_master_sword_pull: bool = DEFAULTS["skip_first_master_sword_pull"]
     event_item_models: bool = DEFAULTS["event_item_models"]
     songs: str = DEFAULTS["songs"]
-    merchant_prices: str = DEFAULTS["merchant_prices"]
+    merchant_prices: str = field(default=DEFAULTS["merchant_prices"], kw_only=True)
     shop_prices: str = DEFAULTS["shop_prices"]
     shop_slots: int = DEFAULTS["shop_slots"]
     scrub_prices: str = DEFAULTS["scrub_prices"]

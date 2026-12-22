@@ -23,6 +23,15 @@ from clawshot.ui.server import Application
 from clawshot.world import load_spec, merchants
 
 
+def test_merchant_choices_preserve_existing_positional_settings():
+    assert Settings(("Chest",), "anywhere") == Settings(shuffle=("Chest",), dungeon_items="anywhere")
+
+
+def test_merchant_help_explains_independent_first_purchases():
+    row = next(info for info in schema() if info["key"] == "expensive_merchants")
+    assert "Shuffle first purchase" in row["help"] and "even with Gifts and songs off" in row["help"]
+
+
 @pytest.mark.parametrize("gift", [False, True])
 @pytest.mark.parametrize("mode", ["follow_gifts", "vanilla", "shuffle"])
 def test_only_merchant_sources_change_and_tracker_prepares_the_same_pool(gift, mode):

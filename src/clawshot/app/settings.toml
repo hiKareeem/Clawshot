@@ -13,7 +13,7 @@ label = "Expensive merchants"
 kind = "choice"
 group = "Items"
 choices = ["follow_gifts", "vanilla", "shuffle"]
-help = "Choose whether Medigoron, Granny and the Wasteland carpet seller each sell one shuffled item before returning to normal sales. By default they follow Gifts and songs."
+help = "Medigoron, Granny and the Wasteland carpet seller follow Gifts and songs by default. Choose Shuffle first purchase to have each sell one shuffled item even with Gifts and songs off. After that, normal sales resume."
 [expensive_merchants.labels]
 follow_gifts = "Follow Gifts and songs"
 vanilla = "Normal sales only"

@@ -10,7 +10,7 @@ these sellers stands; this change does not add a heart source or grant.
 Proposed labels and help for review:
 
 - **Expensive merchants** — **Follow Gifts and songs** (default), **Normal sales only**, **Shuffle first purchase**.
-  “Choose whether Medigoron, Granny and the Wasteland carpet seller each sell one shuffled item before returning to normal sales. By default they follow Gifts and songs.”
+  “Medigoron, Granny and the Wasteland carpet seller follow Gifts and songs by default. Choose Shuffle first purchase to have each sell one shuffled item even with Gifts and songs off. After that, normal sales resume.”
 - **Merchant prices** — **Usual prices** (default), **50 rupees each**.
   “Pay the usual price or 50 rupees for each shuffled purchase from Medigoron, Granny and the Wasteland carpet seller. Normal sales always cost the usual price.”
 
@@ -41,8 +41,12 @@ quotes 100. A partial song shuffle must not change prices at any of the three.
 
 Automated results against `ae01d560`:
 
-- 367 focused synthetic checks and 17 native merchant checks passed. All 16 message archives kept
-  Granny's normal offer. Ruff's format and lint checks passed on the changed Python files.
+- 385 focused synthetic checks and 21 native checks passed. All 16 message archives kept Granny's
+  normal offer alongside the new quote, digging directions and other message edits. The common writer
+  raised short size entries and kept the existing larger allocation. Ruff's format and lint checks passed.
+- With an unrelated patch step, each seller still got one saved gate and one normal repeat path,
+  both when the caller prepared gifts and when the generator prepared them. The new choices are
+  keyword-only so existing calls still select the same dungeon item and shop rules.
 - At one fixed seed, every relative path and file digest matched: Defaults (149 files), Recommended
   (228), and chests plus songs (178). With the discount explicitly selected but no shuffled sale in
   that partial recipe, only `settings.merchant_prices` and `settings_string` in `spoiler.json` changed.
