@@ -1021,8 +1021,8 @@ their words. Elsewhere, only the marked words naming the vanilla item are replac
 with no grammar fix or re-wrapping; a language whose line does not name the item (it uses a pronoun,
 or names it only in another box) keeps that line.
 
-Not renamed on purpose: Medigoron, Granny and the Wasteland carpet seller say the same lines for their shuffled first
-sale and their native repeat sales, so their offers keep their own words. When Talon's Cucco prize moves, his lines
+Not renamed on purpose: Medigoron, Granny and the Wasteland carpet seller do not name the shuffled item in their
+first offer. Only the price they quote for it can change. When Talon's Cucco prize moves, his lines
 about the first prize become neutral English in every language and name no prize; his repeat prize and milk sale keep
 their lines and still give milk.
 
@@ -1181,7 +1181,7 @@ On Longshot 4.1.0, a child 28 cm catch gave the Piece of Heart; the adult got th
 rupee on the repeat. Each save showed the first prize earned for that age. The record sizes stayed the same.
 The child repeat was not played, and reloading was not confirmed. The new introductory wording has not been played
 ([evidence and limits](../plans/rounds/r32-fishing-any-size.md#played-21-december)).
-With the option off, existing settings strings and complete written output keep their bytes.
+Older settings strings leave this option off. With it off, the fishing size rules and instructions stay as usual.
 
 ## Big Poe count (experimental)
 

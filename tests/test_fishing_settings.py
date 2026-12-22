@@ -1,6 +1,6 @@
 """Generator Defaults stay byte-compatible; only fresh Recommended selects any-size fishing."""
 
-from dataclasses import replace
+from dataclasses import fields, replace
 
 import pytest
 
@@ -31,6 +31,12 @@ def test_cli_setting_round_trips_and_explicit_off_overrides_an_on_string(capsys)
     assert enabled.as_dict()[FIELD] is True and enabled.to_string() == text
     assert main(["--settings", text, "--no-fishing-prize-any-size", "--print-settings"]) == 0
     assert capsys.readouterr().out.strip() == "CS1"
+
+
+def test_options_added_after_0_3_16_do_not_shift_positional_settings():
+    names = [f.name for f in fields(Settings) if not f.kw_only]
+    assert names[names.index("big_poe_count") + 1] == "hints"
+    assert not {FIELD, "expensive_merchants", "merchant_prices"} & set(names)
 
 
 @pytest.mark.parametrize("value", [0, 1, None, "false", [], {}])

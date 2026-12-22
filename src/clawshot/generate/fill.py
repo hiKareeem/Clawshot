@@ -237,7 +237,7 @@ class Settings:
     door_of_time: str = DEFAULTS["door_of_time"]
     gerudo_fortress: str = DEFAULTS["gerudo_fortress"]
     big_poe_count: int = DEFAULTS["big_poe_count"]
-    fishing_prize_any_size: bool = DEFAULTS["fishing_prize_any_size"]
+    fishing_prize_any_size: bool = field(default=DEFAULTS["fishing_prize_any_size"], kw_only=True)
     hints: str = DEFAULTS["hints"]
     hint_distribution: str = DEFAULTS["hint_distribution"]
     starting_items: tuple[str, ...] = tuple(DEFAULTS["starting_items"])

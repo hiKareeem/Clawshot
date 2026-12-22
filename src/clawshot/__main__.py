@@ -183,7 +183,7 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help=(
             "any kept normal-lure fish earns that age's first fishing prize; records and repeat prizes stay native; "
-            "off in Defaults, on in Recommended; not yet played"
+            "off in Defaults, on in Recommended"
         ),
     )
     parser.add_argument(
