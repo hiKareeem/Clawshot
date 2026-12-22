@@ -151,6 +151,14 @@ dynamic bindings and opaque binary payloads are not treated as proven reads.
 
 ## Confirmed mismatch: field-side Zora River entry
 
+**Correction, 21 December.** This adult-only comparison was contaminated
+for the physical rocks. Its checklist disclosed an already-cleared source;
+both actor death records remained set in all five staged and played saves.
+Changing the separate rock Bool did not restore either rock. The comparison
+isolates the air walls, not passage with intact rocks. The Domain alternative
+below is historical, superseded by the two-way rock rule in
+[game data, section 48](../03-game-data.md#48-round-14-quest-step-readwrite-audit-cs14e-issue-25).
+
 **Paired Longshot result (Kareem via Claude, 2026-11-13; saves verified by Claude).**
 Both native probe resources loaded, with no crash:
 `Banc/ZoraRiver/ZoraRiver_Adult_Static.bcett.byml.zs` and
@@ -194,7 +202,7 @@ ranged slam. Kareem confirms Hammer breaks rocks generally; the river Hammer
 alternative is actor-data evidence, not a newly played third control.
 Only those two actor packs were read for this follow-up, not a native sweep.
 
-### Step03 source and implemented rule
+### Step03 source and original rule (superseded)
 
 The exact writer is `Dm_SY_BancChangeArrive:Goto_ZoraDomain`: Event48 plays
 `Dm_Zora_0000`, then Event46 reads `Get_StoneOfWater_MeetImpa`. False/case1
@@ -516,7 +524,7 @@ Why byte identity is not expected:
   Actual emitted settings replace legacy `Progressive Strength Upgrade=1`
   with native `Goron Bracelet=1` and `Met Child Zelda=1`, retaining Ocarina,
   Song of Time and Saria's Song. A published share cannot pin the obsolete kit.
-- River now requires a usable blast/smash route or the saved Domain arrival;
+- This build counted a blast/smash route or the saved Domain arrival;
   adult Epona/Link's Cow require Malon's child source. These are sourced
   reachability constraints, not a claim that either alone caused every
   observed placement change. This is original-0.2.0 versus final A+D+E,

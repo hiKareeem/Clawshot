@@ -1,13 +1,13 @@
-"""Native river walls need broken rocks or the river-to-Domain arrival source.
-
-Paired Longshot result and native seven-wall predicate: plans/03-game-data.md section 48.
-"""
+"""The Domain quest step controls the air walls, not the rocks (plans/03-game-data.md section 48)."""
 
 import pytest
+from test_tracker_logic import write_seed
 
+from clawshot.generate import Settings
+from clawshot.tracker import load_seed, logic
 from clawshot.world import ADULT, CHILD, Search, build_world, load_spec
 
-SOURCE = "Zora River Domain Arrival"
+FRONT, RIVER = "ZR Front", "Zora River"
 
 
 @pytest.fixture(scope="module")
@@ -15,103 +15,68 @@ def worlds():
     spec = load_spec()
     return {
         start: build_world({**spec, "start": start})
-        for start in ("ZR Front", "Zora River", "Lost Woods", "ZR Behind Waterfall", "Zoras Domain")
+        for start in (FRONT, RIVER, "Lost Woods", "ZR Behind Waterfall", "Zoras Domain")
     }
 
 
-@pytest.mark.parametrize("items", [(), ("Ocarina of Time", "Zeldas Lullaby"), ("Bomb Bag",)])
-def test_early_adult_cannot_walk_through_the_field_side_wall(worlds, items):
-    search = Search.adult_after_pull(worlds["ZR Front"], items)
-    assert not search.can_reach("Zora River", ADULT), {"items": items, "source": search.holds(SOURCE)}
-    assert not search.can_access(worlds["ZR Front"].locations["ZR Open Grotto Chest"], ADULT)
-    assert not search.holds(SOURCE)
-
-
+@pytest.mark.parametrize("start,end", [(FRONT, RIVER), (RIVER, FRONT)])
 @pytest.mark.parametrize(
-    "age,items",
+    "age,items,open_path",
     [
-        (CHILD, ("Bomb Bag", "Goron Bracelet")),
-        (ADULT, ("Bomb Bag", "Silver Gauntlets")),
-        (ADULT, ("Megaton Hammer",)),
+        (CHILD, (), False),
+        (ADULT, (), False),
+        (CHILD, ("Bomb Bag",), False),
+        (ADULT, ("Bomb Bag",), False),
+        (CHILD, ("Megaton Hammer",), False),
+        (CHILD, ("Bomb Bag", "Goron Bracelet"), True),
+        (ADULT, ("Bomb Bag", "Silver Gauntlets"), True),
+        (ADULT, ("Megaton Hammer",), True),
     ],
 )
-def test_rock_breaking_tools_open_the_route_before_the_domain_source(worlds, age, items):
+def test_either_direction_needs_a_local_rock_breaker(worlds, start, end, age, items, open_path):
     constructor = Search.child_only if age == CHILD else Search.adult_after_pull
-    search = constructor(worlds["ZR Front"], items)
-    assert search.can_reach("Zora River", age), {"age": age, "items": items}
-    assert not search.holds(SOURCE)  # no scale, warp or playable waterfall song reaches the source
-    assert search.can_access(worlds["ZR Front"].locations["ZR Open Grotto Chest"], age)
+    search = constructor(worlds[start], items)
+    assert search.can_reach(end, age) is open_path
+    if start == FRONT:
+        assert search.can_access(worlds[start].locations["ZR Open Grotto Chest"], age) is open_path
 
 
-def test_child_cannot_use_a_remote_hammer_to_break_the_entrance_rocks(worlds):
-    search = Search.child_only(worlds["ZR Front"], ["Megaton Hammer"])
-    assert not search.can_reach("Zora River", CHILD)
-    assert not search.holds(SOURCE)
-
-
+@pytest.mark.parametrize("start", ["ZR Behind Waterfall", "Zoras Domain"])
 @pytest.mark.parametrize("age", [CHILD, ADULT])
-def test_saved_domain_arrival_opens_the_entrance_without_explosives(worlds, age):
+def test_domain_transition_does_not_open_the_downstream_rocks(worlds, start, age):
     constructor = Search.child_only if age == CHILD else Search.adult_after_pull
-    search = constructor(worlds["ZR Front"], [SOURCE])
-    assert search.can_reach("Zora River", age), {"age": age, "source": search.holds(SOURCE)}
-    assert search.can_access(worlds["ZR Front"].locations["ZR Open Grotto Chest"], age)
-
-
-def test_lost_woods_dive_still_reaches_river_without_clearing_the_domain_source(worlds):
-    search = Search.adult_after_pull(worlds["Lost Woods"], ["Silver Scale"])
-    assert search.can_reach("Zora River", ADULT)
-    assert search.can_access(worlds["Lost Woods"].locations["ZR Open Grotto Chest"], ADULT)
-    assert not search.holds(SOURCE)
-
-
-def test_alternate_entry_can_execute_the_native_arrival_without_explosives(worlds):
-    search = Search.adult_after_pull(worlds["Lost Woods"], ["Silver Scale", "Ocarina of Time", "Zeldas Lullaby"])
-    assert search.can_reach("Zoras Domain", ADULT)
-    assert search.holds(SOURCE), {"domain": search.can_reach("Zoras Domain", ADULT)}
-
-
-@pytest.mark.parametrize("age", [CHILD, ADULT])
-def test_domain_arrival_source_is_available_to_both_native_age_variants(worlds, age):
-    constructor = Search.child_only if age == CHILD else Search.adult_after_pull
-    search = constructor(worlds["ZR Behind Waterfall"])
+    search = constructor(worlds[start])
     assert search.can_reach("Zoras Domain", age)
-    assert search.holds(SOURCE), {"age": age, "domain": search.can_reach("Zoras Domain", age)}
+    assert search.can_reach(RIVER, age)
+    assert not search.can_reach(FRONT, age)
 
 
-def test_reverse_domain_route_is_not_blanket_gated_by_explosives(worlds):
-    search = Search.adult_after_pull(worlds["Zoras Domain"])
-    assert search.can_reach("Zora River", ADULT)
-    assert search.holds(SOURCE)
+def test_lost_woods_dive_still_reaches_the_river(worlds):
+    world = worlds["Lost Woods"]
+    search = Search.adult_after_pull(world, ["Silver Scale"])
+    assert search.can_reach(RIVER, ADULT)
+    assert search.can_access(world.locations["ZR Open Grotto Chest"], ADULT)
 
 
-@pytest.mark.parametrize(
-    "age,items",
-    [
-        (CHILD, ()),
-        (ADULT, ()),
-        (CHILD, ("Bomb Bag",)),
-        (ADULT, ("Bomb Bag",)),
-        (CHILD, ("Megaton Hammer",)),
-    ],
-)
-def test_downstream_wall_blocks_without_an_age_usable_rock_breaker(worlds, age, items):
-    constructor = Search.child_only if age == CHILD else Search.adult_after_pull
-    search = constructor(worlds["Zora River"], items)
-    assert not search.can_reach("ZR Front", age), {"age": age, "items": items}
-    assert not search.holds(SOURCE)
+def test_tracker_rebuild_shares_the_hammer_break_not_an_adult_domain_visit(tmp_path):
+    # An existing same-version spoiler stores settings, not the rules that generated its fill.
+    settings = Settings(logic={"free_time_travel": True})
+    seed = load_seed(
+        write_seed(tmp_path, placements={"ZR Open Grotto Chest": "Rupees (5)"}, settings_string=settings.to_string())
+    )
+    loaded = logic.load_world(seed)
+    assert loaded.available, loaded.reason
+    world = loaded.world
+    search = Search.adult_after_pull(world, ["Defeat Queen Gohma", "Iron Boots", "Ocarina of Time", "Zeldas Lullaby"])
+    assert search.can_reach("Lost Woods", ADULT)
+    assert search.can_reach("Zoras Domain", ADULT)
+    assert search.can_reach(FRONT, CHILD)
+    assert not search.can_reach(RIVER, CHILD)
+    assert not search.can_reach("Zoras Domain", CHILD)
+    seller = world.locations["ZR Magic Bean Salesman"]
+    assert not search.can_access(seller, CHILD)
 
-
-@pytest.mark.parametrize(
-    "age,items",
-    [
-        (CHILD, ("Bomb Bag", "Goron Bracelet")),
-        (ADULT, ("Bomb Bag", "Silver Gauntlets")),
-        (ADULT, ("Megaton Hammer",)),
-        (CHILD, (SOURCE,)),
-        (ADULT, (SOURCE,)),
-    ],
-)
-def test_downstream_wall_opens_with_the_same_sources_as_upstream(worlds, age, items):
-    constructor = Search.child_only if age == CHILD else Search.adult_after_pull
-    search = constructor(worlds["Zora River"], items)
-    assert search.can_reach("ZR Front", age), {"age": age, "items": items}
+    search.collect("Megaton Hammer")
+    assert search.can_reach(FRONT, ADULT)
+    assert search.can_access(seller, CHILD)
+    assert search.can_reach("Zoras Domain", CHILD)

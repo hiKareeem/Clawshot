@@ -257,11 +257,12 @@ played save-edit control, not a normal-progression or modded Clawshot certificat
 
 Adult Link's route between Zora's Domain and Zora's Fountain no longer requires Ruto's Letter; the child's route and each check's own requirements are unchanged.
 
-**Zora's River entrance wall:** both directions between `ZR Front` and `Zora River` require
-`can_blast_or_smash` or the native `Zora River Domain Arrival` event. Entering from the Lost Woods
-does not bypass the downstream wall. A player met it going downstream on Longshot 3.2.0 (0.2.6);
-this mirrors the already verified upstream predicate, a tightening only.
-[Evidence](../plans/rounds/r22-logic.md).
+**Zora's River entrance rocks:** visiting Zora's Domain doesn't clear the rocks at the Hyrule
+Field end. In either direction, use explosives or strike the rocks with the Megaton Hammer as an
+adult. Logic assumes the rocks stay broken when you change age. The Lost Woods dive still works,
+but swimming through with Iron Boots as an adult doesn't open the child's path from the Field.
+The [November comparison](../plans/rounds/r14-steps.md#confirmed-mismatch-field-side-zora-river-entry)
+tested the invisible walls with both rocks already broken.
 
 **Zora's Domain hidden hole (0.3.1):** `Zoras Domain -> ZD Storms Grotto` requires
 `can_blast_or_smash`, not Song of Storms, at either age. The internal region name is historical.
