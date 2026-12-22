@@ -169,8 +169,9 @@ not game writers, game text, settings values or defaults; this output comparison
 
 The guide now distinguishes the first prize **earned for each played age** from the record sizes that stayed
 unchanged. App and site copy no longer call the feature wholly unplayed: small catches at both ages and the
-adult repeat reward were played. Child repeat, Save/Continue and the five new English introductory lines remain
-unconfirmed. The site links to the guide and these play limits. These changes stay on this branch; nothing was
+adult repeat reward were played. The child repeat was not played, reloading was not confirmed, and the five new
+English introductory lines have not been tried in game. The site links to the guide and these play limits.
+These changes stay on this branch; nothing was
 published. The revised browser test passed with the fishing-setting, app-schema and UI callers:
 **51 passed in 46.82 seconds**, one worker, BelowNormal/windowless, after a zero game census.
 Ruff check/format passed for the changed test file. The real headless Edge witness exercised app F1 help,
@@ -196,6 +197,19 @@ true, child prize false, life/pieces and both records unchanged. Its rupees went
 rental/reward, consistent with the reported blue rupee. Final-state evidence comes from stable copies of the private
 played profiles, not a complete per-write history.
 
-The child repeat and both Continue steps remain unreported. Kept catch size/lure are unsaved, so their evidence
-is the player's words/screenshots, not the save. The maintainers accepted these bounded results. No new hand row
-is requested for the five-line wording-only repair; the new text itself remains unplayed.
+At 15:09 on 21 December, Kareem clarified: **“Oh no, I didn't report because I had already moved on to adult
+fishing, didn't get a second child one. No issues with adult repeat though, do you need me to repeat or is that
+enough?”** The child repeat was **not played**; the adult repeat was played without issues. Reloading remains
+unconfirmed: Continue was not mentioned. Kept catch size/lure are unsaved, so their evidence is the player's
+words/screenshots, not the save. The maintainers accepted these bounded results and ruled no replay was needed.
+No new hand row is requested for the five-line wording-only repair; the new text itself remains unplayed.
+
+The final copy clarification uses “The child repeat and reloading were not confirmed. The new English intro has
+not been tried in game.” in app and site help, retains the unchanged-record-size sentence, and updates both browser
+expectations. The app help is 366 characters. The residual delta was written during the run hold and verified
+after its release: **51 passed in 44.96 seconds**, including the actual headless Edge app/help/site witness,
+with one worker, BelowNormal/windowless and a zero game census before each command. Ruff check/format passed
+for the changed browser test, and the 400-character cap was checked. The three newly captured surfaces were
+viewed under the same private screenshot names listed above. No seed writer, game text, setting value or
+default changed, and nothing was published. The earlier native and pinned Off proof was not rerun for this
+copy-only clarification; no new hand replay was requested.

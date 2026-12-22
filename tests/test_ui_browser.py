@@ -803,7 +803,8 @@ def test_fishing_setting_has_recommended_default_defaults_reset_and_player_help(
         playwright.expect(page.locator("#description-text")).to_contain_text("normal lure")
         playwright.expect(page.locator("#description-text")).to_contain_text(
             "Small catches at both ages and adult repeat were played. "
-            "Child repeat, Continue and new English intro text are untested."
+            "The child repeat and reloading were not confirmed. "
+            "The new English intro has not been tried in game."
         )
         shot(page, "fishing-any-size-app.png")
         page.keyboard.press("Escape")
@@ -817,7 +818,8 @@ def test_fishing_setting_has_recommended_default_defaults_reset_and_player_help(
     playwright.expect(page.locator("#fishing + p + p")).to_contain_text(
         "Small catches at both ages and adult repeat rewards were played on Longshot 4.1.0. "
         "The record sizes stayed the same. "
-        "Child repeat, Save and Continue and the new English introductory text remain unconfirmed."
+        "The child repeat and reloading were not confirmed. "
+        "The new English intro has not been tried in game."
     )
     shot(page, "fishing-any-size-help.png")
     page.goto((root / "site/shuffle.html").as_uri() + "#world")

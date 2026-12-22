@@ -148,7 +148,7 @@ clears = { logic = ["big_poe_count"] }
 label = "Fishing prizes from any fish"
 kind = "boolean"
 group = "World"
-help = "Keep any fish caught with the normal lure, then finish fishing for that age's first prize. Records and later rupee prizes stay as usual; sinking-lure catches don't qualify. On in Recommended, off in Defaults. Small catches at both ages and adult repeat were played. Child repeat, Continue and new English intro text are untested."
+help = "Keep any fish caught with the normal lure, then finish fishing for that age's first prize. Records and later rupee prizes stay as usual; sinking-lure catches don't qualify. On in Recommended, off in Defaults. Small catches at both ages and adult repeat were played. The child repeat and reloading were not confirmed. The new English intro has not been tried in game."
 [free_time_travel]
 label = "Free time travel"
 kind = "boolean"
