@@ -7,7 +7,7 @@ these sellers stands; this change does not add a heart source or grant.
 
 ## What changes for the player
 
-Proposed labels and help for review:
+Available labels and help:
 
 - **Expensive merchants** — **Follow Gifts and songs** (default), **Normal sales only**, **Shuffle first purchase**.
   “Medigoron, Granny and the Wasteland carpet seller follow Gifts and songs by default. Choose Shuffle first purchase to have each sell one shuffled item even with Gifts and songs off. After that, normal sales resume.”
@@ -31,7 +31,7 @@ chest approval. D25 is unchanged: even one route without the bag disqualifies th
 Nothing here releases the Giant's Knife to chests, the 20-pack, or a shop actor. The same restrictions
 apply to supplied placements and replayed settings.
 
-## Evidence and remaining play
+## Evidence and play scope
 
 The settings, CLI, preset and tracker checks cover the three choices with gifts on and off, the
 native refill hold, excluded progression, and the single saved purchase. The native checks compare
@@ -56,7 +56,8 @@ Automated results against `ae01d560`:
 - Reviewed headless Chrome at 1280 × 720: `vanilla.png`, `shuffle.png` and `affordable.png` in the
   private evidence folder. All three chooser changes returned the selected value.
 
-Not played with the new settings. Hand checks on independent starts:
+The following was the original hand plan on independent starts. All five short checks were played on
+23 December; the observations and limits are recorded below.
 
 1. Medigoron: decline at 50, buy at 50, save and continue. Look for his normal 200-rupee Knife offer (2 minutes).
 2. Granny: buy at 50, save and continue. Buy the 100-rupee Blue Potion in the same bottle (2 minutes).
@@ -65,3 +66,26 @@ Not played with the new settings. Hand checks on independent starts:
 5. With a Bomb Bag, open the selected chest and check that ten Bombchus arrive and are usable (2 minutes).
 
 These are purchase and grant checks, not evidence for walking to a seller or reaching a chest.
+
+## Played results, 23 December 2026
+
+A community tester played five short checks on Windows, Longshot 4.3.1, game 1.1.1, from prepared,
+edited saves, with seeds built from `d378f6814aa73bbea97bddd6c111665deaf3acfa`.
+The three-seller recipe selected **Shuffle first purchase** and **50 rupees each** while
+**Gifts and songs was off**. The normal-sale recipe selected **Normal sales only**, with
+**Gifts and songs on** and the discount still selected. These are the actual decoded recipe choices,
+not an inference from the rewards.
+
+| Visit | Report and saved facts |
+|---|---|
+| Medigoron | Asked for 50; declining kept 50 rupees. Buying gave Ice Arrows and left 0. After saving and going through the title screen, the usual 200-rupee Knife offer returned. |
+| Granny | The first purchase gave the Giant's Knife for 50, 150 to 100 rupees, with the bottle still empty. After a save and reload, Blue Potion cost 100 and filled that bottle, leaving 0. |
+| Carpet seller | The tester said “all as expected”. The saves went from 140 to 90 rupees with one Piece of Heart, then after a reload from 90 to 0 with ten Bombchus. |
+| Ten Bombchus from a chest | “got bombchus and sent 1 off fine”; “10 bombchus and obvi 9 after i sent one”. The chest was open and the saved stock went from 0 to 10 to 9. The item text was not reported. |
+| Normal sales only, Gifts and songs on | “as expected”. Granny's first purchase filled the existing bottle with Blue Potion for 100, 100 to 0 rupees, despite the selected discount. |
+
+The 50-rupee shuffled purchases, Medigoron's decline and the ordinary returns above now have play behind
+them. They do not establish insufficient-money handling, every reward or capacity, full-stock carpet
+purchases, every language, every repeat order, or the approach routes. No whole seed on Longshot 4.3.1
+was played; Longshot 4.2 was not tried. The chest visit does not expand the bag-gated ten-pack exception
+or admit the twenty-pack.

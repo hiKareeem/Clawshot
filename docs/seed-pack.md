@@ -128,6 +128,9 @@ followed the tested chests (2026-12-06, a Clawshot test build, not the published
 workflows were not part of that hand check. Moving a Longshot 3 seed, including its manual marks and skips,
 was tested by automated runs, not played by hand. Linux Play remains unplayed. Neither the
 4.1.0 app launch nor the in-game checks covered this pack’s Play, migration or manual-loading steps.
+Separately, seven short checks on Windows, Longshot 4.3.1 and game 1.1.1 used prepared, edited saves
+on 23 December, not a whole seed. A whole seed on 4.3.1 has not been played, and Longshot 4.2
+has not been tried. These visits do not establish every pack or manual-loading workflow.
 
 ### Hookshot manual mods route
 

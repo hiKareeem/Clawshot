@@ -1,6 +1,9 @@
 # Adult Link's first visit to Goron City
 
-**Built and read back, not played.** Base `ae01d560dead9568befd1420af9fcf229ecf2361`.
+**Played once on 23 December 2026, Windows, Longshot 4.3.1, game 1.1.1.** The first-visit scene is
+recorded in the save; the tester also reported seeing the Goron rolling, without identifying the visit.
+Stopping him, the reward and the child's later introduction remain untried.
+Base `ae01d560dead9568befd1420af9fcf229ecf2361`.
 
 ## Release note
 
@@ -102,7 +105,24 @@ focused Ruff checks. The test and evidence changes leave the original code and p
 
 ## Play boundary
 
-One three-minute check: adult Link, both histories clear, walk in once from Death Mountain Trail. Look for
-the scene and a rolling Goron without leaving, and note whether the place name appears. Check the runtime
-loads and saved histories separately. A boot or a changed flag alone does not show movement. This one visit
-cannot prove repeat visits, child order, other roads or stopping the Goron.
+The original three-minute plan was adult Link, both histories clear, walking in from Death Mountain Trail,
+looking for the scene and a rolling Goron, and noting whether the place name appeared. Check the runtime
+loads and saved histories separately. A boot or a changed flag alone does not show movement. The played
+result below does not establish every repeat order, child order, other roads or stopping the Goron.
+
+## Played results, 23 December 2026
+
+A community tester used a prepared, edited save on Windows, Longshot 4.3.1 and game 1.1.1. The seed
+was built from `d378f6814aa73bbea97bddd6c111665deaf3acfa`. The tester initially said **“good here too”**.
+A later relayed answer confirms that the tester **saw the Goron rolling**, but does not establish whether
+that sighting was on the first visit, the return or both.
+
+Reading the saves separately shows that the adult scene had played and the quest had reached
+`StopDaruniaJr` after the **first** walk into the city from Death Mountain Trail, before the tester
+left and returned once. The child's city-introduction history was still clear. The scene-on-first-entry
+evidence comes from these saves; it is not a claim that the tester watched him roll on that first entry
+without leaving.
+
+Stopping him, the reward, the child's later introduction and arrival after completing the Fire Temple
+were not tried. The return once is not coverage of all repeat orders, other entrances or a whole seed.
+Older seed folders keep their previous first-visit behaviour.

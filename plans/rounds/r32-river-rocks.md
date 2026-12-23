@@ -12,7 +12,7 @@ The [November adult comparison](r14-steps.md#confirmed-mismatch-field-side-zora-
 
 ## Rule and limits
 
-Both [Field-side exits](../../src/clawshot/data/world/remake/child_zora_river.toml) use `here(can_blast_or_smash)`. The [native evidence](../03-game-data.md#48-round-14-quest-step-readwrite-audit-cs14e-issue-25) distinguishes wall creation from rock destruction. Matching rock Hashes, no age-specific Presence and inherited NoRespawn support the inference that a local break persists across ages. An adult who reaches the rocks with the Hammer can therefore clear them for a later child. A child cannot wield a Hammer, and a tool on an unreachable adult does not count. Neither the shared break nor the corrected logic has a new play result. The Lost Woods dive and the waterfall and Domain routes are unchanged.
+Both [Field-side exits](../../src/clawshot/data/world/remake/child_zora_river.toml) use `here(can_blast_or_smash)`. The [native evidence](../03-game-data.md#48-round-14-quest-step-readwrite-audit-cs14e-issue-25) distinguishes wall creation from rock destruction. Matching rock Hashes, no age-specific Presence and inherited NoRespawn support sharing a local break across ages; the Hammer case now also has the play result below. An adult who reaches the rocks with the Hammer or usable explosives can clear them for a later child. A child cannot wield a Hammer, and a tool on an unreachable adult does not count. The Lost Woods dive and the waterfall and Domain routes are unchanged.
 
 The two exits were the only readers of the Domain-arrival event. Remove it and its unmapped tracker entry, not the game's quest step. The [tracker](../../src/clawshot/tracker/logic.py) rebuilds a compatible spoiler from installed rules and saved settings. It declines a different generator version before rebuilding; this fix does not change that policy. New fills can differ. No writer, game file, setting or version change.
 
@@ -22,4 +22,20 @@ On the 0.3.16 base, Ruff formatting and lint passed for the changed test. **92 p
 
 The tracker rebuilt a synthetic same-version spoiler with free time travel. An adult with Iron Boots, an ocarina and Lullaby reached the Domain; the child reached the front but not the river, bean seller or Domain. Adding the Hammer made the seller and child Domain reachable. Separate searches exercised both directions, usable bombs versus a bag without strength, the child-only Hammer rejection, the Lost Woods dive and returning from the Domain. The version-mismatch tests retained item tracking without in-logic marks.
 
-No full suite, dump tier, seed build, game launch or new play. The comparison is about reachability, not a certification of any particular seed's fill.
+That initial rule qualification did not include a full suite, dump tier, seed build, game launch or new play. The comparison is about reachability, not a certification of any particular seed's fill; the later physical check is recorded separately below.
+
+## Played results, 23 December 2026
+
+A community tester played one adult-to-child rock check on Windows, Longshot 4.3.1, game 1.1.1, from
+a prepared, edited save. The physical check used the **unmodified game**. The corrected rule is in the
+release candidate `d378f6814aa73bbea97bddd6c111665deaf3acfa`, not a change to the game's rocks.
+
+The tester's words were **“all good for this one”**. Reading the saved progress recorded both entrance
+rocks broken as an adult, with both destruction records retained through the Market and Hyrule Field
+and into the River as a child. The last child save stood past the rocks. The tester did not state how
+many rocks were visible on the child visit; the saved records and crossed position are separate evidence
+from that short report.
+
+This supports the shared-age break used by the rule for an adult who can reach and break these rocks.
+It does not show that visiting the Domain breaks them, or that a child can use the Hammer. This visit
+used the Hammer, not every explosive or route, and was not a whole-seed playthrough.

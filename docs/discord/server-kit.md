@@ -166,8 +166,12 @@ once with its own appearance. Other soils and later digs are ordinary; normal fe
 
 **Expensive merchants** follows **Gifts and songs** by default. You can instead keep normal sales
 or shuffle the first purchase from Medigoron, Granny and the Wasteland carpet seller even with gifts off.
-**Merchant prices** can lower just those shuffled purchases to 50 rupees each. The new choices haven't
-been confirmed in play. Normal sales keep their usual prices. Granny refills an existing empty bottle
+**Merchant prices** can lower just those shuffled purchases to 50 rupees each. On Windows, Longshot
+4.3.1 and game 1.1.1 (23 December), a community tester bought each shuffled first item for 50 with
+**Gifts and songs** off. Medigoron's decline kept the money; the usual offers returned after a
+save and title-screen reload. With **Normal sales only** and **Gifts and songs** on, Granny's first
+purchase stayed Blue Potion for 100. These short visits used prepared, edited saves, not a whole
+seed. Normal sales keep their usual prices. Granny refills an existing empty bottle
 with Blue Potion for 100 rupees; the carpet seller sells Bombchus; Medigoron sells a replacement
 Knife only after it breaks. Only a shuffled first purchase adds Rupees (5) instead of Granny's Blue Potion.
 Medigoron needs no wallet upgrade. Approach the carpet seller from the Gerudo Fortress side.
@@ -204,6 +208,9 @@ switched Tracker, Checks and the OBS preview to it. Separate gameplay checks on 
 game version 1.1.1 covered Dampé's
 shuffled dig prize, Medigoron's full-wallet purchase and the Castle quest text after skipping
 the owl introduction.
+Seven short checks on Windows, Longshot 4.3.1 and game 1.1.1 used prepared, edited saves on
+23 December, not a whole seed. A whole seed on 4.3.1 has not been played, and Longshot 4.2
+has not been tried.
 Paste settings strings inside single backticks (or use Copy for Discord): Discord drops their `_` otherwise.
 
 Full disclosure: the project lead directs AI coding agents building Clawshot. Automated checks test formats,
