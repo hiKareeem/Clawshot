@@ -352,6 +352,7 @@ def test_published_release_catalog_recovers_every_supported_omitted_default():
         "0.3.13",
         "0.3.14",
         "0.3.15",
+        "0.3.16",
     )
     catalog = carryover.release_snapshots()
     assert set(catalog["versions"]) == set(releases)
@@ -408,6 +409,11 @@ def test_published_release_catalog_recovers_every_supported_omitted_default():
     assert catalog["versions"]["0.3.15"] == {
         "tag": "v0.3.15",
         "commit": "e2984595d0e7ad79a2a03cd1d9acd1f58c9ee60d",
+        "snapshot": "a8e1f344b5ac6bc4",
+    }
+    assert catalog["versions"]["0.3.16"] == {
+        "tag": "v0.3.16",
+        "commit": "54a0dbefb320c69c19708655492889e7f30885dd",
         "snapshot": "a8e1f344b5ac6bc4",
     }
     for source in releases:
