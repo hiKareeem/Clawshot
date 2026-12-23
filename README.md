@@ -74,6 +74,11 @@ and the tracker followed the tested chests (2026-12-06, a Clawshot test build, n
 Longshot 3 seed to 4 was tested by automated runs, not played by hand. On Linux the maintainers
 tested detection with sample folders for both layouts described above. They didn't start the game there.
 
+On **Longshot 4.3.1**, Windows and game 1.1.1, a community tester played seven short checks on
+23 December 2026, using prepared, edited saves. These covered the River rocks, Goron City's first
+adult visit and the merchant choices described below, not a whole seed. A whole seed on 4.3.1
+has not been played, and Longshot 4.2 has not been tried.
+
 Keep the terminal open. The **My seeds** tab finds your earlier seeds after a restart. Copy the number,
 settings and short hash to share a seed recipe, never the generated game files. **On Discord, use
 Copy for Discord** or put the settings string inside single backticks (`` `Clawshot-…` ``): Discord
@@ -132,7 +137,7 @@ rules are still being checked. Every generated seed must pass the logic search b
 that proves the model, not that every route has been verified in the game.
 
 **Seed compatibility.** Reusing settings from another version does not guarantee the same seed.
-Compared with 0.3.15, the same settings string and seed number kept item placements in all 50 Defaults and all 50 Recommended seeds. Broader shuffle choices moved items in 5 of 200 seeds; quality-of-life choices moved them in 2 of 200. With paired dungeon entrances, broader choices moved items in 5 of 200; Defaults and Recommended kept their placements. <!-- SEEDS-0316 -->
+Compared with 0.3.16, the same settings and seed number kept item placements in all 50 Defaults and all 50 Recommended seeds, both with dungeon entrances off and on. The broader-settings recipe moved items in 26 of 200 seeds, and the quality-of-life recipe in 32 of 200. With paired dungeon entrances, the broader recipe moved items in 29 of 200. These changes come from the Zora's River rock rule. <!-- SEEDS-0317 -->
 No locations entered or left logic. The spoiler's collection groups and the play note's Sphere numbers
 can differ even when the items stay put; they are not a required play order. To recreate an older
 seed, use its original version. Keep an existing seed's original files and saves; do not replace
@@ -160,8 +165,12 @@ New seeds keep the Fire Temple cell chests available after you finish the temple
 talk to each freed Goron first; in older seed folders, do so before defeating Volvagia.
 [Fire Temple cell advice](docs/fire-temple-cells.md).
 
-In new seeds, enter Goron City from Death Mountain Trail as an adult and the Rolling Goron's scene
-starts on your first visit. No need to leave and come back. The city introduction waits for child Link.
+In new seeds, adult Link gets the Rolling Goron's scene on his first visit from Death Mountain Trail
+if he hasn't seen it yet. If the city introduction hasn't played, it waits for child Link.
+On Longshot 4.3.1, a community tester's save recorded that scene on the first visit. The tester also
+reported seeing the Goron rolling, without specifying which visit. Stopping him, the reward and the
+child's later introduction were not tried. Older seed folders keep the old behaviour and may need a
+second visit. [First-visit play record](plans/rounds/r32-rolling-goron.md#played-results-23-december-2026).
 
 With Gift and Token shuffle (Token is off in both presets), played bottle, Double Defense, Echo Gem and gold-rupee
 rewards may also reach Skulltulas. With Gift shuffle, eight gift items may also be found in chests: Light Arrows,
@@ -209,7 +218,12 @@ bottle with Blue Potion for 100 rupees; the carpet seller sells Bombchus; Medigo
 replacement Knife only after it breaks. Granny's Blue Potion is replaced by **Rupees (5)** in
 the shuffled pool. Medigoron needs no wallet upgrade. Reach the carpet seller from the Fortress
 side with Hover Boots or Longshot, or the existing opt-in Wasteland crossing trick.
-The separate choices and discount haven't been confirmed in play. At usual prices with gifts on,
+On Windows, Longshot 4.3.1 and game 1.1.1 (23 December 2026), a community tester used
+**Shuffle first purchase** and **50 rupees each** with **Gifts and songs** off. After declining Medigoron's offer,
+the tester kept all 50 rupees; each seller then gave its assigned item for 50. Their usual offers returned
+after saving and going through the title screen. With **Normal sales only** and **Gifts and songs**
+on, Granny's first sale stayed Blue Potion for 100. These were short visits on prepared, edited saves,
+not a whole seed. At usual prices with gifts on,
 players confirmed the purchases, saved returns and repeat sales on Longshot 3.2.0 (2026-11-27);
 the intact-Knife “come back if it breaks” line is not another purchase offer.
 On Longshot 4.1.0 with game version 1.1.1, Medigoron took 200 rupees from a full wallet, then the shuffled
@@ -281,6 +295,30 @@ Evidence: [the roadmap index](https://github.com/hiKareeem/Clawshot/blob/main/pl
 plus the linked play records, and [playtest answers](https://github.com/hiKareeem/Clawshot/blob/main/plans/playtest/answers.md).
 
 ### Recent in-game checks
+
+**Longshot 4.3.1 (23 December 2026), Windows, game 1.1.1:**
+
+A community tester played seven short checks from prepared, edited saves. The changed seeds were
+built from `d378f6814aa73bbea97bddd6c111665deaf3acfa`; the River check used the unmodified game.
+This was not a whole-seed playthrough; Longshot 4.2 remains untried.
+
+- **Zora's River:** the tester said “all good for this one”. The saves recorded both entrance
+  rocks broken by adult Link and still broken through the return to child Link; the last child
+  save was past them. The tester did not report a rock count after changing age
+  ([River play record](plans/rounds/r32-river-rocks.md#played-results-23-december-2026)).
+- **Rolling Goron:** the save recorded the scene and its quest step after the first adult entrance
+  from Death Mountain Trail, with the child's introduction still unused. The tester also reported
+  seeing the Goron rolling, without identifying which visit. Stopping him, his reward and the
+  child's later introduction were not tried
+  ([Goron play record](plans/rounds/r32-rolling-goron.md#played-results-23-december-2026)).
+- **Merchant choices and prices:** with **Gifts and songs** off, all three first purchases cost
+  50 rupees and gave their assigned items. The tester kept all 50 rupees after declining Medigoron's offer; after saving and
+  returning through the title screen, his normal 200-rupee offer returned, Granny sold Blue Potion
+  for 100 in the same bottle, and the carpet seller sold ten Bombchus for 90. With **Normal sales only**
+  and **Gifts and songs** on, Granny's first purchase was the usual Blue Potion for 100.
+- **Ten Bombchus from a chest:** ten arrived and the tester used one, leaving nine. The item text
+  was not reported. These purchase and chest visits do not establish the routes to the sellers
+  ([merchant play record](plans/rounds/r32-expensive-merchants.md#played-results-23-december-2026)).
 
 **Longshot 4.0.0 (2026-12-08 and 09):**
 
@@ -513,6 +551,9 @@ older automated visits into hand play or qualify Zora's Fountain, Desert Colossu
   reported that pressing **Play** on a different seed switched Tracker, Checks and the OBS preview
   to it. Separate gameplay checks covered Dampé,
   Medigoron and the owl-skip quest on 4.1.0 with game version 1.1.1.
+  On Windows, Longshot 4.3.1 and game 1.1.1, a community tester played seven short checks
+  from prepared, edited saves on 23 December. No whole seed has been played on 4.3.1,
+  and 4.2 has not been tried. These visits do not establish every Play workflow.
   Other real folder layouts and differing profile/default choices remain unplayed.
   The seed's save and settings files are kept. Its Longshot version, language, upscaler and game copy follow your current launcher profile each time you press Play.
 - **Great Fairy prices and Courage appearance:** only a fixed fee of 10 and a Heart Container
@@ -597,7 +638,9 @@ back them up first.
 Hookshot, Longshot 3.x app Play and Lichii have recorded loading/play results. On Longshot 4.0.0, a player
 started, saved and continued a new seed through app Play. On Longshot 4.1.0 with game version 1.1.1, the player
 checked Dampé's shuffled dig prize, Medigoron's full-wallet purchase and the Castle quest text after skipping
-the owl introduction. Other emulator/console layouts remain unverified
+the owl introduction. Seven short checks on Windows, Longshot 4.3.1 and game 1.1.1 used prepared,
+edited saves on 23 December, not a whole seed. A whole seed on 4.3.1 has not been played;
+4.2 has not been tried. Other emulator/console layouts remain unverified
 in game. Use current mod-loading instructions, not an older overlay launcher. Keep packs separate and preserve saves.
 Emulator New Game replaces this game's save progress: back up the entire save folder first. The pack's
 isolated saves do not isolate emulator saves.

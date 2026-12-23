@@ -181,6 +181,12 @@ Logic still counts Bombchus but no longer counts Din's Fire. The command line an
 `logic_link_goron_dins=true`; there's no switch for it. Older settings with `false` still work.
 The tunic gift still requires adult Link after the persistent stop event; the same stop rule gates
 adult shop and Darunia's chamber access, without changing their child routes.
+In new seeds, adult Link gets the Rolling Goron's scene on his first visit from Death Mountain Trail
+if he hasn't seen it yet. If the city introduction hasn't played, it waits for child Link.
+Older seed folders keep the old behaviour. On Longshot 4.3.1, a community tester's
+save recorded the scene on the first entry. The tester also saw the Goron rolling, without saying
+which visit; stopping him and his reward were not tried
+([first-visit play record](../plans/rounds/r32-rolling-goron.md#played-results-23-december-2026)).
 [Evidence and audit](../plans/rounds/r24-goron.md).
 The same native-age audit makes King Zora's thaw gift, eight adult trade hand-ins and Granny's
 potion sale adult-only after their persistent events, and Saria's bridge farewell child-only.
@@ -221,7 +227,13 @@ independently of Gift. The shuffled prices are normally 200, 100 and 90 Rupees; 
 the untouched native sale. Afterwards Granny fills an existing empty bottle with Blue Potion for 100 and
 never adds a bottle, the carpet seller sells Bombchus for 90, and Medigoron sells a replacement Giant's Knife
 only after a genuine Knife breaks (with an intact Knife, "come back if it breaks" is dialogue, not a sale).
-The independent choices and discount haven't been played yet. Medigoron's rule is `is_adult and can_blast_or_smash`
+On Windows, Longshot 4.3.1 and game 1.1.1 (23 December), a community tester bought each shuffled
+first item for 50 with **Gifts and songs** off. The tester kept their rupees after declining Medigoron's
+offer, and the ordinary offers returned after saving and going through the title screen. With **Normal sales only** and
+**Gifts and songs** on, Granny first sold her usual Blue Potion for 100. These were prepared,
+edited starts, not evidence for the approach routes or a whole seed
+([played purchases](../plans/rounds/r32-expensive-merchants.md#played-results-23-december-2026)).
+Medigoron's rule is `is_adult and can_blast_or_smash`
 (his room access stays) and Granny's keeps her empty bottle and Odd Mushroom trade prerequisites; neither
 requires `Progressive_Wallet`, because both prices fit the default 200-Rupee wallet. On Longshot 3.2.0,
 unmodded with no wallet upgrade (2026-11-26), a player bought the Giant's Knife (rupees 200→0,
@@ -258,10 +270,16 @@ played save-edit control, not a normal-progression or modded Clawshot certificat
 
 Adult Link's route between Zora's Domain and Zora's Fountain no longer requires Ruto's Letter; the child's route and each check's own requirements are unchanged.
 
-**Zora's River entrance rocks:** visiting Zora's Domain doesn't clear the rocks at the Hyrule
-Field end. In either direction, use explosives or strike the rocks with the Megaton Hammer as an
-adult. Logic assumes the rocks stay broken when you change age. The Lost Woods dive still works,
-but swimming through with Iron Boots as an adult doesn't open the child's path from the Field.
+**Zora's River entrance rocks:** In 0.3.16, reaching the passage to Zora's Domain could count the
+rocks as cleared. Now, in either direction, either age must be able to reach that side and use bombs
+or Bombchus, or adult Link can reach it and use the Megaton Hammer. Clearing the rocks counts for
+both ages. This can put the path in logic earlier or later. The Bomb Bag and strength requirements
+described above still apply. On Windows, Longshot 4.3.1
+and game 1.1.1, one community tester broke both as an adult and crossed as a child. The saves kept
+both breaks; the tester did not report the number of rocks seen as a child
+([23 December play record](../plans/rounds/r32-river-rocks.md#played-results-23-december-2026)).
+The Lost Woods dive still works, but swimming through with Iron Boots as an adult doesn't open
+the child's path from the Field.
 The [November comparison](../plans/rounds/r14-steps.md#confirmed-mismatch-field-side-zora-river-entry)
 tested the invisible walls with both rocks already broken.
 
