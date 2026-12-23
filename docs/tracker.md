@@ -314,8 +314,8 @@ purchase, including the optional 50-rupee price. On Windows and Longshot 4.3.1, 
 played the three shuffled 50-rupee purchases with Gifts and songs off, and Granny's normal first
 sale with Gifts and songs on. The visits did not confirm the tracker display
 ([23 December play record](../plans/rounds/r32-expensive-merchants.md#played-results-23-december-2026)).
-The seed saves its own record of that sale only when the purchase completes, and the tracker reads it, so these checks
-need no mark; declining leaves them open. Their later ordinary sales (Granny's Blue Potion refill, the carpet
+Only shuffled first purchases have their own save records. The tracker reads them automatically,
+so you don't need to mark those checks. Declining leaves them open. Their later ordinary sales (Granny's Blue Potion refill, the carpet
 seller's Bombchus, Medigoron's replacement Knife) are not checks.
 
 **Vanilla pick-ups.** Some places your seed does not shuffle still hold an item the logic needs.

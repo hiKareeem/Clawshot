@@ -581,7 +581,7 @@ The Goron and Zora Tunics themselves can still be found in shops and chests.
 
 In every new seed, with or without `Gift`, adult Link gets the Rolling Goron's scene on his first
 visit from Death Mountain Trail if he hasn't seen it yet. You still have to stop the Goron yourself.
-If you arrive as an adult first, the city introduction waits for child Link's first visit from the trail.
+If the city introduction hasn't played, it waits for child Link's first visit from the trail.
 A community tester's save on Longshot 4.3.1 recorded the scene on the first adult entrance. The tester
 also reported seeing the Goron rolling, without saying which visit. Stopping him, his reward and the
 child's later introduction were not tried
@@ -613,9 +613,9 @@ If you shuffle the three without other NPC gifts, the carpet seller's **Bombchus
 that requires a Bomb Bag. A chest reachable without the bag, even by another route, cannot hold the pack.
 Other shuffle choices do not give this pack a chest slot.
 
-On 23 December 2026, a community tester on Windows, Longshot 4.3.1 and game 1.1.1 selected
-**Shuffle first purchase** and **50 rupees each** with **Gifts and songs** off. Medigoron asked
-for 50, kept all 50 after a decline, then sold Ice Arrows for 50. Granny sold the Giant's Knife
+On 23 December 2026, a community tester on Windows, Longshot 4.3.1 and game 1.1.1 played with
+**Shuffle first purchase** and **50 rupees each**, with **Gifts and songs** off. Medigoron asked
+for 50. The tester kept all 50 rupees after declining, then bought Ice Arrows for 50. Granny sold the Giant's Knife
 for 50 without filling the empty bottle, then Blue Potion for 100 after a save and title-screen
 reload. The carpet seller sold a Piece of Heart for 50, then ten Bombchus for 90 after the same
 return. Medigoron's usual 200-rupee offer also returned. With **Normal sales only** and
@@ -632,7 +632,7 @@ Clawshot counts Hover Boots or the Longshot for the sand crossing.
 
 A player confirmed the shuffled purchases, saved returns and normal repeat sales on Longshot 3.2.0
 (2026-11-27), including Blue Potion refills without extra bottles and Medigoron's replacement
-Knife after a normal break. All merchant rows passed ([play record](../plans/rounds/r22-merchants.md)).
+Knife after a normal break. All three purchases worked ([play record](../plans/rounds/r22-merchants.md)).
 On Longshot 4.1.0 with game version 1.1.1, Medigoron took 200 rupees from a full wallet before the shuffled rupee
 reward paid out, with no repeat. The carpet seller's equivalent full-stock purchase was not played.
 

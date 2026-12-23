@@ -168,8 +168,8 @@ once with its own appearance. Other soils and later digs are ordinary; normal fe
 or shuffle the first purchase from Medigoron, Granny and the Wasteland carpet seller even with gifts off.
 **Merchant prices** can lower just those shuffled purchases to 50 rupees each. On Windows, Longshot
 4.3.1 and game 1.1.1 (23 December), a community tester bought each shuffled first item for 50 with
-**Gifts and songs** off. Medigoron's decline kept the money; the usual offers returned after a
-save and title-screen reload. With **Normal sales only** and **Gifts and songs** on, Granny's first
+**Gifts and songs** off. The tester kept their rupees after declining Medigoron's offer; the usual
+offers returned after a save and title-screen reload. With **Normal sales only** and **Gifts and songs** on, Granny's first
 purchase stayed Blue Potion for 100. These short visits used prepared, edited saves, not a whole
 seed. Normal sales keep their usual prices. Granny refills an existing empty bottle
 with Blue Potion for 100 rupees; the carpet seller sells Bombchus; Medigoron sells a replacement

@@ -181,8 +181,9 @@ Logic still counts Bombchus but no longer counts Din's Fire. The command line an
 `logic_link_goron_dins=true`; there's no switch for it. Older settings with `false` still work.
 The tunic gift still requires adult Link after the persistent stop event; the same stop rule gates
 adult shop and Darunia's chamber access, without changing their child routes.
-In new seeds, the first adult visit from Death Mountain Trail starts his scene without leaving
-and returning; older seed folders keep the old behaviour. On Longshot 4.3.1, a community tester's
+In new seeds, adult Link gets the Rolling Goron's scene on his first visit from Death Mountain Trail
+if he hasn't seen it yet. If the city introduction hasn't played, it waits for child Link.
+Older seed folders keep the old behaviour. On Longshot 4.3.1, a community tester's
 save recorded the scene on the first entry. The tester also saw the Goron rolling, without saying
 which visit; stopping him and his reward were not tried
 ([first-visit play record](../plans/rounds/r32-rolling-goron.md#played-results-23-december-2026)).
@@ -227,8 +228,8 @@ the untouched native sale. Afterwards Granny fills an existing empty bottle with
 never adds a bottle, the carpet seller sells Bombchus for 90, and Medigoron sells a replacement Giant's Knife
 only after a genuine Knife breaks (with an intact Knife, "come back if it breaks" is dialogue, not a sale).
 On Windows, Longshot 4.3.1 and game 1.1.1 (23 December), a community tester bought each shuffled
-first item for 50 with **Gifts and songs** off. Medigoron's decline kept the money, and the ordinary
-offers returned after saving and going through the title screen. With **Normal sales only** and
+first item for 50 with **Gifts and songs** off. The tester kept their rupees after declining Medigoron's
+offer, and the ordinary offers returned after saving and going through the title screen. With **Normal sales only** and
 **Gifts and songs** on, Granny first sold her usual Blue Potion for 100. These were prepared,
 edited starts, not evidence for the approach routes or a whole seed
 ([played purchases](../plans/rounds/r32-expensive-merchants.md#played-results-23-december-2026)).
@@ -269,10 +270,11 @@ played save-edit control, not a normal-progression or modded Clawshot certificat
 
 Adult Link's route between Zora's Domain and Zora's Fountain no longer requires Ruto's Letter; the child's route and each check's own requirements are unchanged.
 
-**Zora's River entrance rocks:** visiting Zora's Domain doesn't clear the rocks at the Hyrule
-Field end. In either direction, use explosives or strike the rocks with the Megaton Hammer as an
-adult. An adult who can reach the rocks and use one of those tools can open the path for the child;
-just owning a Hammer on an adult who cannot reach them does not count. On Windows, Longshot 4.3.1
+**Zora's River entrance rocks:** In 0.3.16, reaching the passage to Zora's Domain could count the
+rocks as cleared. Now, in either direction, either age must be able to reach that side and use bombs
+or Bombchus, or adult Link can reach it and use the Megaton Hammer. Clearing the rocks counts for
+both ages. This can put the path in logic earlier or later. The Bomb Bag and strength requirements
+described above still apply. On Windows, Longshot 4.3.1
 and game 1.1.1, one community tester broke both as an adult and crossed as a child. The saves kept
 both breaks; the tester did not report the number of rocks seen as a child
 ([23 December play record](../plans/rounds/r32-river-rocks.md#played-results-23-december-2026)).

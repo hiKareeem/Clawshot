@@ -4,9 +4,9 @@
 
 ## What the comparison tested
 
-Marioman reported that the tracker counted child River and Domain checks without a way to break the entrance rocks. Kareem confirmed the rocks remained and reported the invisible wall extends into the water, with no ordinary way around. The report does not establish the wall state after visiting the Domain.
+A community tester reported that the tracker counted child River and Domain checks without a way to break the entrance rocks. Kareem confirmed the rocks remained and reported the invisible wall extends into the water, with no ordinary way around. The report does not establish the wall state after visiting the Domain.
 
-Kareem reported that Marioman got over the rocks with Jump Slash Cancel; that glitch is outside logic.
+Kareem reported that the tester got over the rocks with Jump Slash Cancel; that glitch is outside logic.
 
 The [November adult comparison](r14-steps.md#confirmed-mismatch-field-side-zora-river-entry) was contaminated for the rocks: the source had both broken, and the maintainer found both actor records set in all five staged and played saves. The forced false rock-clear Bool was a separate control. Ready versus Step03 isolated seven air walls with no rocks present. [Round 22](r22-logic.md#zoras-river-downstream) extended that incomplete condition downstream; it was not another paired test.
 

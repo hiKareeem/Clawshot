@@ -165,8 +165,8 @@ New seeds keep the Fire Temple cell chests available after you finish the temple
 talk to each freed Goron first; in older seed folders, do so before defeating Volvagia.
 [Fire Temple cell advice](docs/fire-temple-cells.md).
 
-In new seeds, enter Goron City from Death Mountain Trail as an adult and the Rolling Goron's scene
-starts on your first visit. No need to leave and come back. The city introduction waits for child Link.
+In new seeds, adult Link gets the Rolling Goron's scene on his first visit from Death Mountain Trail
+if he hasn't seen it yet. If the city introduction hasn't played, it waits for child Link.
 On Longshot 4.3.1, a community tester's save recorded that scene on the first visit. The tester also
 reported seeing the Goron rolling, without specifying which visit. Stopping him, the reward and the
 child's later introduction were not tried. Older seed folders keep the old behaviour and may need a
@@ -219,8 +219,8 @@ replacement Knife only after it breaks. Granny's Blue Potion is replaced by **Ru
 the shuffled pool. Medigoron needs no wallet upgrade. Reach the carpet seller from the Fortress
 side with Hover Boots or Longshot, or the existing opt-in Wasteland crossing trick.
 On Windows, Longshot 4.3.1 and game 1.1.1 (23 December 2026), a community tester used
-**Shuffle first purchase** and **50 rupees each** with **Gifts and songs** off. Medigoron's decline
-kept all 50 rupees; each seller then gave its assigned item for 50. Their usual offers returned
+**Shuffle first purchase** and **50 rupees each** with **Gifts and songs** off. After declining Medigoron's offer,
+the tester kept all 50 rupees; each seller then gave its assigned item for 50. Their usual offers returned
 after saving and going through the title screen. With **Normal sales only** and **Gifts and songs**
 on, Granny's first sale stayed Blue Potion for 100. These were short visits on prepared, edited saves,
 not a whole seed. At usual prices with gifts on,
@@ -312,7 +312,7 @@ This was not a whole-seed playthrough; Longshot 4.2 remains untried.
   child's later introduction were not tried
   ([Goron play record](plans/rounds/r32-rolling-goron.md#played-results-23-december-2026)).
 - **Merchant choices and prices:** with **Gifts and songs** off, all three first purchases cost
-  50 rupees and gave their assigned items. Medigoron's decline kept the money; after saving and
+  50 rupees and gave their assigned items. The tester kept all 50 rupees after declining Medigoron's offer; after saving and
   returning through the title screen, his normal 200-rupee offer returned, Granny sold Blue Potion
   for 100 in the same bottle, and the carpet seller sold ten Bombchus for 90. With **Normal sales only**
   and **Gifts and songs** on, Granny's first purchase was the usual Blue Potion for 100.

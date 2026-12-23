@@ -2,8 +2,7 @@
 
 Kareem, 21 December, asked for a way to shuffle the three sellers separately and to lower their prices.
 His answer to one group, 50 rupees each, and the discount only on the shuffled purchase was
-“Agree on all three, thank you”. The separate decision to keep displaced Recovery Hearts away from
-these sellers stands; this change does not add a heart source or grant.
+“Agree on all three, thank you”.
 
 ## What changes for the player
 
@@ -71,9 +70,9 @@ These are purchase and grant checks, not evidence for walking to a seller or rea
 
 A community tester played five short checks on Windows, Longshot 4.3.1, game 1.1.1, from prepared,
 edited saves, with seeds built from `d378f6814aa73bbea97bddd6c111665deaf3acfa`.
-The three-seller recipe selected **Shuffle first purchase** and **50 rupees each** while
-**Gifts and songs was off**. The normal-sale recipe selected **Normal sales only**, with
-**Gifts and songs on** and the discount still selected. These are the actual decoded recipe choices,
+The three-seller seed used **Shuffle first purchase** and **50 rupees each** with **Gifts and songs**
+off. The other seed used **Normal sales only** with **Gifts and songs** on and **50 rupees each**
+still selected. These are the actual decoded recipe choices,
 not an inference from the rewards.
 
 | Visit | Report and saved facts |
