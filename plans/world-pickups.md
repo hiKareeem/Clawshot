@@ -2645,3 +2645,38 @@ on both sides.
   chain than it has tiers.
 - Not in the run list: the Fairy Ocarina gift from Saria (the run seeds skip her farewell), an adult rupee spot, 23
   of the 29 gift shapes.
+
+### Rebased onto main 0.3.16 (Claude, 2026-12-23, asked for by BBender)
+
+Phase 5 was built and played on the phase 4 head `e847515a` (0.3.12). PR #51 was merged meanwhile and main moved
+259 commits to `ae01d560` (0.3.16). The three commits were rebased; the old head is kept locally as
+`backup/world-pickups-p5-pre-rebase` (`591633d8`). **Every played row above is from the tree before the rebase.**
+
+- **`patch/progressive.py`.** Main replaced the chest's mechanism: the tier is now picked once at the source's entry
+  (`_Compiler._select`, a snapshot with its own `GameDataActor`) and the Bomb Bag has a chest-only carrier
+  (`patch/progressive_carriers.py`). Resolution: main's file, plus the shared `tier_selector` this phase needs. It
+  takes the query lookup as an argument, so `_select` calls it with its own actor and the floor and gift writers
+  with the chart's. The chest's output is main's, switch for switch. Claude's choice; the alternative was a second
+  copy of the policy for floors and gifts.
+- **`patch/gifts.py`.** Both sides added an argument to `patch_flowchart`, `flow_transform` and `file_changes`
+  (`tiered` here, `bowling_previews` on main): both kept.
+- **`tests/test_writer_pairs_dump.py`, `tests/writer_pair_registry.py`.** Main's rows with `progressive_pickup`
+  added to the two get flows.
+- **README and `docs/settings.md`.** Main no longer names testers in player text
+  (`tests/test_player_words.py`): the phase's sentences say what was played and on which code, without names.
+- **Found in the rebase and fixed, own commit:** with trade items shuffled, a trade source is a shuffled NPC check
+  that the trade writers change, not the gift step, so a chain placed there would have had no tier picking.
+  `restrict_progressive` now closes every location of a gift type without an entry in the shapes it is given, and
+  `seed_setup` gives it only the checks the gift step writes. On the dump: 25 of 62 gifts open with trade off, the
+  same 25 as before; 25 of 64 with child trade, the two trade sources closed.
+- **Nothing was played on the rebased tree.** Open for a maintainer's call: the Hyrule Field note chest (rows F4,
+  G1, H1) was played with the old chest mechanism and now goes through main's snapshot selection; a Progressive Bomb
+  Bag in that chest would use main's carrier. The floor and gift writers are unchanged by the rebase.
+- **Checks on the rebased tree:** ruff check and format clean. Synthetic suite: 9835 passed, 1433 skipped, 2 failed:
+  the known `test_tracker_supply_words.py::test_each_source_renders_without_raw_region_or_rule_names`, and
+  `test_player_words.py::test_player_words_do_not_name_testers`, which reads every `docs/**/*.md` and trips over
+  BBender's local, untracked `docs/specs/`; the tracked docs hold no tester name outside its exemptions (grep).
+  This phase's dump tests, run on their own: `test_pickup_builder_p5.py`, `test_progressive_gift.py`,
+  `test_progressive_events.py`, `test_progressive_pickup.py` (7 passed) and
+  `test_writer_pairs_dump.py -k "real_get_flows or shared_native_units"` (3 passed). Fill batch, seeds 1 to 20,
+  all six shuffles, songs anywhere: 20 pass. The full dump suite and the 200-seed batch were not run on this head.
