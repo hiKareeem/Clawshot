@@ -233,7 +233,7 @@ not possession of the reward or the ordinary chest-open flag.
 |---|---|
 | `Chest` | 178 of 184 ordinary chests plus the Treasure Chest Game's first prize: 179 shuffled chest checks. Changed chest grants work in game. Includes the played bridge bean, ranch Hookshot, late windmill Longshot, Field/Lake, four-torch Lake grotto, Valley grottos, Fortress underground, Fountain scarecrow and Well hidden-hole routes. Goron City's sign-puzzle platform is reached and left with the adult's short Hookshot (tested on Longshot 3.2.0); its Time Block is absent. The Well requires the Lens conservatively. Duplicate/failure copies and repeat chests stay unchanged. The Treasure Chest Game's ten room boxes, keys and later red-rupee prize stay native. |
 | `Shop` | Ordinary shop shelves, native-display items only; slot swaps, restock and Castle Town purchases have in-game evidence. Bought goods (refills, ammo, Bombchus, bottle contents, hearts and magic jars) go only to shop shelves in every seed; no setting moves one to a chest, gift, scrub, floor pickup or Skulltula. Mask loans stay unchanged. |
-| `Gift` | Eligible NPC and song gifts, including Great Fairies, Kokiri shopkeeper, the adult Rolling Goron's and King Zora's tunic gifts, all seven frog checks, and the first paid item from Medigoron, Granny and the Wasteland carpet seller. These families have in-game evidence, not every individual swap. The shopkeeper's late window passed. See the remaining held checks below. |
+| `Gift` | Eligible NPC and song gifts, including Great Fairies, Kokiri shopkeeper, the adult Rolling Goron's and King Zora's tunic gifts, all seven frog checks and, by default, the first paid item from Medigoron, Granny and the Wasteland carpet seller. These families have in-game evidence, not every individual swap. The shopkeeper's late window passed. See the remaining held checks below. |
 | `Scrub` | Four kinds of one-time Deku Scrub sale. Repeat stock is not shuffled. The adult Mirror Shield purchase that previously froze now finishes; other item/age combinations are not all played. |
 | `BossHeart` | Eight boss-heart checks, off by default. Limited to the floor palette below. King Dodongo's Hylian Shield grant/no-respawn was observed; not every combination. |
 | `Freestanding` | Fourteen anchored floor Heart Pieces, off by default; the same floor palette below. The Fairy Ocarina is admitted again: the Kakariko Impa's-house Heart Piece spot that gave an empty roof as original child in an earlier build passed on 2026-12-02. Ranch tower Hylian Shield collected/equipped with its saved Hash set; other surfaces, underwater pickup and complete reload coverage are not all verified. |
@@ -579,19 +579,37 @@ Longshot 3.2.0 (2026-11-25): Ice Arrows and the Mirror Shield came in place of t
 and Goron City's doors and story continued as usual ([shop and gift checks](../plans/rounds/r22-shops.md)).
 The Goron and Zora Tunics themselves can still be found in shops and chests.
 
-With `Gift` selected, **Medigoron, Granny and the Wasteland carpet seller each sell one shuffled
-item once**, at their normal price. Declining does not use up the shuffled item. After buying it,
-their normal sales return; saving and continuing does not give another shuffled reward.
+In every new seed, with or without `Gift`, adult Link gets the Rolling Goron's scene on his first
+visit from Death Mountain Trail if he hasn't seen it yet. You still have to stop the Goron yourself.
+If you arrive as an adult first, the city introduction waits for child Link's first visit from the trail.
+In older seed folders, leave and come back if you see the city introduction instead of the Goron.
 
-| Seller | Price of the shuffled item | Afterwards |
+**Expensive merchants** (`--expensive-merchants`) controls Medigoron, Granny and the Wasteland carpet seller together:
+
+- **Follow Gifts and songs** (`follow_gifts`, default): each sells one shuffled item if `Gift` is on.
+- **Normal sales only** (`vanilla`): none of the three sells a shuffled item, even with `Gift` on.
+- **Shuffle first purchase** (`shuffle`): each sells one shuffled item, even with `Gift` off.
+
+**Merchant prices** (`--merchant-prices`) defaults to **Usual prices** (`vanilla`). Pick **50 rupees each**
+(`affordable`) for the shuffled purchases only, even if the shuffle happens to give a seller their usual item.
+Declining or coming up short keeps that offer open. After buying it, normal sales return at normal prices;
+saving and continuing does not give another shuffled reward. Neither option changes shop shelves or scrubs.
+
+| Seller | Usual price | Afterwards |
 |---|---:|---|
 | Medigoron | 200 rupees | Sells a replacement Giant's Knife only after the Knife breaks. An intact Knife does not unlock another purchase; “come back if it breaks” is dialogue only. |
 | Granny | 100 rupees | Refills an existing empty bottle with Blue Potion for 100 rupees. She does not give an extra bottle. |
 | Wasteland carpet seller | 90 rupees | Sells his normal Bombchus for 90 rupees. |
 
-Granny's Blue Potion leaves the shuffled item pool and is replaced by **Rupees (5)**. This does
-not make Granny's shuffled reward a fixed five rupees; she can sell another item from the pool.
-Without `Gift`, these merchants keep their normal sales.
+When the first purchase is shuffled, **Rupees (5)** enters the pool instead of Granny's Blue Potion.
+That doesn't mean Granny always sells five rupees. With normal sales only, she keeps her refill and
+adds nothing to the pool. She still needs an empty bottle for either purchase.
+
+If you shuffle the three without other NPC gifts, the carpet seller's **Bombchus (10)** can go in a chest
+that requires a Bomb Bag. A chest reachable without the bag, even by another route, cannot hold the pack.
+Other shuffle choices do not give this pack a chest slot.
+
+The separate choices and the discount haven't been confirmed in play.
 
 Medigoron needs **no wallet upgrade**: the starting wallet holds his 200-rupee price. His adult
 room-access requirement remains. Approach the carpet seller from the Gerudo Fortress side.
@@ -1003,8 +1021,8 @@ their words. Elsewhere, only the marked words naming the vanilla item are replac
 with no grammar fix or re-wrapping; a language whose line does not name the item (it uses a pronoun,
 or names it only in another box) keeps that line.
 
-Not renamed on purpose: Medigoron, Granny and the Wasteland carpet seller say the same lines for their shuffled first
-sale and their native repeat sales, so their offers keep their own words. When Talon's Cucco prize moves, his lines
+Not renamed on purpose: Medigoron, Granny and the Wasteland carpet seller do not name the shuffled item in their
+first offer. Only the price they quote for it can change. When Talon's Cucco prize moves, his lines
 about the first prize become neutral English in every language and name no prize; his repeat prize and milk sale keep
 their lines and still give milk.
 
@@ -1141,6 +1159,29 @@ setting. A raw `--logic gerudo_fortress=fast` stays refused, so only the top-lev
 conflicts, `--print-settings` only encodes it.
 `open` is not offered. Played scope and the provisional locked-cell decision are recorded in the
 [Fortress evidence](../plans/rounds/r25-qol.md).
+
+## Fishing prizes from any fish
+
+`--fishing-prize-any-size` (app: **Fishing prizes from any fish**, under World) lets a kept fish of any size,
+caught with the normal lure, earn that age's first fishing prize when you finish fishing. This applies to the
+native prize or the seed's shuffled reward. You still rent the rod, catch a fish and keep it; talking without a
+kept fish gives nothing. Sinking-lure catches remain disqualified.
+
+**On in Recommended; off in Defaults.** `--no-fishing-prize-any-size` overrides a settings string.
+Presets derived from Defaults, including the maintainers' Broad and QoL recipes, remain off unless they select
+this option. Earlier saved presets and settings strings do not silently turn it on.
+
+Records, the record board, the separate loach route and later rupee prizes keep their usual rules. English
+first-prize instructions and five rental/explanation lines change (US and European English); other languages keep
+their original size wording. The normal-lure loach's native size lines still describe its large catch. The seed's
+fishing rules already require reaching the pond at the right age, not a fish size, so this setting changes no logic, pool,
+placements or tracker collection flags. Automatic fishing collection readings remain unconfirmed.
+
+On Longshot 4.1.0, a child 28 cm catch gave the Piece of Heart; the adult got the Golden Scale and then a blue
+rupee on the repeat. Each save showed the first prize earned for that age. The record sizes stayed the same.
+The child repeat was not played, and reloading was not confirmed. The new introductory wording has not been played
+([evidence and limits](../plans/rounds/r32-fishing-any-size.md#played-21-december)).
+Older settings strings leave this option off. With it off, the fishing size rules and instructions stay as usual.
 
 ## Big Poe count (experimental)
 

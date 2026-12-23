@@ -10,6 +10,7 @@ from clawshot.generate import entrances, key_families, rewards, swords, tokens, 
 from clawshot.generate import start as starting_inventory
 from clawshot.generate.fill import SHOP_ONLY_PREFIX, FillError, Settings
 from clawshot.generate.progressive import prepare_spec, restrict_settings
+from clawshot.world import merchants
 from clawshot.world.fairy_prices import with_fairy_prices
 from clawshot.world.load import build_world
 from clawshot.world.model import World
@@ -48,6 +49,8 @@ def prepare(spec: Mapping[str, Any], settings: Settings, *, seed: int = 0) -> tu
     """
     spec = _physical_settings(spec, settings)
     spec = trade.prepare_spec(spec, settings)
+    if settings.expensive_merchants != "follow_gifts":
+        spec = merchants.prepare_spec(spec, settings.expensive_merchants)
     spec = rewards.prepare_spec(tokens.prepare_spec(prepare_spec(spec), settings), settings)
     spec = key_families.prepare_spec(spec, settings)
     spec = swords.prepare_spec(spec, settings)

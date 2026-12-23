@@ -19,13 +19,15 @@ import hashlib
 import tomllib
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
+from itertools import chain
 from pathlib import Path
 
 from clawshot.formats import msbt, sarc, zsdic
 from clawshot.formats.msbt import Part
-from clawshot.patch import big_poes, talon, text
+from clawshot.patch import big_poes, fishing, talon, text
 from clawshot.patch.plan import PatchError
 from clawshot.patch.write import FileChanges
+from clawshot.world import merchants
 
 MARKS_TOML = Path(__file__).with_name("event_marks.toml")
 FIELDS = {"check", "item", "file", "label", "marks"}
@@ -58,7 +60,7 @@ _PRIZE_WORDING = {
 # sales: gifts.MERCHANT_SHOPS and gifts.GRANNY_CHECK). Both sales speak the same messages, so a renamed offer would
 # keep naming the shuffled item on every repeat sale: their marks wait, like decision D's re-offers (Claude,
 # 2026-11-28, rebase onto main; for BBender to confirm).
-REPEAT_SALES = frozenset({"GC Medigoron", "Kak Granny Buy Blue Potion", "Wasteland Bombchu Salesman"})
+REPEAT_SALES = frozenset(merchants.PRICES)
 # Talon's Cucco game (main's talon.py): with a moved prize, his first-prize lines (Talk_09_2, Talk_29) are main's
 # neutral lines (its D26), and his repeat prize (Talk_11, Talk_56) and milk sale (Talk_57) still give milk. None of
 # the five marked lines names the given item any more, so their marks wait (Claude, 2026-11-28, rebase onto main;
@@ -301,12 +303,12 @@ def edit_line(language: str, parts: Sequence[Part], swaps: Sequence[tuple[Line, 
     return apply_marks(parts, [(start, length, given) for (start, length), given in marks.items()]) if marks else None
 
 
-def archive_transform(language: str, swaps: Swaps) -> Callable[[bytes], bytes]:
+def archive_transform(language: str, swaps: Swaps, *, fishing_prize_any_size: bool = False) -> Callable[[bytes], bytes]:
     """``language``'s archive transform: update each marked line to name the given item."""
 
     def transform(data: bytes) -> bytes:
         files = sarc.read(data)
-        pouch = msbt.read(files[text.POUCH_TEXT])
+        pouch = msbt.read(files[text.POUCH_TEXT]) if swaps else None
         edits: dict[str, dict[str, list[Part]]] = {}
         for (file, label), pairs in sorted(swaps.items()):
             if file not in files or label not in (messages := msbt.read(files[file]).messages):
@@ -315,6 +317,23 @@ def archive_transform(language: str, swaps: Swaps) -> Callable[[bytes], bytes]:
             edited = edit_line(language, messages[label], given)
             if edited is not None:
                 edits.setdefault(file, {})[label] = edited
+        if fishing_prize_any_size and language in ("USen", "EUen"):
+            file = fishing.MESSAGES
+            if file not in files:
+                raise PatchError(f"fishing text: missing {file} in {language}")
+            originals = msbt.read(files[file]).messages
+            prize_instructions = (
+                (label, (expected, 0, length, prefix))
+                for label, (expected, length, prefix) in fishing.KEEPER_LINES.items()
+            )
+            for label, (expected, start, length, given) in chain(prize_instructions, fishing.INTRO_LINES.items()):
+                if label not in originals or fingerprint(originals[label]) != expected:
+                    raise PatchError(f"fishing text: {file}:{label} {language} differs from its native fingerprint")
+                native = originals[label]
+                parts = edits.get(file, {}).get(label, native)
+                if raw_text(parts)[: start + length] != raw_text(native)[: start + length]:
+                    raise PatchError(f"fishing text: {file}:{label} {language} prize naming changed the instructions")
+                edits.setdefault(file, {})[label] = apply_marks(parts, [(start, length, [given])])
         return text.edit_messages(edits)(data)
 
     return transform
@@ -386,21 +405,27 @@ def _after_big_poe_count(language: str, swaps: Swaps, native: bytes, count: int)
 
 
 def changes(
-    romfs: str | Path, moved: Mapping[Message, Sequence[tuple[Line, str]]], *, big_poe_count: int = 5
+    romfs: str | Path,
+    moved: Mapping[Message, Sequence[tuple[Line, str]]],
+    *,
+    big_poe_count: int = 5,
+    fishing_prize_any_size: bool = False,
 ) -> FileChanges:
     """Language archive transforms for moved names, guarded against native and unplanned preceding text changes."""
-    if not moved:
+    if not moved and not fishing_prize_any_size:
         return {}
     romfs = Path(romfs)
     dicts = zsdic.Dictionaries.from_romfs(romfs)
     keys = {a: _text_key(romfs, a, dicts) for a in sorted({a for pairs in moved.values() for _, a in pairs})}
     swaps = {message: [(line, keys[a]) for line, a in pairs] for message, pairs in sorted(moved.items())}
     present = set(text.languages(romfs))
-    marked = sorted({language for pairs in swaps.values() for line, _ in pairs for language in line.marks})
-    if missing := [language for language in marked if language not in present]:
+    marked = {language for pairs in swaps.values() for line, _ in pairs for language in line.marks}
+    if fishing_prize_any_size:
+        marked.update(("USen", "EUen"))
+    if missing := sorted(marked - present):
         raise PatchError(f"event line marks for languages the dump does not have: {missing}")
     transforms = {}
-    for language in marked:
+    for language in sorted(marked):
         path = text.archive_path(language)
         compiled = swaps
         if big_poe_count != 5 and any(
@@ -408,5 +433,5 @@ def changes(
         ):
             native = dicts.decompress(path, (romfs / path).read_bytes())
             compiled = _after_big_poe_count(language, swaps, native, big_poe_count)
-        transforms[path] = archive_transform(language, compiled)
+        transforms[path] = archive_transform(language, compiled, fishing_prize_any_size=fishing_prize_any_size)
     return transforms

@@ -510,6 +510,7 @@ RECIPES: dict[str, tuple[int, Settings, dict]] = {
     # Generator defaults: chests in their dungeons, closed Door of Time without dungeon rewards, Gossip Stone hints
     # without the Mask of Truth, the closed forest, the intro skip.
     "defaults": (1, Settings(), {}),
+    "fishing": (1, Settings(fishing_prize_any_size=True), {}),
     "progressive_models": (1, Settings(), {"dev_strength_models": True}),
     "rupees": (1, Settings(shuffle=("Chest", "Gift", "Rupee"), songs="anywhere"), {}),
     "trade": (1, HeldTradeSettings(shuffle=("Chest", "Gift"), shuffle_trade_items="both", songs="anywhere"), {}),
@@ -579,6 +580,7 @@ _EVERY_RECIPE = _modules(
     "ocarina",
     "progressive_bonus",
     "richard_white_dog",
+    "rolling_goron",
     "saria_farewell",  # event-items Q2/D9: the bridge Saria's own actor, every seed
     "scene_handoff",
     "scrubs",
@@ -608,6 +610,7 @@ _OPT_IN = _modules(
 )
 WRITERS = {
     "defaults": _EVERY_RECIPE | _modules("text"),
+    "fishing": _EVERY_RECIPE | _modules("text", "fishing"),
     # Gift with Token or a floor kind runs the ocarina pickups' receipt in Dm_SY_Get (ocarina-song-drops-everywhere).
     "song_door": _EVERY_RECIPE | _modules("door", "gifts", "ocarina_pickup"),
     "broad": _EVERY_RECIPE | _OPT_IN | _modules("ocarina_pickup"),

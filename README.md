@@ -120,6 +120,11 @@ chest tracking on 4.0.0. Other in-logic routes and manual marks remain unplayed 
 Choose the kinds you want. The UI starts with Recommended; the generator's Defaults shuffle chests
 only. Some checks stay unchanged pending in-game tests; the evidence and limits are below.
 
+**Fishing prizes from any fish** is on in Recommended and off in Defaults. Keep a fish caught with the normal
+lure, then finish fishing for that age's first prize. Records, later rupee prizes and sinking-lure refusals stay
+as usual. Small-fish first prizes and the adult repeat were played on Longshot 4.1.0; the updated introductory
+wording is new. [Fishing setting and limits](docs/settings.md#fishing-prizes-from-any-fish).
+
 ## Status
 
 **Public test builds, not a finished randomizer.** Seeds are being played and the remake's access
@@ -154,6 +159,9 @@ Progressive Strength was also received at the Treasure Chest Game's first prize,
 New seeds keep the Fire Temple cell chests available after you finish the temple. Before then,
 talk to each freed Goron first; in older seed folders, do so before defeating Volvagia.
 [Fire Temple cell advice](docs/fire-temple-cells.md).
+
+In new seeds, enter Goron City from Death Mountain Trail as an adult and the Rolling Goron's scene
+starts on your first visit. No need to leave and come back. The city introduction waits for child Link.
 
 With Gift and Token shuffle (Token is off in both presets), played bottle, Double Defense, Echo Gem and gold-rupee
 rewards may also reach Skulltulas. With Gift shuffle, eight gift items may also be found in chests: Light Arrows,
@@ -193,13 +201,16 @@ on Longshot 4.0.0 (2026-12-08). Earlier Boomerang and Megaton Hammer appearances
 song appearances and the remaining interruption/payment cases are not played ([digging coverage](plans/rounds/r29-digging.md#played-results-on-the-shipped-flow)).
 On Longshot 4.1.0 with game version 1.1.1, the shuffled Boomerang rose without the Piece of Heart glow.
 
-With **Gifts and songs** on, **Medigoron, Granny and the Wasteland carpet seller** each sell one
-shuffled item once at their normal price, then return to normal sales. Granny refills an existing empty
+**Expensive merchants** follows **Gifts and songs** by default. You can also keep normal sales only
+or shuffle the first purchase from **Medigoron, Granny and the Wasteland carpet seller** even with
+gifts off. **Merchant prices** can lower each shuffled purchase to 50 rupees; normal sales never
+get the discount. After a shuffled purchase, Granny refills an existing empty
 bottle with Blue Potion for 100 rupees; the carpet seller sells Bombchus; Medigoron sells a
 replacement Knife only after it breaks. Granny's Blue Potion is replaced by **Rupees (5)** in
 the shuffled pool. Medigoron needs no wallet upgrade. Reach the carpet seller from the Fortress
 side with Hover Boots or Longshot, or the existing opt-in Wasteland crossing trick.
-In-game checks confirmed the purchases, saved returns and repeat sales on Longshot 3.2.0 (2026-11-27);
+The separate choices and discount haven't been confirmed in play. At usual prices with gifts on,
+players confirmed the purchases, saved returns and repeat sales on Longshot 3.2.0 (2026-11-27);
 the intact-Knife “come back if it breaks” line is not another purchase offer.
 On Longshot 4.1.0 with game version 1.1.1, Medigoron took 200 rupees from a full wallet, then the shuffled
 rupee reward paid out and the sale did not repeat. The carpet seller's equivalent full-stock purchase was not played.

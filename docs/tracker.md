@@ -307,8 +307,10 @@ not whether you hold the item, beat the boss or took its heart. This applies to 
 vanilla rewards from this version. If a reward you took still looks open, you can mark it
 yourself. These save records still need confirmation in play.
 
-**Merchants.** With Gift shuffle, Medigoron (**Medigoron's Blade**), Granny (**Granny's Blue Potion Sale**)
-and the Wasteland carpet seller (**Mirage Desert Carpet Merchant**) each sell one shuffled item once. The seed
+**Merchants.** Expensive merchants follow Gifts and songs unless you choose otherwise. When shuffled,
+Medigoron (**Medigoron's Blade**), Granny (**Granny's Blue Potion Sale**) and the Wasteland carpet seller
+(**Mirage Desert Carpet Merchant**) each sell one shuffled item once. Directions show the price for that
+purchase, including the optional 50-rupee price. The new choices haven't been confirmed in play. The seed
 saves its own record of that sale only when the purchase completes, and the tracker reads it, so these checks
 need no mark; declining leaves them open. Their later ordinary sales (Granny's Blue Potion refill, the carpet
 seller's Bombchus, Medigoron's replacement Knife) are not checks.

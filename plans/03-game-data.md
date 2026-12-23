@@ -3662,13 +3662,14 @@ event/quest continuation; it does not mean item ownership sets a quest.
 | `Get_StoneOfFire` | gift only while not past SariaMelodyPlay; boulder independently writes DungeonStart | Darunia's Joy can be skipped by early cavern opening | `DeathMountainTrail_Child_Prefab_ffa7` node8; `Get_StoneOfFire` Event39 → `Dm_Goron_0030` Event127 | D's child-strength route relies on the native source | a; confirmed missable check; approved source-once/forward-only native repair, not an added dance gate on the stone |
 | `Get_StoneOfFire` | BossBattle / EscapeDungeon / Complete | King Dodongo and Fire Stone continuation | Entry/defeat Event4/8; `Dm_SY_BancChange_EscapeDungeon` Event48/46; `Dm_DeathMtTrail_0025` Event26 | Native boss clear and fixed Fire Stone | a/b; no Saria-dance step prerequisite in this decoded chain |
 | `Get_StoneOfFire` | child mountain shutter uses Letter hand-over progress | Kakariko → Death Mountain | `KakarikoVillage_Child_OpenGate_Prefab_1fcc` / `_6b8b` | Letter remains native; no Open Kakariko patch | a/b; default source retained; unpaired `open_kakariko` override now refused |
-| `Get_StoneOfWater` | below Step03 AND rock-clear Bool false | Seven river-front player/navmesh air walls per age | `ZoraRiver_Common_08f0` | `can_blast_or_smash or 'Zora River Domain Arrival'` | a/b; paired Longshot block/open result confirmed by Kareem; native rock-state branch and Hammer damage verified; adult age alone is not a bypass |
+| `Get_StoneOfWater` | below Step03 AND rock-clear Bool false | Seven river-front player/navmesh air walls per age, separate from two physical rocks | `ZoraRiver_Common_08f0` | `here(can_blast_or_smash)` both ways | Adult paired play isolated the walls only. Shared rock removal inferred from matching actor records. |
 
-**River correction (cs14e; approved by Claude, 2026-11-13).** Kareem's paired
-Longshot controls, with saves verified by Claude: Water Ready /
-`Zorariver_BrokenRock_Broken=false` blocks the entire field-side passage;
-Step03 / false opens it. Both results persist after reload; both probe
-resources loaded, no crash, no visible rocks in either control.
+**River correction (2026-12-21).** The [13 November comparison](rounds/r14-steps.md#confirmed-mismatch-field-side-zora-river-entry)
+was contaminated for testing rocks: both rock death records were already set
+in all five staged and played saves, even though `Zorariver_BrokenRock_Broken`
+was forced false. Kareem's adult Longshot controls showed an invisible wall
+at Ready and open passage at Step03, also after reload. That isolates the
+walls **with both rocks already absent**, not a way past intact rocks.
 
 All seven walls share `Logic_Create = NOT(rock-broken OR Water==Step03 OR
 Water>Step03)`; `Logic_Delete` is an unconnected false default. Either
@@ -3681,12 +3682,20 @@ branch in play, not a separate rock-true/Hammer gameplay control.
 The source is the river-to-Domain arrival: `Dm_SY_BancChangeArrive` entry
 `Goto_ZoraDomain`, Event48 plays `Dm_Zora_0000`, then Event46 selects
 Event44/Step03 or Event45/Step03_Impa according to `Get_StoneOfWater_MeetImpa`.
-Both age entrance actors bind that hook. Persistent event
-`Zora River Domain Arrival` at `ZR Behind Waterfall` represents taking the
-free transition into the Domain, not merely owning Lullaby or reaching the
-river. Only the field-side edge changes; Lost Woods and reverse routes stay.
-Exact seven-node wiring, save values, affected checks, seed/fixture impact
-and failing-before/passing-after regressions are in the round file.
+Both age entrance actors bind that hook. It advances the quest, but neither
+rock's `ActorLogicDeathProcComplete` node (0/2) removes a rock on that step.
+In the 0.3.16 report Kareem described standing rocks and an invisible wall
+extending into the water, with no ordinary route around. Whether the walls
+were still up after the Domain visit was not established.
+
+`ZoraRiver_Child_Static` and `ZoraRiver_Adult_Static` place the same rocks,
+Hashes `15114269249738800955` and `6669732312980766026`, without Presence
+conditions. `WallCrack` uses `ActorGameDataSetting/NoRespawn`. We infer a
+break persists across ages. Each direction uses `here(can_blast_or_smash)`:
+an age able to reach that side has to be able to break the rocks there.
+The two exits were the only consumers of the Domain-arrival event, now removed.
+No change to the Lost Woods dive or Domain exits. Shared removal across
+ages has not been confirmed in play.
 
 **Epona correction (cs14e; approved by Claude, 2026-11-13).** The child source
 event uses Song from Malon's existing instrument/day/Talon-wake route; it does
