@@ -293,6 +293,23 @@ def test_gifts_whose_shape_is_not_played_exclude_every_chain():
     )
 
 
+def test_a_gift_type_location_the_gift_step_does_not_write_excludes_every_chain():
+    """A trade source is shuffled but written by the trade writers, which pick no tier: no shape, so no chain."""
+    spec = {
+        "locations": {
+            "Played Gift": {"type": "NPC"},
+            "Trade Source": {"type": "NPC"},
+            "Trade Scene": {"type": "Cutscene", "excluded_items": ("Boomerang",)},
+            "Some Chest": {"type": "Chest"},
+        }
+    }
+    out = gifts.restrict_progressive(spec, {"Played Gift": ("A:Give",)}, admitted={"A:Give": "played"})
+    assert "excluded_items" not in out["locations"]["Played Gift"]
+    assert out["locations"]["Trade Source"]["excluded_items"] == tuple(CHAINS)
+    assert out["locations"]["Trade Scene"]["excluded_items"] == ("Boomerang", *CHAINS)
+    assert out["locations"]["Some Chest"] == {"type": "Chest"}
+
+
 def test_a_gift_shape_is_admitted_only_with_its_played_row():
     """W72 (BBender): one played gift admits its shape; the seven played ones, each citing its run and row."""
     from clawshot.settings import CATALOG

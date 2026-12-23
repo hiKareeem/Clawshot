@@ -1751,12 +1751,16 @@ def restrict_progressive(
 ) -> dict[str, Any]:
     """Keep every progressive chain out of the gifts whose way of giving has no played row (W29): ``shapes`` is
     check -> the shapes of its steps (``progressive_gift.shape``), ``admitted`` the played ones with their evidence
-    (default: ``data/settings.toml`` ``[progressive_gifts] shapes``)."""
+    (default: ``data/settings.toml`` ``[progressive_gifts] shapes``). A location of a gift type with no entry in
+    ``shapes`` is one the gift step does not write (a trade source, which the trade writers change and which picks no
+    tier): it takes no chain either."""
     admitted = CATALOG["progressive_gifts"]["shapes"] if admitted is None else admitted
     locations = dict(spec["locations"])
-    for name, found in shapes.items():
-        if name in locations and not all(one in admitted for one in found):
-            info = locations[name]
+    for name, info in spec["locations"].items():
+        if info.get("type") not in GIFT_TYPES:
+            continue
+        found = shapes.get(name)
+        if found is None or not all(one in admitted for one in found):
             excluded = tuple(dict.fromkeys((*info.get("excluded_items", ()), *progressive.CHAINS)))
             locations[name] = {**info, "excluded_items": excluded}
     return {**spec, "locations": locations}
@@ -1949,8 +1953,9 @@ def seed_setup(
 
     spec = restrict_spec(spec, shuffled, check_steps(census, definitions))
     if set(spec.get("native_progressive", {}).get("destinations", ())) & set(GIFT_TYPES):
-        # Copies may go to gifts: only to those whose way of giving is played (W29).
-        spec = restrict_progressive(spec, gift_shapes(romfs, check_steps(census, definitions), shuffled, files))
+        # Copies may go to gifts: only to those the gift step writes and whose way of giving is played (W29).
+        written = [name for name in shuffled if name not in trade_checks]
+        spec = restrict_progressive(spec, gift_shapes(romfs, check_steps(census, definitions), written, files))
     return spec, settings, step
 
 
