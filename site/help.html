@@ -39,9 +39,12 @@
 <section id="known">
 <h2>Known issues</h2>
 <p id="release-baseline">
-<strong>Known issues as of Clawshot 0.3.16.</strong> See the <a href="https://github.com/hiKareeem/Clawshot/releases/latest">latest release notes</a> for changes and additional cautions. Updating the app does not repair an existing seed.</p>
+<strong>Known issues as of Clawshot 0.3.17.</strong> See the <a href="https://github.com/hiKareeem/Clawshot/releases/latest">latest release notes</a> for changes and additional cautions. Updating the app does not repair an existing seed.</p>
 <h3 id="seed-version">Reusing an older seed’s settings</h3>
-<p>Compared with 0.3.15, <strong>Defaults</strong> and <strong>Recommended</strong> kept every item in place in all 100 compared seeds, with dungeon entrances off and on. With broader settings, items moved in 7 of 400 seeds with dungeon entrances off and 5 of 200 with them on. Nothing became newly reachable or unreachable, and no seed was refused.</p>
+<p>Compared with 0.3.16, <strong>Defaults</strong> and <strong>Recommended</strong> kept every item placement in all 50 seeds each, with dungeon entrances off and on.</p>
+<p>With entrances off, the broader-settings recipe moved items in 26 of 200 seeds and the quality-of-life recipe in 32 of 200. With paired dungeon entrances, the broader recipe moved items in 29 of 200.</p>
+<p>All these placement changes come from the River rock rule, which can put the path in logic earlier or later. No checks entered or left logic, and every compared seed generated successfully.</p>
+<p>The game changes apply to newly made seeds; older seed folders keep their old behaviour.</p>
 <p>The spoiler’s collection groups and the play note’s sphere numbers can differ even when items stay put. They are not a required play order.</p>
 <p><strong>Apply</strong> and <strong>Enter a shared seed</strong> need the same Clawshot version as the string. To bring over just your choices, select <strong>Use these settings in this version</strong>. To recreate an older seed, use the version that made it. Keep an existing seed’s original files and saves together; do not replace its mod with newly generated output.</p>
 <h3 id="market-prelude">Prelude into town with the drawbridge up</h3>
@@ -50,8 +53,8 @@
 <h3 id="fire-temple-cells">Fire Temple cell chests</h3>
 <p>In a new seed, the Goron-cell chests stay available after you finish the temple and the Gorons have left. Before then, talk to each freed Goron first, as usual. In seed folders made before 0.3.16, free every Goron and open the cell chests before defeating Volvagia.</p>
 <p>The new access was tried from saves before and after the temple’s ending, not through a full boss fight. Not every cell has been tried after the boss.</p>
-<h3 id="longshot-42">Longshot 4.2</h3>
-<p>Longshot 4.2 came out after Clawshot 0.3.15. This release was checked on 4.1.0 and has not been tried on 4.2 yet.</p>
+<h3 id="longshot-42">Longshot versions</h3>
+<p>Seven short checks ran on Windows, Longshot 4.3.1 and game 1.1.1, from prepared, edited saves. A whole seed on 4.3.1 has not been played, and 4.2 has not been tried.</p>
 <h3 id="fishing">Fishing prizes from any fish</h3>
 <p>This option is on in Recommended and off in Defaults. Keep a normal-lure fish, then finish fishing for that age’s first prize. Sinking-lure catches do not qualify. Records, the record board, loaches and later rupee prizes keep their usual rules. The new first-prize instructions are English only; other languages can still ask for the original size.</p>
 <p>Small catches at both ages and adult repeat rewards were played on Longshot 4.1.0. The record sizes stayed the same. The child repeat and reloading were not confirmed. The new English intro has not been tried in game. <a href="shuffle.html#world">Choose the fishing setting</a>. <a href="https://github.com/hiKareeem/Clawshot/blob/main/docs/settings.md#fishing-prizes-from-any-fish">Guide and play limits</a>.</p>
@@ -77,7 +80,8 @@
 <h3 id="first-start">Windows first start</h3>
 <p>Clawshot now briefly retries putting uv in place after a successful download, without downloading another copy. This retry has not been tried by a player. If Windows still cannot install uv, follow the instructions shown in the terminal.</p>
 <h3 id="runtime">Longshot</h3>
-<p>Longshot 4.0.0 and 4.1.0 have been used with Clawshot’s Play. Every Play follows your current launcher profile’s runtime version, or its default when none is named, even for a seed started on another 4.x version. It does not switch to another built version for you.</p>
+<p>Longshot 4.0.0 and 4.1.0 have been used with Clawshot’s Play. The <a href="#longshot-42">separate 4.3.1 checks</a> do not establish a whole-seed playthrough or every Play workflow.</p>
+<p>Every Play follows your current launcher profile’s runtime version, or its default when none is named, even for a seed started on another 4.x version. It does not switch to another built version for you.</p>
 <p>Seeds need Longshot’s plain game copy. A launcher profile with code mods (such as the speedrun timer) gets its own separate copy, which Clawshot does not use. If Play says the version is not built yet: in the Longshot Launcher, make a profile with no mods, choose that Longshot version for it, press Play once and close the game, then keep that profile selected. Seeds never use your launcher profile’s mods.</p>
 <p>If Detect names an unexpected folder or version, keep its message and report it rather than switching builds to get past it. Linux detection has been tried with sample folders keeping versions and profiles beside or inside <code>launcher</code>, but the game was not started there. Other actual launcher layouts and manual-loading routes have not all been tried by the maintainers.</p>
 <h3 id="owl-limits">Later owl skips</h3>
@@ -146,7 +150,7 @@
 </details>
 <details>
 <summary>A shared settings string will not load</summary>
-<p>Use the whole string, from the exact Clawshot version that made it. On Discord use Copy for Discord or wrap it in single backticks; otherwise formatting can drop underscores. To reuse choices in a new version, choose Use these settings in this version and review its report. That makes a new recipe, not the original seed.</p>
+<p>Use the whole string, from the exact Clawshot version that made it. On Discord use Copy for Discord or wrap it in single backticks; otherwise formatting can drop underscores. To reuse choices in a new version, choose Use these settings in this version and review its report. Reusing choices does not guarantee the original item placements; <a href="#seed-version">read the comparison and version advice</a>.</p>
 </details>
 <details>
 <summary>The tracker missed my pickup</summary>
