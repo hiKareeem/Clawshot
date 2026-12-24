@@ -27,6 +27,7 @@ from clawshot.formats.msbt import Part
 from clawshot.patch import big_poes, fishing, talon, text
 from clawshot.patch.plan import PatchError
 from clawshot.patch.write import FileChanges
+from clawshot.progressive import CHAINS
 from clawshot.world import merchants
 
 MARKS_TOML = Path(__file__).with_name("event_marks.toml")
@@ -313,7 +314,8 @@ def archive_transform(language: str, swaps: Swaps, *, fishing_prize_any_size: bo
         for (file, label), pairs in sorted(swaps.items()):
             if file not in files or label not in (messages := msbt.read(files[file]).messages):
                 raise PatchError(f"{file}:{label}: no such message in {language}")
-            given = [(line, text.item_name(pouch, key)) for line, key in pairs]
+            # Like hints, name a family in English. The actual tier is unknown until the grant runs.
+            given = [(line, [key] if key in CHAINS else text.item_name(pouch, key)) for line, key in pairs]
             edited = edit_line(language, messages[label], given)
             if edited is not None:
                 edits.setdefault(file, {})[label] = edited
@@ -347,7 +349,7 @@ def moved_lines(
     *,
     location_actors: Mapping[str, str] | None = None,
 ) -> dict[Message, list[tuple[Line, str]]]:
-    """Message -> (line, given actor) for the lines of checks whose placed item is not their vanilla one
+    """Message -> (line, given actor or progressive family) for checks not giving their vanilla item
     (``actor``: native logic item -> grant actor; ``location_actors``: seed-local custom grant actors by check).
     :data:`REPEAT_SALES` and :data:`WRITTEN_ELSEWHERE` keep their native text."""
     out: dict[Message, list[tuple[Line, str]]] = {}
@@ -355,7 +357,7 @@ def moved_lines(
         item = placements.get(line.check)
         if item is None or item == vanilla.get(line.check) or line.check in REPEAT_SALES | WRITTEN_ELSEWHERE:
             continue
-        given = (location_actors or {}).get(line.check) or actor(item)
+        given = (location_actors or {}).get(line.check) or (item if item in CHAINS else actor(item))
         out.setdefault((line.file, line.label), []).append((line, given))
     return out
 
@@ -416,7 +418,8 @@ def changes(
         return {}
     romfs = Path(romfs)
     dicts = zsdic.Dictionaries.from_romfs(romfs)
-    keys = {a: _text_key(romfs, a, dicts) for a in sorted({a for pairs in moved.values() for _, a in pairs})}
+    given = {a for pairs in moved.values() for _, a in pairs}
+    keys = {a: a if a in CHAINS else _text_key(romfs, a, dicts) for a in sorted(given)}
     swaps = {message: [(line, keys[a]) for line, a in pairs] for message, pairs in sorted(moved.items())}
     present = set(text.languages(romfs))
     marked = {language for pairs in swaps.values() for line, _ in pairs for language in line.marks}

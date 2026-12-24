@@ -7,7 +7,8 @@ import pytest
 from test_event_lines import BOWLING_PRIZE
 
 from clawshot.formats import msbt, sarc, zsdic
-from clawshot.patch import event_lines, text
+from clawshot.patch import event_lines, gifts, text
+from clawshot.progressive import CHAINS
 
 pytestmark = pytest.mark.dump
 
@@ -42,6 +43,24 @@ def test_dump_every_mark_resolves_its_fingerprint_matches_and_its_slice_is_not_e
                 if start + length > len(raw) or not raw[start : start + length].strip()
             ]
     assert problems == []
+
+
+def test_progressive_dialogue_names_both_bowling_prizes_and_anju_in_every_marked_language(romfs):
+    prizes = {gifts.BOWLING_FIRST: "Progressive Hookshot", gifts.BOWLING_SECOND: "Progressive Wallet"}
+    placements = {**prizes, "Kak Anju as Child": "Progressive Scale"}
+    moved = event_lines.moved_lines(event_lines.load(), placements, {}, lambda item: CHAINS[item][0].actor)
+    transforms = event_lines.changes(romfs, moved)
+    seen = set()
+    for language, data in _archives(romfs).items():
+        after = sarc.read(transforms[text.archive_path(language)](data))
+        assert after[text.POUCH_TEXT] == sarc.read(data)[text.POUCH_TEXT]
+        for (file, label), pairs in moved.items():
+            for line, _ in pairs:
+                if language in line.marks:
+                    rendered = event_lines.raw_text(msbt.read(after[file]).messages[label])
+                    assert placements[line.check] in rendered, (language, label, rendered)
+                    seen.add(line.check)
+    assert seen == placements.keys()
 
 
 def test_dump_with_every_check_moved_each_marked_line_names_the_given_item_and_nothing_else_changes(romfs):
