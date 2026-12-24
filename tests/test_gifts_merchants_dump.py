@@ -9,8 +9,10 @@ from clawshot.census.gifts import FLOW_VERSIONS, flow_files, reachable, scan_gif
 from clawshot.census.scan import read_romfs_byml
 from clawshot.formats import evfl, msbt, sarc, zsdic
 from clawshot.generate import Settings, prepare
+from clawshot.generate.fill import allowed
 from clawshot.patch import gifts, items, make_seed, merchant_prices, text
-from clawshot.world import load_spec
+from clawshot.progressive import CHAINS
+from clawshot.world import load_spec, merchants
 
 pytestmark = pytest.mark.dump
 
@@ -55,6 +57,9 @@ def test_merchants_without_other_gifts_price_only_the_first_branch(romfs, mercha
     spec, settings, step = gifts.seed_setup(romfs, load_spec(), choices)
     _, world = prepare(spec, settings)
     changes = step({name: loc.vanilla for name, loc in world.locations.items()})
+    assert step.sales == merchants.PRICES.keys()
+    assert all(set(CHAINS) <= set(world.locations[name].excluded_items) for name in step.sales)
+    assert all(not allowed(world, settings, name, chain) for name in step.sales for chain in CHAINS)
     assert "Chest" in settings.item_location_types["Bombchus (10)"]
     assert "Chest" not in settings.item_location_types["Giants Knife"]
     assert gifts.SHOPKEEPER_CHECK not in world.locations
