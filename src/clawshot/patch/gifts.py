@@ -26,7 +26,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any
 
-from clawshot import progressive
+from clawshot import progressive, starting
 from clawshot.census import definitions as census_definitions
 from clawshot.census import event_items
 from clawshot.census.definitions import Definition
@@ -1751,6 +1751,17 @@ def restrict_spec(
     return {**spec, "locations": locations}
 
 
+def held_progressive_scenes(settings: Settings) -> set[str]:
+    """A location needs every reachable presentation. Stock at start, not lesson logic, rules out the bypass."""
+    arms = {"moat_display"}
+    if not starting.ocarina(settings.starting_items):
+        arms.add("no_ocarina")
+    if settings.skip_zelda_courtyard and settings.shuffle_trade_items not in ("child", "both"):
+        arms.add("courtyard")
+    pending = CATALOG["progressive_gifts"]["held_scenes"]
+    return {name for name, holds in pending.items() if not arms.isdisjoint(holds)}
+
+
 def restrict_progressive(
     spec: Mapping[str, Any], shapes: Mapping[str, Sequence[str]], admitted: Mapping[str, str] | None = None
 ) -> dict[str, Any]:
@@ -1997,7 +2008,8 @@ def seed_setup(
         spec = restrict_spec(spec, shuffled, check_steps(census, definitions))
     if set(spec.get("native_progressive", {}).get("destinations", ())) & set(GIFT_TYPES):
         # Copies may go to gifts: only to those the gift step writes and whose way of giving is played (W29).
-        written = [name for name in shuffled if name not in trade_checks]
+        held_scenes = held_progressive_scenes(settings)
+        written = [name for name in shuffled if name not in trade_checks and name not in held_scenes]
         spec = restrict_progressive(spec, gift_shapes(romfs, check_steps(census, definitions), written, files))
     return spec, settings, GiftStep(gift_step if sellers_only else step, sales, settings.merchant_prices)
 

@@ -509,10 +509,11 @@ one, so the fill never places a copy there.
   a Goron Bracelet, a small Bomb Bag and so on), and so is the model Link holds up; the text and
   the item received are the next tier. In a seed with a copy at a floor pickup, every floor
   pickup's get starts three frames later (no pause was noticed in play).
-- **Gifts.** A gift can hold a copy only where its way of handing over the item has been played:
-  25 of the 62 shuffled gifts today (for example Anju, Malon's and Impa's songs, the Lost Woods
-  target, the item from the castle moat, the Hyrule Castle Great Fairy, the man on the Kakariko
-  roof). The other gifts never receive a copy.
+- **Gifts.** With gifts shuffled and no starting ocarina, 14 of the 62 gifts can hold a copy.
+  Examples include Anju, the Lost Woods target, the Hyrule Castle Great Fairy and the man on
+  the Kakariko roof. Starting with either ocarina also allows ten lessons if songs can go
+  anywhere, except Impa's when the courtyard is skipped. The castle moat item stays out.
+  Some gifts are included because another gift gives its reward in the same way.
 
 Played on Longshot 4.1.0 (2026-12-21 and 22, on the 0.3.12 code): every family at a rupee spot, including
 two copies one after the other and the first tier with nothing owned; copies at heart pieces and

@@ -149,6 +149,21 @@ source = "Kareem via Claude, Longshot 3.2.0, 2026-11-25 R22 gallery07/08: both o
 # "<shape>" = "<who played which row, build, date, record>". One played gift admits every gift of its shape (W72,
 # BBender 2026-12-21); a shape without a played gift stays closed: 7 of the 29 shapes are played, 25 of the 62
 # shuffled gifts. The record of every row: plans/world-pickups.md, "Played: phase 5".
+# A played hand-over does not cover a replacement scene or a later, separate window.
+# Remove only the arm covered by a new play. Both Windmill callers use the same reward.
+[progressive_gifts.held_scenes]
+"Sheik in Forest" = ["no_ocarina"]
+"Sheik in Crater" = ["no_ocarina"]
+"Sheik in Kakariko" = ["no_ocarina"]
+"Sheik at Temple" = ["no_ocarina"]
+"Sheik at Colossus" = ["no_ocarina"]
+"Song from Impa" = ["no_ocarina", "courtyard"]
+"Song from Malon" = ["no_ocarina"]
+"Song from Saria" = ["no_ocarina"]
+"Song from Royal Familys Tomb" = ["no_ocarina"]
+"Song from Windmill" = ["no_ocarina"]
+"HF Ocarina of Time Item" = ["no_ocarina", "moat_display"]
+
 [progressive_gifts.shapes]
 "NpcCommon:NpcCommon_HandOver_NpcToPlayer_NoDisplay" = "BBender, Longshot 4.1.0, build 1.1.1: Kak Anju as Child, Progressive Wallet gave the Adult's Wallet (run wp40d1 row D1, 2026-12-21, and run wp43j row J3, 2026-12-22), shown and granted the same, IsGet read from the save"
 "GetPouchContent:GetPouchContentByActorName+query" = "BBender, Longshot 4.1.0, build 1.1.1, 2026-12-21: Song from Malon, Progressive Scale gave the Silver Scale, her scene ended as usual (run wp40b row B5), IsGet read from the save"

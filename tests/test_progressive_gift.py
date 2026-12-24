@@ -9,11 +9,14 @@ from itertools import combinations
 
 import pytest
 
-from clawshot.census.gifts import DIRECT, Gift
-from clawshot.formats import evfl
+from clawshot.census.gifts import DIRECT, EVENT_SETTING, FLOW_VERSIONS, Gift
+from clawshot.formats import byml, evfl, zsdic
+from clawshot.generate import Settings, prepare
+from clawshot.generate.fill import allowed, shuffled_locations
 from clawshot.patch import gifts, progressive_gift
 from clawshot.patch.plan import PatchError
 from clawshot.progressive import CHAINS, next_tier
+from clawshot.world import load_spec, merchants
 
 CALLEE, SOURCE = "NpcCommon", "Npc_Test"
 HANDOVER = "NpcCommon_HandOver"
@@ -310,10 +313,82 @@ def test_a_gift_type_location_the_gift_step_does_not_write_excludes_every_chain(
     assert out["locations"]["Some Chest"] == {"type": "Chest"}
 
 
+def test_seller_only_keeps_other_gifts_intact_but_screens_the_shuffled_purchase(tmp_path, zsdic_pack):
+    # Only Granny is moving. Her bottle sale is not a played progressive handover.
+    spec = load_spec()
+    for name in merchants.PRICES.keys() - {merchants.GRANNY}:
+        spec["locations"][name]["keep_vanilla"] = "native sale"
+    codec = zsdic.Dictionaries.from_pack(zsdic_pack)
+
+    def store(path, data):
+        target = tmp_path / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(codec.compress(path, data))
+
+    (tmp_path / "Pack").mkdir()
+    (tmp_path / zsdic.PACK_PATH).write_bytes(zsdic_pack)
+    store(FLOW_VERSIONS, byml.write({"Versions": {}}))
+    store(EVENT_SETTING, byml.write([]))
+    store(gifts.GAME_DATA_LIST, byml.write({"Data": {"Bool64bitKey": []}}))
+    store("Banc/Test/Test_Static.bcett.byml.zs", byml.write({"Actors": []}))
+    sale = evfl.SubFlowEvent(
+        "Event12",
+        "Dm_SY_GetInEvent",
+        "GetInEventInBottle_BlueBottleShop",
+        params={"ActorName": "Item_Bottle_BluePotion"},
+    )
+    flow = "Npc_Hylia_053_Adult"
+    chart = evfl.Flowchart(flow, [], [sale], [evfl.EntryPoint("Buy_BluePotion", 0, [0])])
+    store(f"Event/EventFlow/{flow}.bfevfl.zs", evfl.write(evfl.EventFlowFile(flow, flowchart=chart)))
+
+    choices = Settings(expensive_merchants="shuffle", merchant_prices="affordable")
+    screened, settings, step = gifts.seed_setup(tmp_path, spec, choices)
+    effective, world = prepare(screened, settings)
+    assert step.sales == {merchants.GRANNY} and step.prices == "affordable"
+    assert merchants.GRANNY in shuffled_locations(world, effective)
+    assert allowed(world, effective, merchants.GRANNY, "Rupees (5)")
+    assert set(CHAINS) <= set(world.locations[merchants.GRANNY].excluded_items)
+    assert all(not allowed(world, effective, merchants.GRANNY, chain) for chain in CHAINS)
+    assert world.locations["Kak Anju as Child"].keep_vanilla is None
+
+
+@pytest.mark.parametrize("ocarina", ["Fairy Ocarina", "Ocarina of Time"])
+def test_progressive_scene_holds_follow_stock_and_effective_courtyard_skip(ocarina):
+    from clawshot.patch import scene_handoff
+
+    moat, impa = "HF Ocarina of Time Item", "Song from Impa"
+    lessons = {
+        scene.check
+        for scene in scene_handoff.load()
+        if scene.condition == "no_ocarina" and scene.name not in {"time", "water"}
+    }
+    assert gifts.held_progressive_scenes(Settings()) == lessons | {moat}
+    started = {"starting_items": (ocarina,)}
+    assert gifts.held_progressive_scenes(Settings(**started, skip_zelda_courtyard=False)) == {moat}
+    assert gifts.held_progressive_scenes(Settings(**started, skip_zelda_courtyard=True)) == {moat, impa}
+    choices = Settings(**started, skip_zelda_courtyard=True, shuffle_trade_items="child", shuffle=("Chest", "Gift"))
+    assert gifts.held_progressive_scenes(choices) == {moat}
+
+
+@pytest.mark.dump
+def test_real_gift_fill_keeps_the_unplayed_scenes_out_of_all_chains(romfs):
+    choices = Settings(shuffle=("Chest", "Gift"), songs="anywhere")
+    spec, settings, _ = gifts.seed_setup(romfs, load_spec(), choices)
+    effective, world = prepare(spec, settings)
+    admitted = {
+        name
+        for name in shuffled_locations(world, effective)
+        if world.locations[name].type in gifts.GIFT_TYPES
+        and any(allowed(world, effective, name, family) for family in CHAINS)
+    }
+    assert not admitted.intersection(gifts.held_progressive_scenes(effective))
+    assert len(admitted) == 14, sorted(admitted)
+    assert {"Kak Anju as Child", "Kak Man on Roof", "HC Great Fairy Reward", "LW Target in Woods"} <= admitted
+
+
 def test_a_gift_shape_is_admitted_only_with_its_played_row():
     """W72 (BBender): one played gift admits its shape; the seven played ones, each citing its run and row."""
     from clawshot.settings import CATALOG
-    from clawshot.world.load import load_spec
 
     shapes = CATALOG["progressive_gifts"]["shapes"]
     assert set(shapes) == {
@@ -336,9 +411,8 @@ def test_a_gift_shape_is_admitted_only_with_its_played_row():
 
 def _dump_outcomes(romfs):
     """Shape -> ([steps that compile], {refusal: [steps]}) over every gift step of the dump with a literal item."""
-    from clawshot.census.gifts import FLOW_VERSIONS, flow_files, scan_gifts
+    from clawshot.census.gifts import flow_files, scan_gifts
     from clawshot.census.scan import read_romfs_byml
-    from clawshot.formats import zsdic
 
     dicts = zsdic.Dictionaries.from_romfs(romfs)
     versions = {str(k): str(v) for k, v in read_romfs_byml(romfs, dicts, FLOW_VERSIONS)["Versions"].items()}
