@@ -509,14 +509,17 @@ one, so the fill never places a copy there.
   a Goron Bracelet, a small Bomb Bag and so on), and so is the model Link holds up; the text and
   the item received are the next tier. In a seed with a copy at a floor pickup, every floor
   pickup's get starts three frames later (no pause was noticed in play).
-- **Gifts.** With gifts shuffled and no starting ocarina, 14 of the 62 gifts can hold a copy.
+- **Gifts.** With gifts shuffled and no starting ocarina, 13 of the 62 gifts can hold a copy.
   Examples include Anju, the Lost Woods target, the Hyrule Castle Great Fairy and the man on
-  the Kakariko roof. Starting with either ocarina also allows ten lessons if songs can go
-  anywhere, except Impa's when the courtyard is skipped. The castle moat item stays out.
-  Some gifts are included because another gift gives its reward in the same way.
+  the Kakariko roof. Starting with either ocarina and allowing songs anywhere brings the
+  total to 23, or 22 when the courtyard skip actually runs and Impa's lesson stays out. The castle moat
+  item and the lost dog reward stay out regardless of starting items. Some gifts are included
+  because another gift gives its reward in the same way.
 
-Played on Longshot 4.1.0 (2026-12-21 and 22, on the 0.3.12 code): all eight families at rupee
-spots, four at loose heart pieces, three at boss hearts and seven ways of giving a gift.
+On Longshot 4.1.0 (2026-12-21 and 22, on the 0.3.12 code), one player tried all eight families at rupee
+spots, four at loose heart pieces and three at boss hearts.
+He tried seven different gifts. His notes don’t establish whether he had an ocarina for Malon, Impa or the moat, so we don’t know which scene ran.
+The Light Arrows cutscene is included by analogy with Impa’s normal handover, not a direct test.
 Some families were collected repeatedly at rupee spots. Two successive copies at boss hearts
 weren't tested. Not every family was played at every kind
 ([record](../plans/world-pickups.md)).
@@ -530,7 +533,7 @@ A native reward never downgrades: where the native grant would not keep a higher
 skipped when that tier or a higher one is already owned.
 
 **Child-strength exception.** Logic requires Darunia's native Bracelet route: his door, Zelda's
-Lullaby and Saria's Song. That gift adds no copy tier; all three strength copies remain in chests
+Lullaby and Saria's Song. That gift adds no copy tier; all three strength copies remain in the pool
 and adult strength stays copy-only. An early copy Bracelet physically works out of logic, but
 logic never relies on it for child strength. Darunia stays unshuffled even with free time travel.
 
@@ -714,7 +717,8 @@ Both chest ocarinas work and show their model in small and big chests. Gift shuf
 gift kinds in effective settings, always includes the ocarina get model, even without Chest shuffle or when
 neither instrument lands at a display hand-over. This settings-based build rule is reported in the spoiler's
 `patch.steps`; uncovered ocarina placements and unavailable model inputs are refused.
-This does not relax the whole-game progressive pool's separate requirement to shuffle Chest checks.
+The progressive pool needs enough eligible checks and filler, not necessarily chests. Gold Skulltula
+shuffle still requires shuffled chests.
 Small and big chests were tested in play on Longshot v3.1.1
 (2026-11-22, [chest ocarina record](../plans/chest-ocarina-model.md)). A second player
 played small chests in both orders on Longshot 3.0.0 (2026-11-23): the Ocarina of Time stayed the equipped
@@ -1040,6 +1044,8 @@ the scene for Zelda’s Letter with child trade off, and played instruments (Sar
 Sheik's harp, Link's ocarina in song lessons) keep their models. Whatever the setting, Saria's bridge
 farewell shows a single ocarina; the unmodified game draws a second
 one there before Gohma.
+
+For upgrades, hints and marked dialogue use the English family name (such as “Progressive Hookshot”) in all 16 languages; the get window names the exact upgrade in your language.
 
 Whatever the setting, these texts name the given item when a check is shuffled and gives another item: the get window
 and the Zelda's Notes target of Saria's farewell and the moat, the Deku Tree's farewell and the Key Items screen after
@@ -1478,9 +1484,10 @@ does not re-award a chest already opened in an existing save.
 
 Every physical copy of a destination must support its source-bound opening. The Hyrule Field
 heart-piece chest, which a fairy note's scene opens, can hold off-dungeon keys, maps and compasses.
-A small key and a boss key were played there on Longshot 4.1.0 (2026-12-21, on the 0.3.12 code);
-maps and compasses use the same steps as the boss key but weren't played. The progressive chest
-reward has changed since that test, so this chest cannot hold progressive copies.
+One player tried keys there on Longshot 4.1.0 (2026-12-21, on the 0.3.12 code).
+He saw the Training Ground small key. The second save showed the Fire Temple boss key, but his report repeated the first check’s label.
+Maps, compasses and Fortress key credit are by analogy. The progressive chest reward has changed
+since that test, so this chest cannot hold progressive copies.
 
 A key found outside its dungeon names that dungeon in both pickup messages — for example
 "Small Key (Forest Temple)" and the caption "Opens one locked door." / "Dungeon: Forest Temple" —
