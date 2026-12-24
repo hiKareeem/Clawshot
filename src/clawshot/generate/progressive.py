@@ -73,6 +73,12 @@ def _check_chains(spec: Mapping[str, Any], native: Mapping[str, Any]) -> None:
             raise WorldError(f"[native_progressive]: {family}: first must be {str(first).lower()}, as the grant is")
 
 
+def _destinations(world: World, settings: Settings) -> tuple[str, ...]:
+    if settings.songs == "anywhere":
+        return world.progressive_destinations
+    return tuple(kind for kind in world.progressive_destinations if kind != "Song")
+
+
 def restrict_settings(world: World, settings: Settings) -> Settings:
     """``settings`` with each raw progressive copy held to the world's shuffled destination kinds, within any
     holding the settings already give it: the type-held fill stage places copies, and no stage, swap or filler can
@@ -81,9 +87,9 @@ def restrict_settings(world: World, settings: Settings) -> Settings:
         return settings
     held = dict(settings.item_location_types)
     # These holds are serialized into the spoiler and the app's recipe. Don't publish dormant destinations.
-    # Leave the no-destination diagnosis to normalize_pool (including its Token-specific explanation).
-    active = tuple(kind for kind in world.progressive_destinations if kind in settings.shuffle)
-    destinations = active or world.progressive_destinations
+    # Leave the no-destination diagnosis to normalize_pool. Exclusive lessons must not get a chain hold.
+    eligible = _destinations(world, settings)
+    destinations = tuple(kind for kind in eligible if kind in settings.shuffle) or eligible
     for item in world.progressive:
         given = held.get(item)
         kinds = tuple(kind for kind in destinations if given is None or kind in given)
@@ -115,11 +121,10 @@ def normalize_pool(world: World, settings: Settings, vanilla: Mapping[str, str] 
     chains = [family for family in world.progressive if family in given]
     if not chains:
         return {}
-    destinations = world.progressive_destinations
+    destinations = _destinations(world, settings)
     if not set(destinations) & set(settings.shuffle):
-        context = "Token shuffle requires shuffled Chest checks: " if "Token" in settings.shuffle else ""
         raise FillError(
-            f"{context}progressive items ({', '.join(chains)}) go only to {list(destinations)} checks, "
+            f"progressive items ({', '.join(chains)}) go only to {list(destinations)} checks, "
             f"so the seed must shuffle them; shuffle is {list(settings.shuffle)}"
         )
     shuffled = shuffled_locations(world, settings)

@@ -313,7 +313,7 @@ def test_restrict_settings_holds_copies_to_the_destination_kinds(native_world):
     destinations = native_world.progressive_destinations
     # world-pickups phase 5: the floor kinds and the gift types beside chests; never a shop, scrub or Skulltula
     assert destinations == ("Chest", "Rupee", "Freestanding", "BossHeart", "NPC", "Song", "Cutscene", "Boss")
-    held = restrict_settings(native_world, Settings(shuffle=destinations)).item_location_types
+    held = restrict_settings(native_world, Settings(shuffle=destinations, songs="anywhere")).item_location_types
     assert {item: held[item] for item in CHAINS} == dict.fromkeys(CHAINS, tuple(sorted(destinations)))
     narrowed = restrict_settings(native_world, Settings(item_location_types={"Progressive Scale": ["Chest", "Shop"]}))
     assert narrowed.item_location_types["Progressive Scale"] == ("Chest",)

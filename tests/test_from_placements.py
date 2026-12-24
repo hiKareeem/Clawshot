@@ -8,7 +8,7 @@ from test_generate import chest, dungeon_world
 from test_world_tiers import BYPASS, strength_spec
 
 from clawshot.generate import FillError, Settings, from_placements, generate, prepare, spoiler, tokens
-from clawshot.generate.fill import shuffled_locations
+from clawshot.generate.fill import allowed, shuffled_locations
 from clawshot.generate.tokens import SOURCE_TYPE
 from clawshot.patch import gifts, make_seed
 from clawshot.patch.plan import PatchError
@@ -115,6 +115,33 @@ def test_unrelated_patch_step_cannot_authorize_raw_gift_destinations(tmp_path, k
     placements[gift] = "Progressive Hookshot"
     with pytest.raises(PatchError, match="gifts.seed_setup"):
         make_seed(tmp_path, 1, settings, spec, placements=placements, extra_steps=[lambda _: gifts.skull_kid_changes()])
+
+
+@pytest.mark.parametrize("starter", ["Fairy Ocarina", "Ocarina of Time"])
+@pytest.mark.parametrize("songs,skip", [("song", False), ("anywhere", False), ("anywhere", True)])
+def test_external_chains_respect_reserved_lessons_and_the_courtyard(starter, songs, skip):
+    settings = Settings(
+        shuffle=("Chest", *gifts.GIFT_TYPES),
+        starting_items=(starter,),
+        songs=songs,
+        skip_zelda_courtyard=skip,
+        exclusive_location_types=("Song",) if songs == "song" else (),
+    )
+    lessons = {"Song from Impa", "Song from Malon"}
+    screened = {name: ("lesson",) for name in lessons - gifts.held_progressive_scenes(settings)}
+    spec = gifts.restrict_progressive(load_spec(), screened, {"lesson": "test"})
+    effective, world = prepare(spec, settings)
+    family = "Progressive Hookshot"
+    placements = dict.fromkeys(shuffled_locations(world, effective), "Rupees (5)")
+    for name in sorted(lessons):
+        permitted = songs == "anywhere" and not (skip and name == "Song from Impa")
+        assert allowed(world, effective, name, family) is permitted
+        supplied = {**placements, name: family}
+        if permitted:
+            assert from_placements(spec, 330052, settings, supplied).placements[name] == family
+        else:
+            with pytest.raises(FillError, match=f"{name}: may not hold '{family}'"):
+                from_placements(spec, 330052, settings, supplied)
 
 
 def test_a_higher_tier_supplied_before_its_lower_tier_is_refused():
