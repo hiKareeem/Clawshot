@@ -14,9 +14,11 @@ from pathlib import Path
 
 from clawshot.census.gifts import reachable
 from clawshot.formats import byml, evfl, zsdic
-from clawshot.patch import keys, ocarina, scene_gifts
+from clawshot.patch import keys, ocarina, progressive_gift, scene_gifts
 from clawshot.patch.plan import PatchError
+from clawshot.patch.progressive import tier_selector
 from clawshot.patch.write import FileChanges, NewFile
+from clawshot.progressive import CHAINS
 
 DATA = Path(__file__).with_name("scene_handoffs.toml")
 FLOW = "Clawshot_SceneGet"
@@ -403,6 +405,16 @@ def _plain_entry(chart: evfl.Flowchart, scene: Scene, documents: dict[str, evfl.
         original, event = source(ref)
         if not isinstance(event, evfl.ActionEvent) or not state_action(original, event):
             raise PatchError(f"scene handoff: unaudited retained effect {ref}: {event}")
+        if ref == progressive_gift.MOAT_NOTES:
+            _, grant = source(progressive_gift.MOAT_GRANT)
+            family = progressive_gift.projected_family(original, grant.name, grant.params["Actor"])
+            if family:
+                targets = []
+                for tier in CHAINS[family]:
+                    note = copy.deepcopy(event)
+                    note.params["TargetID"] = tier.actor
+                    targets.append(copy_action(original, note, onward))
+                return progressive_gift.recall_moat(chart, family, targets, append)
         return copy_action(original, event, onward)
 
     game = documents[keys.POUCH].flowchart
@@ -443,27 +455,28 @@ def _plain_entry(chart: evfl.Flowchart, scene: Scene, documents: dict[str, evfl.
             raise PatchError(f"scene handoff: unsupported source grant {ref}: {event}")
         if not isinstance(content, str) or isinstance(content, evfl.Argument) or not content:
             raise PatchError(f"scene handoff: {ref}: reward is not a literal actor: {content!r}")
-        # Heart upgrades are already added here; replaying CheckHeart's coupled
-        # heart processing doubled the played moat piece. Copy the HP-only native
-        # player binding without importing a cinematic model into this helper.
-        if content in scene_gifts.HEART_ACTORS:
-            donor = documents["DoorOfTime"].flowchart
-            player = next(i for i, actor in enumerate(donor.actors) if actor.name == "Player_Event")
-            actor, operation = _operation(chart, donor, player, scene_gifts.FULL_HEAL)
-            onward = append(evfl.ActionEvent(f"Heal{number}", actor, operation, onward))
-        else:
-            onward = append(
-                evfl.SubFlowEvent(f"Heal{number}", "Dm_SY_Get", "CheckHeart", onward, {"ActorName": content})
+        family = progressive_gift.projected_family(original, event.name, content)
+        rewards = [tier.actor for tier in CHAINS[family]] if family else [content]
+        grants = []
+        for reward in rewards:
+            # Heart upgrades are already added here; replaying CheckHeart's coupled
+            # heart processing doubled the played moat piece.
+            if reward in scene_gifts.HEART_ACTORS:
+                donor = documents["DoorOfTime"].flowchart
+                player = next(i for i, actor in enumerate(donor.actors) if actor.name == "Player_Event")
+                actor, operation = _operation(chart, donor, player, scene_gifts.FULL_HEAL)
+                heal = append(evfl.ActionEvent(f"Heal{number}", actor, operation, onward))
+            else:
+                heal = append(
+                    evfl.SubFlowEvent(f"Heal{number}", "Dm_SY_Get", "CheckHeart", onward, {"ActorName": reward})
+                )
+            grant = evfl.SubFlowEvent(
+                f"Grant{number}", keys.POUCH, "GetPouchContentByActorName", heal, {"ActorName": reward}
             )
-        onward = append(
-            evfl.SubFlowEvent(
-                f"Grant{number}",
-                keys.POUCH,
-                "GetPouchContentByActorName",
-                onward,
-                {"ActorName": content},
-            )
-        )
+            grants.append(append(grant))
+        if family and ref == progressive_gift.MOAT_GRANT:
+            progressive_gift.remember_moat(chart, family, grants, append)
+        onward = tier_selector(chart, family, grants, append) if family else grants[0]
     for ref in reversed(scene.before):
         onward = retained(ref, onward)
     start = append(

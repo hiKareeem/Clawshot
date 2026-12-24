@@ -10,14 +10,16 @@ from collections.abc import Mapping
 from copy import deepcopy
 from functools import partial
 
-from clawshot.census.gifts import reachable
+from clawshot.census.event_items import NOTES_ACTION
+from clawshot.census.gifts import _successors, reachable
 from clawshot.formats import byml, evfl
-from clawshot.patch import gifts
+from clawshot.patch import gifts, progressive_gift
 from clawshot.patch.items import ItemActors
 from clawshot.patch.plan import PatchError
 from clawshot.patch.write import FileChanges
+from clawshot.progressive import CHAINS
 
-MOAT = "HF Ocarina of Time Item"
+MOAT = progressive_gift.MOAT
 SARIA = "LW Gift from Saria"
 POUCH = "GetPouchContent"
 ANALYZED = "RSDB/GameAnalyzedEventInfo.Product.111.rstbl.byml.zs"
@@ -93,7 +95,53 @@ def _scene(data: bytes, *, flow: str, grant: str, display: str, anchor: str) -> 
     if isinstance(fc.events[added], evfl.SubFlowEvent):
         for entry in owners:
             entry.sub_flow_events.append(added)
+    if flow == SOURCES[MOAT][0] and (family := progressive_gift.projected_family(fc, grant, item)):
+        _moat_display(fc, events, family)
     return _encode(file)
+
+
+def _moat_display(fc: evfl.Flowchart, events: dict[str, int], family: str) -> None:
+    """Branch once before the C03 Notes target; preserve the wait, window, recovery and native join."""
+    join, notes, wait, window = (events.get(name) for name in ("Event28", "Event280", "Event225", "Event229"))
+    if None in (join, notes, wait, window):
+        raise PatchError(f"moat: missing display boundary: {join}, {notes}, {wait}, {window}")
+    before, send, pause, show = (fc.events[i] for i in (join, notes, wait, window))
+    cut = fc.entry_point("C03")
+    tiers = CHAINS[family]
+    if not (
+        isinstance(before, evfl.JoinEvent)
+        and isinstance(send, evfl.ActionEvent)
+        and fc.actors[send.actor].actions[send.action] == NOTES_ACTION
+        and send.params.get("TargetID") == tiers[0].actor
+        and isinstance(pause, evfl.ActionEvent)
+        and fc.actors[pause.actor].actions[pause.action] == "EventWait"
+        and (before.next, send.next, pause.next) == (notes, wait, window)
+        and window in cut.sub_flow_events
+        and join in reachable(fc, cut.main_event)
+        and all(
+            [i for i, event in enumerate(fc.events) if target in _successors(event)] == [source]
+            for source, target in ((join, notes), (notes, wait), (wait, window))
+        )
+    ):
+        raise PatchError(f"moat: changed C03 Notes/window path: {before}, {send}, {pause}, {show}")
+
+    def append(event: evfl.Event) -> int:
+        index = len(fc.events)
+        event.name = f"Clawshot_Moat_{event.name}_{index}"
+        fc.events.append(event)
+        if isinstance(event, evfl.SubFlowEvent):
+            cut.sub_flow_events.append(index)
+        return index
+
+    targets = [notes]
+    for tier in tiers[1:]:
+        note, delay, display, heal = deepcopy((send, pause, show, fc.events[show.next]))
+        note.params["TargetID"] = display.params["ActorName"] = heal.params["ActorName"] = tier.actor
+        display.next = append(heal)
+        delay.next = append(display)
+        note.next = append(delay)
+        targets.append(append(note))
+    before.next = progressive_gift.recall_moat(fc, family, targets, append)
 
 
 def _post_add_piece_display(data: bytes) -> bytes:

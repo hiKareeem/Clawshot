@@ -6,10 +6,12 @@ from types import SimpleNamespace
 
 import pytest
 
+from clawshot.census.gifts import DIRECT, Gift
 from clawshot.formats import byml, evfl
-from clawshot.patch import keys, ocarina
+from clawshot.patch import keys, ocarina, progressive_gift
 from clawshot.patch import scene_handoff as handoff
 from clawshot.patch.plan import PatchError
+from clawshot.progressive import CHAINS
 
 
 class AnimationWait(AssertionError):
@@ -331,6 +333,35 @@ def test_shuffled_reward_does_not_also_learn_the_vanilla_song(fixture):
     run(charts, rows, "Caller", "Main", current)
     assert current["stock"]["Item_Boomerang"] == 1
     assert not current.get("IsGet.Item_Melody_ForestMinuet", False)
+
+
+@pytest.mark.parametrize("family", CHAINS)
+@pytest.mark.parametrize("direct", [False, True], ids=["lesson", "moat"])
+def test_no_instrument_handoff_keeps_the_gift_selector_and_once_gate(fixture, tmp_path, family, direct):
+    scene, original, build = fixture
+    doc = original["NativeScene"]
+    chart = doc.flowchart
+    first, second, *_ = CHAINS[family]
+    param = "Actor" if direct else "ActorName"
+    call = DIRECT if direct else "GetPouchContent:GetPouchContentByActorName"
+    if direct:
+        chart.events[2].params[param] = first.actor
+    else:
+        chart.events[2] = evfl.SubFlowEvent("Gift", keys.POUCH, "GetPouchContentByActorName", 3, {param: first.actor})
+        chart.entry_points[0].sub_flow_events.append(2)
+    gift = Gift(scene.grants[0], "npc_gift", chart.name, "", ("Main",), "Gift", call, param, first.actor, "")
+    progressive_gift.patch(chart, chart.name, {gift: family})
+    (tmp_path / keys.flow_path(chart.name)).write_bytes(evfl.write(doc))
+    _, charts, rows = build()
+    current = state()
+    if family == "Progressive Magic":
+        current["PlayerStatus.MPMax"] = 240
+    else:
+        current["IsGet." + first.owned] = True
+    for _ in range(2):
+        run(charts, rows, "Caller", "Main", current)
+    assert current["grants"] == [(second.actor, 1, (handoff._event_name(scene),))]
+    assert current[scene.once] and current["Step_Synthetic"] == "Complete"
 
 
 def test_changed_early_boundary_and_cinematic_retained_effect_are_refused(fixture):

@@ -1421,6 +1421,8 @@ def file_changes(
             raise GiftPatchError(f"{flow}: no flow file")
         out[files[flow]] = flow_transform(flow, changes, tiered, bowling_previews=bowling_previews)
     names = [change.new_flag for change in changes if change.new_flag]
+    if tiered and progressive_gift.MOAT in tiered:
+        names.extend(progressive_gift.moat_flags(tiered[progressive_gift.MOAT]))
     if names:
         out[GAME_DATA_LIST] = game_data_transform(names)
     sources = {s.flow for c in changes for s in c.steps if _fairy_heart(s, c.item)}

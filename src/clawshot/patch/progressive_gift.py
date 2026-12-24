@@ -14,10 +14,11 @@ The selector asks ``GameDataActor``; a flow without one, or whose actor lacks th
 """
 
 import copy
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping, Sequence
 
 from clawshot.census.gifts import DIRECT, GIVE_ACTION, GIVE_ACTOR, Gift
 from clawshot.formats import evfl
+from clawshot.patch import keys
 from clawshot.patch.plan import PatchError
 from clawshot.patch.progressive import tier_selector
 from clawshot.progressive import CHAINS
@@ -25,6 +26,31 @@ from clawshot.progressive import CHAINS
 PREFIX = "Clawshot_GiftProgressive_"
 GAME_DATA_ACTOR = "GameDataActor"
 READ_QUERY = "EventQueryIsGameDataBool"
+MOAT = "HF Ocarina of Time Item"
+MOAT_GRANT = "Dm_MelodyGet_Time/Event70"
+MOAT_NOTES = "Dm_MelodyGet_Time/Event280"
+
+
+def moat_flags(family: str) -> tuple[str, ...]:
+    """EntryPoint0 adds the item. C03 runs later, after ownership has changed; never select again there."""
+    return tuple(f"Clawshot.Moat.{tier.actor}" for tier in CHAINS[family][1:])
+
+
+def remember_moat(chart: evfl.Flowchart, family: str, grants: list[int], append: Callable[[evfl.Event], int]) -> None:
+    """The moat is a once-only grant. No later-tier flag set means the first tier."""
+    actor, write = keys._operation(chart, GAME_DATA_ACTOR, "actions", "EventTriggerSetGameDataBool")
+    for i, flag in enumerate(moat_flags(family), 1):
+        params = {"GameDataName": flag, "Index": -1, "Value": True}
+        grants[i] = append(evfl.ActionEvent("Remember", actor, write, grants[i], params))
+
+
+def recall_moat(chart: evfl.Flowchart, family: str, targets: Sequence[int], append: Callable[[evfl.Event], int]) -> int:
+    actor, query = keys._operation(chart, GAME_DATA_ACTOR, "queries", READ_QUERY)
+    start = targets[0]
+    for flag, target in zip(moat_flags(family), targets[1:], strict=True):
+        params = {"GameDataName": flag, "Index": -1}
+        start = append(evfl.SwitchEvent("Recall", actor, query, [(0, target), (1, start)], params))
+    return start
 
 
 def shape(step: Gift, chart: evfl.Flowchart) -> str:
@@ -34,6 +60,24 @@ def shape(step: Gift, chart: evfl.Flowchart) -> str:
     if not actors:
         return step.call + "+actor"
     return step.call if READ_QUERY in actors[0].queries else step.call + "+query"
+
+
+def _prefix(event: str) -> str:
+    return f"{PREFIX}{event}_"
+
+
+def projected_family(chart: evfl.Flowchart, event: str, content: str) -> str | None:
+    """A scene replacement must project the selector, not just the original, first-tier grant.
+
+    Only an explicitly specialized step is progressive. A fixed reward with the same actor is not.
+    """
+    prefix = _prefix(event)
+    if not any(node.name.startswith(prefix) for node in chart.events):
+        return None
+    for family, tiers in CHAINS.items():
+        if tiers[0].actor == content:
+            return family
+    raise PatchError(f"{chart.name}/{event}: progressive source no longer names a first tier: {content!r}")
 
 
 def _specialize(chart: evfl.Flowchart, step: Gift, family: str) -> None:
@@ -62,7 +106,7 @@ def _specialize(chart: evfl.Flowchart, step: Gift, family: str) -> None:
     if isinstance(item, evfl.Argument) or item != tiers[0].actor:
         raise PatchError(f"{step.id}: {step.param} is {item!r}, not the chain's first tier {tiers[0].actor}")
     before = len(chart.events)
-    prefix = f"{PREFIX}{step.event}_"
+    prefix = _prefix(step.event)
     if any(other.name.startswith(prefix) for other in chart.events):
         raise PatchError(f"{step.id}: its tier selector is already there")
     if not any(actor.name == GAME_DATA_ACTOR and not actor.secondary_name for actor in chart.actors):
@@ -78,6 +122,8 @@ def _specialize(chart: evfl.Flowchart, step: Gift, family: str) -> None:
         later = copy.deepcopy(event)
         later.params[step.param] = tier.actor
         grants.append(append(later))
+    if step.id == MOAT_GRANT:
+        remember_moat(chart, family, grants, append)
     first = tier_selector(chart, family, grants, append)
     if len(chart.events) >= evfl.NONE:
         raise PatchError(f"{chart.name}: the tier selectors exceed the event-index limit")

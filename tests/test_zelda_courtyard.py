@@ -9,9 +9,10 @@ from test_scene_handoff import run, state
 
 from clawshot.__main__ import main
 from clawshot.app.schema import schema, validate
+from clawshot.census.gifts import Gift
 from clawshot.formats import byml, evfl
 from clawshot.generate import Settings
-from clawshot.patch import keys, scene_handoff
+from clawshot.patch import keys, progressive_gift, scene_handoff
 from clawshot.patch import zelda_courtyard as courtyard
 from clawshot.patch.plan import PatchError
 
@@ -284,6 +285,40 @@ def test_builder_uses_effective_reward_and_heals_a_heart_piece_only_once(compile
     execute(charts, {}, "Goto_HyruleCastle", courtyard.ENTRY, current)
     assert current["stock"]["Obj_Heart_Piece"] == 1
     assert current["life"] == 1
+
+
+@pytest.mark.parametrize("fairy", [0, 1])
+def test_skipped_impa_picks_the_next_tier_even_with_an_instrument(compiled, fairy):
+    _, _, _, build = compiled
+    flow = "Dm_MelodyGet_Zelda"
+
+    def moved(raw):
+        doc = evfl.read(raw)
+        chart = doc.flowchart
+        chart.events[0].params["ActorName"] = "Item_Scale_Silver"
+        gift = Gift(
+            f"{flow}/Event111",
+            "song",
+            flow,
+            "",
+            (),
+            "Event111",
+            "GetPouchContent:GetPouchContentByActorName",
+            "ActorName",
+            "Item_Scale_Silver",
+            "",
+        )
+        progressive_gift.patch(chart, flow, {gift: "Progressive Scale"})
+        return evfl.write(doc)
+
+    _, charts = build(({keys.flow_path(flow): moved},))
+    current = state(child=True, fairy=fairy)
+    current["IsGet.Item_Scale_Silver"] = True
+    for _ in range(2):
+        execute(charts, {}, "Goto_HyruleCastle", courtyard.ENTRY, current)
+    assert current["stock"]["Item_Scale_Gold"] == 1
+    assert "Item_Scale_Silver" not in current["stock"]
+    assert current["stock"]["Item_ZeldaLetter"] == 1
 
 
 def test_only_arrival_entry_sendoff_transition_and_declared_registry_change(compiled):
