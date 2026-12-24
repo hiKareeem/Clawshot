@@ -71,7 +71,10 @@
 #                      the item is named for another actor (Iron Boots: ActorName Armor_Adult_HeavyBoot), which its
 #                      get text and IsGet are keyed by; the pickup keeps that name and its pouch grants that actor, as
 #                      the native item's own-identity grant and the Skulltula donors do (tokens.pouch_grant). The
-#                      PouchActorInfo row, with its Adult/ChildEquipment targets, is the item's either way
+#                      PouchActorInfo row, with its Adult/ChildEquipment targets, is the item's either way. "named"
+#                      (plan task 15): the item is named for another actor while its pouch grants the item itself (the
+#                      Goron Bracelet: ActorName Armor_Child_Gauntlet_Goron, PouchActor Item_Gauntlet_Goron); the
+#                      pickup keeps both
 #   model_variation    "none": the pickup's rows take no model variation. "native": the item's ActorInfo
 #                      ModelVariationFmabName / ModelVariationFmabFrame and GameActorInfo ModelVariationAnims are
 #                      copied where it has them (Farore's Wind and Nayru's Love are Din's Fire's model at another frame)
@@ -107,15 +110,15 @@
 # follows the location type (W51, BBender) (plans/world-pickups.md, "Decision: the behaviour of each location type").
 
 [location_types.BossHeart]
-provides = ["single", "equipment", "bundle", "bottle", "foreign"]
+provides = ["single", "equipment", "bundle", "bottle", "progressive", "foreign"]
 collection = { collect = "button", fetch = false, evidence = "BBender, 2026-12-04, Longshot v3.2.0, build 1.1.1: the game's heart container takes the pick-up button (row H, run wp19b, Gohma's room); its lift reference is empty in the dump (plans/world-pickups.md, Probe run WP19); phase 3: the variants on the generated body take the button there (BBender, 2026-12-04, rows B3, B4, B5, replay run WP22), and an empty lift reference stops the Boomerang on a generated pickup (BBender, 2026-12-04, row N1, probe WP20) (plans/world-pickups.md, Phase 3); generated pickups with their own parameter table (W57), Megaton Hammer, Song of Storms and another player's item, lie where the heart container appears, take the button and give the get once, the Boomerang does not carry them and walking in does not collect them (BBender, 2026-12-08, Longshot v3.2.0, build 1.1.1, rows H1 to H3, replay run WP30) (plans/world-pickups.md, Replay run WP30)" }
 
 [location_types.Freestanding]
-provides = ["single", "equipment", "bundle", "bottle", "foreign"]
+provides = ["single", "equipment", "bundle", "bottle", "progressive", "foreign"]
 collection = { collect = "button", fetch = false, evidence = "BBender, 2026-12-04, Longshot v3.2.0, build 1.1.1: the game's heart piece takes the pick-up button (row HP, run wp19c, Impa's cow pen); its lift reference is empty in the dump (plans/world-pickups.md, Probe run WP19); phase 3: generated pickups and variants there take the button (BBender, 2026-12-04, rows B1, B2, replay run WP22), the Hookshot pulls neither the game's heart piece nor a generated pickup (BBender, 2026-12-05, rows C1, C2, replay run WP23), the Boomerang does not carry a generated pickup and walking in does not collect it (BBender, 2026-12-08, rows D1, D2, replay run WP24); with the pickup's own parameter table (W57) it is also there after a save beside it, title and Continue (BBender, 2026-12-08, rows E1, E2, replay run WP26) (plans/world-pickups.md, Phase 3)" }
 
 [location_types.Rupee]
-provides = ["single", "equipment", "bundle", "bottle", "foreign"]
+provides = ["single", "equipment", "bundle", "bottle", "progressive", "foreign"]
 collection = { collect = "touch", fetch = true, evidence = "BBender, 2026-12-04, Longshot v3.2.0, build 1.1.1: the game's rupee is collected by touch (row R, run WP19) and carried by the Boomerang (round 20); a generated pickup with the pouch fields is collected by touch with the full hold-up (row P1, run WP19) (plans/world-pickups.md, Probe run WP19). Phase 3: generated pickups and variants at rupee spots are collected by touch and fetched; the Boomerang (BBender, 2026-12-04, rows A1 to A7, replay run WP21; 2026-12-05, row C5c, replay run WP23) and the Hookshot (row C3, replay run WP23) carry them and they are collected on arrival with the full hold-up; touch under water (rows A3, A5, C4) and in river current (row C5a); with the pickup's own parameter table (W57, BBender, 2026-12-08, row E4, replay run WP26); songs and ocarinas (BBender, 2026-12-08, rows F1 to F3, replay run WP28). Those rows were played before W60, and WP21 noted a touch distance larger than a rupee's (about three times, row T0, probe WP27). The touch distance now equals a rupee's through the pickup's own sender whose Catch client holds the rupee's check list (W60), as played with the full hold-up (BBender, 2026-12-08, row T3, probe WP27) (plans/world-pickups.md, Phase 3); the repository's build of W60: BBender, 2026-12-08, Longshot v3.2.0, build 1.1.1, rows G1 to G7, replay run WP29: Light Arrows, Fairy Ocarina, the heart piece and heart container variants, another player's item and Din's Fire at Kokiri Forest rupee spots taken at a rupee's distance (the game's green rupee, row RN, the reference), the Fairy Ocarina carried back by the Boomerang and collected on arrival, under water taken when dived to and not from the surface, the spots empty after leaving the forest and returning; the distance finding of WP21 and WP23 is closed (plans/world-pickups.md, Replay run WP29)" }
 
 # Every gift type (NPC, Song, Cutscene, Boss). A gift gives its item by event, with no world pickup: the table only
@@ -304,6 +307,42 @@ identity = "own"
 model_variation = "native"
 bundle = "keep"
 repeat_get = false
+
+# Phase 5 (plan task 15): two first tiers of the progressive chains need one option of their own, read from the
+# 1.1.1 dump by Claude, 2026-12-16 (ootr/work/world-pickups/p5-probe). Played with their chains (the Progressive Strength
+# and Bomb Bag entries below).
+# The Goron Bracelet is named for its armour (ActorName Armor_Child_Gauntlet_Goron) while its pouch grants the item
+# itself (PouchActor Item_Gauntlet_Goron): "equipment" with identity "named".
+[builders.named]
+animation = "native"
+animation_set = "same"
+pack = "native"
+heaps = "summed"
+pouch_get_type = "explicit"
+large_get = true
+pouch_row_dropped = []
+glow = "light"
+receipt = false
+identity = "named"
+model_variation = "native"
+bundle = "refuse"
+
+# The small Bomb Bag's own animation set is AS/Item_BombBag; its AnimationParam lists Item_Common_Animation first, so
+# its pickup plays the common floor animations on the arrow body's set, as the heart piece's variant does: "item" with
+# animation_set "body".
+[builders.item_body]
+animation = "native"
+animation_set = "body"
+pack = "native"
+heaps = "summed"
+pouch_get_type = "explicit"
+large_get = true
+pouch_row_dropped = []
+glow = "light"
+receipt = false
+identity = "own"
+model_variation = "none"
+bundle = "refuse"
 
 # --- Native floor actors (W6): the D27 palette, kept where played. native_at: where the game's own actor stands (the
 # hearts at the button kinds, the shields, tunics and rupees at Rupee); elsewhere their variant (plan 23.6). The red
@@ -852,6 +891,100 @@ source = "PouchActorInfo Item_Bottle_Milk: Material/Item tab, PouchGetType Large
 admitted.BossHeart = "BBender, WP35 B1, 2026-12-10, Longshot 4.1.0, build 1.1.1: Dodongos Cavern King Dodongo Heart as child, not taken by touch, the button, full hold-up; the save's own empty bottle intact in the first slot, the milk in the second (plans/world-pickups.md, Runs WP35 and WP36)"
 admitted.Freestanding = "inferred from BBender's Bottle row WP35 F1 (LLR Freestanding PoH), the same builder and button contract, and from the milk's own button row WP35 B1 (plans/world-pickups.md, Runs WP35 and WP36)"
 admitted.Rupee = "BBender, WP35 T2, 2026-12-10, Longshot 4.1.0, build 1.1.1: KF Training Enclosure Northeast Rupee as child, touch, full hold-up, the first slot holds the milk in the save; spot empty after a map change and after save, title, Continue (T8). With five slots owned (T6): collected and lost, no slot changed (plans/world-pickups.md, Runs WP35 and WP36)"
+
+# --- Phase 5 (plan task 15, W26, W28): the progressive copies. Each entry is named for its native chain
+# (clawshot.progressive.CHAINS) and its actor is the chain's first tier: every copy lies there as that tier's pickup,
+# and the tier it gives is picked in the game's get flows before the get window (patch.progressive_pickup), so text and
+# grant agree while the model on the floor and in the hand stays the first tier's, as at chests. Its own pouch member
+# writes PlayGetEventManyTimes and IsPlayGetEventPouchMax at every contract (every copy is a new item: its get plays
+# with the first tier owned and at a full container). No fixed first tier has an entry (W28: the flows tell a pickup by
+# its name alone, and a seed's pool holds only copies).
+# A location type admits all eight chains or none, with its played rows (plan task 16, spec 4.3, 6.6), and stands in
+# [native_progressive] destinations (data/world/world.toml) exactly then. All three floor types do, played by BBender
+# on Longshot 4.1.0, 2026-12-21 and 2026-12-22: every chain has a row of its own at a rupee spot, and each type its
+# progressive rows; a chain without a row of its own at a type is inferred from those (W8). Every source line was
+# read from the 1.1.1 dump by Claude, 2026-12-16 (ootr/work/world-pickups/p5-probe), where all eight build at every
+# contract. ---
+
+[items."Progressive Hookshot"]
+actor = "Item_Hookshot"
+grant = "progressive"
+representation = "generated"
+builder = "item"
+source = "PouchActorInfo Item_Hookshot: PouchGetType Large; ActorName its own, the pouch names no PouchActor; ASRef Item_Common"
+admitted.BossHeart = "inferred from this chain's own floor row (Rupee: 2026-12-21, run wp39b) and the progressive rows at boss hearts (BBender, Longshot 4.1.0, runs wp40c1 C1, wp40c2 C2, wp40c3 C3: none owned, and a tier owned before); no two copies in a row were played at a boss heart: admitted by BBender's decision of 2026-12-21 (the get flows and the pick-up button are a heart piece's): the same get flows pick the tier at every floor type (W8, spec 6.5) (plans/world-pickups.md, Played: phase 5)"
+admitted.Freestanding = "inferred from this chain's own floor row (Rupee: 2026-12-21, run wp39b) and the progressive rows at heart pieces (BBender, Longshot 4.1.0, runs wp40b B1, wp40e E1 and E2, wp43j J1 and J2: two copies in a row, and a tier owned before): the same get flows pick the tier at every floor type (W8, spec 6.5) (plans/world-pickups.md, Played: phase 5)"
+admitted.Rupee = "BBender, Longshot 4.1.0, build 1.1.1, 2026-12-21, run wp39b: KF Training Enclosure Northeast Rupee (row A1) gave the Hookshot and KF Village Pool Southwest Stones Rupee (row A3) the Longshot, by touch, the full hold-up, shown and granted the same, both spots empty after a map change, IsGet read from the save (plans/world-pickups.md, Played: phase 5)"
+
+[items."Progressive Strength"]
+actor = "Item_Gauntlet_Goron"
+grant = "progressive"
+representation = "generated"
+builder = "named"
+source = "PouchActorInfo Item_Gauntlet_Goron: PouchGetType Large, PouchSpecialDeal GoronGauntlet; ActorName Armor_Child_Gauntlet_Goron, its pouch names PouchActor Item_Gauntlet_Goron (itself); ASRef Item_Common"
+admitted.BossHeart = "BBender, Longshot 4.1.0, build 1.1.1, 2026-12-21, run wp40c1 row C1: Deku Tree Queen Gohma Heart with none owned, pick-up button, the full hold-up, the Goron's Bracelet shown and granted, IsGet read from the save; no two copies in a row were played at a boss heart: admitted by BBender's decision of 2026-12-21 (the get flows and the pick-up button are a heart piece's) (plans/world-pickups.md, Played: phase 5)"
+admitted.Freestanding = "BBender, Longshot 4.1.0, build 1.1.1, 2026-12-21, run wp40e row E2: DMT Freestanding PoH as adult with the Goron's Bracelet owned, pick-up button, the full hold-up, the Silver Gauntlets shown and granted, IsGet read from the save (plans/world-pickups.md, Played: phase 5)"
+admitted.Rupee = "BBender, Longshot 4.1.0, build 1.1.1, 2026-12-21, run wp39b: three copies gave the Goron's Bracelet (row A2, KF Training Enclosure Southwest Rupee), the Silver Gauntlets (row A5, KF Fado Perch Rupee, carried back by the Boomerang) and the Golden Gauntlets (row A7, KF Village Pool Northwest Underwater Rupee), the full hold-up each time, IsGet of all three read from the save (plans/world-pickups.md, Played: phase 5)"
+
+[items."Progressive Scale"]
+actor = "Item_Scale_Silver"
+grant = "progressive"
+representation = "generated"
+builder = "item"
+source = "PouchActorInfo Item_Scale_Silver: PouchGetType Large, ExpansionAvility DiveDepthUP; ActorName its own, the pouch (KeyItemDefault) names no PouchActor; ASRef Item_Common"
+admitted.BossHeart = "inferred from this chain's own floor row (Rupee: 2026-12-22, run wp44k row K6) and the progressive rows at boss hearts (BBender, Longshot 4.1.0, runs wp40c1 C1, wp40c2 C2, wp40c3 C3: none owned, and a tier owned before); no two copies in a row were played at a boss heart: admitted by BBender's decision of 2026-12-21 (the get flows and the pick-up button are a heart piece's): the same get flows pick the tier at every floor type (W8, spec 6.5) (plans/world-pickups.md, Played: phase 5)"
+admitted.Freestanding = "BBender, Longshot 4.1.0, build 1.1.1, 2026-12-22, run wp43j rows J1 and J2: Kak Impas House Freestanding PoH gave the Silver Scale, then Kak Windmill Freestanding PoH the Golden Scale, pick-up button, the full hold-up, IsGet of both read from the save (plans/world-pickups.md, Played: phase 5)"
+admitted.Rupee = "BBender, Longshot 4.1.0, build 1.1.1, 2026-12-22, run wp44k row K6: KF Mido Gate Pool Underwater Rupee, new game, taken by diving, the full hold-up, the Silver Scale shown and granted, IsGet read from the save (plans/world-pickups.md, Played: phase 5)"
+
+[items."Progressive Wallet"]
+actor = "Item_Wallet_Medium"
+grant = "progressive"
+representation = "generated"
+builder = "item"
+source = "PouchActorInfo Item_Wallet_Medium: PouchGetType Large; ActorName its own, the pouch names no PouchActor; ASRef Item_Common"
+admitted.BossHeart = "inferred from this chain's own floor row (Rupee: 2026-12-22, run wp44k rows K1 and K2) and the progressive rows at boss hearts (BBender, Longshot 4.1.0, runs wp40c1 C1, wp40c2 C2, wp40c3 C3: none owned, and a tier owned before); no two copies in a row were played at a boss heart: admitted by BBender's decision of 2026-12-21 (the get flows and the pick-up button are a heart piece's): the same get flows pick the tier at every floor type (W8, spec 6.5) (plans/world-pickups.md, Played: phase 5)"
+admitted.Freestanding = "inferred from this chain's own floor row (Rupee: 2026-12-22, run wp44k rows K1 and K2) and the progressive rows at heart pieces (BBender, Longshot 4.1.0, runs wp40b B1, wp40e E1 and E2, wp43j J1 and J2: two copies in a row, and a tier owned before): the same get flows pick the tier at every floor type (W8, spec 6.5) (plans/world-pickups.md, Played: phase 5)"
+admitted.Rupee = "BBender, Longshot 4.1.0, build 1.1.1, 2026-12-22, run wp44k rows K1 and K2: KF Training Enclosure Northeast Rupee gave the Adult's Wallet, then KF Training Enclosure Southwest Rupee the Giant's Wallet, new game, by touch, the full hold-up, IsGet of both read from the save (plans/world-pickups.md, Played: phase 5)"
+
+[items."Progressive Bomb Bag"]
+actor = "Item_BombBag_Small"
+grant = "progressive"
+representation = "generated"
+builder = "item_body"
+source = "PouchActorInfo Item_BombBag_Small: PouchGetType Large, ExpansionMaxNumActor Item_Bomb and Item_Bombchu; ActorName its own, the pouch (BombBag) names no PouchActor and writes IsPlayGetEventPouchMax false; ASRef Item_BombBag, its AnimationParam lists Item_Common_Animation"
+admitted.BossHeart = "inferred from this chain's own floor row (Rupee: 2026-12-22, run wp44k row K4) and the progressive rows at boss hearts (BBender, Longshot 4.1.0, runs wp40c1 C1, wp40c2 C2, wp40c3 C3: none owned, and a tier owned before); no two copies in a row were played at a boss heart: admitted by BBender's decision of 2026-12-21 (the get flows and the pick-up button are a heart piece's): the same get flows pick the tier at every floor type (W8, spec 6.5) (plans/world-pickups.md, Played: phase 5)"
+admitted.Freestanding = "BBender, Longshot 4.1.0, build 1.1.1, 2026-12-21, run wp40b row B1: LLR Freestanding PoH with the Bomb Bag of 30 owned, pick-up button, the full hold-up, the Bomb Bag of 40 shown and granted, the spot empty after a map change, IsGet read from the save (plans/world-pickups.md, Played: phase 5)"
+admitted.Rupee = "BBender, Longshot 4.1.0, build 1.1.1, 2026-12-22, run wp44k row K4: KF Village Pool West Stepping Stone Rupee, new game with none owned, by touch, the full hold-up, the first Bomb Bag shown and granted, IsGet read from the save (plans/world-pickups.md, Played: phase 5)"
+
+[items."Progressive Quiver"]
+actor = "Item_Range_Bow"
+grant = "progressive"
+representation = "generated"
+builder = "equipment"
+source = "PouchActorInfo Item_Range_Bow: PouchGetType Large, WeaponType Bow; ActorName Weapon_Range_Bow, the pouch (Weapon_Range_Bow) names no PouchActor; ASRef Item_Common"
+admitted.BossHeart = "inferred from this chain's own floor row (Rupee: 2026-12-22, run wp44k row K7) and the progressive rows at boss hearts (BBender, Longshot 4.1.0, runs wp40c1 C1, wp40c2 C2, wp40c3 C3: none owned, and a tier owned before); no two copies in a row were played at a boss heart: admitted by BBender's decision of 2026-12-21 (the get flows and the pick-up button are a heart piece's): the same get flows pick the tier at every floor type (W8, spec 6.5) (plans/world-pickups.md, Played: phase 5)"
+admitted.Freestanding = "BBender, Longshot 4.1.0, build 1.1.1, 2026-12-21, run wp40e row E1: Kak Impas House Freestanding PoH as adult with the Bow owned, pick-up button, the full hold-up, the Quiver of 40 shown and granted, IsGet read from the save (plans/world-pickups.md, Played: phase 5)"
+admitted.Rupee = "BBender, Longshot 4.1.0, build 1.1.1, 2026-12-22, run wp44k row K7: KF Village Pool Northwest Underwater Rupee, new game as a child with none owned, taken by diving, the full hold-up, the Bow shown and granted, IsGet read from the save (plans/world-pickups.md, Played: phase 5)"
+
+[items."Progressive Slingshot"]
+actor = "Item_Range_SlingShot"
+grant = "progressive"
+representation = "generated"
+builder = "equipment"
+source = "PouchActorInfo Item_Range_SlingShot: PouchGetType Large; ActorName Weapon_Range_SlingShot, the pouch names no PouchActor; ASRef Item_Common"
+admitted.BossHeart = "BBender, Longshot 4.1.0, build 1.1.1, 2026-12-21, run wp40c2 row C2: Dodongos Cavern King Dodongo Heart with the Bullet Bag of 40 owned, pick-up button, the full hold-up, the Bullet Bag of 50 shown and granted, IsGet read from the save; no two copies in a row were played at a boss heart: admitted by BBender's decision of 2026-12-21 (the get flows and the pick-up button are a heart piece's) (plans/world-pickups.md, Played: phase 5)"
+admitted.Freestanding = "inferred from this chain's own floor row (Rupee: 2026-12-22, run wp44k rows K3 and K5) and the progressive rows at heart pieces (BBender, Longshot 4.1.0, runs wp40b B1, wp40e E1 and E2, wp43j J1 and J2: two copies in a row, and a tier owned before): the same get flows pick the tier at every floor type (W8, spec 6.5) (plans/world-pickups.md, Played: phase 5)"
+admitted.Rupee = "BBender, Longshot 4.1.0, build 1.1.1, 2026-12-22, run wp44k rows K3 and K5: KF Village Pool Southwest Stones Rupee gave the Slingshot with none owned, then KF Fado Perch Rupee the Bullet Bag of 40, new game, by touch, the full hold-up, IsGet of both read from the save (plans/world-pickups.md, Played: phase 5)"
+
+[items."Progressive Magic"]
+actor = "Item_FairyBless_MP"
+grant = "progressive"
+representation = "generated"
+builder = "native_get"
+source = "PouchActorInfo Item_FairyBless_MP: PouchGetType Heart; ActorName its own, the pouch names no PouchActor; ASRef Item_Common"
+admitted.BossHeart = "BBender, Longshot 4.1.0, build 1.1.1, 2026-12-21, run wp40c3 row C3: Jabu Jabus Belly Barinade Heart with a meter owned, pick-up button, the full hold-up, the double meter shown and granted, MPMax 240 to 480 read from the save; no two copies in a row were played at a boss heart: admitted by BBender's decision of 2026-12-21 (the get flows and the pick-up button are a heart piece's) (plans/world-pickups.md, Played: phase 5)"
+admitted.Freestanding = "inferred from this chain's own floor row (Rupee: 2026-12-21, run wp39b) and the progressive rows at heart pieces (BBender, Longshot 4.1.0, runs wp40b B1, wp40e E1 and E2, wp43j J1 and J2: two copies in a row, and a tier owned before): the same get flows pick the tier at every floor type (W8, spec 6.5) (plans/world-pickups.md, Played: phase 5)"
+admitted.Rupee = "BBender, Longshot 4.1.0, build 1.1.1, 2026-12-21, run wp39b: KF Village Pool West Stepping Stone Rupee (row A4) gave the magic meter, shown on screen, and KF Mido Gate Pool Underwater Rupee (row A6) the double meter, the full hold-up, both IsGet and MPMax 480 read from the save (plans/world-pickups.md, Played: phase 5)"
 
 # --- Phase 2 (plan task 11, W15): the custom items. Their actors are made by the seed (patch.custom_items), not
 # read from the dump, and have no data/item_actors.toml line. Another player's item is one actor per location

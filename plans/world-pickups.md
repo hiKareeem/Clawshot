@@ -2374,3 +2374,309 @@ End of phase 4 checks (Claude, 2026-12-16, uncommitted tree on main `1a30b6f`): 
 third, `test_tracker_supply_words.py::test_each_source_renders_without_raw_region_or_rule_names`, fails the same way
 on a clean checkout of main `1a30b6f` on this machine ("collect in Dampé's grave" not in the rendered words) and
 touches nothing of this phase. No dump test was run in this session.
+
+## Phase 5, tasks 15 and 16: progressive copies outside chests
+
+Branch `feature/world-pickups-p5`, off phase 4's head `e847515` (pull request 51, open). W47 proposed phase 6 before
+phase 5; BBender asked for phase 5 now (2026-12-16), so the Token part is built on the Token adapter as it is.
+**State (2026-12-22): built, played by BBender on Longshot 4.1.0 and admitted** at rupee spots, heart pieces, boss
+hearts, seven gift shapes and the event-opened chest ("Played" sections below). One fault was found in play and
+fixed (the name read too early, run wp39a). Skulltula rewards stay with phase 6 (W74). Until the admissions the
+branch's output was the same as phase 4's (output oracle below, 2026-12-17); with them it differs wherever a
+destination kind other than Chest is shuffled.
+
+### Decisions (Claude's proposals, 2026-12-16; BBender's answers, 2026-12-21, below the table)
+
+| # | Decision | Proposed by |
+|---|---|---|
+| W68 | **A chain is one table entry and one generated pickup per chain** (W26), on the first tier's actor, with identity `named`: the pack is the first tier's own, the registry row keeps the name of its pack, and the pouch fields `PlayGetEventManyTimes` and `IsPlayGetEventPouchMax` are written for the grant type `progressive` whatever the contract says, since every copy must run the get flow. A fixed tier-1 world pickup is refused by the table's loader (W28). | Claude |
+| W69 | **The dispatch is written only into seeds that place a chain at a world pickup or a Skulltula**, and only for those chains (`progressive_pickup.placed`). Every other seed keeps the two get flows byte for byte. | Claude |
+| W70 | **The dispatch copies what the flow runs between its own add and its pick-up window** (in `Dm_SY_Get`: the tag check that opens the magic meter) for each tier, with the tier's name in the window copy, and **lists every new call in the entry points that reach it**. A call an entry point does not list failed in game before (`data/fast_start.toml`, round 13). Not run for a chain pickup: the flow's own add and `EventTriggerGetFirstExpansionMaxNumActor`'s answer for the pickup's own name (the tier's grant goes through `GetPouchContentByActorNameForTreasureBox`, as at chests). Whether a capacity tier then shows its count as at a chest is a played question (rows with Bomb Bag, Quiver, Slingshot). | Claude |
+| W71 | **Gifts: one mechanism, in the step's own flow.** The gift's add or call is copied once per later tier with the tier's name, behind the chest's tier selector (`progressive.tier_selector`, now shared), as the game's own tiered prizes do. This replaces W29's wrapper entry in the callee flow (G2): built first, it was refused at 51 of 150 gift steps, whose callee uses an entry-local actor the wrapper cannot bind. With the copies all 150 steps compile. | Claude |
+| W72 | **A gift takes a chain only when its shape is admitted** (`settings.toml [progressive_gifts.shapes]`, empty now; `gifts.restrict_progressive`). A shape is the step's call or add, plus `+query` or `+actor` when the step's flow lacks the Bool query or the `GameDataActor` and the patch adds it. 62 shuffled gift checks have 29 shapes (`p5-probe/gift_shapes.txt`). Whether one played gift admits its shape for all gifts of that shape, or each gift is its own row, is BBender's call (W31 is the precedent for inference). | Claude |
+| W73 | **The event-opened chest** (`Obj_TBox_A_01_memo11`, `Hyrule Field Chest (Obj_Heart_Piece)`, opened by `HrlField_Note_11_Treaurebox_D_T`) binds through its own event once `chest_openings.PLAYED_EVENT_OPENED` names it; empty until its row is played. Lifting it also lifts the dungeon key hold at that chest (`restrict_event_openings`); no key was looked at there. | Claude |
+| W74 | **Skulltula rewards: the dispatch is in place, the reward rows are not.** `generate/tokens.py` refuses chains, and five of the eight first tiers match no existing reward family (probe `p5-probe/token.py`: Hookshot is `fixed_major`, Wallet and Bomb Bag `fixed_capacity`, the others none). The run seed adds Hookshot and Wallet at run time; rows and families for all eight are left to the Token work of phase 6 or to a decision after the played rows. | Claude |
+
+BBender's answers (2026-12-21, asked one by one with the alternatives):
+
+- **W68: confirmed, with an open wish.** One pickup per chain on the first tier's model, every copy plays its get. To
+  revisit later: the floor model showing the tier the player will get (a model switch at run time; not researched,
+  its own task).
+- **W69: confirmed, by placement.** BBender first recalled W18 (by settings). Kareem's decision of 2026-12-10
+  (`plans/rounds/r29-pr49.md`, commit `ff053959`) replaced W18 for world-pickup packs and rows with placed-only
+  construction; with that shown, BBender chose placement for the get flows as well.
+- **W70: confirmed; the played rows decide.** A wrong or missing count at a capacity tier (Bomb Bag, Quiver,
+  Slingshot) is noted as an issue and fixed after the runs.
+- **W71: confirmed.** The in-flow copies replace W29's wrapper for all gift steps.
+- **W72: by shape.** One played gift admits every gift of its shape; a shape without a played gift stays closed.
+- **W73: changed.** Not one row for both: what a dungeon key needs at this chest is checked, a key row is added to
+  the run list, and the chest is released for chains and keys only after both rows pass.
+  Checked the same day (Claude): a key at this chest goes through the same compiled binding as a chain
+  (`keys.changes` with the chest's event as source). New dump test
+  `test_dump_the_event_opened_chest_binds_every_dungeon_item_family_through_its_own_event`: a named small key, a
+  hideout key, and a named boss key, map and compass each bind (passed, targeted run). Nothing more was built.
+  Run seeds `WP41` (Small Key (Gerudo Training Ground); a Forest Temple key there is refused by the return
+  guarantee, since the chest needs the return to child) and `WP42` (Boss Key (Fire Temple)) hold the key in the chest, rows
+  G1 and H1 of `RUNS-p5.md`, both from a save kept in run wp40f just before the chest is opened. Map and compass
+  take the boss key's step (a saved Bool) and have no row of their own: inference, Claude's proposal.
+- **W47, asked again 2026-12-21:** BBender asked whether to pause and do phase 6 first. Claude advised against: the
+  tier picking is in the get flows, not in the Token adapter, and the reward rows are deferred (W74). The three
+  Skulltula rows of this phase are an early signal and admit nothing; the admitting rows are phase 6's.
+- **W74: phase 6, all eight.** The three Skulltula rows are played now as proof of the dispatch; reward rows and
+  families for all eight chains are built with the Skulltula adapter in phase 6. Plan 15.6 stays open in this
+  phase's pull request, with this reason.
+
+### Played: runs wp39a and wp39b (BBender, 2026-12-21, Longshot 4.1.0, new game, Kokiri Forest rupee spots)
+
+- **wp39a (seed WP39, base 3902): failed, and showed the cause.** `mods:` lines for both get flows in the log. Rows
+  A1 to A4 looked right (Hookshot, Longshot, Goron's Bracelet, Silver Gauntlets). A5, the third Strength copy
+  (walked into, not fetched): the text said Goron's Bracelet, nothing new granted (save: Silver 1, Gold 0). A6, a
+  Magic copy: the text said Golden Gauntlets on the Magic model. A7, Magic: the first meter. Every row fits one
+  cause: the dispatch's String64 switches, placed right after `EventTriggerSetOwnNameToMessage`, read the name the
+  pickup taken **before** left in `UI_MessageTargetActorName`; the latch's own name is not stored yet at that
+  point. A1 to A4 passed only because two copies of one chain lay next to each other.
+- **Fix (Claude):** `patch_dispatch` puts an `EventSystemActor.EventWait` of `SETTLE_FRAMES` = 3 frames (the
+  flows' own short waits are 1 and 3) between the latch and the first switch. In a seed with the dispatch every
+  pickup waits those frames, chain or not. The synthetic walk now models the late name (`before=`, and the name
+  taking effect at a wait or a window): the old dispatch fails it as the game did. Not shown: why the name is
+  late (a deferred action or a later writer), and that fewer frames would do.
+- **wp39b (seed WP39B, base 3902, the fix, no two neighbouring spots of one chain): A0 to A9 as expected.**
+  Hookshot, Goron's Bracelet, Longshot, magic meter (shown), Silver Gauntlets (fetched with the Boomerang), double
+  meter, Golden Gauntlets; menus agree; all seven spots empty after the Lost Woods and back; no pause noticed
+  before the hold-up. Save read by Claude: `IsGet` 1 for Hookshot, Longshot, the three Strength tiers, both Magic
+  items; `PlayerStatus.MPMax` 480 (the sheet's expected 48 was Claude's wrong unit; wp39a's save had 0 before any
+  Magic grant). World and hold-up models are the first tier's at every copy, as W68 says.
+- This shows plan 15.7 for touch spots: a chain pickup starts the get flow and the dispatch picks the tier. Which
+  of the two flows ran is not told apart by these rows.
+- Open from this: the ocarina receipt (`ocarina_pickup.patch_receipt`) reads the same name after the own add; in
+  `Dm_SY_Get` a get window lies between, in `Dm_SY_Get_WithoutPlayer` it was not checked whether anything that
+  takes time does. Not looked at further here.
+
+### Played: phase 5, runs wp40b to wp43j (BBender, 2026-12-21 and 2026-12-22, Longshot 4.1.0, build 1.1.1)
+
+Seeds `WP40` (base 4013, rebuilt with the fix), `WP41` (4101), `WP42` (4201), `WP43` (4301); sheets in
+`C:/Users/bened/ootr/work/world-pickups/RUNS-p5.md`. Every run starts from a library save. After each run Claude read
+the flags from the run's `progress.sav` (`ootr/work/world-pickups/tools/save_probe.py`; the bridge of earlier phases
+does not answer on Longshot 4). "As expected" below is BBender's word for what was shown; the flag is Claude's
+reading. Before each launch Claude read the save and corrected the sheet's expected tier where the save index had
+been read wrongly (B1, C2, D4, D5, F4).
+
+| Row | Run | Where (type) | Chain, owned before | Shown and granted | Save read |
+|---|---|---|---|---|---|
+| B1 | wp40b | LLR Freestanding PoH (Freestanding, button) | Bomb Bag, the 30 one owned | Bomb Bag 40 | `IsGet` 1 |
+| B2, B3 | wp40b | LLR GS Tree, LLR GS Tower (Skulltula) | Hookshot, none | Hookshot, then Longshot | both 1 |
+| B4 | wp40b | LLR GS House Window (Skulltula, fetched) | Wallet, none | Adult's Wallet | 1 |
+| B5 | wp40b | Song from Malon (gift) | Scale, none | Silver Scale, scene ends as usual | 1 |
+| B6, B7 | wp40b | | | spot and Skulltulas gone after Hyrule Field and back; menus agree | |
+| C1 | wp40c1 | Deku Tree Queen Gohma Heart (BossHeart) | Strength, none | Goron's Bracelet | 1 |
+| C2 | wp40c2 | Dodongos Cavern King Dodongo Heart (BossHeart) | Slingshot, the 40 bag owned | Bullet Bag 50 | 1 |
+| C3 | wp40c3 | Jabu Jabus Belly Barinade Heart (BossHeart) | Magic, a meter owned | double meter | `MPMax` 240 to 480 |
+| D1 | wp40d1 | Kak Anju as Child (gift) | Wallet, none | Adult's Wallet | 1 |
+| D2 | wp40d2 | Song from Impa (gift) | Scale, none | Silver Scale | 1 |
+| D3 | wp40d3 | LW Target in Woods (gift) | Strength, none | Goron's Bracelet | 1 |
+| D4 | wp40d4 | HF Ocarina of Time Item (gift) | Bomb Bag, the 30 one owned | Bomb Bag 40 | 1 |
+| D5 | wp40d5 | HC Great Fairy Reward (gift) | Magic, a meter of 240 owned (no Magic item flag in that save) | double meter | `Item_FairyBless_MPDouble` 1, `Item_FairyBless_MP` 0, `MPMax` 480 |
+| E1 | wp40e | Kak Impas House Freestanding PoH (Freestanding) | Quiver, the Bow owned | Quiver 40 | 1 |
+| E2 | wp40e | DMT Freestanding PoH (Freestanding) | Strength, the Bracelet owned | Silver Gauntlets | 1 |
+| F4 | wp40f | Hyrule Field Chest (Obj_Heart_Piece), opened by its own event | Slingshot, the 40 bag owned | Bullet Bag 50 | 1 |
+| G1 | wp41g | the same chest | Small Key (Gerudo Training Ground) | a small key, the text names the Training Ground | its `SmallKeyNum` 0 to 1, `TotalNum` 1, `IsGetSmallKeyOnce` 1; every other dungeon 0 |
+| H1 | wp42h | the same chest | Boss Key (Fire Temple) | a boss key | `DungeonInfo.FireTemple.IsGetBossKey` 1, every other boss key flag 0 |
+| J1, J2 | wp43j | Kak Impas House Freestanding PoH, Kak Windmill Freestanding PoH (Freestanding) | Scale, none | Silver Scale, then Golden Scale | both 1 |
+| J3, J4 | wp43j | Kak Anju as Child, Kak Man on Roof (gifts) | Wallet, none | Adult's Wallet, then Giant's Wallet | both 1 |
+
+- **Nothing failed.** World and hold-up models are the first tier's at every copy (W68). No count was wrong at a
+  capacity tier (W70: Bomb Bag, Quiver, Slingshot).
+- D5, while played: the screen showed a single meter before the fairy's gift, as the save says.
+- G1: the key counter appeared on screen and did not go up (BBender: Link is not in that dungeon's area). Not
+  compared with a key from an ordinary chest outside its dungeon. The save holds the right count.
+- H1: BBender's message named the row G1; Claude takes it as H1, since the save of run wp42h holds the Fire Temple's
+  boss key flag.
+- J2: Claude's row said to fetch the windmill heart piece with the Boomerang. The remake's heart pieces cannot be
+  fetched (`data/world/remake/ranged_pickups.toml`, BBender 2026-11-20); BBender reached it as a child with a glitch
+  (infinite stick hovering), so the adult-only logic rule stands. No fetch row
+  exists at a button type, and none is needed (the contract says `fetch = false`).
+- **A gap in Claude's first run list, found 2026-12-21:** runs B to F played "a higher tier pre-owned" at heart
+  pieces, boss hearts and gifts, but "two copies in a row" (spec 6.3) only at rupee spots and Skulltulas. Asked,
+  **BBender chose one more launch** (wp43j: two heart pieces, two gifts) and **admits boss hearts without a
+  two-in-a-row row**: a boss heart takes the same get flow and the same pick-up button as a heart piece, and one
+  save reaches one boss room. That is BBender's decision, not a played row.
+- The seven gift shapes played, by row: `GetPouchContent:GetPouchContentByActorName+query` (B5),
+  `NpcCommon:NpcCommon_HandOver_NpcToPlayer_NoDisplay` (D1, J3), `GetPouchContent:GetPouchContentByActorName+actor`
+  (D2), `Dm_SY_GetInEvent:GetInEvent_NotLookatObjectTurnOff` (D3),
+  `PouchSystemActor.EventTriggerAddOrRemovePouchContent` (D4),
+  `Dm_SY_GetInEvent:GetInEvent_Demo_NotLookatObjectEntry` (D5), `Dm_SY_GetInEvent:GetInEvent` (J4). By W72 they
+  admit 25 of the 62 shuffled gifts (`p5-probe/gift_shapes.txt`); 22 shapes, 37 gifts, stay closed.
+- The Skulltula rows B2 to B4 used the game's own Hookshot and Wallet actors as the reward's donor, in the seed's
+  copy only. They show the dispatch at a Skulltula and admit nothing (W74).
+
+### Played: run wp44k, and what is admitted (2026-12-22)
+
+- **A second gap in Claude's run list, found while writing the admissions:** the Wallet's generated pickup had lain
+  on no floor (row B4 used the game's own wallet actor as the Skulltula's reward; D1, J3 and J4 are gifts), which
+  spec 6.1 asks of every generated item, and no library save could show Bomb Bag, Slingshot or Quiver with none
+  owned. Asked, **BBender chose one more launch.**
+- **wp44k (seed WP44, base 4401, new game, Kokiri Forest rupee spots, Longshot 4.1.0): K1 to K8 as expected**
+  (BBender). `mods:` lines for the get flows and the five packs in the log. Save read by Claude:
+
+  | Row | Spot | Chain | Given | Save |
+  |---|---|---|---|---|
+  | K1, K2 | KF Training Enclosure Northeast, Southwest Rupee | Wallet | Adult's, then Giant's Wallet | `Item_Wallet_Medium` 1, `Item_Wallet_Large` 1 |
+  | K3, K5 | KF Village Pool Southwest Stones, KF Fado Perch Rupee | Slingshot | the Slingshot, then Bullet Bag 40 | `Weapon_Range_SlingShot` 1, `Item_BulletBag_Medium` 1, `Large` 0 |
+  | K4 | KF Village Pool West Stepping Stone Rupee | Bomb Bag | the first Bomb Bag | `Item_BombBag_Small` 1, `Medium` 0 |
+  | K6 | KF Mido Gate Pool Underwater Rupee | Scale | Silver Scale | `Item_Scale_Silver` 1, `Gold` 0 |
+  | K7 | KF Village Pool Northwest Underwater Rupee | Quiver | the Bow (as a child) | `Weapon_Range_Bow` 1, `Item_Quiver_Medium` 0 |
+
+  The first Bomb Bag from a floor pickup is the bag of 20. The chest's known fault (a first copy announcing 30,
+  README "First progressive Bomb Bag") did not show here.
+- **Admitted, data only** (BBender's rows; where a pairing has no row of its own, the entry says what it is inferred
+  from, W8):
+  - `data/world_pickups.toml`: all eight chains at Rupee, Freestanding and BossHeart. Own rows: every chain at
+    Rupee (wp39b, wp44k); Strength, Scale, Bomb Bag and Quiver at Freestanding; Strength, Slingshot and Magic at
+    BossHeart. Inferred: Hookshot, Wallet, Slingshot and Magic at Freestanding; Hookshot, Scale, Wallet, Bomb Bag
+    and Quiver at BossHeart. BossHeart without two copies in a row: BBender's decision above. The chain entries now
+    stand before the custom items in the table, so the palettes keep the custom items last.
+  - `data/world/world.toml` `[native_progressive] destinations`: Chest, Rupee, Freestanding, BossHeart, NPC, Song,
+    Cutscene, Boss. Not Token (W74).
+  - `data/settings.toml` `[progressive_gifts.shapes]`: the seven shapes above.
+  - `chest_openings.PLAYED_EVENT_OPENED`: the Hyrule Field chest (rows F4, G1, H1), which also lifts its dungeon
+    key hold; maps and compasses by inference from H1 (Claude's proposal).
+- **What changes for a seed, for the maintainers to see** (Claude's reading of `generate/progressive.py`, no new
+  code): a seed no longer has to shuffle Chest to hold the chains, any destination kind will do; the missing copies
+  replace ordinary filler of every shuffled destination kind in world order (rupees first), so with Rupee shuffled a
+  copy can take a rupee spot's rupee. The "Token shuffle requires shuffled Chest checks" wording of that error is
+  now only right when no destination kind is shuffled.
+- **Not played, and open:** a rupee spot as adult; two copies in a row at a boss heart; 22 gift shapes (37 gifts);
+  Saria's gift; the Skulltula reward rows (W74, plan 15.6); whether fewer than 3 frames would do; the ocarina
+  receipt's read of the same name in `Dm_SY_Get_WithoutPlayer`; the key counter not going up at row G1 compared
+  with an ordinary chest; W68's wish (the floor model showing the tier).
+
+### Checks on the admitted tree (Claude, 2026-12-22)
+
+- **Fill batch (5.2):** `ootr/work/wp-fill-baseline/fill_baseline.py`, seeds 1 to 200, shuffle Chest, Gift, Token,
+  BossHeart, Freestanding, Rupee, songs anywhere: 200 passed, 0 failed (`p5-admitted.json`), as the baseline. In
+  seeds 1 to 3 of that batch the 24 copies each lie at: Chest 29, Rupee 16, Freestanding 7, NPC 3, Song 3,
+  Cutscene 1, BossHeart 1.
+- **Dump tests, run by name only** (not the full dump suite; Kareem runs it): the walk of the two real get flows
+  in `tests/test_pickup_builder_p5.py` (adapted to the wait node), the dump tests of `tests/test_progressive_gift.py`
+  and `tests/test_progressive_events.py` (the event-opened chest with chains and with every dungeon item family),
+  and `test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units` in
+  `tests/test_writer_pairs_dump.py`: all passed.
+- **Output oracle not rerun:** with the admissions the output differs from phase 4 by intent, also with only Chest
+  shuffled (the Hyrule Field chest takes chains and keys now). The comparison of 2026-12-17 below shows the code
+  alone changes nothing.
+- **Synthetic tests changed for the admissions:** the frozen palettes and ceilings (`test_pickup_table.py`,
+  `test_pickup_table_writers.py`, `test_pickup_builder.py`, `test_world_rupee_routes.py`), the destinations
+  (`test_progressive_logic.py`, `test_shop_logic.py`, `test_from_placements.py`, where a shop now stands for "no
+  destination"), and the released chest (`test_key_model.py`, `test_dungeon_item_plan.py`, where an unknown chest
+  actor now stands for "no played opening").
+- **Full synthetic suite:** 8253 passed, 1192 skipped, 2 failed: the known
+  `test_tracker_supply_words.py::test_each_source_renders_without_raw_region_or_rule_names` (fails on clean main on
+  this PC) and `test_dungeon_entrances_ui.py::test_revealed_http_connections_never_reach_obs`, an HTTP timeout under
+  the parallel run (its file and `test_tracker_http.py` pass alone, 14 passed). Ruff check and format clean.
+- Plan: 15.3, 15.7, 16.1, 16.2, 16.3 ticked. Open: 15.6 and 16.6 (Skulltula rewards, W74; the event-opened chest
+  half of both is done), 16.4 (not triggered: a mechanism was found).
+
+### Built
+
+- `patch/progressive_pickup.py` (new): `placed`, `patch_dispatch`, `changes`. After `EventTriggerSetOwnNameToMessage`
+  in `Dm_SY_Get` and `Dm_SY_Get_WithoutPlayer`: a String64 switch per chain on `UI_MessageTargetActorName`, the tier
+  selector, the named grant, the copied steps and window (W70). `make_seed` composes it after the ocarina receipt and
+  before the ocarina's keep-time guard; the writer registry and its audit know the pair.
+- `patch/progressive_gift.py` (new) and `patch/gifts.py`: W71, W72. `seed_setup` applies the gift restriction only when
+  a gift type is in `destinations`, so today's seeds are unchanged.
+- `patch/pickup_builder.py`, `patch/pickup_table.py`, `data/world_pickups.toml`: W68; eight chain entries admitted
+  nowhere; the floor types provide `progressive`.
+- `chest_openings.py`: W73.
+- Admission is data only from here: a chain in a floor type's admissions, the type in `destinations`, a shape in
+  `[progressive_gifts.shapes]`, the chest in `PLAYED_EVENT_OPENED`.
+
+### Plan 15.7: the path a touch pickup takes (dump, printed nodes; `p5-probe/touch_path.txt`, `between.py`)
+
+- `EventTriggerAddOwnToPouch` exists in two flows only, `Dm_SY_Get` and `Dm_SY_Get_WithoutPlayer`. A generated
+  pickup's pack names no get event of its own (only `EventPerformerRef`), under either contract: the contract changes
+  how the pickup is taken (button or touch, W48), not which flow gives it. The dispatch is in both flows.
+- `Dm_SY_Get` after the name latch: Event40 `GetPouchContent:OpenGetWindow`, Event43 (tag switch), Event39
+  `EventTriggerGetFirstExpansionMaxNumActor`, Event35 own add, Event181 `EventQueryCheckTagOnPouchActor` (case 1:
+  Event176, the flow's own `MPOpen`), Event45 pick-up window, Event8. `Dm_SY_Get_WithoutPlayer`: Event4, Event9,
+  Event3, Event0 own add, Event11 window, Event1.
+- Not shown from the dump: which of the two flows the game's code starts for a touch pickup, and that it starts one
+  at all for a chain pickup. The dump holds no caller to print (the start is in code); run A's rupee spot rows show
+  it or fail.
+
+### Tests and checks (Claude, 2026-12-16)
+
+- Synthetic: all eight chains at every ownership set (none, each middle tier, the top, a higher tier without its
+  first), Magic by `MPMax`, in both get flows and at gifts (call and direct add, with and without the query and the
+  actor); one grant and one window per pickup, the own add skipped, other pickups unchanged; the copied meter step
+  and the listed calls; refusals; the builder's rows; composition with the ocarina writers.
+- Dump, run: the two real flows walked for 72 ownership cases each (`Dm_SY_Get` 187 to 302 events, 40 calls listed,
+  the meter opened for tag 1 only; `Dm_SY_Get_WithoutPlayer` 17 to 92, 20 listed); every chain pickup built at every
+  contract; all 150 gift steps take a chain; the event-opened chest binds all eight chains; the shared-unit
+  composition test of the get flows (2 passed).
+- New dump tests, run only as named above (not the full dump suite): in `tests/test_pickup_builder_p5.py`,
+  `tests/test_progressive_gift.py`, `tests/test_progressive_events.py`, and the `progressive_pickup` step in
+  `tests/test_writer_pairs_dump.py`.
+
+### Output oracle for phase 5 (plan 15.5; Claude, 2026-12-17)
+
+`C:/Users/bened/ootr/work/wp-output-oracle/build_outputs.py`, labels `p4-e847515` (a worktree at phase 4's head) and
+`p5-worktree` (this branch's uncommitted tree), then `--compare`: **all 24 cases identical**, file for file (chest
+only, each in-scope type alone, all six types, songs anywhere and song; 128 to 255 files a case). So the chest's
+progressive output and every other output are unchanged while nothing is admitted. The tool's three "private" cases
+are not part of this: they pass `private_world_pickups`, an option `make_seed` no longer has, and fail the same way
+on both sides.
+
+### End of the build part, and the run seeds (Claude, 2026-12-17), not yet played
+
+- Full synthetic suite on the uncommitted tree: 8210 passed, 1191 skipped, 1 failed
+  (`test_tracker_supply_words.py::test_each_source_renders_without_raw_region_or_rule_names`, which fails on clean
+  main on this PC as well). Ruff clean.
+- Plan: 15.1, 15.2, 15.4 and 15.5 ticked. Open: 15.3 (no gift shape admitted), 15.6 (the Skulltula reward rows, W74),
+  15.7 (the dump does not show which flow the code starts for a touch pickup), all of task 16.
+- Run seeds, built with `ootr/work/world-pickups/tools/wp_replay_seed_p3.py` from this tree; sheets in
+  `C:/Users/bened/ootr/work/world-pickups/RUNS-p5.md`. `WP39` (base 3902): Hookshot twice, Strength three times and
+  Magic twice at Kokiri Forest rupee spots, one fetched. `WP40` (base 4013): chains at heart pieces and boss hearts,
+  Hookshot and Wallet as Skulltula rewards, six gifts of six shapes, the event-opened chest. Each seed's copy of the
+  source holds the admissions its rows need; the repository holds none.
+- Found while building them: a seed whose only Hookshot copies lie on child-only spots is refused by the return
+  guarantee (`Search.return_safe`: an adult who skipped them cannot beat Phantom Ganon and return). That is the
+  generator's existing rule and held unchanged with `Rupee` among the destinations. The run seeds therefore place an
+  extra copy on each test spot and leave the pool's copies where the fill put them; a seed accepted more copies of a
+  chain than it has tiers.
+- Not in the run list: the Fairy Ocarina gift from Saria (the run seeds skip her farewell), an adult rupee spot, 23
+  of the 29 gift shapes.
+
+### Rebased onto main 0.3.16 (Claude, 2026-12-23, asked for by BBender)
+
+Phase 5 was built and played on the phase 4 head `e847515a` (0.3.12). PR #51 was merged meanwhile and main moved
+259 commits to `ae01d560` (0.3.16). The three commits were rebased; the old head is kept locally as
+`backup/world-pickups-p5-pre-rebase` (`591633d8`). **Every played row above is from the tree before the rebase.**
+
+- **`patch/progressive.py`.** Main replaced the chest's mechanism: the tier is now picked once at the source's entry
+  (`_Compiler._select`, a snapshot with its own `GameDataActor`) and the Bomb Bag has a chest-only carrier
+  (`patch/progressive_carriers.py`). Resolution: main's file, plus the shared `tier_selector` this phase needs. It
+  takes the query lookup as an argument, so `_select` calls it with its own actor and the floor and gift writers
+  with the chart's. The chest's output is main's, switch for switch. Claude's choice; the alternative was a second
+  copy of the policy for floors and gifts.
+- **`patch/gifts.py`.** Both sides added an argument to `patch_flowchart`, `flow_transform` and `file_changes`
+  (`tiered` here, `bowling_previews` on main): both kept.
+- **`tests/test_writer_pairs_dump.py`, `tests/writer_pair_registry.py`.** Main's rows with `progressive_pickup`
+  added to the two get flows.
+- **README and `docs/settings.md`.** Main no longer names testers in player text
+  (`tests/test_player_words.py`): the phase's sentences say what was played and on which code, without names.
+- **Found in the rebase and fixed, own commit:** with trade items shuffled, a trade source is a shuffled NPC check
+  that the trade writers change, not the gift step, so a chain placed there would have had no tier picking.
+  `restrict_progressive` now closes every location of a gift type without an entry in the shapes it is given, and
+  `seed_setup` gives it only the checks the gift step writes. On the dump: 25 of 62 gifts open with trade off, the
+  same 25 as before; 25 of 64 with child trade, the two trade sources closed.
+- **Nothing was played on the rebased tree.** Open for a maintainer's call: the Hyrule Field note chest (rows F4,
+  G1, H1) was played with the old chest mechanism and now goes through main's snapshot selection; a Progressive Bomb
+  Bag in that chest would use main's carrier. The floor and gift writers are unchanged by the rebase.
+- **Checks on the rebased tree:** ruff check and format clean. Synthetic suite: 9835 passed, 1433 skipped, 2 failed:
+  the known `test_tracker_supply_words.py::test_each_source_renders_without_raw_region_or_rule_names`, and
+  `test_player_words.py::test_player_words_do_not_name_testers`, which reads every `docs/**/*.md` and trips over
+  BBender's local, untracked `docs/specs/`; the tracked docs hold no tester name outside its exemptions (grep).
+  This phase's dump tests, run on their own: `test_pickup_builder_p5.py`, `test_progressive_gift.py`,
+  `test_progressive_events.py`, `test_progressive_pickup.py` (7 passed) and
+  `test_writer_pairs_dump.py -k "real_get_flows or shared_native_units"` (3 passed). Fill batch, seeds 1 to 20,
+  all six shuffles, songs anywhere: 20 pass. The full dump suite and the 200-seed batch were not run on this head.

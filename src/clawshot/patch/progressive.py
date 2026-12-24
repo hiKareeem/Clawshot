@@ -8,7 +8,7 @@ native callers keep their original paths.
 
 import copy
 import hashlib
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import replace
 from pathlib import Path
 
@@ -33,6 +33,67 @@ _RECEIPTS = frozenset(
 def _grant(family: str, tier: int | None = None) -> DungeonGrant:
     name = family.replace(" ", "")
     return DungeonGrant(name if tier is None else f"{name}_Tier{tier}", "Content")
+
+
+FIRST = frozenset({"Progressive Strength", "Progressive Quiver", "Progressive Slingshot"})
+"""The chains whose first tier is owned apart from the later ones (``[native_progressive] first``)."""
+
+
+def tier_selector(
+    chart: evfl.Flowchart,
+    family: str,
+    grants: Sequence[int],
+    append: Callable[[evfl.Event], int],
+    operation: Callable[[str], tuple[int, int]] | None = None,
+) -> int:
+    """Add the switches that pick ``family``'s next tier and return the first one's index: ``grants[n]`` is the event
+    that gives tier n, ``append`` names and adds an event to ``chart``. ``operation`` gives the actor and query index
+    of a ``GameDataActor`` query by name; left out, the chart's own ``GameDataActor`` is used. The chest's snapshot,
+    a world pickup's get (``patch.progressive_pickup``) and a gift (``patch.progressive_gift``) share it, so all pick
+    the same tier from the same saved state."""
+    tiers = CHAINS[family]
+    if operation is None:
+
+        def operation(name):
+            return keys._operation(chart, "GameDataActor", "queries", name)
+
+    actor, owned = operation("EventQueryIsGameDataBool")
+    # Keep the canonical highest-owned, capped policy. IsGet survives upgrades and age changes,
+    # unlike the current equipment/stock view. Never re-grant a lower shared tier.
+    first = grants[0]
+    for index, tier in enumerate(tiers):
+        first = append(
+            evfl.SwitchEvent(
+                "",
+                actor,
+                owned,
+                [(0, grants[min(index + 1, len(tiers) - 1)]), (1, first)],
+                {"GameDataName": f"IsGet.{tier.owned}", "Index": -1},
+            )
+        )
+    if family == "Progressive Magic":
+        first = append(
+            evfl.SwitchEvent(
+                "",
+                actor,
+                operation("EventQueryIsGameDataInt")[1],
+                [(0, first), (1, first), (2, grants[-1])],
+                {"GameDataName": "PlayerStatus.MPMax", "Index": -1, "Value": 0},
+            )
+        )
+    if family in FIRST:
+        # Child Bracelet and weapon acquisition are independent of adult strength
+        # and ammunition capacity. Owning those upgrades must not skip either.
+        first = append(
+            evfl.SwitchEvent(
+                "",
+                actor,
+                owned,
+                [(0, first), (1, grants[0])],
+                {"GameDataName": f"IsGet.{tiers[0].owned}", "Index": -1},
+            )
+        )
+    return first
 
 
 class _Compiler(keys._Compiler):
@@ -75,17 +136,14 @@ class _Compiler(keys._Compiler):
         return actors[0]
 
     def _select(self, chart: evfl.Flowchart, family: str, leaves: list[int]) -> int:
-        tiers = CHAINS[family]
         target = _grant(family).id
         actor = self._selector_actor(chart)
         names = chart.actors[actor].queries
 
-        def query(name):
+        def operation(name):
             if name not in names:
                 names.append(name)
-            return names.index(name)
-
-        owned = query("EventQueryIsGameDataBool")
+            return actor, names.index(name)
 
         def append(event):
             index = len(chart.events)
@@ -93,39 +151,8 @@ class _Compiler(keys._Compiler):
             chart.events.append(event)
             return index
 
-        # Keep the canonical highest-owned, capped policy; only its timing changes.
-        first = leaves[0]
-        for index, tier in enumerate(tiers):
-            first = append(
-                evfl.SwitchEvent(
-                    "",
-                    actor,
-                    owned,
-                    [(0, leaves[min(index + 1, len(tiers) - 1)]), (1, first)],
-                    {"GameDataName": f"IsGet.{tier.owned}", "Index": -1},
-                )
-            )
-        if family == "Progressive Magic":
-            first = append(
-                evfl.SwitchEvent(
-                    "",
-                    actor,
-                    query("EventQueryIsGameDataInt"),
-                    [(0, first), (1, first), (2, leaves[-1])],
-                    {"GameDataName": "PlayerStatus.MPMax", "Index": -1, "Value": 0},
-                )
-            )
-        if family in {"Progressive Strength", "Progressive Quiver", "Progressive Slingshot"}:
-            first = append(
-                evfl.SwitchEvent(
-                    "",
-                    actor,
-                    owned,
-                    [(0, first), (1, leaves[0])],
-                    {"GameDataName": f"IsGet.{tiers[0].owned}", "Index": -1},
-                )
-            )
-        return first
+        # The shared policy; only its timing differs here (picked once, at the source's entry).
+        return tier_selector(chart, family, leaves, append, operation)
 
     def bind(self, source: str, target: str) -> keys.Binding:
         if target in self.tiers:
@@ -286,7 +313,7 @@ def changes(romfs: str | Path, plan: Plan, *, prior_changes: Sequence[FileChange
     needed = {keys.BIG, keys.SMALL, keys.POUCH, "NaviChat"}
     requests = []
     for change in routed:
-        source = source_for(change.chest, change.kept_event.name if change.kept_event else None)
+        source = source_for(change.chest, change.kept_event.name if change.kept_event else None, progressive=True)
         row = next((row for row in rows if row["__RowId"] == source), None)
         if row is None:
             raise PatchError(f"{change.location}: no supported progressive chest source {source}")

@@ -9,8 +9,10 @@ from clawshot.census.gifts import FLOW_VERSIONS, flow_files, reachable, scan_gif
 from clawshot.census.scan import read_romfs_byml
 from clawshot.formats import evfl, msbt, sarc, zsdic
 from clawshot.generate import Settings, prepare
-from clawshot.patch import gifts, items, make_seed, merchant_prices, text
-from clawshot.world import load_spec
+from clawshot.generate.fill import allowed
+from clawshot.patch import PatchError, gifts, items, make_seed, merchant_prices, text
+from clawshot.progressive import CHAINS
+from clawshot.world import load_spec, merchants
 
 pytestmark = pytest.mark.dump
 
@@ -49,12 +51,31 @@ def test_first_sale_quotes_in_every_language_keep_native_repeats(romfs, merchant
         assert offer != before["Talk_101"]
 
 
+def test_matching_sales_cannot_authorize_a_different_gift_writer_or_screen(romfs):
+    choices = Settings(expensive_merchants="shuffle", starting_items=("Fairy Ocarina",), songs="anywhere")
+    sales, sellers, sale_step = gifts.seed_setup(romfs, load_spec(), choices)
+    full, recipe, gift_step = gifts.seed_setup(romfs, load_spec(), replace(choices, shuffle=("Chest", "Gift")))
+    assert gift_step.sales == sale_step.sales == merchants.PRICES.keys()
+    for spec, settings, step in (
+        (full, recipe, sale_step),
+        (sales, sellers, gift_step),
+        (sales, recipe, gift_step),
+        (full, replace(recipe, starting_items=()), gift_step),
+    ):
+        with pytest.raises(PatchError, match="same gifts.seed_setup"):
+            supplied = {"Kak Anju as Child": "Progressive Hookshot"}
+            make_seed(romfs, 330052, settings, spec, extra_steps=[step], placements=supplied)
+
+
 def test_merchants_without_other_gifts_price_only_the_first_branch(romfs, merchant_context):
     dictionaries, files, _, _ = merchant_context
     choices = Settings(expensive_merchants="shuffle", merchant_prices="affordable")
     spec, settings, step = gifts.seed_setup(romfs, load_spec(), choices)
     _, world = prepare(spec, settings)
     changes = step({name: loc.vanilla for name, loc in world.locations.items()})
+    assert step.sales == merchants.PRICES.keys()
+    assert all(set(CHAINS) <= set(world.locations[name].excluded_items) for name in step.sales)
+    assert all(not allowed(world, settings, name, chain) for name in step.sales for chain in CHAINS)
     assert "Chest" in settings.item_location_types["Bombchus (10)"]
     assert "Chest" not in settings.item_location_types["Giants Knife"]
     assert gifts.SHOPKEEPER_CHECK not in world.locations

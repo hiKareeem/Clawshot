@@ -140,7 +140,7 @@ def test_every_physical_copy_must_support_the_off_area_dungeon_grant(item):
     world = build_world(spec)
     name = "Fire Key Chest"
     supported = replace(next(c for c in CENSUS if c.id == 501), area="ForestTemple")
-    unsupported = replace(supported, id=9001, actor="Obj_TBox_A_01_memo11", event=None)
+    unsupported = replace(supported, id=9001, actor="Obj_TBox_Unknown", event=None)  # a chest with no played opening
     for copies, eligible in (([supported], True), ([supported, unsupported], False)):
         native = build_world(restrict_event_openings(spec, world, Links({name: copies}, {}, []), EVENTS))
         assert allowed(native, Settings(dungeon_items="all_anywhere"), name, item) is eligible

@@ -512,17 +512,29 @@ def play_note(seed: Seed, log: Mapping[str, Any] | None = None) -> str:
             lines.append("Claim Check still needs its native three-day wait.")
         lines.append("")
     progressive = log.get("progressive_grants") or {}
+    outside = any(seed.world.locations[name].type != "Chest" for name in progressive.get("locations", {}))
+    if outside:
+        destinations = (
+            "This seed places progressive copies outside chests. Shops, scrubs and Gold Skulltulas never carry one."
+        )
+    elif any(kind != "Chest" and kind in seed.settings.shuffle for kind in seed.world.progressive_destinations):
+        destinations = "All progressive copies in this seed are in chests."
+    else:
+        destinations = (
+            "Only chests hold progressive copies. Every other check kind (gifts, shops, scrubs, floor pickups,"
+            " Skulltulas) cannot choose a tier, so it never carries one."
+        )
+    sources = "shuffled checks" if outside else "chests"
     lines.extend(
         [
             "## Progressive items",
             "",
             "Hookshot, strength, scale, wallet, bomb bag, quiver, slingshot bag and magic upgrades are always"
             " progressive (confirmed 2026-11-13); no setting turns them back into fixed items.",
-            "Only chests hold progressive copies. Every other check kind (gifts, shops, scrubs, floor pickups,"
-            " Skulltulas) cannot choose a tier, so it never carries one.",
+            destinations,
             "Where a native check still gives a fixed upgrade (Darunia's Bracelet, a Great Fairy's magic, a Skulltula"
-            " wallet, a minigame bag or scale), the chests also hold a full set of copies, one per tier, in place of"
-            " ordinary filler. Logic counts only copies toward upgrade tiers; native rewards are bonuses and never"
+            f" wallet, a minigame bag or scale), the {sources} also hold a full set of copies, one per tier, in place"
+            " of ordinary filler. Logic counts only copies toward upgrade tiers; native rewards are bonuses and never"
             " downgrade what you own.",
             "Child-strength exception: logic requires Darunia's native Bracelet route (his door, Zelda's Lullaby and"
             " Saria's Song), without adding a copy tier. An early copy Bracelet can physically work out of logic,"

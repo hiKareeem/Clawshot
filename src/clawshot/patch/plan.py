@@ -220,9 +220,10 @@ def restrict_event_openings(spec: dict, world: World, links: Links, events: Mapp
         for chest in chests:
             event = events.get(chest.event)
             kept = event.name if event is not None and event.patch != REMOVE else None
+            if copies and source_for(chest.actor, kept, progressive=True) is None:
+                blocked.update(copies)
             if source_for(chest.actor, kept) is not None:
                 continue
-            blocked.update(copies)
             blocked.update(item for item, target in dungeon_items if chest.area != target)
             blocked.update(item for item, _ in dungeon_items if world.items[item].type == HIDEOUT_SMALL_KEY)
         if blocked != set(world.locations[name].excluded_items):

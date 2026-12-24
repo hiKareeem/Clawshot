@@ -17,8 +17,8 @@ check delivers and its native grant family, admitted by played evidence (:data:`
 (``clawshot.patch.tokens``) checks each member's native grant shape before any output. Bought goods (``Buy ...``)
 are never members: the fill keeps them on shop shelves in every seed (``clawshot.generate.fill.SHOP_ONLY_PREFIX``).
 
-The always-progressive contract needs shuffled chests (``clawshot.generate.progressive.normalize_pool``), so a
-selection without Chest, Token alone included, is refused as before.
+Native tokens need shuffled chests independently of where progressive copies can go: without chests, the
+100 tokens could only occupy the 100 spiders again.
 """
 
 import tomllib
@@ -162,6 +162,8 @@ def restrict_settings(world: World, settings: Settings) -> Settings:
     unchanged when the seed does not shuffle ``Token``."""
     if SHUFFLE not in settings.shuffle:
         return settings
+    if world.progressive and "Chest" not in settings.shuffle:
+        raise FillError("Token shuffle requires shuffled Chest checks")
     songs = []
     for item in REWARDS:
         info = world.items.get(item)

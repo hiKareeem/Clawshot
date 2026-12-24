@@ -13,6 +13,7 @@ from clawshot.generate.rewards import catalog
 from clawshot.patch import event_lines, gifts, talon, text
 from clawshot.patch.event_lines import Line, Marks
 from clawshot.patch.plan import PatchError
+from clawshot.progressive import CHAINS, next_tier
 
 COLOUR, RESET = Tag(0, 3, b"\x00\x00"), Tag(0, 3, b"\xff\xff")
 GENDER = Tag(201, 0, b"\x03\x02\x02\x01")
@@ -212,6 +213,32 @@ def test_moved_bowling_bag_lines_announce_only_the_localized_nonbag_name(languag
         "Talk_06": [prefix, *name, suffix],
         "Talk_22": [prefix, *name, suffix],
     }
+
+
+@pytest.mark.parametrize("language", BOWLING_PRIZE)
+def test_later_bowling_and_ordinary_prizes_name_the_family_not_the_first_tier(language, bowling_lines):
+    # Prize one uses the whole-sentence template; prize two and Anju use spans.
+    family = "Progressive Hookshot"
+    first, later = CHAINS[family]
+    assert next_tier(family, {first.owned}) == later
+    data, lines = bowling_archive(language, bowling_lines, ["Unused"])
+    files = sarc.read(data)
+    dialogue = msbt.read(files[BOWLING_FILE])
+    for label, check in (("Second", gifts.BOWLING_SECOND), ("Ordinary", "Kak Anju as Child")):
+        parts = ["Prize: Bell!"]
+        dialogue.messages[label] = parts
+        marks = Marks(event_lines.fingerprint(parts), ((7, 4),))
+        lines.append(Line(check, "Bell", BOWLING_FILE, label, {language: marks}))
+    files[BOWLING_FILE] = msbt.write(dialogue)
+    placements = dict.fromkeys((line.check for line in lines), family)
+    moved = event_lines.moved_lines(lines, placements, {}, lambda _: first.actor)
+    after = sarc.read(event_lines.archive_transform(language, moved)(sarc.write(files)))
+    assert after[text.POUCH_TEXT] == files[text.POUCH_TEXT]
+    result = msbt.read(after[BOWLING_FILE]).messages
+    prefix, suffix = BOWLING_PRIZE[language]
+    for label in ("Talk_06", "Talk_22"):
+        assert result[label] == [prefix + family + suffix]
+    assert result["Second"] == result["Ordinary"] == ["Prize: Progressive Hookshot!"]
 
 
 @pytest.mark.parametrize("gift_off", [True, False], ids=["gifts-off", "native-assignment"])

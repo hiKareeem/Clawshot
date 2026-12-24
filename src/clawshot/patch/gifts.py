@@ -24,9 +24,10 @@ from copy import deepcopy
 from dataclasses import dataclass, replace
 from functools import partial
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any
 
-from clawshot import progressive
+from clawshot import progressive, starting
 from clawshot.census import definitions as census_definitions
 from clawshot.census import event_items
 from clawshot.census.definitions import Definition
@@ -50,7 +51,7 @@ from clawshot.generate import Settings, prepare
 from clawshot.generate import tokens as token_policy
 from clawshot.generate.fill import shuffled_locations
 from clawshot.generate.rewards import catalog as reward_catalog
-from clawshot.patch import bags, custom_items, merchant_prices
+from clawshot.patch import bags, custom_items, merchant_prices, progressive_gift
 from clawshot.patch.gamedata import GAME_DATA_LIST
 from clawshot.patch.items import ItemActors
 from clawshot.patch.key_targets import DUNGEON_TARGETS, DungeonGrant
@@ -1235,9 +1236,16 @@ def _dampe_reward(fc: evfl.Flowchart, step: Gift) -> None:
 
 
 def patch_flowchart(
-    fc: evfl.Flowchart, flow: str, changes: Sequence[GiftChange], *, bowling_previews: bool = True
+    fc: evfl.Flowchart,
+    flow: str,
+    changes: Sequence[GiftChange],
+    tiered: Mapping[str, str] | None = None,
+    *,
+    bowling_previews: bool = True,
 ) -> None:
-    """Apply ``changes``' edits that fall in ``flow`` to its flowchart, in place."""
+    """Apply ``changes``' edits that fall in ``flow`` to its flowchart, in place. ``tiered`` (check -> progressive
+    chain): those checks' steps, set to the chain's first tier like any item, then pick the next tier
+    (``patch.progressive_gift``)."""
     if flow == bags.HANDOVER_FLOW:
         hearts = [s for c in changes for s in c.steps if _fairy_heart(s, c.item)]
         wrappers = {s.call.split(":")[-1] for s in hearts if s.flow != "Dm_FairyFountain_Courage"}
@@ -1283,9 +1291,16 @@ def patch_flowchart(
         for ref in change.rule.skip:
             if ref.split("/")[0] == flow:
                 _skip(fc, flow, ref)
+    if tiered:
+        progressive_gift.patch(fc, flow, _tiered_steps(changes, tiered))
     # Shared flows are guarded once by bags.changes, after all source edits and key compilation.
     if flow not in {bags.FLOW, bags.HANDOVER_FLOW}:
         bags.patch_grants(fc, literal_only=True)
+
+
+def _tiered_steps(changes: Iterable[GiftChange], tiered: Mapping[str, str]) -> dict[Gift, str]:
+    """Gift step -> the progressive chain its check holds."""
+    return {step: tiered[change.check] for change in changes if change.check in tiered for step in change.steps}
 
 
 def flows_changed(changes: Iterable[GiftChange]) -> list[str]:
@@ -1310,13 +1325,13 @@ def flows_changed(changes: Iterable[GiftChange]) -> list[str]:
 
 
 def flow_transform(
-    flow: str, changes: Sequence[GiftChange], *, bowling_previews: bool = True
+    flow: str, changes: Sequence[GiftChange], tiered: Mapping[str, str] | None = None, *, bowling_previews: bool = True
 ) -> Callable[[bytes], bytes]:
     def transform(data: bytes) -> bytes:
         tree = evfl.read(data)
         if tree.flowchart is None or tree.flowchart.name != flow:
             raise GiftPatchError(f"{flow}: the file holds no flowchart of that name")
-        patch_flowchart(tree.flowchart, flow, changes, bowling_previews=bowling_previews)
+        patch_flowchart(tree.flowchart, flow, changes, tiered, bowling_previews=bowling_previews)
         out = evfl.write(tree)
         if evfl.read(out) != tree:
             raise GiftPatchError(f"{flow}: the written flow does not read back as the changed tree")
@@ -1393,16 +1408,22 @@ def _get_preload(data: bytes, *, sources: set[str]) -> bytes:
 
 
 def file_changes(
-    changes: Sequence[GiftChange], files: Mapping[str, str], *, bowling_previews: bool = True
+    changes: Sequence[GiftChange],
+    files: Mapping[str, str],
+    tiered: Mapping[str, str] | None = None,
+    *,
+    bowling_previews: bool = True,
 ) -> dict[str, Callable[[bytes], bytes]]:
     """The transforms of the files ``changes`` touch (``files``: flow name -> romfs path of the flow the game
-    loads), for ``clawshot.patch.write``."""
+    loads), for ``clawshot.patch.write``. ``tiered``: :func:`patch_flowchart`'s."""
     out = {}
     for flow in flows_changed(changes):
         if flow not in files:
             raise GiftPatchError(f"{flow}: no flow file")
-        out[files[flow]] = flow_transform(flow, changes, bowling_previews=bowling_previews)
+        out[files[flow]] = flow_transform(flow, changes, tiered, bowling_previews=bowling_previews)
     names = [change.new_flag for change in changes if change.new_flag]
+    if tiered and progressive_gift.MOAT in tiered:
+        names.extend(progressive_gift.moat_flags(tiered[progressive_gift.MOAT]))
     if names:
         out[GAME_DATA_LIST] = game_data_transform(names)
     sources = {s.flow for c in changes for s in c.steps if _fairy_heart(s, c.item)}
@@ -1731,6 +1752,59 @@ def restrict_spec(
     return {**spec, "locations": locations}
 
 
+def held_progressive_scenes(settings: Settings) -> set[str]:
+    """A location needs every reachable presentation. Stock at start, not lesson logic, rules out the bypass."""
+    arms = {"moat_display", "white_dog_return"}
+    if not starting.ocarina(settings.starting_items):
+        arms.add("no_ocarina")
+    if settings.skip_zelda_courtyard and settings.shuffle_trade_items not in ("child", "both"):
+        arms.add("courtyard")
+    pending = CATALOG["progressive_gifts"]["held_scenes"]
+    return {name for name, holds in pending.items() if not arms.isdisjoint(holds)}
+
+
+def restrict_progressive(
+    spec: Mapping[str, Any], shapes: Mapping[str, Sequence[str]], admitted: Mapping[str, str] | None = None
+) -> dict[str, Any]:
+    """Keep every progressive chain out of the gifts whose way of giving has no played row (W29): ``shapes`` is
+    check -> the shapes of its steps (``progressive_gift.shape``), ``admitted`` the played ones with their evidence
+    (default: ``data/settings.toml`` ``[progressive_gifts] shapes``). A location of a gift type with no entry in
+    ``shapes`` is one the gift step does not write (a trade source, which the trade writers change and which picks no
+    tier): it takes no chain either."""
+    admitted = CATALOG["progressive_gifts"]["shapes"] if admitted is None else admitted
+    locations = dict(spec["locations"])
+    for name, info in spec["locations"].items():
+        if info.get("type") not in GIFT_TYPES:
+            continue
+        found = shapes.get(name)
+        if found is None or not all(one in admitted for one in found):
+            excluded = tuple(dict.fromkeys((*info.get("excluded_items", ()), *progressive.CHAINS)))
+            locations[name] = {**info, "excluded_items": excluded}
+    return {**spec, "locations": locations}
+
+
+def gift_shapes(
+    romfs: str | Path, steps: Mapping[str, tuple[Gift, ...]], checks: Iterable[str], files: Mapping[str, str]
+) -> dict[str, tuple[str, ...]]:
+    """Check -> the shapes of its steps (``progressive_gift.shape``), reading each step's flow."""
+    dicts = zsdic.Dictionaries.from_romfs(Path(romfs))
+    charts: dict[str, evfl.Flowchart] = {}
+
+    def chart(flow: str) -> evfl.Flowchart:
+        if flow not in charts:
+            path = files[flow]
+            found = evfl.read(dicts.decompress(path, (Path(romfs) / path).read_bytes())).flowchart
+            if found is None:
+                raise GiftPatchError(f"{flow}: the file holds no flowchart")
+            charts[flow] = found
+        return charts[flow]
+
+    return {
+        name: tuple(dict.fromkeys(progressive_gift.shape(step, chart(step.flow)) for step in steps[name]))
+        for name in checks
+    }
+
+
 def seed_step(
     shuffled: Sequence[str],
     gifts: Iterable[Gift],
@@ -1779,18 +1853,40 @@ def seed_step(
                 replace(change, dungeon_grant=dungeon_grants.get((change.check, placements[change.check])))
                 for change in changes
             ]
-        return file_changes(changes, files, bowling_previews=bowling_previews)
+        tiered = {name: placements[name] for name in moved if placements[name] in progressive.CHAINS}
+        return file_changes(changes, files, tiered, bowling_previews=bowling_previews)
 
     return step
 
 
+def _gift_screen(spec: Mapping[str, Any]) -> frozenset[tuple]:
+    """Snapshot source identities and admission, not a reference to the caller's mutable location table."""
+    return frozenset(
+        (
+            name,
+            info["type"],
+            info.get("vanilla"),
+            info.get("keep_vanilla") is not None,
+            info.get("n64_only") is not None,
+            tuple(info.get("excluded_items", ())),
+        )
+        for name, info in spec["locations"].items()
+        if info.get("type") in GIFT_TYPES
+    )
+
+
 @dataclass(frozen=True)
 class GiftStep:
-    """The prepared gift writer and the purchases it owns, even among unrelated extra steps."""
+    """The writer and its screened inputs travel together; equal sales alone don't identify a gift shuffle."""
 
     apply: Callable[[Mapping[str, str]], FileChanges]
     sales: frozenset[str]
-    prices: str
+    settings: Settings
+    screen: frozenset[tuple]
+    foreign: Mapping[str, custom_items.Foreign]
+
+    def matches(self, spec: Mapping[str, Any], settings: Settings) -> bool:
+        return settings == self.settings and _gift_screen(spec) == self.screen
 
     def __call__(self, placements: Mapping[str, str]) -> FileChanges:
         return self.apply(placements)
@@ -1801,7 +1897,7 @@ def seed_setup(
     spec: Mapping[str, Any],
     settings: Settings,
     *,
-    foreign: Mapping[str, Any] | None = None,
+    foreign: Mapping[str, custom_items.Foreign] | None = None,
 ) -> tuple[dict[str, Any], Settings, GiftStep]:
     """For ``--shuffle Gift``: the spec with the gifts that cannot move held vanilla, the settings shuffling the
     gift types in place of ``Gift`` and a placement policy from ``settings.songs`` plus the verified chest
@@ -1899,7 +1995,9 @@ def seed_setup(
         and info.dungeon == world.regions[world.locations[name].region].dungeon
     }
 
-    location_actors = custom_items.foreign_actors(foreign or {})
+    # Even a chest added later can renumber a gift's actor. Freeze its label inputs with that numbering.
+    foreign = MappingProxyType(dict(foreign or {}))
+    location_actors = custom_items.foreign_actors(foreign)
     gift_step = seed_step(
         [name for name in shuffled if name not in trade_checks] if trade_checks else shuffled,
         census,
@@ -1932,7 +2030,12 @@ def seed_setup(
 
     if not sellers_only:
         spec = restrict_spec(spec, shuffled, check_steps(census, definitions))
-    return spec, settings, GiftStep(gift_step if sellers_only else step, sales, settings.merchant_prices)
+    if set(spec.get("native_progressive", {}).get("destinations", ())) & set(GIFT_TYPES):
+        # Copies may go to gifts: only to those the gift step writes and whose way of giving is played (W29).
+        held_scenes = held_progressive_scenes(settings)
+        written = [name for name in shuffled if name not in trade_checks and name not in held_scenes]
+        spec = restrict_progressive(spec, gift_shapes(romfs, check_steps(census, definitions), written, files))
+    return spec, settings, GiftStep(gift_step if sellers_only else step, sales, settings, _gift_screen(spec), foreign)
 
 
 def floor_kinds(shuffle: Sequence[str]) -> dict[str, tuple[str, ...]]:

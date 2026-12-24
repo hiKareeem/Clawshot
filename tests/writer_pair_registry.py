@@ -103,9 +103,9 @@ FILES = {
         "fortress",
     ),
     "Event/EventFlow/Dm_SY_BancChange_EscapeDungeon.bfevfl.zs": ("gamedata", "lacs_guard", "deku_tree_story", "trade"),
-    "Event/EventFlow/Dm_SY_Get.bfevfl.zs": ("ocarina_receipt", "ocarina"),
+    "Event/EventFlow/Dm_SY_Get.bfevfl.zs": ("ocarina_receipt", "progressive_pickup", "ocarina"),
     "Event/EventFlow/Dm_SY_GetInEvent.bfevfl.zs": ("gifts", "scrubs", "event_models", "bags", "ocarina", "trade"),
-    "Event/EventFlow/Dm_SY_Get_WithoutPlayer.bfevfl.zs": ("ocarina_receipt", "ocarina"),
+    "Event/EventFlow/Dm_SY_Get_WithoutPlayer.bfevfl.zs": ("ocarina_receipt", "progressive_pickup", "ocarina"),
     "Event/EventFlow/Dm_SageRoom_0005.bfevfl.zs": ("rewards", "event_models", "pedestal_window"),
     "Event/EventFlow/Dm_TimeTemple_0130.bfevfl.zs": ("gifts", "event_models"),
     "Event/EventFlow/Dm_ZoraFountain_0030.bfevfl.zs": ("rewards", "event_models"),
@@ -291,7 +291,9 @@ SAME_UNIT_PAIRS = (
     ("gifts", "scene_gifts"),
     ("gifts", "start_items"),
     ("ocarina", "ocarina_receipt"),
+    ("ocarina", "progressive_pickup"),
     ("ocarina", "scrubs"),
+    ("ocarina_receipt", "progressive_pickup"),
     ("scrub_hint", "scrubs"),
 )
 
@@ -428,6 +430,20 @@ BASELINE_TESTS = {
         "ocarina",
         "ocarina_receipt",
     ): "tests/test_t1a_receipt.py::test_fairy_after_time_keeps_saved_and_live_time_through_cleanup_and_autosave",
+    (
+        "ocarina",
+        "progressive_pickup",
+    ): (
+        "tests/test_progressive_pickup.py::"
+        "test_the_dispatch_composes_after_the_ocarina_receipt_and_before_the_keep_time_guard"
+    ),
+    (
+        "ocarina_receipt",
+        "progressive_pickup",
+    ): (
+        "tests/test_progressive_pickup.py::"
+        "test_the_dispatch_composes_after_the_ocarina_receipt_and_before_the_keep_time_guard"
+    ),
     (
         "ocarina",
         "scene_handoff",
@@ -1775,6 +1791,14 @@ COMPOSITION_TESTS = {
     ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
     (
         "ocarina",
+        "progressive_pickup",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "ocarina_receipt",
+        "progressive_pickup",
+    ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
+    (
+        "ocarina",
         "progressive",
     ): "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units",
     (
@@ -2326,6 +2350,7 @@ PRODUCER_CALLS = {
     "pickup_builder.large_get_changes": 1,
     "plan.make_plan": 1,
     "progressive.changes": 1,
+    "progressive_pickup.changes": 1,
     "progressive_bonus.changes": 1,
     "progressive_carriers.build": 1,
     "progressive_models.changes": 1,
@@ -2385,6 +2410,7 @@ NON_WRITING_CALLS = (
     "plan.link",
     "plan.remake_vanilla",
     "plan.restrict_event_openings",
+    "progressive_pickup.placed",
     "scrubs.sale_prices",
     "songs.moved_songs",
     "songs.pickups_possible",
@@ -2447,6 +2473,7 @@ PRODUCER_WRITERS = {
     "pickup_builder.large_get_changes": ("large_get",),
     "plan.make_plan": ("chests",),
     "progressive.changes": ("progressive",),
+    "progressive_pickup.changes": ("progressive_pickup",),
     "progressive_bonus.changes": ("progressive_bonus",),
     "progressive_carriers.build": ("progressive_carriers",),
     "progressive_models.changes": ("progressive_models",),

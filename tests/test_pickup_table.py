@@ -107,6 +107,18 @@ P3_ITEMS = {
 # Plan task 13 (13.4): the bottles, generated, admitted at the three floor kinds after run WP35 (BBender, 2026-12-10
 # and 11), last in the table.
 P4_ITEMS = {"Bottle": "Obj_Clawshot_Item_Bottle", "Bottle with Milk": "Obj_Clawshot_Item_Bottle_Milk"}
+# Plan task 16: the eight progressive chains, each its first tier's pickup, admitted at the three floor kinds after
+# runs wp39b to wp44k (BBender, 2026-12-21 and 22), in the table after the bottles.
+P5_ITEMS = {
+    "Progressive Hookshot": "Obj_Clawshot_Item_Hookshot",
+    "Progressive Strength": "Obj_Clawshot_Item_Gauntlet_Goron",
+    "Progressive Scale": "Obj_Clawshot_Item_Scale_Silver",
+    "Progressive Wallet": "Obj_Clawshot_Item_Wallet_Medium",
+    "Progressive Bomb Bag": "Obj_Clawshot_Item_BombBag_Small",
+    "Progressive Quiver": "Obj_Clawshot_Item_Range_Bow",
+    "Progressive Slingshot": "Obj_Clawshot_Item_Range_SlingShot",
+    "Progressive Magic": "Obj_Clawshot_Item_FairyBless_MP",
+}
 
 # The ceilings of the table as shipped, songs = anywhere and every item in the world, in the order the code builds them
 # (the order reaches the effective settings string: generate/fill.py Settings.overrides, location_type_items).
@@ -144,6 +156,7 @@ TODAY_PALETTES = {
             **TUNICS_AT_HEARTS,
             **P3_ITEMS,
             **P4_ITEMS,
+            **P5_ITEMS,
         }.items()
     ),
     # drops.floor_items(kind="Freestanding")
@@ -159,6 +172,7 @@ TODAY_PALETTES = {
             **TUNICS_AT_HEARTS,
             **P3_ITEMS,
             **P4_ITEMS,
+            **P5_ITEMS,
         }.items()
     ),
     # rupees.seed_setup: {**rupees.ITEMS, **drops.floor_items(kind="Rupee")}
@@ -176,6 +190,7 @@ TODAY_PALETTES = {
                 **P2_ITEMS,
                 **P3_ITEMS,
                 **P4_ITEMS,
+                **P5_ITEMS,
             }
         ).items()
     ),
@@ -186,10 +201,24 @@ _WORLD_ONLY = {*TIME.values(), *FAIRY.values(), *SONGS.values(), *BOOMERANG.valu
 _HEART_PHASE_TWO = {*P2_ITEMS.values(), *TUNICS_AT_HEARTS.values(), *NOTHING.values(), *FOREIGN.values()}
 TODAY_ACTORS = {
     "BossHeart": frozenset(
-        {*NATIVE_AT_HEARTS.values(), *_WORLD_ONLY, *_HEART_PHASE_TWO, *P3_ITEMS.values(), *P4_ITEMS.values()}
+        {
+            *NATIVE_AT_HEARTS.values(),
+            *_WORLD_ONLY,
+            *_HEART_PHASE_TWO,
+            *P3_ITEMS.values(),
+            *P4_ITEMS.values(),
+            *P5_ITEMS.values(),
+        }
     ),
     "Freestanding": frozenset(
-        {*NATIVE_AT_HEARTS.values(), *_WORLD_ONLY, *_HEART_PHASE_TWO, *P3_ITEMS.values(), *P4_ITEMS.values()}
+        {
+            *NATIVE_AT_HEARTS.values(),
+            *_WORLD_ONLY,
+            *_HEART_PHASE_TWO,
+            *P3_ITEMS.values(),
+            *P4_ITEMS.values(),
+            *P5_ITEMS.values(),
+        }
     ),
     "Rupee": frozenset(
         {
@@ -200,6 +229,7 @@ TODAY_ACTORS = {
             *(actor + TOUCH_FETCH for actor in P2_ITEMS.values()),
             *(actor + TOUCH_FETCH for actor in P3_ITEMS.values()),
             *(actor + TOUCH_FETCH for actor in P4_ITEMS.values()),
+            *(actor + TOUCH_FETCH for actor in P5_ITEMS.values()),
             *(actor + TOUCH_FETCH for actor in NOTHING.values()),
             *(actor + TOUCH_FETCH for actor in FOREIGN.values()),
         }
@@ -240,11 +270,26 @@ PHASE_THREE = frozenset(
 )
 # Plan task 13: the bottles' entries. The lift is listed for every generated entry, admitted anywhere or not.
 PHASE_FOUR = frozenset({"Obj_Clawshot_Item_Bottle", "Obj_Clawshot_Item_Bottle_Milk"})
+# Plan task 15: the progressive chains' entries, their first tiers' pickups (admitted at the floor kinds, task 16).
+PHASE_FIVE = frozenset(
+    "Obj_Clawshot_" + name
+    for name in (
+        "Item_Hookshot",
+        "Item_Gauntlet_Goron",
+        "Item_Scale_Silver",
+        "Item_Wallet_Medium",
+        "Item_BombBag_Small",
+        "Item_Range_Bow",
+        "Item_Range_SlingShot",
+        "Item_FairyBless_MP",
+    )
+)
 _PLAIN_LIFTED = (
     frozenset({*TIME.values(), *FAIRY.values(), *SONGS.values(), *BOOMERANG.values(), *HAMMER.values()})
     | PHASE_TWO
     | PHASE_THREE
     | PHASE_FOUR
+    | PHASE_FIVE
     | {"Obj_Clawshot_Nothing", "Obj_Clawshot_AP"}  # plan task 11: the custom items' entries
 )
 # drops.LIFTED: both contracts of every generated actor, and the native items' variants (plan 23.6)
@@ -254,7 +299,7 @@ TABLE = pickup_table.table()
 
 
 def every_item_world():
-    names = set(item_actors.load().actors) | set(TODAY_RUPEE_ITEMS) | set(BOOMERANG)
+    names = set(item_actors.load().actors) | set(TODAY_RUPEE_ITEMS) | set(BOOMERANG) | set(P5_ITEMS)
     return build_world(
         {
             "start": "Root",
@@ -311,10 +356,11 @@ def test_the_floor_palettes_keep_todays_order(kind):
     assert list(TABLE.palette(kind).items()) == [*TODAY_PALETTES[kind], *CUSTOM_AT[kind].items()]
 
 
-def test_the_rupee_ceiling_is_39_items_with_songs_on_songs_and_51_anywhere():
+def test_the_rupee_ceiling_is_47_items_with_songs_on_songs_and_59_anywhere():
     palette = TABLE.palette("Rupee")
-    assert len(palette) == 51  # phase 1: 24; phase 2: 13 + 2 tunics; phase 3: 8; the 2 bottles; the 2 custom items
-    assert len({item: a for item, a in palette.items() if TABLE.items[item].actor not in getitem.SONG_MODELS}) == 39
+    # phase 1: 24; phase 2: 13 + 2 tunics; phase 3: 8; the 2 bottles; the 8 chains; the 2 custom items
+    assert len(palette) == 59
+    assert len({item: a for item, a in palette.items() if TABLE.items[item].actor not in getitem.SONG_MODELS}) == 47
 
 
 @pytest.mark.parametrize("kind", FLOOR_KINDS)

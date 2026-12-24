@@ -80,6 +80,22 @@ def test_spoiler_hints_and_note_say_the_family_never_the_base_tier():
     assert stone[4] == "Chest — Progressive Hookshot"
 
 
+@pytest.mark.parametrize("kind", ["NPC", "Song", "Cutscene", "Rupee", "Freestanding", "BossHeart"])
+def test_note_explains_non_chest_copies_without_claiming_all_kinds_can_grant_one(kind):
+    seed = seed_of({"Prize": "Progressive Wallet"}, {"Prize": "True"}, types={"Prize": kind})
+    note = play_note(seed)
+    assert "outside chests" in note and "Gold Skulltulas never carry one" in note
+    assert "Only chests hold" not in note and "the chests also hold" not in note
+
+
+def test_note_distinguishes_possible_from_placed_copies():
+    seed = seed_of({"Prize": "Progressive Wallet"}, {"Prize": "True"})
+    seed.world.progressive_destinations = ("Chest", "BossHeart")
+    assert "Only chests hold progressive copies." in play_note(seed)
+    enabled = replace(seed, settings=Settings(shuffle=("Chest", "BossHeart")))
+    assert "All progressive copies in this seed are in chests." in play_note(enabled)
+
+
 def test_canonical_replay_follows_actual_sphere_order_not_location_or_seed():
     placements = {"Gate": "Coin", "Left": "Progressive Hookshot", "Right": "Progressive Hookshot"}
     left_first = seed_of(placements, {"Gate": "True", "Left": "True", "Right": "Coin"})

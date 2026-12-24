@@ -526,7 +526,7 @@ def changes(
     for change in plan.changes:
         if change.item not in CHAINS:
             continue
-        source = source_for(change.chest, change.kept_event.name if change.kept_event else None)
+        source = source_for(change.chest, change.kept_event.name if change.kept_event else None, progressive=True)
         if source is None or change.key_event is None:
             raise PatchError(
                 f"{change.location}: {change.item} model experiment needs a compiled source binding, got {source!r}"

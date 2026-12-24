@@ -151,10 +151,14 @@ token_starting_containers = ["nut"]
 # shuffled check's own upgrade enters the pool as its chain's raw copy, and ordinary chest filler makes up the rest:
 # N copies for N tiers (clawshot.generate.progressive). A seed's world counts only the copies, the Nth copy tier N
 # (`copies_only`, set by prepare_spec, never here): an unshuffled check keeps its fixed tier as a bonus in any order.
-# Copies go only to `destinations`: a chest event reads the owned tiers before the get window, gifts, shops, scrubs
-# and floor pick-ups cannot. `first`: a copy grants a missing first tier before the next one, the child Goron
-# Bracelet before adult gauntlets (Kareem played 2026-11-12: adult gauntlets do not supersede it), a weapon before
-# its capacity.
+# Copies go only to `destinations`, the location types where the owned tiers are read before the get window: a chest
+# event; since world-pickups phase 5 the game's two get flows for a floor pickup (patch.progressive_pickup; the eight
+# chains' pickups and their played rows: data/world_pickups.toml) and a gift's own flow (patch.progressive_gift; a
+# gift takes a copy only when its way of giving is played: data/settings.toml [progressive_gifts.shapes]). Played by
+# BBender, Longshot 4.1.0, 2026-12-21 and 2026-12-22 (plans/world-pickups.md, "Played: phase 5"). Shops, scrubs and
+# Gold Skulltulas cannot (Skulltula rewards: world-pickups phase 6, W74). `first`: a copy grants a missing first tier
+# before the next one, the child Goron Bracelet before adult gauntlets (Kareem played 2026-11-12: adult gauntlets do
+# not supersede it), a weapon before its capacity.
 [native_progressive]
 chains = [
     "Progressive Hookshot",
@@ -167,7 +171,7 @@ chains = [
     "Progressive Magic",
 ]
 first = ["Progressive Strength", "Progressive Quiver", "Progressive Slingshot"]
-destinations = ["Chest"]
+destinations = ["Chest", "Rupee", "Freestanding", "BossHeart", "NPC", "Song", "Cutscene", "Boss"]
 
 [items]
 # The Lost Woods target game's prize is a bigger bullet bag: OoT Randomizer gives a progressive Slingshot there.

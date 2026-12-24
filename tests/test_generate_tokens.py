@@ -508,6 +508,15 @@ def test_mixed_keys_anywhere_seed7_keeps_token_and_sword_in_shared_progression()
     assert {seed.placements["Late Chest A"], seed.placements["Late Chest B"]} == {"Boomerang", UNADMITTED}
 
 
+@pytest.mark.parametrize("other", ["Rupee", "Gift"])
+def test_other_progressive_destinations_do_not_replace_chests_for_tokens(other):
+    shuffle = (SHUFFLE, other)
+    with pytest.raises(ValueError, match="Token shuffle requires shuffled Chest"):
+        validate({"shuffle": list(shuffle)})
+    with pytest.raises(FillError, match="Token shuffle requires shuffled Chest"):
+        prepare(load_spec(), Settings(shuffle=shuffle))
+
+
 def test_app_offers_token_with_chest_and_refuses_token_alone():
     option = next(o for row in schema() if row["key"] == "shuffle" for o in row["options"] if o["value"] == SHUFFLE)
     assert not option["disabled"]

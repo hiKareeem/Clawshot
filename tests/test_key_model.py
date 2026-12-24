@@ -379,7 +379,7 @@ def test_every_stage_of_an_anywhere_fill_keeps_other_dungeon_items_home():
 @pytest.mark.parametrize(
     ("chest_kind", "event", "eligible"),
     [
-        ("Obj_TBox_A_01_memo11", None, False),
+        ("Obj_TBox_A_01_memo11", None, True),  # its own event, played (W73: runs wp40f, wp41g, wp42h)
         ("Obj_TBox_Unknown", None, False),
         ("Obj_TBox_A_01", None, True),
         ("Obj_TBox_A_01_NoBake", None, True),
@@ -414,7 +414,10 @@ def test_native_heart_piece_chest_requires_a_played_named_key_opening(chest_kind
     [
         (("Obj_TBox_A_01",), None, True),
         (("Obj_TBox_A_01_memo11",), None, False),
+        (("Obj_TBox_A_01_memo11_NoBake",), None, False),
         (("Obj_TBox_A_01", "Obj_TBox_A_01_memo11"), None, False),
+        (("Obj_TBox_Unknown",), None, False),
+        (("Obj_TBox_A_01", "Obj_TBox_Unknown"), None, False),
         (("Obj_TBox_A_01_memo11",), "House_NaviChatOff", True),
     ],
 )

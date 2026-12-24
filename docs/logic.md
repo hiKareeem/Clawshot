@@ -366,7 +366,10 @@ or progressive items, Items/helpers/settings and Reachability; `src/clawshot/wor
 **Progressive copies (2026-11-13; `plans/03-game-data.md` section 47).** Generated seeds
 always place the eight native chains of `src/clawshot/progressive.py` (`CHAINS`) as counted
 copies, with no setting: Progressive Hookshot, Strength, Scale, Wallet, Bomb Bag, Quiver,
-Slingshot and Magic. Only chests may hold a copy (other kinds cannot select a tier). Wherever a
+Slingshot and Magic. A copy may be held by the kinds of `[native_progressive] destinations`
+(`world.toml`): chests, floor pickups (Rupee, Freestanding, BossHeart) and the gift types, a gift
+only when its way of giving is played (`settings.toml` `[progressive_gifts.shapes]`); shops,
+scrubs and Skulltulas cannot select a tier. Wherever a
 native fixed-tier source stays vanilla, the pool holds the full set of copies (N copies for N
 tiers, extras replacing ordinary filler) and **logic counts only the copies**: the Nth copy is
 tier N. The native reward is a bonus outside that count, so no order between it and the chests

@@ -274,8 +274,15 @@ played gates cover key chests in and out of dungeons, correct credit, door spend
 plus presentation on a whole generated anywhere seed. Not every combination or a full
 playthrough has been played.
 All eight upgrade chains—Hookshot, strength, scale, wallet, bomb bag, quiver,
-slingshot bag and magic—are always progressive. Copies are chest-only; the get-item
-name/text and grant follow the selected tier, while the rising model stays the base.
+slingshot bag and magic—are always progressive. Copies can be in chests, at floor pickups
+(rupee spots, heart pieces, boss hearts) and at [some gifts](docs/settings.md#progressive-items).
+The model on the ground stays the first tier. One player tried all eight families at rupee spots
+on Longshot 4.1.0 on the 0.3.12 code, not every combination ([record](plans/world-pickups.md)).
+He tried seven different gifts. His notes don’t establish whether he had an ocarina for Malon, Impa or the moat, so we don’t know which scene ran.
+The Light Arrows cutscene is included by analogy with Impa’s normal handover, not a direct test.
+At the Hyrule Field Fairy Note chest, he tried dungeon keys separately.
+He saw the Training Ground small key. The second save showed the Fire Temple boss key, but his report repeated the first check’s label.
+Maps, compasses and Fortress key credit are by analogy. Progressive copies stay out of this chest.
 On Longshot rc.2 (2026-11-13), tests passed for Mido's Hookshot→Longshot and Silver→Golden Scale chests, then a
 separate-chest retest of every remaining top tier ([progressive-chest record](plans/rounds/r14-progressive.md));
 not every collection order or pickup combination has been played.

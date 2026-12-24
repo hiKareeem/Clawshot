@@ -7,7 +7,7 @@ from clawshot.census import definitions
 from clawshot.census.gifts import scan_gifts
 from clawshot.formats import byml, evfl, msbt, sarc, zsdic
 from clawshot.generate import Settings
-from clawshot.patch import custom_items, event_lines, gifts, make_seed, scene_gifts, text, write_seed
+from clawshot.patch import PatchError, custom_items, event_lines, gifts, make_seed, scene_gifts, text, write_seed
 from clawshot.world.load import load_spec
 
 pytestmark = pytest.mark.dump
@@ -29,6 +29,18 @@ def base_placements(romfs):
     output = make_seed(romfs, 274501, settings, spec, extra_steps=[step])
     assert set((*CHECKS, *GIVER_CHECKS)) <= set(output.seed.shuffled)
     return {name: output.seed.placements[name] for name in output.seed.shuffled}
+
+
+def test_an_earlier_foreign_chest_cannot_renumber_a_prepared_gift(romfs, base_placements):
+    anju = "Kak Anju as Child"
+    foreign = {anju: custom_items.Foreign("Alice", "Morph Ball")}
+    settings = Settings(shuffle=("Chest", "Gift"))
+    spec, settings, step = gifts.seed_setup(romfs, load_spec(), settings, foreign=foreign)
+    # Mutate the very mapping passed to setup: Anju's old actor would now give Bob's chest instead.
+    foreign["Deku Tree Map Chest"] = custom_items.Foreign("Bob", "Power Beam")
+    placements = {**base_placements, **dict.fromkeys(foreign, custom_items.FOREIGN_ITEM)}
+    with pytest.raises(PatchError, match="Foreign rewards changed since gifts.seed_setup"):
+        make_seed(romfs, 330052, settings, spec, extra_steps=[step], placements=placements, foreign=foreign)
 
 
 @pytest.mark.parametrize("rotation", range(3), ids=["nothing-first", "alice-first", "bob-first"])

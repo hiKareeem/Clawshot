@@ -309,16 +309,29 @@ def test_raw_families_keep_their_logical_families(native_world):
     assert all(native_world.items[item].progression for item in CHAINS)  # hints and fill treat copies as major
 
 
-def test_restrict_settings_holds_copies_to_chests(native_world):
-    held = restrict_settings(native_world, Settings()).item_location_types
-    assert {item: held[item] for item in CHAINS} == dict.fromkeys(CHAINS, ("Chest",))
-    narrowed = restrict_settings(native_world, Settings(item_location_types={"Progressive Scale": ["Chest", "NPC"]}))
+def test_restrict_settings_holds_copies_to_the_destination_kinds(native_world):
+    destinations = native_world.progressive_destinations
+    # world-pickups phase 5: the floor kinds and the gift types beside chests; never a shop, scrub or Skulltula
+    assert destinations == ("Chest", "Rupee", "Freestanding", "BossHeart", "NPC", "Song", "Cutscene", "Boss")
+    held = restrict_settings(native_world, Settings(shuffle=destinations, songs="anywhere")).item_location_types
+    assert {item: held[item] for item in CHAINS} == dict.fromkeys(CHAINS, tuple(sorted(destinations)))
+    narrowed = restrict_settings(native_world, Settings(item_location_types={"Progressive Scale": ["Chest", "Shop"]}))
     assert narrowed.item_location_types["Progressive Scale"] == ("Chest",)
     with pytest.raises(FillError, match="Progressive Scale"):
-        restrict_settings(native_world, Settings(item_location_types={"Progressive Scale": ["NPC"]}))
+        restrict_settings(native_world, Settings(item_location_types={"Progressive Scale": ["Shop"]}))
     custom = build_world(spec([{"name": "Root"}], native={}))
     settings = Settings()
     assert restrict_settings(custom, settings) is settings
+
+
+@pytest.mark.parametrize("shuffle", [("Chest",), ("Chest", "Shop", "Scrub", "Token"), ("Chest", "BossHeart")])
+def test_effective_recipe_does_not_publish_unused_progressive_destinations(native_world, shuffle):
+    settings = Settings(shuffle=shuffle)
+    effective = restrict_settings(native_world, settings)
+    kinds = ("BossHeart", "Chest") if "BossHeart" in shuffle else ("Chest",)
+    expected = Settings(shuffle=shuffle, item_location_types=dict.fromkeys(CHAINS, kinds))
+    assert effective.as_dict() == expected.as_dict()
+    assert effective.to_string() == expected.to_string()
 
 
 def donor_world():

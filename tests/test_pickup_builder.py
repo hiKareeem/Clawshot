@@ -240,13 +240,36 @@ PHASE_THREE = [
 ]
 # Plan task 13 (13.4): the bottles, admitted at the three floor kinds (run WP35), last in the table's order.
 PHASE_FOUR = ["Item_Bottle", "Item_Bottle_Milk"]
+# Plan task 16: the progressive chains' first tiers, admitted at the three floor kinds (runs wp39b to wp44k), after
+# the bottles in the table's order.
+PHASE_FIVE = [
+    "Item_Hookshot",
+    "Item_Gauntlet_Goron",
+    "Item_Scale_Silver",
+    "Item_Wallet_Medium",
+    "Item_BombBag_Small",
+    "Item_Range_Bow",
+    "Item_Range_SlingShot",
+    "Item_FairyBless_MP",
+]
 
 
 def test_every_generated_table_item_is_built_by_the_one_builder_with_its_declared_options():
     generated = [entry for entry in TABLE.items.values() if entry.generated]
     admitted = {entry.actor for entry in generated if entry.kinds()}
     custom = {"Item_Clawshot_Nothing", "Item_Clawshot_AP"}  # plan task 11 (WP14)
-    assert admitted == {*SONGS, FAIRY, TIME, BOOMERANG, HAMMER, *PHASE_TWO, *PHASE_THREE, *PHASE_FOUR, *custom}
+    assert admitted == {
+        *SONGS,
+        FAIRY,
+        TIME,
+        BOOMERANG,
+        HAMMER,
+        *PHASE_TWO,
+        *PHASE_THREE,
+        *PHASE_FOUR,
+        *PHASE_FIVE,
+        *custom,
+    }
     for entry in generated:
         options = pickup_builder.options(entry.actor)
         assert options == TABLE.builders[entry.builder]
@@ -470,7 +493,14 @@ def test_packs_follow_todays_settings_rules_and_an_unplaceable_item_gets_none():
     every_kind = ("Chest", "Gift", "Token", "BossHeart", "Freestanding", "Rupee")
     assert HAMMER not in ocarina_pickup.pickups_for(every_kind)  # not an ocarina: the single items have their own rule
     assert HAMMER not in getitem.SONG_MODELS
-    assert pickup_builder.items_for(every_kind) == [BOOMERANG, HAMMER, *PHASE_TWO, *PHASE_THREE, *PHASE_FOUR]
+    assert pickup_builder.items_for(every_kind) == [
+        BOOMERANG,
+        HAMMER,
+        *PHASE_TWO,
+        *PHASE_THREE,
+        *PHASE_FOUR,
+        *PHASE_FIVE,
+    ]
     assert pickup_builder.items_for(("Chest", "Token", "Gift")) == []  # no floor kind shuffled: nothing to build
     for kind in [kind for kind in TABLE.location_types if kind != "Gift"]:  # Gift: the custom items only (plan task 11)
         assert "Megaton Hammer" in TABLE.palette(kind)
@@ -759,6 +789,7 @@ def test_the_single_items_names_are_the_literal_ones():
         *PHASE_TWO,
         *PHASE_THREE,
         *PHASE_FOUR,
+        *PHASE_FIVE,
     ]
 
 
@@ -929,8 +960,8 @@ def test_a_pouch_chain_whose_effective_grant_is_another_actor_is_still_refused(i
 
 
 def test_an_item_without_a_world_pickup_or_a_broken_arrow_is_refused():
-    with pytest.raises(PatchError, match="no world pickup"):  # Iron Boots: not a table item
-        pickup_builder.pickup_pack("Item_Hookshot", arrow=sarc.write(arrow_members()), item_pack=sarc.write({}))
+    with pytest.raises(PatchError, match="no world pickup"):  # the Longshot: a fixed higher tier, never a table item
+        pickup_builder.pickup_pack("Item_Longshot", arrow=sarc.write(arrow_members()), item_pack=sarc.write({}))
     arrow = {k: v for k, v in arrow_members().items() if k != ARROW_PARAM}
     for item in ITEMS:
         with pytest.raises(PatchError, match="Obj_Arrow_Fire"):
@@ -1188,6 +1219,7 @@ def test_other_items_are_built_by_settings_where_the_table_admits_or_trials_them
         *PHASE_TWO,
         *PHASE_THREE,
         *PHASE_FOUR,
+        *PHASE_FIVE,
     ]
     assert pickup_builder.items_for(("Chest", "Rupee", "BossHeart")) == [
         BOOMERANG,
@@ -1195,6 +1227,7 @@ def test_other_items_are_built_by_settings_where_the_table_admits_or_trials_them
         *PHASE_TWO,
         *PHASE_THREE,
         *PHASE_FOUR,
+        *PHASE_FIVE,
     ]
     assert pickup_builder.items_for(("Chest", "Token", "Gift")) == []
     assert not {FAIRY, TIME, *getitem.SONG_MODELS} & set(pickup_builder.items_for(every))  # own rules
@@ -1211,27 +1244,31 @@ def test_other_items_are_built_by_settings_where_the_table_admits_or_trials_them
         *PHASE_TWO,
         *PHASE_THREE,
         *PHASE_FOUR,
+        *PHASE_FIVE,
     ]  # a trial is not built for a public seed
     assert pickup_builder.items_for(("Chest", "Freestanding"), trial=True) == [
         BOOMERANG,
         *PHASE_TWO,
         *PHASE_THREE,
         *PHASE_FOUR,
+        *PHASE_FIVE,
     ]
     assert pickup_builder.items_for(("Chest", "Rupee", "BossHeart", "Token", "Gift"), trial=True) == [
         HAMMER,
         *PHASE_TWO,
         *PHASE_THREE,
         *PHASE_FOUR,
+        *PHASE_FIVE,
     ]
-    assert pickup_builder.items_for(("Chest", "Rupee")) == [HAMMER, *PHASE_TWO, *PHASE_THREE, *PHASE_FOUR]
-    assert pickup_builder.items_for(("Chest", "BossHeart")) == [*PHASE_TWO, *PHASE_THREE, *PHASE_FOUR]
+    assert pickup_builder.items_for(("Chest", "Rupee")) == [HAMMER, *PHASE_TWO, *PHASE_THREE, *PHASE_FOUR, *PHASE_FIVE]
+    assert pickup_builder.items_for(("Chest", "BossHeart")) == [*PHASE_TWO, *PHASE_THREE, *PHASE_FOUR, *PHASE_FIVE]
     assert pickup_builder.items_for(("Chest", "Freestanding", "Rupee"), trial=True) == [
         BOOMERANG,
         HAMMER,
         *PHASE_TWO,
         *PHASE_THREE,
         *PHASE_FOUR,
+        *PHASE_FIVE,
     ]
 
 

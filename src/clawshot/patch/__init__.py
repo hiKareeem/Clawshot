@@ -142,8 +142,13 @@ def make_seed(
     gift_steps = [step for step in extra_steps if isinstance(step, gifts.GiftStep)]
     if len(gift_steps) > 1:
         raise PatchError("Multiple gift writers for the same seed")
+    if gift_steps and not gift_steps[0].matches(spec, settings):
+        raise PatchError("Gift writer, spec and settings must come from the same gifts.seed_setup")
+    if gift_steps and gift_steps[0].foreign != (foreign or {}):
+        raise PatchError("Foreign rewards changed since gifts.seed_setup; prepare the gift writer again")
     if settings.expensive_merchants == "shuffle" and not gift_steps:
         spec, settings, step = gifts.seed_setup(romfs, spec, settings, foreign=foreign)
+        gift_steps.append(step)
         extra_steps = (step, *extra_steps)
     definitions = census_definitions.load()
     if scrubs.SHUFFLE in settings.shuffle:
@@ -184,8 +189,11 @@ def make_seed(
     shuffled = shuffled_locations(world, settings)
     if gift_steps:
         writer = gift_steps[0]
-        if writer.sales != merchants.PRICES.keys() & shuffled or writer.prices != settings.merchant_prices:
-            raise PatchError("Prepared gifts do not match the selected merchant sales and prices")
+        if writer.sales != merchants.PRICES.keys() & shuffled:
+            raise PatchError("Gift writer, spec and settings must come from the same gifts.seed_setup")
+    elif world.progressive and not set(settings.shuffle).isdisjoint(gifts.GIFT_TYPES):
+        # A scrub or other extra step supplies neither the gift exclusions nor a tier selector.
+        raise PatchError("Progressive gift destinations require the spec and GiftStep from gifts.seed_setup")
     chests = [name for name in shuffled if world.locations[name].type == "Chest"]
     shop_locations = tuple(name for name in shuffled if world.locations[name].type == "Shop")
     floor_pickups = sum(
@@ -523,6 +531,14 @@ def make_seed(
     # Both normal and camera-obstructed world receipts precede the shared keep-Time guard.
     if ocarina_delivery is not None and ocarina_delivery.receipt:
         changes += (ocarina_pickup.receipt_changes(romfs),)
+    # A progressive copy at a world pickup picks its tier in the same two flows, after the receipt (plan task 15).
+    from clawshot.patch import progressive_pickup
+
+    pickup_families = progressive_pickup.placed(
+        shuffled_placements, {name: out.world.locations[name].type for name in shuffled_placements}
+    )
+    if pickup_families:
+        changes += (progressive_pickup.changes(romfs, pickup_families, prior_changes=changes),)
     changes += (ocarina.changes(romfs, prior_changes=changes),)
     # The carrier's own row/pack precede the ocarina and song cosmetic finalizers.
     from clawshot.patch import digging

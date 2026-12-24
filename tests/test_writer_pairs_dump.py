@@ -70,6 +70,7 @@ from clawshot.patch import (
     progressive_bonus,
     progressive_carriers,
     progressive_models,
+    progressive_pickup,
     receive_event,
     reward_bridge,
     rewards,
@@ -98,6 +99,7 @@ from clawshot.patch import events as chest_events
 from clawshot.patch._goggles import longshot_vines
 from clawshot.patch.plan import ChestChange, Plan, link, make_plan, remake_vanilla, restrict_event_openings
 from clawshot.patch.write import patch_tree
+from clawshot.progressive import CHAINS
 from clawshot.save import key
 from clawshot.world.fairy_prices import catalog as fairy_catalog
 from clawshot.world.load import load_spec
@@ -769,6 +771,7 @@ def flow_writers(request, romfs, public_handoff, trade_writers):
     if trading:
         steps.append(("trade", trade_writers[2]))
     steps.append(("ocarina_receipt", ocarina_pickup.receipt_changes(romfs)))
+    steps.append(("progressive_pickup", progressive_pickup.changes(romfs, list(CHAINS), prior_changes=prior())))
     steps.append(("ocarina", ocarina.changes(romfs, prior_changes=prior())))
     steps.append(("digging", digging.changes(romfs, placements, table)))
     steps.append(("fortress", fortress.changes(romfs, mode="fast")))
