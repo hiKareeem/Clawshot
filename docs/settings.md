@@ -1476,10 +1476,10 @@ Previously generated seeds can lose these three items from small chests. Rebuild
 does not re-award a chest already opened in an existing save.
 
 Every physical copy of a destination must support its source-bound opening. The Hyrule Field
-heart-piece chest, which a fairy note's scene opens, has its own: a progressive copy, a small key
-and a boss key were played there on Longshot 4.1.0 (2026-12-21, on the 0.3.12 code), so it can
-hold progressive copies and off-dungeon keys, maps and compasses (maps and compasses by inference
-from the boss key).
+heart-piece chest, which a fairy note's scene opens, can hold off-dungeon keys, maps and compasses.
+A small key and a boss key were played there on Longshot 4.1.0 (2026-12-21, on the 0.3.12 code);
+maps and compasses use the same steps as the boss key but weren't played. The progressive chest
+reward has changed since that test, so this chest cannot hold progressive copies.
 
 A key found outside its dungeon names that dungeon in both pickup messages — for example
 "Small Key (Forest Temple)" and the caption "Opens one locked door." / "Dungeon: Forest Temple" —

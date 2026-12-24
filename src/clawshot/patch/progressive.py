@@ -313,7 +313,7 @@ def changes(romfs: str | Path, plan: Plan, *, prior_changes: Sequence[FileChange
     needed = {keys.BIG, keys.SMALL, keys.POUCH, "NaviChat"}
     requests = []
     for change in routed:
-        source = source_for(change.chest, change.kept_event.name if change.kept_event else None)
+        source = source_for(change.chest, change.kept_event.name if change.kept_event else None, progressive=True)
         row = next((row for row in rows if row["__RowId"] == source), None)
         if row is None:
             raise PatchError(f"{change.location}: no supported progressive chest source {source}")

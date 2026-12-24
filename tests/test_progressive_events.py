@@ -192,7 +192,7 @@ def test_real_dump_production_chest_patch_selects_every_native_tier_before_windo
     from clawshot.census.scan import CHEST, scan
 
     dictionaries = zsdic.Dictionaries.from_romfs(romfs)
-    sources = [location for location in scan(romfs) if location.kind == CHEST and keys.source_for(location.actor)]
+    sources = [loc for loc in scan(romfs) if loc.kind == CHEST and keys.source_for(loc.actor, progressive=True)]
     classifications = chest_events()
     changes = []
     for (family, tiers), chest in zip(CHAINS.items(), sources, strict=False):
@@ -303,11 +303,12 @@ def test_an_event_opened_chest_keeps_its_hold_until_its_binding_is_played(monkey
 
     chest, event = "Obj_TBox_A_01_memo11", "HrlField_Note_11_Treaurebox_D_T"
     assert dict(chest_openings.EVENT_OPENED) == {chest: event}
-    assert set(chest_openings.PLAYED_EVENT_OPENED) == {chest}  # played: runs wp40f, wp41g, wp42h (W73)
-    assert chest_openings.source_for(chest) == event
+    assert chest_openings.source_for(chest) == event  # G1/H1: dungeon credit, not the new progressive path
+    assert chest_openings.source_for(chest, progressive=True) is None
+    monkeypatch.setattr(chest_openings, "PLAYED_PROGRESSIVE_EVENT_OPENED", frozenset({chest}))
     monkeypatch.setattr(chest_openings, "PLAYED_EVENT_OPENED", frozenset())
     assert chest_openings.source_for(chest) is None
-    monkeypatch.setattr(chest_openings, "PLAYED_EVENT_OPENED", frozenset({chest}))
+    assert chest_openings.source_for(chest, progressive=True) == event
     assert chest_openings.source_for(chest, "Kept_Event") == "Kept_Event"
     assert chest_openings.source_for("Obj_TBox_A_01") == "Dm_SY_TreasureboxSmall"
 
@@ -326,7 +327,7 @@ def test_dump_the_event_opened_chest_binds_every_chain_through_its_own_event(rom
     ]
     assert {location.actor for location in unbound} == {actor}  # the dump's only chest without a default opening
     assert {location.event for location in unbound} == {None}  # no placement names the event: the actor's pack does
-    monkeypatch.setattr(chest_openings, "PLAYED_EVENT_OPENED", frozenset({actor}))
+    monkeypatch.setattr(chest_openings, "PLAYED_PROGRESSIVE_EVENT_OPENED", frozenset({actor}))
     dictionaries = zsdic.Dictionaries.from_romfs(romfs)
     chest = unbound[0]
     report = []
