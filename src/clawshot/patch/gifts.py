@@ -1858,13 +1858,33 @@ def seed_step(
     return step
 
 
+def _gift_screen(spec: Mapping[str, Any]) -> frozenset[tuple]:
+    """Snapshot source identities and admission, not a reference to the caller's mutable location table."""
+    return frozenset(
+        (
+            name,
+            info["type"],
+            info.get("vanilla"),
+            info.get("keep_vanilla") is not None,
+            info.get("n64_only") is not None,
+            tuple(info.get("excluded_items", ())),
+        )
+        for name, info in spec["locations"].items()
+        if info.get("type") in GIFT_TYPES
+    )
+
+
 @dataclass(frozen=True)
 class GiftStep:
-    """The prepared gift writer and the purchases it owns, even among unrelated extra steps."""
+    """The writer and its screened inputs travel together; equal sales alone don't identify a gift shuffle."""
 
     apply: Callable[[Mapping[str, str]], FileChanges]
     sales: frozenset[str]
-    prices: str
+    settings: Settings
+    screen: frozenset[tuple]
+
+    def matches(self, spec: Mapping[str, Any], settings: Settings) -> bool:
+        return settings == self.settings and _gift_screen(spec) == self.screen
 
     def __call__(self, placements: Mapping[str, str]) -> FileChanges:
         return self.apply(placements)
@@ -2011,7 +2031,7 @@ def seed_setup(
         held_scenes = held_progressive_scenes(settings)
         written = [name for name in shuffled if name not in trade_checks and name not in held_scenes]
         spec = restrict_progressive(spec, gift_shapes(romfs, check_steps(census, definitions), written, files))
-    return spec, settings, GiftStep(gift_step if sellers_only else step, sales, settings.merchant_prices)
+    return spec, settings, GiftStep(gift_step if sellers_only else step, sales, settings, _gift_screen(spec))
 
 
 def floor_kinds(shuffle: Sequence[str]) -> dict[str, tuple[str, ...]]:

@@ -345,12 +345,18 @@ def test_seller_only_keeps_other_gifts_intact_but_screens_the_shuffled_purchase(
     choices = Settings(expensive_merchants="shuffle", merchant_prices="affordable")
     screened, settings, step = gifts.seed_setup(tmp_path, spec, choices)
     effective, world = prepare(screened, settings)
-    assert step.sales == {merchants.GRANNY} and step.prices == "affordable"
+    assert step.sales == {merchants.GRANNY} and step.settings.merchant_prices == "affordable"
     assert merchants.GRANNY in shuffled_locations(world, effective)
     assert allowed(world, effective, merchants.GRANNY, "Rupees (5)")
     assert set(CHAINS) <= set(world.locations[merchants.GRANNY].excluded_items)
     assert all(not allowed(world, effective, merchants.GRANNY, chain) for chain in CHAINS)
     assert world.locations["Kak Anju as Child"].keep_vanilla is None
+
+    from clawshot.patch import make_seed
+
+    screened["locations"][merchants.GRANNY]["excluded_items"] = ()
+    with pytest.raises(PatchError, match="same gifts.seed_setup"):
+        make_seed(tmp_path, 330052, settings, screened, extra_steps=[step], placements={})
 
 
 @pytest.mark.parametrize("ocarina", ["Fairy Ocarina", "Ocarina of Time"])
