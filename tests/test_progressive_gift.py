@@ -144,6 +144,7 @@ def patched(family, *, game_data="full"):
 @pytest.mark.parametrize("family", list(CHAINS))
 def test_a_hand_over_shows_and_gives_the_next_tier_once_in_every_ownership_case(family):
     charts = patched(family)
+    _check_final_selector(charts[SOURCE], handover_step(CHAINS[family][0].actor), family)
     for owned in ownerships(family):
         run = Run(charts, owned)
         run.call(SOURCE, "Talk", {})
@@ -362,28 +363,131 @@ def test_progressive_scene_holds_follow_stock_and_effective_courtyard_skip(ocari
         for scene in scene_handoff.load()
         if scene.condition == "no_ocarina" and scene.name not in {"time", "water"}
     }
-    assert gifts.held_progressive_scenes(Settings()) == lessons | {moat}
+    always_held = {moat, "Market Lost Dog"}
+    assert gifts.held_progressive_scenes(Settings()) == lessons | always_held
     started = {"starting_items": (ocarina,)}
-    assert gifts.held_progressive_scenes(Settings(**started, skip_zelda_courtyard=False)) == {moat}
-    assert gifts.held_progressive_scenes(Settings(**started, skip_zelda_courtyard=True)) == {moat, impa}
+    assert gifts.held_progressive_scenes(Settings(**started, skip_zelda_courtyard=False)) == always_held
+    assert gifts.held_progressive_scenes(Settings(**started, skip_zelda_courtyard=True)) == always_held | {impa}
     choices = Settings(**started, skip_zelda_courtyard=True, shuffle_trade_items="child", shuffle=("Chest", "Gift"))
-    assert gifts.held_progressive_scenes(choices) == {moat}
+    assert gifts.held_progressive_scenes(choices) == always_held
+
+
+def _open_gifts(spec, settings):
+    effective, world = prepare(spec, settings)
+    admitted = set()
+    for name in shuffled_locations(world, effective):
+        if world.locations[name].type in gifts.GIFT_TYPES:
+            families = {family for family in CHAINS if allowed(world, effective, name, family)}
+            if families:
+                assert families == CHAINS.keys(), (name, families)
+                admitted.add(name)
+    return admitted
 
 
 @pytest.mark.dump
-def test_real_gift_fill_keeps_the_unplayed_scenes_out_of_all_chains(romfs):
-    choices = Settings(shuffle=("Chest", "Gift"), songs="anywhere")
+@pytest.mark.parametrize(
+    ("starting", "skip", "count"), [((), False, 13), (("Fairy Ocarina",), False, 23), (("Ocarina of Time",), True, 22)]
+)
+def test_real_gift_fill_keeps_the_unplayed_scenes_out_of_all_chains(romfs, starting, skip, count):
+    choices = Settings(shuffle=("Chest", "Gift"), songs="anywhere", starting_items=starting, skip_zelda_courtyard=skip)
     spec, settings, _ = gifts.seed_setup(romfs, load_spec(), choices)
-    effective, world = prepare(spec, settings)
-    admitted = {
-        name
-        for name in shuffled_locations(world, effective)
-        if world.locations[name].type in gifts.GIFT_TYPES
-        and any(allowed(world, effective, name, family) for family in CHAINS)
-    }
-    assert not admitted.intersection(gifts.held_progressive_scenes(effective))
-    assert len(admitted) == 14, sorted(admitted)
+    admitted = _open_gifts(spec, settings)
+    assert not admitted.intersection(gifts.held_progressive_scenes(settings))
+    assert len(admitted) == count, sorted(admitted)
     assert {"Kak Anju as Child", "Kak Man on Roof", "HC Great Fairy Reward", "LW Target in Woods"} <= admitted
+    effective, world = prepare(spec, settings)
+    dog = "Market Lost Dog"
+    assert dog in shuffled_locations(world, effective)
+    assert allowed(world, effective, dog, "Rupees (5)")
+    assert not any(allowed(world, effective, dog, family) for family in CHAINS)
+
+
+def _check_final_selector(chart, step, family):
+    """Every outside edge must enter the selector, not the old literal grant or another tier."""
+    from clawshot.census.gifts import _successors, reachable
+
+    prefix = f"{progressive_gift.PREFIX}{step.event}_"
+    group = {i for i, e in enumerate(chart.events) if e.name == step.event or e.name.startswith(prefix)}
+    incoming = {p.main_event for p in chart.entry_points}
+    for i, event in enumerate(chart.events):
+        if i not in group:
+            incoming.update(_successors(event))
+    roots = group & incoming
+    assert len(roots) == 1, (step.id, family, roots)
+    root = roots.pop()
+    assert any(root in reachable(chart, point.main_event) for point in chart.entry_points), (step.id, family)
+
+    original = next(e for e in chart.events if e.name == step.event)
+    for owned in ownerships(family):
+        index = root
+        seen = set()
+        while isinstance(event := chart.events[index], evfl.SwitchEvent):
+            assert index in group and index not in seen, (step.id, family, event)
+            seen.add(index)
+            actor = chart.actors[event.actor]
+            assert actor.name == "GameDataActor"
+            field = event.params["GameDataName"]
+            if field == "PlayerStatus.MPMax":
+                assert actor.queries[event.query] == "EventQueryIsGameDataInt"
+                case = 1  # zero MP: use the saved ownership tests
+            else:
+                assert actor.queries[event.query] == "EventQueryIsGameDataBool"
+                case = 0 if field.removeprefix("IsGet.") in owned else 1
+            index = dict(event.cases)[case]
+        assert index in group and isinstance(event, evfl.SubFlowEvent), (step.id, family, event)
+        assert f"{event.flowchart or chart.name}:{event.entry_point}" == step.call
+        assert event.next == original.next
+        assert event.params[step.param] == next_tier(family, owned).actor, (step.id, family, owned, event)
+
+
+@pytest.mark.dump
+def test_every_open_gift_keeps_every_chain_through_the_last_event_writer(romfs):
+    """Eight rotations cover the entire matrix, including two prizes sharing one flow. No output folder."""
+    from clawshot.census import definitions
+    from clawshot.census.gifts import scan_gifts
+    from clawshot.patch import make_seed, richard_white_dog
+
+    choices = Settings(
+        shuffle=("Chest", "Gift"),
+        songs="anywhere",
+        starting_items=("Fairy Ocarina",),
+        skip_zelda_courtyard=False,
+        fairy_prices="fixed",
+        fairy_price=10,
+        event_item_models=True,
+    )
+    spec, settings, writer = gifts.seed_setup(romfs, load_spec(), choices)
+    checks = sorted(_open_gifts(spec, settings))
+    assert len(checks) == 23, checks
+    steps = gifts.check_steps(scan_gifts(romfs), definitions.load())
+    sources = {step.file for name in checks for step in steps[name]}
+    dictionaries = zsdic.Dictionaries.from_romfs(romfs)
+    initial = make_seed(romfs, 330052, settings, spec, extra_steps=(writer,)).seed
+    placements = {name: initial.placements[name] for name in initial.shuffled}
+    placements["Market Lost Dog"] = "Rupees (5)"
+    families = tuple(CHAINS)
+    for rotation in range(len(families)):
+        for i, name in enumerate(checks):
+            placements[name] = families[(rotation + i) % len(families)]
+        output = make_seed(romfs, 330052, settings, spec, extra_steps=(writer,), placements=placements)
+        # make_seed compiles the projections. Apply *all* deferred event writers as patch.write does,
+        # including flows outside the admitted set: the white-stray clone is one such final consumer.
+        charts = {}
+        paths = {path for group in output.extra_changes for path in group if path.startswith("Event/EventFlow/")}
+        for path in sorted(paths):
+            data = (romfs / path).read_bytes()
+            if path.endswith(".zs"):
+                data = dictionaries.decompress(path, data)
+            for group in output.extra_changes:
+                if transform := group.get(path):
+                    data = transform(data)
+            if path in sources or path == richard_white_dog.FLOW:
+                charts[path] = evfl.read(data).flowchart
+        dog = {e.name: e for e in charts[richard_white_dog.FLOW].events}
+        assert dog["ClawshotWhiteDogEvent16"].params == dog["Event16"].params
+        for name in checks:
+            for step in steps[name]:
+                _check_final_selector(charts[step.file], step, placements[name])
 
 
 def test_a_gift_shape_is_admitted_only_with_its_played_row():

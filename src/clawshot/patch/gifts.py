@@ -1753,7 +1753,7 @@ def restrict_spec(
 
 def held_progressive_scenes(settings: Settings) -> set[str]:
     """A location needs every reachable presentation. Stock at start, not lesson logic, rules out the bypass."""
-    arms = {"moat_display"}
+    arms = {"moat_display", "white_dog_return"}
     if not starting.ocarina(settings.starting_items):
         arms.add("no_ocarina")
     if settings.skip_zelda_courtyard and settings.shuffle_trade_items not in ("child", "both"):

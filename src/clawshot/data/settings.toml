@@ -163,6 +163,8 @@ source = "Kareem via Claude, Longshot 3.2.0, 2026-11-25 R22 gallery07/08: both o
 "Song from Royal Familys Tomb" = ["no_ocarina"]
 "Song from Windmill" = ["no_ocarina"]
 "HF Ocarina of Time Item" = ["no_ocarina", "moat_display"]
+# The late white-stray return copies Event16, not the selector in front of it (richard_white_dog.py).
+"Market Lost Dog" = ["white_dog_return"]
 
 [progressive_gifts.shapes]
 "NpcCommon:NpcCommon_HandOver_NpcToPlayer_NoDisplay" = "BBender, Longshot 4.1.0, build 1.1.1: Kak Anju as Child, Progressive Wallet gave the Adult's Wallet (run wp40d1 row D1, 2026-12-21, and run wp43j row J3, 2026-12-22), shown and granted the same, IsGet read from the save"
