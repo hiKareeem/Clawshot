@@ -144,6 +144,7 @@ def make_seed(
         raise PatchError("Multiple gift writers for the same seed")
     if settings.expensive_merchants == "shuffle" and not gift_steps:
         spec, settings, step = gifts.seed_setup(romfs, spec, settings, foreign=foreign)
+        gift_steps.append(step)
         extra_steps = (step, *extra_steps)
     definitions = census_definitions.load()
     if scrubs.SHUFFLE in settings.shuffle:
@@ -186,6 +187,9 @@ def make_seed(
         writer = gift_steps[0]
         if writer.sales != merchants.PRICES.keys() & shuffled or writer.prices != settings.merchant_prices:
             raise PatchError("Prepared gifts do not match the selected merchant sales and prices")
+    elif world.progressive and not set(settings.shuffle).isdisjoint(gifts.GIFT_TYPES):
+        # A scrub or other extra step supplies neither the gift exclusions nor a tier selector.
+        raise PatchError("Progressive gift destinations require the spec and GiftStep from gifts.seed_setup")
     chests = [name for name in shuffled if world.locations[name].type == "Chest"]
     shop_locations = tuple(name for name in shuffled if world.locations[name].type == "Shop")
     floor_pickups = sum(

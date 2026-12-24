@@ -10,6 +10,8 @@ from test_world_tiers import BYPASS, strength_spec
 from clawshot.generate import FillError, Settings, from_placements, generate, prepare, spoiler, tokens
 from clawshot.generate.fill import shuffled_locations
 from clawshot.generate.tokens import SOURCE_TYPE
+from clawshot.patch import gifts, make_seed
+from clawshot.patch.plan import PatchError
 from clawshot.world import build_world
 from clawshot.world.load import load_spec
 
@@ -100,6 +102,19 @@ def test_external_copies_keep_to_their_destinations_and_native_quest_rewards_sta
     chest_placements = dict.fromkeys(shuffled_locations(chest_world, chest_settings), "Rupees (5)")
     chest_only = from_placements(spec, 1, chest_settings, chest_placements)
     assert chest_only.placements["GC Darunias Joy"] == "Goron Bracelet"
+
+
+@pytest.mark.parametrize("kind", gifts.GIFT_TYPES)
+def test_unrelated_patch_step_cannot_authorize_raw_gift_destinations(tmp_path, kind):
+    settings = Settings(shuffle=("Chest", kind), songs="anywhere")
+    spec = load_spec()
+    effective, world = prepare(spec, settings)
+    slots = shuffled_locations(world, effective)
+    gift = next(name for name in slots if world.locations[name].type == kind)
+    placements = dict.fromkeys(slots, "Rupees (5)")
+    placements[gift] = "Progressive Hookshot"
+    with pytest.raises(PatchError, match="gifts.seed_setup"):
+        make_seed(tmp_path, 1, settings, spec, placements=placements, extra_steps=[lambda _: gifts.skull_kid_changes()])
 
 
 def test_a_higher_tier_supplied_before_its_lower_tier_is_refused():
