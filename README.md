@@ -275,10 +275,10 @@ plus presentation on a whole generated anywhere seed. Not every combination or a
 playthrough has been played.
 All eight upgrade chains—Hookshot, strength, scale, wallet, bomb bag, quiver,
 slingshot bag and magic—are always progressive. Copies can be in chests, at floor pickups
-(rupee spots, heart pieces, boss hearts) and at 25 of the 62 gifts; the get-item
-name/text and grant follow the selected tier, while the model shown stays the base
-(floor pickups and gifts passed on Longshot 4.1.0, 2026-12-21 and 22, on the 0.3.12
-code; [record](plans/world-pickups.md)).
+(rupee spots, heart pieces, boss hearts) and at [some gifts](docs/settings.md#progressive-items).
+The model on the ground stays the first tier. Examples of all eight families at rupee spots
+and seven ways of receiving gifts were played on Longshot 4.1.0 on the 0.3.12 code,
+not every combination ([record](plans/world-pickups.md)).
 On Longshot rc.2 (2026-11-13), tests passed for Mido's Hookshot→Longshot and Silver→Golden Scale chests, then a
 separate-chest retest of every remaining top tier ([progressive-chest record](plans/rounds/r14-progressive.md));
 not every collection order or pickup combination has been played.

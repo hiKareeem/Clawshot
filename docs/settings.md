@@ -179,7 +179,7 @@ no output is written for a seed that cannot be proved. This changes generation o
 
 `--shuffle` selects kinds; default is `Chest`. Checks excluded for unresolved access or unsafe
 grants stay unchanged even when their kind is selected. Upgrade chains are always progressive,
-in chests, floor pickups and played gifts; see [Progressive items](#progressive-items).
+in chests, floor pickups and some gifts; see [Progressive items](#progressive-items).
 
 **What to shuffle** lists the groups below.
 Point at a card for its description. A large reward in a small chest worked in play.
@@ -515,10 +515,10 @@ one, so the fill never places a copy there.
   anywhere, except Impa's when the courtyard is skipped. The castle moat item stays out.
   Some gifts are included because another gift gives its reward in the same way.
 
-Played on Longshot 4.1.0 (2026-12-21 and 22, on the 0.3.12 code): every family at a rupee spot, including
-two copies one after the other and the first tier with nothing owned; copies at heart pieces and
-boss hearts with a lower tier already owned; seven gifts. Boss hearts were not played with two
-copies in a row. Not every family was played at every kind
+Played on Longshot 4.1.0 (2026-12-21 and 22, on the 0.3.12 code): all eight families at rupee
+spots, four at loose heart pieces, three at boss hearts and seven ways of giving a gift.
+Some families were collected repeatedly at rupee spots. Two successive copies at boss hearts
+weren't tested. Not every family was played at every kind
 ([record](../plans/world-pickups.md)).
 
 
