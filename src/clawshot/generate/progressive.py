@@ -74,18 +74,22 @@ def _check_chains(spec: Mapping[str, Any], native: Mapping[str, Any]) -> None:
 
 
 def restrict_settings(world: World, settings: Settings) -> Settings:
-    """``settings`` with each raw progressive copy held to the world's destination kinds (``Chest``), within any
+    """``settings`` with each raw progressive copy held to the world's shuffled destination kinds, within any
     holding the settings already give it: the type-held fill stage places copies, and no stage, swap or filler can
     put one in a check that cannot grant the next tier. Unchanged for a world without native chains."""
     if not world.progressive:
         return settings
     held = dict(settings.item_location_types)
+    # These holds are serialized into the spoiler and the app's recipe. Don't publish dormant destinations.
+    # Leave the no-destination diagnosis to normalize_pool (including its Token-specific explanation).
+    active = tuple(kind for kind in world.progressive_destinations if kind in settings.shuffle)
+    destinations = active or world.progressive_destinations
     for item in world.progressive:
         given = held.get(item)
-        kinds = tuple(kind for kind in world.progressive_destinations if given is None or kind in given)
+        kinds = tuple(kind for kind in destinations if given is None or kind in given)
         if not kinds:
             raise FillError(
-                f"{item}: a progressive copy may go only to {list(world.progressive_destinations)}, "
+                f"{item}: a progressive copy may go only to {list(destinations)}, "
                 f"but item_location_types holds it to {list(given or ())}"
             )
         held[item] = kinds

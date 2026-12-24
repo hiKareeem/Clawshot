@@ -11,9 +11,6 @@ from clawshot.world import build_world
 from clawshot.world.load import load_spec
 from clawshot.world.search import Search
 
-# world.toml [native_progressive] destinations (world-pickups phase 5: the floor kinds and the gift types)
-PROGRESSIVE_DESTINATIONS = ("Boss", "BossHeart", "Chest", "Cutscene", "Freestanding", "NPC", "Rupee", "Song")
-
 
 @pytest.fixture
 def spec():
@@ -244,7 +241,7 @@ def test_buy_refill_destination_boundary_uses_effective_settings(spec):
     chest_settings, _ = prepare(spec, Settings(item_location_types={"Kokiri Sword": ("Chest",)}))
     assert chest_settings.item_location_types == {
         "Kokiri Sword": ("Chest",),
-        **dict.fromkeys(CHAINS, PROGRESSIVE_DESTINATIONS),
+        **dict.fromkeys(CHAINS, ("Chest",)),
     }
 
 
