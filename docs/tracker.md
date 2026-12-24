@@ -307,10 +307,15 @@ not whether you hold the item, beat the boss or took its heart. This applies to 
 vanilla rewards from this version. If a reward you took still looks open, you can mark it
 yourself. These save records still need confirmation in play.
 
-**Merchants.** With Gift shuffle, Medigoron (**Medigoron's Blade**), Granny (**Granny's Blue Potion Sale**)
-and the Wasteland carpet seller (**Mirage Desert Carpet Merchant**) each sell one shuffled item once. The seed
-saves its own record of that sale only when the purchase completes, and the tracker reads it, so these checks
-need no mark; declining leaves them open. Their later ordinary sales (Granny's Blue Potion refill, the carpet
+**Merchants.** Expensive merchants follow Gifts and songs unless you choose otherwise. When shuffled,
+Medigoron (**Medigoron's Blade**), Granny (**Granny's Blue Potion Sale**) and the Wasteland carpet seller
+(**Mirage Desert Carpet Merchant**) each sell one shuffled item once. Directions show the price for that
+purchase, including the optional 50-rupee price. On Windows and Longshot 4.3.1, a community tester
+played the three shuffled 50-rupee purchases with Gifts and songs off, and Granny's normal first
+sale with Gifts and songs on. The visits did not confirm the tracker display
+([23 December play record](../plans/rounds/r32-expensive-merchants.md#played-results-23-december-2026)).
+Only shuffled first purchases have their own save records. The tracker reads them automatically,
+so you don't need to mark those checks. Declining leaves them open. Their later ordinary sales (Granny's Blue Potion refill, the carpet
 seller's Bombchus, Medigoron's replacement Knife) are not checks.
 
 **Vanilla pick-ups.** Some places your seed does not shuffle still hold an item the logic needs.
@@ -370,6 +375,8 @@ still ticked after the restart. This was an app visit on 17 December with saves 
 not a playthrough or a live stream. The earlier checks of Dampé’s shuffled dig prize,
 Medigoron’s full-wallet purchase and the castle quest text after skipping the owl introduction
 on 4.1.0 with game version 1.1.1 did not check tracking.
+Separately, seven short checks on Windows, Longshot 4.3.1 and game 1.1.1 used prepared, edited saves
+on 23 December. A whole seed on 4.3.1 has not been played, and Longshot 4.2 has not been tried.
 
 For an emulator, choose this game's save folder (containing `slot_NN`), or its enclosing
 user/save folder. Nested user-ID/title-ID folders are searched. Multiple profiles can contain

@@ -95,7 +95,13 @@ FILES = {
     "Event/EventFlow/Dm_Kokiri_0155.bfevfl.zs": ("gifts", "scene_gifts", "event_models", "saria_farewell", "ocarina"),
     "Event/EventFlow/Dm_LostWood_0040.bfevfl.zs": ("gifts", "event_models"),
     "Event/EventFlow/Dm_MelodyGet_Time.bfevfl.zs": ("gifts", "scene_gifts", "event_models", "ocarina"),
-    "Event/EventFlow/Dm_SY_BancChangeArrive.bfevfl.zs": ("king_zora", "master_sword", "scene_handoff", "fortress"),
+    "Event/EventFlow/Dm_SY_BancChangeArrive.bfevfl.zs": (
+        "king_zora",
+        "rolling_goron",
+        "master_sword",
+        "scene_handoff",
+        "fortress",
+    ),
     "Event/EventFlow/Dm_SY_BancChange_EscapeDungeon.bfevfl.zs": ("gamedata", "lacs_guard", "deku_tree_story", "trade"),
     "Event/EventFlow/Dm_SY_Get.bfevfl.zs": ("ocarina_receipt", "progressive_pickup", "ocarina"),
     "Event/EventFlow/Dm_SY_GetInEvent.bfevfl.zs": ("gifts", "scrubs", "event_models", "bags", "ocarina", "trade"),
@@ -140,6 +146,7 @@ FILES = {
     "Event/EventFlow/MiniGame_BombchuBowling.bfevfl.zs": ("gifts", "story_gates"),
     "Event/EventFlow/MiniGame_DampeRace.bfevfl.zs": ("dampe_safety", "dampe_first_race"),
     "Event/EventFlow/Minigame_FindOutCucco.bfevfl.zs": ("gifts", "talon"),
+    "Event/EventFlow/MiniGame_Fishing.bfevfl.zs": ("fishing", "gifts", "progressive_bonus"),
     "Event/EventFlow/Npc_Kokiri_Mido_Child.bfevfl.zs": ("gamedata", "deku_tree_story"),
     "Event/EventFlow/Npc_Goron_Biggoron_Adult.bfevfl.zs": ("gifts", "event_models", "trade"),
     "Event/EventFlow/Npc_Hylia_009_Adult.bfevfl.zs": ("gifts", "start_items", "scene_handoff"),
@@ -169,6 +176,7 @@ FILES = {
         "dampe_refusal",
         "talon",
         "big_poes",
+        "merchant_prices",
         "scrub_hint",
         "static_hint",
         "giver_hint",
@@ -228,6 +236,7 @@ FILES = {
     "RSDB/GameAnalyzedEventInfo.Product.111.rstbl.byml.zs": (
         "gifts",
         "receive_event",
+        "rolling_goron",
         "scene_gifts",
         "scene_handoff",
         "keys",
@@ -475,6 +484,13 @@ BASELINE_TESTS = {
 _FIELD_WRITERS = "tests/test_writer_pairs_dump.py::test_banc_writers_preserve_every_other_actors_native_edit"
 
 COMPOSITION_TESTS = {
+    ("fishing", "gifts"): "tests/test_fishing_dump.py::test_native_first_prize_writers_preserve_gifts_and_bonus_guard",
+    ("fishing", "progressive_bonus"): (
+        "tests/test_fishing_dump.py::test_native_first_prize_writers_preserve_gifts_and_bonus_guard"
+    ),
+    ("gifts", "progressive_bonus"): (
+        "tests/test_fishing_dump.py::test_native_first_prize_writers_preserve_gifts_and_bonus_guard"
+    ),
     ("chests", "market_bridge"): _FIELD_WRITERS,
     ("freestanding", "market_bridge"): _FIELD_WRITERS,
     ("market_bridge", "rupees"): _FIELD_WRITERS,
@@ -2291,6 +2307,9 @@ PRODUCER_CALLS = {
     "age.changes": 1,
     "bags.changes": 1,
     "big_poes.changes": 1,
+    "fishing.changes": 1,
+    "gifts.seed_setup": 1,
+    "merchant_prices.granny_changes": 1,
     "bombs.changes": 1,
     "custom_step": 1,
     "dampe_first_race.changes": 1,
@@ -2318,6 +2337,7 @@ PRODUCER_CALLS = {
     "jail_keys.build": 1,
     "keys.changes": 1,
     "king_zora.changes": 1,
+    "rolling_goron.changes": 1,
     "lacs_guard.changes": 1,
     "market_bridge.changes": 1,
     "master_sword.changes": 1,
@@ -2410,6 +2430,9 @@ PRODUCER_WRITERS = {
     "age.changes": ("age",),
     "bags.changes": ("bags",),
     "big_poes.changes": ("big_poes",),
+    "fishing.changes": ("fishing",),
+    "gifts.seed_setup": ("gifts",),
+    "merchant_prices.granny_changes": ("merchant_prices",),
     "bombs.changes": ("bombs",),
     "custom_step": ("custom_items",),
     "dampe_first_race.changes": ("dampe_first_race",),
@@ -2437,6 +2460,7 @@ PRODUCER_WRITERS = {
     "jail_keys.build": ("jail_keys",),
     "keys.changes": ("keys",),
     "king_zora.changes": ("king_zora",),
+    "rolling_goron.changes": ("rolling_goron",),
     "lacs_guard.changes": ("lacs_guard",),
     "market_bridge.changes": ("market_bridge",),
     "master_sword.changes": ("master_sword",),
@@ -2560,12 +2584,23 @@ DERIVED_FILES = {
     "first_pull": {
         "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
     },
+    "fishing": {
+        "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
+    },
 }
 
 # Per-file witnesses supplement, never replace, the legacy per-pair audit above.
 # Explicit peer lists prevent a new writer from inheriting an old witness silently.
 # A sole direct writer has no peers; derived output names its actual finalizer.
 FILE_COMPOSITION_TESTS = {
+    ("fishing", "Event/EventFlow/MiniGame_Fishing.bfevfl.zs"): (
+        ("gifts", "progressive_bonus"),
+        ("tests/test_fishing_dump.py::test_native_first_prize_writers_preserve_gifts_and_bonus_guard",),
+    ),
+    ("fishing", "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs"): (
+        ("write.write",),
+        ("tests/test_fishing_dump.py::test_native_common_writer_sizes_the_grown_flow_without_new_saved_flags",),
+    ),
     ("market_bridge", "Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs"): (
         ("chests", "freestanding", "rupees", "tokens", "talon"),
         (_FIELD_WRITERS,),
@@ -2595,6 +2630,7 @@ FILE_COMPOSITION_TESTS = {
             "dampe_refusal",
             "talon",
             "big_poes",
+            "merchant_prices",
             "scrub_hint",
             "static_hint",
             "giver_hint",
@@ -2623,6 +2659,7 @@ FILE_COMPOSITION_TESTS = {
             "dampe_refusal",
             "talon",
             "big_poes",
+            "merchant_prices",
             "scrub_hint",
             "static_hint",
             "giver_hint",
@@ -2694,6 +2731,7 @@ FILE_COMPOSITION_TESTS = {
         (
             "gifts",
             "receive_event",
+            "rolling_goron",
             "scene_gifts",
             "scene_handoff",
             "keys",
@@ -2808,6 +2846,7 @@ FILE_COMPOSITION_TESTS = {
             "dampe_refusal",
             "talon",
             "big_poes",
+            "merchant_prices",
             "scrub_hint",
             "static_hint",
             "giver_hint",
@@ -2923,6 +2962,7 @@ FILE_COMPOSITION_TESTS = {
             "dampe_refusal",
             "talon",
             "big_poes",
+            "merchant_prices",
             "scrub_hint",
             "static_hint",
             "giver_hint",
@@ -3095,6 +3135,7 @@ FILE_COMPOSITION_TESTS = {
             "dampe_refusal",
             "talon",
             "big_poes",
+            "merchant_prices",
             "scrub_hint",
             "static_hint",
             "giver_hint",
@@ -3160,6 +3201,7 @@ FILE_COMPOSITION_TESTS = {
         (
             "gifts",
             "receive_event",
+            "rolling_goron",
             "scene_gifts",
             "scene_handoff",
             "keys",
@@ -3306,6 +3348,7 @@ FILE_COMPOSITION_TESTS = {
         (
             "gifts",
             "receive_event",
+            "rolling_goron",
             "scene_gifts",
             "scene_handoff",
             "keys",
@@ -3340,6 +3383,7 @@ FILE_COMPOSITION_TESTS = {
         (
             "gifts",
             "receive_event",
+            "rolling_goron",
             "scene_gifts",
             "scene_handoff",
             "keys",
@@ -3370,6 +3414,7 @@ EXTERNAL_FACTORY_WRITERS = {"gifts.seed_setup": ("gifts",)}
 # These explicit pairs run in the trade-enabled native flow recipe, not the two
 # vanilla-source recipes. A new peer cannot inherit this list automatically.
 TRADE_FLOW_PAIRS = (
+    ("rolling_goron", "trade"),
     ("pedestal_window", "trade"),
     ("age", "trade"),
     ("bags", "trade"),
@@ -3406,6 +3451,7 @@ TRADE_FLOW_PAIRS = (
 FLOW_PROFILE_OTHER_WITNESSES = {
     "heart-scenes": (
         ("first_pull", "scene_gifts"),
+        ("rolling_goron", "scene_gifts"),
         ("gifts", "ocarina"),
         ("ocarina", "saria_farewell"),
         ("event_models", "ocarina"),
@@ -3425,6 +3471,7 @@ FLOW_PROFILE_OTHER_WITNESSES = {
     ),
     "trade": (
         ("first_pull", "zelda_courtyard"),
+        ("rolling_goron", "zelda_courtyard"),
         # Trade owns Malon's Egg and this profile leaves Saria vanilla. Heart-scenes exercises the
         # pair on Dm_Kokiri_0155; fairy-receipts still requires it on Goto_HyruleCastle.
         ("gifts", "saria_farewell"),
@@ -3495,4 +3542,79 @@ FILE_COMPOSITION_TESTS["fire_cells", "System/Resource/ResourceSizeTable.Product.
     (
         "tests/test_fire_cells_dump.py::test_common_writer_emits_only_chest_queries_expressions_and_size_table_leaving_npcs_native",
     ),
+)
+
+_GORON_WITNESS = (
+    "tests/test_writer_pairs_dump.py::test_flow_and_event_table_writers_keep_prior_edits_on_shared_native_units"
+)
+for _path, _peers in {
+    "Event/EventFlow/Dm_SY_BancChangeArrive.bfevfl.zs": ("king_zora", "master_sword", "scene_handoff", "fortress"),
+    "RSDB/GameAnalyzedEventInfo.Product.111.rstbl.byml.zs": (
+        "gifts",
+        "receive_event",
+        "scene_gifts",
+        "scene_handoff",
+        "keys",
+        "progressive",
+        "progressive_models",
+        "trade",
+        "zelda_courtyard",
+        "first_pull",
+    ),
+}.items():
+    for _peer in _peers:
+        COMPOSITION_TESTS[tuple(sorted(("rolling_goron", _peer)))] = _GORON_WITNESS
+    FILE_COMPOSITION_TESTS["rolling_goron", _path] = (_peers, (_GORON_WITNESS,))
+DERIVED_FILES["rolling_goron"] = {
+    "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
+}
+FILE_COMPOSITION_TESTS[
+    "rolling_goron", "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs"
+] = (
+    ("write.write",),
+    ("tests/test_rolling_goron_dump.py::test_native_first_visit_preserves_other_entries_and_sizes",),
+)
+
+# One new offer in each language archive; the ordinary repeat quote remains the native label.
+_MERCHANT_PEERS = (
+    "gifts",
+    "custom_items",
+    "dampe_refusal",
+    "talon",
+    "big_poes",
+    "scrub_hint",
+    "static_hint",
+    "giver_hint",
+    "event_lines",
+    "gossip_hint",
+    "sheik_hint",
+    "trials",
+    "keys",
+    "digging",
+    "story_gates",
+    "progressive_carriers",
+    "trade",
+    "pedestal_window",
+)
+_MERCHANT_WITNESS = (
+    "tests/test_digging_text_composition_dump.py::test_digging_and_all_text_writers_preserve_edits_in_every_language"
+)
+for _peer in _MERCHANT_PEERS:
+    COMPOSITION_TESTS[tuple(sorted(("merchant_prices", _peer)))] = _MERCHANT_WITNESS
+FILE_COMPOSITION_TESTS["merchant_prices", "Mals/<language>.Product.110.sarc.zs"] = (
+    _MERCHANT_PEERS,
+    (
+        _MERCHANT_WITNESS,
+        "tests/test_digging_text_composition.py::test_digging_text_composes_with_every_message_writer_in_every_language",
+        "tests/test_writer_pairs_dump.py::test_all_message_writers_preserve_each_others_native_archive_edits",
+    ),
+)
+DERIVED_FILES["merchant_prices"] = {
+    "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs": "write.write",
+}
+FILE_COMPOSITION_TESTS[
+    "merchant_prices", "System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs"
+] = (
+    ("write.write",),
+    ("tests/test_digging_text_composition.py::test_common_writer_sizes_the_new_merchant_offer",),
 )

@@ -22,6 +22,7 @@ from typing import Any
 from clawshot import starting
 from clawshot.generate import hints as hint_choices
 from clawshot.settings import CATALOG, DEFAULTS, SETTINGS_TOML
+from clawshot.world import merchants
 from clawshot.world.model import World
 from clawshot.world.rules import ADULT, CHILD
 from clawshot.world.search import Search
@@ -197,6 +198,7 @@ class Settings:
     the same names (``clawshot.generate.prepare``); a raw logic override may only repeat them."""
 
     shuffle: tuple[str, ...] = tuple(DEFAULTS["shuffle"])
+    expensive_merchants: str = field(default=DEFAULTS["expensive_merchants"], kw_only=True)
     dungeon_items: str = DEFAULTS["dungeon_items"]
     shuffle_hideout_keys: bool = DEFAULTS["shuffle_hideout_keys"]
     shuffle_100_token_reward: bool = DEFAULTS["shuffle_100_token_reward"]
@@ -223,6 +225,7 @@ class Settings:
     skip_first_master_sword_pull: bool = DEFAULTS["skip_first_master_sword_pull"]
     event_item_models: bool = DEFAULTS["event_item_models"]
     songs: str = DEFAULTS["songs"]
+    merchant_prices: str = field(default=DEFAULTS["merchant_prices"], kw_only=True)
     shop_prices: str = DEFAULTS["shop_prices"]
     shop_slots: int = DEFAULTS["shop_slots"]
     scrub_prices: str = DEFAULTS["scrub_prices"]
@@ -234,6 +237,7 @@ class Settings:
     door_of_time: str = DEFAULTS["door_of_time"]
     gerudo_fortress: str = DEFAULTS["gerudo_fortress"]
     big_poe_count: int = DEFAULTS["big_poe_count"]
+    fishing_prize_any_size: bool = field(default=DEFAULTS["fishing_prize_any_size"], kw_only=True)
     hints: str = DEFAULTS["hints"]
     hint_distribution: str = DEFAULTS["hint_distribution"]
     starting_items: tuple[str, ...] = tuple(DEFAULTS["starting_items"])
@@ -330,6 +334,10 @@ class Settings:
             raise ValueError("a goal is given only with the areas of a slice")
         if self.songs not in ("song", "anywhere"):
             raise ValueError("songs must be 'song' or 'anywhere'")
+        if self.expensive_merchants not in ("follow_gifts", "vanilla", "shuffle"):
+            raise ValueError("expensive_merchants must be 'follow_gifts', 'vanilla' or 'shuffle'")
+        if self.merchant_prices not in ("vanilla", "affordable"):
+            raise ValueError("merchant_prices must be 'vanilla' or 'affordable'")
         if self.shop_prices not in ("vanilla", "affordable"):
             raise ValueError("shop_prices must be 'vanilla' or 'affordable'")
         if type(self.shop_slots) is not int or not 0 <= self.shop_slots <= 8:
@@ -365,6 +373,8 @@ class Settings:
                 f"big_poe_count must be an integer from 1 to 9 (native 5), not {self.big_poe_count!r}: 0 would need "
                 "a free reward and 10 would collide with the collector's native 1000-point reward"
             )
+        if type(self.fishing_prize_any_size) is not bool:
+            raise ValueError("fishing_prize_any_size must be a boolean")
         if self.hints not in hint_choices.MODES:
             raise ValueError(f"hints must be one of {hint_choices.MODES}")
         if self.hint_distribution not in hint_choices.distributions():
@@ -380,6 +390,11 @@ class Settings:
             raise ValueError("fairy_prices must be 'vanilla' or 'fixed'")
         if type(self.fairy_price) is not int or not 0 <= self.fairy_price <= 1000:
             raise ValueError("fairy_price must be an integer from 0 to 1000 rupees")
+
+    @property
+    def independent_merchants(self) -> bool:
+        """The three sellers are on, but ordinary NPC gifts are not (before or after Gift expansion)."""
+        return self.expensive_merchants == "shuffle" and "Gift" not in self.shuffle and "NPC" not in self.shuffle
 
     def as_dict(self) -> dict[str, Any]:
         out: dict[str, Any] = {
@@ -438,6 +453,8 @@ class Settings:
             out["gerudo_fortress"] = self.gerudo_fortress  # absent at native defaults: existing strings keep bytes
         if self.big_poe_count != 5:
             out["big_poe_count"] = self.big_poe_count
+        if self.fishing_prize_any_size:
+            out["fishing_prize_any_size"] = True
         if self.item_location_types:
             out["item_location_types"] = {
                 k: list(self.item_location_types[k]) for k in sorted(self.item_location_types)
@@ -448,6 +465,10 @@ class Settings:
             out["location_type_items"] = {
                 k: list(self.location_type_items[k]) for k in sorted(self.location_type_items)
             }
+        if self.expensive_merchants != "follow_gifts":
+            out["expensive_merchants"] = self.expensive_merchants
+        if self.merchant_prices != "vanilla":
+            out["merchant_prices"] = self.merchant_prices
         if self.fairy_prices != "vanilla":
             out["fairy_prices"] = self.fairy_prices
         if self.fairy_price != DEFAULTS["fairy_price"] or self.fairy_prices != "vanilla":
@@ -585,7 +606,11 @@ def shuffled_locations(world: World, settings: Settings) -> list[str]:
     return [
         name
         for name, loc in world.locations.items()
-        if (loc.type in kinds or (settings.dungeon_rewards and loc.type == "DungeonReward"))
+        if (
+            loc.type in kinds
+            or (settings.dungeon_rewards and loc.type == "DungeonReward")
+            or (settings.expensive_merchants == "shuffle" and name in merchants.PRICES)
+        )
         and loc.vanilla is not None
         and loc.n64_only is None
         and getattr(loc, "keep_vanilla", None) is None

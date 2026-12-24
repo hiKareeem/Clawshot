@@ -69,6 +69,9 @@ The game folder is saved as `game`; a folder an older Clawshot saved as `hooksho
     Longshot 4.1.0, a player reported that pressing **Play** on a different seed switched Tracker,
     Checks and the OBS preview to it. Separate gameplay checks on 4.1.0 with game version 1.1.1
     covered Dampé, Medigoron and the castle quest after skipping the owl introduction.
+    Separately, seven short checks on Windows, Longshot 4.3.1 and game 1.1.1 used prepared,
+    edited saves on 23 December, not a whole seed. A whole seed on 4.3.1 has not been played,
+    and Longshot 4.2 has not been tried.
   - a Hookshot or Longshot 3.x game folder holding `bin` (`bin/hookshot.exe` or `bin/longshot.exe` on
     Windows, `bin/hookshot` or `bin/longshot` on Linux). Selecting a 3.x game folder directly still uses 3.x;
   - a Longshot 3.x launcher folder: the portable program folder or its `LongshotLauncher-data`, the installed
@@ -232,6 +235,9 @@ folder and slot. The player confirmed that **Open checks** and **Hide finished a
 still ticked after the restart. This was an app visit on 17 December with saves prepared for this check,
 not a playthrough or a live stream. Separate gameplay checks on 4.1.0 with game version 1.1.1
 covered Dampé, Medigoron and the castle quest after skipping the owl introduction.
+Separately, seven short checks on Windows, Longshot 4.3.1 and game 1.1.1 used prepared, edited saves
+on 23 December, not a whole seed. A whole seed on 4.3.1 has not been played, and Longshot 4.2
+has not been tried.
 
 ## Update check
 
@@ -481,6 +487,9 @@ Not every item or route has been played.
   Longshot 4.1.0, a player reported that pressing **Play** on a different seed switched Tracker,
   Checks and the OBS preview to it. Separate gameplay checks on 4.1.0 with game version 1.1.1
   covered Dampé, Medigoron and the castle quest after skipping the owl introduction.
+  Separately, seven short checks on Windows, Longshot 4.3.1 and game 1.1.1 used prepared,
+  edited saves on 23 December, not a whole seed. A whole seed on 4.3.1 has not been played,
+  and Longshot 4.2 has not been tried.
 - **Longshot 3.x:** choose the game folder containing `bin/longshot.exe` on Windows or `bin/longshot`
   on Linux, or the 3.x launcher folder (see **Game files** above), then press **Detect**.
 

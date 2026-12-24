@@ -181,6 +181,12 @@ Logic still counts Bombchus but no longer counts Din's Fire. The command line an
 `logic_link_goron_dins=true`; there's no switch for it. Older settings with `false` still work.
 The tunic gift still requires adult Link after the persistent stop event; the same stop rule gates
 adult shop and Darunia's chamber access, without changing their child routes.
+In new seeds, adult Link gets the Rolling Goron's scene on his first visit from Death Mountain Trail
+if he hasn't seen it yet. If the city introduction hasn't played, it waits for child Link.
+Older seed folders keep the old behaviour. On Longshot 4.3.1, a community tester's
+save recorded the scene on the first entry. The tester also saw the Goron rolling, without saying
+which visit; stopping him and his reward were not tried
+([first-visit play record](../plans/rounds/r32-rolling-goron.md#played-results-23-december-2026)).
 [Evidence and audit](../plans/rounds/r24-goron.md).
 The same native-age audit makes King Zora's thaw gift, eight adult trade hand-ins and Granny's
 potion sale adult-only after their persistent events, and Saria's bridge farewell child-only.
@@ -214,13 +220,20 @@ the player saw 30/30 and 40/40 and was refused more at 30/30.
 Without a bag, both the Bazaar bomb sale and Bowling were refused. With a bag, Bowling worked.
 [Shop and Bowling checks](../plans/rounds/r30-story-gates.md#played-results)
 
-**Merchants under Gift shuffle.** With Gift shuffle, `GC Medigoron`, `Kak Granny Buy Blue Potion` and
-`Wasteland Bombchu Salesman` are shuffled checks. Each sells one shuffled item once at its native price
-(200, 100 and 90 Rupees); the patch saves the check only after a completed purchase, and later visits run
+**Expensive merchants.** `GC Medigoron`, `Kak Granny Buy Blue Potion` and `Wasteland Bombchu Salesman`
+follow Gift shuffle by default. You can instead keep all three normal or shuffle just their first purchases
+independently of Gift. The shuffled prices are normally 200, 100 and 90 Rupees; you can lower them to
+50 each. The check is saved only after a completed purchase, and later visits run
 the untouched native sale. Afterwards Granny fills an existing empty bottle with Blue Potion for 100 and
 never adds a bottle, the carpet seller sells Bombchus for 90, and Medigoron sells a replacement Giant's Knife
 only after a genuine Knife breaks (with an intact Knife, "come back if it breaks" is dialogue, not a sale).
-Without Gift shuffle all three keep their native sales. Medigoron's rule is `is_adult and can_blast_or_smash`
+On Windows, Longshot 4.3.1 and game 1.1.1 (23 December), a community tester bought each shuffled
+first item for 50 with **Gifts and songs** off. The tester kept their rupees after declining Medigoron's
+offer, and the ordinary offers returned after saving and going through the title screen. With **Normal sales only** and
+**Gifts and songs** on, Granny first sold her usual Blue Potion for 100. These were prepared,
+edited starts, not evidence for the approach routes or a whole seed
+([played purchases](../plans/rounds/r32-expensive-merchants.md#played-results-23-december-2026)).
+Medigoron's rule is `is_adult and can_blast_or_smash`
 (his room access stays) and Granny's keeps her empty bottle and Odd Mushroom trade prerequisites; neither
 requires `Progressive_Wallet`, because both prices fit the default 200-Rupee wallet. On Longshot 3.2.0,
 unmodded with no wallet upgrade (2026-11-26), a player bought the Giant's Knife (rupees 200→0,
@@ -231,8 +244,8 @@ until it is bought (static trace, not played). The carpet seller adds only its i
 the shared Wasteland gate, unchanged from 0.2.9: the Gerudo Fortress side, then usable Hover Boots or
 Longshot, or the opt-in `logic_wasteland_crossing` trick (default off) that already gates the other Wasteland
 and Colossus checks. There is no merchant-specific trick. Granny's plain Blue Potion is a refill, not a bottle,
-so it never enters the pool: `gifts.logic_spec` replaces it one-for-one with `Rupees (5)` (no Blue Potion
-alias exists); only an explicit `keep_vanilla` pin keeps her native refill.
+so it never enters the pool. When shuffled, her sale contributes one `Rupees (5)` instead; otherwise
+she keeps her normal refill and contributes nothing.
 [Player summary](settings.md#gifts-enabled-versus-held), [play record and traces](../plans/rounds/r22-merchants.md).
 
 **Bag bombs without the Bracelet (default off):** `bombs_without_bracelet` is paired with
@@ -257,11 +270,18 @@ played save-edit control, not a normal-progression or modded Clawshot certificat
 
 Adult Link's route between Zora's Domain and Zora's Fountain no longer requires Ruto's Letter; the child's route and each check's own requirements are unchanged.
 
-**Zora's River entrance wall:** both directions between `ZR Front` and `Zora River` require
-`can_blast_or_smash` or the native `Zora River Domain Arrival` event. Entering from the Lost Woods
-does not bypass the downstream wall. A player met it going downstream on Longshot 3.2.0 (0.2.6);
-this mirrors the already verified upstream predicate, a tightening only.
-[Evidence](../plans/rounds/r22-logic.md).
+**Zora's River entrance rocks:** In 0.3.16, reaching the passage to Zora's Domain could count the
+rocks as cleared. Now, in either direction, either age must be able to reach that side and use bombs
+or Bombchus, or adult Link can reach it and use the Megaton Hammer. Clearing the rocks counts for
+both ages. This can put the path in logic earlier or later. The Bomb Bag and strength requirements
+described above still apply. On Windows, Longshot 4.3.1
+and game 1.1.1, one community tester broke both as an adult and crossed as a child. The saves kept
+both breaks; the tester did not report the number of rocks seen as a child
+([23 December play record](../plans/rounds/r32-river-rocks.md#played-results-23-december-2026)).
+The Lost Woods dive still works, but swimming through with Iron Boots as an adult doesn't open
+the child's path from the Field.
+The [November comparison](../plans/rounds/r14-steps.md#confirmed-mismatch-field-side-zora-river-entry)
+tested the invisible walls with both rocks already broken.
 
 **Zora's Domain hidden hole (0.3.1):** `Zoras Domain -> ZD Storms Grotto` requires
 `can_blast_or_smash`, not Song of Storms, at either age. The internal region name is historical.

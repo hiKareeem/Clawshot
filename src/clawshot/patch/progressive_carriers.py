@@ -188,5 +188,5 @@ def build(romfs: str | Path) -> Carrier:
             for language in languages
         }
     )
-    flags = [f"{kind}.{CARRIER}" for kind in ("HavePlayedGetEvent", "IsGet")]
+    flags = custom_items.actor_flags((CARRIER,))
     return Carrier({FAMILY: CARRIER}, changes, {CARRIER_PACK: file}, flags)

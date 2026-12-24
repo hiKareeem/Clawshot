@@ -944,6 +944,11 @@
       "snapshot": "a8e1f344b5ac6bc4",
       "tag": "v0.3.15"
     },
+    "0.3.16": {
+      "commit": "54a0dbefb320c69c19708655492889e7f30885dd",
+      "snapshot": "a8e1f344b5ac6bc4",
+      "tag": "v0.3.16"
+    },
     "0.3.2": {
       "commit": "109d8cbc2b055dea871a9948a1e9eb21677edf37",
       "snapshot": "f78c8d8a1b194076",

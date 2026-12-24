@@ -84,6 +84,11 @@ class CustomItems:
     flags: list[str]
 
 
+def actor_flags(actors: Iterable[str]) -> list[str]:
+    """Saved history for each new actor, once per actor rather than per placement."""
+    return [f"{kind}.{actor}" for actor in actors for kind in ("HavePlayedGetEvent", "IsGet")]
+
+
 def foreign_actors(foreign: Mapping[str, Foreign]) -> dict[str, str]:
     """One actor per location holding another player's item, numbered in location order."""
     if len(foreign) > 1000:
@@ -313,8 +318,7 @@ def changes(
     out[flow_path(romfs, GET_FLOW)] = single_box_transform
     for language in languages(romfs):
         out[archive_path(language)] = text_transform(language, **text)
-    flags = [f"{kind}.{actor}" for actor in new_actors for kind in ("HavePlayedGetEvent", "IsGet")]
-    return CustomItems(location_actors, out, new_files, flags)
+    return CustomItems(location_actors, out, new_files, actor_flags(new_actors))
 
 
 def _rows_transform(table: str, actors: tuple[str, ...]) -> Callable[[bytes], bytes]:

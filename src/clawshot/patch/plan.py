@@ -28,6 +28,7 @@ from clawshot.patch.events import REMOVE, ChestEvent
 from clawshot.patch.items import ItemActors
 from clawshot.patch.key_targets import BY_ID, DUNGEON_TARGETS, HIDEOUT, TARGETS, DungeonGrant
 from clawshot.progressive import CHAINS
+from clawshot.world import merchants
 from clawshot.world.model import World
 
 DROP_KEY = "Drop__DropActor"
@@ -316,6 +317,14 @@ def make_plan(
             continue
         item = seed.placements[name]
         actor = overrides[name] if name in overrides else items.actor(item)
+        # Dry logic worlds also call several imported chest contents Bombchus (10). Only a physical
+        # actor binding can certify the pack, including on external placements or replayed type lists.
+        if actor == "Item_BombchuBundle_Medium" and (
+            not seed.settings.independent_merchants
+            or item != merchants.CARPET_PACK
+            or merchants.CARPET not in seed.shuffled
+        ):
+            raise PatchError(f"{name}: Bombchus (10) in a chest requires the separate merchant shuffle")
         for chest in links.chests[name]:
             named_key = _named_key(seed, name, item, chest.area) if anywhere else None
             info = seed.world.items[item]

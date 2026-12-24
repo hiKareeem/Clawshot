@@ -701,9 +701,11 @@ def test_public_seed_preserves_named_key_credit_and_first_weapon_bag(tmp_path, z
     monkeypatch.setattr(patch_api.darunia, "changes", lambda: {})
     # Saria's farewell actor (every seed, event-items Q2) reads her native pack, which this invented romfs does not
     # hold; test_saria_farewell covers it.
-    from clawshot.patch import saria_farewell
+    from clawshot.patch import rolling_goron, saria_farewell
 
     monkeypatch.setattr(saria_farewell, "changes", lambda romfs: ({}, {}))
+    # Nor does it hold Goron City's arrival; test_rolling_goron covers it.
+    monkeypatch.setattr(rolling_goron, "changes", lambda: {})
     # The real receipt compiler sees the same resource set this invented world's
     # writer applies below; unrelated native quest scenes are not part of it.
     compile_receipts = ocarina.changes

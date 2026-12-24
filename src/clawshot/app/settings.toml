@@ -8,6 +8,20 @@ status_labels = { on = "Shuffled", off = "Vanilla" }
 choices = ["Chest", "Shop", "Gift", "Scrub", "BossHeart", "Freestanding", "Token", "Rupee"]
 group = "Items"
 help = "Pick which rewards to mix. The Defaults preset shuffles chests only; Recommended shuffles five kinds."
+[expensive_merchants]
+label = "Expensive merchants"
+kind = "choice"
+group = "Items"
+choices = ["follow_gifts", "vanilla", "shuffle"]
+help = "Medigoron, Granny and the Wasteland carpet seller follow Gifts and songs by default. Choose Shuffle first purchase to have each sell one shuffled item even with Gifts and songs off. After that, normal sales resume."
+[expensive_merchants.labels]
+follow_gifts = "Follow Gifts and songs"
+vanilla = "Normal sales only"
+shuffle = "Shuffle first purchase"
+[expensive_merchants.choice_help]
+follow_gifts = "Shuffle the first purchase only when Gifts and songs is on."
+vanilla = "Keep all three sellers’ normal stock, even when Gifts and songs is on."
+shuffle = "Shuffle the first purchase even when Gifts and songs is off. Granny still needs an empty bottle. Rupees (5) replaces her Blue Potion in the pool."
 [dungeon_items]
 label = "Dungeon items"
 kind = "choice"
@@ -144,6 +158,11 @@ max = 9
 group = "World"
 help = "Set how many Big Poes adult Link must sell for the bottle or its shuffled reward (1–9). Default: 5. Only the one-sale change is confirmed in play."
 clears = { logic = ["big_poe_count"] }
+[fishing_prize_any_size]
+label = "Fishing prizes from any fish"
+kind = "boolean"
+group = "World"
+help = "Keep any fish caught with the normal lure, then finish fishing for that age's first prize. Records and later rupee prizes stay as usual; sinking-lure catches don't qualify. On in Recommended, off in Defaults. Small catches at both ages and adult repeat were played. The child repeat and reloading were not confirmed. The new English intro has not been tried in game."
 [free_time_travel]
 label = "Free time travel"
 kind = "boolean"
@@ -218,6 +237,18 @@ kind = "boolean"
 group = "World"
 # Contributor-played evidence: plans/event-items.md (2026-11-25–28, Longshot 3.2.0, BBender); R24 integration play-held.
 help = "Show shuffled items in gift scenes without changing what you get or what the text says. On by default. Some items clip, and the Sun's Song effect may not follow the item at Saria's farewell or Zelda's throw."
+[merchant_prices]
+label = "Merchant prices"
+kind = "choice"
+group = "Prices"
+choices = ["vanilla", "affordable"]
+help = "Pay the usual price or 50 rupees for each shuffled purchase from Medigoron, Granny and the Wasteland carpet seller. Normal sales always cost the usual price."
+[merchant_prices.labels]
+vanilla = "Usual prices"
+affordable = "50 rupees each"
+[merchant_prices.choice_help]
+vanilla = "Medigoron charges 200 rupees, Granny 100 and the carpet seller 90."
+affordable = "Pay 50 rupees for the shuffled item only. No effect if the three sellers only sell their normal stock."
 [shop_prices]
 label = "Shop prices"
 kind = "choice"
@@ -349,7 +380,7 @@ useless = "Useless hints"
 [shuffle.choice_help]
 Chest = "Shuffle ordinary chests and the Treasure Chest Game's first prize. Play as child Link at night with the Lens, magic and 10 rupees. The Lens preview and owner still say Piece of Heart. Trap chests, the game's ten room boxes and later red-rupee prize stay native."
 Shop = "Shuffle stock in ordinary shops. Shop supplies stay on shelves, and mask loans don't change."
-Gift = "Shuffle gifts and songs from characters, including Great Fairies, frogs, minigames and both tunic gifts. Empty bottles and bottles of milk can replace shuffled boss hearts, loose Heart Pieces and loose rupees. Shuffle chests too for a chance to find the Light Arrows there. Some gifts stay fixed; not every swap has been tried in play."
+Gift = "Shuffle gifts and songs from characters, including Great Fairies, frogs, minigames and both tunic gifts. Expensive merchants follow this choice by default. Empty bottles and bottles of milk can replace shuffled boss hearts, loose Heart Pieces and loose rupees. Shuffle chests too for a chance to find the Light Arrows there. Some gifts stay fixed; not every swap has been tried in play."
 Scrub = "Shuffle one-time Deku Scrub purchases. A fixed fee also changes the summoned scrub's prices, not its stock. Not every reward is confirmed at both ages."
 BossHeart = "Shuffle the Heart Containers bosses leave behind. With Gifts and songs, you can find empty bottles or milk here. Press the pick-up button even for a rupee; the Boomerang and Hookshot can't fetch it. With a full bag you can spend the spot without gaining ammo."
 Freestanding = "Shuffle loose Pieces of Heart with the same rewards as boss hearts, including bottles with Gifts and songs on. Off in both presets. Use the pick-up button, not the Boomerang or Hookshot."
