@@ -24,6 +24,7 @@ from copy import deepcopy
 from dataclasses import dataclass, replace
 from functools import partial
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any
 
 from clawshot import progressive, starting
@@ -1882,6 +1883,7 @@ class GiftStep:
     sales: frozenset[str]
     settings: Settings
     screen: frozenset[tuple]
+    foreign: Mapping[str, custom_items.Foreign]
 
     def matches(self, spec: Mapping[str, Any], settings: Settings) -> bool:
         return settings == self.settings and _gift_screen(spec) == self.screen
@@ -1895,7 +1897,7 @@ def seed_setup(
     spec: Mapping[str, Any],
     settings: Settings,
     *,
-    foreign: Mapping[str, Any] | None = None,
+    foreign: Mapping[str, custom_items.Foreign] | None = None,
 ) -> tuple[dict[str, Any], Settings, GiftStep]:
     """For ``--shuffle Gift``: the spec with the gifts that cannot move held vanilla, the settings shuffling the
     gift types in place of ``Gift`` and a placement policy from ``settings.songs`` plus the verified chest
@@ -1993,7 +1995,9 @@ def seed_setup(
         and info.dungeon == world.regions[world.locations[name].region].dungeon
     }
 
-    location_actors = custom_items.foreign_actors(foreign or {})
+    # Even a chest added later can renumber a gift's actor. Freeze its label inputs with that numbering.
+    foreign = MappingProxyType(dict(foreign or {}))
+    location_actors = custom_items.foreign_actors(foreign)
     gift_step = seed_step(
         [name for name in shuffled if name not in trade_checks] if trade_checks else shuffled,
         census,
@@ -2031,7 +2035,7 @@ def seed_setup(
         held_scenes = held_progressive_scenes(settings)
         written = [name for name in shuffled if name not in trade_checks and name not in held_scenes]
         spec = restrict_progressive(spec, gift_shapes(romfs, check_steps(census, definitions), written, files))
-    return spec, settings, GiftStep(gift_step if sellers_only else step, sales, settings, _gift_screen(spec))
+    return spec, settings, GiftStep(gift_step if sellers_only else step, sales, settings, _gift_screen(spec), foreign)
 
 
 def floor_kinds(shuffle: Sequence[str]) -> dict[str, tuple[str, ...]]:

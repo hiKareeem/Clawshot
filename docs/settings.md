@@ -533,8 +533,8 @@ A native reward never downgrades: where the native grant would not keep a higher
 skipped when that tier or a higher one is already owned.
 
 **Child-strength exception.** Logic requires Darunia's native Bracelet route: his door, Zelda's
-Lullaby and Saria's Song. That gift adds no copy tier; all three strength copies remain in the pool
-and adult strength stays copy-only. An early copy Bracelet physically works out of logic, but
+Lullaby and Saria's Song. That gift adds no copy tier. The pool starts with three strength copies, minus any tiers you start with. Adult strength stays copy-only.
+An early copy Bracelet physically works out of logic, but
 logic never relies on it for child strength. Darunia stays unshuffled even with free time travel.
 
 

@@ -144,6 +144,8 @@ def make_seed(
         raise PatchError("Multiple gift writers for the same seed")
     if gift_steps and not gift_steps[0].matches(spec, settings):
         raise PatchError("Gift writer, spec and settings must come from the same gifts.seed_setup")
+    if gift_steps and gift_steps[0].foreign != (foreign or {}):
+        raise PatchError("Foreign rewards changed since gifts.seed_setup; prepare the gift writer again")
     if settings.expensive_merchants == "shuffle" and not gift_steps:
         spec, settings, step = gifts.seed_setup(romfs, spec, settings, foreign=foreign)
         gift_steps.append(step)
