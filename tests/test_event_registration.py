@@ -613,9 +613,10 @@ WRITERS = {
     "fishing": _EVERY_RECIPE | _modules("text", "fishing"),
     # Gift with Token or a floor kind runs the ocarina pickups' receipt in Dm_SY_Get (ocarina-song-drops-everywhere).
     "song_door": _EVERY_RECIPE | _modules("door", "gifts", "ocarina_pickup"),
-    "broad": _EVERY_RECIPE | _OPT_IN | _modules("ocarina_pickup"),
+    # A progressive copy at a world pickup picks its tier in the shared get flows (world-pickups phase 5).
+    "broad": _EVERY_RECIPE | _OPT_IN | _modules("ocarina_pickup", "progressive_pickup"),
     "starting": _EVERY_RECIPE | _modules("text", "start_items"),
-    "rupees": _EVERY_RECIPE | _modules("gifts", "ocarina_pickup"),
+    "rupees": _EVERY_RECIPE | _modules("gifts", "ocarina_pickup", "progressive_pickup"),
     "progressive_models": _EVERY_RECIPE | _modules("text", "progressive_models"),
     "trade": _EVERY_RECIPE
     | _modules("gifts", "trade_child", "trade_handins", "trade_availability", "trade_claim", "trade_no_spoil"),
