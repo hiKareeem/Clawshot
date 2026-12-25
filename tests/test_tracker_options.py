@@ -189,6 +189,7 @@ const context = {
     // Each row with its state markers' classes and its accessible label (the state words screen readers hear).
     checks: all().filter((el) => el.classList.contains('tracker-check')).map((el) => ({
       id: el.dataset.check, text: el.textContent, className: el.className, shown: shown(el),
+      title: el.title,
       disabled: el.attributes['aria-disabled'] === 'true', label: el.attributes['aria-label'] || '',
       markers: el.childNodes.filter((child) => child.classList.contains('tracker-state'))
         .map((child) => child.className),

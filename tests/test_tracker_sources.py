@@ -86,13 +86,15 @@ def test_derived_supply_names_reachable_regions_and_the_source_age_without_chang
             age: expected.can_access(world.locations[name], None if age == "either" else age)
             for age in ("child", "adult", "either")
         }
+        # The only nut supply is an adult action and saved stock is zero.
+        expected_flags["child"] = Search.child_only(world, ["Boomerang"]).can_access(world.locations[name], "child")
         assert row["in_logic"] == expected_flags
         assert row["reachable_now"] == {
             age: current.can_access(world.locations[name], None if age == "either" else age)
             for age in ("child", "adult", "either")
         }
         assert row["restock"] == {age: value and not row["reachable_now"][age] for age, value in expected_flags.items()}
-    [resource] = rows["Child nut check"]["assumed_sources"]["child"]
+    [resource] = rows["Child nut check"]["assumed_sources"]["either"]
     assert resource == {
         "item": "Deku Nut Drop",
         "sources": [{"region": "Root", "ages": ["adult"], "rule": "age == 'adult' and Boomerang"}],
@@ -115,8 +117,8 @@ def test_supply_beyond_an_exit_is_explained_and_all_reachable_sources_are_named(
 def test_alternatives_show_one_sufficient_route_while_conjunctions_keep_both_resources():
     rows = annotate(tracker(source_world()), stock("Weapon_Sword_Kokiri") | stock("Item_Boomerang"))
     either = rows["Either supply"]["assumed_sources"]["child"]
-    both = rows["Both supplies"]["assumed_sources"]["child"]
-    assert [entry["item"] for entry in either] == ["Deku Nut Drop"]
+    both = rows["Both supplies"]["assumed_sources"]["either"]
+    assert [entry["item"] for entry in either] == ["Deku Stick Drop"]
     assert {entry["item"] for entry in both} == {"Deku Stick Drop", "Deku Nut Drop"}
 
 

@@ -344,7 +344,7 @@ def test_review_only_examines_marked_false_records_and_never_counts_them_as_open
         }
     )
     restock = tracker_logic._RestockLogic(world, tracker_logic.Inventory({}, ()), {}, {}, Collection(world, {}))
-    totals, needs_supplies = tracker_logic._flag_open(done, restock.search(frozenset()), restock)
+    totals, needs_supplies = tracker_logic._flag_open(done, restock)
     assert not any(totals.values()) and not any(needs_supplies.values())
     assert all("in_logic" not in check for check in done)
     kid, shop, collected = done

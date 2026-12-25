@@ -244,6 +244,41 @@ it, as the seed's logic does), **Follow save**, **Child** or **Adult**. Follow s
 change. When the save does not say, Follow save shows either age and says so.
 Styling, area counts, the details panel and the **Show** filter all follow it.
 
+**Do I need the other age first?** **Either age** shows **First, as child:** or
+**First, as adult:** under a check only when neither age can collect it directly.
+Open **Age route** in the details to see which age finishes the trip. This is one
+route, not necessarily the only way. For example, the child can light the candles
+in Dodongo's Cavern and collect the chest. The row stays plain on **Either age**,
+but the details explain how to open the way for an adult without a Bow or Din's Fire.
+Simply becoming the age that collects a check does not get a label.
+The tracker still checks what you need to do before you can change age.
+For example, an open Door of Time doesn't skip Impa's send-off.
+
+The age filters don't change which checks count for **Either age**. One separate
+correction affects that list too: the waterfall ledge in Kokiri Forest uses the bean
+planted in the village, not the one by the bridge. If you have no more beans, the
+tracker now counts the ride only for the right plot.
+If the save can't show whether you planted a bean, an empty pouch alone
+doesn't prove the platform is missing. Check the plot first. If the seller
+is your only source, you started with no beans, you have none and the seller
+has sold none, the tracker knows you still need to buy one.
+
+**Child**, **Adult** and **Follow save** leave a check out of **Open and in logic** if that
+age needs the other to do something the save shows is unfinished. Try **Open checks** or
+**All checks** and look at **Age route** in the details, or switch to **Either age**.
+Save after doing the step: for example, opening the staircase room or opening the shortcut
+between Goron City and the Lost Woods can put checks back in the other age's list.
+In Dodongo's Cavern, defeating the first Lizalfos opens the way to the candles.
+Lighting them opens the way to the switch; only the switch opens the staircase room.
+Going through Kakariko's mountain gate as an adult can also open the way for the child.
+The tracker checks whether the gate is open separately from showing Zelda's Letter:
+walking through doesn't unlock the Keaton Mask.
+If Clawshot can't tell whether a step is done, the check stays in logic. In **Child**,
+**Adult** and **Follow save**, hover over the check or open its details to see the note.
+Only **Either age** puts a step under the check. This includes **Follow save** when it
+falls back to **Either age**. A mark or skip doesn't complete a step. The age filters don't change the seed or check
+off any rewards. These route labels haven't been checked in play yet.
+
 In-logic needs a seed made by this same Clawshot version, whose settings rebuild into the seed's logic
 and whose every location is in this version's world. Otherwise the age control and filter are greyed
 out with the reason, and the rest of the tracker works as before. A save, not live play, is read: pick

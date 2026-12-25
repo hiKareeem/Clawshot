@@ -154,6 +154,7 @@ body.tracker-transparent, body.tracker-transparent .tracker-cell { background: t
 .tracker-area-head:hover, .tracker-check:hover, .tracker-check-selected { background: var(--label); }
 .tracker-check[aria-disabled="true"] { cursor: default; }
 .tracker-check-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tracker-age-step { display: block; white-space: pre-line; font-size: 12px; font-weight: normal; }
 .tracker-state { flex: none; box-sizing: border-box; width: 11px; height: 11px; border: 2px solid var(--fg); border-radius: 50%; align-self: center; }
 .tracker-state-in-logic { border-color: var(--success); }
 .tracker-state-out-of-logic, .tracker-state-unread { border-color: var(--muted); opacity: .6; }
