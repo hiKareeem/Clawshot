@@ -168,8 +168,14 @@ Read the native placements, EventSetting, schedules, actor parameters and flows;
 AINB cache entries by native file SHA-256. Static TOML parsing matched both `was` values and the
 single added alternative on each edge; Python syntax parsed. [Focused regressions](../../tests/test_adult_gate.py)
 cover both directions and ages, all three Doors, off/swapped entrances, native/free return, both trade
-modes, the separate shop and an isolated Trail arrival. **Not executed:** player-game check was
-positive. Owed with clear load: `uv run ruff format --check`, `uv run ruff check`, then
-`CLAWSHOT_WORKERS=1 uv run --with pytest-xdist pytest -n 2 tests/test_adult_gate.py tests/test_trade_settings.py tests/test_tracker_boss_gate.py tests/test_world_remake.py tests/test_settings_native_logic.py`
-with dump variables unset. No suite, dump tier, placement run or game launch. The tracker receipt
-belongs to the separate tracker change.
+modes, the separate shop and isolated Trail arrivals. The child-only descent starts with `Met Child Zelda`
+and `Time Flows` but no Letter. It catches two incorrect widenings: letting `Met Child Zelda` alone open
+`Kak Behind Gate` → `Kakariko Village`, or awarding `Adult Kakariko Gate Crossing` just for reaching
+the Trail as a child. Supplying the prior crossing then opens the return without crediting the Letter.
+
+The initial player-game check blocked execution. With a clear check after the review addition,
+`CLAWSHOT_WORKERS=1 uv run --with pytest-xdist pytest -n 2 tests/test_adult_gate.py tests/test_trade_settings.py tests/test_tracker_boss_gate.py tests/test_world_remake.py tests/test_settings_native_logic.py -q`
+passed **873 tests** with dump variables unset, including all 16 gate cases.
+`uv run ruff format --check tests/test_adult_gate.py` and `uv run ruff check tests/test_adult_gate.py`
+both passed. No full suite, dump tier, placement run or game launch here. The tracker receipt belongs
+to the separate tracker change.

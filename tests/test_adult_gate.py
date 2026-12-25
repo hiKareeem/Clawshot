@@ -72,6 +72,21 @@ def test_same_shutter_both_ways_without_a_detour():
             assert edge.rule({CROSSING: 1}, CHILD, time)
 
 
+def test_child_arriving_down_the_trail_needs_a_prior_crossing_to_enter_the_village():
+    spec = load_spec()
+    spec["start"] = "Death Mountain"
+    trail = next(region for region in spec["regions"] if region["name"] == spec["start"])
+    trail["exits"] = {BEHIND: trail["exits"][BEHIND]}
+    search = Search.child_only(build_world(spec), ["Met Child Zelda", "Time Flows"])
+    assert search.can_reach(BEHIND, CHILD)
+    assert not search.holds(CROSSING)
+    assert not search.can_reach(VILLAGE, CHILD)
+
+    search.collect(CROSSING)
+    assert search.can_reach(VILLAGE, CHILD)
+    assert not search.holds(LETTER)
+
+
 def test_adult_start_on_the_trail_alone_does_not_trigger_the_village_exit():
     # Adult start is a search harness, not a public option. Prevent walking back and taking the real exit.
     spec = load_spec()
