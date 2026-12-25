@@ -251,6 +251,11 @@ an adult without a Bow or Din's Fire may need the child to light the candles in 
 Cavern. The child may also be able to collect the chest without switching back.
 Simply becoming the age that collects a check does not get a label.
 
+The age filters don't change which checks count for **Either age**. One separate
+correction affects that list too: the waterfall ledge in Kokiri Forest uses the bean
+planted in the village, not the one by the bridge. If you have no more beans, the
+tracker now counts the ride only for the right plot.
+
 **Child**, **Adult** and **Follow save** leave a check out of **Open and in logic** if that
 age needs the other to do something the save shows is unfinished. Try **Open checks** or
 **All checks** and look at **Age route** in the details, or switch to **Either age**.

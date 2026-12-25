@@ -47,6 +47,26 @@ def test_no_orphaned_receipts_or_anonymous_expressions(remake):
     assert set(crossing["before"]).isdisjoint(crossing["open"])
 
 
+@pytest.mark.parametrize("beans", [0, 1])
+def test_waterfall_leaf_uses_the_village_soil_not_the_bridge(remake, beans):
+    world = remake.loaded.world
+    ledges = [name for name in world.locations if name.startswith(("KF Waterfall Ledge Rupee", "KF Bean Platform "))]
+    assert ledges
+    gear = GEAR | stock("Item_MagicBean", beans) | {"Get_MagicBeans": 10}
+    for planted in (True, False):
+        flags = FLAGS | {3042626269: planted, 3887824687: not planted}
+        found = rows(report(remake, {"Forest": ledges}, flags, gear))
+        for name in ledges:
+            assert found[name]["in_logic"] == {CHILD: False, ADULT: planted, "either": planted or bool(beans)}
+        # Replay the previous tracker input on the same graph, changing only the disputed soil.
+        old = logic.inventory(seed(), parse(flags | {3042626269: not planted}, gear), world)
+        previous = remake.search(old)
+        baseline = {n for n, loc in previous.world.locations.items() if previous.can_access(loc)}
+        current = remake.search(logic.inventory(seed(), parse(flags, gear), world))
+        actual = {n for n, loc in current.world.locations.items() if current.can_access(loc)}
+        assert actual ^ baseline == (set() if beans else set(ledges))
+
+
 def test_child_lights_the_candles_for_adult_collection_then_saves_and_rolls_back(remake):
     for flags, visible, uncertain in (
         ({CANDLES: False, SWITCH: False}, False, False),

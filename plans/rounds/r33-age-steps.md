@@ -160,7 +160,7 @@ permanent switches. [Tracker mapping](../../src/clawshot/data/tracker_logic.toml
 | Ice Cavern Spinning Scythe Room | `Blue_Fire` | No flag known |
 | KF Outside Deku Tree | `is_child` | No flag known |
 | Kakariko Village | `is_child and Keaton_Mask` | No flag known |
-| Kokiri Forest | `can_plant_bean` | `3887824687` (soil only) |
+| Kokiri Forest | `can_plant_bean` | `3042626269` (village soil only) |
 | LW Beyond Mido | `can_blast_or_smash` | No flag known |
 | LW Beyond Mido | `can_plant_bean` | `1628352828` (soil only) |
 | Lake Hylia | `can_plant_bean` | `2956424759` (soil only) |
@@ -200,6 +200,35 @@ projected pickups rather than events: the sixteen mapped clear flags are listed 
 | Silver Rupee (Spirit Temple Child Early Torches) | `SpiritTemple_Room05_BoardNet_On` |
 | Silver Rupee (Spirit Temple Sun Block) | `SpiritTemple_Room10_Candle_On` |
 | Silver Rupee (Spirit Temple Adult Boulders) | `SpiritTemple_Room16_Unlocked` |
+
+## Soil receipts: one correction to Either
+
+The maintainer approved one exception to Either parity on the same world: the old
+Kokiri Forest receipt was for the bridge, not the village. With no way to get a bean
+the nine waterfall ledge rows and seven legacy Bean Platform rows in the world
+can appear or disappear accordingly. The age filter itself does not change Either.
+[Independent village evidence](r24-rupees.md), line 919.
+
+Read-only native check: joined all eleven `Obj_SmallFarm_A_01`/`A_02` soil
+actors in the nine [mapped child placements](../../src/clawshot/data/tracker_logic.toml)
+to **all eleven** `IsPlantedMagicBean_SmallFarm` members in GameDataList Product.110,
+Struct 2181851998. The member key hashes the decimal actor number. Each member's
+value resolves to a Bool with default false, reset 24, save file 0. The two crater
+regions share one actor. All other tracker soils matched; no other changes.
+
+| Plot | Actor | Member | Saved Bool |
+|---|---:|---:|---:|
+| Kokiri village | 6092667454768667954 | 4017264740 | 3042626269 |
+| Kokiri bridge (unused) | 9976156629905609191 | 3551693583 | 3887824687 |
+| Lost Woods | 5234955674857122897 | 3319718888 | 1589607563 |
+| Lost Woods past Mido | 176409868210268833 | 1602979536 | 1628352828 |
+| Death Mountain Trail | 18350441421271687772 | 967447084 | 4073634450 |
+| Death Mountain Crater (both regions) | 12044463103654268862 | 1103087661 | 1445964662 |
+| Graveyard | 17500344509500247365 | 2600984149 | 659258941 |
+| Gerudo Valley | 10857724324414230743 | 2429418779 | 1352759134 |
+| Desert Colossus | 14429198438059673734 | 241307164 | 706500814 |
+| Lake Hylia | 6833516270248855649 | 2169779180 | 2956424759 |
+| Zora's River | 17092212646454540992 | 337859618 | 1592410278 |
 
 ## Evidence and checks owed
 
