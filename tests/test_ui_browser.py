@@ -290,6 +290,61 @@ def test_rupee_checks_use_the_same_number_in_the_list_panel_and_accessible_name(
         shot(page, "rupee-checks.png")
 
 
+def test_direct_child_route_keeps_either_plain_and_explains_adult_in_details(browser_page):
+    from test_tracker_age_steps import CANDLES, FLAGS, GEAR, SETTINGS, STAIRS, SWITCH
+    from test_tracker_logic_inventory import seed
+    from test_tracker_logic_ui import area_with, check, snapshot
+    from test_tracker_state import parse
+
+    from clawshot.patch.logic_world import logic_world
+    from clawshot.tracker.logic import LogicWorld, SeedLogic
+
+    settings, world = logic_world(SETTINGS)
+    snap = snapshot()
+    area = area_with("Dodongo's Cavern", *(check(n, False) for n in STAIRS))
+    snap["state"]["areas"] = [area]
+    saved = parse(FLAGS | {CANDLES: False, SWITCH: False, "Sequence_IsChildhood": False}, GEAR)
+    SeedLogic(LogicWorld(True, None, settings, world)).annotate(snap["state"], seed(), saved)
+    page = browser_page
+    page.route("**/api/tracker", lambda route: route.fulfill(json=snap))
+    with running_server() as server:
+        page.goto(server.origin + server.prefix + "#checks")
+        page.locator("#release-consent-no").click()
+        page.locator("#release-consent-dialog").wait_for(state="hidden")
+        age, show = page.locator("#tracker-age"), page.locator("#tracker-show")
+        row = page.locator(f'[data-check="{STAIRS[0]}"]')
+        age.select_option("either")
+        show.select_option("logic")
+        for chest in STAIRS:
+            button = page.locator(f'[data-check="{chest}"]')
+            playwright.expect(button).to_be_visible()
+            playwright.expect(button.locator(".tracker-age-step")).to_have_count(0)
+            playwright.expect(button).not_to_have_accessible_name(re.compile("First, as"))
+        shot(page, "age-either.png")
+        row.hover()
+        page.keyboard.press("F1")
+        text = (
+            "One route to collect it as adult — First, as child: light the candles in Dodongo's Cavern "
+            "and press the switch to open the staircase room."
+        )
+        route = page.locator("#check-details dd").filter(has_text=text)
+        playwright.expect(route).to_be_in_viewport(ratio=1)
+        shot(page, "age-either-details.png")
+        page.keyboard.press("Escape")
+        for choice in ("adult", "save"):
+            age.select_option(choice)
+            playwright.expect(row).to_be_hidden()
+        for choice in ("open", "all"):
+            show.select_option(choice)
+            playwright.expect(row).to_be_visible()
+            playwright.expect(row).to_have_class(re.compile("tracker-check-out-of-logic"))
+        # The pointer may still be over the original spot after the filters reflow.
+        row.focus()
+        page.keyboard.press("F1")
+        playwright.expect(route).to_be_in_viewport(ratio=1)
+        shot(page, "age-adult.png")
+
+
 def test_closed_shelf_explains_only_the_selected_ages_unmet_release(browser_page):
     from test_tracker_logic_ui import check, snapshot
     from test_tracker_stock import closed_world

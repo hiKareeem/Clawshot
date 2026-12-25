@@ -102,7 +102,12 @@ def test_story_steps_map_to_save_flags_or_are_unmapped(mapping):
         for events in tomllib.loads(path.read_text(encoding="utf-8")).get("events", {}).values():
             added |= {name for name, fields in events.items() if fields.get("new")}
     assert {"Met Child Zelda", "Field Owl Arrival"} <= added
-    assert sorted(added - mapping.logic_names() - set(mapping.unmapped)) == []
+    routes = {
+        name
+        for (name, expression), step in mapping.age_steps.items()
+        if expression is None and ("flag" in step or "enum" in step)
+    }
+    assert sorted(added - mapping.logic_names() - routes - set(mapping.unmapped)) == []
     assert mapping.story["Met Child Zelda"].flag == "HavePlayedEvent.Dm_HrlField_0020"
     assert mapping.story["Field Owl Arrival"].flag == "HyruleField_ArriveEntrance"
     assert all(step.source for step in mapping.story.values())

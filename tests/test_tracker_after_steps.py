@@ -100,7 +100,9 @@ def test_shield_purchase_bypasses_the_lesson_only_when_the_save_can_afford_it():
         chest = rows(report(logic, {"Forest": ["Chest"]}, flags, saved))["Chest"]
         assert chest["in_logic"] == OPEN
         if rupees == 9:
-            assert chest["after_steps"] == {age: [LESSON] for age in OPEN}
+            # Adult has a same-age alternative after restocking rupees. Either can still use the child route.
+            assert chest["after_steps"] == CHILD
+            assert chest["restock"]["adult"]
         else:
             assert "after_steps" not in chest
 

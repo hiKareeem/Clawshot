@@ -9,6 +9,20 @@ from clawshot.world.model import World
 from clawshot.world.rules import Compiler, ItemFacts, Rule
 
 
+def seller_only(world: World) -> bool:
+    """Is the seller the only possible source? Check the pool, never placements."""
+    seller = world.locations.get("ZR Magic Bean Salesman")
+    if not seller or seller.vanilla != "Buy Magic Bean" or world.settings.get("plant_beans"):
+        return False
+    sources = {"Magic Bean"}
+    sources.update(name for name, item in world.items.items() if item.alias and item.alias[0] == "Magic Bean")
+    return not (
+        sources.intersection(world.start_items)
+        or any(event.name in sources for event in world.events)
+        or any(loc is not seller and not loc.n64_only and loc.vanilla in sources for loc in world.locations.values())
+    )
+
+
 def held_world(world: World, planted: frozenset[str], helpers: Mapping[str, Any] | None = None) -> World:
     """Copy only bean-reading rules, preserving the generator world and its existing here()/at() event identities.
 

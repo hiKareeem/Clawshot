@@ -22,7 +22,8 @@ State fields:
 - ``restock`` on open checks gives per-age known-shortage flags; on areas it counts hollow-diamond routes,
   including legacy assumed sources. ``restock_requirements`` names one sufficient set of approved shortages,
   source routes and price thresholds. ``supplies_on_hand`` names one sufficient set of held consumables.
-  ``after_steps`` names required story steps the save shows unfinished, by collection age.
+  ``after_steps`` lists story phrases and route-specific first steps (age, collecting age, wording,
+  whether completion is unknown and whether the age view must exclude the check).
   ``after_puzzles`` names reachable, unsolved silver-rupee puzzles required by a route; this never marks a
   puzzle or a check collected. ``silver_rupees_reason`` explains when shuffled silver sources disable projection.
   Conditional searches never collect shuffled placements or modify the seed's world.
@@ -60,7 +61,7 @@ from clawshot.generate.rewards import catalog as reward_catalog
 from clawshot.patch import shops
 from clawshot.patch.logic_world import logic_world
 from clawshot.settings import shop_price
-from clawshot.tracker import beans, seeds, silver, state
+from clawshot.tracker import age_steps, beans, seeds, silver, state
 from clawshot.tracker.seeds import DUNGEON_INFO, OTHER_AREA, Seed, installed_version
 from clawshot.tracker.state import _Reader, skip_fields
 from clawshot.world import fairy_prices
@@ -145,6 +146,9 @@ class Mapping_:
     silver_rupees: Mapping[str, SilverPuzzle] = field(default_factory=dict)
     restock: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
     bean_spots: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
+    age_steps: Mapping[tuple[str, str | None], Mapping[str, Any]] = field(default_factory=dict)
+    age_actions: Mapping[str, str] = field(default_factory=dict)
+    age_passages: tuple[Mapping[str, Any], ...] = ()
 
     def logic_names(self) -> set[str]:
         """Every logic name a save can grant, dungeon items named for each of ``seeds.DUNGEON_INFO``'s dungeons."""
@@ -196,6 +200,9 @@ def load_mapping() -> Mapping_:
         },
         restock={name: dict(entry) for name, entry in data.get("restock", {}).items()},
         bean_spots={name: dict(entry) for name, entry in data.get("bean_spots", {}).items()},
+        age_steps={(name, entry.get("expression")): entry for name, entry in data["age_steps"].items()},
+        age_actions=data["age_actions"],
+        age_passages=tuple(data["age_passages"]),
     )
 
 
@@ -273,6 +280,8 @@ class Inventory:
     planted_beans: frozenset[str] = frozenset()
     bean_sales: int | None = None
     bean_seller_vanilla: bool = True
+    receipts: age_steps.Receipts = field(default_factory=dict)
+    passages: tuple[age_steps.Passage, ...] = ()
 
     def as_json(self) -> str:
         return json.dumps(
@@ -284,6 +293,8 @@ class Inventory:
                 "planted_beans": sorted(self.planted_beans),
                 "bean_sales": self.bean_sales,
                 "bean_seller_vanilla": self.bean_seller_vanilla,
+                "receipts": self.receipts,
+                "passages": self.passages,
             },
             sort_keys=True,
         )
@@ -412,9 +423,58 @@ def inventory(seed: Seed, save: save_format.Save | None, world: World, mapping: 
         for region, entry in mapping.bean_spots.items()
         if region in world.regions and reader.flag(entry["flag"]) is True
     )
+    # Evidence for an age-specific route, deliberately separate from the original Either inventory.
     sales = None if save is None else save.int_value("Get_MagicBeans")
-    if "ZR Magic Bean Salesman" in world.locations and sales is None:
+    seller = "ZR Magic Bean Salesman"
+    vanilla_seller = seller not in shuffled
+    if seller in world.locations and sales is None:
         unknown.add("bean seller stock")
+    never_bought = (
+        sales == 0
+        and vanilla_seller
+        and "magic_beans" not in unknown
+        and not kept.get("Magic Bean")
+        and beans.seller_only(world)
+    )
+    receipts = {}
+    passages = [
+        age_steps.Passage(edge["from"], edge["to"], reader.flag(edge["flag"]), edge["after"])
+        for edge in mapping.age_passages
+        if edge["from"] in world.regions
+    ]
+    for event in world.events:
+        if step := mapping.age_steps.get(age_steps.key(event)):
+            phrase = step["after"]
+            if "enum" in step:
+                value = reader.enum(step["enum"])
+                done = True if value in step["open"] else False if value in step["before"] else None
+            else:
+                done = reader.flag(step["flag"]) if "flag" in step else None
+                if "completed" in step:
+                    # Only the last receipt proves the result. Earlier receipts can
+                    # remove their own tests, not the walk to the final action.
+                    passages.append(age_steps.Passage(event.name, None, done, step["passage"]))
+                    if done:
+                        phrase = step["remaining"]
+                    done = reader.flag(step["completed"])
+            receipts[event.name] = done, phrase
+        elif event.name in mapping.story and not mapping.story[event.name].saved_only:
+            story = mapping.story[event.name]
+            receipts[event.name] = reader.flag(story.flag), story.after or age_steps.action(event, mapping.age_actions)
+        elif (
+            event.source == "here()/at()"
+            and (event.rule.text == "can_plant_bean" or event.rule.text.startswith("can_plant_bean and "))
+            and event.region not in planted  # held_world applies saved soil without granting the rest of a conjunction
+            and (soil := mapping.bean_spots.get(event.region))
+        ):
+            planted_here = reader.flag(soil["flag"])
+            if planted_here is None and never_bought:
+                planted_here = False
+            receipts[event.name] = planted_here, soil.get("after", f"Plant a Magic Bean in {event.region}")
+    for refill in mapping.restock.values():
+        if refill["unknown"] not in unknown and counts.get(refill["item"], 0) < refill["count"]:
+            for name in refill["events"]:
+                receipts[name] = False, ""
     return Inventory(
         kept,
         tuple(sorted(unknown)),
@@ -422,7 +482,9 @@ def inventory(seed: Seed, save: save_format.Save | None, world: World, mapping: 
         source_exceptions,
         planted,
         sales,
-        "ZR Magic Bean Salesman" not in shuffled,
+        vanilla_seller,
+        receipts,
+        tuple(passages),
     )
 
 
@@ -680,8 +742,10 @@ class _SourceLogic:
         full: Search,
         purchases: Mapping[int, Mapping[str, Any]],
         puzzles: silver.Collection,
+        originals: Mapping[int, Event],
     ) -> None:
         self.world = world
+        self.originals = originals
         self.items = search_items(inv, world)
         self.purchases = purchases
         self.budget = "saved rupees" if inv.rupees is not None else "wallet capacity"
@@ -760,7 +824,10 @@ class _SourceLogic:
             for event in self.world.events:
                 if event.name != name:
                     continue
-                source = Location(name, event.region, event.rule, "Event", None, event.source)
+                # The proof chooses a usable source, not a new age limit on the shelf or drop.
+                if not first_source.can_access(event):
+                    continue
+                source = self.originals.get(id(event), event)
                 ages = [a for a in (CHILD, ADULT) if first_source.can_access(source, a)]
                 if ages:
                     detail = {"region": event.region, "ages": ages, "rule": event.rule.text}
@@ -843,6 +910,48 @@ class _RestockLogic:
         if inv.rupees is not None and inv.rupees > 0:
             self.held |= {"rupees"}
         self.held_searches: dict[tuple[frozenset[str], int | None], Search] = {}
+        self.projections: dict[tuple[Search, str], age_steps.Routes] = {}
+        self.views: dict[Search, _RestockLogic] = {}
+        self.originals: dict[int, Event] = {}
+
+    def projection(self, search: Search, age: str, *, extra: str | None = None) -> age_steps.Routes:
+        key = search, age
+        if key not in self.projections:
+            items = search_items(self.inv, search.world)
+            if extra:
+                items.append(extra)
+            self.projections[key] = age_steps.Routes(
+                search,
+                age,
+                items,
+                self.inv.receipts,
+                self.collector,
+                self.inv.unknown,
+                self.inv.passages,
+                load_mapping().age_actions,
+            )
+        return self.projections[key]
+
+    def view(self, proof: Search) -> "_RestockLogic":
+        """Keep the proof's receipts and producer restrictions while removing supplies, never vice versa."""
+        full = self.search(self.available)
+        if proof is full:
+            return self
+        if proof not in self.views:
+            purchases, originals = {}, {}
+            for old, new in zip(full.world.events, proof.world.events, strict=True):
+                if id(old) in self.purchases:
+                    purchases[id(new)] = self.purchases[id(old)]
+                if old is not new:
+                    originals[id(new)] = old
+            # This world already includes the finite seller at the saved price.
+            inv = replace(self.inv, bean_seller_vanilla=False)
+            view = _RestockLogic(proof.world, inv, purchases, self.prices, self.collector)
+            view.originals = originals
+            budget = None if "rupees" in view.available else inv.rupees
+            view.searches[view.available, budget] = proof
+            self.views[proof] = view
+        return self.views[proof]
 
     def search(self, allowed: frozenset[str], *, budget: int | None = None) -> Search:
         if budget is None and "rupees" not in allowed:
@@ -870,7 +979,9 @@ class _RestockLogic:
         if allowed not in self.source_logics:
             search = self.search(allowed)
             inv = replace(self.inv, rupees=None) if "rupees" in allowed else self.inv
-            self.source_logics[allowed] = _SourceLogic(search.world, inv, search, self.purchases, self.collector)
+            self.source_logics[allowed] = _SourceLogic(
+                search.world, inv, search, self.purchases, self.collector, self.originals
+            )
         return self.source_logics[allowed]
 
     def route(self, location: Location, age: str) -> frozenset[str]:
@@ -926,7 +1037,9 @@ class _RestockLogic:
             for event in self.world.events:
                 if event.name not in entry["events"]:
                     continue
-                source = Location(event.name, event.region, event.rule, "Event", None, event.source)
+                if not before.can_access(event):
+                    continue
+                source = self.originals.get(id(event), event)
                 ages = [a for a in (CHILD, ADULT) if before.can_access(source, a)]
                 if ages:
                     detail = {"region": event.region, "ages": ages, "rule": event.rule.text}
@@ -1273,7 +1386,7 @@ class SeedLogic:
         if all(totals.values()):
             return {}
         open_checks = [
-            entry
+            self._search.world.locations[entry["id"]]
             for entry in checks
             if entry["collected"] is not True and not entry.get("marked") and not entry.get("skipped")
         ]
@@ -1294,8 +1407,9 @@ class SeedLogic:
                 for name, search in self._after_searches.items()
                 if not totals[key]
                 and any(
-                    self._restock.access(search, search.world.locations[entry["id"]], key, budget=inv.rupees)
-                    for entry in open_checks
+                    self._restock.access(search, location, key, budget=inv.rupees)
+                    and (key == "either" or self._restock.projection(search, key, extra=name).visible(location))
+                    for location in open_checks
                 )
             ]
             for key in AGE_KEYS
@@ -1330,7 +1444,7 @@ class SeedLogic:
         logic["unknown_items"] = list(inv.unknown)
         search = self.search(inv)
         for area in state["areas"]:
-            area["in_logic"], area["restock"] = _flag_open(area["checks"], search, self._restock)
+            area["in_logic"], area["restock"] = _flag_open(area["checks"], self._restock)
         grouped: dict[str, list[dict[str, Any]]] = {}
         bracelet_owned = (_Reader(save).stock("Armor_Child_Gauntlet_Goron") or 0) > 0
         for row, reading in self._vanilla_readings(seed):
@@ -1368,7 +1482,7 @@ class SeedLogic:
             grouped.setdefault(row.area, []).append(entry)
         state["vanilla_areas"] = []
         for name, checks in grouped.items():
-            now, restock = _flag_open(checks, search, self._restock)
+            now, restock = _flag_open(checks, self._restock)
             state["vanilla_areas"].append(
                 {
                     "name": name,
@@ -1397,10 +1511,9 @@ class SeedLogic:
                         entry["stock_release"] = notes
 
 
-def _flag_open(
-    checks: list[dict[str, Any]], search: Search, restock: _RestockLogic
-) -> tuple[dict[str, int], dict[str, int]]:
-    """Classify open checks per age using current stock and the approved resource counterfactual."""
+def _flag_open(checks: list[dict[str, Any]], restock: _RestockLogic) -> tuple[dict[str, int], dict[str, int]]:
+    """Use the same saved inventory for the current, restocked and age-restricted searches."""
+    search = restock.search(frozenset())
     totals, conditional = dict.fromkeys(AGE_KEYS, 0), dict.fromkeys(AGE_KEYS, 0)
     potential = None
     for entry in checks:
@@ -1414,6 +1527,23 @@ def _flag_open(
         budget = None if "rupees" in restock.available else restock.inv.rupees
         middle = {key: not now[key] and restock.access(potential, location, key, budget=budget) for key in AGE_KEYS}
         flags = {key: now[key] or middle[key] for key in AGE_KEYS}
+        views = {"either": restock}
+        for age in (CHILD, ADULT):
+            if not flags[age]:
+                continue
+            routes = restock.projection(potential, age)
+            first = routes.first(location)
+            if first:
+                if not hidden:
+                    entry.setdefault("after_steps", {}).setdefault(age, []).append(first)
+                    entry["after_steps"].setdefault("either", []).append(first)
+                if first["blocked"]:
+                    now[age] = middle[age] = flags[age] = False
+                    continue
+            if not hidden:
+                view = views[age] = restock.view(routes.proof(first))
+                now[age] = view.access(view.search(frozenset()), location, age, budget=restock.inv.rupees)
+                middle[age] = not now[age]
         if hidden:
             # Marks and skips only hide rows; they never feed inventory. Reuse the open-row test for review.
             entry["would_be_in_logic"] = flags
@@ -1423,17 +1553,20 @@ def _flag_open(
         for key in AGE_KEYS:
             if not flags[key]:
                 continue
-            allowed = restock.route(location, key) if middle[key] else frozenset()
-            sources = restock.sources(allowed)
+            view = views[key]
+            allowed = view.route(location, key) if middle[key] else frozenset()
+            sources = view.sources(allowed)
             assumed[key], puzzles[key] = sources.explain(location, key)
             adjusted[key] = sources.adjustments(location, key)
             for phrase, without in sources.without_steps.items():
-                if not without.can_access(location, None if key == "either" else key):
+                steps = entry.get("after_steps", {}).get(key, ())
+                named = any(isinstance(s, dict) and s["step"] == phrase for s in steps)
+                if not named and not without.can_access(location, None if key == "either" else key):
                     entry.setdefault("after_steps", {}).setdefault(key, []).append(phrase)
             if middle[key]:
-                requirements[key] = restock.explain(location, key)
+                requirements[key] = view.explain(location, key)
             else:
-                held[key] = restock.on_hand(location, key)
+                held[key] = view.on_hand(location, key)
         if any(assumed.values()):
             entry["assumed_sources"] = assumed
         if any(adjusted.values()):

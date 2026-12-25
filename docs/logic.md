@@ -623,6 +623,14 @@ save plays the escape again.
 Older seed folders keep the old behaviour: see Zelda flee from the Field side before warping
 into town, and keep a separate save outside. This is separate from the route search's night-exit rule.
 
+**Kakariko's mountain gate.** After adult Link walks from Kakariko onto Death Mountain Trail,
+child Link can use the open gate in either direction once he can return to childhood. Merely reaching
+the Trail another way doesn't count. `Adult Kakariko Gate Crossing` opens only that passage.
+`Kakariko Village Gate Open` still means showing Zelda's Letter to the guard, which the Mask Shop
+requires even with Child trade items on. The [late hand-in](../plans/rounds/r33-adult-gate.md)
+is supported by the game files but hasn't been tried after an adult crossing. Existing seed folders
+and saves don't change.
+
 **Richard and Cojiro.** In new seeds, Richard can be found at night once the world clock has started.
 Neither Zelda's Letter nor opening the Kakariko mountain gate is required. Richard's quest enables the owner's
 normal search schedule and the roaming dog without opening the mountain gate. For the first reward,

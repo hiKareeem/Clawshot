@@ -1231,6 +1231,97 @@ def test_an_in_logic_check_says_which_reachable_silver_puzzles_it_comes_after(tm
     assert rendered["details"]["rows"]["State"] == "Open, in logic"
 
 
+@pytest.mark.parametrize("uncertain", [False, True])
+def test_first_step_follows_age_counts_filters_and_details(tmp_path, uncertain):
+    first = {
+        "age": "adult",
+        "for": "child",
+        "step": "Open the shortcut",
+        "unknown": uncertain,
+        "blocked": not uncertain,
+    }
+    entry = check("City", False, (uncertain, True, True)) | {
+        "after_steps": {"child": [first], "either": [first]},
+        "collectible_as": "both",
+    }
+    snap = listing([area_with("Mountain", entry)], save_age="child")
+
+    def show(age, mode):
+        actions = at_age(age, {"id": "tracker-show", "value": mode, "event": "change"})
+        if mode != "logic":
+            actions.append({"check": "City", "event": "pointermove"})
+        return tab(tmp_path, snap, actions=actions)
+
+    either = show("either", "logic")
+    assert classes(either)["City"]["text"] == "City"
+    assert "One route to collect it as child" in show("either", "open")["details"]["rows"]["Age route"]
+    assert "Age route" not in show("adult", "all")["details"]["rows"]
+    for age in ("save", "child"):
+        assert classes(show(age, "logic"))["City"]["shown"] is uncertain
+        for mode in ("open", "all"):
+            page = show(age, mode)
+            city = classes(page)["City"]
+            assert city["shown"] and city["text"] == "City"
+            assert ("Your save can't tell" in city["title"]) is uncertain
+            assert f"{int(uncertain)} in logic" in page["areaHeads"][0]["text"]
+            text = page["details"]["rows"]["Age route"]
+            assert "First, as adult: open the shortcut" in text
+            assert ("save can't tell" in text) is uncertain
+
+
+@pytest.mark.parametrize(
+    "plot",
+    ["by the warp pad in Death Mountain Crater", "in the Lost Woods past Mido"],
+)
+def test_bean_routes_use_player_landmarks_and_make_unread_planting_conditional(tmp_path, plot):
+    plant = "Plant a Magic Bean " + plot
+    first = {"age": "child", "for": "adult", "step": plant, "unknown": False, "blocked": True}
+    row = check("Platform", False, (False, False, True)) | {"after_steps": {"adult": [first], "either": [first]}}
+    snap = listing([area_with("Mountain", row)])
+    actions = at_age("either", {"check": "Platform", "event": "pointermove"})
+    before = tab(tmp_path, snap, actions=actions)
+    action = f"First, as child: plant a Magic Bean {plot}."
+    assert classes(before)["Platform"]["text"] == "Platform" + action
+    assert before["details"]["rows"]["Age route"] == "One route to collect it as adult — " + action
+    first.update(unknown=True, blocked=False, condition=plant, step="Buy a Magic Bean at Zora's River")
+    row["in_logic"]["adult"] = True
+    row["reachable_now"] = {"adult": True, "either": False}
+    row["restock"] = {"either": True}
+    unread = tab(tmp_path, snap, actions=actions)
+    details = unread["details"]["rows"]
+    assert details["Age route"] == (
+        f"One route to collect it as adult — Your save can't tell whether this is done: {plant}. "
+        "If needed: First, as child: buy a Magic Bean at Zora's River."
+    )
+    assert "Needs supplies" not in details and details["State"] == "Open, in logic"
+    assert "Your save can't tell" in classes(unread)["Platform"]["text"]
+    for age in ("adult", "save"):
+        snap["state"]["logic"]["save_age"] = "adult"
+        view = tab(tmp_path, snap, actions=at_age(age, {"check": "Platform", "event": "pointermove"}))
+        line = classes(view)["Platform"]
+        assert line["text"] == "Platform" and "Your save can't tell" in line["title"]
+        assert "Your save can't tell" in view["details"]["rows"]["Age route"]
+    snap["state"]["logic"]["save_age"] = None
+    fallback = tab(tmp_path, snap, actions=at_age("save"))
+    assert classes(fallback)["Platform"]["text"] == classes(unread)["Platform"]["text"]
+
+
+def test_either_row_names_only_the_first_action_when_neither_age_can_collect_directly(tmp_path):
+    step = {
+        "age": "child",
+        "for": "adult",
+        "step": "Light the candles in Dodongo's Cavern and press the switch to open the staircase room",
+        "unknown": False,
+        "blocked": True,
+    }
+    row = check("Chest", False, (False, False, True)) | {"after_steps": {"adult": [step], "either": [step]}}
+    snap = listing([area_with("Cavern", row)])
+    page = tab(tmp_path, snap, actions=at_age("either", {"check": "Chest", "event": "pointermove"}))
+    action = "First, as child: light the candles in Dodongo's Cavern and press the switch to open the staircase room."
+    assert classes(page)["Chest"]["text"] == "Chest" + action
+    assert page["details"]["rows"]["Age route"] == "One route to collect it as adult — " + action
+
+
 def test_story_step_follows_the_view_without_changing_open_logic_rows_or_hiding_puzzles(tmp_path):
     entry = check("Ice Chest", False, (True,) * 3)
     snap = listing([area_with("Ice Cavern", entry, check("Other Chest", False, (True,) * 3))])
