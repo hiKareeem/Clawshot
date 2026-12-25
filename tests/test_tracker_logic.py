@@ -351,11 +351,13 @@ def test_search_reruns_only_when_the_inventory_changes(tmp_path, world, monkeypa
     monkeypatch.setattr(tracker_logic.silver, "Search", counting)
     seed = load_seed(write_seed(tmp_path))
     logic = tracker_logic.SeedLogic(tracker_logic.load_world(seed))
-    for collected in (False, True, False):  # the checks change, the inventory does not
+    build_state(seed, parse(open_save()), logic=logic)
+    initial = len(built)
+    for collected in (True, False):  # the checks change, the inventory does not
         build_state(seed, parse(open_save(Child_Chest=collected)), logic=logic)
-    assert len(built) == 1
+        assert len(built) == initial
     build_state(seed, parse(open_save(), {"PouchData.Item_Boomerang.StockNum": 1}), logic=logic)
-    assert len(built) == 2
+    assert len(built) > initial
 
 
 # 6.6

@@ -103,6 +103,10 @@ def adult_only(display):  # a platform: only adult rides it
     return ages(adult=display)
 
 
+def after_planting(display):
+    return {"child": BLOCKED, "adult": BLOCKED, "either": display}
+
+
 def child_only(display):  # only a child plants
     return ages(child=display)
 
@@ -119,26 +123,27 @@ def bean_shortage(row, age):
 def test_one_bean_in_hand_opens_every_reachable_unplanted_spot(world, beans):
     # The seller is sold out: the bean in hand is enough on its own.
     rows = annotate(tracker(world), saved(beans, sales=10))
-    assert verdict(rows["Plot A platform"]) == verdict(rows["Plot B platform"]) == adult_only(NOW)
+    assert verdict(rows["Plot A platform"]) == verdict(rows["Plot B platform"]) == after_planting(NOW)
     assert verdict(rows["Plot B sprout"]) == child_only(NOW)
-    assert on_hand(rows["Plot A platform"], "adult") == on_hand(rows["Plot B sprout"], "child") == {BEANS}
+    assert on_hand(rows["Plot A platform"], "either") == on_hand(rows["Plot B sprout"], "child") == {BEANS}
 
 
 def test_planted_soil_does_not_rely_on_the_bean_in_hand(world):
     rows = annotate(tracker(world), saved(1, sales=10, soil={"Plot A": True}))
-    assert verdict(rows["Plot A platform"]) == verdict(rows["Plot B platform"]) == adult_only(NOW)
+    assert verdict(rows["Plot A platform"]) == adult_only(NOW)
+    assert verdict(rows["Plot B platform"]) == after_planting(NOW)
     assert not on_hand(rows["Plot A platform"], "adult")
-    assert on_hand(rows["Plot B platform"], "adult") == {BEANS}
+    assert on_hand(rows["Plot B platform"], "either") == {BEANS}
 
 
 @pytest.mark.parametrize(("sales", "price"), [(0, 10), (9, 100)])
 def test_no_bean_with_the_seller_reachable_is_restock_at_its_next_price(world, sales, price):
     # Rupees unread: the wallet's capacity is the budget, not an empty purse, so no rupee shortfall is named.
     rows = annotate(tracker(world), saved(0, sales=sales))
-    assert verdict(rows["Plot A platform"]) == verdict(rows["Plot B platform"]) == adult_only(RESTOCK)
+    assert verdict(rows["Plot A platform"]) == verdict(rows["Plot B platform"]) == after_planting(RESTOCK)
     assert verdict(rows["Plot B sprout"]) == child_only(RESTOCK)
     seller = ((0, 1), ("River", ["child"], price))
-    assert bean_shortage(rows["Plot B sprout"], "child") == bean_shortage(rows["Plot A platform"], "adult") == seller
+    assert bean_shortage(rows["Plot B sprout"], "child") == bean_shortage(rows["Plot A platform"], "either") == seller
 
 
 def test_a_sold_out_seller_and_no_bean_leave_unplanted_spots_unreachable(world):
@@ -162,7 +167,7 @@ def test_planted_soil_needs_no_child_visit(world):
     assert verdict(planted["Plot A platform"]) == adult_only(NOW)
     unplanted = annotate(logic, saved(1, sales=10, sword=0))
     assert verdict(unplanted["Plot A platform"]) == ages()  # the bean in hand cannot reach that soil
-    assert verdict(unplanted["Plot B platform"]) == adult_only(NOW)
+    assert verdict(unplanted["Plot B platform"]) == after_planting(NOW)
 
 
 def test_unread_seller_count_is_not_assumed_to_have_beans_left(world):
@@ -192,7 +197,7 @@ def test_a_seller_price_beyond_saved_rupees_names_the_rupee_shortfall(world):
     short = annotate(logic, saved(0, sales=9, rupees=99))
     assert verdict(short["Plot B sprout"]) == child_only(RESTOCK)
     assert shortages(short["Plot B sprout"], "child") == {(BEANS, 0, 1), (RUPEES, 99, 100)}
-    assert shortages(short["Plot A platform"], "adult") == {(BEANS, 0, 1), (RUPEES, 99, 100)}
+    assert shortages(short["Plot A platform"], "either") == {(BEANS, 0, 1), (RUPEES, 99, 100)}
     enough = annotate(logic, saved(0, sales=9, rupees=100))
     assert verdict(enough["Plot B sprout"]) == child_only(RESTOCK)
     assert shortages(enough["Plot B sprout"], "child") == {(BEANS, 0, 1)}
@@ -207,8 +212,8 @@ def test_the_seller_cannot_supply_the_bean_that_reaches_it():
     planted = annotate(logic, saved(0, sales=0, soil={"Plot B": True}))
     assert verdict(planted["Plot B sprout"]) == child_only(NOW)
     assert verdict(planted["Plot B platform"]) == adult_only(NOW)
-    assert verdict(planted["Plot A platform"]) == adult_only(RESTOCK)
-    assert bean_shortage(planted["Plot A platform"], "adult") == ((0, 1), ("River", ["child"], 10))
+    assert verdict(planted["Plot A platform"]) == after_planting(RESTOCK)
+    assert bean_shortage(planted["Plot A platform"], "either") == ((0, 1), ("River", ["child"], 10))
 
 
 def test_bugs_at_the_soil_need_no_bean(world):

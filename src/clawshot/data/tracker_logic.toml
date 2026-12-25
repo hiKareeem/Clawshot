@@ -287,6 +287,51 @@ flag = "HavePlayedEvent.Dm_HrlField_0020"
 after = "Meet Zelda and finish Impa's lesson"
 source = "data/world/remake/child_hyrule_castle.toml, event Time Flows: 'Met Child Zelda' is HavePlayedEvent.Dm_HrlField_0020, Impa's send-off (round16 clock predicate); patch/door.py SENDOFF."
 
+# These receipts explain an age change, never grant an item or event to Either.
+# Match compiled here()/at() bodies by region and normalized expression, not compiler numbering.
+# plans/rounds/r33-adult-gate.md: Step_Get_StoneOfFire. Native enum order, not hash magnitude.
+# NotReady through KakarikoVillageLetter; DeathMtTrailIn through Complete. No Letter credit.
+[age_steps."Adult Kakariko Gate Crossing"]
+enum = 268612710
+before = [1471695344, 398436934, 1074906282, 1295163081]
+open = [
+    492718849, 4032595776, 1231603335, 1235860620, 3826678378, 4196218426, 3742399030,
+    4167340886, 1894006867, 4277375507, 434608832, 3381105780, 503007925, 580975620,
+    3091015323, 1053658113, 1275749364,
+]
+after = "Go through the Kakariko gate to Death Mountain Trail"
+
+# Played report, Longshot 4.x, Clawshot 0.3.17; remake/adult_goron_city.toml.
+[age_steps."GC Woods Warp Open"]
+flag = "GoronCity_LostWood_WallCrack_Broke"
+after = "Open the shortcut between Goron City and the Lost Woods"
+
+# remake/child_dodongos_cavern.toml: the candles unbar access to the switch; the switch opens
+# the staircase room. With the candles saved, the other age need not light them again.
+[age_steps."Dodongos Cavern Torch Room"]
+expression = "is_child and Sticks or can_use(Dins_Fire) or can_use(Bow)"
+flag = "DodongoCavern_CandleStick"
+completed = "DodongoCavern_StepSwitch_01"
+remaining = "Press the switch past the candles in Dodongo's Cavern to open the staircase room"
+after = "Light the candles in Dodongo's Cavern and press the switch to open the staircase room"
+
+# plans/tracker-auto-checks-audit.md, Song from Malon; remake/child_lon_lon_ranch.toml.
+[age_steps."Malon Song Source Cleared"]
+flag = "HavePlayedEvent.Dm_MelodyGet_Epona"
+after = "Finish Malon's lesson at Lon Lon Ranch"
+
+# Wording only. No audited save receipt for these steps.
+[age_steps.Bonooru]
+after = "Play a tune for the scarecrow at Lake Hylia"
+
+[age_steps."Hyrule Field"]
+expression = "is_adult"
+after = "Visit Hyrule Field for the Fairy Note"
+
+[age_steps."ZR Front"]
+expression = "can_blast_or_smash"
+after = "Break the rocks at the entrance to Zora's River"
+
 # Saved completion governs what lies beyond these actions, not the encounter's own obtainable rewards.
 # local_regions allows direct references in those encounter rules to also use the generator's event derivation.
 [story."Defeat Queen Gohma"]
@@ -549,7 +594,6 @@ source = "Banc SpiritTemple room 15, the boulder room (three Obj_SpiritTemple_Ro
 "HF Wetland Skullwalltula Defeated" = "story step without an audited save flag: the search derives it"
 "Ice Cavern End Chest Access" = "story step without an audited save flag: the search derives it"
 "Kak Gallery Normal Clear" = "story step without an audited save flag: the search derives it"
-"Malon Song Source Cleared" = "story step without an audited save flag: the search derives it"
 "Market Gallery Normal Clear" = "story step without an audited save flag: the search derives it"
 "Clawshot Light Arrow Story" = "story step without an audited save flag: the search derives it from the Bongo Bongo and Twinrova awakenings"
 "Time Flows" = "story step without an audited save flag: the search derives it from Met Child Zelda and Field Owl Arrival"

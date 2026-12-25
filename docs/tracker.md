@@ -244,6 +244,25 @@ it, as the seed's logic does), **Follow save**, **Child** or **Adult**. Follow s
 change. When the save does not say, Follow save shows either age and says so.
 Styling, area counts, the details panel and the **Show** filter all follow it.
 
+**Do I need the other age first?** **Either age** includes trips between ages. Look for
+**First, as child:** or **First, as adult:** under the check. The label gives the first step
+on one route for the named collecting age, not the only way to get the check. For example,
+an adult without a Bow or Din's Fire may need the child to light the candles in Dodongo's
+Cavern. The child may also be able to collect the chest without switching back.
+Simply becoming the age that collects a check does not get a label.
+
+**Child**, **Adult** and **Follow save** leave a check out of **Open and in logic** if that
+age needs the other to do something the save shows is unfinished. Try **Open checks** or
+**All checks** and look at **Age route** in the details, or switch to **Either age**.
+Save after doing the step: for example, opening the staircase room or opening the shortcut
+between Goron City and the Lost Woods can put checks back in the other age's list.
+Going through Kakariko's mountain gate as an adult can also open the way for the child.
+The tracker checks whether the gate is open separately from showing Zelda's Letter:
+walking through doesn't unlock the Keaton Mask.
+If Clawshot can't tell whether a step is done, the check stays in logic with a note saying
+so. A mark or skip doesn't complete a step. The age filters don't change the seed or check
+off any rewards. These route labels haven't been checked in play yet.
+
 In-logic needs a seed made by this same Clawshot version, whose settings rebuild into the seed's logic
 and whose every location is in this version's world. Otherwise the age control and filter are greyed
 out with the reason, and the rest of the tracker works as before. A save, not live play, is read: pick

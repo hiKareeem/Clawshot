@@ -1231,6 +1231,41 @@ def test_an_in_logic_check_says_which_reachable_silver_puzzles_it_comes_after(tm
     assert rendered["details"]["rows"]["State"] == "Open, in logic"
 
 
+@pytest.mark.parametrize("uncertain", [False, True])
+def test_first_step_follows_age_counts_filters_and_details(tmp_path, uncertain):
+    first = {
+        "age": "adult",
+        "for": "child",
+        "step": "Open the shortcut",
+        "unknown": uncertain,
+        "blocked": not uncertain,
+    }
+    entry = check("City", False, (uncertain, True, True)) | {
+        "after_steps": {"child": [first], "either": [first]},
+        "collectible_as": "both",
+    }
+    snap = listing([area_with("Mountain", entry)], save_age="child")
+
+    def show(age, mode):
+        actions = at_age(age, {"id": "tracker-show", "value": mode, "event": "change"})
+        if mode != "logic":
+            actions.append({"check": "City", "event": "pointermove"})
+        return tab(tmp_path, snap, actions=actions)
+
+    either = show("either", "logic")
+    assert "First, as adult: Open the shortcut" in classes(either)["City"]["text"]
+    assert "Age route" not in show("adult", "all")["details"]["rows"]
+    for age in ("save", "child"):
+        assert classes(show(age, "logic"))["City"]["shown"] is uncertain
+        for mode in ("open", "all"):
+            page = show(age, mode)
+            assert classes(page)["City"]["shown"]
+            assert f"{int(uncertain)} in logic" in page["areaHeads"][0]["text"]
+            text = page["details"]["rows"]["Age route"]
+            assert "First, as adult: Open the shortcut" in text
+            assert ("save can't tell" in text) is uncertain
+
+
 def test_story_step_follows_the_view_without_changing_open_logic_rows_or_hiding_puzzles(tmp_path):
     entry = check("Ice Chest", False, (True,) * 3)
     snap = listing([area_with("Ice Cavern", entry, check("Other Chest", False, (True,) * 3))])

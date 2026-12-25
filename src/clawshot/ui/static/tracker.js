@@ -944,6 +944,16 @@ function supplySourcePlace(name) {
     if (kind === "gift") return "Your save records this gift once it is given.";
     return "Your save records this check once it is collected.";
   }
+  function ageSteps(check, state) {
+    if (!view.key || noSaveNow || state.done) return "";
+    return (check.after_steps?.[view.key] || []).filter((step) => typeof step !== "string").map((step) => {
+      const route = view.key === "either" ? "To collect as " + step.for + " (one route)" : "One route";
+      const action = "First, as " + step.age + ": " + step.step + ".";
+      const caveat = step.unknown ? " Your save can't tell whether this is done." : "";
+      const later = step.unknown && step.blocked ? " This route also needs another unfinished step." : "";
+      return route + " — " + action + caveat + later;
+    }).join("\n");
+  }
   function logicWords(entry) {
     const {check, state} = entry;
     if (noSaveNow) return "Shown after your first save.";
@@ -962,9 +972,10 @@ function supplySourcePlace(name) {
       const age = ages.child ? "child" : "adult";
       const other = ages.child ? "adult" : "child";
       words = "In logic as " + age;
-      if (possible === "both") words += "; " + other + " can't reach it yet with what you hold.";
+      if (check.after_steps?.[other]?.some((step) => step.blocked)) words += ". Collecting as " + other + " needs a trip between ages.";
+      else if (possible === "both") words += "; " + other + " can't reach it yet with what you hold.";
       else words += possible === age ? ". " + only : ".";
-    } else if (ages.either) words = "In logic using both ages: it needs a trip between them.";
+    } else if (ages.either) words = "In logic using both ages: it needs a trip between them." + (only ? " " + only : "");
     else if (possible === "both") words = "Out of logic: neither age can reach it yet with what your save holds, even after fetching supplies.";
     else words = (only ? only + " " : "") + "Out of logic with what your save holds, even after fetching supplies.";
     // In logic is not a claim that the supplies are on hand: name the ages whose route must fetch some first.
@@ -1043,9 +1054,10 @@ function supplySourcePlace(name) {
     if (state.pending) list.classList.add("tracker-detail-unconfirmed");
     add("State", stateWords(state, noSaveNow));
     add("In logic", logicWords(entry));
+    add("Age route", ageSteps(check, state));
     if (state.inLogic === false) add("Shelf release", (check.stock_release?.[view.key] || []).join(" "));
     if (state.inLogic === true) {
-      const steps = check.after_steps?.[view.key]?.join("\n") || "";
+      const steps = check.after_steps?.[view.key]?.filter((step) => typeof step === "string").join("\n") || "";
       const puzzles = check.after_puzzles?.[view.key];
       const puzzleNote = puzzles?.length ? puzzles.join(" and ") + ". Reachable puzzles, not recorded as solved." : "";
       add("After", steps && puzzleNote ? steps + "\n" + puzzleNote : steps || puzzleNote);
@@ -1098,7 +1110,10 @@ function supplySourcePlace(name) {
     line.dataset.check = check.id;
     line.append(marker(kind));
     const label = check.label || check.name || check.id;
-    line.append(node("span", "tracker-check-label", shortLabel(label, area) + (check.item ? ": " + (check.item_label || check.item) : "")));
+    const name = node("span", "tracker-check-label", shortLabel(label, area) + (check.item ? ": " + (check.item_label || check.item) : ""));
+    const route = ageSteps(check, state);
+    if (route && state.inLogic) name.append(node("span", "tracker-age-step", route));
+    line.append(name);
     if (state.pending) {
       const tag = node("span", "tracker-unconfirmed", "Unconfirmed");
       tag.title = UNCONFIRMED;
@@ -1117,7 +1132,7 @@ function supplySourcePlace(name) {
     const words = stateWords(state, noSaveNow);
     // Hover and screen readers also get the counted supplies (held / needed); the reward stays hidden.
     const counted = [...state.needs, ...state.onHand].map((entry) => entry.item + " " + entry.held + "/" + entry.required).join(", ");
-    const extra = counted ? " (" + counted + ")" : "";
+    const extra = (counted ? " (" + counted + ")" : "") + (route ? ". " + route : "");
     line.title = words + extra;
     if (state.action) line.title += (words.endsWith(".") ? " " : ". ") + ACTION_WORDS[state.action];
     line.setAttribute("aria-label", label + ": " + words + extra);

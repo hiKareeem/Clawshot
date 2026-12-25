@@ -168,6 +168,10 @@ def everywhere(display):
     return dict.fromkeys(AGES, display)
 
 
+def child_restock():
+    return {"child": RESTOCK, "adult": BLOCKED, "either": RESTOCK}
+
+
 def shortages(row, age):
     """(player label, held, required) for each shortage named for a restock-only age."""
     return {(need["item"], need["held"], need["required"]) for need in row["restock_requirements"][age]}
@@ -193,8 +197,9 @@ def test_known_empty_supply_with_a_reachable_source_is_reachable_once_you_restoc
     supply_world, check, actor, label, source
 ):
     row = annotate(tracker(supply_world), saved({source: 1}))[check]
-    assert verdict(row) == everywhere(RESTOCK)
-    for age in AGES:
+    expected = child_restock() if actor == STICK else everywhere(RESTOCK)
+    assert verdict(row) == expected
+    for age in row["restock_requirements"]:
         # The other supply is also empty but not needed here, so it is not named.
         [need] = row["restock_requirements"][age]
         assert (need["item"], need["held"], need["required"]) == (label, 0, 1)
@@ -228,7 +233,8 @@ def test_each_save_is_judged_on_its_own_stock_with_nothing_latched(supply_world,
         ({actor: 2}, NOW),
     ]
     for held, display in sequence:
-        assert verdict(annotate(logic, saved(held))[check]) == everywhere(display), held
+        expected = child_restock() if actor == STICK and display == RESTOCK else everywhere(display)
+        assert verdict(annotate(logic, saved(held))[check]) == expected, held
 
 
 @pytest.mark.parametrize(("check", "actor", "label", "source"), SUPPLIES)
@@ -261,9 +267,9 @@ def test_source_ages_and_check_ages_stay_separate(supply_world):
     rows = annotate(tracker(supply_world), saved({SWORD: 1}))
     child, adult = rows["Child stick chest"], rows["Adult stick chest"]
     assert verdict(child) == {"child": RESTOCK, "adult": BLOCKED, "either": RESTOCK}
-    assert verdict(adult) == {"child": BLOCKED, "adult": RESTOCK, "either": RESTOCK}
-    # Only child can gather the sticks; this world has no return gate, so adult can then use them.
-    for row, age in ((child, "child"), (adult, "adult")):
+    assert verdict(adult) == {"child": BLOCKED, "adult": BLOCKED, "either": RESTOCK}
+    # Only child can gather the sticks; Either still includes the adult collection after that trip.
+    for row, age in ((child, "child"), (adult, "either")):
         [need] = row["restock_requirements"][age]
         assert need["item"] == STICKS
         assert [(source["region"], source["ages"]) for source in need["sources"]] == [("Root", ["child"])]
@@ -273,7 +279,7 @@ def test_a_check_needing_both_supplies_names_each_one_missing(supply_world):
     logic = tracker(supply_world)
     sources = {SWORD: 1, BOOMERANG: 1}
     both = annotate(logic, saved(sources))["Both chest"]
-    assert verdict(both) == everywhere(RESTOCK)
+    assert verdict(both) == child_restock()
     assert shortages(both, "either") == {(STICKS, 0, 1), (NUTS, 0, 1)}
     one = annotate(logic, saved({**sources, STICK: 1}))["Both chest"]
     assert verdict(one) == everywhere(RESTOCK)
@@ -296,8 +302,8 @@ def test_a_source_behind_its_own_supply_cannot_provide_the_first_one(supply_worl
     assert verdict(annotate(logic, saved())["Den chest"]) == everywhere(BLOCKED)
     # The drop outside gives the first stick; then the Den opens.
     den = annotate(logic, saved({SWORD: 1}))["Den chest"]
-    assert verdict(den) == everywhere(RESTOCK)
-    assert shortages(den, "adult") == {(STICKS, 0, 1)}
+    assert verdict(den) == child_restock()
+    assert shortages(den, "either") == {(STICKS, 0, 1)}
 
 
 @pytest.mark.parametrize(("held", "display"), [({SWORD: 1}, RESTOCK), ({STICK: 1}, NOW)])
@@ -311,7 +317,7 @@ def test_finished_checks_carry_no_reachability(supply_world, held, display, fini
     annotate_entries(tracker(supply_world), entries, saved(held))
     done, still_open = entries
     assert not {"in_logic", "reachable_now", "restock", "restock_requirements", "supplies_on_hand"} & set(done)
-    assert verdict(still_open) == everywhere(display)
+    assert verdict(still_open) == (child_restock() if display == RESTOCK else everywhere(display))
 
 
 @pytest.mark.parametrize("hidden", ["marked", "skipped"])
