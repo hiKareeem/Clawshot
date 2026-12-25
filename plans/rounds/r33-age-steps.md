@@ -275,11 +275,16 @@ empty plot still requires planting; an already planted one needs no purchase.
   (open, including the four opposite-soil cases), 1,525 × 32 (paired Forest/Fire).
   **152,432 comparisons**. Only the 16 village consumers differed, and only on
   the two opposing-soil saves with zero beans and the seller sold out.
-- **1 passed** in headless Chromium, `tests/test_ui_browser.py::test_age_step_on_either_and_explanation_on_the_hidden_age`.
-  Inspected both screenshots. `age-either.png` shows both open chests and the
-  child action under each. `age-adult.png` shows Follow save on an adult save,
-  All checks, zero Cavern checks in logic and the full action above the unread
-  items in details. No full suite, dump suite, seed build or in-game check.
+- Display-only follow-up: Either leaves a row plain when one age can collect
+  directly. The other age's trip stays in the details. The player requested
+  row actions only on Either (including Follow save's unread-age fallback);
+  the maintainers limited them to checks with no direct collecting age.
+  The selected age still has the tooltip and details. The headless case is
+  `tests/test_ui_browser.py::test_direct_child_route_keeps_either_plain_and_explains_adult_in_details`.
+  `age-either.png` shows both plain chest rows, `age-either-details.png` the
+  adult route on Either, and `age-adult.png` the same full action on Follow
+  save, All checks, zero in logic in the Cavern. Inspected all three.
+  No full suite, dump suite, seed build or in-game check.
 - Per-save timing against `267abb86` is deferred during the placement comparison.
   Use identical synthetic chest and fixed rows, alternate the two trackers four
   times and compare median `build_state` time on changes and an unchanged poll.
@@ -287,10 +292,10 @@ empty plot still requires planting; an already planted one needs no purchase.
 ## Player-facing route catalogue
 
 These are the complete action texts, including variants whose producers are
-currently redundant or unreachable. Identical lines are listed once. A route
-for adult collection on Either reads **To collect as adult (one route) — First,
-as child: [action].** The reverse swaps the ages. The chosen age and Follow save
-shorten the prefix to **One route**. A same-age route needs no label. No label
+currently redundant or unreachable. Identical lines are listed once. The row
+reads **First, as child: [action].** The details add **One route to collect it
+as adult —** before that line. The reverse swaps ages. The action's initial
+verb takes lower case after the colon. A same-age route needs no label. No label
 names the time change itself or the 44 same-age Farore's Wind visit guards.
 
 When progress is unknown the tracker adds **Your save can't tell whether this is
@@ -584,7 +589,8 @@ these tracker views. Compare the same check and area counts after each save.
 
 1. **Cavern, 2 minutes.** With sticks, no Bow or Din's Fire and neither flag set,
    Adult and Follow save on an adult save omit both chests from Open and in logic.
-   Open still explains the child step. Either names it for adult collection. After
+   Open still explains the child step. Either shows plain rows and explains
+   the adult route in details. After
    the child opens the staircase and saves, Adult includes both without the step.
 2. **Mountain, 2 minutes; drop first if time is short.** Without the Letter, the
    shortcut or another child route, Child omits the City and Cavern checks and

@@ -945,16 +945,23 @@ function supplySourcePlace(name) {
     if (kind === "gift") return "Your save records this gift once it is given.";
     return "Your save records this check once it is collected.";
   }
-  function ageSteps(check, state) {
-    if (!view.key || noSaveNow || state.done) return "";
-    return (check.after_steps?.[view.key] || []).filter((step) => typeof step !== "string").map((step) => {
-      const route = view.key === "either" ? "To collect as " + step.for + " (one route)" : "One route";
-      if (!step.step) return route + " — Your save can't tell whether the way to " + (check.label || check.id) + " is open.";
-      const action = "First, as " + step.age + ": " + step.step + ".";
-      if (step.condition) return route + " — Your save can't tell whether this is done: " + step.condition + ". If needed: " + action;
+  function ageSteps(check, state, details = false) {
+    const steps = check.after_steps?.[view.key];
+    if (!steps || !view.key || noSaveNow || state.done) return "";
+    const routes = steps.filter((step) => typeof step !== "string");
+    if (!routes.length) return "";
+    if (!details && view.key === "either") {
+      // A trip for one collecting age is optional if the other can collect directly.
+      if (["child", "adult"].some((age) => check.in_logic[age] && !routes.some((step) => step.for === age))) return "";
+    }
+    return routes.map((step) => {
+      const prefix = details ? "One route to collect it as " + step.for + " — " : "";
+      if (!step.step) return prefix + "Your save can't tell whether the way to " + (check.label || check.id) + " is open.";
+      const action = "First, as " + step.age + ": " + step.step[0].toLowerCase() + step.step.slice(1) + ".";
+      if (step.condition) return prefix + "Your save can't tell whether this is done: " + step.condition + ". If needed: " + action;
       const caveat = step.unknown ? " Your save can't tell whether this is done." : "";
       const later = step.unknown && step.blocked ? " This route also needs another unfinished step." : "";
-      return route + " — " + action + caveat + later;
+      return prefix + action + caveat + later;
     }).join("\n");
   }
   function logicWords(entry) {
@@ -1056,7 +1063,7 @@ function supplySourcePlace(name) {
     const add = (term, value) => { if (value) list.append(node("dt", "", term), node("dd", "", value)); };
     if (state.pending) list.classList.add("tracker-detail-unconfirmed");
     add("State", stateWords(state, noSaveNow));
-    add("Age route", ageSteps(check, state));
+    add("Age route", ageSteps(check, state, true));
     add("In logic", logicWords(entry));
     if (state.inLogic === false) add("Shelf release", (check.stock_release?.[view.key] || []).join(" "));
     if (state.inLogic === true) {
@@ -1115,7 +1122,7 @@ function supplySourcePlace(name) {
     const label = check.label || check.name || check.id;
     const name = node("span", "tracker-check-label", shortLabel(label, area) + (check.item ? ": " + (check.item_label || check.item) : ""));
     const route = ageSteps(check, state);
-    if (route && state.inLogic) name.append(node("span", "tracker-age-step", route));
+    if (view.key === "either" && route && state.inLogic) name.append(node("span", "tracker-age-step", route));
     line.append(name);
     if (state.pending) {
       const tag = node("span", "tracker-unconfirmed", "Unconfirmed");

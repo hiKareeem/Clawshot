@@ -244,11 +244,12 @@ it, as the seed's logic does), **Follow save**, **Child** or **Adult**. Follow s
 change. When the save does not say, Follow save shows either age and says so.
 Styling, area counts, the details panel and the **Show** filter all follow it.
 
-**Do I need the other age first?** **Either age** includes trips between ages. Look for
-**First, as child:** or **First, as adult:** under the check. The label gives the first step
-on one route for the named collecting age, not the only way to get the check. For example,
-an adult without a Bow or Din's Fire may need the child to light the candles in Dodongo's
-Cavern. The child may also be able to collect the chest without switching back.
+**Do I need the other age first?** **Either age** shows **First, as child:** or
+**First, as adult:** under a check only when neither age can collect it directly.
+Open **Age route** in the details to see which age finishes the trip. This is one
+route, not necessarily the only way. For example, the child can light the candles
+in Dodongo's Cavern and collect the chest. The row stays plain on **Either age**,
+but the details explain how to open the way for an adult without a Bow or Din's Fire.
 Simply becoming the age that collects a check does not get a label.
 The tracker still checks what you need to do before you can change age.
 For example, an open Door of Time doesn't skip Impa's send-off.
@@ -269,8 +270,10 @@ between Goron City and the Lost Woods can put checks back in the other age's lis
 Going through Kakariko's mountain gate as an adult can also open the way for the child.
 The tracker checks whether the gate is open separately from showing Zelda's Letter:
 walking through doesn't unlock the Keaton Mask.
-If Clawshot can't tell whether a step is done, the check stays in logic with a note saying
-so. A mark or skip doesn't complete a step. The age filters don't change the seed or check
+If Clawshot can't tell whether a step is done, the check stays in logic. In **Child**,
+**Adult** and **Follow save**, hover over the check or open its details to see the note.
+Only **Either age** puts a step under the check. This includes **Follow save** when it
+falls back to **Either age**. A mark or skip doesn't complete a step. The age filters don't change the seed or check
 off any rewards. These route labels haven't been checked in play yet.
 
 In-logic needs a seed made by this same Clawshot version, whose settings rebuild into the seed's logic
