@@ -18,6 +18,23 @@
 # "Time Always Moves"). The event 'Time Flows' (child_hyrule_castle.toml) stands for that; every child night rule
 # here asks for it.
 
+# Both legs from the village through Kak Behind Gate to Death Mountain are free for an adult.
+# Model taking that exit, not arriving on the Trail from another map or showing the Letter.
+[events."Kakariko Village"."Adult Kakariko Gate Crossing"]
+new = true
+rule = "is_adult"
+source = "Played report, Longshot 4.x, Clawshot 0.3.17: the adult crossing leaves the child gate open without the Letter. Remake e0f3ccfa: both adult village exits request DeathMountainTrail_Arrive on first use; Dm_SY_BancChangeArrive Event28 calls Get_StoneOfFire Event156 (DeathMtTrailNpc). See plans/rounds/r33-adult-gate.md."
+
+[exits."Kakariko Village"."Kak Behind Gate"]
+rule = "is_adult or 'Kakariko Village Gate Open' or 'Adult Kakariko Gate Crossing' or open_kakariko == 'open'"
+was = "is_adult or 'Kakariko Village Gate Open' or open_kakariko == 'open'"
+source = "Played report, Longshot 4.x, Clawshot 0.3.17. KakarikoVillage_Child_OpenGate_Prefab_1fcc node 2 tests Fire before DeathMtTrailIn; the adult arrival advances past it without setting the guard's Letter flag."
+
+[exits."Kak Behind Gate"."Kakariko Village"]
+rule = "is_adult or logic_visible_collisions or 'Kakariko Village Gate Open' or 'Adult Kakariko Gate Crossing' or open_kakariko == 'open'"
+was = "is_adult or logic_visible_collisions or 'Kakariko Village Gate Open' or open_kakariko == 'open'"
+source = "Remake e0f3ccfa: same physical shutter in reverse. KakarikoVillage_Child_GateClose_Prefab_6b8b node 2 tests Fire after KakarikoVillageLetter. Inferred return through the open gate, not a second trigger; plans/rounds/r33-adult-gate.md."
+
 [exits."Kakariko Village"."Kak Backyard"]
 rule = "True"
 was = "is_adult or at_day"
