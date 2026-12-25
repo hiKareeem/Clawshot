@@ -837,9 +837,10 @@ function supplySourcePlace(name) {
       else if (manual) action = "mark";
       else if (open && check.skippable) action = "skip";
     }
-    const short = inLogic === true && check.restock?.[key] === true;
+    const conditional = check.after_steps?.[key]?.some((step) => step.condition && check.reachable_now?.[step.for]);
+    const short = inLogic === true && !conditional && check.restock?.[key] === true;
     const needs = short ? check.restock_requirements?.[key] || [] : [];
-    const sources = inLogic === true ? check.assumed_sources?.[key] || [] : [];
+    const sources = inLogic === true && !conditional ? check.assumed_sources?.[key] || [] : [];
     const onHand = inLogic === true && !short && !sources.length ? check.supplies_on_hand?.[key] || [] : [];
     const diamond = short || sources.length ? "needs-supplies" : onHand.length ? "on-hand" : null;
     const adjustments = inLogic === true ? check.tracker_adjustments?.[key] || [] : [];
@@ -948,7 +949,9 @@ function supplySourcePlace(name) {
     if (!view.key || noSaveNow || state.done) return "";
     return (check.after_steps?.[view.key] || []).filter((step) => typeof step !== "string").map((step) => {
       const route = view.key === "either" ? "To collect as " + step.for + " (one route)" : "One route";
+      if (!step.step) return route + " — Your save can't tell whether the way to " + (check.label || check.id) + " is open.";
       const action = "First, as " + step.age + ": " + step.step + ".";
+      if (step.condition) return route + " — Your save can't tell whether this is done: " + step.condition + ". If needed: " + action;
       const caveat = step.unknown ? " Your save can't tell whether this is done." : "";
       const later = step.unknown && step.blocked ? " This route also needs another unfinished step." : "";
       return route + " — " + action + caveat + later;

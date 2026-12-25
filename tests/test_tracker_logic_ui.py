@@ -1266,6 +1266,31 @@ def test_first_step_follows_age_counts_filters_and_details(tmp_path, uncertain):
             assert ("save can't tell" in text) is uncertain
 
 
+@pytest.mark.parametrize(
+    "plot",
+    ["by the warp pad in Death Mountain Crater", "in the Lost Woods past Mido"],
+)
+def test_bean_routes_use_player_landmarks_and_make_unread_planting_conditional(tmp_path, plot):
+    plant = "Plant a Magic Bean " + plot
+    first = {"age": "child", "for": "adult", "step": plant, "unknown": False, "blocked": True}
+    row = check("Platform", False, (False, False, True)) | {"after_steps": {"adult": [first], "either": [first]}}
+    snap = listing([area_with("Mountain", row)])
+    actions = at_age("either", {"check": "Platform", "event": "pointermove"})
+    before = tab(tmp_path, snap, actions=actions)
+    assert before["details"]["rows"]["Age route"] == f"To collect as adult (one route) — First, as child: {plant}."
+    first.update(unknown=True, blocked=False, condition=plant, step="Buy a Magic Bean at Zora's River")
+    row["in_logic"]["adult"] = True
+    row["reachable_now"] = {"adult": True, "either": False}
+    row["restock"] = {"either": True}
+    unread = tab(tmp_path, snap, actions=actions)
+    details = unread["details"]["rows"]
+    assert details["Age route"] == (
+        f"To collect as adult (one route) — Your save can't tell whether this is done: {plant}. "
+        "If needed: First, as child: Buy a Magic Bean at Zora's River."
+    )
+    assert "Needs supplies" not in details and details["State"] == "Open, in logic"
+
+
 def test_story_step_follows_the_view_without_changing_open_logic_rows_or_hiding_puzzles(tmp_path):
     entry = check("Ice Chest", False, (True,) * 3)
     snap = listing([area_with("Ice Cavern", entry, check("Other Chest", False, (True,) * 3))])

@@ -11,6 +11,7 @@ from test_tracker_state import parse
 
 from clawshot import save
 from clawshot.generate import Settings, entrances
+from clawshot.patch import gifts
 from clawshot.patch.logic_world import logic_world
 from clawshot.tracker import age_steps, logic
 from clawshot.world import Search, build_world
@@ -45,6 +46,42 @@ def test_no_orphaned_receipts_or_anonymous_expressions(remake):
     crossing = mapping["Adult Kakariko Gate Crossing", None]
     assert len(set(crossing["before"])) == 4 and len(set(crossing["open"])) == 17
     assert set(crossing["before"]).isdisjoint(crossing["open"])
+    for passage in logic.load_mapping().age_passages:
+        region = remake.loaded.world.regions[passage["from"]]
+        assert sum(edge.target == passage["to"] for edge in region.exits) == 1
+
+
+def test_action_catalogue_covers_every_producer_and_has_no_stale_keys():
+    mapping = logic.load_mapping()
+    used = set()
+    missing = set()
+    for settings in (SETTINGS, Settings(shuffle=("Chest", *gifts.GIFT_TYPES), shuffle_trade_items="child")):
+        settings, world = logic_world(settings)
+        session = tracker(world, settings)
+        inv = logic.inventory(seed(), parse(FLAGS, GEAR | {"Get_MagicBeans": 1}), world)
+        session.search(inv)
+        visits = set()
+        for event in session._restock.world.events:
+            region, expression = age_steps.key(event)
+            if (region, expression) in mapping.age_steps or event.name == world.age_pull_event:
+                continue
+            if event.name in mapping.story and mapping.story[event.name].after:
+                continue
+            if expression and expression.startswith("can_plant_bean"):
+                assert mapping.bean_spots[region]["after"].startswith("Plant a Magic Bean ")
+                continue
+            fact = expression or event.name
+            local = f"{event.region} | {fact}"
+            if age_steps.action(event, mapping.age_actions):
+                used.add(local if local in mapping.age_actions else fact)
+            elif expression in ("is_child", "is_adult"):
+                visits.add((region, expression))
+            else:
+                missing.add(local)
+        # Farore's Wind tests a visit by the collecting age itself. Never a cross-age action.
+        assert len(visits) == 44 and all((r, "is_child") in visits and (r, "is_adult") in visits for r, _ in visits)
+    assert not missing
+    assert not mapping.age_actions.keys() - used
 
 
 @pytest.mark.parametrize("beans", [0, 1])
@@ -65,6 +102,62 @@ def test_waterfall_leaf_uses_the_village_soil_not_the_bridge(remake, beans):
         current = remake.search(logic.inventory(seed(), parse(flags, gear), world))
         actual = {n for n, loc in current.world.locations.items() if current.can_access(loc)}
         assert actual ^ baseline == (set() if beans else set(ledges))
+
+
+def test_saved_lower_lizalfos_let_a_swordless_adult_finish_the_switch():
+    settings, world = logic_world(replace(SETTINGS, shuffle_master_sword=True))
+    session = tracker(world, settings)
+    gear = GEAR | stock("Weapon_Sword_Master", 0)
+    for cleared in (False, True, False):
+        flags = FLAGS | {3684942831: cleared, CANDLES: True, SWITCH: False}
+        row = rows(report(session, {"Cavern": STAIRS}, flags, gear))[STAIRS[0]]
+        assert row["in_logic"] == {CHILD: True, ADULT: cleared, "either": True}, row
+        if cleared:
+            assert not steps(row), row
+        else:
+            assert "Press the switch" in steps(row, ADULT)[0]["step"]
+
+
+def test_an_open_staircase_needs_no_sticks_even_when_only_a_refill_can_replay_the_puzzle(remake):
+    for sticks in (0, 1):
+        gear = GEAR | stock("Item_DekuStick", sticks)
+        flags = FLAGS | {CANDLES: True, SWITCH: True}
+        row = rows(report(remake, {"Cavern": STAIRS}, flags, gear))[STAIRS[0]]
+        assert row["reachable_now"][ADULT] and not row["restock"][ADULT], row
+        for key in ("restock_requirements", "supplies_on_hand", "assumed_sources"):
+            assert not row.get(key, {}).get(ADULT), row
+        assert not steps(row, ADULT)
+
+
+def test_first_pull_does_not_waive_the_sendoff_or_name_time_travel(remake):
+    name = "Song from Windmill"
+    gear = stock("Item_AlarmCucco") | stock("Item_Ocarina_Fairy") | stock("Item_Ocarina_Time", 0)
+    for lesson in (False, None, True):
+        flags = {ARRIVAL: True} if lesson is None else {ARRIVAL: True, SENDOFF: lesson}
+        row = rows(report(remake, {"Village": [name]}, flags, gear))[name]
+        assert row["in_logic"] == {CHILD: False, ADULT: lesson is not False, "either": True}, row
+        if lesson:
+            assert not steps(row), row
+        else:
+            [first] = steps(row, ADULT)
+            assert first["age"] == CHILD and first["blocked"] is (lesson is False)
+            assert first["step"] in (
+                "Wake Talon with the chicken at Hyrule Castle",
+                "Meet Zelda and finish Impa's lesson",
+            )
+            if lesson is None:
+                assert first["unknown"]
+
+
+def test_crater_planting_names_the_warp_pad_not_a_region_key(remake):
+    name = "DMC Volcano Freestanding PoH"
+    # The warp needs a safe way back for the child, independently of the bean.
+    flags = FLAGS | {1445964662: False, "IsGet.Item_Melody_FireBolero": True, "IsGet.Item_Melody_LightPrelude": True}
+    gear = GEAR | stock("Item_MagicBean") | stock("Item_Ocarina_Time") | stock("Item_Ocarina_Fairy", 0)
+    row = rows(report(remake, {"Crater": [name]}, flags, gear))[name]
+    assert row["in_logic"]["either"], row
+    [first] = steps(row, ADULT)
+    assert first["step"] == "Plant a Magic Bean by the warp pad in Death Mountain Crater"
 
 
 def test_child_lights_the_candles_for_adult_collection_then_saves_and_rolls_back(remake):
@@ -157,7 +250,7 @@ def test_unmapped_crossing_keeps_the_check_visible_even_with_a_known_closed_alte
     )
     row = rows(report(tracker(world), {"Hill": ["City"]}, {WALL: False}))["City"]
     [first] = steps(row)
-    assert row["in_logic"][CHILD] and first["unknown"] and first["step"] == "New crossing"
+    assert row["in_logic"][CHILD] and first["unknown"] and not first["step"]
 
 
 @pytest.mark.parametrize(
@@ -168,7 +261,8 @@ def test_age_removals_require_another_age_and_either_matches_the_unrestricted_se
     number = next(n for n in range(64) if dict(entrances.connections(n))["forest"] == "fire")
     settings, world = logic_world(settings, seed=number)
     session = tracker(world, settings)
-    checks = (*STAIRS, CITY, MAP, "Fire Temple Near Boss Chest", "GC Rolling Goron as Adult", "ZR Open Grotto Chest")
+    checks = world.locations
+    actions = logic.load_mapping().age_actions
     for sticks, bow, hammer, wall, switch in product((False, True), repeat=5):
         gear = GEAR | stock("Item_DekuStick", int(sticks)) | stock("Item_Hammer", int(hammer))
         gear |= stock("Weapon_Range_Bow", int(bow)) | stock("Item_Quiver_Small", int(bow))
@@ -199,6 +293,14 @@ def test_age_removals_require_another_age_and_either_matches_the_unrestricted_se
             # Each suggested action must be possible here, not merely after another trip.
             obtained = sorted({event.name for event in full.world.events if solo.holds(event.name)})
             visits = Search(replace(full.world, events=[]), [*prefix, *obtained])
+            doable = {}
+            replays = {}
+            other = CHILD if age == ADULT else ADULT
+            for event in full.world.events:
+                if visits.can_access(event, other) and not solo.inventory(age).get(event.name):
+                    phrase = inv.receipts.get(event.name, (None, ""))[1] or age_steps.action(event, actions)
+                    if phrase:
+                        doable.setdefault(phrase, event.name)
             for row in entries:
                 place = full.world.locations[row["id"]]
                 assert row["in_logic"]["either"] == original.can_access(place), row
@@ -210,11 +312,30 @@ def test_age_removals_require_another_age_and_either_matches_the_unrestricted_se
                     [step] = steps(row, age)
                     assert step["blocked"] != row["in_logic"][age] and step["age"] != age, row
                     assert step in steps(row)
-                    assert any(
-                        visits.can_access(event, step["age"])
-                        and step["step"] == inv.receipts.get(event.name, (None, event.name))[1]
-                        for event in full.world.events
-                    ), (settings, gear, row)
+                    assert step["step"] in doable, (settings, gear, row, doable)
+                    # Replay the suggested fact, then ask for the next action on the real
+                    # graph until the collector can finish alone. Cache shared prefixes.
+                    earned = ()
+                    name = doable[step["step"]]
+                    while True:
+                        assert name not in earned, (row, earned)
+                        earned = (*earned, name)
+                        if earned not in replays:
+                            updated = replace(full.world, start_items=(*full.world.start_items, *earned))
+                            replays[earned] = supply.projection(Search(updated, items), age)
+                        trial = replays[earned]
+                        after = trial.search(trial.names)
+                        if after.can_access(place, age):
+                            break
+                        step = trial.first(place)
+                        assert step and step["age"] == other
+                        name = next(
+                            event.name
+                            for event in full.world.events
+                            if after.can_access(event, other)
+                            and (inv.receipts.get(event.name, (None, ""))[1] or age_steps.action(event, actions))
+                            == step["step"]
+                        )
 
 
 def test_every_first_action_opens_the_check_or_the_next_action_across_inventories():

@@ -250,11 +250,16 @@ on one route for the named collecting age, not the only way to get the check. Fo
 an adult without a Bow or Din's Fire may need the child to light the candles in Dodongo's
 Cavern. The child may also be able to collect the chest without switching back.
 Simply becoming the age that collects a check does not get a label.
+The tracker still checks what you need to do before you can change age.
+For example, an open Door of Time doesn't skip Impa's send-off.
 
 The age filters don't change which checks count for **Either age**. One separate
 correction affects that list too: the waterfall ledge in Kokiri Forest uses the bean
 planted in the village, not the one by the bridge. If you have no more beans, the
 tracker now counts the ride only for the right plot.
+If the save can't show whether you planted a bean, an empty pouch doesn't
+prove the platform is missing. Check the plot first. The suggested purchase
+is for the route where you still need to plant it.
 
 **Child**, **Adult** and **Follow save** leave a check out of **Open and in logic** if that
 age needs the other to do something the save shows is unfinished. Try **Open checks** or

@@ -9,11 +9,10 @@ from dataclasses import replace
 from typing import Any
 
 from clawshot.tracker import silver
-from clawshot.world.model import Event, Location
+from clawshot.world.model import Event, Location, World
 from clawshot.world.rules import ADULT, CHILD, Rule
 from clawshot.world.search import Search
 
-# A receipt can be read false, true or unknown. Missing entries are also unknown.
 type Receipts = Mapping[str, tuple[bool | None, str]]
 
 
@@ -24,12 +23,34 @@ def key(event: Event) -> tuple[str, str | None]:
     return event.name, None
 
 
+def action(event: Event, actions: Mapping[str, str]) -> str:
+    """A location-specific producer (including a shop or drop), or a unique named action."""
+    fact = event.rule.text if event.source == "here()/at()" else event.name
+    return actions.get(f"{event.region} | {fact}") or actions.get(fact, "")
+
+
 def _only(rule: Rule, age: str) -> Rule:
     return Rule(rule.text, lambda counts, who, tod: who == age and rule.fn(counts, who, tod), rule.reads)
 
 
+def _open_passages(world: World, unbarred: frozenset[str], cleared: tuple[tuple[str, str], ...]) -> World:
+    """An open intermediate shutter removes only its own test, never the walk to the next switch."""
+    passed = Rule("True", True, frozenset())
+    if unbarred:
+        events = [replace(e, rule=passed) if e.name in unbarred else e for e in world.events]
+        world = replace(world, events=events)
+    if cleared:
+        regions = dict(world.regions)
+        for source, target in cleared:
+            region = regions[source]
+            exits = [replace(edge, rule=passed) if edge.target == target else edge for edge in region.exits]
+            regions[source] = replace(region, exits=exits)
+        world = replace(world, regions=regions)
+    return world
+
+
 class Routes:
-    """One supply allowance and collection age. Share each restriction across all checks."""
+    """One supply allowance and collecting age. Share each restriction across all checks."""
 
     def __init__(
         self,
@@ -40,41 +61,51 @@ class Routes:
         puzzles: silver.Collection,
         unknown: tuple[str, ...],
         unbarred: frozenset[str],
+        cleared: tuple[tuple[str, str], ...],
+        actions: Mapping[str, str],
     ) -> None:
         self.age = age
         self.other = CHILD if age == ADULT else ADULT
         self.puzzles, self.unknown = puzzles, unknown
-        self.receipts = receipts
-        world = full.world
-        if unbarred:
-            # A saved intermediate shutter removes the puzzle, not the walk to the remaining switch.
-            passed = Rule("True", True, frozenset())
-            events = [replace(e, rule=passed) if e.name in unbarred else e for e in world.events]
-            world = replace(world, events=events)
-        self.world = world
+        self.receipts, self.actions = receipts, actions
+        world = _open_passages(full.world, unbarred, cleared)
         counts = full.inventory(age)
-        # Being able to take the pedestal is not itself a task to label on every adult check.
-        # Only borrow the age transition if the *unrestricted* search proved it.
-        travel = world.settings.get("age_pull_event", "Time Travel")
         saved = {name for name, (done, _) in receipts.items() if done and counts.get(name)}
-        if counts.get(travel):
-            saved.add(travel)
-        self.items = [*items, *sorted(saved.difference(items, world.start_items))]
+        # Keep proved receipts in the comparison world even when removing a supply would
+        # prevent replaying their original action. They are never part of Either's world.
+        grants = sorted(saved.difference(items, world.start_items))
+        if grants:
+            world = replace(world, start_items=(*world.start_items, *grants))
+        self.world, self.items = world, items
+        # Allow the pull itself, but only when its region and actual prerequisites are reachable.
+        travel = world.settings.get("age_pull_event", "Time Travel")
         self.events = {
             id(e): replace(e, rule=_only(e.rule, age))
             for e in world.events
-            if e.name not in saved and full.holds(e.name) and full.can_access(e, self.other)
+            if e.name != travel and e.name not in saved and full.holds(e.name) and full.can_access(e, self.other)
         }
         self.groups = frozenset(puzzles.derived(full))
         self.names = self.groups | {e.name for e in self.events.values()}
         self.unfinished = self.groups | {name for name in self.names if receipts.get(name, (None, ""))[0] is False}
-        self.searches: dict[frozenset[str], Search] = {frozenset(): full}
+        self.searches: dict[tuple[frozenset[str], tuple[str, ...]], Search] = {}
+        if world is full.world:
+            self.searches[frozenset(), ()] = full
         self.answers: dict[str, dict[str, Any] | None] = {}
         self.frontiers: dict[frozenset[str], dict[str, str]] = {}
+        self.possible = {
+            name: phrase
+            for name, (done, phrase) in receipts.items()
+            if done is None and name in self.names and counts.get(name) and phrase
+        }
 
-    def search(self, blocked: frozenset[str]) -> Search:
-        """Recompute even indirect effects: for example a switch may be needed to reach a silver group."""
-        if blocked not in self.searches:
+    def _phrase(self, event: Event) -> str:
+        _, phrase = self.receipts.get(event.name, (None, ""))
+        return phrase or action(event, self.actions)
+
+    def search(self, blocked: frozenset[str], assume: tuple[str, ...] = ()) -> Search:
+        """Recompute the fixed point, including indirect effects on silver groups."""
+        cache_key = blocked, assume
+        if cache_key not in self.searches:
             events = [self.events.get(id(e), e) if e.name in blocked else e for e in self.world.events]
             locations = self.world.locations
             if self.groups & blocked:
@@ -83,16 +114,30 @@ class Routes:
                     for name in self.puzzles.groups[group]:
                         spot = locations[name]
                         locations[name] = replace(spot, rule=_only(spot.rule, self.age))
-            world = replace(self.world, events=events, locations=locations)
-            self.searches[blocked] = self.puzzles.search(world, self.items, self.unknown)
-        return self.searches[blocked]
+            start = (*self.world.start_items, *assume) if assume else self.world.start_items
+            world = replace(self.world, events=events, locations=locations, start_items=start)
+            self.searches[cache_key] = self.puzzles.search(world, self.items, self.unknown)
+        return self.searches[cache_key]
+
+    def _provisional(self) -> tuple[str, ...]:
+        # A missing persistent receipt is not proof of a missing platform. The buyer
+        # may already have used the last bean. Never assume an item, purchase or drop.
+        reachable = self.search(self.unfinished).inventory(self.age)
+        return tuple(name for name in self.possible if not reachable.get(name))
 
     def visible(self, location: Location) -> bool:
-        """No other-age action known to be unfinished is needed. Unknown is not a veto."""
-        return self.search(self.unfinished).can_access(location, self.age)
+        return self.search(self.unfinished).can_access(location, self.age) or self.search(
+            self.unfinished, self._provisional()
+        ).can_access(location, self.age)
+
+    def proof(self, first: dict[str, Any] | None) -> Search:
+        """Reuse the same evidence for current stock, sources and every minimisation trial."""
+        if not first:
+            return self.search(self.names)
+        return self.search(self.unfinished, self._provisional() if "condition" in first else ())
 
     def _frontier(self, alone: Search, blocked: frozenset[str]) -> dict[str, str]:
-        """Only actions the other age can take *before* doing anything else new for this route."""
+        """Only actions the other age can take before doing anything else new for this route."""
         if blocked in self.frontiers:
             return self.frontiers[blocked]
         choices = {}
@@ -101,12 +146,7 @@ class Routes:
             if id(event) not in self.events or name in blocked or name in choices or alone.counts.get(name):
                 continue
             if alone.can_access(event, self.other):
-                if name in self.receipts:
-                    choices[name] = self.receipts[name][1]
-                elif event.source == "here()/at()":
-                    choices[name] = f"Visit {event.region}"
-                else:
-                    choices[name] = name
+                choices[name] = self._phrase(event)
         for group, names in self.puzzles.groups.items():
             if (
                 group in self.groups
@@ -119,12 +159,10 @@ class Routes:
         return choices
 
     def first(self, location: Location) -> dict[str, Any] | None:
-        """A sufficient route's first cross-age step, not a claim that all routes use that step.
+        """Restore an ordered prefix of the initially doable actions, allowing later ones normally.
 
-        If unknown actions alone suffice, keep the row and restrict the proof to those routes.
-        Blocking every initially possible action leaves the solo fixed point. Restore a prefix
-        of those actions, allowing later ones normally. The first successful prefix proves its
-        last action participates in a real route and was already doable at the solo fixed point.
+        The first successful prefix proves its last action participates in one route, not
+        that every route needs it. Prefer a route without known unfinished actions.
         """
         if location.name in self.answers:
             return self.answers[location.name]
@@ -132,7 +170,7 @@ class Routes:
         if alone.can_access(location, self.age):
             self.answers[location.name] = None
             return None
-        uncertain = self.visible(location)
+        uncertain = self.search(self.unfinished).can_access(location, self.age)
         blocked = self.unfinished if uncertain else frozenset()
         choices = self._frontier(alone, blocked)
         names = sorted(choices, key=lambda name: name not in self.unfinished)
@@ -152,5 +190,16 @@ class Routes:
             "unknown": name not in self.unfinished,
             "blocked": not uncertain,
         }
+        if not uncertain and self.visible(location):
+            # Show what we cannot verify separately from the first action on a fresh route.
+            possible = self._provisional()
+            low, high = 0, len(possible) - 1
+            while low < high:
+                mid = (low + high) // 2
+                if self.search(self.unfinished, possible[: mid + 1]).can_access(location, self.age):
+                    high = mid
+                else:
+                    low = mid + 1
+            answer.update(condition=self.possible[possible[low]], unknown=True, blocked=False)
         self.answers[location.name] = answer
         return answer

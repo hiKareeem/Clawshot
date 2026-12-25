@@ -192,6 +192,18 @@ def test_unread_soil_is_not_planted_but_a_bean_in_hand_still_works(world):
     assert verdict(annotate(logic, saved(1, sales=10, soil=unread))["Plot A platform"]) == adult_only(NOW)
 
 
+@pytest.mark.parametrize("soil", [False, True, None])
+def test_empty_stock_does_not_prove_a_permanent_platform_is_missing(world, soil):
+    save = saved(0, sales=1, rupees=50, soil={"Plot A": soil})
+    row = annotate(tracker(world), save)["Plot A platform"]
+    assert row["in_logic"] == {"child": False, "adult": soil is not False, "either": True}, row
+    if soil is not False:
+        assert not row["restock"]["adult"] and not row.get("restock_requirements", {}).get("adult")
+    if soil is None:
+        [first] = row["after_steps"]["adult"]
+        assert first["unknown"] and not first["blocked"] and "Plant" in first["condition"]
+
+
 def test_a_seller_price_beyond_saved_rupees_names_the_rupee_shortfall(world):
     logic = tracker(world)
     short = annotate(logic, saved(0, sales=9, rupees=99))

@@ -15,8 +15,8 @@ that still fails does the check drop from the age's in-logic count. Open and All
 show the row. An unknown route carries a caveat, not a claim about saved progress.
 
 The tracker restricts the producers of facts in a separate search, not the rules
-that consume them. It carries forward an already proved age transition, so simply
-getting to the chosen age is not labelled. It tries the immediately reachable other-age
+that consume them. It leaves the pull unlabelled and unrestricted, but its prerequisites
+still have to pass: an open Door does not grant Impa's send-off. It tries the immediately reachable other-age
 actions in a fixed order, allowing subsequent actions. The first prefix that works
 identifies one first action, not a globally mandatory one. The same logic applies to
 anonymous events and named ones, including an unmapped crossing. No guard-letter
@@ -230,7 +230,7 @@ regions share one actor. All other tracker soils matched; no other changes.
 | Lake Hylia | 6833516270248855649 | 2169779180 | 2956424759 |
 | Zora's River | 17092212646454540992 | 337859618 | 1592410278 |
 
-## Evidence and checks owed
+## Evidence and verification
 
 **Built, not played.** The played report establishes the two end states of the
 staircase puzzle, not an intermediate save. From the [room rules](../../src/clawshot/data/world/remake/child_dodongos_cavern.toml),
@@ -241,28 +241,340 @@ are independent alternatives, so **both** must be known closed and there must be
 no other child route before the child loses a check. A saved soil removes only the
 planting requirement. No mark, skip or reward placement supplies any of these facts.
 
-The player-load guard deferred the focused run before pytest started. **Zero tests
-run.** No Ruff, browser, screenshots, timing measurements, full suite or game run.
-The table above is a static inventory, not passing test results. Owed when clear:
+**Partial staircase.** Native `MiddleBoss01_2807` nodes 2/4/7/8/6/11 read
+`Gimmick_DefeatEnemy_Open_DodongoCave_01` (3684942831), release both locks
+and delete the lower Lizalfos. Inferred, not played. In the age comparison alone,
+a saved clear lets Link walk from the lower right side to the torch room without
+a second fight. It does not light the candles or press the switch. With the candles
+lit and the fight cleared, a swordless adult can finish at the switch. A saved open
+staircase also stays open when the tracker removes sticks, other supplies or
+rupees to find out what the selected route needs.
 
-- `uv run ruff format --check` and `uv run ruff check` on the changed Python files.
-- `uv run --with pytest-xdist pytest -n 2` on `tests/test_tracker_age_steps.py`,
+**Unread soil.** A platform may already be up even when the last bean is gone.
+If the original search can prove the route and a readable shortage would block
+an unread result, try that result separately. This credits neither the purchase
+nor the inventory. The check stays visible with a conditional action. A known
+empty plot still requires planting; an already planted one needs no purchase.
+
+### Checks run
+
+- Scoped Ruff format check (20 files) and lint passed. **423 passed** with
+  `uv run --with pytest-xdist pytest -n 2` on `tests/test_tracker_age_steps.py`,
   the tracker tests for after steps, beans, logic, logic data, logic inventory, logic UI,
   restock, sources, silver rupees, boss gates, fixed rows, tracks and stock, plus
   `tests/test_r22_tracker_reports.py`, `tests/test_adult_gate.py` and `tests/test_story_steps_river.py`.
-  [Age cases](../../tests/test_tracker_age_steps.py) include the real rules, synthetic
-  flags, unknown enum values, rollback, Bow bypass, marks/skips, key drift, three
-  settings including a paired Forest/Fire swap × 32 inventories, and 16 variants
-  of a two-action graph. Compare Either to the unrestricted search **on the same
-  world**, not a world missing the new gate. Check removals against single-age
-  searches and replay first actions before crediting their receipts.
-- `uv run --with pytest-xdist --with playwright pytest -n 2 tests/test_ui_browser.py::test_age_step_on_either_and_explanation_on_the_hidden_age`
-  in headless Chromium. Inspect `age-either.png` and `age-adult.png` when captured.
-- Compare `build_state` with tracker code and mapping at `267abb86` and this revision,
-  on identical synthetic chest and fixed rows using the same integrated world. Check
-  every Either result before comparing median milliseconds across four alternating
-  runs, separating changed receipts, changed gear, rollback and an unchanged poll.
-  Per-save cost and actual parity are unmeasured.
+- [Age cases](../../tests/test_tracker_age_steps.py): every location, including
+  legacy rows, in three settings × 32 inventories. Compare Either with unrestricted
+  search, check both ages against single-age closures, and replay each suggested
+  action until the collector can finish alone. Also 16 variants of a two-action
+  graph, flag rollback, alternate routes, Bow bypass, shuffle Master Sword,
+  unmapped steps, marks/skips, producer and phrase coverage, and edge drift.
+- Direct comparison with `267abb86` tracker code **and** mapping, both using
+  the integrated world so the physical gate change itself isn't a tracker difference.
+  Compared every review row's Either answer: 1,524 × 32 (closed), 1,524 × 36
+  (open, including the four opposite-soil cases), 1,525 × 32 (paired Forest/Fire).
+  **152,432 comparisons**. Only the 16 village consumers differed, and only on
+  the two opposing-soil saves with zero beans and the seller sold out.
+- **1 passed** in headless Chromium, `tests/test_ui_browser.py::test_age_step_on_either_and_explanation_on_the_hidden_age`.
+  Inspected both screenshots. `age-either.png` shows both open chests and the
+  child action under each. `age-adult.png` shows Follow save on an adult save,
+  All checks, zero Cavern checks in logic and the full action above the unread
+  items in details. No full suite, dump suite, seed build or in-game check.
+- Per-save timing against `267abb86` is deferred during the placement comparison.
+  Use identical synthetic chest and fixed rows, alternate the two trackers four
+  times and compare median `build_state` time on changes and an unchanged poll.
+
+## Player-facing route catalogue
+
+These are the complete action texts, including variants whose producers are
+currently redundant or unreachable. Identical lines are listed once. A route
+for adult collection on Either reads **To collect as adult (one route) — First,
+as child: [action].** The reverse swaps the ages. The chosen age and Follow save
+shorten the prefix to **One route**. A same-age route needs no label. No label
+names the time change itself or the 44 same-age Farore's Wind visit guards.
+
+When progress is unknown the tracker adds **Your save can't tell whether this is
+done.** If the route still has a known unfinished step, it also says **This route
+also needs another unfinished step.** If a saved result might bypass the first
+action, the text after the dash is **Your save can't tell whether this is done:
+[result]. If needed: First, as child: [action].** (or adult). An unmapped future
+step without a player phrase instead says **Your save can't tell whether the way
+to [check] is open.** It doesn't print a rule key.
+
+### Story, passages and puzzles
+
+- Break the rocks at the entrance to Zora's River
+- Finish Malon's lesson at Lon Lon Ranch
+- Go through the Kakariko gate to Death Mountain Trail
+- Light the candles in Dodongo's Cavern and press the switch to open the staircase room
+- Meet Zelda and finish Impa's lesson
+- Open the shortcut between Goron City and the Lost Woods
+- Play a tune for the scarecrow at Lake Hylia
+- Press the switch past the candles in Dodongo's Cavern to open the staircase room
+- Read the Fairy Note in Hyrule Field
+
+### Bean plots
+
+- Plant a Magic Bean at Lake Hylia
+- Plant a Magic Bean at Zora's River
+- Plant a Magic Bean at the Desert Colossus
+- Plant a Magic Bean by the warp pad in Death Mountain Crater
+- Plant a Magic Bean in Kokiri Forest by the waterfall
+- Plant a Magic Bean in the Lost Woods near the bridge
+- Plant a Magic Bean in the Lost Woods past Mido
+- Plant a Magic Bean in the graveyard
+- Plant a Magic Bean on Death Mountain Trail
+- Plant a Magic Bean upstream in Gerudo Valley
+
+### Named actions
+
+- Beat Malon's obstacle course at Lon Lon Ranch
+- Beat the normal game at the Kakariko Shooting Gallery
+- Beat the normal game at the Market Shooting Gallery
+- Catch a Big Poe in Hyrule Field
+- Clear the Fire Trial in Ganon's Castle
+- Clear the Forest Trial in Ganon's Castle
+- Clear the Light Trial in Ganon's Castle
+- Clear the Shadow Trial in Ganon's Castle
+- Clear the Spirit Trial in Ganon's Castle
+- Clear the Water Trial in Ganon's Castle
+- Defeat Amy and Meg in the Forest Temple
+- Defeat Barinade inside Jabu-Jabu
+- Defeat Bongo Bongo in the Shadow Temple
+- Defeat Ganondorf in Ganon's Castle
+- Defeat Joelle and Beth in the Forest Temple
+- Defeat King Dodongo in Dodongo's Cavern
+- Defeat Morpha in the Water Temple
+- Defeat Phantom Ganon in the Forest Temple
+- Defeat Queen Gohma inside the Deku Tree
+- Defeat Twinrova in the Spirit Temple
+- Defeat Volvagia in the Fire Temple
+- Defeat the Skullwalltula in the wetland grotto in Hyrule Field
+- Defeat the guard in the cell with four torches at Gerudo Fortress
+- Defeat the guard in the cell with one torch at Gerudo Fortress
+- Defeat the guard in the cell with three torches at Gerudo Fortress
+- Defeat the guard in the cell with two torches at Gerudo Fortress
+- Enter the Temple of Time
+- Enter the Water Temple
+- Enter the tower in Ganon's Castle
+- Finish Impa's send-off to Hyrule Field
+- Finish the mask trades at the Happy Mask Shop in the Market
+- Free the carpenter in the cell with four torches at Gerudo Fortress
+- Free the carpenter in the cell with one torch at Gerudo Fortress
+- Free the carpenter in the cell with three torches at Gerudo Fortress
+- Free the carpenter in the cell with two torches at Gerudo Fortress
+- Get a Deku Shield at the Kokiri Shop
+- Light a torch in Goron City
+- Lower the floor past Big Octo inside Jabu-Jabu
+- Lower the pillar in the Fire Temple
+- Meet Zelda in the Temple of Time
+- Meet the owl on entering Hyrule Field
+- Open the gate to the wasteland at Gerudo Fortress
+- Open the last chest in the Ice Cavern and finish Sheik's lesson
+- Play the Song of Storms in the Kakariko windmill
+- Play your tune again for the scarecrow at Lake Hylia
+- Raise the water in the Water Temple
+- Sell a Big Poe at the Market guardhouse
+- Show Cojiro to the man in the Lost Woods
+- Show Mido your sword and shield in Kokiri Forest
+- Show Ruto's Letter to King Zora in Zora's Domain
+- Show the broken sword to Biggoron on Death Mountain Summit
+- Stop the rolling Goron in Goron City
+- Take the Eyeball Frog to the laboratory at Lake Hylia
+- Take the Odd Mushroom to the old woman in Kakariko Village
+- Take the Odd Potion back to the Lost Woods
+- Take the happy Pocket Cucco to the Cucco Lady in Kakariko Village
+- Take the passage from Dampé's grave to the windmill
+- Take the prescription to King Zora in Zora's Domain
+- Thaw King Zora in Zora's Domain
+- Trade the saw for the broken sword in Gerudo Valley
+- Wake Talon in the carpenter's house in Kakariko Village
+- Win Epona at Lon Lon Ranch
+
+### Local actions
+
+- Break the rocks at Zora's River
+- Break the rocks on Death Mountain Summit
+- Break the rocks on Death Mountain Trail
+- Break the rocks over the grotto in Hyrule Field
+- Break the rocks over the grotto near the shortcuts in the Lost Woods
+- Break the rocks over the grotto past Mido in the Lost Woods
+- Break the rocks over the upper grotto in Death Mountain Crater
+- Break the wall above the stairs in Dodongo's Cavern
+- Break the wall at the entrance to Dodongo's Cavern
+- Break the wall at the far end of the bridge in Dodongo's Cavern
+- Break the wall by the Gossip Stone in the main hall of Dodongo's Cavern
+- Break the wall on the ledge above the blade traps in Dodongo's Cavern
+- Burn the web in the back room of the Deku Tree basement
+- Burn through the web on the basement ledge inside the Deku Tree
+- Clear the Beamos room on the way to the lava in the Gerudo Training Ground
+- Clear the enemies at the entrance to the Ice Cavern
+- Clear the way to jump through the web from the top of the Deku Tree
+- Deflect the Deku Scrub's nuts on the way to the slingshot room inside the Deku Tree
+- Deflect the Deku Scrubs' nuts before the boss inside the Deku Tree
+- Hit the Skulltula on the vines above the stairs in Dodongo's Cavern
+- Hit the switch on the way to the back room in the Deku Tree basement
+- Light the way to the back room in the Deku Tree basement
+- Lower the water in the Water Temple
+- Melt the red ice in the scythe room of the Ice Cavern
+- Reach Zelda's courtyard in Hyrule Castle
+- Reach the Skulltula from the upper ledge of the Forest Temple courtyard
+- Reach the clearing outside the Deku Tree
+- Reach the falling ceiling room in the Forest Temple
+- Reach the far side of the bridge in Dodongo's Cavern
+- Reach the ledge above the blade traps in Dodongo's Cavern
+- Reach the ledge in the Deku Tree basement
+- Sell the Bunny Hood to the runner in Hyrule Field
+- Sell the Keaton Mask to the guard in Kakariko Village
+- Sell the Skull Mask to the Skull Kid in the Lost Woods
+- Sell the Spooky Mask to the boy in the graveyard during the day
+- Wake Talon with the chicken at Hyrule Castle
+
+### Silver groups
+
+- Collect the silver rupees in Ganon's Castle (fire trial)
+- Collect the silver rupees in Ganon's Castle (forest trial)
+- Collect the silver rupees in Ganon's Castle (light trial)
+- Collect the silver rupees in Ganon's Castle (spirit trial)
+- Collect the silver rupees in the Bottom of the Well's basement
+- Collect the silver rupees in the Gerudo Training Ground's boulder room
+- Collect the silver rupees in the Gerudo Training Ground's lava room
+- Collect the silver rupees in the Gerudo Training Ground's water room
+- Collect the silver rupees in the Ice Cavern's push-block room
+- Collect the silver rupees in the Ice Cavern's scythe room
+- Collect the silver rupees in the Shadow Temple's huge pit
+- Collect the silver rupees in the Shadow Temple's invisible-spikes room
+- Collect the silver rupees in the Shadow Temple's scythe room
+- Collect the silver rupees in the Spirit Temple's boulder room
+- Collect the silver rupees in the Spirit Temple's child torch room
+- Collect the silver rupees in the Spirit Temple's sun-block room
+
+### Supplies
+
+- Bottle Blue Fire in the Water Trial in Ganon's Castle
+- Bottle Blue Fire in the map room of the Ice Cavern
+- Buy Blue Fire at the Kakariko Potion Shop
+- Buy Blue Fire at the Market Potion Shop
+- Buy Deku Nuts at the Kakariko Bazaar
+- Buy Deku Nuts at the Kokiri Shop
+- Buy Deku Nuts at the Market Bazaar
+- Buy Deku Sticks at the Kakariko Bazaar
+- Buy Deku Sticks at the Kokiri Shop
+- Buy Deku Sticks at the Market Bazaar
+- Buy a Hylian Shield at the Kakariko Bazaar
+- Buy a Hylian Shield at the Market Bazaar
+- Buy a Magic Bean at Zora's River
+- Buy a fish at the Kakariko Potion Shop
+- Buy a fish at the Market Potion Shop
+- Buy a fish at the shop in Zora's Domain
+- Buy bugs at the Goron City shop
+- Buy bugs at the Kakariko Potion Shop
+- Buy bugs at the Market Potion Shop
+- Buy bugs at the shop in Zora's Domain
+- Buy the Goron Tunic at the Goron City shop
+- Buy the Zora Tunic at the shop in Zora's Domain
+- Catch a fairy at Lake Hylia
+- Catch a fairy at Zora's Fountain
+- Catch a fairy at Zora's River
+- Catch a fairy at the Desert Colossus
+- Catch a fairy at the top of Death Mountain Crater
+- Catch a fairy before the boss in Dodongo's Cavern
+- Catch a fairy before the boss in the Water Temple
+- Catch a fairy by the Deku Scrubs in Ganon's Castle
+- Catch a fairy by the graveyard warp pad
+- Catch a fairy by the warp pad in Death Mountain Crater
+- Catch a fairy in Goron City
+- Catch a fairy in Kokiri Forest
+- Catch a fairy in Zora's Domain
+- Catch a fairy in the Boss Key room of the Water Temple
+- Catch a fairy in the Haunted Wasteland
+- Catch a fairy in the Lost Woods
+- Catch a fairy in the Lost Woods past Mido
+- Catch a fairy in the Sacred Forest Meadow
+- Catch a fairy in the Song of Storms grotto at Gerudo Fortress
+- Catch a fairy in the Song of Storms grotto at Hyrule Castle
+- Catch a fairy in the Song of Storms grotto in Kokiri Forest
+- Catch a fairy in the Song of Storms grotto in Zora's Domain
+- Catch a fairy in the Song of Storms grotto on Death Mountain Trail
+- Catch a fairy in the Water Trial in Ganon's Castle
+- Catch a fairy in the central hall of the Forest Temple
+- Catch a fairy in the cow grotto in Hyrule Field
+- Catch a fairy in the fairy grave in Kakariko Graveyard
+- Catch a fairy in the fairy grotto at Zora's River
+- Catch a fairy in the fairy grotto in Hyrule Field
+- Catch a fairy in the fairy grotto in the Sacred Forest Meadow
+- Catch a fairy in the graveyard
+- Catch a fairy in the grotto near the shortcuts in the Lost Woods
+- Catch a fairy in the grotto outside the Market in Hyrule Field
+- Catch a fairy in the main hall of Dodongo's Cavern
+- Catch a fairy in the open grotto at Zora's River
+- Catch a fairy in the open grotto in Hyrule Field
+- Catch a fairy in the open grotto in Kakariko Village
+- Catch a fairy in the river inside the Water Temple
+- Catch a fairy in the shield grave in Kakariko Graveyard
+- Catch a fairy in the southeast grotto in Hyrule Field
+- Catch a fairy in the upper grotto in Death Mountain Crater
+- Catch a fairy inside Jabu-Jabu
+- Catch a fairy inside the entrance to the Gerudo Training Ground
+- Catch a fairy near the boss door in the Fire Temple
+- Catch a fairy on Death Mountain Summit
+- Catch a fairy on Death Mountain Trail
+- Catch a fairy on the grounds of Hyrule Castle
+- Catch a fairy outside the Temple of Time
+- Catch a fairy upstream in Gerudo Valley
+- Catch a fish in Zora's Domain
+- Catch a fish in the Song of Storms grotto in Kokiri Forest
+- Catch a fish in the Song of Storms grotto on Death Mountain Trail
+- Catch a fish in the grotto near the shortcuts in the Lost Woods
+- Catch a fish in the grotto outside the Market in Hyrule Field
+- Catch a fish in the open grotto at Zora's River
+- Catch a fish in the open grotto in Hyrule Field
+- Catch a fish in the open grotto in Kakariko Village
+- Catch a fish in the southeast grotto in Hyrule Field
+- Catch a fish in the upper grotto in Death Mountain Crater
+- Catch bugs at Lake Hylia
+- Catch bugs at Zora's River
+- Catch bugs at the Desert Colossus
+- Catch bugs in Gerudo Valley
+- Catch bugs in Goron City
+- Catch bugs in Kakariko Village
+- Catch bugs in the Lost Woods
+- Catch bugs in the Song of Storms grotto at Hyrule Castle
+- Catch bugs in the Song of Storms grotto in Kokiri Forest
+- Catch bugs in the Song of Storms grotto on Death Mountain Trail
+- Catch bugs in the cow grotto in Hyrule Field
+- Catch bugs in the graveyard
+- Catch bugs in the grotto near the shortcuts in the Lost Woods
+- Catch bugs in the grotto outside the Market in Hyrule Field
+- Catch bugs in the open grotto at Zora's River
+- Catch bugs in the open grotto in Hyrule Field
+- Catch bugs in the open grotto in Kakariko Village
+- Catch bugs in the southeast grotto in Hyrule Field
+- Catch bugs in the upper grotto in Death Mountain Crater
+- Catch bugs on Death Mountain Summit
+- Catch bugs on the grounds of Hyrule Castle
+- Collect Deku Nuts at the end of the Spirit Trial in Ganon's Castle
+- Collect Deku Nuts before the locked door on the child side of the Spirit Temple
+- Collect Deku Nuts in Dampé's grave
+- Collect Deku Nuts in Zora's Domain
+- Collect Deku Nuts in the Haunted Wasteland
+- Collect Deku Nuts in the Song of Storms grotto at Hyrule Castle
+- Collect Deku Nuts in the cow grotto in Hyrule Field
+- Collect Deku Nuts in the main chamber at the Bottom of the Well
+- Collect Deku Nuts in the northeast courtyard of the Forest Temple
+- Collect Deku Nuts in the northwest courtyard of the Forest Temple
+- Collect Deku Nuts inside the entrance to the Deku Tree
+- Collect Deku Nuts inside the entrance to the Shadow Temple
+- Collect Deku Nuts outside the Deku Tree
+- Collect Deku Nuts past Big Octo inside Jabu-Jabu
+- Collect Deku Sticks in Goron City
+- Collect Deku Sticks in Zora's Domain
+- Collect Deku Sticks in the main chamber at the Bottom of the Well
+- Collect Deku Sticks in the northeast courtyard of the Forest Temple
+- Collect Deku Sticks in the northwest courtyard of the Forest Temple
+- Collect Deku Sticks inside the entrance to the Deku Tree
+- Collect Deku Sticks outside the Deku Tree
+- Pick up a Deku Shield past the metal bridges in the Spirit Temple
 
 ## Play checklist
 
