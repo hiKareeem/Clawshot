@@ -89,10 +89,12 @@ def test_guidance_strings_leave_world_rules_prices_availability_and_search_uncha
     assert with_words == without_words_spec
     for spec in (with_words, without_words_spec):
         _, world = logic_world(Settings(forest="closed"), spec)
-        search = Search(world, ["Kokiri Sword", "Deku Shield"])
-        restock = logic._RestockLogic(world, logic.Inventory({}, ()), {}, {}, Collection(world, {}))
+        inventory = logic.Inventory({"Kokiri Sword": 1, "Deku Shield": 1}, ())
+        restock = logic._RestockLogic(world, inventory, {}, {}, Collection(world, {}))
+        search = restock.search(frozenset())
         entry = {"id": "KF Shop Item 1", "collected": None}
-        logic._flag_open([entry], search, restock)
+        logic._flag_open([entry], restock)
+        assert entry["in_logic"][CHILD]
         if spec is with_words:
             expected = entry, {age: search.locations(age) for age in (CHILD, ADULT)}
         else:

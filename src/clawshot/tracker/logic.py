@@ -1402,7 +1402,7 @@ class SeedLogic:
         logic["unknown_items"] = list(inv.unknown)
         search = self.search(inv)
         for area in state["areas"]:
-            area["in_logic"], area["restock"] = _flag_open(area["checks"], search, self._restock)
+            area["in_logic"], area["restock"] = _flag_open(area["checks"], self._restock)
         grouped: dict[str, list[dict[str, Any]]] = {}
         bracelet_owned = (_Reader(save).stock("Armor_Child_Gauntlet_Goron") or 0) > 0
         for row, reading in self._vanilla_readings(seed):
@@ -1440,7 +1440,7 @@ class SeedLogic:
             grouped.setdefault(row.area, []).append(entry)
         state["vanilla_areas"] = []
         for name, checks in grouped.items():
-            now, restock = _flag_open(checks, search, self._restock)
+            now, restock = _flag_open(checks, self._restock)
             state["vanilla_areas"].append(
                 {
                     "name": name,
@@ -1469,10 +1469,9 @@ class SeedLogic:
                         entry["stock_release"] = notes
 
 
-def _flag_open(
-    checks: list[dict[str, Any]], search: Search, restock: _RestockLogic
-) -> tuple[dict[str, int], dict[str, int]]:
-    """Classify open checks per age using current stock and the approved resource counterfactual."""
+def _flag_open(checks: list[dict[str, Any]], restock: _RestockLogic) -> tuple[dict[str, int], dict[str, int]]:
+    """Use the same saved inventory for the current, restocked and age-restricted searches."""
+    search = restock.search(frozenset())
     totals, conditional = dict.fromkeys(AGE_KEYS, 0), dict.fromkeys(AGE_KEYS, 0)
     potential = None
     for entry in checks:

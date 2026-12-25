@@ -155,7 +155,7 @@ def test_age_removals_require_another_age_and_either_matches_the_unrestricted_se
         flags = FLAGS | {GATE_FLAG: False, WALL: wall, CANDLES: switch, SWITCH: switch}
         saved_game = parse(flags, gear, extra={save.ENUM: {268612710: 1295163081}})
         inv = logic.inventory(seed(), saved_game, world)
-        current = session.search(inv)
+        session.search(inv)
         supply = session._restock
         full = supply.search(supply.available)
         # The original tracker uses the no-age call with all allowed restocks. These saves
@@ -163,7 +163,7 @@ def test_age_removals_require_another_age_and_either_matches_the_unrestricted_se
         items = logic.search_items(inv, full.world)
         original = Search(full.world, items)
         entries = [{"id": name, "collected": False} for name in checks]
-        totals, _ = logic._flag_open(entries, current, supply)
+        totals, _ = logic._flag_open(entries, supply)
         assert totals["either"] == sum(original.can_access(full.world.locations[name]) for name in checks)
         for age in (CHILD, ADULT):
             saved = [name for name, (done, _) in inv.receipts.items() if done and original.inventory(age).get(name)]

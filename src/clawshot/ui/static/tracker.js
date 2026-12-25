@@ -1053,8 +1053,8 @@ function supplySourcePlace(name) {
     const add = (term, value) => { if (value) list.append(node("dt", "", term), node("dd", "", value)); };
     if (state.pending) list.classList.add("tracker-detail-unconfirmed");
     add("State", stateWords(state, noSaveNow));
-    add("In logic", logicWords(entry));
     add("Age route", ageSteps(check, state));
+    add("In logic", logicWords(entry));
     if (state.inLogic === false) add("Shelf release", (check.stock_release?.[view.key] || []).join(" "));
     if (state.inLogic === true) {
       const steps = check.after_steps?.[view.key]?.filter((step) => typeof step === "string").join("\n") || "";

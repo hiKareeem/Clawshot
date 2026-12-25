@@ -326,7 +326,8 @@ def test_age_step_on_either_and_explanation_on_the_hidden_age(browser_page):
             playwright.expect(row).to_have_class(re.compile("tracker-check-out-of-logic"))
         row.hover()
         page.keyboard.press("F1")
-        playwright.expect(page.locator("#check-details")).to_contain_text("First, as child: Light the candles")
+        route = page.locator("#check-details dd").filter(has_text="First, as child: Light the candles")
+        playwright.expect(route).to_be_in_viewport(ratio=1)
         shot(page, "age-adult.png")
 
 
