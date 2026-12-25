@@ -1,7 +1,7 @@
 """Age-filter proofs on synthetic saves, real settings and a small graph with alternative routes."""
 
 from dataclasses import replace
-from itertools import product
+from itertools import combinations, product
 
 import pytest
 from test_r22_tracker_reports import BRACELET, DARUNIA, GATE_FLAG, heads, report, rows, tracker
@@ -14,7 +14,7 @@ from clawshot.generate import Settings, entrances
 from clawshot.patch import gifts
 from clawshot.patch.logic_world import logic_world
 from clawshot.tracker import age_steps, logic
-from clawshot.world import Search, build_world
+from clawshot.world import Search, build_world, load_spec
 from clawshot.world.rules import ADULT, CHILD
 
 WALL = "GoronCity_LostWood_WallCrack_Broke"
@@ -104,18 +104,172 @@ def test_waterfall_leaf_uses_the_village_soil_not_the_bridge(remake, beans):
         assert actual ^ baseline == (set() if beans else set(ledges))
 
 
-def test_saved_lower_lizalfos_let_a_swordless_adult_finish_the_switch():
+FIGHT = 3684942831
+
+
+@pytest.fixture(scope="module")
+def shuffled_sword():
     settings, world = logic_world(replace(SETTINGS, shuffle_master_sword=True))
-    session = tracker(world, settings)
-    gear = GEAR | stock("Weapon_Sword_Master", 0)
-    for cleared in (False, True, False):
-        flags = FLAGS | {3684942831: cleared, CANDLES: True, SWITCH: False}
-        row = rows(report(session, {"Cavern": STAIRS}, flags, gear))[STAIRS[0]]
-        assert row["in_logic"] == {CHILD: True, ADULT: cleared, "either": True}, row
-        if cleared:
-            assert not steps(row), row
+    return tracker(world, settings)
+
+
+def staircase(session, fight, candles, switch, *, weapon=False, bow=False):
+    gear = GEAR | stock("Weapon_Sword_Master", int(weapon))
+    gear |= stock("Weapon_Range_Bow", int(bow)) | stock("Item_Quiver_Small", int(bow))
+    evidence = {FIGHT: fight, CANDLES: candles, SWITCH: switch}
+    flags = FLAGS | {k: v for k, v in evidence.items() if v is not None}
+    return rows(report(session, {"Cavern": STAIRS}, flags, gear))[STAIRS[0]]
+
+
+def test_unread_lower_does_not_require_a_second_fight(shuffled_sword):
+    for cleared in (True, None, False, None):
+        row = staircase(shuffled_sword, cleared, True, False)
+        assert row["in_logic"][ADULT] is (cleared is not False), (cleared, row)
+        if cleared is None:
+            [first] = steps(row, ADULT)
+            assert first["unknown"] and not first["blocked"] and "Lizalfos" in first["condition"]
+
+
+def test_live_lower_and_an_unread_shutter_do_not_grant_the_unpressed_switch(shuffled_sword):
+    for armed in (False, True):
+        row = staircase(shuffled_sword, False, None, False, weapon=armed)
+        assert row["in_logic"] == {CHILD: True, ADULT: armed, "either": True}, row
+        [first] = steps(row, ADULT)
+        assert first["blocked"] is not armed
+        if armed:
+            assert first["unknown"] and "candles" in first["condition"]
+
+
+def test_arrival_is_a_visit_not_an_owl_conversation(remake):
+    flags = FLAGS | {ARRIVAL: False}
+    row = rows(report(remake, {"Village": ["Song from Windmill"]}, flags, stock("Item_Ocarina_Time")))
+    [first] = steps(row["Song from Windmill"], ADULT)
+    assert first["step"] == "Enter Hyrule Field"
+
+
+@pytest.mark.parametrize(("weapon", "bow"), [(False, False), (True, False), (False, True)])
+def test_every_lower_fight_shutter_switch_combination_and_bypasses(shuffled_sword, weapon, bow):
+    for fight, candles, switch in product((True, False, None), repeat=3):
+        row = staircase(shuffled_sword, fight, candles, switch, weapon=weapon, bow=bow)
+        # A completed destination wins. Otherwise the walk AND the shutter must
+        # both be passable. A sword clears only the fight, a bow handles both.
+        direct = switch is True or bow or ((weapon or fight is True) and candles is True)
+        possible = switch is not False or bow or ((weapon or fight is not False) and candles is not False)
+        case = fight, candles, switch, row
+        assert row["in_logic"] == {CHILD: True, ADULT: possible, "either": True}, case
+        assert not steps(row, CHILD), case
+        if direct:
+            assert not steps(row), case
         else:
-            assert "Press the switch" in steps(row, ADULT)[0]["step"]
+            [first] = steps(row, ADULT)
+            assert first["blocked"] is not possible and first["unknown"] is possible, case
+            if candles:
+                assert first["step"].startswith("Press the switch"), case
+
+
+def test_each_saved_event_and_every_pair_of_independent_receipts():
+    # Use the tracker names but separate the actions, so each of the three
+    # outcomes can be distinguished even when an unrelated alternate route is open.
+    mapping = logic.load_mapping()
+    fields = {
+        name: entry["flag"]
+        for (name, expression), entry in mapping.age_steps.items()
+        if expression is None and "flag" in entry
+    }
+    fields.update(
+        (name, step.flag) for name, step in mapping.story.items() if not step.saved_only and not step.vanilla_at
+    )
+    assert set(fields.values()) == {WALL, MALON, SENDOFF, ARRIVAL}
+    [(crossing, step)] = [(name, data) for (name, _), data in mapping.age_steps.items() if "enum" in data]
+    names = [*fields, crossing]
+    requirements = {f"Check {i}": (name,) for i, name in enumerate(names)}
+    requirements.update({f"Pair {i}": pair for i, pair in enumerate(combinations(names, 2))})
+    world = build_world(
+        {
+            "start": "Root",
+            "goal": "True",
+            "regions": [
+                {
+                    "name": "Root",
+                    "events": dict.fromkeys(names, "age == 'child'"),
+                    "locations": {
+                        name: {"type": "Chest", "rule": "age == 'adult' and " + " and ".join(map(repr, required))}
+                        for name, required in requirements.items()
+                    },
+                }
+            ],
+        }
+    )
+    session = tracker(world)
+    values = (True, False, None)
+    for a, b in product(values, repeat=2):
+        for changed in names:
+            receipt = dict.fromkeys(names, a) | {changed: b}
+            flags = {k: receipt[n] for n, k in fields.items() if receipt[n] is not None}
+            gate = receipt[crossing]
+            native = {} if gate is None else {step["enum"]: step["open" if gate else "before"][0]}
+            game = parse(flags, {}, extra={save.ENUM: native})
+            state = {"areas": [{"checks": [{"id": name, "collected": False} for name in requirements]}]}
+            session.annotate(state, seed(), game)
+            for name, row in rows(state).items():
+                results = [receipt[fact] for fact in requirements[name]]
+                assert row["in_logic"] == {CHILD: False, ADULT: False not in results, "either": True}, (receipt, row)
+                if all(results):
+                    assert not steps(row), row
+                else:
+                    [first] = steps(row, ADULT)
+                    assert first["blocked"] is (False in results), row
+                    if False not in results:
+                        assert first["unknown"], row
+
+
+def test_every_soil_respects_its_own_receipt_and_the_sale_history():
+    plots = logic.load_mapping().bean_spots
+    helpers = load_spec()["helpers"]
+    seller = "ZR Magic Bean Salesman"
+    world = build_world(
+        {
+            "start": "Root",
+            "goal": "True",
+            "settings": {"plant_beans": False},
+            "helpers": {k: helpers[k] for k in ("is_child", "is_adult", "can_plant_bean")},
+            "items": {"Magic Bean": {}, "Buy Magic Bean": {"alias": ["Magic Bean", 10]}},
+            "regions": [
+                {
+                    "name": "Root",
+                    "exits": dict.fromkeys(plots, "True"),
+                    "locations": {seller: {"type": "NPC", "vanilla": "Buy Magic Bean", "rule": "is_child"}},
+                },
+                *[
+                    {
+                        "name": name,
+                        "locations": {name: {"type": "Chest", "rule": "is_adult and here(can_plant_bean)"}},
+                    }
+                    for name in plots
+                ],
+            ],
+        }
+    )
+    session = tracker(world)
+    flags = sorted({plot["flag"] for plot in plots.values()})
+    assert len(flags) == 10 and len(plots) == 11
+    for sales, offset in product((0, 1), range(3)):
+        inputs = {flag: (False, None, True)[(i + offset) % 3] for i, flag in enumerate(flags)}
+        bools = {flag: value for flag, value in inputs.items() if value is not None}
+        gear = stock("Item_MagicBean", 0) | {"Get_MagicBeans": sales, "PlayerStatus.CurrentRupee": 50}
+        checks = rows(report(session, {"Plots": list(plots)}, bools, gear))
+        for name, soil in plots.items():
+            row = checks[name]
+            planted = inputs[soil["flag"]]
+            possible = planted is True or (planted is None and sales > 0)
+            assert row["in_logic"] == {CHILD: False, ADULT: possible, "either": True}, (sales, name, row)
+            if planted:
+                assert not steps(row, ADULT)
+            else:
+                [first] = steps(row, ADULT)
+                assert first["unknown"] is possible and first["blocked"] is not possible, row
+                if possible:
+                    assert first["condition"] == soil["after"], row
 
 
 def test_an_open_staircase_needs_no_sticks_even_when_only_a_refill_can_replay_the_puzzle(remake):

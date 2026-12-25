@@ -204,6 +204,32 @@ def test_empty_stock_does_not_prove_a_permanent_platform_is_missing(world, soil)
         assert first["unknown"] and not first["blocked"] and "Plant" in first["condition"]
 
 
+def test_zero_sales_disprove_an_unread_planting_only_when_the_seller_is_the_only_source(world):
+    session = tracker(world)
+    for sales in (1, 0, 1):
+        row = annotate(session, saved(0, sales=sales, rupees=50, soil={"Plot A": None}))["Plot A platform"]
+        assert row["in_logic"] == {"child": False, "adult": bool(sales), "either": True}, row
+        [first] = row["after_steps"]["adult"]
+        assert first["unknown"] is bool(sales) and first["blocked"] is not bool(sales), first
+
+
+@pytest.mark.parametrize("other", ["held", "start", "alias", "other location", "event"])
+def test_zero_sales_are_not_conclusive_with_another_possible_bean_source(world, other):
+    if other in ("start", "alias"):
+        world = replace(world, start_items=("Magic Bean" if other == "start" else "Buy Magic Bean",))
+    elif other == "other location":
+        gift = replace(world.locations[SELLER], name="Bean gift", vanilla="Magic Bean", type="Chest")
+        world = replace(world, locations=world.locations | {gift.name: gift})
+    elif other == "event":
+        gift = replace(world.events[0], name="Magic Bean", rule=world.locations[SELLER].rule)
+        world = replace(world, events=[*world.events, gift])
+    sv = saved(int(other == "held"), sales=0, rupees=50, soil={"Plot A": None})
+    row = annotate(tracker(world), sv)["Plot A platform"]
+    assert row["in_logic"]["adult"] and row["in_logic"]["either"], row
+    [first] = row["after_steps"]["adult"]
+    assert first["unknown"] and not first["blocked"], first
+
+
 def test_a_seller_price_beyond_saved_rupees_names_the_rupee_shortfall(world):
     logic = tracker(world)
     short = annotate(logic, saved(0, sales=9, rupees=99))

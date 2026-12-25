@@ -312,6 +312,7 @@ after = "Open the shortcut between Goron City and the Lost Woods"
 expression = "is_child and Sticks or can_use(Dins_Fire) or can_use(Bow)"
 flag = "DodongoCavern_CandleStick"
 completed = "DodongoCavern_StepSwitch_01"
+passage = "Light the candles in Dodongo's Cavern"
 remaining = "Press the switch past the candles in Dodongo's Cavern to open the staircase room"
 after = "Light the candles in Dodongo's Cavern and press the switch to open the staircase room"
 
@@ -338,6 +339,7 @@ after = "Break the rocks at the entrance to Zora's River"
 from = "Dodongos Cavern Lower Right Side"
 to = "Dodongos Cavern Torch Room"
 flag = 3684942831  # Gimmick_DefeatEnemy_Open_DodongoCave_01
+after = "Defeat the first pair of Lizalfos in Dodongo's Cavern"
 
 # Wording, not evidence. Named facts have a single action unless their producers
 # differ by place. Anonymous facts use the region and compiled body, never a number.
@@ -362,7 +364,7 @@ flag = 3684942831  # Gimmick_DefeatEnemy_Open_DodongoCave_01
 "Epona" = "Win Epona at Lon Lon Ranch"
 "Eyeball Frog Access" = "Take the prescription to King Zora in Zora's Domain"
 "Eyedrops Access" = "Take the Eyeball Frog to the laboratory at Lake Hylia"
-"Field Owl Arrival" = "Meet the owl on entering Hyrule Field"
+"Field Owl Arrival" = "Enter Hyrule Field"
 "Fire Temple Pillar Lowered" = "Lower the pillar in the Fire Temple"
 "Fire Trial Clear" = "Clear the Fire Trial in Ganon's Castle"
 "Forest Temple Amy and Meg" = "Defeat Amy and Meg in the Forest Temple"

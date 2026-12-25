@@ -250,15 +250,31 @@ lit and the fight cleared, a swordless adult can finish at the switch. A saved o
 staircase also stays open when the tracker removes sticks, other supplies or
 rupees to find out what the selected route needs.
 
+**Evidence rule.** Read the result independently from the steps leading up to it.
+A saved result wins even if an earlier receipt disagrees. A known unfinished
+result requires a real way to finish it. An unread result is possible, not
+certain, and credits only its own effect in a separate comparison. A known
+alternative that the collecting age can use needs no caveat. Never infer the
+state of the final switch from a shutter, or of the shutter from the fight.
+An unread fight can remove only the fight; unread candles can unbar only
+the switch. A known live fight and a known unpressed switch still block a
+swordless adult without another weapon, even with unread candles.
+The field arrival is the child visit, not speaking to an owl: the send-off
+can restore arrival after the owl has gone ([field rule](../../src/clawshot/data/world/remake/child_hyrule_field.toml)).
+
 **Unread soil.** A platform may already be up even when the last bean is gone.
 If the original search can prove the route and a readable shortage would block
 an unread result, try that result separately. This credits neither the purchase
 nor the inventory. The check stays visible with a conditional action. A known
 empty plot still requires planting; an already planted one needs no purchase.
+An unread plot is not possible when there have been zero sales, the vanilla
+seller is the only possible source and there are no starting or held beans.
+The permanent [counter](r27-tracker-seed.md) records every sale. Direct
+planting evidence takes precedence. No shuffled placements are consulted.
 
 ### Checks run
 
-- Scoped Ruff format check (20 files) and lint passed. **423 passed** with
+- At `413a5739`, scoped Ruff format check (20 files) and lint passed. **423 passed** with
   `uv run --with pytest-xdist pytest -n 2` on `tests/test_tracker_age_steps.py`,
   the tracker tests for after steps, beans, logic, logic data, logic inventory, logic UI,
   restock, sources, silver rupees, boss gates, fixed rows, tracks and stock, plus
@@ -269,6 +285,13 @@ empty plot still requires planting; an already planted one needs no purchase.
   action until the collector can finish alone. Also 16 variants of a two-action
   graph, flag rollback, alternate routes, Bow bypass, shuffle Master Sword,
   unmapped steps, marks/skips, producer and phrase coverage, and edge drift.
+- Follow-up regressions: all four failed before correction. The staircase
+  matrix crosses every true, false and unread fight, candle and switch state
+  with no adult weapon, a sword and a Bow (81 cases). A separate graph
+  exercises the five independent saved events singly and in every pair,
+  including conflicting states. All eleven plot regions cycle through saved,
+  empty and unread at both zero sales and one sale. Other-source controls
+  cover stock, starting beans, a starting alias, a second location and an event.
 - Direct comparison with `267abb86` tracker code **and** mapping, both using
   the integrated world so the physical gate change itself isn't a tracker difference.
   Compared every review row's Either answer: 1,524 × 32 (closed), 1,524 × 36
@@ -285,9 +308,44 @@ empty plot still requires planting; an already planted one needs no purchase.
   adult route on Either, and `age-adult.png` the same full action on Follow
   save, All checks, zero in logic in the Cavern. Inspected all three.
   No full suite, dump suite, seed build or in-game check.
+- The separate display change (`8f6951e1`) passed six focused UI cases and
+  one headless browser case. With the receipt corrections, scoped Ruff format
+  (22 files) and lint passed; **281 passed** at `-n 1` across age steps, beans,
+  after steps, logic data, sources, restock, logic, logic inventory and logic UI.
+  **1 passed** in the headless case at `-n 1` and all three captures inspected again.
 - Per-save timing against `267abb86` is deferred during the placement comparison.
   Use identical synthetic chest and fixed rows, alternate the two trackers four
   times and compare median `build_state` time on changes and an unchanged poll.
+
+### How often does "Your save can't tell" appear?
+
+Read 42 development saves in one low-priority process (41 walkthrough
+snapshots plus one trade test). No player seed or profile. Used the tracker
+with two in-memory check lists from current settings, no placement generation:
+179 chest checks and 47 fixed pick-ups per list. Both include vanilla rows,
+use native collection reads and have no manual marks or skips. Open/free
+opens the forest and Door of Time and allows free return. These are repeated
+observations of the same checks, not a distribution of players or seeds.
+
+Each numerator counts a check once per save in **Open and in logic**. On
+Either it counts visible row notes after dropping trips with a direct
+alternative. In the other views it counts tooltips, not extra lines. The
+last column counts notes available in **All checks** details, including
+hidden-age explanations and optional routes.
+
+| Settings | View | Notes / in logic | Saves with notes / 42 | Max per save | All details |
+|---|---|---:|---:|---:|---:|
+| Default | Child | 1 / 1,136 | 1 | 1 | 1 |
+| Default | Adult | 37 / 1,039 | 17 | 3 | 61 |
+| Default | Either | 39 / 1,782 | 22 | 3 | 62 |
+| Default | Follow save | 37 / 1,395 | 17 | 3 | 58 |
+| Open/free | Child | 38 / 1,173 | 38 | 1 | 38 |
+| Open/free | Adult | 51 / 1,297 | 24 | 3 | 51 |
+| Open/free | Either | 59 / 1,958 | 38 | 3 | 89 |
+| Open/free | Follow save | 56 / 1,414 | 35 | 3 | 56 |
+
+All 38 open/free child notes were the Hyrule Field Fairy Note chest.
+The adult visit is not the child field-arrival receipt.
 
 ## Player-facing route catalogue
 
@@ -311,6 +369,8 @@ to [check] is open.** It doesn't print a rule key.
 - Break the rocks at the entrance to Zora's River
 - Finish Malon's lesson at Lon Lon Ranch
 - Go through the Kakariko gate to Death Mountain Trail
+- Defeat the first pair of Lizalfos in Dodongo's Cavern
+- Light the candles in Dodongo's Cavern
 - Light the candles in Dodongo's Cavern and press the switch to open the staircase room
 - Meet Zelda and finish Impa's lesson
 - Open the shortcut between Goron City and the Lost Woods
@@ -373,7 +433,7 @@ to [check] is open.** It doesn't print a rule key.
 - Lower the floor past Big Octo inside Jabu-Jabu
 - Lower the pillar in the Fire Temple
 - Meet Zelda in the Temple of Time
-- Meet the owl on entering Hyrule Field
+- Enter Hyrule Field
 - Open the gate to the wasteland at Gerudo Fortress
 - Open the last chest in the Ice Cavern and finish Sheik's lesson
 - Play the Song of Storms in the Kakariko windmill

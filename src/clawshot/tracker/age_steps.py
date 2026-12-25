@@ -6,7 +6,7 @@ facts, not their use or their consumers. Never feed these counterfactuals back t
 
 from collections.abc import Mapping
 from dataclasses import replace
-from typing import Any
+from typing import Any, NamedTuple
 
 from clawshot.tracker import silver
 from clawshot.world.model import Event, Location, World
@@ -33,19 +33,42 @@ def _only(rule: Rule, age: str) -> Rule:
     return Rule(rule.text, lambda counts, who, tod: who == age and rule.fn(counts, who, tod), rule.reads)
 
 
-def _open_passages(world: World, unbarred: frozenset[str], cleared: tuple[tuple[str, str], ...]) -> World:
-    """An open intermediate shutter removes only its own test, never the walk to the next switch."""
-    passed = Rule("True", True, frozenset())
-    if unbarred:
-        events = [replace(e, rule=passed) if e.name in unbarred else e for e in world.events]
-        world = replace(world, events=events)
-    if cleared:
-        regions = dict(world.regions)
-        for source, target in cleared:
-            region = regions[source]
-            exits = [replace(edge, rule=passed) if edge.target == target else edge for edge in region.exits]
-            regions[source] = replace(region, exits=exits)
-        world = replace(world, regions=regions)
+class Passage(NamedTuple):
+    """A local prerequisite, not completion of the action beyond it."""
+
+    source: str
+    target: str | None  # an exit destination, or None for the rule on a named event
+    done: bool | None
+    phrase: str
+
+    @property
+    def token(self) -> str:
+        return f"Tracker passage: {self.source} -> {self.target}"
+
+    def rule(self, original: Rule) -> Rule:
+        if self.done:
+            return Rule("True", True, frozenset())
+        # An unread passage can open only in the provisional search, never as an item
+        # or as credit for reaching the entrance. Retain the original way through too.
+        token = self.token
+        reads = None if original.reads is None else original.reads | {token}
+        return Rule(original.text, lambda c, a, t: bool(c.get(token)) or original.fn(c, a, t), reads)
+
+
+def _open_passages(world: World, passages: tuple[Passage, ...]) -> World:
+    for passage in passages:
+        if passage.done is False:
+            continue
+        if passage.target is None:
+            events = [replace(e, rule=passage.rule(e.rule)) if e.name == passage.source else e for e in world.events]
+            world = replace(world, events=events)
+        else:
+            region = world.regions[passage.source]
+            exits = [
+                replace(edge, rule=passage.rule(edge.rule)) if edge.target == passage.target else edge
+                for edge in region.exits
+            ]
+            world = replace(world, regions=world.regions | {region.name: replace(region, exits=exits)})
     return world
 
 
@@ -60,15 +83,14 @@ class Routes:
         receipts: Receipts,
         puzzles: silver.Collection,
         unknown: tuple[str, ...],
-        unbarred: frozenset[str],
-        cleared: tuple[tuple[str, str], ...],
+        passages: tuple[Passage, ...],
         actions: Mapping[str, str],
     ) -> None:
         self.age = age
         self.other = CHILD if age == ADULT else ADULT
         self.puzzles, self.unknown = puzzles, unknown
         self.receipts, self.actions = receipts, actions
-        world = _open_passages(full.world, unbarred, cleared)
+        world = _open_passages(full.world, passages)
         counts = full.inventory(age)
         saved = {name for name, (done, _) in receipts.items() if done and counts.get(name)}
         # Keep proved receipts in the comparison world even when removing a supply would
@@ -97,6 +119,7 @@ class Routes:
             for name, (done, phrase) in receipts.items()
             if done is None and name in self.names and counts.get(name) and phrase
         }
+        self.possible.update((p.token, p.phrase) for p in passages if p.done is None)
 
     def _phrase(self, event: Event) -> str:
         _, phrase = self.receipts.get(event.name, (None, ""))

@@ -258,15 +258,18 @@ The age filters don't change which checks count for **Either age**. One separate
 correction affects that list too: the waterfall ledge in Kokiri Forest uses the bean
 planted in the village, not the one by the bridge. If you have no more beans, the
 tracker now counts the ride only for the right plot.
-If the save can't show whether you planted a bean, an empty pouch doesn't
-prove the platform is missing. Check the plot first. The suggested purchase
-is for the route where you still need to plant it.
+If the save can't show whether you planted a bean, an empty pouch alone
+doesn't prove the platform is missing. Check the plot first. If the seller
+is your only source, you started with no beans, you have none and the seller
+has sold none, the tracker knows you still need to buy one.
 
 **Child**, **Adult** and **Follow save** leave a check out of **Open and in logic** if that
 age needs the other to do something the save shows is unfinished. Try **Open checks** or
 **All checks** and look at **Age route** in the details, or switch to **Either age**.
 Save after doing the step: for example, opening the staircase room or opening the shortcut
 between Goron City and the Lost Woods can put checks back in the other age's list.
+In Dodongo's Cavern, defeating the first Lizalfos opens the way to the candles.
+Lighting them opens the way to the switch; only the switch opens the staircase room.
 Going through Kakariko's mountain gate as an adult can also open the way for the child.
 The tracker checks whether the gate is open separately from showing Zelda's Letter:
 walking through doesn't unlock the Keaton Mask.

@@ -281,8 +281,7 @@ class Inventory:
     bean_sales: int | None = None
     bean_seller_vanilla: bool = True
     receipts: age_steps.Receipts = field(default_factory=dict)
-    unbarred: frozenset[str] = frozenset()
-    cleared: tuple[tuple[str, str], ...] = ()
+    passages: tuple[age_steps.Passage, ...] = ()
 
     def as_json(self) -> str:
         return json.dumps(
@@ -295,8 +294,7 @@ class Inventory:
                 "bean_sales": self.bean_sales,
                 "bean_seller_vanilla": self.bean_seller_vanilla,
                 "receipts": self.receipts,
-                "unbarred": sorted(self.unbarred),
-                "cleared": self.cleared,
+                "passages": self.passages,
             },
             sort_keys=True,
         )
@@ -426,8 +424,24 @@ def inventory(seed: Seed, save: save_format.Save | None, world: World, mapping: 
         if region in world.regions and reader.flag(entry["flag"]) is True
     )
     # Evidence for an age-specific route, deliberately separate from the original Either inventory.
+    sales = None if save is None else save.int_value("Get_MagicBeans")
+    seller = "ZR Magic Bean Salesman"
+    vanilla_seller = seller not in shuffled
+    if seller in world.locations and sales is None:
+        unknown.add("bean seller stock")
+    never_bought = (
+        sales == 0
+        and vanilla_seller
+        and "magic_beans" not in unknown
+        and not kept.get("Magic Bean")
+        and beans.seller_only(world)
+    )
     receipts = {}
-    unbarred = set()
+    passages = [
+        age_steps.Passage(edge["from"], edge["to"], reader.flag(edge["flag"]), edge["after"])
+        for edge in mapping.age_passages
+        if edge["from"] in world.regions
+    ]
     for event in world.events:
         if step := mapping.age_steps.get(age_steps.key(event)):
             phrase = step["after"]
@@ -437,36 +451,30 @@ def inventory(seed: Seed, save: save_format.Save | None, world: World, mapping: 
             else:
                 done = reader.flag(step["flag"]) if "flag" in step else None
                 if "completed" in step:
-                    completed = reader.flag(step["completed"])
-                    if done and not completed:
-                        unbarred.add(event.name)
+                    # Only the last receipt proves the result. Earlier receipts can
+                    # remove their own tests, not the walk to the final action.
+                    passages.append(age_steps.Passage(event.name, None, done, step["passage"]))
+                    if done:
                         phrase = step["remaining"]
-                        done = completed
-                    else:
-                        done = state._ever([done, completed])
+                    done = reader.flag(step["completed"])
             receipts[event.name] = done, phrase
         elif event.name in mapping.story and not mapping.story[event.name].saved_only:
             story = mapping.story[event.name]
-            receipts[event.name] = reader.flag(story.flag), story.after or ""
+            receipts[event.name] = reader.flag(story.flag), story.after or age_steps.action(event, mapping.age_actions)
         elif (
             event.source == "here()/at()"
             and (event.rule.text == "can_plant_bean" or event.rule.text.startswith("can_plant_bean and "))
             and event.region not in planted  # held_world applies saved soil without granting the rest of a conjunction
             and (soil := mapping.bean_spots.get(event.region))
         ):
-            receipts[event.name] = reader.flag(soil["flag"]), soil.get("after", f"Plant a Magic Bean in {event.region}")
+            planted_here = reader.flag(soil["flag"])
+            if planted_here is None and never_bought:
+                planted_here = False
+            receipts[event.name] = planted_here, soil.get("after", f"Plant a Magic Bean in {event.region}")
     for refill in mapping.restock.values():
         if refill["unknown"] not in unknown and counts.get(refill["item"], 0) < refill["count"]:
             for name in refill["events"]:
                 receipts[name] = False, ""
-    cleared = tuple(
-        (edge["from"], edge["to"])
-        for edge in mapping.age_passages
-        if edge["from"] in world.regions and reader.flag(edge["flag"])
-    )
-    sales = None if save is None else save.int_value("Get_MagicBeans")
-    if "ZR Magic Bean Salesman" in world.locations and sales is None:
-        unknown.add("bean seller stock")
     return Inventory(
         kept,
         tuple(sorted(unknown)),
@@ -474,10 +482,9 @@ def inventory(seed: Seed, save: save_format.Save | None, world: World, mapping: 
         source_exceptions,
         planted,
         sales,
-        "ZR Magic Bean Salesman" not in shuffled,
+        vanilla_seller,
         receipts,
-        frozenset(unbarred),
-        cleared,
+        tuple(passages),
     )
 
 
@@ -920,8 +927,7 @@ class _RestockLogic:
                 self.inv.receipts,
                 self.collector,
                 self.inv.unknown,
-                self.inv.unbarred,
-                self.inv.cleared,
+                self.inv.passages,
                 load_mapping().age_actions,
             )
         return self.projections[key]
